@@ -1,0 +1,1688 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "004",
+      "expectedDescription": "Замыкание выхода управления приточным вентилятором",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Замыкание выхода управления приточным вентилятором",
+      "titleEn": "Air-inlet blower control output short circuit",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 004 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание выхода управления приточным вентилятором. Раздел: Электрические выходы.",
+          "location": null,
+          "checks": "Сохранить код и сверить назначение именно этого выхода со схемой установленного блока. Не подавать питание на выход для проверки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Air-inlet blower control output short circuit. Group: electrical outputs.",
+          "location": null,
+          "checks": "Keep the code and identify the specific output using the fitted controller diagram. Do not apply power to the output as a test.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "005",
+      "expectedDescription": "Замыкание выхода автомобильной сигнализации",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Замыкание выхода автомобильной сигнализации",
+      "titleEn": "Vehicle alarm output short circuit",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 005 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание выхода автомобильной сигнализации. Раздел: Электрические выходы.",
+          "location": null,
+          "checks": "Сохранить код и сверить назначение именно этого выхода со схемой установленного блока. Не подавать питание на выход для проверки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Vehicle alarm output short circuit. Group: electrical outputs.",
+          "location": null,
+          "checks": "Keep the code and identify the specific output using the fitted controller diagram. Do not apply power to the output as a test.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_HKIT",
+      "code": "006",
+      "expectedDescription": "Недостоверная информация о высоте",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Недостоверная информация о высоте",
+      "titleEn": "Altitude information invalid",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 006 / hkit",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только при подтверждённом H-Kit; по одному обозначению D2/D4 применимость не определять. Не код Mercedes HZR/ZHE.",
+          "meaning": "Недостоверная информация о высоте. Раздел: Дополнительное оснащение.",
+          "location": null,
+          "checks": "Проверить наличие комплекта H-Kit и сопутствующие ошибки. Без H-Kit этот вариант расшифровки не применять.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Confirmed H-Kit only; D2/D4 branding alone is not sufficient. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Altitude information invalid. Group: optional equipment.",
+          "location": null,
+          "checks": "Confirm H-Kit fitment and check related codes. Do not apply this meaning without H-Kit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "009",
+      "expectedDescription": "Останов по условию ADR",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Останов по условию ADR",
+      "titleEn": "Shutdown under an ADR condition",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 009 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Останов по условию ADR. Раздел: Защитный останов.",
+          "location": null,
+          "checks": "Зафиксировать событие как защитный останов и проверить, предусмотрен ли ADR на этой установке. Блокировки не обходить.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Shutdown under an ADR condition. Group: interlock stop.",
+          "location": null,
+          "checks": "Treat this as a protective stop and confirm ADR configuration on this installation. Do not bypass an interlock.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "010",
+      "expectedDescription": "Отключение из-за повышенного напряжения",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Отключение из-за повышенного напряжения",
+      "titleEn": "Supply overvoltage shutdown",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 010 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Отключение из-за повышенного напряжения. Раздел: Питание.",
+          "location": null,
+          "checks": "Сопоставить время события с просадкой, перенапряжением или сбоем питания. Сверить номинал 12/24 В по табличке, клеммы и массу по схеме этой версии; по одному коду блок не приговаривать.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Supply overvoltage shutdown. Group: supply.",
+          "location": null,
+          "checks": "Correlate the event with brownouts, overvoltage or supply disturbances. Check the 12/24 V rating, supply and ground against the fitted-version documentation; do not condemn the controller from one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "011",
+      "expectedDescription": "Отключение из-за пониженного напряжения",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Отключение из-за пониженного напряжения",
+      "titleEn": "Supply undervoltage shutdown",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 011 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Отключение из-за пониженного напряжения. Раздел: Питание.",
+          "location": null,
+          "checks": "Сопоставить время события с просадкой, перенапряжением или сбоем питания. Сверить номинал 12/24 В по табличке, клеммы и массу по схеме этой версии; по одному коду блок не приговаривать.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Supply undervoltage shutdown. Group: supply.",
+          "location": null,
+          "checks": "Correlate the event with brownouts, overvoltage or supply disturbances. Check the 12/24 V rating, supply and ground against the fitted-version documentation; do not condemn the controller from one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "012",
+      "expectedDescription": "Перегрев по защитному датчику",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Перегрев по защитному датчику",
+      "titleEn": "Overheat protection sensor indicated overheating",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 012 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Перегрев по защитному датчику. Раздел: Защита от перегрева.",
+          "location": null,
+          "checks": "Остановить отопитель и дать остыть. Снаружи проверить, не закрыты ли вход и выход отопительного воздуха. Не перезапускать до выяснения причины.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Overheat protection sensor indicated overheating. Group: overheat protection.",
+          "location": null,
+          "checks": "Stop the heater and allow it to cool. Inspect the heating-air inlet and outlet externally for blockage. Do not restart before the cause is understood.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "013",
+      "expectedDescription": "Перегрев по датчику пламени",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Перегрев по датчику пламени",
+      "titleEn": "Flame sensor indicated overheating",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 013 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Перегрев по датчику пламени. Раздел: Защита от перегрева.",
+          "location": null,
+          "checks": "Остановить отопитель и дать остыть. Снаружи проверить, не закрыты ли вход и выход отопительного воздуха. Не перезапускать до выяснения причины. В этой записи перегрев оценён по датчику пламени, а не по цепи защитного датчика 071/072.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame sensor indicated overheating. Group: overheat protection.",
+          "location": null,
+          "checks": "Stop the heater and allow it to cool. Inspect the heating-air inlet and outlet externally for blockage. Do not restart before the cause is understood. This is an overheat indication from the flame sensor, not the 071/072 protection-sensor circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "014",
+      "expectedDescription": "Избыточное расхождение температур двух датчиков",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=23",
+      "titleRu": "Избыточное расхождение температур двух датчиков",
+      "titleEn": "Excessive difference between the two sensor temperatures",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 23 / 014 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Избыточное расхождение температур двух датчиков. Раздел: Защита от перегрева.",
+          "location": null,
+          "checks": "Остановить отопитель и дать остыть. Снаружи проверить, не закрыты ли вход и выход отопительного воздуха. Не перезапускать до выяснения причины.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Excessive difference between the two sensor temperatures. Group: overheat protection.",
+          "location": null,
+          "checks": "Stop the heater and allow it to cool. Inspect the heating-air inlet and outlet externally for blockage. Do not restart before the cause is understood.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "015",
+      "expectedDescription": "Блокировка после аппаратного перегрева",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Блокировка после аппаратного перегрева",
+      "titleEn": "Lockout following hardware overheat protection",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 015 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Блокировка после аппаратного перегрева. Раздел: Блокировка.",
+          "location": null,
+          "checks": "Сохранить соседние коды и выяснить причину блокировки. Не повторять запуск и не снимать защиту без процедуры изготовителя. Это аппаратная защита, не то же самое, что 050 после нескольких стартов.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Lockout following hardware overheat protection. Group: lockout.",
+          "location": null,
+          "checks": "Preserve the accompanying codes and identify the reason for lockout. Do not repeat starts or clear the protection without the manufacturer procedure. This follows hardware protection, not the repeated-start lockout at 050.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "017",
+      "expectedDescription": "Превышен аппаратный порог перегрева",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Превышен аппаратный порог перегрева",
+      "titleEn": "Hardware overheat threshold exceeded",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 017 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Превышен аппаратный порог перегрева. Раздел: Защита от перегрева.",
+          "location": null,
+          "checks": "Остановить отопитель и дать остыть. Снаружи проверить, не закрыты ли вход и выход отопительного воздуха. Не перезапускать до выяснения причины.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Hardware overheat threshold exceeded. Group: overheat protection.",
+          "location": null,
+          "checks": "Stop the heater and allow it to cool. Inspect the heating-air inlet and outlet externally for blockage. Do not restart before the cause is understood.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_HKIT",
+      "code": "018",
+      "expectedDescription": "Недостаточная энергия свечи при старте",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Недостаточная энергия свечи при старте",
+      "titleEn": "Insufficient glow energy during startup",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 018 / hkit",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только при подтверждённом H-Kit; по одному обозначению D2/D4 применимость не определять. Не код Mercedes HZR/ZHE.",
+          "meaning": "Недостаточная энергия свечи при старте. Раздел: Розжиг, свеча.",
+          "location": null,
+          "checks": "Сверить исполнение и номинал свечи по маркировке. На обесточенном и остывшем отопителе проверить видимые разъёмы; контрольные значения брать только для этого исполнения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Confirmed H-Kit only; D2/D4 branding alone is not sufficient. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Insufficient glow energy during startup. Group: ignition.",
+          "location": null,
+          "checks": "Verify glow-element type and rating from identification. With the heater cool and isolated, inspect accessible connectors; use only the correct variant test values.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "019",
+      "expectedDescription": "Недостаточная энергия розжига",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Недостаточная энергия розжига",
+      "titleEn": "Insufficient ignition energy",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 019 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Недостаточная энергия розжига. Раздел: Розжиг, свеча.",
+          "location": null,
+          "checks": "Сверить исполнение и номинал свечи по маркировке. На обесточенном и остывшем отопителе проверить видимые разъёмы; контрольные значения брать только для этого исполнения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Insufficient ignition energy. Group: ignition.",
+          "location": null,
+          "checks": "Verify glow-element type and rating from identification. With the heater cool and isolated, inspect accessible connectors; use only the correct variant test values.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "020",
+      "expectedDescription": "Обрыв цепи свечи",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Обрыв цепи свечи",
+      "titleEn": "Glow element circuit open",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 020 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Обрыв цепи свечи. Раздел: Розжиг, свеча.",
+          "location": null,
+          "checks": "Сверить исполнение и номинал свечи по маркировке. На обесточенном и остывшем отопителе проверить видимые разъёмы; контрольные значения брать только для этого исполнения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Glow element circuit open. Group: ignition.",
+          "location": null,
+          "checks": "Verify glow-element type and rating from identification. With the heater cool and isolated, inspect accessible connectors; use only the correct variant test values.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "021",
+      "expectedDescription": "Замыкание или перегрузка цепи свечи",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Замыкание или перегрузка цепи свечи",
+      "titleEn": "Glow element output shorted or overloaded",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 021 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание или перегрузка цепи свечи. Раздел: Розжиг, свеча.",
+          "location": null,
+          "checks": "Сверить исполнение и номинал свечи по маркировке. На обесточенном и остывшем отопителе проверить видимые разъёмы; контрольные значения брать только для этого исполнения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Glow element output shorted or overloaded. Group: ignition.",
+          "location": null,
+          "checks": "Verify glow-element type and rating from identification. With the heater cool and isolated, inspect accessible connectors; use only the correct variant test values.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "022",
+      "expectedDescription": "Положительный выход свечи замкнут на напряжение АКБ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Положительный выход свечи замкнут на напряжение АКБ",
+      "titleEn": "Positive glow output shorted to battery positive",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 022 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "Положительный выход свечи замкнут на напряжение АКБ. Раздел: Розжиг, свеча.",
+          "location": null,
+          "checks": "Сверить исполнение и номинал свечи по маркировке. На обесточенном и остывшем отопителе проверить видимые разъёмы; контрольные значения брать только для этого исполнения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Positive glow output shorted to battery positive. Group: ignition.",
+          "location": null,
+          "checks": "Verify glow-element type and rating from identification. With the heater cool and isolated, inspect accessible connectors; use only the correct variant test values.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "025",
+      "expectedDescription": "Диагностический провод замкнут на плюс АКБ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Диагностический провод замкнут на плюс АКБ",
+      "titleEn": "Diagnostic line shorted to battery positive",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 025 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "Диагностический провод замкнут на плюс АКБ. Раздел: Диагностическая линия.",
+          "location": null,
+          "checks": "Не подавать напряжение на диагностический провод. Идентифицировать линию по схеме версии блока и на обесточенном отопителе осмотреть доступный жгут.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Diagnostic line shorted to battery positive. Group: diagnostic line.",
+          "location": null,
+          "checks": "Do not apply voltage to the diagnostic line. Identify it from the controller-specific diagram and inspect the accessible harness only with the heater isolated.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "031",
+      "expectedDescription": "Обрыв цепи вентилятора",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Обрыв цепи вентилятора",
+      "titleEn": "Blower circuit open",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 031 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Обрыв цепи вентилятора. Раздел: Вентилятор.",
+          "location": null,
+          "checks": "Отделить блокировку вращения от электрического дефекта. Дать отопителю остыть и обесточить; сначала осмотреть доступные воздуховоды и разъёмы, не подавать питание напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Blower circuit open. Group: blower.",
+          "location": null,
+          "checks": "Separate mechanical obstruction from an electrical fault. Cool and isolate the heater; begin with accessible air ducts and connectors, without applying power directly.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "032",
+      "expectedDescription": "Замыкание двигателя вентилятора на массу",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Замыкание двигателя вентилятора на массу",
+      "titleEn": "Blower motor shorted to ground",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 032 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание двигателя вентилятора на массу. Раздел: Вентилятор.",
+          "location": null,
+          "checks": "Отделить блокировку вращения от электрического дефекта. Дать отопителю остыть и обесточить; сначала осмотреть доступные воздуховоды и разъёмы, не подавать питание напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Blower motor shorted to ground. Group: blower.",
+          "location": null,
+          "checks": "Separate mechanical obstruction from an electrical fault. Cool and isolate the heater; begin with accessible air ducts and connectors, without applying power directly.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "033",
+      "expectedDescription": "Вентилятор не вращается или замкнут на массу",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=24",
+      "titleRu": "Вентилятор не вращается или замкнут на массу",
+      "titleEn": "Blower not rotating or shorted to ground",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 24 / 033 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Вентилятор не вращается или замкнут на массу. Раздел: Вентилятор.",
+          "location": null,
+          "checks": "Отделить блокировку вращения от электрического дефекта. Дать отопителю остыть и обесточить; сначала осмотреть доступные воздуховоды и разъёмы, не подавать питание напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Blower not rotating or shorted to ground. Group: blower.",
+          "location": null,
+          "checks": "Separate mechanical obstruction from an electrical fault. Cool and isolate the heater; begin with accessible air ducts and connectors, without applying power directly.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "034",
+      "expectedDescription": "Положительный выход вентилятора замкнут на плюс АКБ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Положительный выход вентилятора замкнут на плюс АКБ",
+      "titleEn": "Positive blower output shorted to battery positive",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 034 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "Положительный выход вентилятора замкнут на плюс АКБ. Раздел: Вентилятор.",
+          "location": null,
+          "checks": "Отделить блокировку вращения от электрического дефекта. Дать отопителю остыть и обесточить; сначала осмотреть доступные воздуховоды и разъёмы, не подавать питание напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Positive blower output shorted to battery positive. Group: blower.",
+          "location": null,
+          "checks": "Separate mechanical obstruction from an electrical fault. Cool and isolate the heater; begin with accessible air ducts and connectors, without applying power directly.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "047",
+      "expectedDescription": "Замыкание или перегрузка дозирующего насоса",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Замыкание или перегрузка дозирующего насоса",
+      "titleEn": "Metering pump circuit shorted or overloaded",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 047 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание или перегрузка дозирующего насоса. Раздел: Дозирующий насос.",
+          "location": null,
+          "checks": "Это электрический признак насоса, не результат мерного теста. Проверить видимую часть проводки при снятом питании; не вскрывать топливопровод на горячем отопителе.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Metering pump circuit shorted or overloaded. Group: metering pump.",
+          "location": null,
+          "checks": "This is an electrical indication, not a measured delivery result. Inspect visible harness sections with power isolated; do not open the fuel line on a hot heater.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "048",
+      "expectedDescription": "Обрыв дозирующего насоса",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Обрыв дозирующего насоса",
+      "titleEn": "Metering pump circuit open",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 048 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Обрыв дозирующего насоса. Раздел: Дозирующий насос.",
+          "location": null,
+          "checks": "Это электрический признак насоса, не результат мерного теста. Проверить видимую часть проводки при снятом питании; не вскрывать топливопровод на горячем отопителе.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Metering pump circuit open. Group: metering pump.",
+          "location": null,
+          "checks": "This is an electrical indication, not a measured delivery result. Inspect visible harness sections with power isolated; do not open the fuel line on a hot heater.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "049",
+      "expectedDescription": "Положительный выход насоса замкнут на плюс АКБ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Положительный выход насоса замкнут на плюс АКБ",
+      "titleEn": "Positive metering pump output shorted to battery positive",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 049 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "Положительный выход насоса замкнут на плюс АКБ. Раздел: Дозирующий насос.",
+          "location": null,
+          "checks": "Это электрический признак насоса, не результат мерного теста. Проверить видимую часть проводки при снятом питании; не вскрывать топливопровод на горячем отопителе.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Positive metering pump output shorted to battery positive. Group: metering pump.",
+          "location": null,
+          "checks": "This is an electrical indication, not a measured delivery result. Inspect visible harness sections with power isolated; do not open the fuel line on a hot heater.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "050",
+      "expectedDescription": "Блокировка после множества неудачных стартов",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Блокировка после множества неудачных стартов",
+      "titleEn": "Lockout after repeated unsuccessful starts",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 050 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Блокировка после множества неудачных стартов. Раздел: Блокировка.",
+          "location": null,
+          "checks": "Сохранить соседние коды и выяснить причину блокировки. Не повторять запуск и не снимать защиту без процедуры изготовителя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Lockout after repeated unsuccessful starts. Group: lockout.",
+          "location": null,
+          "checks": "Preserve the accompanying codes and identify the reason for lockout. Do not repeat starts or clear the protection without the manufacturer procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "051",
+      "expectedDescription": "Признак пламени при включении",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Признак пламени при включении",
+      "titleEn": "Flame indicated at switch-on",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 051 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Признак пламени при включении. Раздел: Сигнал пламени.",
+          "location": null,
+          "checks": "Различать признак пламени при старте и электрический отказ цепи датчика. Сопоставить с соседними кодами; не делать повторных пусков для проверки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame indicated at switch-on. Group: flame indication.",
+          "location": null,
+          "checks": "Distinguish a flame indication at startup from an electrical sensor-circuit fault. Check related codes; do not repeat starts as a test.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "052",
+      "expectedDescription": "Истекло безопасное время розжига",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Истекло безопасное время розжига",
+      "titleEn": "Ignition safety time elapsed",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 052 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Истекло безопасное время розжига. Раздел: Розжиг и горение.",
+          "location": null,
+          "checks": "Записать, на какой стадии сорвалось горение. Снаружи проверить доступные воздухозабор, выпуск и признаки проблемы с топливоподачей; при запахе топлива или дыме прекратить работу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Ignition safety time elapsed. Group: ignition and combustion.",
+          "location": null,
+          "checks": "Record the stage at which combustion was lost. Externally inspect the accessible intake, exhaust and signs of fuel-supply issues; stop if fuel odour or smoke is present.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "053",
+      "expectedDescription": "Срыв горения на максимальной ступени",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Срыв горения на максимальной ступени",
+      "titleEn": "Flame lost at maximum heat output",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 053 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Срыв горения на максимальной ступени. Раздел: Розжиг и горение.",
+          "location": null,
+          "checks": "Записать, на какой стадии сорвалось горение. Снаружи проверить доступные воздухозабор, выпуск и признаки проблемы с топливоподачей; при запахе топлива или дыме прекратить работу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame lost at maximum heat output. Group: ignition and combustion.",
+          "location": null,
+          "checks": "Record the stage at which combustion was lost. Externally inspect the accessible intake, exhaust and signs of fuel-supply issues; stop if fuel odour or smoke is present.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "054",
+      "expectedDescription": "Срыв горения на высокой ступени",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Срыв горения на высокой ступени",
+      "titleEn": "Flame lost at high heat output",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 054 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Срыв горения на высокой ступени. Раздел: Розжиг и горение.",
+          "location": null,
+          "checks": "Записать, на какой стадии сорвалось горение. Снаружи проверить доступные воздухозабор, выпуск и признаки проблемы с топливоподачей; при запахе топлива или дыме прекратить работу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame lost at high heat output. Group: ignition and combustion.",
+          "location": null,
+          "checks": "Record the stage at which combustion was lost. Externally inspect the accessible intake, exhaust and signs of fuel-supply issues; stop if fuel odour or smoke is present.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "055",
+      "expectedDescription": "Срыв горения на средней ступени",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Срыв горения на средней ступени",
+      "titleEn": "Flame lost at medium heat output",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 055 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Срыв горения на средней ступени. Раздел: Розжиг и горение.",
+          "location": null,
+          "checks": "Записать, на какой стадии сорвалось горение. Снаружи проверить доступные воздухозабор, выпуск и признаки проблемы с топливоподачей; при запахе топлива или дыме прекратить работу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame lost at medium heat output. Group: ignition and combustion.",
+          "location": null,
+          "checks": "Record the stage at which combustion was lost. Externally inspect the accessible intake, exhaust and signs of fuel-supply issues; stop if fuel odour or smoke is present.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "056",
+      "expectedDescription": "Срыв горения на низкой ступени",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Срыв горения на низкой ступени",
+      "titleEn": "Flame lost at low heat output",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 056 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Срыв горения на низкой ступени. Раздел: Розжиг и горение.",
+          "location": null,
+          "checks": "Записать, на какой стадии сорвалось горение. Снаружи проверить доступные воздухозабор, выпуск и признаки проблемы с топливоподачей; при запахе топлива или дыме прекратить работу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame lost at low heat output. Group: ignition and combustion.",
+          "location": null,
+          "checks": "Record the stage at which combustion was lost. Externally inspect the accessible intake, exhaust and signs of fuel-supply issues; stop if fuel odour or smoke is present.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_HKIT",
+      "code": "057",
+      "expectedDescription": "Срыв горения в фазе запуска",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Срыв горения в фазе запуска",
+      "titleEn": "Flame lost during startup",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 057 / hkit",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только при подтверждённом H-Kit; по одному обозначению D2/D4 применимость не определять. Не код Mercedes HZR/ZHE.",
+          "meaning": "Срыв горения в фазе запуска. Раздел: Розжиг и горение.",
+          "location": null,
+          "checks": "Записать, на какой стадии сорвалось горение. Снаружи проверить доступные воздухозабор, выпуск и признаки проблемы с топливоподачей; при запахе топлива или дыме прекратить работу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Confirmed H-Kit only; D2/D4 branding alone is not sufficient. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame lost during startup. Group: ignition and combustion.",
+          "location": null,
+          "checks": "Record the stage at which combustion was lost. Externally inspect the accessible intake, exhaust and signs of fuel-supply issues; stop if fuel odour or smoke is present.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "060",
+      "expectedDescription": "Обрыв наружного датчика температуры",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=25",
+      "titleRu": "Обрыв наружного датчика температуры",
+      "titleEn": "External temperature sensor open",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 25 / 060 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Обрыв наружного датчика температуры. Раздел: Температурный датчик.",
+          "location": null,
+          "checks": "Уточнить, внешний это датчик или внутренний, и какой установлен номер детали. Не переносить таблицу сопротивлений между ними.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "External temperature sensor open. Group: temperature sensor.",
+          "location": null,
+          "checks": "Identify whether this is an external or internal sensor and verify the part number. Do not reuse resistance tables across different sensors.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "061",
+      "expectedDescription": "Замыкание наружного датчика температуры",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Замыкание наружного датчика температуры",
+      "titleEn": "External temperature sensor shorted",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 061 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание наружного датчика температуры. Раздел: Температурный датчик.",
+          "location": null,
+          "checks": "Уточнить, внешний это датчик или внутренний, и какой установлен номер детали. Не переносить таблицу сопротивлений между ними.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "External temperature sensor shorted. Group: temperature sensor.",
+          "location": null,
+          "checks": "Identify whether this is an external or internal sensor and verify the part number. Do not reuse resistance tables across different sensors.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "062",
+      "expectedDescription": "Обрыв цепи органа управления",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Обрыв цепи органа управления",
+      "titleEn": "Operator control circuit open",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 062 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Обрыв цепи органа управления. Раздел: Орган управления.",
+          "location": null,
+          "checks": "Определить установленный орган управления по маркировке. При отключённом питании проверить видимые разъёмы по документации именно этой версии.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Operator control circuit open. Group: operator control.",
+          "location": null,
+          "checks": "Identify the installed operator control by its label. With power isolated, inspect accessible connectors using the documentation for this exact version.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "063",
+      "expectedDescription": "Замыкание цепи органа управления",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Замыкание цепи органа управления",
+      "titleEn": "Operator control circuit shorted",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 063 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание цепи органа управления. Раздел: Орган управления.",
+          "location": null,
+          "checks": "Определить установленный орган управления по маркировке. При отключённом питании проверить видимые разъёмы по документации именно этой версии.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Operator control circuit shorted. Group: operator control.",
+          "location": null,
+          "checks": "Identify the installed operator control by its label. With power isolated, inspect accessible connectors using the documentation for this exact version.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "064",
+      "expectedDescription": "Обрыв датчика пламени",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Обрыв датчика пламени",
+      "titleEn": "Flame sensor circuit open",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 064 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Обрыв датчика пламени. Раздел: Сигнал пламени.",
+          "location": null,
+          "checks": "Различать признак пламени при старте и электрический отказ цепи датчика. Сопоставить с соседними кодами; не делать повторных пусков для проверки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame sensor circuit open. Group: flame indication.",
+          "location": null,
+          "checks": "Distinguish a flame indication at startup from an electrical sensor-circuit fault. Check related codes; do not repeat starts as a test.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "065",
+      "expectedDescription": "Замыкание датчика пламени",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Замыкание датчика пламени",
+      "titleEn": "Flame sensor circuit shorted",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 065 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание датчика пламени. Раздел: Сигнал пламени.",
+          "location": null,
+          "checks": "Различать признак пламени при старте и электрический отказ цепи датчика. Сопоставить с соседними кодами; не делать повторных пусков для проверки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Flame sensor circuit shorted. Group: flame indication.",
+          "location": null,
+          "checks": "Distinguish a flame indication at startup from an electrical sensor-circuit fault. Check related codes; do not repeat starts as a test.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "071",
+      "expectedDescription": "Обрыв датчика перегрева",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Обрыв датчика перегрева",
+      "titleEn": "Overheat sensor circuit open",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 071 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Обрыв датчика перегрева. Раздел: Цепь защиты от перегрева.",
+          "location": null,
+          "checks": "После остывания сверить маркировку защитного датчика и осмотреть его доступный разъём. Не заменять временной перемычкой и не перезапускать для проверки защиты.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Overheat sensor circuit open. Group: overheat sensor circuit.",
+          "location": null,
+          "checks": "After cooling, verify the safety sensor identification and inspect its accessible connector. Do not bridge the sensor or restart to test the protection.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "072",
+      "expectedDescription": "Замыкание датчика перегрева",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Замыкание датчика перегрева",
+      "titleEn": "Overheat sensor circuit shorted",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 072 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Замыкание датчика перегрева. Раздел: Цепь защиты от перегрева.",
+          "location": null,
+          "checks": "После остывания сверить маркировку защитного датчика и осмотреть его доступный разъём. Не заменять временной перемычкой и не перезапускать для проверки защиты.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Overheat sensor circuit shorted. Group: overheat sensor circuit.",
+          "location": null,
+          "checks": "After cooling, verify the safety sensor identification and inspect its accessible connector. Do not bridge the sensor or restart to test the protection.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "074",
+      "expectedDescription": "ЭБУ не распознаёт защитный порог перегрева",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "ЭБУ не распознаёт защитный порог перегрева",
+      "titleEn": "Controller does not detect the overheat protection threshold",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 074 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "ЭБУ не распознаёт защитный порог перегрева. Раздел: Контроллер.",
+          "location": null,
+          "checks": "Сохранить отчёт и проверить версию блока и питание по документации отопителя. Код сам по себе не подтверждает необходимость замены или перепрошивки. До проверки не эксплуатировать: код затрагивает распознавание защитного порога.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Controller does not detect the overheat protection threshold. Group: controller.",
+          "location": null,
+          "checks": "Save the report and verify controller identity and supply against heater documentation. The code alone does not establish that replacement or reflashing is needed. Do not operate until checked: the code concerns recognition of the protective threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "090",
+      "expectedDescription": "Внутренний отказ ЭБУ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Внутренний отказ ЭБУ",
+      "titleEn": "Internal controller fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 090 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Внутренний отказ ЭБУ. Раздел: Контроллер.",
+          "location": null,
+          "checks": "Сохранить отчёт и проверить версию блока и питание по документации отопителя. Код сам по себе не подтверждает необходимость замены или перепрошивки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Internal controller fault. Group: controller.",
+          "location": null,
+          "checks": "Save the report and verify controller identity and supply against heater documentation. The code alone does not establish that replacement or reflashing is needed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "091",
+      "expectedDescription": "Внешние помехи по напряжению",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Внешние помехи по напряжению",
+      "titleEn": "External supply voltage disturbance",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 091 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Внешние помехи по напряжению. Раздел: Питание.",
+          "location": null,
+          "checks": "Сопоставить время события с просадкой, перенапряжением или сбоем питания. Сверить номинал 12/24 В по табличке, клеммы и массу по схеме этой версии; по одному коду блок не приговаривать.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "External supply voltage disturbance. Group: supply.",
+          "location": null,
+          "checks": "Correlate the event with brownouts, overvoltage or supply disturbances. Check the 12/24 V rating, supply and ground against the fitted-version documentation; do not condemn the controller from one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "092",
+      "expectedDescription": "Ошибка ROM",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Ошибка ROM",
+      "titleEn": "ROM fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 092 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Ошибка ROM. Раздел: Контроллер.",
+          "location": null,
+          "checks": "Сохранить отчёт и проверить версию блока и питание по документации отопителя. Код сам по себе не подтверждает необходимость замены или перепрошивки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "ROM fault. Group: controller.",
+          "location": null,
+          "checks": "Save the report and verify controller identity and supply against heater documentation. The code alone does not establish that replacement or reflashing is needed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "093",
+      "expectedDescription": "Неисправность ЭБУ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=26",
+      "titleRu": "Неисправность ЭБУ",
+      "titleEn": "Controller fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 26 / 093 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "Неисправность ЭБУ. Раздел: Контроллер.",
+          "location": null,
+          "checks": "Сохранить отчёт и проверить версию блока и питание по документации отопителя. Код сам по себе не подтверждает необходимость замены или перепрошивки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Controller fault. Group: controller.",
+          "location": null,
+          "checks": "Save the report and verify controller identity and supply against heater documentation. The code alone does not establish that replacement or reflashing is needed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "094",
+      "expectedDescription": "Ошибка EEPROM",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Ошибка EEPROM",
+      "titleEn": "EEPROM fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / 094 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Ошибка EEPROM. Раздел: Контроллер.",
+          "location": null,
+          "checks": "Сохранить отчёт и проверить версию блока и питание по документации отопителя. Код сам по себе не подтверждает необходимость замены или перепрошивки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "EEPROM fault. Group: controller.",
+          "location": null,
+          "checks": "Save the report and verify controller identity and supply against heater documentation. The code alone does not establish that replacement or reflashing is needed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "095",
+      "expectedDescription": "Неисправность ЭБУ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Неисправность ЭБУ",
+      "titleEn": "Controller fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / 095 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "Неисправность ЭБУ. Раздел: Контроллер.",
+          "location": null,
+          "checks": "Сохранить отчёт и проверить версию блока и питание по документации отопителя. Код сам по себе не подтверждает необходимость замены или перепрошивки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Controller fault. Group: controller.",
+          "location": null,
+          "checks": "Save the report and verify controller identity and supply against heater documentation. The code alone does not establish that replacement or reflashing is needed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "096",
+      "expectedDescription": "Неисправность внутреннего датчика температуры",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Неисправность внутреннего датчика температуры",
+      "titleEn": "Internal temperature sensor fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / 096 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Неисправность внутреннего датчика температуры. Раздел: Температурный датчик.",
+          "location": null,
+          "checks": "Уточнить, внешний это датчик или внутренний, и какой установлен номер детали. Не переносить таблицу сопротивлений между ними.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Internal temperature sensor fault. Group: temperature sensor.",
+          "location": null,
+          "checks": "Identify whether this is an external or internal sensor and verify the part number. Do not reuse resistance tables across different sensors.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019",
+      "code": "097",
+      "expectedDescription": "Неисправность ЭБУ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Неисправность ЭБУ",
+      "titleEn": "Controller fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / 097 / all",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). В таблице пометка all; это не подтверждает установку на конкретном автомобиле. Не код Mercedes HZR/ZHE.",
+          "meaning": "Неисправность ЭБУ. Раздел: Контроллер.",
+          "location": null,
+          "checks": "Сохранить отчёт и проверить версию блока и питание по документации отопителя. Код сам по себе не подтверждает необходимость замены или перепрошивки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Table tag all; this does not establish vehicle fitment. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Controller fault. Group: controller.",
+          "location": null,
+          "checks": "Save the report and verify controller identity and supply against heater documentation. The code alone does not establish that replacement or reflashing is needed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "098",
+      "expectedDescription": "Неисправность ЭБУ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Неисправность ЭБУ",
+      "titleEn": "Controller fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / 098 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "Неисправность ЭБУ. Раздел: Контроллер.",
+          "location": null,
+          "checks": "Сохранить отчёт и проверить версию блока и питание по документации отопителя. Код сам по себе не подтверждает необходимость замены или перепрошивки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Controller fault. Group: controller.",
+          "location": null,
+          "checks": "Save the report and verify controller identity and supply against heater documentation. The code alone does not establish that replacement or reflashing is needed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-airtronic-w37.json",
+      "protocol": "OEM",
+      "make": "EBERSPACHER",
+      "ecu": "AIRTRONIC",
+      "variant": "AIRTRONIC_D2_D4_25.2115.95.1901_2019_NEW",
+      "code": "099",
+      "expectedDescription": "Многократные сбросы либо отказ транзистора ЭБУ",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7295/eberspacher-espar-airtronic-d2-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Многократные сбросы либо отказ транзистора ЭБУ",
+      "titleEn": "Repeated controller resets or output transistor fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / 099 / new",
+        "ru": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). Только новое исполнение контроллера по исходной таблице; подтвердить по маркировке, не по году автомобиля. Не код Mercedes HZR/ZHE.",
+          "meaning": "Многократные сбросы либо отказ транзистора ЭБУ. Раздел: Питание.",
+          "location": null,
+          "checks": "Сопоставить время события с просадкой, перенапряжением или сбоем питания. Сверить номинал 12/24 В по табличке, клеммы и массу по схеме этой версии; по одному коду блок не приговаривать. Разделить внешние просадки питания и внутренний отказ по журналу событий, не считать код доказательством отказа транзистора.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Авторская карта выбора группы airtronic-d2-d4-diagnostic-map.svg; не монтажная схема."
+        },
+        "en": {
+          "scope": "Eberspächer Airtronic D2/D4, 25.2115.95.1901 (01/2019). New controller execution only per the source table; confirm from identification, not model year. Not a Mercedes HZR/ZHE code.",
+          "meaning": "Repeated controller resets or output transistor fault. Group: supply.",
+          "location": null,
+          "checks": "Correlate the event with brownouts, overvoltage or supply disturbances. Check the 12/24 V rating, supply and ground against the fitted-version documentation; do not condemn the controller from one code. Separate external brownouts from an internal fault using the event history; the code does not prove a transistor fault.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "Original diagnostic index airtronic-d2-d4-diagnostic-map.svg; not a wiring diagram."
+        }
+      }
+    }
+  ]
+}
