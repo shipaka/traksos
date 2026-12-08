@@ -79,6 +79,26 @@ try {
     await search.fill('');
     if(await navigation.locator('.admin-nav-item').count()!==sections.length)
       throw Error(width+'px: clearing search must restore all sections');
+    // Keyboard selection focuses the destination, Back restores the source filter.
+    await search.fill('настройки');
+    await search.focus();
+    await page.keyboard.press('Tab');
+    const settings= navigation.getByRole('button',{name:'Настройки',exact:true});
+    if(!await settings.evaluate(el=>document.activeElement===el))
+      throw Error(width+'px: keyboard cannot reach filtered section');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/#\/admin\/section\/settings$/);
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('.admin-stage-head h2')
+      && document.activeElement?.textContent==='Настройки');
+    await page.goBack();
+    await page.waitForURL(/#\/admin\/section\/summary$/);
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('.admin-nav-search input')
+      && document.activeElement?.value==='настройки');
+    if(await navigation.locator('.admin-nav-item').count()!==1)
+      throw Error(width+'px: Back did not restore filtered navigation');
+    await search.fill('');
+    if(await navigation.locator('.admin-nav-item').count()!==sections.length)
+      throw Error(width+'px: restored search cannot be cleared');
     await search.fill('страхование');
     if(await navigation.locator('.admin-nav-item').count()!==1)
       throw Error(width+'px: section filtering does not work');
