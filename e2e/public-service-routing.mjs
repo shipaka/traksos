@@ -347,6 +347,57 @@ try {
       width+'px: horizontal overflow '+JSON.stringify(widths));
     await ctx.close();
   }
+  // The illustration and link to Yandex remain explicitly separate from
+  // the public, verified partner feed on a narrow phone.
+  for(const [width,height] of [[320,568],[390,844]]) {
+    const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,locale:'ru-RU'});
+    try {
+      const page=await ctx.newPage();
+      const errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      let calls=0;
+      await page.route('**/api/public/partner-map',async route=>{
+        calls++;
+        if(calls===1)return route.fulfill({status:503,json:{error:'unavailable'}});
+        if(calls===2)return route.continue(); // Real empty local PostgreSQL.
+        return route.fulfill({json:{source:'verified_stationary_opt_in',
+          points:[{id:'map-fixture',kind:'service',name:'Тестовая станция',lat:60,lng:93}]}});
+      });
+      await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
+      const trigger=page.getByRole('button',{name:'Открыть карту партнёров'});
+      await trigger.waitFor();
+      check(calls===0,'The map feed was requested before opening the dialog');
+      check(await page.getByText('Значки условные:',{exact:false}).isVisible(),
+        'Demo map was no longer marked as an illustration');
+      check((await trigger.boundingBox()).height>=44,'Map trigger below 44px');
+      await trigger.tap();
+      const dialog=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+      const close=dialog.getByRole('button',{name:'Закрыть карту'});
+      await dialog.getByText('Данные сети временно недоступны.',{exact:false}).waitFor();
+      check(await dialog.locator('.tr-network-marker').count()===0,'Error state has fictitious map points');
+      await dialog.getByRole('button',{name:'Повторить загрузку'}).tap();
+      await dialog.getByText('Пока нет СТО, разрешивших показывать проверенное местоположение',{exact:false}).waitFor();
+      check(await dialog.locator('.tr-network-marker').count()===0,'Empty public API rendered fake points');
+      check(await dialog.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;
+      }),width+'px map dialog fell outside the viewport');
+      await close.tap();
+      await dialog.waitFor({state:'hidden'});
+      check(await trigger.evaluate(el=>document.activeElement===el),'Mobile map trigger did not regain focus');
+      await trigger.tap();
+      await dialog.getByRole('button',{name:'СТО Тестовая станция'}).tap();
+      await dialog.getByText('Проверенная стационарная СТО · партнёр сети',{exact:true}).waitFor();
+      await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
+      await dialog.getByRole('button',{name:'Приблизить карту'}).tap();
+      await close.tap();
+      await dialog.waitFor({state:'hidden'});
+      check(await trigger.evaluate(el=>document.activeElement===el),'Map failed to restore focus on second close');
+      check(errors.length===0,'Mobile partner map raised JS errors: '+errors.join('; '));
+      console.log(width+'px verified partner map: tap, retry, real empty response, fixture pin, zoom and close');
+    } finally {await ctx.close();}
+  }
+
   // Signed-in customers following a public service bookmark should open the
   // existing working section immediately, not silently fall back to the desk.
   const signedInContext=await browser.newContext({viewport:{width:390,height:844},locale:'ru-RU'});
