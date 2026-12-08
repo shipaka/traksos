@@ -22,3 +22,17 @@ export function useStaffRead<T>(fetchCurrent:()=>Promise<T>,key:string,discovery
   },[pulse,read.reload]);
   return read;
 }
+
+export function StaffWorkspaceHeader({title,reload,checking=false}:{title:string;reload?:()=>Promise<void>;checking?:boolean}){
+  return <header className="tr-staff-compact">
+    <a className="btn ghost" href="#/menu">‹ Личное меню</a>
+    {reload&&<button className="btn ghost" type="button" disabled={checking} onClick={()=>void reload()}>Обновить доступ</button>}
+    <h1>{title}</h1>
+  </header>;
+}
+export function StaffReadError({message,reload}:{message:string;reload:()=>Promise<void>}){
+  return <div className="tr-staff-read-error">
+    <p role="alert">{message}</p>
+    <button className="btn ghost" type="button" onClick={()=>void reload()}>Повторить загрузку</button>
+  </div>;
+}
