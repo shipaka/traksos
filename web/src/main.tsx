@@ -506,7 +506,7 @@ function App() {
     case 'economics': screen = <EconomicsPage />; break;
     case 'learn': screen = <PlatformIntro />; break;
     case 'trakbot': screen = <TrakBotChat />; break;
-    case 'air': screen = <DriverAir />; break;
+    case 'air': screen = <DriverAir club={b==='club'} />; break;
     case 'techbase': screen = (b === 'master'
       ? me.roles.some(r => ['master','service','admin','moderator'].includes(r))
       : me.roles.some(r => ['client','driver','master','tow','service','admin','moderator'].includes(r)))

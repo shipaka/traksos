@@ -216,13 +216,17 @@ try{
   const detailPath='**/api/insurance/requests/'+requestId;
   for(const closedStatus of ['cancelled','rejected']){
     const closedHandler=route=>route.fulfill({status:200,contentType:'application/json',
-      body:JSON.stringify({...openDetail,request:{...openDetail.request,status:closedStatus}})});
+      body:JSON.stringify({...openDetail,request:{...openDetail.request,status:closedStatus,insurance_stage:'offers_sent'},
+        proposals:[{id:'synthetic-closed-offer',company:'Архивный вариант',product:'ОСАГО',premium_kopecks:50000,description:'',coverage:''}]})});
     await clientPage.route(detailPath,closedHandler);
     await clientPage.reload();
     await clientPage.getByText('Заявка закрыта. История переписки доступна только для чтения.').waitFor();
     assert(await clientPage.locator('.insurance-chat-editor').count()===0,
       closedStatus+': client still sees a composer on a closed insurance case');
     await clientPage.getByRole('button',{name:/Показать переписку/}).waitFor();
+    assert(await clientPage.getByRole('button',{name:'Выбрать',exact:true}).count()===0,'Closed case still permits selecting an offer');
+    assert(await clientPage.getByRole('button',{name:'Оформить выбранный вариант'}).count()===0,'Closed case still permits purchase action');
+    assert(await clientPage.locator('.insurance-mobile-stage-map,.insurance-desktop-stage-map').count()===0,'Closed case still shows active stages');
     await clientPage.unroute(detailPath,closedHandler);
   }
   await clientPage.reload();

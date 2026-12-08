@@ -138,6 +138,7 @@ try{
   await page.getByText('Связь восстановлена').waitFor();
   assert(await page.getByRole('button',{name:'Повторить загрузку эфира'}).count()===0,
     'Retry button persisted after a successful GET');
+  assert(await page.getByRole('log').evaluate(el=>document.activeElement===el),'Retry did not focus restored log');
 
   // POST failure could mean the server accepted the message but the reply
   // was lost. NEVER replay it; keep draft and refresh history for review.
