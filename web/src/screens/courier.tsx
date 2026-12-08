@@ -158,6 +158,7 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
       <a href="#/support" className="courier-primary">Открыть обращения в поддержку</a>
       {active.map(j=><a className="courier-list-row" href={'#/courier/jobs/'+encodeURIComponent(j.id)} key={j.id}>
         Доставка №{j.orderNumber} · {STATUS[j.status]} <span aria-hidden="true">›</span></a>)}
+      {(activeCount??0)>active.length&&<a href="#/courier/jobs" className="courier-list-row">Все активные доставки · {activeCount}</a>}
     </>:<>
       {section==='home'&&<div className="courier-overview">
         <a href="#/courier/jobs"><small>Мои доставки</small><strong>{activeCount??'—'}</strong></a>
