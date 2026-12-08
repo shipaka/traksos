@@ -1,8 +1,9 @@
 /* Real courier role: approved 20 Nov twin Android screens. Never fake stops,
  * codes, locations, contact numbers, payments or customer receipt.
  */
-import {useEffect,useState} from 'react';
-import {get,put,post,onEvent} from '../api.ts';
+import {useState} from 'react';
+import {get,put,post} from '../api.ts';
+import {useCourierQueueRead,type CourierQueueView} from './courierQueueRead.ts';
 import {useAction,useLoad,useMe} from '../ui.tsx';
 import './courierApproved20261120.css';
 
@@ -93,8 +94,7 @@ function CourierJobLink({job,focus=false}:{job:CourierJob;focus?:boolean}){
     <a className="courier-primary" href={url}>Открыть доставку <span aria-hidden="true">›</span></a>
   </article>;
 }
-type QueueView='active'|'history';
-type QueuePage={view:QueueView;page:number;pageSize:number;total:number;items:CourierJob[]};
+type QueueView=CourierQueueView;
 function CourierQueue(){
   const [view,setView]=useState<QueueView>('active');
   const [page,setPage]=useState(1);
@@ -118,26 +118,12 @@ function CourierQueue(){
   </main>;
 }
 function CourierQueuePage({view,page,number,move}:{view:QueueView;page:number;number:string;move:(page:number)=>void}){
-  const [revision,setRevision]=useState(0);
-  const [result,setResult]=useState<{revision:number;data:QueuePage|null;error:boolean}|null>(null);
-  useEffect(()=>{
-    let live=true;
-    const path='/api/courier/jobs/page?'+new URLSearchParams({view,page:String(page),q:number});
-    get<QueuePage>(path).then(data=>{
-      if(!data||data.view!==view||data.page!==page||data.pageSize!==30||
-         !Number.isInteger(data.total)||data.total<0||!Array.isArray(data.items)||data.items.length>30)
-        throw Error('Invalid courier queue');
-      if(live)setResult({revision,data,error:false});
-    }).catch(()=>{if(live)setResult({revision,data:null,error:true});});
-    return ()=>{live=false;};
-  },[view,page,number,revision]);
-  useEffect(()=>onEvent(e=>{if(e.type==='shop'||e.type==='connection_restored')setRevision(r=>r+1);}),[]);
-  const current=result?.revision===revision?result:null;
-  if(!current)return <section className="courier-trip" role="status">Загружаем доставки…</section>;
-  if(current.error||!current.data)return <section className="courier-trip" role="alert">
+  const current=useCourierQueueRead<CourierJob>(view,page,number);
+  if(current.error)return <section className="courier-trip" role="alert">
     Не удалось загрузить доставки
-    <button className="courier-primary" type="button" onClick={()=>setRevision(r=>r+1)}>Повторить</button>
+    <button className="courier-primary" type="button" onClick={current.reload}>Повторить</button>
   </section>;
+  if(!current.data)return <section className="courier-trip" role="status">Загружаем доставки…</section>;
   const {total,items,pageSize}=current.data;
   const pages=Math.max(1,Math.ceil(total/pageSize));
   return <>
@@ -157,12 +143,13 @@ export function CourierDesk({section='home'}:{section?:'home'|'jobs'|'chat'}={})
 }
 function CourierDeskHome({section}:{section:'home'|'chat'}){
 
-  const tasks=useLoad<CourierJob[]>(()=>get('/api/courier/jobs'),[],e=>e.type==='shop');
+  const tasks=useCourierQueueRead<CourierJob>('active',1,'');
   // A failed refresh must not present previous delivery addresses as current.
-  const list=tasks.error?[]:(tasks.data??[]);
+  const list=tasks.data?.items??[];
   const active=list.filter(j=>CURRENT.has(j.status));
   const current=active[0];
-  const packages=active.reduce((n,j)=>n+j.items.reduce((s,i)=>s+(i.qty||0),0),0);
+  const packages=tasks.data?.totalUnits??null;
+  const activeCount=tasks.data?.total??null;
   return <main className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
     <div className="courier-role"><b><span className="courier-role-parcel" aria-hidden="true"><CourierParcelGlyph/></span> Курьер TrakSOS</b><CourierStatusSwitch/></div>
     <h1>{section==='chat'?'Связь по доставкам':'Рабочий стол'}</h1>
@@ -173,9 +160,9 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
         Доставка №{j.orderNumber} · {STATUS[j.status]} <span aria-hidden="true">›</span></a>)}
     </>:<>
       {section==='home'&&<div className="courier-overview">
-        <a href="#/courier/jobs"><small>Мои доставки</small><strong>{active.length}</strong></a>
-        <a href="#/courier/jobs"><small>Посылки</small><strong>{packages}</strong></a>
-        <a href="#/courier/jobs"><small>Остановки</small><strong>{active.length}</strong></a>
+        <a href="#/courier/jobs"><small>Мои доставки</small><strong>{activeCount??'—'}</strong></a>
+        <a href="#/courier/jobs"><small>Посылки</small><strong>{packages??'—'}</strong></a>
+        <a href="#/courier/jobs"><small>Остановки</small><strong>{activeCount??'—'}</strong></a>
       </div>}
       {(!tasks.data||tasks.error)?<section className="courier-trip" role={tasks.error?'alert':undefined}>
         <b>{tasks.error?'Не удалось загрузить доставки':'Загружаем текущие доставки…'}</b>
@@ -183,8 +170,8 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
       </section>:
         current
           ? <><CourierJobLink job={current} focus/>
-             {active.length>1&&<a className="courier-list-row" href="#/courier/jobs">
-               Ещё остановки · {active.length-1} <span aria-hidden="true">›</span></a>}</>
+             {(activeCount??0)>1&&<a className="courier-list-row" href="#/courier/jobs">
+               Ещё остановки · {(activeCount??0)-1} <span aria-hidden="true">›</span></a>}</>
           : <section className="courier-trip"><b>Назначенных доставок нет</b>
               <p>Новые доставки появятся здесь после назначения диспетчером. Нет выдуманных маршрутов без назначенной доставки.</p></section>}
       {current&&section==='home'&&directions(current.deliveryAddress)&&
