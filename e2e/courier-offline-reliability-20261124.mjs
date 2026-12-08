@@ -104,6 +104,7 @@ try{
   await pending('/api/courier/jobs/A',1);
   await respond('/api/courier/jobs/A',0,makeJob('A',111));
   await page.getByText('Тестовый адрес A').waitFor();
+  await page.getByRole('link',{name:'Открыть навигацию к получателю'}).waitFor();
   const code=page.getByRole('textbox',{name:'Шестизначный код вручения'});
   await code.fill('123456');
   await change('delivery','B');
@@ -127,8 +128,23 @@ try{
     throw Error('Cached private address visible after failed refresh');
   await page.getByRole('button',{name:'Повторить загрузку'}).click();
   await pending('/api/courier/jobs/C',3);
-  await respond('/api/courier/jobs/C',2,makeJob('C',333,'received'));
+  await respond('/api/courier/jobs/C',2,{...makeJob('C',333,'received'),receivedAt:'2026-11-24T10:15:00Z'});
   await page.getByText('Вручение подтверждено покупателем').waitFor();
+  await page.getByText(/Получено:.*24\.11\.2026.*13:15.*МСК/).waitFor();
+  for(const width of [320,1440]){
+    await page.setViewportSize({width,height:844});
+    if(await page.getByRole('link',{name:'Открыть навигацию к получателю'}).count())
+      throw Error('Closed delivery still offers navigation at '+width);
+    await page.getByText('Тестовый адрес C').waitFor();
+    await page.getByRole('link',{name:'Связаться с поддержкой по доставке'}).waitFor();
+  }
+  await change('delivery','cancelled');
+  await pending('/api/courier/jobs/cancelled',1);
+  await respond('/api/courier/jobs/cancelled',0,makeJob('cancelled',334,'cancelled'));
+  await page.getByText('Доставка отменена',{exact:true}).waitFor();
+  if(await page.getByRole('link',{name:'Открыть навигацию к получателю'}).count())
+    throw Error('Cancelled delivery still offers navigation');
+  await page.setViewportSize({width:390,height:844});
 
   // Late A response must not overwrite D after a route switch.
   await change('delivery','D');
