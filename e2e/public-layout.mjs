@@ -77,6 +77,38 @@ async function verifyMobileBrowserHome(page,suffix,width,mobile){
       suffix + ': hero carousel too small for touch: '+JSON.stringify(heroGeometry));
   }
   await verifyPage(page, suffix + ':home');
+  // Mobile guests must reach the same verified public map as PC guests.
+  if (width===320 || width===390) {
+    const opener=page.getByRole('button',{name:'Карта партнёров',exact:true});
+    const dialog=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+    const originalUrl=page.url();
+    let requests=0;
+    await page.route('**/api/public/partner-map',route=>{
+      requests++;
+      return route.fulfill({json:{source:'verified_stationary_opt_in',points:[]}});
+    });
+    await page.route('https://tile.openstreetmap.org/**',route=>route.abort());
+    try {
+      check(await opener.isVisible(),suffix+': mobile map opener hidden');
+      await opener.click();
+      await dialog.waitFor();
+      await dialog.getByText(/Пока нет СТО, разрешивших/).waitFor();
+      check(requests>0 && page.url()===originalUrl,suffix+': map did not use verified public endpoint in place');
+      check(await opener.getAttribute('aria-expanded')==='true',suffix+': map expanded state missing');
+      await dialog.getByRole('button',{name:'Закрыть карту'}).click();
+      await dialog.waitFor({state:'detached'});
+      check(await opener.evaluate(el=>document.activeElement===el),suffix+': map did not restore focus');
+      await opener.click();
+      await dialog.waitFor();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'detached'});
+      check(await opener.getAttribute('aria-expanded')==='false',suffix+': map did not close');
+    } finally {
+      await page.unroute('**/api/public/partner-map');
+      await page.unroute('https://tile.openstreetmap.org/**');
+    }
+    await verifyPage(page,suffix+':map-return');
+  }
   // Regression for the 20 Nov owner screenshot: benefits/insurance were
   // inline text and enormous icons even while the overall page did not scroll.
   if (width < 900) {
