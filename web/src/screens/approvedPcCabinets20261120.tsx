@@ -278,7 +278,7 @@ function CustomerDesk({owner}:{owner:boolean}){
         </Pane>
         <Pane title="Расходы на ремонт">
           <p>Завершённые заявки, счета и подтверждённые суммы доступны в истории заказов.</p>
-          <a className="approved-pc-small-link" href="#/orders">История затрат и заказов →</a>
+          <a className="approved-pc-small-link" href="#/orders/history">История затрат и заказов →</a>
           <p className="approved-pc-caveat">Без неподтверждённых начислений и сумм из демонстрационного макета.</p>
         </Pane>
       </div>
