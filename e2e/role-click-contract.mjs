@@ -7,7 +7,7 @@ export const expectedTabs=Object.freeze({
   insurer:['#/insurance','#/insurance/requests','#/insurance/chats','#/menu'],
   inspection:['#/inspections','#/menu'],
   courier:['#/courier','#/courier/jobs','#/support','#/menu'],
-  moderator:['#/moderation','#/support','#/menu'],
+  moderator:['#/moderation','#/moderation/support','#/menu'],
   admin:['#/admin','#/admin/section/orders','#/admin/section/people','#/menu']
 });
 export function assertRoleTabs(mode,actual){
@@ -24,6 +24,8 @@ export function assertRoleMenu(mode,links){
   if(links.includes('#/shop')!==allowedShop)throw Error(mode+': wrong shop visibility');
   if(mode!=='admin'&&links.some(x=>x.startsWith('#/admin/section/')))
     throw Error(mode+': administrator links exposed');
+  if(mode==='moderator'&&links.filter(x=>x==='#/moderation/support').length!==1)
+    throw Error(mode+': missing or duplicate work support queue');
   for(const href of ['#/profile','#/support','#/help']){
     if(!links.includes(href))throw Error(mode+': missing menu route '+href);
   }
@@ -42,7 +44,7 @@ export const desktopActions=Object.freeze({
   insurer:['#/profile'],
   inspection:['#/profile'],
   courier:['#/courier/jobs','#/support'],
-  moderator:['#/moderation/verify','#/support','#/profile'],
+  moderator:['#/moderation/verify','#/moderation/support','#/profile'],
   admin:['#/admin/section/orders','#/admin/section/support','#/profile']
 });
 export function assertDesktopActions(role,links,home){
