@@ -34,7 +34,7 @@ const bundle = await build({
         const [screen,setScreen]=useState('chat');
         window.__setBotMe=setMe; window.__setBotScreen=setScreen;
         return <C.Provider value={{me}}>
-          {screen==='chat'?<TrakBotChat/>:screen==='compact'?<TrakBotChat compact/>:<TechCodes/>}
+          {screen==='chat'?<TrakBotChat key="full"/>:screen==='compact'?<TrakBotChat key="compact" compact/>:<TechCodes/>}
         </C.Provider>;
       }
       createRoot(document.getElementById('root')).render(<TestApp/>);
