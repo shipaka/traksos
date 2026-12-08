@@ -36,8 +36,8 @@ const bundle=await build({
         const me={id:view.user,roles:['courier'],owner_id:null};
         return React.createElement(MeCtx.Provider,{
           value:{me,mode:'courier',reload:async()=>{},setMode:()=>{}}
-        },view.section==='desk'
-            ?React.createElement(CourierDesk,{section:'home'})
+        },view.section==='desk'||view.section==='jobs'
+            ?React.createElement(CourierDesk,{section:view.section==='jobs'?'jobs':'home'})
             :React.createElement(CourierDelivery,{id:view.id}));
       }
       createRoot(document.getElementById('root')).render(React.createElement(Test));
@@ -165,6 +165,37 @@ try{
     throw Error('Former courier address exposed during account switch');
   await respond('/api/courier/jobs/E',1,'forbidden',true);
   await page.getByText('Не удалось обновить назначенную доставку').waitFor();
+  // Page and account changes must never let a late old page become current.
+  await change('jobs','E','courier-two');
+  const qp=(view,page,q='')=>'/api/courier/jobs/page?'+new URLSearchParams({view,page:String(page),q});
+  const response=(view,page,total,items)=>({view,page,pageSize:30,total,items});
+  const active=qp('active',1),history=qp('history',1),second=qp('history',2);
+  await pending(active,1);
+  await respond(active,0,response('active',1,1,[makeJob('live',900)]));
+  await page.getByText('Доставка №900',{exact:true}).waitFor();
+  await page.getByText('1 ед. · Позиций: 1',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'История',exact:true}).click();
+  await pending(history,1);
+  await respond(history,0,response('history',1,105,
+    Array.from({length:30},(_,i)=>makeJob('archive-'+i,1000+i,'received'))));
+  await page.getByText('Найдено: 105 · страница 1 из 4',{exact:true}).waitFor();
+  if(await page.getByText('Доставка №900',{exact:true}).count())throw Error('Active item leaked into history');
+  await page.getByRole('button',{name:'Следующая страница'}).click();
+  await pending(second,1);
+  await page.getByRole('searchbox',{name:'Номер заказа'}).fill('42');
+  await page.getByRole('button',{name:'Найти',exact:true}).click();
+  const search=qp('history',1,'42');
+  await pending(search,1);
+  await respond(search,0,response('history',1,1,[makeJob('old',42,'received')]));
+  await page.getByText('Доставка №42',{exact:true}).waitFor();
+  await respond(second,0,response('history',2,105,[makeJob('stale',777,'received')]));
+  await page.getByText('Найдено: 1 · страница 1 из 1',{exact:true}).waitFor();
+  if(await page.getByText('Доставка №777',{exact:true}).count())throw Error('Late page replaced search');
+  await change('jobs','E','courier-three');
+  await pending(active,2);
+  if(await page.getByText('Доставка №42',{exact:true}).count())throw Error('Previous courier history visible');
+  await respond(active,1,response('active',1,0,[]));
+  await page.getByText('Найдено: 0 · страница 1 из 1',{exact:true}).waitFor();
   if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
   if((await page.evaluate(()=>window.__courierMock.posts.length))!==0)
     throw Error('Read-only test unexpectedly wrote delivery status or code');
