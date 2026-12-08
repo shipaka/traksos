@@ -23,7 +23,13 @@ export async function observeProviderCall<T>(observer:ProviderObserver|undefined
     return value;
   }catch(error){
     let outcome:ProviderOutcome='ambiguous';
-    try{outcome=classifyFailure(error);}catch{/* unknown remains ambiguous */}
+    try{
+      const classified=classifyFailure(error);
+      // A thrown call cannot be a confirmed success or a skipped delivery.
+      // Keep contradictory/invalid classifications ambiguous, not healthy.
+      if(classified==='rejected'||classified==='timeout'||classified==='ambiguous')
+        outcome=classified;
+    }catch{/* unknown remains ambiguous */}
     finish(outcome);
     throw error;
   }
