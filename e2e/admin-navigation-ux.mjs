@@ -73,6 +73,16 @@ try {
       if(await navigation.locator('.admin-nav-item').count()!==1 || !await navigation.getByRole('button',{name:label,exact:true}).isVisible())
         throw Error(width+'px: incorrect admin section alias '+query);
     }
+    // Exact abbreviations and everyday work vocabulary should rank the intended route first.
+    for(const [query,label] of [['ТО','Страхование и ТО'],['страховка','Страхование и ТО'],['права выдать','Регистрация и доступы'],['ошибки','Журнал ошибок'],['тикеты','Обращения'],['диспетчер','Распределение']]){
+      await search.fill(query);
+      const first=navigation.locator('.admin-nav-item').first();
+      if(await first.getAttribute('aria-label')!==label)
+        throw Error(width+'px: incorrect top-ranked admin section '+query);
+    }
+    await search.fill('ТО');
+    if(await navigation.locator('.admin-nav-item').count()!==1)
+      throw Error(width+'px: short abbreviation must not match unrelated word fragments');
     await search.fill('несуществующий раздел 123');
     if(await navigation.locator('.admin-nav-item').count()!==0 || !await navigation.getByText('Ничего не найдено. Попробуйте другое слово.',{exact:true}).isVisible())
       throw Error(width+'px: unknown query should show no results');
