@@ -2,7 +2,11 @@ import io
 import json
 import unittest
 
-from extract_autocom_ftdi import Framer, extract, decode_hex
+from extract_autocom_ftdi import Framer, extract, decode_hex, single_device_rows, validate_address, run
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+import tempfile
 
 class AutocomFtdiExtractTest(unittest.TestCase):
     def test_fragmented_interleaved_and_concatenated(self):
@@ -58,6 +62,60 @@ class AutocomFtdiExtractTest(unittest.TestCase):
         for raw in ("2", "xyz", "2a,"):
             with self.assertRaises(ValueError):
                 decode_hex(raw)
+
+
+class UsbDeviceIsolationTest(unittest.TestCase):
+    def test_one_address_preserves_existing_payload_rows(self):
+        rows = ["1\t4\t1\t0.001\t2a3230410d\t\n",
+                "1\t4\t2\t0.002\t\t2a4344502b0d\n"]
+        output = io.StringIO()
+        result = extract(single_device_rows(rows), output)
+        self.assertEqual(result["counts"]["TX_frames"], 1)
+        self.assertEqual(result["counts"]["RX_frames"], 1)
+
+    def test_rejects_mixed_missing_and_invalid_addresses(self):
+        first = "1\t4\t1\t0.001\t2a\t\n"
+        for second in ("1\t5\t2\t0.002\t\t0d\n",
+                       "2\t4\t2\t0.002\t\t0d\n",
+                       "\t4\t2\t0.002\t\t0d\n",
+                       "1\t0\t2\t0.002\t\t0d\n",
+                       "1\t4,5\t2\t0.002\t\t0d\n"):
+            with self.subTest(second=second):
+                with self.assertRaises(ValueError):
+                    list(single_device_rows([first, second]))
+        with self.assertRaises(ValueError):
+            list(single_device_rows([first], (1, 5)))
+        with self.assertRaises(ValueError):
+            validate_address(65536, 1)
+
+    def test_explicit_filter_and_cleanup_after_mixed_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture = Path(tmp) / "read.pcapng"
+            capture.write_bytes(b"synthetic capture")
+            out = Path(tmp) / "output"
+            args = SimpleNamespace(capture=str(capture), output=str(out),
+                                   tshark="tshark", bus=1, device=4)
+            def dissect(cmd, **kwargs):
+                self.assertIn("usb.bus_id == 1 && usb.device_address == 4", cmd[cmd.index("-Y")+1])
+                kwargs["stdout"].write("1\t4\t1\t0.001\t2a3230410d\t\n"
+                                       "1\t5\t2\t0.002\t\t2a4344502b0d\n")
+            with patch("extract_autocom_ftdi.subprocess.run", side_effect=dissect):
+                with self.assertRaises(ValueError):
+                    run(args)
+            self.assertFalse((out / "private-transcript.jsonl").exists())
+            self.assertFalse((out / "private-payload-chunks.jsonl").exists())
+            self.assertFalse((out / "summary.json").exists())
+
+    def test_partial_selector_rejected_before_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture = Path(tmp) / "read.pcapng"
+            capture.write_bytes(b"synthetic capture")
+            out = Path(tmp) / "output"
+            args = SimpleNamespace(capture=str(capture), output=str(out),
+                                   tshark="tshark", bus=1, device=None)
+            with self.assertRaises(ValueError):
+                run(args)
+            self.assertFalse(out.exists())
 
 if __name__ == "__main__":
     unittest.main()
