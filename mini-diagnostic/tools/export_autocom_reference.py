@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 from analyze_autocom_usb import MAX_CAPTURE, MAX_TEXT, MAX_FRAMES, tshark_args
 from autocom_capture_wizard import find_tshark
+from autocom_usb_evidence_review import digest, discover_address, selector
 
 MAX_ROWS = MAX_FRAMES * 4
 MAX_CHUNK = 65536
@@ -44,7 +45,7 @@ def iter_records(rows):
                 raise ValueError("Payload limit exceeded")
             yield {"row": index, "t_s": str(now), "dir": direction, "hex": data.hex().upper()}
 
-def export_rows(rows, target, bus, device):
+def export_rows(rows, target, bus, device, *, selection=None, capture_sha256=None):
     # Stage the whole result before writing the final file: do not leave a
     # misleading complete-looking transcript after parse or size errors.
     seen = set()
@@ -65,6 +66,10 @@ def export_rows(rows, target, bus, device):
                 meta = {"format":"TRAKSOS_CDP_USB_REFERENCE_V1", "bus":bus, "device":device,
                         "records":count, "source":"FTDI channel A dissected payload",
                         "verified_ecu":False, "replay_allowed":False}
+                if selection is not None:
+                    meta["selection"] = selection
+                if capture_sha256 is not None:
+                    meta["capture_sha256"] = capture_sha256
                 out.write((json.dumps(meta, separators=(",", ":"))+"\n").encode("ascii"))
                 while block := staged.read(65536):
                     out.write(block)
@@ -73,11 +78,36 @@ def export_rows(rows, target, bus, device):
             raise
     return count
 
+def select_address(exe, capture, auto, bus, device):
+    if auto:
+        if bus is not None or device is not None:
+            raise ValueError("Choose automatic or explicit USB selection, not both")
+        return (*discover_address(exe, capture), "descriptor_candidate")
+    if bus is None or device is None:
+        raise ValueError("Specify both bus and device, or use --auto")
+    selector(bus, device)
+    return bus, device, "operator_selected"
+
+def export_capture(exe, capture, target, *, auto=False, bus=None, device=None):
+    original = digest(capture)
+    bus, device, mode = select_address(exe, capture, auto, bus, device)
+    with tempfile.TemporaryFile(mode="w+b") as rows:
+        subprocess.run(tshark_args(exe, capture, bus, device),
+                       stdout=rows, stderr=subprocess.PIPE, timeout=60, check=True)
+        if rows.tell() > MAX_TEXT:
+            raise ValueError("Input limit exceeded")
+        if digest(capture) != original:
+            raise ValueError("Capture changed during analysis")
+        rows.seek(0)
+        return export_rows((line.decode("ascii") for line in rows), target, bus, device,
+                           selection=mode, capture_sha256=original.hex())
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
-    parser.add_argument("--bus", required=True, type=int)
-    parser.add_argument("--device", required=True, type=int)
+    parser.add_argument("--bus", type=int)
+    parser.add_argument("--device", type=int)
+    parser.add_argument("--auto", action="store_true", help="Require a unique CDP+ USB descriptor candidate")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     exe = find_tshark()
@@ -88,14 +118,8 @@ def main():
     if args.output.suffix.lower() != ".jsonl" or args.output.exists():
         parser.error("Choose a new private .jsonl file")
     try:
-        with tempfile.TemporaryFile(mode="w+b") as rows:
-            subprocess.run(tshark_args(exe,args.capture,args.bus,args.device),
-                           stdout=rows,stderr=subprocess.PIPE,timeout=60,check=True)
-            if rows.tell() > MAX_TEXT:
-                raise ValueError("Input limit exceeded")
-            rows.seek(0)
-            count = export_rows((line.decode("ascii") for line in rows),
-                                args.output,args.bus,args.device)
+        count = export_capture(exe, args.capture, args.output, auto=args.auto,
+                               bus=args.bus, device=args.device)
         print(f"Private reference exported: {count} payload chunks. Not a verified protocol or replay script.")
     except (ValueError, UnicodeError, OSError, subprocess.SubprocessError) as exc:
         parser.error(f"Reference export failed: {type(exc).__name__}")
