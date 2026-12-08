@@ -133,6 +133,17 @@ has_traksos_focus() {
   [[ "$focus" != *$'\n'* ]] || return 1
   grep -Eq '^[[:space:]]*mCurrentFocus=Window\{[^}]*[[:space:]]ru\.traksos\.app\.preview/(ru\.traksos\.app\.MainActivity|\.MainActivity)[[:space:]]*\}[[:space:]]*$' <<< "$focus"
 }
+# Only an unambiguous system launcher ANR over this exact Activity is
+# eligible for the existing emulator-only recovery.
+has_launcher_anr_over_traksos() {
+  local dump focus app
+  dump=$(cat)
+  focus=$(grep -E '^[[:space:]]*mCurrentFocus=' <<< "$dump") || return 1
+  app=$(grep -E '^[[:space:]]*mFocusedApp=' <<< "$dump") || return 1
+  [[ "$focus" != *$'\n'* && "$app" != *$'\n'* ]] || return 1
+  grep -Eq '^[[:space:]]*mCurrentFocus=Window\{[^}]*[[:space:]]Application Not Responding: com\.google\.android\.apps\.nexuslauncher\}[[:space:]]*$' <<< "$focus" &&
+    grep -Eq '^[[:space:]]*mFocusedApp=ActivityRecord\{[^}]*[[:space:]]ru\.traksos\.app\.preview/(ru\.traksos\.app\.MainActivity|\.MainActivity)([[:space:]][^}]*)?\}[[:space:]]*$' <<< "$app"
+}
 has_traksos_runtime_error() {
   grep -Eq 'Process: ru\.traksos\.app\.preview([:,[:space:]]|$)|am_(anr|crash).*[,[:space:]]ru\.traksos\.app\.preview(:[^,[:space:]]+)?[,[:space:]]'
 }
@@ -149,6 +160,15 @@ verify_gate_controls() {
      has_traksos_focus <<< "$good"$'\n'"$overlay" ||
      has_traksos_focus <<< "$underlying"; then
     echo 'FAIL: foreground gate negative/positive controls'
+    return 1
+  fi
+  local launcher='  mCurrentFocus=Window{abc u0 Application Not Responding: com.google.android.apps.nexuslauncher}'
+  if ! has_launcher_anr_over_traksos <<< "$launcher"$'\n'"$underlying" ||
+     has_launcher_anr_over_traksos <<< "$overlay"$'\n'"$underlying" ||
+     has_launcher_anr_over_traksos <<< "$launcher" ||
+     has_launcher_anr_over_traksos <<< "$launcher"$'\n'"$good"$'\n'"$underlying" ||
+     has_launcher_anr_over_traksos <<< "$launcher"$'\n  mFocusedApp=ActivityRecord{abc u0 other.package/.MainActivity}'; then
+    echo 'FAIL: launcher ANR recovery parser controls'
     return 1
   fi
   if ! has_traksos_runtime_error <<< 'E AndroidRuntime: Process: ru.traksos.app.preview, PID: 42' ||
@@ -169,12 +189,23 @@ require_traksos_foreground() {
     adb_bounded 12s shell dumpsys input >> android-compositor-diagnostics.log 2>&1 || true
     return 1
   }
+  # The launcher can fail again between the earlier recovery and the
+  # pre-capture checkpoint (observed on API35). Recover once, then require
+  # fresh native focus before taking any evidence screenshot. Never recover
+  # after capture: a potentially overlaid screenshot must not pass.
+  if [[ "$phase" == *-before-pixels && "${sdk_level:-0}" -ge 34 ]] &&
+     has_launcher_anr_over_traksos <<< "$windows"; then
+    echo "INFO: recurring system launcher ANR at $phase; one bounded recovery"
+    recover_launcher_anr "$phase" || return 1
+    windows="$(read_focus_dump "$phase-post-recovery")" || return 1
+  fi
   {
     printf '\n--- foreground checkpoint: %s ---\n' "$phase"
     grep -E 'mCurrentFocus=|mFocusedApp=' <<< "$windows" || true
   } >> android-compositor-diagnostics.log
   if ! has_traksos_focus <<< "$windows"; then
     echo "FAIL: TrakSOS Activity does not own the focused window ($phase)"
+    grep -E '^[[:space:]]*mCurrentFocus=|^[[:space:]]*mFocusedApp=' <<< "$windows" || true
     return 1
   fi
   echo "APK_FOREGROUND_CONFIRMED=$phase" >> runtime-ready.log
