@@ -4,7 +4,7 @@ import { bad, forbidden } from '../http/router.ts';
 import { config } from '../config.ts';
 import { maskPhones } from '../util.ts';
 import { resolveGuideDestination } from './trakbotGuide.ts';
-import { canUseGroundedAi, groundedAiAnswer, neutralAiAnswer } from './trakbotAi.ts';
+import { canUseGroundedAi, groundedAiAnswer, neutralAiAnswer, dtcProvenance } from './trakbotAi.ts';
 import { offlineSmallTalk } from './trakbotOfflineTalk.ts';
 
 export interface VehicleContext {
@@ -51,7 +51,7 @@ export function composeTrakBotReply(
   const incompatibleEcu = nonGenericDtcContext(input, context);
   const unsupportedProtocol = SPN_PATTERN.test(input) || /\bFMI\b/i.test(input);
   if (unsupportedProtocol) {
-    return 'Понял, это формат грузовой диагностики. Напиши SPN и FMI полностью, марку, двигатель и блок. В текущей базе нет подтверждённой расшифровки именно этой ошибки J1939 — наугад не дам. Если точной карточки нет, лучше подключить специалиста.' + safety;
+    return 'Понял, это формат грузовой диагностики. Напиши SPN и FMI полностью, марку, двигатель и блок. Расшифровка формата SPN/FMI (J1939) пока не поддерживается в этом чате; подтверждённой карточки именно этой ошибки не показано — наугад не дам. Если точной карточки нет, лучше подключить специалиста.' + safety;
   }
   if (codes.length) {
     if (incompatibleEcu) {
@@ -65,9 +65,7 @@ export function composeTrakBotReply(
       const name = row.title_ru || row.title_en;
       const description = row.detail_ru ||
         (row.detail_en ? 'Есть английское описание в источнике, но русский технический перевод ещё не проверен.' : '');
-      const verification = row.review_state === 'unverified'
-        ? ' Значение из внешнего справочника ещё не перепроверено.' : '';
-      return code + ' — ' + name + '. ' + description + verification;
+      return code + ' — ' + name + '. ' + description + '\n' + dtcProvenance(row);
     });
     const followup = expert
       ? 'Для дальнейшего разбора нужны версия блока, условия появления, текущие параметры и проведённые измерения. Назови их — отделим факты от предположений.'
