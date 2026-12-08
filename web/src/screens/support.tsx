@@ -111,7 +111,7 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
       </div>}
       {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
       {localError && <p className="note" role="alert">{localError}</p>}
-      <button type="button" className="btn" disabled={busy || (deliveryId&&!confirmedDelivery) || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
         if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;
         sendingRef.current = true;
         setLocalError('');
