@@ -263,6 +263,25 @@ test('courier: paged history finds older deliveries without crossing courier sco
   assert.equal((await read('view=history&q=invalid')).status,400);
   const legacy=ok(await t.api('GET','/api/courier/jobs',undefined,courier.token));
   assert.equal(legacy.length,100,'installed clients retain legacy response contract');
+  // More than 100 active assignments: authoritative totals must cover all
+  // rows, not just the first 30 preview records or the old 100-row array.
+  await t.db.query(`
+    with orders as (
+      insert into shop_orders(client_id,created_by,status,items,goods_total,delivery,total,address)
+      select $1,$1,'ready','[{"qty":2},{"qty":3}]'::jsonb,0,'delivery',0,'Учебный адрес'
+      from generate_series(1,105) returning id
+    ) insert into shop_courier_deliveries(shop_order_id,courier_id,assigned_by,status)
+      select id,$2,$3,'assigned' from orders`,[buyer.id,courier.id,admin.id]);
+  const active=ok(await read('view=active'));
+  assert.equal(active.total,105);
+  assert.equal(active.items.length,30);
+  assert.equal(active.totalUnits,525);
+  const activeLast=ok(await read('view=active&page=4'));
+  assert.equal(activeLast.total,105);
+  assert.equal(activeLast.totalUnits,525);
+  assert.equal(activeLast.items.length,15);
+  assert.equal(ok(await read('view=active',other.token)).totalUnits,0);
+  assert.equal(ok(await read('view=history')).totalUnits,0);
   await t.db.query("update users set roles=array['client']::text[] where id=$1",[courier.id]);
   assert.equal((await read('view=history')).status,403);
  }finally{await t.close();}
