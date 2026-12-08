@@ -86,3 +86,6 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS: trailer garage loading, archive filter, single write, refresh failure, revision and session isolation');
 }finally{await browser.close();}
+
+// Also verify the actual expanded timeline under delayed and malformed reads.
+await import('./trailer-timeline-scope.mjs');
