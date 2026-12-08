@@ -39,7 +39,35 @@ test('performer list retains older accepted jobs independently of the 100-row hi
       assert.equal(completed.length,100);
       assert.deepEqual(rows.slice(0,100).map((o:any)=>o.id),completed.map((o:any)=>o.id));
       assert.equal((await t.api('GET','/api/orders/'+active,undefined,worker.token)).status,200);
+      const pageRoute='/api/performer/orders/page';
+      const activePage=ok(await t.api('GET',pageRoute,undefined,worker.token));
+      assert.deepEqual(activePage.items.map((o:any)=>o.id),[active]);
+      assert.equal(activePage.hasNext,false);
+      const pages:any[]=[];
+      for(let page=1;page<=4;page++){
+        const result=ok(await t.api('GET',pageRoute+'?view=history&page='+page,undefined,worker.token));
+        assert.equal(result.page,page);
+        assert.equal(result.pageSize,30);
+        assert.equal(result.hasNext,page<4);
+        assert.equal(result.items.length,page<4?30:13);
+        pages.push(...result.items);
+      }
+      assert.equal(new Set(pages.map(o=>o.id)).size,103);
+      assert.ok(pages.every(o=>o.status==='completed'&&o.performer_id===worker.id));
+      assert.deepEqual(pages.slice(0,100).map(o=>o.id),completed.map((o:any)=>o.id));
+      const oldest=pages[102];
+      const search=ok(await t.api('GET',pageRoute+'?view=history&q='+oldest.number,undefined,worker.token));
+      assert.deepEqual(search.items.map((o:any)=>o.id),[oldest.id]);
+      assert.equal(search.hasNext,false);
+      const foreign=fixtures.find(x=>x.worker.id!==worker.id)!;
+      const foreignRow=await t.db.one<{number:number}>('select number from orders where id=$1',[foreign.active]);
+      const hidden=ok(await t.api('GET',pageRoute+'?q='+foreignRow!.number,undefined,worker.token));
+      assert.deepEqual(hidden.items,[]);
+      for(const query of ['page=0','page=100001','page=1&page=2','view=bad','q=-1','q=2147483648','performerId='+foreign.worker.id])
+        assert.equal((await t.api('GET',pageRoute+'?'+query,undefined,worker.token)).status,400);
+
     }
+    assert.equal((await t.api('GET','/api/performer/orders/page',undefined,client.token)).status,403);
     const clientRows = ok(await t.api('GET','/api/orders',undefined,client.token));
     assert.equal(clientRows.length,100,'client list preserves its existing limit');
   } finally { await t.close(); }
