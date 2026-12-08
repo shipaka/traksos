@@ -81,11 +81,13 @@ export class SupportService {
       (ids,notice)=>this.notifier.deliverStored(ids,{type:'support',ticketId:notice.data.ticketId},notice));
   }
 
-  async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number }) {
+  async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number; deliveryId?: string }) {
     const text = p.text.trim();
     if (text.length < 3) throw bad('empty', 'Опишите, что случилось');
     // The stored body and notification preview share one redacted version.
     const safeText = maskPhones(text).text;
+    if (p.deliveryId && (p.orderId || p.ledgerEntryId !== undefined)) throw bad('context', 'Выберите один контекст обращения');
+    if (p.deliveryId) return this.openDelivery(user, p.deliveryId, p.topic, safeText);
     let number: number | null = null;
     // Вопрос по конкретной операции: начисление, списание, выплата — поддержка увидит её целиком
     if (p.ledgerEntryId) {
@@ -173,6 +175,32 @@ export class SupportService {
     return this.thread(user, t!.id);
   }
 
+  private async openDelivery(user: AuthUser, deliveryId: string, topic: string, safeText: string) {
+    // The assignment and ticket creation share a transaction; reassignment
+    // cannot occur between the ownership check and the initial message.
+    const result = await this.db.tx(async q => {
+      const delivery = await q.one<{ number: number }>(
+        `select o.number from shop_courier_deliveries d join shop_orders o on o.id=d.shop_order_id
+          where d.id=$1 and d.courier_id=$2 and exists(
+            select 1 from users u where u.id=$2 and u.status='active' and u.deleted_at is null
+              and u.delete_requested_at is null and u.admin_preview_until is null and 'courier'=any(u.roles))
+          for update of d`, [deliveryId, user.id]);
+      if (!user.roles.includes('courier') || !delivery) throw notFound('Доставка не назначена этому курьеру');
+      const created = await q.one<{ id: string; number: number }>(
+        `insert into support_tickets(user_id, delivery_id, delivery_number, topic, sla_deadline_at)
+          values ($1,$2,$3,$4,$5) returning id, number`,
+        [user.id, deliveryId, delivery.number, topic.slice(0, 80), new Date(this.now().getTime() + 3_600_000)]);
+      await q.query('insert into support_messages(ticket_id, sender_id, body) values ($1,$2,$3)',
+        [created!.id, user.id, safeText]);
+      return created!;
+    });
+    await this.notifier.notify(await this.intakeStaffIds(), { type: 'support', ticketId: result.id }, {
+      kind: 'normal', title: maskPhones(`Обращение №${result.number}: ${topic}`).text,
+      body: safeText.slice(0, 100), data: { ticketId: result.id },
+    });
+    return this.thread(user, result.id);
+  }
+
   async post(user: AuthUser, ticketId: string, body: string) {
     await this.mustSee(user, ticketId);
     const text = body.trim();
@@ -258,7 +286,7 @@ export class SupportService {
 
   async mine(user: AuthUser) {
     return this.db.query(
-      `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.created_at, t.updated_at,
+      `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.delivery_id, t.delivery_number, t.created_at, t.updated_at,
               (select body from support_messages m where m.ticket_id=t.id order by m.id desc limit 1) as last
          from support_tickets t left join orders o on o.id=t.order_id where t.user_id=$1 order by t.updated_at desc limit 50`, [user.id]);
   }
@@ -266,7 +294,7 @@ export class SupportService {
   /** Очередь: сначала открытые, где последнее слово за пользователем */
   async queue(status: 'open' | 'closed' = 'open') {
     return this.db.query(
-      `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.created_at, t.updated_at,
+      `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.delivery_id, t.delivery_number, t.created_at, t.updated_at,
               u.id as user_id, u.name, u.phone, a.name as assignee_name,
               t.sla_deadline_at, t.first_staff_reply_at, t.sla_overdue_at,
               (select body from support_messages m where m.ticket_id=t.id order by m.id desc limit 1) as last,
@@ -304,7 +332,8 @@ export class SupportService {
       ...(diagnosticCapability ? { diagnosticCapability } : {}),
       createdAt: t.created_at, slaDeadlineAt: t.sla_deadline_at,
       firstStaffReplyAt: t.first_staff_reply_at, slaOverdueAt: t.sla_overdue_at,
-      order, author, messages, entry };
+      order, author, messages, entry,
+      ...(t.delivery_number != null ? { delivery: { id: t.delivery_id, number: t.delivery_number } } : {}) };
   }
 
   private async mustSee(user: AuthUser, ticketId: string) {
