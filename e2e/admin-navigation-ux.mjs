@@ -279,7 +279,7 @@ try {
         const r=el.getBoundingClientRect();
         const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
         return {top:r.top,bottom:r.bottom,viewport:innerHeight,
-          clickable:!!hit&&(hit===el||el.contains(hit)),scrollY:scrollY,
+          clickable:!!hit&&(hit===el||el.contains(hit)),hit:hit?{tag:hit.tagName,classes:String(hit.className),text:hit.textContent?.trim().slice(0,100)}:null,scrollY:scrollY,
           pageWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
       });
       if(geometry.top<0||geometry.bottom>geometry.viewport||!geometry.clickable||geometry.scrollY>2||geometry.pageWidth>geometry.viewportWidth+3)

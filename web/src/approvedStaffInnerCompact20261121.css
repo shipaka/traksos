@@ -144,3 +144,9 @@ html.traksos-browser .app.role-admin
    padding-bottom:0!important;
  }
 }
+/* First-use cookie notice must not cover the support queue. Keep it accessible in the footer flow. */
+@media(max-width:899px) and (max-height:700px){
+ html.traksos-browser .app.role-admin:has(.tr-inner-hero[data-route="admin/section/support"]) .site-footer > .banner{
+   position:static!important;inset:auto!important;max-height:none;overflow:visible;
+ }
+}
