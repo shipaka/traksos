@@ -329,3 +329,15 @@ test('GPS delivery course is limited to mobile workers and does not promise back
   for(const role of ['owner','driver','service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'performer-gps-acknowledgment'),null);
 });
+
+
+test('live invitation course distinguishes expiry, bidding mode and current access',()=>{
+  const id='live-invitation-access';
+  const course=allowedScenario('master',id);
+  assert.ok(course);
+  assert.ok(allowedScenario('tow',id));
+  assert.equal(allowedScenario('owner',id),null);
+  assert.match(course.steps[0].why,/отменённые и просроченные звонки не восстанавливаются/);
+  assert.match(course.steps[1].why,/автоматические торги после срока закрываются/);
+  assert.match(course.steps[2].why,/текущей ролью и состоянием аккаунта/);
+});
