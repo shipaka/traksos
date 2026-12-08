@@ -1,0 +1,500 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F00",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Сбой ЭБУ или заводского программирования",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Сбой управления или конфигурации",
+      "titleEn": "Control or configuration fault",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F00 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "В этой редакции F00 относится к блоку управления или его программированию, но один короткий код не доказывает неисправность блока.",
+          "location": null,
+          "checks": "Записать способ отображения кода и полный отчёт считывания. Сверить питание и, если установлен пульт W-bus, состояние связи с ним до решения о замене блока.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "This edition groups controller and programming faults under F00. The short code alone does not establish a failed controller.",
+          "location": null,
+          "checks": "Record how the code was displayed and retain the complete readout. Verify the supply and, if a W-bus control is fitted, its communication before considering controller replacement.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F01",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Не удалось разжечь пламя",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Не разгорелось пламя при запуске",
+      "titleEn": "Flame did not establish at start",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F01 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Отопитель не перешёл от пуска к устойчивому горению. Это не то же самое, что F02 после начала работы.",
+          "location": null,
+          "checks": "На выключенном отопителе проверить наличие топлива и заметные повреждения или засорение доступных воздухозаборных и выпускных линий. При запахе топлива, дыме или повторении прекратить попытки запуска и обратиться в сервис.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: воздух обогрева, воздух горения и выхлоп, топливная линия — разные контуры. Условно, не монтажная схема."
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "The heater failed to establish combustion at start, unlike F02 after heating was underway.",
+          "location": null,
+          "checks": "With the heater off, check fuel availability and look for visible damage or obstruction at accessible intake and exhaust lines. Stop attempting starts if there is a fuel smell, smoke or a recurring fault; arrange service.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: separate heating air, combustion air/exhaust and fuel paths. Functional only, not an installation drawing."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F02",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Пламя погасло, повторный запуск безуспешен",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Пламя погасло во время работы",
+      "titleEn": "Flame lost while heating",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F02 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Горение началось, но прервалось, и автоматический повторный пуск его не восстановил.",
+          "location": null,
+          "checks": "Зафиксировать, сколько отопитель проработал и были ли одновременно просадка питания или низкий уровень топлива. Линии осматривать только после остывания; при повторении не запускать снова до проверки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: воздух обогрева, воздух горения и выхлоп, топливная линия — разные контуры. Условно, не монтажная схема."
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "Combustion began but stopped, and an automatic restart did not restore it.",
+          "location": null,
+          "checks": "Record the time to shutdown and whether low supply or low fuel coincided with it. Inspect accessible lines only after cooldown; avoid further starts until a recurring fault has been checked.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: separate heating air, combustion air/exhaust and fuel paths. Functional only, not an installation drawing."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F03",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Длительное превышение напряжения питания",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Питание вне нормы: требуется уточнение",
+      "titleEn": "Supply fault: identify the direction",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F03 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Таблица Fxx в этой редакции описывает длительное превышение напряжения. В другой документации Webasto показание F03 встречается и вместе с 84h, которое таблица WTT трактует как пониженное напряжение. Без уточнения источника и кода нельзя назвать направление.",
+          "location": null,
+          "checks": "Записать код с экрана и подробный код WTT раздельно, сверить номинал с шильдиком и проверить цепь питания по документации установки. Не подбирать порог или предохранитель по коду F03.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "This workshop Fxx table describes sustained overvoltage. Other Webasto documentation pairs the F03 display label with 84h, which the WTT table describes as undervoltage. Establish the display source and full fault first.",
+          "location": null,
+          "checks": "Record the display code separately from the detailed WTT fault, identify nominal voltage from the label and have the supply checked against the installation documentation. Do not select thresholds or fuse sizes from F03.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F04",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Пламя обнаружено до начала горения",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Сигнал пламени до розжига",
+      "titleEn": "Flame indication before ignition",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F04 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Контроллер зарегистрировал сигнал пламени до штатной фазы горения. Это не подтверждает, что в камере действительно было пламя.",
+          "location": null,
+          "checks": "Не повторять попытки запуска, особенно при запахе топлива или дыме. Передать сервису фазу появления ошибки и полный отчёт для проверки системы контроля пламени и горения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: воздух обогрева, воздух горения и выхлоп, топливная линия — разные контуры. Условно, не монтажная схема."
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "The controller saw a flame signal before the expected combustion phase. That does not prove a flame was physically present.",
+          "location": null,
+          "checks": "Do not repeat starts, particularly if there is smoke or a fuel smell. Give the service technician the phase in which the fault appeared and the complete readout to assess flame monitoring and combustion.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: separate heating air, combustion air/exhaust and fuel paths. Functional only, not an installation drawing."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F05",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Обрыв или замыкание на плюс цепи контроля пламени",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Цепь контроля пламени",
+      "titleEn": "Flame monitoring circuit",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F05 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Зарегистрирован обрыв или контакт с плюсом питания в цепи контроля пламени. Это электрическая неисправность, а не указание на потерю пламени.",
+          "location": null,
+          "checks": "На остывшем и обесточенном отопителе осмотреть доступный жгут на следы перетирания и влаги. Проверку самого элемента и проводки выполнять по схеме исполнения, не по общей карточке F05.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "The circuit was reported open or shorted to the positive supply. This is an electrical fault, not a flame-loss indication.",
+          "location": null,
+          "checks": "With the unit cooled and isolated, inspect accessible harness areas for abrasion or moisture. Use the edition-specific diagram to check the component and circuit; the F05 label is not a pinout.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F06",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Обрыв или замыкание на плюс датчика температуры",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Цепь датчика температуры воздуха",
+      "titleEn": "Air temperature sensor circuit",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F06 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Блок обнаружил обрыв или контакт с плюсом на входе датчика температуры. Возможно внутреннее или внешнее исполнение; это не датчик защиты от перегрева из F11.",
+          "location": null,
+          "checks": "Установить, задействован ли внешний датчик. У внешнего осмотреть доступный разъём и жгут после отключения питания; не менять внутренний датчик по одному F06.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "The temperature input is reported open or shorted to supply. It can be internal or external, and is distinct from the overheat protection sensor in F11.",
+          "location": null,
+          "checks": "Identify whether an external sensor is installed. If fitted, check its accessible connector and harness after isolating power; F06 alone is not a reason to replace the internal sensor.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F07",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Обрыв или замыкание на плюс цепи дозирующего насоса",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Цепь дозирующего насоса",
+      "titleEn": "Metering pump circuit",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F07 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Обрыв или контакт с плюсом в электрической цепи насоса; сам по себе код не устанавливает, есть ли топливо в магистрали.",
+          "location": null,
+          "checks": "Различать топливную трубку и проводку насоса. Если не пахнет топливом и отопитель остыл, осмотреть доступный разъём при отключённом питании. Не подавать питание на насос напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: воздух обогрева, воздух горения и выхлоп, топливная линия — разные контуры. Условно, не монтажная схема."
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "An open or short to supply is indicated in the pump circuit. The code does not establish whether fuel is present in the line.",
+          "location": null,
+          "checks": "Distinguish the fuel line from the pump harness. Where there is no fuel smell and the heater has cooled, inspect the accessible connector with power isolated. Do not feed the pump directly.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: separate heating air, combustion air/exhaust and fuel paths. Functional only, not an installation drawing."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F08",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Перегрузка, замыкание на массу или блокировка вентилятора",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Привод вентилятора или блокировка",
+      "titleEn": "Fan circuit or obstruction",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F08 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Один код здесь объединяет перегрузку привода, замыкание на массу или механическую блокировку. Он не указывает, какую именно крыльчатку задевает.",
+          "location": null,
+          "checks": "На остывшем отопителе проверить доступные решётки на очевидное перекрытие. Для разделения механики и электрической части нужен подробный отчёт и проверка сервиса; не проворачивать вентилятор под питанием.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: воздух обогрева, воздух горения и выхлоп, топливная линия — разные контуры. Условно, не монтажная схема."
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "This code groups motor overload, a short to ground, or mechanical inhibition. It does not specify which fan wheel is snagging.",
+          "location": null,
+          "checks": "With the heater cool, check accessible grilles for obvious blockage. Distinguish electrical from mechanical causes using detailed diagnostics and service inspection; do not turn the fan while powered.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: separate heating air, combustion air/exhaust and fuel paths. Functional only, not an installation drawing."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F09",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Обрыв или замыкание на плюс цепи накаливания",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Цепь элемента накала",
+      "titleEn": "Glow element circuit",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F09 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Для дизельного исполнения D карточка относится к цепи накала: обрыв либо контакт с плюсом. Не переносить на него проверку бензинового узла зажигания.",
+          "location": null,
+          "checks": "Сверить дизельное исполнение по шильдику. Измерение низкого сопротивления требует подходящего прибора и документации на конкретный элемент; не проверять прямой подачей питания.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "For diesel D this entry concerns the glow circuit: open or short to supply. Do not apply a petrol ignition check to it.",
+          "location": null,
+          "checks": "Confirm diesel D from the label. Low-resistance testing requires suitable equipment and documentation for the fitted part; do not apply direct power as a test.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F10",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Защита от перегрева сработала",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Сработала защита от перегрева",
+      "titleEn": "Overheat protection tripped",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F10 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Контроллер зарегистрировал срабатывание защиты. Это не то же, что электрический обрыв в F11 или оценка скорости нагрева в F14.",
+          "location": null,
+          "checks": "Выключить отопитель штатно и дать остыть. Проверить, не закрыты ли снаружи вход и выход тёплого воздуха. Не обходить защиту и не запускать повторно при повторении или повреждении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: воздух обогрева, воздух горения и выхлоп, топливная линия — разные контуры. Условно, не монтажная схема."
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "The controller recorded an overheat protection event. It differs from the circuit problem in F11 or temperature rise monitoring in F14.",
+          "location": null,
+          "checks": "Shut down using the normal controls and let the unit cool. Check for externally blocked heating-air inlet/outlet. Do not defeat protection or restart if the issue recurs or damage is apparent.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "webasto-stc-d-flows.svg: separate heating air, combustion air/exhaust and fuel paths. Functional only, not an installation drawing."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F11",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Обрыв или замыкание на плюс датчика перегрева",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "titleRu": "Цепь датчика перегрева",
+      "titleEn": "Overheat sensor circuit",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 27 / F11 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Блок зарегистрировал обрыв или контакт с плюсом в измерительной цепи датчика защиты. Одним кодом фактический перегрев не установлен.",
+          "location": null,
+          "checks": "Не перемыкать датчик и не использовать отопитель с неисправной защитой. После остывания осмотреть доступный жгут; проверку датчика выполнить по точному исполнению.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "The controller detected an open or short to supply in the protection sensor circuit. This code alone does not establish actual overheating.",
+          "location": null,
+          "checks": "Do not bridge the sensor or run the heater with ineffective protection. After cooldown, inspect accessible harness sections and verify the sensor against the fitted edition.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F12",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Отопитель заблокирован",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=28",
+      "titleRu": "Включена блокировка отопителя",
+      "titleEn": "Heater is locked out",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 28 / F12 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Это состояние защиты, а не самостоятельный диагноз. Причина может быть записана в соседних или более ранних ошибках.",
+          "location": null,
+          "checks": "Сохранить список ошибок и этапы появления до очистки. Устранение причины и разрешённое восстановление поручить сервису; карточка не даёт способа обхода блокировки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "This is a protection state, not the underlying diagnosis. Earlier or accompanying fault entries can identify the cause.",
+          "location": null,
+          "checks": "Preserve the complete fault history and trigger conditions before any clearing. Have the cause resolved and an authorized recovery performed by service; this card provides no bypass.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F14",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Недостаточный рост температуры при запуске; проверить установку датчика",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=28",
+      "titleRu": "Недостаточный рост температуры на пуске",
+      "titleEn": "Insufficient temperature rise at start",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 28 / F14 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Температура на датчике защиты менялась медленнее ожидаемого. Положение датчика проверяется отдельно; код не доказывает его электрический обрыв.",
+          "location": null,
+          "checks": "Отметить недавний ремонт отопителя или замену датчика. Сервису проверить посадку по документации точного исполнения и исключить проблему подачи топлива; не разбирать узел горячим.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "The protection sensor reported a slower-than-expected rise at start. Sensor seating needs its own check; this code does not establish an electrical open.",
+          "location": null,
+          "checks": "Note any recent heater work or sensor replacement. Have service verify seating against the fitted edition and rule out fuel delivery issues; do not dismantle a hot unit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F15",
+      "package": "mercedes-webasto-stc-w37.json",
+      "expectedDescription": "Обрыв или замыкание на плюс потенциометра задания",
+      "sourceUrl": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=28",
+      "titleRu": "Цепь регулятора заданной температуры",
+      "titleEn": "Temperature setpoint control circuit",
+      "editorial": {
+        "sourceLocator": "Workshop / PDF 28 / F15 / all",
+        "ru": {
+          "scope": "Webasto Air Top 2000 STC D (дизель), показание Fxx или мигание, таблица мастерской 5.5. Не код WTT/HEX, не Mercedes ZHE. Применимость по VIN, году и месту установки не подтверждена.",
+          "meaning": "Дефект цепи потенциометра уставки в исполнении, где он установлен; это не ошибка самого датчика температуры воздуха.",
+          "location": null,
+          "checks": "Уточнить модель пульта и тип интерфейса. На обесточенной системе проверить доступный разъём; не переносить пины ручки на цифровой пульт.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Webasto Air Top 2000 STC D (diesel), Fxx display or flash convention, workshop section 5.5. Not WTT/HEX or Mercedes ZHE. VIN, model year and installation location are not confirmed.",
+          "meaning": "A setpoint potentiometer circuit fault on installations using that control; it is not the measured-air temperature sensor circuit.",
+          "location": null,
+          "checks": "Identify the control model and interface. Inspect its accessible connector with power isolated; do not apply analog knob pin assignments to a digital control.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
