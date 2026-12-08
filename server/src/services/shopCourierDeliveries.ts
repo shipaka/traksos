@@ -189,7 +189,7 @@ export class ShopCourierDeliveries {
     const size=30;
     // Count and rows share a single PostgreSQL snapshot and identical scope.
     // Never aggregate the private nonce/code fields into the page payload.
-    const result=await this.db.one<{total:number;rows:any[]}>(`
+    const result=await this.db.one<{total:number;total_units:number;rows:any[]}>(`
       with scoped as (
         select d.id,d.shop_order_id,d.status,d.updated_at,d.created_at,
                d.code_verified_at,d.received_at,d.code_attempts,
@@ -204,9 +204,13 @@ export class ShopCourierDeliveries {
         select * from scoped order by updated_at desc,id desc limit $4 offset $5
       )
       select (select count(*)::int from scoped) as total,
+        (select coalesce(sum(case when jsonb_typeof(item->'qty')='number'
+          then greatest(0,(item->>'qty')::numeric) else 0 end),0)::float8
+          from scoped s cross join lateral jsonb_array_elements(
+            case when jsonb_typeof(s.items)='array' then s.items else '[]'::jsonb end) item) as total_units,
         coalesce(jsonb_agg(to_jsonb(p) order by p.updated_at desc,p.id desc),'[]'::jsonb) as rows
       from page_rows p`,[courier.id,view,number,size,(page-1)*size]);
-    return {view,page,pageSize:size,total:result?.total??0,items:(result?.rows??[]).map(d=>this.view(d))};
+    return {view,page,pageSize:size,total:result?.total??0,totalUnits:result?.total_units??0,items:(result?.rows??[]).map(d=>this.view(d))};
   }
   async one(courier:AuthUser,id:string){
     const d=await this.db.one<any>(
