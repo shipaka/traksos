@@ -311,11 +311,6 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <a href={'#/order/'+current.id} className="and19-order-heading-link"
           aria-label={'Открыть заявку №'+current.number}><OrderTitle order={current}/></a>
         <a className="and19-row-link" href={'#/order/'+current.id}>Открыть текущую заявку ›</a>
-        {current.service!=='consult' && <a className="and19-order-photo-link"
-          href={'#/order/'+current.id+'/vehicle'} aria-label="Открыть технику и историю работ по заявке">
-          <ApprovedOrderTruck order={current} />
-        </a>}
-        <OrderFacts order={current} />
         {current.client_name && <div className="and19-assigned-performer and19-client-contact">
           <span className="and19-assigned-icon" aria-hidden="true"><NavGlyph glyph="◉"/></span>
           <span className="and19-assigned-copy"><strong>{current.client_name}</strong>
@@ -324,6 +319,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
           <a href={'#/order/'+current.id+'/chat'} aria-label="Открыть чат заявки"><NavGlyph glyph="chat"/></a>
         </div>}
         <OrderRoute order={current} role="performer"/>
+        {current.service!=='consult' && <a className="and19-order-photo-link"
+          href={'#/order/'+current.id+'/vehicle'} aria-label="Открыть технику и историю работ по заявке">
+          <ApprovedOrderTruck order={current} />
+        </a>}
+        <OrderFacts order={current} />
         <MobileTimeline order={current}/>
       </div>
       <div className="and19-stage-actions">
