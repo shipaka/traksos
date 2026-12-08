@@ -356,6 +356,11 @@ try {
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       let calls=0;
+      // A basemap outage must not reveal broken image placeholders or hide verified STO data.
+      let tilesUnavailable=true;
+      await page.route('https://tile.openstreetmap.org/**',route=>tilesUnavailable
+        ? route.fulfill({status:503,body:''})
+        : route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#204757"/></svg>'}));
       await page.route('**/api/public/partner-map',async route=>{
         calls++;
         if(calls===1)return route.fulfill({status:503,json:{error:'unavailable'}});
@@ -378,6 +383,12 @@ try {
       await dialog.getByRole('button',{name:'Повторить загрузку'}).tap();
       await dialog.getByText('Пока нет СТО, разрешивших показывать проверенное местоположение',{exact:false}).waitFor();
       check(await dialog.locator('.tr-network-marker').count()===0,'Empty public API rendered fake points');
+      check(await dialog.locator('.tr-network-tiles img:visible').count()===0,'Basemap outage showed broken tiles');
+      if(width===320) {
+        const zoom=await dialog.getByRole('button',{name:'Показать Россию'}).boundingBox();
+        const notice=await dialog.getByRole('status').boundingBox();
+        check(zoom.x+zoom.width<=notice.x,'Map action overlaps the notice');
+      }
       check(await dialog.evaluate(el=>{
         const r=el.getBoundingClientRect();
         return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;
@@ -385,7 +396,9 @@ try {
       await close.tap();
       await dialog.waitFor({state:'hidden'});
       check(await trigger.evaluate(el=>document.activeElement===el),'Mobile map trigger did not regain focus');
+      tilesUnavailable=false;
       await trigger.tap();
+      await dialog.locator('.tr-network-tiles img:visible').first().waitFor();
       await dialog.getByRole('button',{name:'СТО Тестовая станция'}).tap();
       await dialog.getByText('Проверенная стационарная СТО · партнёр сети',{exact:true}).waitFor();
       await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
