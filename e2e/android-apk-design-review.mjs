@@ -158,6 +158,37 @@ try {
     if (apiMutations.length)throw Error('Unsafe preview '+JSON.stringify({apiMutations}));
     console.log('REAL COMPONENT, SYNTHETIC DATA:',role,'390px');
   }
+  // Native performer status and metric text must fit even on small phones.
+  // Browser emulation proves geometry, not an actual Android WebView version.
+  for(const role of ['master','tow']) for(const width of [320,390]){
+    await page.setViewportSize({width,height:640});
+    await page.goto(BASE+'/#/android-review/'+role,{waitUntil:'domcontentloaded'});
+    await page.locator('.and19-performer .and19-metrics').waitFor();
+    for(const scale of [1,1.25]){
+      const result=await page.locator('.and19-performer').evaluate((root,scale)=>{
+        const caption=root.querySelector('.and19-role-caption');
+        const availability=root.querySelector('.performer-mobile-availability');
+        const metrics=Array.from(root.querySelectorAll('.and19-metrics>a'));
+        const values=metrics.map(a=>a.querySelector('strong'));
+        if(!caption||!availability||values.length!==3||values.some(v=>!v))return {ok:false,reason:'missing controls'};
+        for(const v of values){
+          if(!v.dataset.normalSize)v.dataset.normalSize=String(parseFloat(getComputedStyle(v).fontSize));
+          v.style.fontSize=Number(v.dataset.normalSize)*scale+'px';
+        }
+        const c=caption.getBoundingClientRect(),a=availability.getBoundingClientRect();
+        const fits=(v,card)=>{
+          const bounds=card.getBoundingClientRect(), range=document.createRange();
+          range.selectNodeContents(v);
+          return Array.from(range.getClientRects()).every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1&&r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1);
+        };
+        return {ok:c.bottom<=a.top+1&&values.every((v,i)=>fits(v,metrics[i])),
+          captionBottom:c.bottom,statusTop:a.top,values:values.map(v=>v.textContent)};
+      },scale);
+      if(!result.ok)throw Error(role+' '+width+'px font '+scale+' performer layout clipped '+JSON.stringify(result));
+    }
+    await page.screenshot({path:output+'/'+role+'-'+width+'-large-text.png'});
+    await assertClean(role+' narrow performer geometry');
+  }
   await page.setViewportSize({width:320,height:740});
   await page.goto(BASE+'/#/android-review/client',{waitUntil:'domcontentloaded'});
   await page.locator('.and19-client').waitFor();
