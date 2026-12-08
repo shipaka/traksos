@@ -760,7 +760,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     ...mobileTabs.map(([path,,name])=>[path,name] as [string,string]),
     ...accountLinks,...helpLinks
   ];
-  const sectionLabel = scopedSectionNames
+  const sectionLabel = route[0]==='offer'&&route[1]==='privacy'?'Политика персональных данных':scopedSectionNames
     .filter(([path])=>path !== '/' && (path === sectionPath || sectionPath.startsWith(path+'/')))
     .sort((a,b)=>b[0].length-a[0].length)[0]?.[1]
     || (sectionPath.startsWith('/order/') ? 'Карточка заявки' : 'Рабочий раздел');
