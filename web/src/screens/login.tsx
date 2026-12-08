@@ -457,12 +457,19 @@ export function Login({ driver, entry, serviceContext }: {
   // Native Android keeps the separately approved full-screen auth experience.
   const showOverlay = !native.isApp && !!intent;
 
+  const guestSosLink = (
+    <a className="public-guest-sos" href="#/explore/sos">
+      <span className="public-guest-sos-badge" aria-hidden="true">SOS</span>
+      <span>Помощь на дороге</span>
+    </a>
+  );
+
   const mobileLanding = (
     <main className="public-home public-landing" id="public-home"
       inert={showOverlay || undefined} aria-hidden={showOverlay || undefined}>
       <div className="public-landing-head">
         <span className="public-landing-region">◉ TrakSOS — вся Россия</span>
-
+        {guestSosLink}
       </div>
 
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
@@ -614,7 +621,10 @@ export function Login({ driver, entry, serviceContext }: {
     <main className="public-home public-landing tr-native-welcome" id="public-home"
       aria-label="Главная приложения TrakSOS">
       <section className="tr-native-welcome-stage" aria-labelledby="tr-native-welcome-title">
-        <span className="tr-native-welcome-kicker">TRAKSOS · ПОМОЩЬ ГРУЗОВИКАМ</span>
+        <div className="tr-native-welcome-top">
+          <span className="tr-native-welcome-kicker">TRAKSOS · ПОМОЩЬ ГРУЗОВИКАМ</span>
+          {guestSosLink}
+        </div>
         <div className="tr-native-welcome-photo">
           <img src="/tracksos-approved-hero-owner-20261119-retouched.webp"
             alt="Фирменный грузовик TrakSOS на дороге" loading="eager" decoding="async"/>
@@ -664,7 +674,9 @@ export function Login({ driver, entry, serviceContext }: {
         {serviceContext && GUEST_SERVICE_NAMES[serviceContext] &&
           <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[serviceContext]}</span>}
         <h1 id="tr-auth-title">{title}</h1>
-        <div className="sub">{sub}</div>
+        <div className="sub">{serviceContext === 'sos' && intent === 'login'
+          ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
+          : sub}</div>
       </div>
 
       {appealToken ? (

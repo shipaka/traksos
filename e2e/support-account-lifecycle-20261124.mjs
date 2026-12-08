@@ -172,7 +172,38 @@ try{
   assert(await counts('POST',closePath)===1,'Double close made duplicate POST calls');
   await finish('POST',closePath,0,'resolve',ticket('PRIVATE-ACCOUNT-C','closed'));
   await wait('GET',thread,6);
-  await finish('GET',thread,5,'resolve',ticket('PRIVATE-ACCOUNT-C','closed'));
+  // A confirmed close must not reopen actions while the follow-up GET is delayed.
+  await page.getByRole('button',{name:'Новое обращение'}).waitFor();
+  assert(await closing.count()===0&&await compose.count()===0,'Confirmed closure still allows writes');
+  await finish('GET',thread,5,'reject','refresh offline');
+  await page.getByRole('button',{name:'Повторить обновление переписки'}).click();
+  await wait('GET',thread,7);
+  await finish('GET',thread,6,'resolve',ticket('PRIVATE-ACCOUNT-C','open'));
+  await page.getByRole('button',{name:'Новое обращение'}).waitFor();
+  assert(await closing.count()===0&&await compose.count()===0,'Stale read revived closed ticket actions');
+  assert(await counts('POST',closePath)===1,'Closure unexpectedly repeated');
+
+  // A successful earlier send cannot erase a newly typed draft.
+  await page.evaluate(()=>window.__setSupportMe({id:'account-D',roles:['client']}));
+  await wait('GET',thread,8);
+  await finish('GET',thread,7,'resolve',ticket('PRIVATE-ACCOUNT-D'));
+  await page.getByText('PRIVATE-ACCOUNT-D').waitFor();
+  await compose.fill('First message');
+  await page.locator('.compose button[type=submit]').click();
+  await wait('POST',postPath,2);
+  await compose.fill('Next draft while sending');
+  await finish('POST',postPath,1,'resolve',{ok:true});
+  await wait('GET',thread,9);
+  await finish('GET',thread,8,'resolve',ticket('First message'));
+  await page.getByText('First message',{exact:true}).waitFor();
+  assert(await compose.inputValue()==='Next draft while sending','Successful old send discarded new draft');
+  await page.locator('.compose button[type=submit]').click();
+  await wait('POST',postPath,3);
+  await finish('POST',postPath,2,'resolve',{ok:true});
+  await wait('GET',thread,10);
+  await finish('GET',thread,9,'resolve',ticket('Next draft while sending'));
+  await page.waitForFunction(()=>document.querySelector('.compose input')?.value==='');
+  assert(await counts('POST',postPath)===3,'Unexpected duplicate send');
 
   // Staff queue status switch: an old open request cannot fill closed tab.
   await page.evaluate(()=>{
