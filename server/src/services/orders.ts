@@ -569,6 +569,7 @@ export class OrdersService {
       `select distinct performer_id from order_dispatch
         where status='ringing' and ring_until < $1 order by performer_id`, [cutoff]);
     let missedCount = 0;
+    const missedOrders = new Set<string>();
     for (const candidate of candidates) {
       const performerId = candidate.performer_id;
       const result = await this.db.tx(async q => {
@@ -600,8 +601,9 @@ export class OrdersService {
         await this.notifier.notify([performerId], { type: 'line_status', lineStatus: 'offline' },
           { kind: 'normal', title: 'Вы не на линии', body: `Пропущено ${result.missedInRow} вызова подряд — заявки пока не приходят. Вернуться — одной кнопкой.`, data: {} });
       }
-      for (const orderId of new Set(result.rows.map(row => row.order_id))) await this.ringNext(orderId);
+      for (const row of result.rows) missedOrders.add(row.order_id);
     }
+    for (const orderId of missedOrders) await this.ringNext(orderId);
     // A consultation cannot be accepted or billed just because the owner is silent.
     await this.applyLineTimers();
     return missedCount;
