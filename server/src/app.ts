@@ -687,6 +687,15 @@ export function createApp(d: Deps) {
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
     topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(), deliveryId: z.string().uuid().optional(),
   }), c.body)));
+  r.get('/api/support/page', true, (c: AuthedCtx) => {
+    const p=parse(z.object({status:z.enum(['open','closed']).default('open'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),
+      q:z.string().regex(/^\d{0,10}$/).default(''),
+      overdue:z.enum(['0','1']).default('0')}),
+      {status:c.query.get('status')??undefined,page:c.query.get('page')??undefined,
+       q:c.query.get('q')??undefined,overdue:c.query.get('overdue')??undefined});
+    return support.page(c.user,false,p.status,p.page,p.q,p.overdue==='1');
+  });
   r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id, d.supportDiagnosticsEnabled === true));
   r.post('/api/support/:id/messages', true, (c: AuthedCtx) => support.post(c.user, c.params.id, parse(z.object({ body: z.string().min(1).max(2000) }), c.body).body));
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
@@ -764,6 +773,15 @@ export function createApp(d: Deps) {
     }),c.body)));
 
   r.get('/api/admin/support', staff, (c: AuthedCtx) => support.queue(c.query.get('status') === 'closed' ? 'closed' : 'open'));
+  r.get('/api/admin/support/page', staff, (c: AuthedCtx) => {
+    const p=parse(z.object({status:z.enum(['open','closed']).default('open'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),
+      q:z.string().regex(/^\d{0,10}$/).default(''),
+      overdue:z.enum(['0','1']).default('0')}),
+      {status:c.query.get('status')??undefined,page:c.query.get('page')??undefined,
+       q:c.query.get('q')??undefined,overdue:c.query.get('overdue')??undefined});
+    return support.page(c.user,true,p.status,p.page,p.q,p.overdue==='1');
+  });
   r.get('/api/me/referral', true, (c: AuthedCtx) => {
     const invitedPage = parse(z.coerce.number().int().min(0).max(100000), c.query.get('invitedPage') ?? '0');
     return referral.mine(c.user, invitedPage);
