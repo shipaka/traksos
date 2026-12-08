@@ -12,6 +12,7 @@ const bundle=await build({
         <nav aria-label="Все разделы кабинета">
           <a href="#destination">Рабочий раздел</a>
           <button type="button">Действие</button>
+          {Array.from({length:14},(_,i)=><a key={i} href={'#profile-'+i}>Профиль и настройки {i}</a>)}
         </nav>
       </AccountMenuDetails>
     );
@@ -25,6 +26,17 @@ async function setup(options){
   const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.setContent('<!doctype html><html lang="ru"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><button id="outside" style="position:absolute;left:10px;top:300px">Вне меню</button><div id="root" style="position:absolute;right:28px;top:28px"></div></body></html>');
+  if(options.viewport.height===568||options.viewport.height===320){
+    await page.evaluate(()=>{
+      const root=document.querySelector('#root');
+      const app=document.createElement('div');app.className='app role-client';
+      root.before(app);app.append(root);root.style.zIndex='5';
+      const bar=document.createElement('nav');bar.className='tabbar';
+      bar.style.cssText='height:64px;bottom:8px;z-index:10;';
+      bar.innerHTML='<a href="#wrong">Эфир</a><a href="#wrong">Техника</a>';
+      app.append(bar);
+    });
+  }
   await page.addStyleTag({path:'web/src/styles.css'});
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   const menu=page.locator('.account-menu');
@@ -86,5 +98,32 @@ try{
   assert(!await m.isOpen(),'Outside tap failed to close menu');
   assert(m.errors.length===0,'Touch JS errors: '+m.errors.join('; '));
   await m.ctx.close();
-  console.log('PASS account menu: slow pointer bridge, reentry, leave, keyboard, link and touch');
+  // Reproduce the cabinet header (z=5) below the fixed bar (z=10).
+  const short=await setup({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  await short.trigger.tap();
+  const panel=short.menu.locator('nav');
+  const profile=short.menu.getByRole('link',{name:'Профиль и настройки 13',exact:true});
+  for(const size of [{width:320,height:568},{width:568,height:320}]){
+    await short.page.setViewportSize(size);
+    await short.page.waitForFunction(()=>{
+      const panel=document.querySelector('.account-menu nav');
+      const bar=document.querySelector('.tabbar');
+      return panel.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-6;
+    });
+    assert(await panel.evaluate(el=>el.scrollHeight>el.clientHeight),'Long menu must remain scrollable');
+    for(const link of await short.menu.locator('nav a').all()){
+      await link.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert(await link.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return hit===el||el.contains(hit);
+      }),'A visible menu link is covered by fixed navigation at '+size.width+'x'+size.height);
+    }
+  }
+  await profile.tap();
+  assert(new URL(short.page.url()).hash==='#profile-13','Tap navigated to the wrong role tab');
+  assert(!await short.isOpen(),'Profile navigation must close the flyout');
+  assert(short.errors.length===0,'Short viewport JS errors: '+short.errors.join('; '));
+  await short.ctx.close();
+  console.log('PASS account menu: slow pointer bridge, reentry, leave, keyboard, link, touch and short viewport hit targets');
 }finally{await browser.close();}
