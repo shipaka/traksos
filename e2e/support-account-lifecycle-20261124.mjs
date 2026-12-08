@@ -346,6 +346,48 @@ try{
   await wait('GET',badgePath,5);
   await finish('GET',badgePath,4,'resolve',{unread:0,items:[]});
   await page.waitForFunction(()=>document.querySelector('output')?.textContent==='0');
+  // A delivery reference is obtained from the assigned job, never a URL number.
+  const deliveryId='12345678-1234-4234-8234-123456789099';
+  const deliveryPath='/api/courier/jobs/'+deliveryId;
+  await page.evaluate(id=>{
+    location.hash='#/support/new?delivery='+id+'&number=999';
+    window.__setSupportMe({id:'courier-A',roles:['courier']});
+    window.__setSupportMode('courier');window.__setSupportView('new');
+  },deliveryId);
+  await wait('GET',deliveryPath,1);
+  await wait('GET','/api/support/topics',6);
+  await finish('GET','/api/support/topics',5,'resolve',['Проблема с доставкой','Другое']);
+  const deliveryTopic=page.getByRole('button',{name:'Проблема с доставкой',exact:true});
+  await deliveryTopic.waitFor();
+  assert(await deliveryTopic.getAttribute('aria-pressed')==='true','Delivery topic not preselected');
+  await reportText.fill('Учебное обращение по доставке');
+  assert(await send.isDisabled(),'Unverified delivery permits submission');
+  await finish('GET',deliveryPath,0,'reject','forbidden');
+  await page.getByText('Не удалось подтвердить доступ к доставке. Отправка недоступна.').waitFor();
+  assert(await send.isDisabled(),'Denied delivery permits submission');
+  await page.getByRole('button',{name:'Повторить проверку доставки'}).click();
+  await wait('GET',deliveryPath,2);
+  await finish('GET',deliveryPath,1,'resolve',{id:deliveryId,orderNumber:721});
+  await page.getByText('Обращение по доставке №721',{exact:true}).waitFor();
+  assert(await page.getByRole('link',{name:/Вернуться к доставке/}).getAttribute('href')==='#/courier/jobs/'+deliveryId,'Wrong delivery return');
+  await send.click();
+  await wait('POST','/api/support',3);
+  const deliveryPost=await page.evaluate(()=>window.__supportMock.calls.filter(x=>x.method==='POST'&&x.path==='/api/support').at(-1).body);
+  assert(deliveryPost.deliveryId===deliveryId&&deliveryPost.topic==='Проблема с доставкой'&&!('orderId' in deliveryPost)&&!('number' in deliveryPost),'Delivery context mixed with repair order or untrusted number');
+  await finish('POST','/api/support',2,'resolve',{id:'12345678-1234-4234-8234-123456789098'});
+  await page.waitForFunction(()=>location.hash==='#/support/12345678-1234-4234-8234-123456789098');
+  const deliveryTicket={...ticket('Учебная переписка'),topic:'Проблема с доставкой',delivery:{id:deliveryId,number:721}};
+  await page.evaluate(()=>window.__setSupportView('thread'));
+  const courierThreadCount=await counts('GET',thread);
+  await wait('GET',thread,11);
+  await finish('GET',thread,10,'resolve',deliveryTicket);
+  await page.getByText(/доставка №721/).waitFor();
+  assert(await page.getByRole('link',{name:'Вернуться к доставке'}).getAttribute('href')==='#/courier/jobs/'+deliveryId,'Courier thread loses delivery');
+  await page.evaluate(()=>{window.__setSupportMe({id:'moderator-delivery',roles:['moderator']});window.__setSupportMode('moderator');});
+  await wait('GET',thread,12);
+  await finish('GET',thread,11,'resolve',deliveryTicket);
+  await page.getByText(/доставка №721/).waitFor();
+  assert(await page.getByRole('link',{name:'Вернуться к доставке'}).count()===0,'Staff offered courier-only route');
   assert(errors.length===0,'React runtime errors: '+errors.join('; '));
   console.log('PASS: support thread, drafts, status filter, notifications and double POST scoped to account');
 } finally {await browser.close();}
