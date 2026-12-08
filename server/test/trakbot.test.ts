@@ -84,3 +84,16 @@ test('TrakBot masks phone and VIN before persisting private chat text', async ()
   assert.match(recent[0].body, /\[VIN скрыт\]/);
   assert.doesNotMatch(recent[0].body, /911|WAUZZZ8V6JA123456/);
 });
+
+
+test('TrakBot: copied code, unsupported subtype and explicit overflow', () => {
+  assert.deepEqual(extractDtcCodes('Р0087, P 0087, С0035, В0010'), ['P0087','C0035','B0010']);
+  assert.deepEqual(extractDtcCodes('XP0087 P0087Z'), []);
+  assert.match(composeTrakBotReply('Р0087 и P 0087', []), /Распознано: Р0087 → P0087/);
+  const suffix = composeTrakBotReply('P0087-00', []);
+  assert.match(suffix, /Исходный код P0087-00/);
+  assert.match(suffix, /подтип -00 не расшифрован/);
+  const overflow = composeTrakBotReply('P0087 P0101 P0300 P0335 P0401 P0420', []);
+  assert.match(overflow, /Не разобраны: P0420/);
+  assert.deepEqual(extractDtcCodes('P0087 P0101 P0300 P0335 P0401 P0420'), ['P0087','P0101','P0300','P0335','P0401']);
+});

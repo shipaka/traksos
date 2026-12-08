@@ -167,7 +167,7 @@ try {
   await finish('GET',H,5,'resolve',response([savedAction]));
   const consult=page.getByRole('link',{name:'Связаться с мастером'});
   await consult.waitFor();
-  check(await consult.getAttribute('href')==='#/new/consult','Consultation points to the wrong form');
+  check(await consult.getAttribute('href')==='#/new/consult?from=trakbot','Consultation points to the wrong form');
   await page.evaluate(()=>window.__setBotScreen('chat'));
   await wait('GET',H,7);
   await finish('GET',H,6,'resolve',response([savedAction]));
