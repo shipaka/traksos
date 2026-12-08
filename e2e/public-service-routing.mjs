@@ -369,6 +369,7 @@ try {
           points:[{id:'map-fixture',kind:'service',name:'Тестовая станция',lat:60,lng:93}]}});
       });
       await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
+      const mapPageUrl=page.url();
       const trigger=page.getByRole('button',{name:'Открыть карту партнёров'});
       await trigger.waitFor();
       check(calls===0,'The map feed was requested before opening the dialog');
@@ -401,11 +402,15 @@ try {
       await dialog.locator('.tr-network-tiles img:visible').first().waitFor();
       await dialog.getByRole('button',{name:'СТО Тестовая станция'}).tap();
       await dialog.getByText('Проверенная стационарная СТО · партнёр сети',{exact:true}).waitFor();
-      await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
+      // Escape dismisses the active details panel before closing the map.
+      await page.keyboard.press('Escape');
+      await dialog.getByRole('button',{name:'Скрыть карточку'}).waitFor({state:'detached'});
+      check(await dialog.isVisible(),'Escape closed the whole map instead of the selected card');
       await dialog.getByRole('button',{name:'Приблизить карту'}).tap();
-      await close.tap();
+      await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
-      check(await trigger.evaluate(el=>document.activeElement===el),'Map failed to restore focus on second close');
+      check(await trigger.evaluate(el=>document.activeElement===el),'Map failed to restore focus on Escape');
+      check(page.url()===mapPageUrl,'Opening or closing verified map changed the guest route');
       check(errors.length===0,'Mobile partner map raised JS errors: '+errors.join('; '));
       console.log(width+'px verified partner map: tap, retry, real empty response, fixture pin, zoom and close');
     } finally {await ctx.close();}
