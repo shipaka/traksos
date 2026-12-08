@@ -65,6 +65,7 @@ function DateEditor({kind,current,onSave}:{kind:MaintenanceKind;current?:Mainten
   const unchanged=input===(current?.dueOn??'');
   return <form className="stack" onSubmit={e=>{
     e.preventDefault();
+    if(unchanged)return;
     try{const edit=maintenanceDateEdit(kind,input,current);setError('');onSave(edit);}
     catch(e){setError((e as Error).message);}
   }}>
