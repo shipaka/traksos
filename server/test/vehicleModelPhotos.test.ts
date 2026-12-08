@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {vehicleReferencePhoto,vehicleFamilyReferencePhoto,vehiclePhotoCoverage} from '../../web/src/vehiclePhotoCatalog.ts';
 
-test('six licensed model photos match strictly by brand, model and generation',()=>{
+test('licensed model photos match strictly by brand, model and generation',()=>{
   const known=[
     ['Renault','Premium 450 DXi',2010,'renault-premium-2006.webp'],
     ['DAF','XF 105.460',2012,'daf-xf105.webp'],
@@ -11,6 +11,12 @@ test('six licensed model photos match strictly by brand, model and generation',(
     ['Mercedes-Benz','Actros',2019,'mercedes-actros-2019.webp'],
     ['Volvo','FH 500',2015,'volvo-fh-2013.webp'],
     ['Scania','R 520 V8',2020,'scania-r520-2016.webp'],
+    ['Scania','R 440',2012,'scania-r440-2010.webp'],
+    ['DAF','XF106.460',2019,'daf-xf106-2018.webp'],
+    ['Mercedes-Benz','Actros MP3',2012,'mercedes-actros-mp3.webp'],
+    ['MAN','TGS 18.360',2014,'man-tgs-18360.webp'],
+    ['КАМАЗ','54901',2024,'kamaz-54901-k5.webp'],
+    ['Renault','Magnum 440 E-Tech',2003,'renault-magnum-440-etech.webp'],
   ] as const;
   for(const [brand,model,year,file] of known){
     const photo=vehicleReferencePhoto(brand,model,year);
@@ -22,7 +28,7 @@ test('six licensed model photos match strictly by brand, model and generation',(
 
 test('no random fallback: unknown/ambiguous/different generation gets no picture',()=>{
   const bad=[
-    ['КАМАЗ','54901',2024],
+    ['КАМАЗ','54901',2018],
     ['MAN','TGS',2014],
     ['MAN','TGX',2023],
     ['Mercedes-Benz','Arocs',2019],
@@ -31,8 +37,10 @@ test('no random fallback: unknown/ambiguous/different generation gets no picture
     ['Volvo','FH16',2015],
     ['Volvo','FH',2025],
     ['Scania','R 520',2014],
-    // R440 2010 is only a pending licensed source: never substitute R520.
-    ['Scania','R 440',2010],
+    ['Scania','R 440',2019],
+    ['Mercedes-Benz','Actros MP3',2019],
+    ['Renault','Magnum 440 DXi',2010],
+    ['MAN','TGS 18.480',2014],
     ['Scania','S 520',2020],
     ['DAF','XF106',2014],
     ['Renault','Premium',1999],
@@ -60,14 +68,9 @@ test('Cyrillic manufacturer aliases select the exact listed vehicle',()=>{
 
 test('all published model assets are local WebP under 150 KiB and source metadata retained',()=>{
   const sources=JSON.parse(readFileSync(new URL('../../scripts/vehiclePhotoSources.json',import.meta.url),'utf8'));
-  assert.equal(vehiclePhotoCoverage.length,6);
-  // Source manifest also contains one not-yet-processed 2010 R440 candidate.
-  // Until a plate-redacted WebP is reviewed and actually shipped, it MUST
-  // not be counted as a published photo or treated as an R520 substitute.
-  const published=sources.items.filter((item:any)=>
-    vehiclePhotoCoverage.some(x=>x.src.endsWith('/'+item.id+'.webp')));
-  const pending=sources.items.filter((item:any)=>!published.includes(item));
-  assert.deepEqual(pending.map((item:any)=>item.id),['scania-r440-2010']);
+  assert.ok(vehiclePhotoCoverage.length >= 12);
+  const published=sources.items;
+  assert.equal(new Set(published.map((item:any)=>item.id)).size,published.length);
   assert.equal(published.length,vehiclePhotoCoverage.length);
   for(const item of published){
     const indexed=vehiclePhotoCoverage.find(x=>x.src.endsWith('/'+item.id+'.webp'));

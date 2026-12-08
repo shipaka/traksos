@@ -87,14 +87,11 @@ try {
       if(!vehicleText.includes('Scania R440 2010'))
         throw Error(role+': debug app is not showing approved 618.png vehicle: '+vehicleText);
       const imageSource=await page.locator('.and19-main-order .tr-approved-order-truck img').getAttribute('src');
-      if(imageSource?.includes('scania-r520') ||
-        (imageSource?.includes('/vehicles/models/') && !imageSource.includes('scania-r440')))
-        throw Error(role+': wrong model photograph displayed for R440 2010: '+imageSource);
-      const photo=page.locator('.and19-main-order img[src*="/vehicles/models/"]');
-      if (await photo.count()) {
-        const ok=await photo.first().evaluate(img=>img.complete&&img.naturalWidth>0);
-        if (!ok)throw Error('Approved manufacturer/model photo is not visible: '+role);
-      }
+      if(imageSource!=='/vehicles/models/scania-r440-2010.webp')
+        throw Error(role+': exact bundled R440 photograph missing: '+imageSource);
+      const photo=page.locator('.and19-main-order img[src="/vehicles/models/scania-r440-2010.webp"]');
+      const ok=await photo.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth===900;});
+      if(!ok)throw Error('Approved manufacturer/model photo is not visible: '+role);
     } else {
       const toggle=page.locator('.and19-line button');
       if (await toggle.count()!==1 || !(await toggle.innerText()).includes('На линии'))throw Error('Synthetic performer availability is missing');
