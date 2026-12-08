@@ -195,8 +195,12 @@ export class TrakBotService {
       const p = await this.db.one<{ verification: string }>(
         'select verification from performer_profiles where user_id=$1', [user.id]);
       if (p?.verification !== 'approved') {
-        guide = { text: 'Техническая база откроется после подтверждения твоего профиля специалиста.',
-          destination: { path: '/work/docs', label: 'Проверка документов' } };
+        const hasFieldCabinet = user.roles.some(r => r === 'master' || r === 'tow');
+        guide = hasFieldCabinet
+          ? { text: 'Техническая база откроется после подтверждения твоего профиля специалиста.',
+              destination: { path: '/work/docs', label: 'Проверка документов' } }
+          : { text: 'Техническая база доступна после подтверждения профиля СТО. Уточнить статус проверки можно через поддержку.',
+              destination: { path: '/support', label: 'Поддержка' } };
       }
     }
     const previousQuestions = prior.map((r) => r.body);
