@@ -143,6 +143,8 @@ try{
  const mass=page.getByLabel('Максимальная масса, т');
  await mass.fill('7,5');
  check(await mass.inputValue()==='7,5','Decimal mass silently altered');
+ await mass.fill('7,5,0');check(await page.getByRole('alert').count()===1,'Invalid decimal must be rejected');
+ await mass.fill('7,5');
  check(await page.getByRole('button',{name:'Сохранить всё'}).isDisabled(),'Preparation not confirmed');
  await page.getByRole('button',{name:'Перейти к сборам'}).click();
  await page.getByRole('checkbox').check();

@@ -178,7 +178,7 @@ function FleetVehicleDetails({ car }: { car:any }) {
   const {me}=useMe();
   const history=usePrivateRead<{items:any[]}>(()=>get(`/api/vehicles/${car.id}/history`),
     'fleet-repair-history:'+me?.id+':'+car.id,e=>e.type==='order'||e.type==='fleet'||e.type==='connection_restored');
-  const bookingStatuses:Record<string,string>={requested:'Запрошена',submitted:'Передана',pending:'Ожидает подтверждения',confirmed:'Подтверждена',accepted:'Принята',in_progress:'Машина в СТО',ready:'Работы завершены',invoiced:'Счёт выставлен',disputed:'Спор по счёту',declined:'Отклонена',cancelled:'Отменена',completed:'Завершена'};
+  const bookingStatuses:Record<string,string>={new:'Новая заявка',clarify:'Нужно уточнение',expected:'Ожидается машина',arrived:'Машина приехала',diagnostics:'Диагностика',in_work:'В работе',waiting_part:'Ждём запчасть',agreeing:'Согласуем с клиентом',closed:'Закрыта',requested:'Запрошена',submitted:'Передана',pending:'Ожидает подтверждения',confirmed:'Подтверждена',accepted:'Принята',in_progress:'Машина в СТО',ready:'Работы завершены',invoiced:'Счёт выставлен',disputed:'Спор по счёту',declined:'Отклонена',cancelled:'Отменена',completed:'Завершена'};
   const tabs: Array<['spec'|'history'|'parts',string]>=[
     ['spec','Характеристики'],['history','История ремонтов'],['parts','Запчасти'],
   ];

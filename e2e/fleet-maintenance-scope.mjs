@@ -69,10 +69,16 @@ try{
  await page.getByText('Сохранение не подтверждено.',{exact:false}).waitFor();
  await page.getByText('Текущий срок на сервере: 2033-04-05',{exact:false}).waitFor();
  assert.equal(await count('PUT',b),1,'No automatic retry');
- await date.fill('2034-05-06');await saveDate.click();await wait('PUT',b,2);
+ await saveDate.click();await wait('PUT',b,2);
+ await settle('PUT',b,1,{ok:true});await wait('GET',b,4);
+ await settle('GET',b,3,dates('4','2034-05-06'));await date.waitFor();
+ assert.equal(await date.inputValue(),'2034-05-06');
+ assert.equal(await saveDate.isDisabled(),true);
+ assert.equal(await inspection.inputValue(),'2035-01-01','Other unsaved date survives successful save');
+ await date.fill('2036-06-07');await saveDate.click();await wait('PUT',b,3);
  await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));await tick();
- await settle('PUT',b,1,{ok:true});await tick();
- assert.equal(await count('GET',b),3);assert.equal(await date.count(),0);assert.equal(await reminder.count(),0);
- assert.equal(await aborted('PUT',b,1),true);assert.deepEqual(errors,[]);
+ await settle('PUT',b,2,{ok:true});await tick();
+ assert.equal(await count('GET',b),4);assert.equal(await date.count(),0);assert.equal(await reminder.count(),0);
+ assert.equal(await aborted('PUT',b,2),true);assert.deepEqual(errors,[]);
  console.log('PASS: maintenance scope, revision, uncertain write, no-op settings and auth fencing');
 }finally{await browser.close();}
