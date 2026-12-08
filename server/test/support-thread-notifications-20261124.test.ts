@@ -113,14 +113,16 @@ test('support UI guard: real topics and 60-minute policy; unread state resets pe
     'badge must hide a previous actor count before the effect runs');
   assert.match(code, /generation/,
     'a stale previous-account response must not repopulate unread badges');
-  assert.match(code, /\[me\?\.id\]/,
-    'user-specific lists must follow actual authentication identity');
+  assert.match(code, /<SupportListSession key=\{me\?\.id\s*\?\?\s*'guest'\}/,
+    'personal ticket list must remount on actual account identity change');
+  assert.match(code, /<SupportPagedList key=\{\(me\?\.id\s*\?\?\s*'guest'\)\s*\+\s*':'\s*\+\s*mode\} staff/,
+    'staff ticket list must remount on account or active role change');
   // Scope this guard to the new-ticket form, not the unrelated reply composer.
   const start=code.indexOf('function SupportNewSession(');
   const end=code.indexOf('export function SupportThread(',start);
   assert.ok(start>=0 && end>start,'new-ticket session must exist');
   const form=code.slice(start,end);
-  const admission=form.indexOf('if (sendingRef.current || !sessionToken.current || getToken()!==sessionToken.current) return;');
+  const admission=form.indexOf('if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;');
   const lock=form.indexOf('sendingRef.current = true;',admission);
   const request=form.indexOf('const r = await run(',lock);
   assert.ok(admission>=0 && lock>admission && request>lock,

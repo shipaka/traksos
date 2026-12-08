@@ -346,6 +346,16 @@ test('GPS delivery course is limited to mobile workers and does not promise back
     assert.equal(allowedScenario(role,'performer-gps-acknowledgment'),null);
 });
 
+test('courier delivery support course teaches assigned active delivery and secret boundaries',()=>{
+  const course=allowedScenario('courier','courier-code-locked');
+  assert.ok(course);
+  assert.equal(allowedScenario('owner','courier-code-locked'),null);
+  assert.match(course.steps[1].choices[0].label,/назначенного активного рейса/);
+  assert.match(course.steps[1].choices[0].feedback,/проверяет действующее назначение/);
+  assert.match(course.steps[1].choices[0].feedback,/Не передавайте код вручения/);
+  assert.match(course.steps[1].choices[0].feedback,/не меняет статус доставки/);
+});
+
 
 test('scheduled line expiry course teaches current status and preserves accepted work',()=>{
   const id='performer-scheduled-line-expiry';
