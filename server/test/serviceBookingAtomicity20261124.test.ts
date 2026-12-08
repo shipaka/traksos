@@ -159,3 +159,49 @@ test('СТО: former fleet driver loses booking and archive on vehicle transfer'
     assert.ok((ownerInbox?.n??0)>0,'Current fleet owner still receives their workshop alerts');
   }finally{await t.close()}
 });
+
+
+test('СТО: booking civil day survives server timezones and month boundary', {timeout:120_000}, async () => {
+  const priorTZ=process.env.TZ;
+  const t=await setup();
+  try {
+    const admin=await t.login('+79990000001');
+    const customer=await t.login('+79996843001');
+    const service=await t.login('+79996843002','service');
+    const center=ok(await t.api('PUT','/api/base',{
+      name:'Учебная СТО календаря',
+      address:'Санкт-Петербург, учебная стоянка 46',
+      staff:{electric:'own'},accepts:['quick','day']
+    },service.token)).center;
+    ok(await t.api('POST',`/api/admin/services/${center.id}/verify`,{decision:'approved'},admin.token));
+    const vehicle=ok(await t.api('POST','/api/vehicles',{
+      brand:'Scania',model:'R',year:2018,plate:'А914АА178'
+    },customer.token));
+    // Both dates are after the fixed test clock; the first of a month
+    // must not become the preceding month through a UTC conversion.
+    for(const tz of ['UTC','Europe/Moscow','Europe/Stockholm']){
+      process.env.TZ=tz;
+      for(const day of ['2026-12-08','2027-01-01']){
+        const booking=ok(await t.api('POST',`/api/services/${center.id}/book`,{
+          vehicleId:vehicle.id,need:'electric',day,arrival:'self',time:'12:00'
+        },customer.token));
+        assert.equal(booking.whenDay,day,tz+' create');
+        const accepted=ok(await t.api('POST',`/api/base/bookings/${booking.id}/respond`,{
+          action:'accept',time:'12:00'
+        },service.token));
+        assert.equal(accepted.whenDay,day,tz+' accept');
+        for(const actor of [customer,service]){
+          const detail=ok(await t.api('GET',`/api/bookings/${booking.id}`,undefined,actor.token));
+          assert.equal(detail.whenDay,day,tz+' detail');
+        }
+        const list=ok(await t.api('GET','/api/bookings',undefined,customer.token));
+        assert.equal(list.find((x:any)=>x.id===booking.id)?.whenDay,day,tz+' customer list');
+        const cabinet=ok(await t.api('GET','/api/base',undefined,service.token));
+        assert.equal(cabinet.groups.expected.find((x:any)=>x.id===booking.id)?.whenDay,day,tz+' STO calendar source');
+      }
+    }
+  } finally {
+    if(priorTZ===undefined)delete process.env.TZ;else process.env.TZ=priorTZ;
+    await t.close();
+  }
+});
