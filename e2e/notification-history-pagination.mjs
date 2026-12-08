@@ -14,7 +14,9 @@ const stubs={
   import React from 'react';
   export function Back(){return <a href="#/">Назад</a>;}
   export function Loading({error}){return <span role="status">{error??'Загрузка'}</span>;}
-  export function go(path){window.mock.routes.push(path);}
+  export function go(path){window.mock.routes.push(path);window.toggleHistory(false);}
+  export function useMe(){return {me:{id:window.mock.account,roles:window.mock.roles??['client']},mode:window.mock.mode??'client'};}
+  export function useToast(){return text=>window.mock.toasts.push(text);}
  `
 };
 const b=await build({
@@ -22,11 +24,12 @@ const b=await build({
    import React,{useState} from 'react';
    import {createRoot} from 'react-dom/client';
    import {NotificationHistory} from './web/src/screens/notificationHistory.tsx';
-   window.mock={gets:[],posts:[],listeners:[],routes:[]};
+   window.mock={gets:[],posts:[],listeners:[],routes:[],toasts:[]};
    function App(){
      const [account,setAccount]=useState('a');
-     window.switchAccount=setAccount;
-     return <NotificationHistory key={account}/>;
+     const [shown,setShown]=useState(true);
+     window.switchAccount=setAccount;window.mock.account=account;window.toggleHistory=setShown;
+     return shown?<NotificationHistory key={account}/>:<div>Открыто дело</div>;
    }
    createRoot(document.getElementById('root')).render(<App/>);
  `},
@@ -116,6 +119,42 @@ try{
  assert.equal(await button(/Уведомление: Чужой ответ/).count(),0);
  assert.equal(await button(/Уведомление: Промежуточный ответ/).count(),0);
  assert.equal(await page.getByText('Другой аккаунт',{exact:true}).count(),1);
+ // Navigate from an older page even if marking read fails; restore cursor,
+ // row focus, and the warning without replaying the POST.
+ await page.evaluate(()=>window.mock.listeners.forEach(fn=>fn({type:'booking'})));
+ await wait('gets',endpoint,6);
+ await settle('gets',endpoint,5,{unread:2,items:[notice(203,'Новые')],nextBefore:202});
+ await button('Более старые').click();
+ const restoredPath=endpoint+'?before=202';
+ await wait('gets',restoredPath,1);
+ const booking={...notice(200,'Сервис ждёт вас'),kind:'booking',data:{bookingId:'booking-1'}};
+ await settle('gets',restoredPath,0,{unread:2,items:[booking],nextBefore:null});
+ await button(/Уведомление: Сервис ждёт вас/).click();
+ await wait('posts',endpoint+'/200/read',1);
+ await settle('posts',endpoint+'/200/read',0,'offline',true);
+ await page.getByText('Открыто дело').waitFor();
+ assert.equal(await page.evaluate(()=>window.mock.routes.at(-1)),'booking/booking-1');
+ assert.match(await page.evaluate(()=>window.mock.toasts.at(-1)),/Не удалось отметить/);
+ await page.evaluate(()=>window.toggleHistory(true));
+ await wait('gets',restoredPath,2);
+ await settle('gets',restoredPath,1,{unread:2,items:[booking],nextBefore:null});
+ await button(/Уведомление: Сервис ждёт вас/).waitFor();
+ await page.waitForFunction(()=>document.activeElement?.id==='notice-200');
+ await page.getByRole('alert').waitFor();
+ assert.equal(await page.evaluate(path=>window.mock.posts.filter(x=>x.path===path).length,endpoint+'/200/read'),1);
+ await page.evaluate(()=>window.switchAccount('c'));
+ await wait('gets',endpoint,7);
+ const policy={...notice(300,'Готовый страховой полис','read'),kind:'insurance',data:{requestId:'policy-1'}};
+ await settle('gets',endpoint,6,{unread:0,items:[policy],nextBefore:null});
+ await button(/Уведомление: Готовый страховой полис/).click();
+ await page.getByText('Открыто дело').waitFor();
+ assert.equal(await page.evaluate(()=>window.mock.routes.at(-1)),'insurance/request/policy-1');
+ await page.evaluate(()=>{window.mock.roles=['service'];window.mock.mode='service';window.toggleHistory(true);});
+ await wait('gets',endpoint,8);
+ await settle('gets',endpoint,7,{unread:0,items:[{...notice(301,'Сервис проверен','read'),kind:'verification'}],nextBefore:null});
+ await button(/Уведомление: Сервис проверен/).click();
+ await page.getByText('Открыто дело').waitFor();
+ assert.equal(await page.evaluate(()=>window.mock.routes.at(-1)),'base/me');
  assert.deepEqual(errors,[]);
  console.log('notification history pagination: PASS');
 }finally{await browser.close();}
