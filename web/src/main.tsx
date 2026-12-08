@@ -890,8 +890,10 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                 : mode === 'performer'
                   ? []
                   : mode === 'service'
-                    ? [...tabs, ['/base/money', '₽', 'Финансы'], ['/base/me', '⚙', 'Карточка'], ...(me.roles.some(r => r === 'master' || r === 'tow') ? [['/work', '⚡', 'Выездной мастер']] : []), ['/profile', '◉', 'Аккаунт']]
-                    : mode === 'insurer' || mode === 'inspection'
+                    ? [tabs[0], ['/base/inbox', 'clipboard', 'Входящие заявки'], ...tabs.slice(1), ['/base/money', '₽', 'Финансы'], ['/base/me', '⚙', 'Карточка'], ...(me.roles.some(r => r === 'master' || r === 'tow') ? [['/work', '⚡', 'Выездной мастер']] : []), ['/profile', '◉', 'Аккаунт']]
+                    : mode === 'insurer'
+                      ? [tabs[0], ['/insurance/requests', 'clipboard', 'Заявки'], ['/insurance/chats', 'chat', 'Чат'], ...tabs.slice(1)]
+                      : mode === 'inspection'
                       ? tabs
                       : mode === 'moderator' ? [...tabs, ['/profile', '◉', 'Аккаунт']]
                       : [...tabs, ['/profile', '◉', 'Аккаунт']]).map(([href, ic, name], _index, links) => (
@@ -907,7 +909,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                   ['Финансы', [
                     ['/work/me/money','₽','Начисления и выплаты']]],
                   ['Сообщения и помощь', [
-                    ['/notifications','◉','Уведомления'], ['/support','?','Поддержка'],
+                    ['/work/chats','chat','Чат'], ['/notifications','◉','Уведомления'], ['/support','?','Поддержка'],
                     ['/work/docs','◇','Документы и проверки'], ['/help','ⓘ','Подсказки']]],
                   ['Профиль и настройки', [
                     ['/work/me','▣','Мой профиль'], ['/work/me/phone','⚿','Вход и безопасность'],
