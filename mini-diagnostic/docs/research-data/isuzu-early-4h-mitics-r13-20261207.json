@@ -1,0 +1,1765 @@
+{
+  "schema": "research-staging-v1",
+  "date": "2026-12-07",
+  "scope": "early Isuzu 4H series N-series; 4HE1-TC and 4HG1-T emission/electrical systems, separate 1996 mechanical refs",
+  "publish": false,
+  "import": false,
+  "sources": {
+    "toc": {
+      "url": "https://zinref.ru/avtomobili/Isuzu/008_00_Isuzu%20N-Series_english/416.htm",
+      "section": "6E-1–3",
+      "review": "HTML contents; source edition exact unknown"
+    },
+    "table": {
+      "url": "https://zinref.ru/avtomobili/Isuzu/008_00_Isuzu%20N-Series_english/422.htm",
+      "section": "6E-24–27",
+      "review": "HTML text; ambiguous OCR retained"
+    },
+    "pins": {
+      "url": "https://zinref.ru/avtomobili/Isuzu/008_00_Isuzu%20N-Series_english/424.htm",
+      "section": "6E-32–35",
+      "review": "HTML text; original diagrams not verified"
+    },
+    "system": {
+      "url": "https://zinref.ru/avtomobili/Isuzu/008_00_Isuzu%20N-Series_english/425.htm",
+      "section": "6E-36–39",
+      "review": "HTML text; RLD-J/RLD-M wording inconsistency"
+    },
+    "mechanical": {
+      "url": "https://ru.djvu.online/file/TwGvDxgQc07wW",
+      "edition": "1996 NHR/NKR/NPR workshop manual",
+      "section": "6A,6C",
+      "review": "OCR HTML; no page image check"
+    }
+  },
+  "code_pointers": [
+    {
+      "id": "4HE1-TC:P13",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P13",
+      "section": "6E-46",
+      "source": "table",
+      "card": "ect",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked",
+      "hold": "OCR temperature/resistance row is inconsistent; do not use numeric thresholds."
+    },
+    {
+      "id": "4HE1-TC:P14",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P14",
+      "section": "6E-50",
+      "source": "table",
+      "card": "ect",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked",
+      "hold": "OCR temperature/resistance row is inconsistent; do not use numeric thresholds."
+    },
+    {
+      "id": "4HE1-TC:P21",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P21",
+      "section": "6E-54",
+      "source": "table",
+      "card": "rack",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P22",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P22",
+      "section": "6E-57",
+      "source": "table",
+      "card": "rack",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P23",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P23",
+      "section": "6E-60",
+      "source": "table",
+      "card": "timing",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P24",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P24",
+      "section": "6E-64",
+      "source": "table",
+      "card": "timing",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P26",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P26",
+      "section": "6E-68",
+      "source": "table",
+      "card": "qws",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P31",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P31",
+      "section": "6E-72",
+      "source": "table",
+      "card": "egr",
+      "signal": "low",
+      "condition": "EGR_VSS",
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P32",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P32",
+      "section": "6E-75",
+      "source": "table",
+      "card": "egr",
+      "signal": "high",
+      "condition": "EGR_VSS",
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P33",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P33",
+      "section": "6E-78",
+      "source": "table",
+      "card": "swirl",
+      "signal": "low",
+      "condition": "EGR_VSS",
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P34",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P34",
+      "section": "6E-82",
+      "source": "table",
+      "card": "swirl",
+      "signal": "high",
+      "condition": "EGR_VSS",
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P35",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P35",
+      "section": "6E-85",
+      "source": "table",
+      "card": "quickcut",
+      "signal": "low",
+      "condition": "EGR_VSS",
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P36",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P36",
+      "section": "6E-89",
+      "source": "table",
+      "card": "quickcut",
+      "signal": "high",
+      "condition": "EGR_VSS",
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P41",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P41",
+      "section": "6E-92",
+      "source": "table",
+      "card": "qos",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P42",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P42",
+      "section": "6E-96",
+      "source": "table",
+      "card": "qos",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P43",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P43",
+      "section": "6E-100",
+      "source": "table",
+      "card": "aneroid",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P44",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P44",
+      "section": "6E-104",
+      "source": "table",
+      "card": "aneroid",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P45",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P45",
+      "section": "6E-108",
+      "source": "table",
+      "card": "rpm",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P52",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P52",
+      "section": "6E-112",
+      "source": "table",
+      "card": "ecu",
+      "signal": "memory",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HE1-TC:P61",
+      "engine": "4HE1-TC",
+      "namespace": "OEM_P_two_digit",
+      "code": "P61",
+      "section": "6E-112",
+      "source": "table",
+      "card": "baro",
+      "signal": "circuit",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML code table and contents corroborate; original figure not checked"
+    },
+    {
+      "id": "4HG1-T:13",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "13",
+      "section": "6E-167",
+      "source": "toc",
+      "card": "ect",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved"
+    },
+    {
+      "id": "4HG1-T:14",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "14",
+      "section": "6E-170",
+      "source": "toc",
+      "card": "ect",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved"
+    },
+    {
+      "id": "4HG1-T:21",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "21",
+      "section": "6E-173",
+      "source": "toc",
+      "card": "rack",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved"
+    },
+    {
+      "id": "4HG1-T:22",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "22",
+      "section": "6E-176",
+      "source": "toc",
+      "card": "rack",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved"
+    },
+    {
+      "id": "4HG1-T:31",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "31",
+      "section": "6E-179",
+      "source": "toc",
+      "card": "egr",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved",
+      "hold": "4HG1-T VSV is not the 4HE1-TC EVRV; require exact equipment."
+    },
+    {
+      "id": "4HG1-T:32",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "32",
+      "section": "6E-182",
+      "source": "toc",
+      "card": "egr",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved",
+      "hold": "4HG1-T VSV is not the 4HE1-TC EVRV; require exact equipment."
+    },
+    {
+      "id": "4HG1-T:41",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "41",
+      "section": "6E-185",
+      "source": "toc",
+      "card": "qos",
+      "signal": "low",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved"
+    },
+    {
+      "id": "4HG1-T:42",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "42",
+      "section": "6E-189",
+      "source": "toc",
+      "card": "qos",
+      "signal": "high",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved"
+    },
+    {
+      "id": "4HG1-T:52",
+      "engine": "4HG1-T",
+      "namespace": "OEM_numeric_two_digit",
+      "code": "52",
+      "section": "6E-192",
+      "source": "toc",
+      "card": "ecu",
+      "signal": "memory",
+      "condition": null,
+      "publish": false,
+      "verification": "HTML contents pointer only; exact variant unresolved"
+    }
+  ],
+  "triage_cards": {
+    "ect": {
+      "title": "Температура ОЖ",
+      "steps": [
+        "После остывания сравнить показание с температурой воздуха.",
+        "Проверить разъём, жгут и массу по схеме этой версии; не использовать универсальную характеристику термистора.",
+        "При перегреве остановить двигатель; не открывать горячую систему."
+      ]
+    },
+    "rack": {
+      "title": "Датчик рейки ТНВД",
+      "steps": [
+        "Сохранить обороты, значение положения рейки и сопутствующие ошибки.",
+        "Проверить жгут и разъём; не изменять упоры и калибровку ТНВД.",
+        "Механическую проверку насоса выполнять у специалиста."
+      ]
+    },
+    "timing": {
+      "title": "Управление опережением впрыска",
+      "steps": [
+        "Записать температурные условия отказа и статус исполнительного механизма.",
+        "Проверить проводку по схеме точного насоса; не подавать внешнее питание и не демонтировать соленоид для проверки.",
+        "Руководство указывает на необходимость стендовой калибровки после снятия."
+      ]
+    },
+    "qws": {
+      "title": "Система быстрого прогрева",
+      "steps": [
+        "Проверить исходные условия, команду и состояние реле по схеме.",
+        "Осмотреть соединения и питание; не перемыкать реле и не активировать прогрев произвольно."
+      ]
+    },
+    "egr": {
+      "title": "Вакуумное управление EGR",
+      "steps": [
+        "После остывания проверить состояние вакуумных трубок и разъёмов.",
+        "Уточнить исполнение EVRV или VSV, сопоставить штатную команду и доступное состояние.",
+        "Не отключать систему и не принуждать клапаны."
+      ]
+    },
+    "swirl": {
+      "title": "VSS — завихрение воздуха",
+      "steps": [
+        "Уточнить наличие системы по двигателю и комплектации.",
+        "Осмотреть вакуумную магистраль, исполнительный механизм и разъём, не принуждать заслонку.",
+        "Не трактовать VSS как датчик скорости в данном разделе."
+      ]
+    },
+    "quickcut": {
+      "title": "Быстрое отключение EGR",
+      "steps": [
+        "Проверить состояние вакуумных линий и электрической цепи клапана.",
+        "Уточнить штатные условия отключения EGR; не обходить защитные и экологические функции."
+      ]
+    },
+    "qos": {
+      "title": "Подогрев запуска QOS",
+      "steps": [
+        "Проверить аккумуляторы, предохранитель, питание и команду реле.",
+        "Уточнить напряжение свечей по номеру детали; не подавать напряжение напрямую."
+      ]
+    },
+    "aneroid": {
+      "title": "Анероидный компенсатор",
+      "steps": [
+        "Уточнить исполнение топливного насоса и вакуумной схемы.",
+        "Проверить шланги, соединения и разъём; регулировку насоса оставить профильному сервису."
+      ]
+    },
+    "rpm": {
+      "title": "Датчик оборотов",
+      "steps": [
+        "Проверить доступное значение оборотов при прокрутке.",
+        "Осмотреть проводку и крепление; форму сигнала сравнить с точным эталоном."
+      ]
+    },
+    "ecu": {
+      "title": "Память ЭБУ",
+      "steps": [
+        "Сохранить код, идентификатор ЭБУ и напряжение питания.",
+        "Проверить питание и массу прежде чем делать вывод о неисправности блока; не прошивать по одному коду."
+      ]
+    },
+    "baro": {
+      "title": "Атмосферное давление",
+      "steps": [
+        "Уточнить встроенное исполнение датчика.",
+        "Сравнить показания с независимым источником, учитывая высоту; не назначать внешние контакты встроенному датчику."
+      ]
+    },
+    "idle": {
+      "title": "Неустойчивый холостой ход",
+      "steps": [
+        "Записать температуру и обороты в момент проявления.",
+        "Проверить низкую сторону подачи топлива и состояние механизма управления; не регулировать насос вслепую."
+      ]
+    },
+    "start": {
+      "title": "Пуск двигателя",
+      "steps": [
+        "Проверить аккумуляторы, стартер, разрешающие условия и наличие топлива.",
+        "Уточнить работу QOS и состояние фильтра; не вскрывать топливные магистрали под давлением."
+      ]
+    },
+    "smoke": {
+      "title": "Дымность",
+      "steps": [
+        "Зафиксировать цвет дыма, температуру и режим нагрузки.",
+        "Проверить фильтр, впуск, уровень жидкостей и коды; при опасных симптомах прекратить эксплуатацию."
+      ]
+    },
+    "powerloss": {
+      "title": "Недостаточная мощность",
+      "steps": [
+        "Проверить впуск, фильтры, внешние признаки утечки и ограничения выпуска.",
+        "Сравнить данные по рейке и оборотам при доступной штатной диагностике."
+      ]
+    },
+    "exhaustbrake": {
+      "title": "Моторный тормоз",
+      "steps": [
+        "На неподвижной машине проверить статус выключателей и наружное состояние привода.",
+        "При неисправном торможении не продолжать эксплуатацию; не обходить блокировки."
+      ]
+    },
+    "fastidle": {
+      "title": "Ускоренный холостой ход",
+      "steps": [
+        "На зафиксированном автомобиле проверить положение переключателя и обороты.",
+        "Проверить питание, вакуумную линию и разрешающие условия по точной схеме."
+      ]
+    },
+    "fuel": {
+      "title": "Механические форсунки и ТНВД",
+      "steps": [
+        "Установить точный двигатель, номер насоса и исполнение форсунки.",
+        "Проверить низкую сторону подачи и внешние утечки; испытания распылителя только на защищённом стенде квалифицированным специалистом.",
+        "Не использовать значения давления открытия форсунки как давление рампы."
+      ]
+    },
+    "mechanical": {
+      "title": "Механическая часть двигателя",
+      "steps": [
+        "Идентифицировать двигатель и группу деталей перед подбором нормативов.",
+        "Проверку размеров и износа выполнять при разборке согласно актуальному руководству.",
+        "Не применять справочные размеры как универсальные ремонтные допуски."
+      ]
+    },
+    "network": {
+      "title": "Диагностическая связь",
+      "steps": [
+        "Определить разъём, питание и физический протокол по документации конкретного исполнения.",
+        "Не замыкать контакты и не отправлять активные команды по исследовательской распиновке."
+      ]
+    },
+    "power": {
+      "title": "Электропитание",
+      "steps": [
+        "Уточнить номинал бортовой сети, проверить аккумуляторы, предохранители и массы.",
+        "Падение напряжения измерять по схеме; не отсоединять батарею при работающем двигателе."
+      ]
+    }
+  },
+  "threshold_candidates": [
+    {
+      "id": "threshold:0",
+      "engine": "4HE1-TC",
+      "related_code": "4HE1-TC:P21",
+      "quantity": "rack_low_signal_ceiling",
+      "value": 0.3,
+      "unit": "V",
+      "section": "6E-26",
+      "condition": "600–900 rpm and coolant >=0 C; wording 3 s vs 3.52 s, no timing threshold asserted",
+      "source": "table",
+      "publish": false,
+      "verification": "HTML candidate threshold; original image and hardware fitment pending"
+    },
+    {
+      "id": "threshold:1",
+      "engine": "4HE1-TC",
+      "related_code": "4HE1-TC:P22",
+      "quantity": "rack_high_signal_floor",
+      "value": 5,
+      "unit": "V",
+      "section": "6E-26",
+      "condition": "manual fault detection reference; not normal reading",
+      "source": "table",
+      "publish": false,
+      "verification": "HTML candidate threshold; original image and hardware fitment pending"
+    },
+    {
+      "id": "threshold:2",
+      "engine": "4HE1-TC",
+      "related_code": "4HE1-TC:P61",
+      "quantity": "baro_low_signal_ceiling",
+      "value": 1.5,
+      "unit": "V",
+      "section": "6E-26",
+      "condition": "fault threshold; not a normal reading",
+      "source": "table",
+      "publish": false,
+      "verification": "HTML candidate threshold; original image and hardware fitment pending"
+    },
+    {
+      "id": "threshold:3",
+      "engine": "4HE1-TC",
+      "related_code": "4HE1-TC:P61",
+      "quantity": "baro_high_signal_floor",
+      "value": 4.5,
+      "unit": "V",
+      "section": "6E-26",
+      "condition": "fault threshold; not a normal reading",
+      "source": "table",
+      "publish": false,
+      "verification": "HTML candidate threshold; original image and hardware fitment pending"
+    },
+    {
+      "id": "threshold:4",
+      "engine": "4HE1-TC",
+      "related_code": "4HE1-TC:P61",
+      "quantity": "baro_low_pressure_ceiling",
+      "value": 49.9,
+      "unit": "kPa",
+      "section": "6E-26",
+      "condition": "paired with 1.5 V; component characteristic",
+      "source": "table",
+      "publish": false,
+      "verification": "HTML candidate threshold; original image and hardware fitment pending"
+    },
+    {
+      "id": "threshold:5",
+      "engine": "4HE1-TC",
+      "related_code": "4HE1-TC:P61",
+      "quantity": "baro_high_pressure_floor",
+      "value": 160,
+      "unit": "kPa",
+      "section": "6E-26",
+      "condition": "paired with 4.5 V; component characteristic",
+      "source": "table",
+      "publish": false,
+      "verification": "HTML candidate threshold; original image and hardware fitment pending"
+    },
+    {
+      "id": "threshold:6",
+      "engine": "4HE1-TC",
+      "related_code": "4HE1-TC:P45",
+      "quantity": "rack_signal_lower",
+      "value": 0.3,
+      "unit": "V",
+      "section": "6E-27",
+      "condition": "engine speed zero condition; exact enable criteria require original",
+      "source": "table",
+      "publish": false,
+      "verification": "HTML candidate threshold; original image and hardware fitment pending"
+    },
+    {
+      "id": "threshold:7",
+      "engine": "4HE1-TC",
+      "related_code": "4HE1-TC:P45",
+      "quantity": "rack_signal_upper",
+      "value": 0.57,
+      "unit": "V",
+      "section": "6E-27",
+      "condition": "engine speed zero condition; exact enable criteria require original",
+      "source": "table",
+      "publish": false,
+      "verification": "HTML candidate threshold; original image and hardware fitment pending"
+    }
+  ],
+  "mechanical_refs": [
+    {
+      "id": "mech:0",
+      "engine": "4HF1",
+      "quantity": "nozzle_opening_pressure",
+      "min": 18.14,
+      "max": 18.14,
+      "unit": "MPa",
+      "section": "6C",
+      "card": "fuel",
+      "condition": "single stage",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:1",
+      "engine": "4HF1-2",
+      "quantity": "nozzle_opening_pressure",
+      "min": 18.14,
+      "max": 18.14,
+      "unit": "MPa",
+      "section": "6C",
+      "card": "fuel",
+      "condition": "single stage",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:2",
+      "engine": "4HG1",
+      "quantity": "nozzle_opening_pressure",
+      "min": 18.14,
+      "max": 18.14,
+      "unit": "MPa",
+      "section": "6C",
+      "card": "fuel",
+      "condition": "single stage",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:3",
+      "engine": "4HE1-TC",
+      "quantity": "nozzle_opening_pressure",
+      "min": 21.57,
+      "max": 21.57,
+      "unit": "MPa",
+      "section": "6C",
+      "card": "fuel",
+      "condition": "single stage",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:4",
+      "engine": "4HG1-T",
+      "quantity": "nozzle_opening_pressure_stage1",
+      "min": 18.1,
+      "max": 18.1,
+      "unit": "MPa",
+      "section": "6C",
+      "card": "fuel",
+      "condition": "two-stage, first",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:5",
+      "engine": "4HG1-T",
+      "quantity": "nozzle_opening_pressure_stage2",
+      "min": 21.1,
+      "max": 21.1,
+      "unit": "MPa",
+      "section": "6C",
+      "card": "fuel",
+      "condition": "two-stage, second",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:6",
+      "engine": "4HE1-T",
+      "quantity": "nozzle_opening_pressure_stage1",
+      "min": 17.65,
+      "max": 17.65,
+      "unit": "MPa",
+      "section": "6C",
+      "card": "fuel",
+      "condition": "two-stage, first",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:7",
+      "engine": "4HE1-T",
+      "quantity": "nozzle_opening_pressure_stage2",
+      "min": 21.57,
+      "max": 21.57,
+      "unit": "MPa",
+      "section": "6C",
+      "card": "fuel",
+      "condition": "two-stage, second",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:8",
+      "engine": "4HF1-2",
+      "quantity": "warm_idle_speed",
+      "min": 575,
+      "max": 625,
+      "unit": "rpm",
+      "section": "6C-47",
+      "card": "idle",
+      "condition": "warm engine",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:9",
+      "engine": "4HF1",
+      "quantity": "liner_bore_reference",
+      "min": 112.021,
+      "max": 112.05,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard; grade-specific",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:10",
+      "engine": "4HF1",
+      "quantity": "liner_bore_wear_limit",
+      "min": 112.2,
+      "max": 112.2,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:11",
+      "engine": "4HF1",
+      "quantity": "liner_piston_clearance",
+      "min": 0.081,
+      "max": 0.113,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "measuring method and grade required",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:12",
+      "engine": "4HF1",
+      "quantity": "piston_pin_reference",
+      "min": 35.995,
+      "max": 36,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:13",
+      "engine": "4HF1",
+      "quantity": "piston_pin_wear_limit",
+      "min": 35.97,
+      "max": 35.97,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:14",
+      "engine": "4HF1-2",
+      "quantity": "liner_bore_reference",
+      "min": 112.021,
+      "max": 112.05,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard; grade-specific",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:15",
+      "engine": "4HF1-2",
+      "quantity": "liner_bore_wear_limit",
+      "min": 112.2,
+      "max": 112.2,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:16",
+      "engine": "4HF1-2",
+      "quantity": "liner_piston_clearance",
+      "min": 0.081,
+      "max": 0.113,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "measuring method and grade required",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:17",
+      "engine": "4HF1-2",
+      "quantity": "piston_pin_reference",
+      "min": 35.995,
+      "max": 36,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:18",
+      "engine": "4HF1-2",
+      "quantity": "piston_pin_wear_limit",
+      "min": 35.97,
+      "max": 35.97,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:19",
+      "engine": "4HG1",
+      "quantity": "liner_bore_reference",
+      "min": 115.021,
+      "max": 115.05,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard; grade-specific",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:20",
+      "engine": "4HG1",
+      "quantity": "liner_bore_wear_limit",
+      "min": 115.2,
+      "max": 115.2,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:21",
+      "engine": "4HG1",
+      "quantity": "liner_piston_clearance",
+      "min": 0.081,
+      "max": 0.116,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "measuring method and grade required",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:22",
+      "engine": "4HG1",
+      "quantity": "piston_pin_reference",
+      "min": 35.995,
+      "max": 36,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:23",
+      "engine": "4HG1",
+      "quantity": "piston_pin_wear_limit",
+      "min": 35.97,
+      "max": 35.97,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:24",
+      "engine": "4HG1-T",
+      "quantity": "liner_bore_reference",
+      "min": 115.021,
+      "max": 115.05,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard; grade-specific",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:25",
+      "engine": "4HG1-T",
+      "quantity": "liner_bore_wear_limit",
+      "min": 115.2,
+      "max": 115.2,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:26",
+      "engine": "4HG1-T",
+      "quantity": "liner_piston_clearance",
+      "min": 0.081,
+      "max": 0.116,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "measuring method and grade required",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:27",
+      "engine": "4HG1-T",
+      "quantity": "piston_pin_reference",
+      "min": 35.995,
+      "max": 36,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:28",
+      "engine": "4HG1-T",
+      "quantity": "piston_pin_wear_limit",
+      "min": 35.97,
+      "max": 35.97,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:29",
+      "engine": "4HE1-T",
+      "quantity": "liner_bore_reference",
+      "min": 110.041,
+      "max": 110.08,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard; grade-specific",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:30",
+      "engine": "4HE1-T",
+      "quantity": "liner_bore_wear_limit",
+      "min": 110.23,
+      "max": 110.23,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:31",
+      "engine": "4HE1-T",
+      "quantity": "liner_piston_clearance",
+      "min": 0.091,
+      "max": 0.131,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "measuring method and grade required",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:32",
+      "engine": "4HE1-T",
+      "quantity": "piston_pin_reference",
+      "min": 39.995,
+      "max": 40,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:33",
+      "engine": "4HE1-T",
+      "quantity": "piston_pin_wear_limit",
+      "min": 39.97,
+      "max": 39.97,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:34",
+      "engine": "4HE1-TC",
+      "quantity": "liner_bore_reference",
+      "min": 110.041,
+      "max": 110.08,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard; grade-specific",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:35",
+      "engine": "4HE1-TC",
+      "quantity": "liner_bore_wear_limit",
+      "min": 110.23,
+      "max": 110.23,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:36",
+      "engine": "4HE1-TC",
+      "quantity": "liner_piston_clearance",
+      "min": 0.091,
+      "max": 0.131,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "measuring method and grade required",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:37",
+      "engine": "4HE1-TC",
+      "quantity": "piston_pin_reference",
+      "min": 39.995,
+      "max": 40,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "standard",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    },
+    {
+      "id": "mech:38",
+      "engine": "4HE1-TC",
+      "quantity": "piston_pin_wear_limit",
+      "min": 39.97,
+      "max": 39.97,
+      "unit": "mm",
+      "section": "6A",
+      "card": "mechanical",
+      "condition": "manual wear limit",
+      "source": "mechanical",
+      "publish": false,
+      "verification": "1996 OCR reference; not universal; original grade and part verification required"
+    }
+  ],
+  "ecm_pin_pointers": [
+    {
+      "id": "ecm22:1",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 1,
+      "role": "EGR cut valve supply",
+      "condition": "EGR/VSS equipped only",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:2",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 2,
+      "role": "glow relay",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:3",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 3,
+      "role": "glow lamp",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:4",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 4,
+      "role": "rack idle output",
+      "condition": "variant column unclear; hold",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:7",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 7,
+      "role": "ECT ground",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:8",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 8,
+      "role": "ECT signal",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:9",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 9,
+      "role": "engine speed ground",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:10",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 10,
+      "role": "engine speed signal",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:11",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 11,
+      "role": "swirl valve supply",
+      "condition": "EGR/VSS equipped only",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:12",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 12,
+      "role": "QWS relay",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:13",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 13,
+      "role": "aneroid valve",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:18",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 18,
+      "role": "starter switch",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    },
+    {
+      "id": "ecm22:19",
+      "scope": "4HE1-TC 22-pin green ECM connector, XS/XN as listed",
+      "pin": 19,
+      "role": "exhaust brake status",
+      "condition": "listed",
+      "section": "6E-32",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label; exact connector orientation and hardware number unknown"
+    }
+  ],
+  "dlc_pin_pointers": [
+    {
+      "id": "dlc:4",
+      "pin": 4,
+      "role": "checker ground",
+      "scope": "4HE1-TC manual 6E-34; do not infer SAE J1962 pin use",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label, no electrical protocol or activation procedure established"
+    },
+    {
+      "id": "dlc:5",
+      "pin": 5,
+      "role": "checker ground",
+      "scope": "4HE1-TC manual 6E-34; do not infer SAE J1962 pin use",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label, no electrical protocol or activation procedure established"
+    },
+    {
+      "id": "dlc:6",
+      "pin": 6,
+      "role": "diagnostic control",
+      "scope": "4HE1-TC manual 6E-34; do not infer SAE J1962 pin use",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label, no electrical protocol or activation procedure established"
+    },
+    {
+      "id": "dlc:7",
+      "pin": 7,
+      "role": "checker signal",
+      "scope": "4HE1-TC manual 6E-34; do not infer SAE J1962 pin use",
+      "source": "pins",
+      "publish": false,
+      "verification": "HTML label, no electrical protocol or activation procedure established"
+    }
+  ],
+  "symptom_pointers": [
+    {
+      "id": "sym:4HE1-TC:114",
+      "engine": "4HE1-TC",
+      "section": "6E-114",
+      "card": "idle",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:115",
+      "engine": "4HE1-TC",
+      "section": "6E-115",
+      "card": "start",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:117",
+      "engine": "4HE1-TC",
+      "section": "6E-117",
+      "card": "smoke",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:119",
+      "engine": "4HE1-TC",
+      "section": "6E-119",
+      "card": "smoke",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:121",
+      "engine": "4HE1-TC",
+      "section": "6E-121",
+      "card": "powerloss",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:123",
+      "engine": "4HE1-TC",
+      "section": "6E-123",
+      "card": "idle",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:124",
+      "engine": "4HE1-TC",
+      "section": "6E-124",
+      "card": "timing",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:125",
+      "engine": "4HE1-TC",
+      "section": "6E-125",
+      "card": "exhaustbrake",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:130",
+      "engine": "4HE1-TC",
+      "section": "6E-130",
+      "card": "egr",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:133",
+      "engine": "4HE1-TC",
+      "section": "6E-133",
+      "card": "swirl",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:137",
+      "engine": "4HE1-TC",
+      "section": "6E-137",
+      "card": "aneroid",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:140",
+      "engine": "4HE1-TC",
+      "section": "6E-140",
+      "card": "qws",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HE1-TC:145",
+      "engine": "4HE1-TC",
+      "section": "6E-145",
+      "card": "fastidle",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HG1-T:194",
+      "engine": "4HG1-T",
+      "section": "6E-194",
+      "card": "start",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HG1-T:196",
+      "engine": "4HG1-T",
+      "section": "6E-196",
+      "card": "smoke",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HG1-T:198",
+      "engine": "4HG1-T",
+      "section": "6E-198",
+      "card": "powerloss",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HG1-T:200",
+      "engine": "4HG1-T",
+      "section": "6E-200",
+      "card": "exhaustbrake",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "sym:4HG1-T:206",
+      "engine": "4HG1-T",
+      "section": "6E-206",
+      "card": "egr",
+      "source": "toc",
+      "publish": false
+    }
+  ],
+  "chapter_pointers": [
+    {
+      "id": "loc:4HE1-TC:17",
+      "engine": "4HE1-TC",
+      "section": "6E-17",
+      "card": "network",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HE1-TC:21",
+      "engine": "4HE1-TC",
+      "section": "6E-21",
+      "card": "network",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HE1-TC:27",
+      "engine": "4HE1-TC",
+      "section": "6E-27",
+      "card": "mechanical",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HE1-TC:31",
+      "engine": "4HE1-TC",
+      "section": "6E-31",
+      "card": "power",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HE1-TC:33",
+      "engine": "4HE1-TC",
+      "section": "6E-33",
+      "card": "network",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HE1-TC:35",
+      "engine": "4HE1-TC",
+      "section": "6E-35",
+      "card": "fuel",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HE1-TC:36",
+      "engine": "4HE1-TC",
+      "section": "6E-36",
+      "card": "fuel",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HE1-TC:40",
+      "engine": "4HE1-TC",
+      "section": "6E-40",
+      "card": "power",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HE1-TC:43",
+      "engine": "4HE1-TC",
+      "section": "6E-43",
+      "card": "egr",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HG1-T:156",
+      "engine": "4HG1-T",
+      "section": "6E-156",
+      "card": "mechanical",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HG1-T:160",
+      "engine": "4HG1-T",
+      "section": "6E-160",
+      "card": "power",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HG1-T:161",
+      "engine": "4HG1-T",
+      "section": "6E-161",
+      "card": "network",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HG1-T:163",
+      "engine": "4HG1-T",
+      "section": "6E-163",
+      "card": "power",
+      "source": "toc",
+      "publish": false
+    },
+    {
+      "id": "loc:4HG1-T:165",
+      "engine": "4HG1-T",
+      "section": "6E-165",
+      "card": "egr",
+      "source": "toc",
+      "publish": false
+    }
+  ],
+  "namespace_comparisons": [
+    {
+      "id": "compare:13",
+      "he": "4HE1-TC:P13",
+      "hg": "4HG1-T:13",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    },
+    {
+      "id": "compare:14",
+      "he": "4HE1-TC:P14",
+      "hg": "4HG1-T:14",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    },
+    {
+      "id": "compare:21",
+      "he": "4HE1-TC:P21",
+      "hg": "4HG1-T:21",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    },
+    {
+      "id": "compare:22",
+      "he": "4HE1-TC:P22",
+      "hg": "4HG1-T:22",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    },
+    {
+      "id": "compare:31",
+      "he": "4HE1-TC:P31",
+      "hg": "4HG1-T:31",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    },
+    {
+      "id": "compare:32",
+      "he": "4HE1-TC:P32",
+      "hg": "4HG1-T:32",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    },
+    {
+      "id": "compare:41",
+      "he": "4HE1-TC:P41",
+      "hg": "4HG1-T:41",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    },
+    {
+      "id": "compare:42",
+      "he": "4HE1-TC:P42",
+      "hg": "4HG1-T:42",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    },
+    {
+      "id": "compare:52",
+      "he": "4HE1-TC:P52",
+      "hg": "4HG1-T:52",
+      "status": "matching digits only; distinct engine and namespace; no interchangeability",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "MITICS is mechanically governed; electrical diagnostics do not imply electronically controlled common rail or full pump actuator control.",
+    "4HF1/4HF1-2 mechanical references only; no DTC mapping inferred.",
+    "P12 normal/framing indicator not a fault; HTML text also mentions normal '1', retain conflict and do not synthesize codes.",
+    "4HE1 VSS means variable swirl system, not vehicle speed sensor.",
+    "4HE1-TC P31/P32 EVRV and 4HG1-T 31/32 VSV distinct equipment.",
+    "DLC labels do not establish OBD-II CAN, KWP initialization, connector orientation or adapter compatibility.",
+    "6E-26 ECT OCR and P21 timing values inconsistent; numerical thresholds withheld for those fields except voltage with explicit hold.",
+    "1996 engine specifications and electrical manual may differ in edition/market; do not assume common fitment. All numerical values remain reference candidates; original visual verification, rights and exact ECU/vehicle applicability pending."
+  ],
+  "counts": {
+    "code_pointers": 29,
+    "distinct_literals": 29,
+    "threshold_candidates": 8,
+    "mechanical_refs": 39,
+    "ecm_pins": 13,
+    "dlc_pins": 4,
+    "symptoms": 18,
+    "chapters": 14,
+    "comparisons": 9,
+    "cards": 22
+  }
+}

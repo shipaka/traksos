@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / New Axor RUN training, charging section",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CPC",
+      "variant": "NEW_AXOR_RUN_TRAINING_CPC",
+      "code": "1120",
+      "description": "D+: КЗ на плюс АКБ",
+      "source": "https://id.scribd.com/document/617245727/04-01-3-Electrical-Vehicle-MB-New-AXOR-Overview",
+      "locator": "Charging system components / Warning lamp / CPC / 1120",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CPC",
+      "variant": "NEW_AXOR_RUN_TRAINING_CPC",
+      "code": "1125",
+      "description": "D+: недостоверность, обрыв или КЗ на массу; контакт в тексте противоречив",
+      "source": "https://id.scribd.com/document/617245727/04-01-3-Electrical-Vehicle-MB-New-AXOR-Overview",
+      "locator": "Charging system components / Warning lamp / CPC / 1125",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CPC",
+      "variant": "NEW_AXOR_RUN_TRAINING_CPC",
+      "code": "3031",
+      "description": "Клемма 30: перенапряжение",
+      "source": "https://id.scribd.com/document/617245727/04-01-3-Electrical-Vehicle-MB-New-AXOR-Overview",
+      "locator": "Charging system components / Warning lamp / CPC / 3031",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CPC",
+      "variant": "NEW_AXOR_RUN_TRAINING_CPC",
+      "code": "3032",
+      "description": "Клемма 30: пониженное напряжение",
+      "source": "https://id.scribd.com/document/617245727/04-01-3-Electrical-Vehicle-MB-New-AXOR-Overview",
+      "locator": "Charging system components / Warning lamp / CPC / 3032",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "NEW_AXOR_RUN_TRAINING_MR",
+      "code": "7542",
+      "description": "Напряжение АКБ слишком высокое",
+      "source": "https://id.scribd.com/document/617245727/04-01-3-Electrical-Vehicle-MB-New-AXOR-Overview",
+      "locator": "Charging system components / Warning lamp / MR / 7542",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "NEW_AXOR_RUN_TRAINING_MR",
+      "code": "7543",
+      "description": "Напряжение АКБ слишком низкое",
+      "source": "https://id.scribd.com/document/617245727/04-01-3-Electrical-Vehicle-MB-New-AXOR-Overview",
+      "locator": "Charging system components / Warning lamp / MR / 7543",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "INS",
+      "variant": "NEW_AXOR_RUN_TRAINING_INS",
+      "code": "1941",
+      "description": "Клемма 30: перенапряжение",
+      "source": "https://id.scribd.com/document/617245727/04-01-3-Electrical-Vehicle-MB-New-AXOR-Overview",
+      "locator": "Charging system components / Warning lamp / INS / 1941",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "INS",
+      "variant": "NEW_AXOR_RUN_TRAINING_INS",
+      "code": "1942",
+      "description": "Клемма 30: пониженное напряжение",
+      "source": "https://id.scribd.com/document/617245727/04-01-3-Electrical-Vehicle-MB-New-AXOR-Overview",
+      "locator": "Charging system components / Warning lamp / INS / 1942",
+      "evidence": "candidate"
+    }
+  ]
+}

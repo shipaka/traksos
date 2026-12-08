@@ -4,6 +4,7 @@ import type { OrdersService } from './orders.ts';
 import type { SettingsService } from './settings.ts';
 import type { OffersService } from './offers.ts';
 import {plannedCheckoutBlockers} from '../domain/plannedCheckoutReadiness.ts';
+import {checkoutDraftFingerprint,checkoutDraftExpiry} from '../domain/plannedCheckoutDraft.ts';
 import { plannedEstimate, type PlannedEstimateSite, type PlannedEstimateSnapshot } from '../domain/plannedEstimate.ts';
 import {offerLimits} from '../domain/offers.ts';
 import {cappedPct} from '../domain/money.ts';
@@ -373,8 +374,8 @@ export class ReservationAgreement {
   }
   private async priceContext(q:Queryable,row:Row,expected:number,settings:Pick<SettingsService,'all'>){
     this.changed(row,expected);
-    const scope=await q.one<{id:string;estimate_id:string;decided_by:string}>(
-      "select id,estimate_id,decided_by from planned_visit_scopes where reservation_id=$1 and reservation_version=$2 and decision='accepted'",[row.id,expected]);
+    const scope=await q.one<{id:string;estimate_id:string;decided_by:string;description:string}>(
+      "select id,estimate_id,decided_by,description from planned_visit_scopes where reservation_id=$1 and reservation_version=$2 and decision='accepted'",[row.id,expected]);
     if(!scope||scope.decided_by!==row.performer_id)throw conflict('planned_scope_required','Сначала согласуйте условия с мастером');
     const all=await settings.all();
     const snapshot=await this.sharedEstimate(q,row,expected,scope.estimate_id,{all:async()=>all});
@@ -478,6 +479,70 @@ export class ReservationAgreement {
         canCreateOrder:false,bookingConfirmed:false,orderCreated:false,financialConsent:false,livePaymentReady:false};
     },true);
   }
+  /** Internal-only immutable preparation. Neither the draft nor its hash
+   * is payment consent. No HTTP route or production scheduler calls this.
+   * All evidence is checked under the existing reservation/profile, tariff
+   * and offer locks; a future checkout must recheck it again atomically. */
+  async preparePlannedCheckoutDraft(actor:Actor,id:string,expected:number,priceId:string,requestKey:string,
+    settings:Pick<SettingsService,'plannedCheckoutSnapshot'>,
+    offers:Pick<OffersService,'plannedCheckoutTerms'|'current'>,orders:Pick<OrdersService,'fleetGate'>){
+    version(expected);identifier(priceId);
+    if(this.db.driver!=='pg')throw forbidden('Плановое оформление недоступно');
+    if(typeof requestKey!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(requestKey))
+      throw bad('bad_planned_key','Нужен ключ повторного запроса');
+    return this.locked(id,actor,'client',async(q,row)=>{
+      const all=await settings.plannedCheckoutSnapshot(q);
+      const ctx=await this.priceContext(q,row,expected,{all:async()=>all});
+      const stored=await q.one<{id:string;proposal:any;proposed_by:string;reviewed_by:string|null}>(
+        'select id,proposal,proposed_by,reviewed_by from planned_visit_scope_prices where id=$1 and scope_id=$2 for share',[priceId,ctx.scope.id]);
+      if(!stored)throw notFound('Предложение цены не найдено');
+      const view=await this.priceView(q,row,ctx,stored);
+      const intent=await this.intentFor(q,row.planned_intent_id!,row.client_id,row.performer_id);
+      const at=this.now();
+      const terms=await offers.plannedCheckoutTerms(q,row.client_id,row.performer_id,at);
+      if(!view.reviewed||view.capacity.overlap||view.capacity.activeJob||
+        !terms.published||!terms.ownerAccepted||!terms.performerAccepted)
+        throw conflict('planned_draft_blocked','Согласуйте цену, действующие документы и доступность исполнителя');
+      const documents:Record<string,string>={};
+      for(const audience of ['client','performer','privacy']){
+        const doc=await offers.current(audience,q,at);
+        if(!doc||typeof doc.id!=='string')throw conflict('planned_draft_blocked','Действующие документы недоступны');
+        documents[audience]=doc.id;
+      }
+      const driverOrigin=intent.created_by!==row.client_id;
+      const approvalReason=driverOrigin?await orders.fleetGate({id:intent.created_by,owner_id:row.client_id},intent.service,view.proposal.amount.callOut,q):null;
+      const snapshot={schema:1,reservationId:id,version:expected,priceId,ownerId:row.client_id,performerId:row.performer_id,
+        intentId:intent.id,vehicleId:intent.vehicle_id,createdBy:intent.created_by,service:intent.service,
+        workStartsAt:new Date(row.starts_at).toISOString(),workEndsAt:new Date(row.ends_at).toISOString(),
+        proposal:view.proposal,estimate:ctx.snapshot,description:ctx.scope.description,documents,driverOrigin,approvalReason,
+        financialConsent:false,bookingConfirmed:false,orderCreated:false,livePaymentReady:false};
+      const fingerprint=checkoutDraftFingerprint(snapshot);
+      const expiry=checkoutDraftExpiry(at,view.proposal.interval.startsAt);
+      type Draft={id:string;reservation_id:string;reservation_version:number;price_id:string;owner_id:string;fingerprint:string;snapshot:unknown;created_at:Date|string;expires_at:Date|string};
+      const read=()=>q.one<Draft>('select id,reservation_id,reservation_version,price_id,owner_id,fingerprint,snapshot,created_at,expires_at from planned_checkout_drafts where owner_id=$1 and request_key=$2',[actor.id,requestKey]);
+      const receipt=(draft:Draft)=>{
+        if(draft.reservation_id!==id||draft.reservation_version!==expected||draft.price_id!==priceId||
+          draft.owner_id!==actor.id||draft.fingerprint!==fingerprint||checkoutDraftFingerprint(draft.snapshot)!==fingerprint||new Date(draft.expires_at)<=at)
+          throw conflict('planned_draft_changed','Черновик истёк или условия изменились. Подготовьте новый черновик');
+        return {kind:'planned_checkout_draft' as const,draftId:draft.id,reservationId:id,version:expected,priceId,
+          fingerprint,createdAt:new Date(draft.created_at).toISOString(),expiresAt:new Date(draft.expires_at).toISOString(),
+          financialConsent:false,bookingConfirmed:false,orderCreated:false,livePaymentReady:false,canCreateOrder:false};
+      };
+      const prior=await read();if(prior)return receipt(prior);
+      // Bound the number of preparations per reviewed price in the internal
+      // pilot. Existing profile/reservation locks serialize the count.
+      const count=await q.one<{n:number}>('select count(*)::int as n from planned_checkout_drafts where price_id=$1',[priceId]);
+      if(!count||count.n>=20)throw conflict('planned_draft_limit','Требуется новое согласование цены');
+      const draft=await q.one<Draft>(`insert into planned_checkout_drafts
+        (reservation_id,reservation_version,price_id,owner_id,request_key,snapshot,fingerprint,created_at,expires_at)
+        values($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9) on conflict(owner_id,request_key) do nothing
+        returning id,reservation_id,reservation_version,price_id,owner_id,fingerprint,snapshot,created_at,expires_at`,
+        [id,expected,priceId,actor.id,requestKey,JSON.stringify(snapshot),fingerprint,at,expiry]);
+      const result=draft??await read();if(!result)throw Error('Checkout draft not persisted');
+      return receipt(result);
+    },true);
+  }
+
   // Final client confirmation of EXACTLY the version selected by the master.
   async confirm(actor:Actor,id:string,expected:number){
     version(expected);

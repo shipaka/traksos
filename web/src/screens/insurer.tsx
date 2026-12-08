@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { get, patch, fmtTime, onEvent } from '../api.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
-import { insurancePresentation, insuranceQueueGroup } from '../insurancePresentation.ts';
+import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
+import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
+import {ServiceQueueSearch} from './serviceQueueSearch.tsx';
 
 const labels: Record<string, string> = {
   sent_to_partner: 'Ждёт оформления', completed: 'Полис оформлен', rejected: 'Отказ',
@@ -31,7 +33,8 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
       if(serial.current!==request||scopeRef.current!==currentScope)return;
       if(data==null || (path==='/api/insurer/finance'
           ? !(Array.isArray((data as any).entries)&&Array.isArray((data as any).totals))
-          : !Array.isArray(data)))
+          : path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?') ? !readQueueForPath(data,path)
+          : path.startsWith('/api/insurer/inspections/') ? !(typeof data==='object' && (data as any).kind==='inspection' && (data as any).id===decodeURIComponent(path.split('/').at(-1)??'')) : !Array.isArray(data)))
         throw new Error('Некорректный ответ от сервера');
       setState({scope:currentScope,data,error:'',loading:false});
     }).catch(e=>{
@@ -61,19 +64,38 @@ function futureDate(value:string):boolean {
 /** Chat entry always resolves to a real assigned insurance case, never a
  * generic or cross-partner inbox. The thread owns messages and permissions. */
 export function InsurerChats() {
-  const {me}=useMe();
+  const {me,mode}=useMe();
   const allowed=!!me?.roles.includes('insurer');
-  const q=usePartnerResource<any[]>('/api/insurer/requests',
-    (me?.id??'signed-out')+':insurer-chats',allowed,true);
-  const chats=Array.isArray(q.data)?q.data:null;
+  const identity=(me?.id??'signed-out')+':'+mode+':insurer-chats';
+  const [selection,setSelection]=useState({identity:'',page:1,search:'',view:'all' as 'all'|'active'|'history'});
+  const selected=selection.identity===identity?selection:{identity,page:1,search:'',view:'all' as const};
+  const url=queuePath('/api/insurer/requests',selected.view,selected.page,selected.search);
+  const q=usePartnerResource<ServiceQueuePage<any>>(url,identity+':'+url,allowed,true);
+  const data=readQueueForPath<any>(q.data,url);
+  const chats=data?.items??null;
+  const count=data?(selected.view==='all'?data.active+data.history:selected.view==='active'?data.active:data.history):0;
+  const pages=data?pageCount(count,data.pageSize):1;
   return <main className="and19-chats and19-workspace and20-insurer-chats">
     <h1>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
+    {allowed&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" value={selected.search}
+      onSearch={search=>setSelection({...selected,search,page:1})}/>
+    <div className="row" role="group" aria-label="Фильтр чатов">
+      {([['all','Все'],['active','Активные'],['history','История']] as const).map(([view,label])=>
+        <button key={view} type="button" className="chip" aria-pressed={selected.view===view}
+          onClick={()=>setSelection({...selected,view,page:1})}>{label}</button>)}
+    </div></>}
+    {data&&<div className="row" aria-label="Страницы чатов">
+      <button type="button" className="btn ghost small" disabled={selected.page<=1} onClick={()=>setSelection({...selected,page:selected.page-1})}>Назад</button>
+      <span>Страница {selected.page} из {pages} · Всего: {count}</span>
+      <button type="button" className="btn ghost small" disabled={selected.page>=pages} onClick={()=>setSelection({...selected,page:selected.page+1})}>Далее</button>
+      {selected.page>pages&&<button type="button" className="btn ghost small" onClick={()=>setSelection({...selected,page:pages})}>К последней странице</button>}
+    </div>}
     {!chats&&<div className="and19-panel" role={q.error?'alert':'status'}>{q.error
       ? <>Не удалось открыть переписку: {q.error}
         <button type="button" className="btn ghost small" onClick={q.reload}>Повторить загрузку чатов</button></>
       : allowed?'Загружаем назначенные дела…':'Страховые дела доступны назначенному страховому партнёру.'}</div>}
-    {chats?.length===0&&<div className="and19-panel">Назначенных страховых дел пока нет.</div>}
+    {chats?.length===0&&<div className="and19-panel">{!selected.search&&selected.view==='all'&&count===0?'Назначенных страховых дел пока нет.':'По выбранным условиям дел нет.'}</div>}
     {chats?.map(r=><a className="and19-row-link" key={r.id}
       href={'#/insurance/request/'+encodeURIComponent(r.id)}>
       <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
@@ -97,6 +119,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const canInspect=!!me?.roles.some(role=>role==='insurer'||role==='inspection_operator');
   const identity=me?.id??'signed-out';
   const accessScope=identity+':'+mode+':'+(inspectionOnly?'inspection':'insurance');
+  const [draftScope,setDraftScope]=useState('');
+  const currentDraft=draftScope===accessScope;
   const identityRef=useRef(accessScope);
   identityRef.current=accessScope;
   const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string}[];totals:{kind:string;accrued:string;paid:string;balance:string}[]}>(
@@ -110,27 +134,38 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     const rubles=new Intl.NumberFormat('ru-RU').format(abs/100n);
     return (negative?'−':'')+rubles+','+String(abs%100n).padStart(2,'0')+' ₽';
   };
-  const inspections=usePartnerResource<any[]>('/api/insurer/inspections',
-    accessScope+':inspections',canInspect,true);
-  const requests=usePartnerResource<any[]>('/api/insurer/requests',
-    accessScope+':requests',!inspectionOnly&&canInsure,true);
   const { busy, run } = useAction();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [inspectionNotes,setInspectionNotes]=useState<Record<string,string>>({});
   const [inspectionView,setInspectionView]=useState<'active'|'history'>('active');
+  const [inspectionPage,setInspectionPage]=useState(1);
+  const [inspectionSearch,setInspectionSearch]=useState('');
+  const inspectionUrl=queuePath('/api/insurer/inspections',inspectionView,inspectionPage,inspectionSearch);
+  const inspections=usePartnerResource<ServiceQueuePage<any>>(inspectionUrl,accessScope+':inspections:'+inspectionUrl,canInspect&&currentDraft&&!inspectionId,true);
+  const detailUrl='/api/insurer/inspections/'+encodeURIComponent(inspectionId??'');
+  const detail=usePartnerResource<any>(detailUrl,accessScope+':detail:'+detailUrl,canInspect&&currentDraft&&!!inspectionId,true);
+  const detailScope=accessScope+':'+(inspectionId??'');
+  const detailScopeRef=useRef(detailScope);
+  detailScopeRef.current=detailScope;
+  const [inspectionDraftScope,setInspectionDraftScope]=useState('');
+  const currentInspectionDraft=currentDraft&&inspectionDraftScope===detailScope;
+  useEffect(()=>{setInspectionDraftScope(detailScope);setCheckedSteps({});setInspectionNotes({});},[detailScope]);
   const [expires, setExpires] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<'action' | 'active' | 'all' | 'closed'>(
     route[1]==='requests' ? 'all' : 'action');
   const [search, setSearch] = useState('');
+  const [page,setPage]=useState(1);
+  const queueUrl=queuePath('/api/insurer/requests',filter==='all'?'all':filter==='closed'?'history':'active',page,search,
+    filter==='action'?{group:'action'}:filter==='active'?{group:'working'}:{});
+  const requests=usePartnerResource<ServiceQueuePage<any>>(queueUrl,
+    accessScope+':requests:'+queueUrl,!inspectionOnly&&canInsure&&currentDraft,true);
   const [actionError,setActionError]=useState('');
-  const [draftScope,setDraftScope]=useState('');
-  const currentDraft=draftScope===accessScope;
   useEffect(()=>{
     // This may be the same mounted component with a different login or a
     // switched insurer/inspection workspace. Reset all case-specific input.
     setDraftScope(accessScope);setCheckedSteps({});setNotes({});
     setInspectionNotes({});setExpires({});setActionError('');
-    setSearch('');setInspectionView('active');
+    setSearch('');setPage(1);setInspectionView('active');setInspectionPage(1);setInspectionSearch('');
     setWorkspace(inspectionOnly?'inspection':'insurance');
     setFilter(route[1]==='requests'?'all':'action');
   },[accessScope]);
@@ -146,7 +181,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       setActionError('Укажите корректную будущую дату окончания полиса.');
       return;
     }
-    if(inspectionOnly)return;
+    if(inspectionOnly||!canInsure||!currentDraft)return;
     setActionError('');
     const result = await run(() => patch(`/api/insurer/requests/${id}`, {
       status, note: note || undefined,
@@ -160,8 +195,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     }else setActionError('Изменение заявки не подтверждено. Обновите очередь перед повторной отправкой.');
   }
   async function decideInspection(id:string,status:'completed'|'rejected') {
-    const startedAs=accessScope;
-    const note=(currentDraft?(inspectionNotes[id]??''):'').trim();
+    if(!canInspect||!currentInspectionDraft)return;
+    const startedAs=detailScope;
+    const note=(currentInspectionDraft?(inspectionNotes[id]??''):'').trim();
     if(status==='rejected'&&!note){setActionError('Укажите причину отказа.');return;}
     if(status==='completed'&&note.length<5){
       setActionError('Укажите фактический результат осмотра (не менее 5 символов).');return;
@@ -169,45 +205,42 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     setActionError('');
     const result=await run(()=>patch('/api/insurer/inspections/'+id,{status,note:note||undefined}),
       status==='completed'?'Техосмотр отмечен выполненным':'Заявка отклонена');
-    if(identityRef.current!==startedAs)return;
+    if(detailScopeRef.current!==startedAs)return;
     if(result){
       setCheckedSteps(old=>Object.fromEntries(Object.entries(old).filter(([key])=>!key.startsWith(id+':'))));
       setInspectionNotes(old=>{const values={...old};delete values[id];return values;});
-      inspections.reload();
+      inspections.reload();detail.reload();
     }else setActionError('Решение по техосмотру не подтверждено. Обновите очередь перед повторной отправкой.');
   }
-  const rows: any[] | undefined = Array.isArray(requests.data)?requests.data:undefined;
-  const inspectionRows:any[]|null=Array.isArray(inspections.data)?inspections.data:null;
+  const queue=readQueueForPath<any>(requests.data,queueUrl);
+  const rows=queue?.items;
+  const total=queue?(filter==='all'?queue.active+queue.history:filter==='closed'?queue.history:filter==='action'?queue.action:queue.working):0;
+  const pages=queue?pageCount(total,queue.pageSize):1;
+  const inspectionQueue=readQueueForPath<any>(inspections.data,inspectionUrl);
+  const inspectionRows=inspectionQueue?.items??null;
+  const inspectionCount=inspectionQueue?(inspectionView==='active'?inspectionQueue.active:inspectionQueue.history):0;
+  const inspectionPages=inspectionQueue?pageCount(inspectionCount,inspectionQueue.pageSize):1;
   const financeData=finance.data;
-  const visible = (rows ?? []).filter((r) => {
-    if (filter !== 'all' && insuranceQueueGroup(r.insurance_stage, r.status) !== filter) return false;
-    return [r.brand, r.model, r.plate, r.comment].some((value) => String(value ?? '').toLocaleLowerCase('ru-RU').includes(search.trim().toLocaleLowerCase('ru-RU')));
-  });
-  // Separate approved inspection detail: available only to the assigned operator.
-  // The existing /api/insurer/inspections endpoint enforces tenant access.
+  const visible=rows??[];
+  // A direct case read is independent of the current list window.
   if(inspectionId) {
-    const item = inspectionRows?.find(r=>String(r.id)===inspectionId);
-    if(!inspectionRows) return <main className="cabinet-page and20-inspection-detail">
-      <a href="#/inspections" className="and20-return">← К техосмотрам</a>
-      <div className="card" role={inspections.error?'alert':'status'}>{inspections.error
-        ? <>Не удалось загрузить техосмотр: {inspections.error}
-          <button type="button" className="btn ghost small" onClick={inspections.reload}>Повторить загрузку</button></>
-        : 'Загрузка назначенного техосмотра…'}</div>
-    </main>;
+    const item=detail.data;
     if(!item) return <main className="cabinet-page and20-inspection-detail">
       <a href="#/inspections" className="and20-return">← К техосмотрам</a>
-      <div className="card">Техосмотр не найден среди назначенных вам заявок.</div>
+      <div className="card" role={detail.error?'alert':'status'}>{!canInspect?'Техосмотр доступен только назначенному партнёру.':detail.error
+        ? <>Не удалось загрузить техосмотр: {detail.error}
+          <button type="button" className="btn ghost small" onClick={detail.reload}>Повторить загрузку</button></>
+        : 'Загрузка назначенного техосмотра…'}</div>
     </main>;
     const canRecord = item.status==='sent_to_partner';
-    const verified = currentDraft&&['documents','vehicle','result'].every(k=>checkedSteps[inspectionId+':'+k]===true);
-    const note=(currentDraft?(inspectionNotes[inspectionId]??''):'').trim();
+    const verified = currentInspectionDraft&&['documents','vehicle','result'].every(k=>checkedSteps[inspectionId+':'+k]===true);
+    const note=(currentInspectionDraft?(inspectionNotes[inspectionId]??''):'').trim();
     return <main className="cabinet-page and20-inspection-detail">
       <a href="#/inspections" className="and20-return">← К техосмотрам</a>
       <section className="and20-role-header">
         <span className="and20-kicker">TRAKSOS · ТЕХОСМОТР</span>
-        <h1>Техосмотр №{item.number||item.id}</h1>
-        <span className="and20-state">{item.status==='completed'?'Завершён':
-          item.status==='rejected'?'Отказ':'Назначен оператору'}</span>
+        <h1 title={String(item.id)}>Техосмотр №{partnerCaseDisplayNumber(item)}</h1>
+        <span className="and20-state">{inspectionStatusLabel(item.status)}</span>
       </section>
       <section className="card and20-inspection-vehicle">
         <strong>{[item.brand,item.model,item.year].filter(Boolean).join(' ') || 'Транспортное средство'}</strong>
@@ -228,12 +261,12 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           ['vehicle','Осмотр транспортного средства'],
           ['result','Результат проверки'],
         ] as const).map(([key,label])=><label key={key} className="and20-inspection-check">
-          <input type="checkbox" checked={currentDraft&&checkedSteps[inspectionId+':'+key]===true}
+          <input type="checkbox" checked={currentInspectionDraft&&checkedSteps[inspectionId+':'+key]===true}
             onChange={e=>setCheckedSteps(old=>({...old,[inspectionId+':'+key]:e.target.checked}))}/>
           <span>{label}</span>
         </label>)}
         <label className="and20-inspection-note">Комментарий / результат осмотра
-          <textarea className="field" maxLength={2000} value={currentDraft?(inspectionNotes[inspectionId]||''):''}
+          <textarea className="field" maxLength={2000} value={currentInspectionDraft?(inspectionNotes[inspectionId]||''):''}
             placeholder="Фактические результаты проверки"
             onChange={e=>setInspectionNotes(old=>({...old,[inspectionId]:e.target.value}))}/>
         </label>
@@ -271,10 +304,10 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         </div>
         <div className="and20-partner-stats">
           {([
-            ['Новые',rows?.filter(r=>r.insurance_stage==='received'||r.status==='sent_to_partner').length],
-            ['В расчёте',rows?.filter(r=>r.insurance_stage==='preparing').length],
-            ['Отправлены',rows?.filter(r=>r.insurance_stage==='offers_sent').length],
-            ['Оформлены',rows?.filter(r=>r.insurance_stage==='policy_sent'||r.status==='completed').length],
+            ['Новые',queue?((queue.stages.received??0)+(queue.stages.unclassified??0)):undefined],
+            ['В расчёте',queue?(queue.stages.preparing??0):undefined],
+            ['Отправлены',queue?(queue.stages.offers_sent??0):undefined],
+            ['Оформлены',queue?.completed],
           ] as [string,number|undefined][]).map(([label,value])=><div key={label} className="and20-partner-stat">
             <small>{label}</small><strong>{value??'—'}</strong>
           </div>)}
@@ -289,35 +322,43 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       {workspace==='inspection'&&<section className="stack">
         <p className="sub">Здесь отображаются исключительно назначенные вам заявки на техосмотр. Страховые полисы и предложения в этом разделе не показываются.</p>
         <div className="cabinet-metrics">
-          <div className="card tile"><span className="label">Заявок на техосмотр</span><b className="tile-value">{inspectionRows?.length??'—'}</b></div>
-          <div className="card tile"><span className="label">В работе</span><b className="tile-value">{inspectionRows?.filter(r=>!['completed','rejected','cancelled'].includes(r.status)).length??'—'}</b></div>
-          <div className="card tile"><span className="label">История</span><b className="tile-value">{inspectionRows?.filter(r=>['completed','rejected','cancelled'].includes(r.status)).length??'—'}</b></div>
+          <div className="card tile"><span className="label">Заявок на техосмотр</span><b className="tile-value">{inspectionQueue?inspectionQueue.active+inspectionQueue.history:'—'}</b></div>
+          <div className="card tile"><span className="label">В работе</span><b className="tile-value">{inspectionQueue?.active??'—'}</b></div>
+          <div className="card tile"><span className="label">История</span><b className="tile-value">{inspectionQueue?.history??'—'}</b></div>
         </div>
         <div className="row" role="group" aria-label="Показ техосмотров">
-          <button type="button" className="chip" aria-pressed={inspectionView==='active'} onClick={()=>setInspectionView('active')}>В работе</button>
-          <button type="button" className="chip" aria-pressed={inspectionView==='history'} onClick={()=>setInspectionView('history')}>История техосмотров</button>
+          <button type="button" className="chip" aria-pressed={inspectionView==='active'} onClick={()=>{setInspectionView('active');setInspectionPage(1);}}>В работе</button>
+          <button type="button" className="chip" aria-pressed={inspectionView==='history'} onClick={()=>{setInspectionView('history');setInspectionPage(1);}}>История техосмотров</button>
           <button type="button" className="btn ghost small" onClick={inspections.reload}>Обновить</button>
         </div>
         {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
+        <ServiceQueueSearch key={accessScope+':inspection-search'} label="Найти техосмотр" value={currentDraft?inspectionSearch:''}
+          onSearch={value=>{setInspectionSearch(value);setInspectionPage(1);}}/>
+        {inspectionQueue&&<div className="row" aria-label="Страницы техосмотров">
+          <button type="button" className="btn ghost small" disabled={inspectionPage<=1} onClick={()=>setInspectionPage(p=>p-1)}>Назад</button>
+          <span>Страница {inspectionPage} из {inspectionPages} · Всего: {inspectionCount}</span>
+          <button type="button" className="btn ghost small" disabled={inspectionPage>=inspectionPages} onClick={()=>setInspectionPage(p=>p+1)}>Далее</button>
+          {inspectionPage>inspectionPages&&<button type="button" className="btn ghost small" onClick={()=>setInspectionPage(inspectionPages)}>К последней странице</button>}
+        </div>}
         {!inspectionRows?<div className="empty" role={inspections.error?'alert':'status'}>{inspections.error?
             <>Не удалось загрузить техосмотры: {inspections.error}
               <button type="button" className="btn ghost small" onClick={inspections.reload}>Повторить загрузку техосмотров</button></>
             :'Загружаем техосмотры…'}</div>:
-          inspectionRows.length===0?<div className="card stack"><h2>Техосмотров пока нет</h2><p>Здесь появятся назначенные заявки и история. Оформление диагностической карты будет добавлено отдельно.</p><button type="button" className="btn ghost" onClick={inspections.reload}>Обновить</button></div>:
-          inspectionRows.filter(r=>inspectionView==='history' ? ['completed','rejected','cancelled'].includes(r.status) : !['completed','rejected','cancelled'].includes(r.status)).length===0 ?
-          <div className="empty">{inspectionView==='history'?'История техосмотров пока пуста':'Активных техосмотров сейчас нет'}</div> :
-          inspectionRows.filter(r=>inspectionView==='history' ? ['completed','rejected','cancelled'].includes(r.status) : !['completed','rejected','cancelled'].includes(r.status)).map(r=><article className="card stack" key={r.id}>
+          inspectionRows.length===0&&inspectionQueue!.active+inspectionQueue!.history===0&&!inspectionSearch.trim()?<div className="card stack"><h2>Техосмотров пока нет</h2><p>Здесь появятся назначенные заявки и история. Оформление диагностической карты будет добавлено отдельно.</p><button type="button" className="btn ghost" onClick={inspections.reload}>Обновить</button></div>:
+          inspectionRows.length===0 ?
+          <div className="empty">{inspectionSearch.trim()?'По выбранным условиям техосмотров нет':inspectionView==='history'?'История техосмотров пока пуста':'Активных техосмотров сейчас нет'}</div> :
+          inspectionRows.map(r=><article className="card stack" key={r.id}>
             <b>{r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
             {inspectionOnly&&<a className="btn" href={'#/inspections/'+encodeURIComponent(r.id)}>Открыть техосмотр и этапы →</a>}
-            <span className="pill">{r.status==='completed'?'Завершён':r.status==='rejected'?'Отклонён':'В обработке'}</span>
+            <span className="pill">{inspectionStatusLabel(r.status)}</span>
             {r.comment&&<p>{r.comment}</p>}{r.staff_note&&<p className="note">{r.staff_note}</p>}
             {r.status==='sent_to_partner'&&<>
               <label className="stack"><span className="label">Комментарий или причина отказа</span>
-                <textarea className="field" maxLength={2000} value={currentDraft?(inspectionNotes[r.id]??''):''}
+                <textarea className="field" maxLength={2000} value={currentInspectionDraft?(inspectionNotes[r.id]??''):''}
                   onChange={e=>setInspectionNotes(v=>({...v,[r.id]:e.target.value}))}/></label>
               <div className="row">
                 {!inspectionOnly&&<a className="btn small" href={'#/inspections/'+encodeURIComponent(r.id)}>Открыть этапы осмотра</a>}
-                <button type="button" className="btn ghost small" disabled={busy||!currentDraft}
+                <button type="button" className="btn ghost small" disabled={busy||!currentInspectionDraft}
                   onClick={()=>decideInspection(r.id,'rejected')}>Отказать</button>
               </div>
               <p className="note">Отметка выполнения не является выдачей диагностической карты.</p>
@@ -363,35 +404,38 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       </section>}
       {workspace==='insurance'&&!inspectionOnly&&<>
       <div className="sub">Только страховые заявки, переданные вам TrakSOS. Остальные автомобили и сведения о клиентах недоступны.</div>
+      {canInsure&&<div className="web-case-toolbar">
+        <div className="row" role="group" aria-label="Фильтр страховых заявок">
+          {([['action','Требуют действий'],['active','В работе'],['all','Все'],['closed','Закрытые']] as const).map(([key,title])=>
+            <button key={key} type="button" className="chip" aria-pressed={filter===key} onClick={()=>{setFilter(key);setPage(1);}}>{title}</button>)}
+        </div>
+        <ServiceQueueSearch key={accessScope+':insurance-search'} label="Найти автомобиль" placeholder="Марка, модель или госномер"
+          value={currentDraft?search:''} onSearch={value=>{setSearch(value);setPage(1);}}/>
+      </div>}
       {!rows ? <div className="empty" role={requests.error?'alert':'status'}>{requests.error
         ? <>Не удалось загрузить страховые дела: {requests.error}
           <button type="button" className="btn ghost small" onClick={requests.reload}>
             Повторить загрузку заявок
           </button></>
         : 'Загружаем заявки…'}</div>
-        : !rows.length ? <InsurerEmptyState onRefresh={requests.reload} />
         : <div className="stack">
           <div className="cabinet-metrics insurer-insurance-metrics">
-            <div className="card tile"><span className="label">Всего назначено</span><b className="tile-value">{rows.length}</b></div>
-            <div className="card tile"><span className="label">Требуют действий</span><b className="tile-value">{rows.filter((r) => insuranceQueueGroup(r.insurance_stage,r.status)==='action').length}</b></div>
-            <div className="card tile"><span className="label">В работе</span><b className="tile-value">{rows.filter((r) => insuranceQueueGroup(r.insurance_stage,r.status)==='active').length}</b></div>
-            <div className="card tile"><span className="label">Закрыто</span><b className="tile-value">{rows.filter((r) => insuranceQueueGroup(r.insurance_stage,r.status)==='closed').length}</b></div>
+            <div className="card tile"><span className="label">Всего назначено</span><b className="tile-value">{queue!.active+queue!.history}</b></div>
+            <div className="card tile"><span className="label">Требуют действий</span><b className="tile-value">{queue!.action}</b></div>
+            <div className="card tile"><span className="label">В работе</span><b className="tile-value">{queue!.working}</b></div>
+            <div className="card tile"><span className="label">Закрыто</span><b className="tile-value">{queue!.history}</b></div>
           </div>
-          <div className="web-case-toolbar">
-            <div className="row" role="group" aria-label="Фильтр страховых заявок">
-              {([['action', 'Требуют действий'], ['active', 'В работе'], ['all', 'Все'], ['closed', 'Закрытые']] as const).map(([key, title]) => (
-                <button key={key} type="button" className="chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>{title}</button>
-              ))}
-            </div>
-            <label className="stack">
-              <span className="label">Найти автомобиль</span>
-              <input className="field" type="search" placeholder="Марка, модель или госномер"
-                value={search} onChange={(e) => setSearch(e.target.value)} />
-            </label>
-          </div>
+
           {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
-          <span className="label">Показано заявок: {visible.length}</span>
-          {!visible.length && <div className="empty">{filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
+          <span className="label">Показано заявок: {visible.length} из {total}{search.trim()?' по поиску':''}</span>
+           <div className="row" aria-label="Страницы страховых заявок">
+             <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
+             <span>Страница {page} из {pages}</span>
+             <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>setPage(p=>p+1)}>Далее</button>
+             {page>pages&&<button type="button" className="btn ghost small" onClick={()=>setPage(pages)}>К последней странице</button>}
+           </div>
+          {queue!.active+queue!.history===0&&!search.trim()&&<InsurerEmptyState onRefresh={requests.reload}/>}
+           {!visible.length && (queue!.active+queue!.history>0||!!search.trim()) && <div className="empty">{filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
           <div className="web-insurance-grid">
           {visible.map((r) => {
             const state=insurancePresentation(r.insurance_stage,r.status,'partner');

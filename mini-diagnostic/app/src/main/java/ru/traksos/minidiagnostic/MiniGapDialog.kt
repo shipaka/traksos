@@ -44,41 +44,18 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     val valid=key?.let{MiniGapQueue.valid(it)}==true
     var batchConfirm by remember{mutableStateOf(false)}
     var batchSaved by remember{mutableStateOf(false)}
+    var showSync by remember{mutableStateOf(false)}
+    var hintPage by remember(route,format,origin){mutableIntStateOf(0)}
     val batchKeys=if(route==initialRoute&&format==initialFormat&&origin==initialOrigin)
         MiniGapQueue.batchKeys(kind,route,format,origin,hints) else emptyList()
-    if(batchConfirm) AlertDialog(onDismissRequest={batchConfirm=false},
-        title={MiniConnectionDialogTitle("Сохранить технические признаки?")},
-        text={Text("Записей: "+batchKeys.size+". Без производителя, артикула, HW/SW и полного трафика. При включённой отправке записи попадут в очередь сервера. Повторное сохранение увеличивает счётчик.")},
-        confirmButton={TextButton(enabled=!busy&&batchKeys.isNotEmpty()&&!batchSaved,onClick={
-            val selected=batchKeys
-            batchConfirm=false;busy=true;message=""
-            scope.launch{
-                try{
-                    val ok=withContext(Dispatchers.IO){store.saveBatch(selected)}
-                    rows=withContext(Dispatchers.IO){store.read()}
-                    pending=MiniResearchSync.pending(context)
-                    batchSaved=ok
-                    message=if(ok)"Сохранено признаков: "+selected.size else "Не сохранено: лимит или ошибка записи; предыдущие случаи сохранены"
-                }finally{busy=false}
-            }
-        }){Text("Сохранить")}},dismissButton={TextButton(onClick={batchConfirm=false}){Text("Отмена")}})
-    if(pendingRemove!=null) AlertDialog(onDismissRequest={pendingRemove=null},title={MiniConnectionDialogTitle("Удалить запись?")},
-        text={Text("Счётчик повторений также будет удалён.")},
-        confirmButton={TextButton(onClick={
-            val k=pendingRemove?:return@TextButton
-            pendingRemove=null;busy=true
-            scope.launch{
-                try{
-                    val result=withContext(Dispatchers.IO){store.remove(k)}
-                    rows=withContext(Dispatchers.IO){store.read()}
-                    message=if(result)"Запись удалена" else "Ошибка сохранения"
-                }finally{busy=false}
-            }
-        }){Text("Удалить")}},dismissButton={TextButton(onClick={pendingRemove=null}){Text("Отмена")}})
     MiniScrollableDialog("Журнал неизвестных ответов",onClose,canClose=!busy,showConnection=true,spacing=6){
             Text(kind.title)
             Text("Отправка на сервер TrakSOS: "+(if(syncEnabled)"включена" else "выключена")+" · ожидают: "+pending)
             Text("При включении отправляются только поля исследовательского журнала, не весь трафик. Удаление на телефоне не удаляет серверную копию.")
+            TextButton(onClick={showSync=!showSync},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                Text(if(showSync)"Скрыть настройки отправки" else "Настройки отправки")
+            }
+            if(showSync){
             if(!syncEnabled){
                 OutlinedTextField(syncKey,{if(it.length<=64)syncKey=it},label={Text("Ключ загрузки из админки")},singleLine=true,enabled=!busy,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
                 OutlinedButton(enabled=!busy&&syncKey.length==64,onClick={
@@ -90,7 +67,8 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                     }finally{busy=false}}
                 }){Text("Разрешаю передачу журнала на сервер")}
             }else OutlinedButton(enabled=!busy,onClick={MiniResearchSync.disable(context);syncEnabled=false}){Text("Приостановить отправку")}
-            TextButton(onClick={MiniResearchSync.schedule(context);pending=MiniResearchSync.pending(context)}){Text("Обновить статус синхронизации")}
+            TextButton(onClick={MiniResearchSync.schedule(context);pending=MiniResearchSync.pending(context)},enabled=!busy){Text("Обновить статус синхронизации")}
+            }
             Text("Отметьте проблему вручную. Не вводите VIN, госномер, серийный номер, персональные данные или весь HEX-ответ.")
             AutocomRecordedRouter.routes(kind).forEach{r->
                 TextButton(onClick={route=r;format=AutocomRecordedFormat.UNKNOWN;tokenKind=MiniGapTokenKind.NONE;token=""},enabled=!busy){
@@ -112,9 +90,13 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                     enabled=!busy&&!batchSaved,modifier=Modifier.fillMaxWidth()){
                     Text(if(batchSaved)"Список сохранён" else "Сохранить все признаки ("+batchKeys.size+")")
                 }
-                hints.filter{MiniGapQueue.accepts(it.kind,format)}.take(128).forEach{hint->
+                val visibleHints=remember(hints,format){hints.filter{MiniGapQueue.accepts(it.kind,format)}.take(128)}
+                val safeHintPage=hintPage.coerceIn(0,miniReferenceLastPage(visibleHints.size))
+                Text("Признаков: "+visibleHints.size,style=MaterialTheme.typography.labelMedium)
+                visibleHints.drop(safeHintPage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{hint->
                     TextButton(onClick={tokenKind=hint.kind;token=hint.token;reason=if(hint.kind==MiniGapTokenKind.UDS_NRC)MiniGapReason.MEMORY_UNAVAILABLE else MiniGapReason.NO_DICTIONARY},enabled=!busy){Text(hint.token)}
                 }
+                if(!busy)MiniReferencePager(safeHintPage,visibleHints.size){hintPage=it}
             }
             MiniGapTokenKind.entries.filter{MiniGapQueue.accepts(it,format)}.forEach{k->
                 TextButton(onClick={tokenKind=k;token=""},enabled=!busy){Text((if(tokenKind==k)"✓ " else "")+k.title)}
@@ -156,6 +138,36 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
             Text("Исследовательская очередь. Запись не подтверждает совместимость; полный трафик не сохраняется.")
             if(kind==VehicleKind.TRAILER){HorizontalDivider();MiniDisplayGapJournal()}
     }
+    // Child confirmations must be composed after their fullscreen parent.
+    if(batchConfirm) AlertDialog(onDismissRequest={batchConfirm=false},
+        title={MiniConnectionDialogTitle("Сохранить технические признаки?")},
+        text={Text("Записей: "+batchKeys.size+". Без производителя, артикула, HW/SW и полного трафика. При включённой отправке записи попадут в очередь сервера. Повторное сохранение увеличивает счётчик.")},
+        confirmButton={TextButton(enabled=!busy&&batchKeys.isNotEmpty()&&!batchSaved,onClick={
+            val selected=batchKeys
+            batchConfirm=false;busy=true;message=""
+            scope.launch{
+                try{
+                    val ok=withContext(Dispatchers.IO){store.saveBatch(selected)}
+                    rows=withContext(Dispatchers.IO){store.read()}
+                    pending=MiniResearchSync.pending(context)
+                    batchSaved=ok
+                    message=if(ok)"Сохранено признаков: "+selected.size else "Не сохранено: лимит или ошибка записи; предыдущие случаи сохранены"
+                }finally{busy=false}
+            }
+        }){Text("Сохранить")}},dismissButton={TextButton(onClick={batchConfirm=false}){Text("Отмена")}})
+    if(pendingRemove!=null) AlertDialog(onDismissRequest={pendingRemove=null},title={MiniConnectionDialogTitle("Удалить запись?")},
+        text={Text("Счётчик повторений также будет удалён.")},
+        confirmButton={TextButton(onClick={
+            val k=pendingRemove?:return@TextButton
+            pendingRemove=null;busy=true
+            scope.launch{
+                try{
+                    val result=withContext(Dispatchers.IO){store.remove(k)}
+                    rows=withContext(Dispatchers.IO){store.read()}
+                    message=if(result)"Запись удалена" else "Ошибка сохранения"
+                }finally{busy=false}
+            }
+        }){Text("Удалить")}},dismissButton={TextButton(onClick={pendingRemove=null}){Text("Отмена")}})
 }
 @Composable
 private fun GapField(label:String,value:String,enabled:Boolean,onChange:(String)->Unit){

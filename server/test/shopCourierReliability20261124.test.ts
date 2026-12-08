@@ -217,3 +217,72 @@ test('courier: availability and its audit roll back together on audit failure', 
   assert.equal((await svc.setPresence(actor,true)).online,true);
  }finally{await t.close();}
 });
+
+
+test('courier: paged history finds older deliveries without crossing courier scope', {timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const admin=await t.login('+79990000001');
+  const buyer=await t.login('+79996671501');
+  const courier=await t.login('+79996671502');
+  const other=await t.login('+79996671503');
+  await t.db.query("update users set roles=array['courier']::text[] where id=any($1::uuid[])",[[courier.id,other.id]]);
+  // Only synthetic read fixtures in disposable PostgreSQL. No transitions or
+  // money movement, and no secret delivery codes in returned records.
+  const seeded=await t.db.query<{number:number;id:string}>(`
+    with orders as (
+      insert into shop_orders(client_id,created_by,status,items,goods_total,delivery,total,address)
+      select $1,$1,'done','[]'::jsonb,0,'delivery',0,'Учебный адрес'
+      from generate_series(1,105) returning id,number
+    ), jobs as (
+      insert into shop_courier_deliveries(shop_order_id,courier_id,assigned_by,status,code_verified_at,received_at,updated_at)
+      select id,$2,$3,'received',now(),now(),now()+number*interval '1 second' from orders
+      returning id,shop_order_id
+    ) select o.number,j.id from orders o join jobs j on j.shop_order_id=o.id order by o.number`,
+    [buyer.id,courier.id,admin.id]);
+  assert.equal(seeded.length,105);
+  const old=seeded[0];
+  const base='/api/courier/jobs/page';
+  const read=(query:string,token=courier.token)=>t.api('GET',base+'?'+query,undefined,token);
+  const first=ok(await read('view=history&page=1'));
+  assert.equal(first.total,105);
+  assert.equal(first.items.length,30);
+  assert.ok(!first.items.some((x:any)=>x.id===old.id));
+  const last=ok(await read('view=history&page=4'));
+  assert.equal(last.total,105);
+  assert.equal(last.items.length,15);
+  assert.ok(last.items.some((x:any)=>x.id===old.id));
+  const found=ok(await read('view=history&q='+old.number));
+  assert.equal(found.total,1);
+  assert.equal(found.items[0].id,old.id);
+  assert.ok(!('code_nonce' in found.items[0])&&!('code' in found.items[0]));
+  assert.equal(ok(await read('view=active')).total,0);
+  assert.equal(ok(await read('view=history&q='+old.number,other.token)).total,0);
+  assert.equal((await read('view=history',buyer.token)).status,403);
+  assert.equal((await read('view=history&page=0')).status,400);
+  assert.equal((await read('view=history&q=invalid')).status,400);
+  const legacy=ok(await t.api('GET','/api/courier/jobs',undefined,courier.token));
+  assert.equal(legacy.length,100,'installed clients retain legacy response contract');
+  // More than 100 active assignments: authoritative totals must cover all
+  // rows, not just the first 30 preview records or the old 100-row array.
+  await t.db.query(`
+    with orders as (
+      insert into shop_orders(client_id,created_by,status,items,goods_total,delivery,total,address)
+      select $1,$1,'ready','[{"qty":2},{"qty":3}]'::jsonb,0,'delivery',0,'Учебный адрес'
+      from generate_series(1,105) returning id
+    ) insert into shop_courier_deliveries(shop_order_id,courier_id,assigned_by,status)
+      select id,$2,$3,'assigned' from orders`,[buyer.id,courier.id,admin.id]);
+  const active=ok(await read('view=active'));
+  assert.equal(active.total,105);
+  assert.equal(active.items.length,30);
+  assert.equal(active.totalUnits,525);
+  const activeLast=ok(await read('view=active&page=4'));
+  assert.equal(activeLast.total,105);
+  assert.equal(activeLast.totalUnits,525);
+  assert.equal(activeLast.items.length,15);
+  assert.equal(ok(await read('view=active',other.token)).totalUnits,0);
+  assert.equal(ok(await read('view=history')).totalUnits,0);
+  await t.db.query("update users set roles=array['client']::text[] where id=$1",[courier.id]);
+  assert.equal((await read('view=history')).status,403);
+ }finally{await t.close();}
+});

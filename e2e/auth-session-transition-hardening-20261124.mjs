@@ -9,6 +9,9 @@ const stubs={
     'export class ApiError extends Error {}',
     'export function setToken(t){window.mock.tokens.push(t)}',
     'export function connectWs(){}',
+    // GuestAuthSupport is a real transitive dependency of Login. Keep its
+    // public read separate from the deliberately indexed auth mutations.
+    'export async function api(method,path){if(method!=="GET"||path!=="/api/legal")throw Error("Unexpected guest API: "+method+" "+path);window.mock.legalReads++;return {}}',
     'export function post(path,body){return new Promise((resolve,reject)=>window.mock.requests.push({path,body,resolve,reject}))}'
   ].join('\n'),
   '../ui.tsx':[
@@ -23,7 +26,8 @@ const stubs={
     'export const MASTER_SPECIALTIES=[]',
     'export function rememberGuestAction(){}',
     'export function rememberGuestService(){}',
-    'export function guestCustomerDestination(){return null}'
+    'export function guestCustomerDestination(){return null}',
+    'export function guestMapStationChoice(){return undefined}'
   ].join('\n'),
   './ownerDesktopHome20261120.tsx':'export function OwnerDesktopHome20261120(){return <div>Desktop background</div>}'
 };
@@ -31,10 +35,12 @@ const result=await build({
   stdin:{contents:[
     "import React from 'react';import {createRoot} from 'react-dom/client';",
     "import {Login} from './web/src/screens/login.tsx';",
-    "window.mock={requests:[],tokens:[]};",
+    "window.mock={requests:[],tokens:[],legalReads:0};",
     "const root=createRoot(document.getElementById('root'));",
     "window.renderLogin=(entry,key)=>root.render(React.createElement(Login,{entry,key}));",
-    "window.renderLogin('register','register-1');"
+    "const renderRoute=()=>{const entry=location.hash.slice(2).split('?')[0];if(['login','register','join','reset'].includes(entry))window.renderLogin(entry,entry);};",
+    "window.addEventListener('hashchange',renderRoute);",
+    "renderRoute();"
   ].join('\n'),resolveDir:process.cwd(),sourcefile:'auth-flow-proof.tsx',loader:'tsx'},
   bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
   // Explicit output name: esbuild otherwise reports the in-memory bundle as <stdout>.
@@ -55,7 +61,12 @@ try{
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     try{
-      await page.setContent('<!doctype html><div id="root"></div>');
+      // A fulfilled local fixture origin gives the real component sessionStorage
+      // and the same hash-driven remount contract as App; no external request.
+      await page.route('http://auth-fixture.test/',route=>route.fulfill({
+        contentType:'text/html',body:'<!doctype html><div id="root"></div>'
+      }));
+      await page.goto('http://auth-fixture.test/#/register');
       await page.addScriptTag({content:js});
       const resolve=(i,data)=>page.evaluate(([i,data])=>window.mock.requests[i].resolve(data),[i,data]);
       const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -83,8 +94,11 @@ try{
       await settle();
       if(await page.evaluate(()=>window.mock.tokens.length))
         throw Error(width+'px: cancelled registration saved token');
-      await page.evaluate(()=>window.renderLogin('login','login-2'));
+      await page.locator('form').last().getByRole('button',{name:'Уже есть аккаунт? Войти по паролю'}).click();
+      await page.waitForURL('**/#/login');
       await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
+      if((await page.locator('form').last().locator('input[type=tel]').inputValue()).replace(/\D/g,'')!=='79996660022')
+        throw Error(width+'px: routed login did not preserve the explicitly entered phone');
       form=page.locator('form').last();
       await form.locator('input[type=tel]').fill('+79996660031');
       await form.locator('input[type=password]').fill('PasswordAAAA');
@@ -119,6 +133,7 @@ try{
       // login. Returning to login must not retain its busy state.
       await form.getByRole('button',{name:'Забыли пароль?'}).click();
       await page.getByRole('heading',{name:'Восстановить пароль'}).waitFor();
+      if(new URL(page.url()).hash!=='#/login')throw Error('Local reset unexpectedly changed the canonical login route');
       await resolve(5,{token:'STALE_BEFORE_RESET',user:{roles:['client']}});
       await settle();
       if(await page.evaluate(()=>window.mock.tokens.length))
@@ -133,6 +148,8 @@ try{
       await page.waitForFunction(()=>window.mock.tokens.length===1);
       if(await page.evaluate(()=>window.mock.tokens[0])!=='CURRENT_LOGIN')
         throw Error('Wrong login token accepted');
+      if(await page.evaluate(()=>window.mock.legalReads)!==0)
+        throw Error(width+'px: closed guest assistance made an eager legal request');
       if(errors.length)throw Error(errors.join('; '));
       console.log('PASS actual Login auth request isolation '+width+'px');
     }finally{await page.close();}

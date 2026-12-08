@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { api, getToken, get, post, put, rub, onEvent } from '../api.ts';
+import { createCallSnapshotSync } from '../callSnapshotSync.ts';
 import { canSharePerformerGps, createPerformerGpsSender, type GpsSenderState } from './performerGpsSender.ts';
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
@@ -13,6 +14,8 @@ import './performerMobileWork.css';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { AndroidPerformerWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { PerformerHub } from './performerCabinet.tsx';
+import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
+import { ownRatingLabel } from '../ownRating.ts';
 
 // Линия: статус, геолокация, входящие ---------------------------------------
 
@@ -26,9 +29,9 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
   const { me, reload } = useMe();
   const mobileWorkspace = useMobileWorkspace();
   const { busy, run } = useAction();
-  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 820px)').matches);
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 899px)').matches);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 820px)');
+    const mq = window.matchMedia('(max-width: 899px)');
     const sync = () => setCompact(mq.matches);
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
@@ -66,16 +69,16 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
   if (mobileWorkspace && native.isApp && !background) return <main className="work-live-dashboard">
     <WorkerNotices />
     <AndroidPerformerWorkspace performer={p} active={active} auctions={auctions.data ?? []} online={online}
-      busy={busy} setLine={setLine} balance={balance.data} reloadAuctions={auctions.reload}
-      reloadJobs={jobs.reload} todayCount={todayCount} pendingReview={toReview.length}/>
+      busy={busy} balance={balance.data} reloadAuctions={auctions.reload}
+      reloadJobs={jobs.reload} todayCount={todayCount} pendingReview={toReview.length} accountRating={me}/>
     <LiveStrip who={p.kind === 'tow' ? 'tow' : 'master'} />
     {online && <LocationSharing />}
   </main>;
 
-  if (compact && !background) return <MobilePerformerWork p={p} personName={me?.name ?? undefined}
+  if (compact && !background) return <MobilePerformerWork p={p} personName={me?.name ?? undefined} ratingLabel={ownRatingLabel(me)}
     active={active} awaiting={toReview} jobs={jobs.data ?? []} incoming={auctions.data ?? []}
     onOfferDone={auctions.reload} balance={balance.data} online={online}
-    busy={busy} setLine={setLine} />;
+    />;
 
   return (
     <main className="work-live-dashboard">
@@ -89,6 +92,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
             : online ? 'Вы на линии. Новые заявки, предложения и рабочие уведомления появятся на этом экране.'
               : 'Ваш рабочий стол. Выберите статус доступности ниже, чтобы управлять приёмом заявок.'}</p>
           <div className="work-command-tags">
+            <a className="work-command-status" href="#/work/me/level" aria-label={'Мой рейтинг: '+ownRatingLabel(me)}>{ownRatingLabel(me)}</a>
             <span className="work-command-status"><span className={'dot ' + (online ? 'on' : '')} />{LINE[p.line_status] ?? 'Статус не указан'}</span>
             {p.verification === 'approved' ? <VerifiedBadge verified kind={p.kind === 'tow' ? 'tow' : 'specialist'} /> : <button type="button" className="traksos-verify-invite" onClick={() => go('work/docs')}>◇ Подтвердить профиль · узнать преимущества ›</button>}
           </div>
@@ -241,16 +245,13 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
  * All numbers, orders and offers are read from exactly the same authenticated API
  * responses as the desktop. No fake progress, no offline status mutations.
  */
-function MobilePerformerWork({p, personName, active, awaiting, jobs, incoming, onOfferDone,
-  balance, online, busy, setLine}: {
-  p:any; personName?:string; active:any[]; awaiting:any[]; jobs:any[]; incoming:any[];
-  onOfferDone:()=>void; balance:any; online:boolean; busy:boolean;
-  setLine:(line:string, until?:string)=>void;
+function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs, incoming, onOfferDone,
+  balance, online}: {
+  p:any; personName?:string; ratingLabel:string; active:any[]; awaiting:any[]; jobs:any[]; incoming:any[];
+  onOfferDone:()=>void; balance:any; online:boolean;
 }) {
   const first = active[0];
   const [searchIntent,setSearchIntent] = useState<{scope:'incoming'|'mine'|'archive';count:number}>({scope:'mine',count:0});
-  const [lineOptionsOpen,setLineOptionsOpen] = useState(false);
-  const switchable = ['online','offline'].includes(p.line_status);
   const stage:Record<string,string> = {
     accepted:'Принята — пора выезжать', en_route:'Вы в пути', arrived:'Вы на месте',
     working:'Идёт работа', awaiting_confirmation:'Ждём подтверждения клиента',
@@ -261,18 +262,9 @@ function MobilePerformerWork({p, personName, active, awaiting, jobs, incoming, o
       <h1>Рабочая смена</h1>
       <div className="work-mobile-person">
         <span>{personName || (p.kind==='tow' ? 'Эвакуаторщик' : 'Мастер')}</span>
-        <div className="work-mobile-presence">
-          <span className="work-mobile-state"><span className={'dot '+(online?'on':'')}/>
-            {p.line_status==='online'?'На линии':LINE[p.line_status] || 'Доступность не указана'}</span>
-          {switchable && <button type="button" role="switch"
-            className={'work-mobile-switch'+(p.line_status==='online'?' is-on':'')}
-            aria-label="Принимать новые заявки" aria-checked={p.line_status==='online'}
-            title={p.line_status==='online'?'Уйти с линии':'Выйти на линию'}
-            disabled={busy} onClick={()=>setLine(p.line_status==='online'?'offline':'online')}>
-            <span aria-hidden="true"/>
-          </button>}
-        </div>
       </div>
+      <a className="work-mobile-state" href="#/work/me/level" aria-label={'Мой рейтинг: '+ratingLabel}>{ratingLabel}</a>
+      <PcPerformerAvailability mobile onChanged={onOfferDone}/>
     </header>
     <WorkerNotices />
     <MobileWorkSearch jobs={jobs} incoming={incoming} onOfferDone={onOfferDone} intent={searchIntent}/>
@@ -293,12 +285,7 @@ function MobilePerformerWork({p, personName, active, awaiting, jobs, incoming, o
       <a className="btn ghost" href="#/work/docs">Проверка и документы</a>
     </section>}
     {<div className="work-mobile-extra-presence">
-      <button className="work-mobile-extra-button" type="button"
-        aria-expanded={lineOptionsOpen} onClick={()=>setLineOptionsOpen(v=>!v)}>
-        {p.line_status==='on_job'?'Статус: на выезде · настройки заблокированы':'Перерыв, статус звонка и настройки заявок'} 
-        <span aria-hidden="true">{lineOptionsOpen?'⌃':'⌄'}</span>
-      </button>
-      {lineOptionsOpen && <LineCard p={p} busy={busy} setLine={setLine} online={online} shareLocation={false}/>}
+      <SearchSettingsLink p={p}/>
       {online && <div className="work-mobile-location"><LocationSharing/></div>}
     </div>}
     {first ? <section className="work-mobile-current card" aria-label="Активная заявка">
@@ -571,39 +558,94 @@ export function LocationSharing() {
 
 export function IncomingCall() {
   const { me } = useMe();
+  const token=getToken();
+  if(!me?.performer||!token)return null;
+  return <IncomingCallForAccount key={JSON.stringify([me.id,me.performer.kind,token])} token={token}/>;
+}
+
+function IncomingCallForAccount({token}:{token:string}) {
   const toast = useToast();
-  const [calls, setCalls] = useState<any[]>([]);
-  const isPerformer = !!me?.performer;
+  const [calls,setCalls]=useState<any[]>([]);
+  const syncRef=useRef<ReturnType<typeof createCallSnapshotSync>|null>(null);
+  const isCurrent=()=>syncRef.current?.current()===true;
 
-  useEffect(() => {
-    if (!isPerformer) return;
-    const load = () => get('/api/performer/incoming').then((list) => setCalls(list.map(fromIncoming))).catch(() => {});
-    load();
-    const off = onEvent((e) => {
-      if (e.type === 'incoming_call' || e.type === 'auction') setCalls((c) => (c.some((x) => x.orderId === e.orderId) ? c : [...c, e]));
-      if (e.type === 'order' && e.status === 'lost') toast('Клиент выбрал другого исполнителя');
-      if (e.type === 'order' && e.status === 'accepted' && !location.hash.includes(e.orderId)) { toast('Клиент выбрал вас'); go(`order/${e.orderId}`); }
-      if (e.type === 'call_missed' || (e.type === 'order' && e.status !== 'searching')) setCalls((c) => c.filter((x) => x.orderId !== e.orderId));
-      if (e.type === 'hello') load();
+  useLayoutEffect(()=>{
+    const sync=createCallSnapshotSync(()=>getToken()===token);
+    syncRef.current=sync;
+    const remove=(orderId:string)=>{
+      sync.invalidate();
+      setCalls(c=>c.filter(x=>x.orderId!==orderId));
+    };
+    const load=async()=>{
+      if(!sync.current())return;
+      const ticket=sync.begin();
+      try{
+        const list=await get('/api/performer/incoming');
+        if(!sync.accepts(ticket)||!Array.isArray(list))return;
+        const now=Date.now();
+        const incoming=list.filter(r=>typeof r?.order_id==='string'&&
+          Number.isFinite(Date.parse(r.ring_until))&&Date.parse(r.ring_until)>now).map(fromIncoming);
+        // A priority snapshot is not the auction catalogue.
+        setCalls(c=>[...incoming,...c.filter(x=>x.type==='auction'&&!incoming.some(r=>r.orderId===x.orderId))]);
+      }catch{/* Next online/hello/visible event retries the read. */}
+    };
+    void load();
+    const off=onEvent(e=>{
+      if(!sync.current())return;
+      if((e.type==='incoming_call'||e.type==='auction')&&typeof e.orderId==='string'&&Date.parse(e.ringUntil)>Date.now()){
+        sync.invalidate();
+        setCalls(c=>c.some(x=>x.orderId===e.orderId)?c:[...c,e]);
+        void load();
+      }
+      if(e.type==='order'&&e.status==='lost')toast('Клиент выбрал другого исполнителя');
+      if(e.type==='order'&&e.status==='accepted'&&!location.hash.includes(e.orderId)){
+        toast('Клиент выбрал вас');go(`order/${e.orderId}`);
+      }
+      if(e.type==='call_missed'||(e.type==='order'&&e.status!=='searching')){
+        remove(e.orderId);
+        void load();
+      }
+      if(e.type==='hello')void load();
     });
-    const onVisible = () => document.visibilityState === 'visible' && load();
-    document.addEventListener('visibilitychange', onVisible);
-    // Ответ с экрана блокировки или из уведомления — приложение уже отправило его на сервер
-    native.onCallAction((orderId, action, handled) => {
-      setCalls((c) => c.filter((x) => x.orderId !== orderId));
-      if (handled) { if (action === 'accept') go(`order/${orderId}`); return; }
-      if (action === 'accept') post(`/api/orders/${orderId}/accept`).then(() => go(`order/${orderId}`)).catch(() => {});
-      else post(`/api/orders/${orderId}/decline`).catch(() => {});
+    const onVisible=()=>{if(document.visibilityState==='visible')void load();};
+    const onOnline=()=>{void load();};
+    const onOffline=()=>{
+      if(!sync.current())return;
+      sync.invalidate();setCalls([]);
+    };
+    const offNative=native.onCallAction((orderId,action,handled)=>{
+      if(!sync.current())return;
+      remove(orderId);
+      // Reconnect only reads; never replay a native action.
+      if(handled){if(action==='accept')go(`order/${orderId}`);return;}
+      if(action==='accept')post(`/api/orders/${orderId}/accept`).then(()=>{
+        if(sync.current())go(`order/${orderId}`);
+      }).catch(()=>{});
+      else post(`/api/orders/${orderId}/decline`).catch(()=>{});
     });
-    return () => { off(); document.removeEventListener('visibilitychange', onVisible); };
-  }, [isPerformer]);
+    document.addEventListener('visibilitychange',onVisible);
+    window.addEventListener('online',onOnline);
+    window.addEventListener('offline',onOffline);
+    return ()=>{
+      sync.dispose();
+      if(syncRef.current===sync)syncRef.current=null;
+      off();offNative();
+      document.removeEventListener('visibilitychange',onVisible);
+      window.removeEventListener('online',onOnline);
+      window.removeEventListener('offline',onOffline);
+    };
+  },[token]);
 
-  const call = calls[0];
-  if (!call) return null;
-  const close = () => setCalls((c) => c.filter((x) => x.orderId !== call.orderId));
-  return call.type === 'auction'
-    ? <AuctionCallScreen key={call.orderId} call={call} onClose={close} />
-    : <CallScreen key={call.orderId} call={call} onClose={close} />;
+  const call=calls[0];
+  if(!call||getToken()!==token)return null;
+  const close=()=>{
+    if(!isCurrent())return;
+    syncRef.current?.invalidate();
+    setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
+  };
+  return call.type==='auction'
+    ? <AuctionCallScreen key={call.orderId} call={call} onClose={close}/>
+    : <CallScreen key={call.orderId} call={call} onClose={close} isCurrent={isCurrent}/>;
 }
 
 function fromIncoming(r: any) {
@@ -611,15 +653,17 @@ function fromIncoming(r: any) {
     distanceKm: r.distance_km, brand: r.brand, callOut: r.estimate?.callOut, ringUntil: r.ring_until, description: r.description };
 }
 
-function CallScreen({ call, onClose }: { call: any; onClose: () => void }) {
+function CallScreen({ call, onClose, isCurrent }: { call: any; onClose: () => void; isCurrent:()=>boolean }) {
   const { busy, run } = useAction();
   const left = useCountdown(call.ringUntil);
   const stopRing = useRinging();
   useEffect(() => { if (left <= 0) { stopRing(); onClose(); } }, [left]); // eslint-disable-line
 
   async function answer(action: 'accept' | 'decline') {
+    if(!isCurrent())return;
     stopRing();
     const r = await run(() => post(`/api/orders/${call.orderId}/${action}`), action === 'accept' ? 'Заявка ваша' : 'Отклонено');
+    if(!isCurrent())return;
     onClose();
     if (r && action === 'accept') go(`order/${call.orderId}`);
   }

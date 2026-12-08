@@ -1,0 +1,1597 @@
+{
+  "schema": "research-staging-v1",
+  "date": "2026-12-07",
+  "scope": "6WG1 workshop manual and independent GIGA coverage references",
+  "sources": {
+    "manual": {
+      "url": "https://www.isuzutruckscn.com/uploadfile/news/Isuzu%206WG1%20engine%20service%20manual.pdf",
+      "edition": "6WG1 Workshop Manual, troubleshooting 1A, translated distributor mirror; edition/ECU identity unresolved",
+      "evidence": "TOC indexed text 1A-1–3; DTC table 1A-38 PDF page index 161 visually checked; other screenshot attempts failed"
+    },
+    "giga6wg": {
+      "url": "https://www.jaltest.com/en/coverage/17/1/49/3683/lkw/isuzu/c-seriese-seriesgiga/",
+      "evidence": "third-party coverage list only"
+    },
+    "giga6uz": {
+      "url": "https://www.jaltest.com/en/coverage/17/1/49/9501/lkw/isuzu/c-seriese-seriesgiga/",
+      "evidence": "third-party coverage list only"
+    },
+    "gigae6": {
+      "url": "https://www.jaltest.com/en/coverage/1/49/18834/truck/isuzu-diagnostics/c-seriese-seriesgiga-euro-6/",
+      "evidence": "third-party coverage list only"
+    }
+  },
+  "publish": false,
+  "import": false,
+  "code_pointers": [
+    {
+      "id": "6wg1-manual:P0016",
+      "code": "P0016",
+      "flash": "16",
+      "section": "1A-55",
+      "source": "manual",
+      "card": "sync",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0045",
+      "code": "P0045",
+      "flash": "33",
+      "section": "1A-58",
+      "source": "manual",
+      "card": "boost",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0087",
+      "code": "P0087",
+      "flash": "225",
+      "section": "1A-64",
+      "source": "manual",
+      "card": "rail",
+      "verification": "toc_pointer_only",
+      "publish": false,
+      "hold": "Визуально проверенная таблица 1A-38 содержит противоречие между названием низкого давления и условием с высоким давлением; не публиковать порог."
+    },
+    {
+      "id": "6wg1-manual:P0088",
+      "code": "P0088",
+      "flash": "118",
+      "section": "1A-70",
+      "source": "manual",
+      "card": "rail",
+      "verification": "toc_pointer_only",
+      "publish": false,
+      "hold": "Таблица содержит порог с условиями, не переносить на другие версии; удержать численное значение."
+    },
+    {
+      "id": "6wg1-manual:P0089",
+      "code": "P0089",
+      "flash": "151",
+      "section": "1A-75",
+      "source": "manual",
+      "card": "regulator",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0091",
+      "code": "P0091",
+      "flash": "247",
+      "section": "1A-81",
+      "source": "manual",
+      "card": "regulator",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0092",
+      "code": "P0092",
+      "flash": "217",
+      "section": "1A-85",
+      "source": "manual",
+      "card": "regulator",
+      "verification": "toc_pointer_only",
+      "publish": false,
+      "hold": "Flash 217 указан в оглавлении; подтвердить по оригиналу перед импортом."
+    },
+    {
+      "id": "6wg1-manual:P0101",
+      "code": "P0101",
+      "flash": "92",
+      "section": "1A-88",
+      "source": "manual",
+      "card": "airflow",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0102",
+      "code": "P0102",
+      "flash": "91",
+      "section": "1A-91",
+      "source": "manual",
+      "card": "airflow",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0103",
+      "code": "P0103",
+      "flash": "91",
+      "section": "1A-95",
+      "source": "manual",
+      "card": "airflow",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0112",
+      "code": "P0112",
+      "flash": "22",
+      "section": "1A-99",
+      "source": "manual",
+      "card": "temperature",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0113",
+      "code": "P0113",
+      "flash": "22",
+      "section": "1A-102",
+      "source": "manual",
+      "card": "temperature",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0116",
+      "code": "P0116",
+      "flash": "23",
+      "section": "1A-107",
+      "source": "manual",
+      "card": "temperature",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0117",
+      "code": "P0117",
+      "flash": "23",
+      "section": "1A-110",
+      "source": "manual",
+      "card": "temperature",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0118",
+      "code": "P0118",
+      "flash": "23",
+      "section": "1A-113",
+      "source": "manual",
+      "card": "temperature",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0182",
+      "code": "P0182",
+      "flash": "211",
+      "section": "1A-118",
+      "source": "manual",
+      "card": "temperature",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0183",
+      "code": "P0183",
+      "flash": "211",
+      "section": "1A-121",
+      "source": "manual",
+      "card": "temperature",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0192",
+      "code": "P0192",
+      "flash": "245",
+      "section": "1A-126",
+      "source": "manual",
+      "card": "rail_sensor",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0193",
+      "code": "P0193",
+      "flash": "245",
+      "section": "1A-130",
+      "source": "manual",
+      "card": "rail_sensor",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0201",
+      "code": "P0201",
+      "flash": "271",
+      "section": "1A-135",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0202",
+      "code": "P0202",
+      "flash": "272",
+      "section": "1A-139",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0203",
+      "code": "P0203",
+      "flash": "273",
+      "section": "1A-143",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0204",
+      "code": "P0204",
+      "flash": "274",
+      "section": "1A-147",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0205",
+      "code": "P0205",
+      "flash": "275",
+      "section": "1A-151",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0206",
+      "code": "P0206",
+      "flash": "276",
+      "section": "1A-155",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0217",
+      "code": "P0217",
+      "flash": "542",
+      "section": "1A-159",
+      "source": "manual",
+      "card": "cooling",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0219",
+      "code": "P0219",
+      "flash": "543",
+      "section": "1A-162",
+      "source": "manual",
+      "card": "overspeed",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0234",
+      "code": "P0234",
+      "flash": "42",
+      "section": "1A-165",
+      "source": "manual",
+      "card": "boost",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0237",
+      "code": "P0237",
+      "flash": "32",
+      "section": "1A-170",
+      "source": "manual",
+      "card": "boost",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0238",
+      "code": "P0238",
+      "flash": "32",
+      "section": "1A-174",
+      "source": "manual",
+      "card": "boost",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0299",
+      "code": "P0299",
+      "flash": "65",
+      "section": "1A-178",
+      "source": "manual",
+      "card": "boost",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0335",
+      "code": "P0335",
+      "flash": "15",
+      "section": "1A-183",
+      "source": "manual",
+      "card": "sync",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0336",
+      "code": "P0336",
+      "flash": "15",
+      "section": "1A-188",
+      "source": "manual",
+      "card": "sync",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0340",
+      "code": "P0340",
+      "flash": "14",
+      "section": "1A-193",
+      "source": "manual",
+      "card": "sync",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0341",
+      "code": "P0341",
+      "flash": "14",
+      "section": "1A-198",
+      "source": "manual",
+      "card": "sync",
+      "verification": "toc_pointer_only",
+      "publish": false,
+      "hold": "В индексированном тексте 1A-44 условие упоминает CKP, хотя заголовок CMP; не утверждать механизм срабатывания."
+    },
+    {
+      "id": "6wg1-manual:P0401",
+      "code": "P0401",
+      "flash": "93",
+      "section": "1A-204",
+      "source": "manual",
+      "card": "egr",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0404",
+      "code": "P0404",
+      "flash": "45",
+      "section": "1A-208",
+      "source": "manual",
+      "card": "egr",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0409",
+      "code": "P0409",
+      "flash": "44",
+      "section": "1A-212",
+      "source": "manual",
+      "card": "egr",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0477",
+      "code": "P0477",
+      "flash": "46",
+      "section": "1A-217",
+      "source": "manual",
+      "card": "exhaust",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0478",
+      "code": "P0478",
+      "flash": "46",
+      "section": "1A-220",
+      "source": "manual",
+      "card": "exhaust",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0500",
+      "code": "P0500",
+      "flash": "25",
+      "section": "1A-223",
+      "source": "manual",
+      "card": "speed",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0502",
+      "code": "P0502",
+      "flash": "25",
+      "section": "1A-227",
+      "source": "manual",
+      "card": "speed",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0503",
+      "code": "P0503",
+      "flash": "25",
+      "section": "1A-231",
+      "source": "manual",
+      "card": "speed",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0560",
+      "code": "P0560",
+      "flash": "155",
+      "section": "1A-235",
+      "source": "manual",
+      "card": "power",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0563",
+      "code": "P0563",
+      "flash": "35",
+      "section": "1A-240",
+      "source": "manual",
+      "card": "power",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0571",
+      "code": "P0571",
+      "flash": "26",
+      "section": "1A-242",
+      "source": "manual",
+      "card": "brake",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0601",
+      "code": "P0601",
+      "flash": "53",
+      "section": "1A-250",
+      "source": "manual",
+      "card": "ecu",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0602",
+      "code": "P0602",
+      "flash": "154",
+      "section": "1A-252",
+      "source": "manual",
+      "card": "ecu",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0604",
+      "code": "P0604",
+      "flash": "153",
+      "section": "1A-254",
+      "source": "manual",
+      "card": "ecu",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0606",
+      "code": "P0606",
+      "flash": "51",
+      "section": "1A-256",
+      "source": "manual",
+      "card": "ecu",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P060B",
+      "code": "P060B",
+      "flash": "36",
+      "section": "1A-258",
+      "source": "manual",
+      "card": "ecu",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0641",
+      "code": "P0641",
+      "flash": "55",
+      "section": "1A-260",
+      "source": "manual",
+      "card": "reference",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0650",
+      "code": "P0650",
+      "flash": "77",
+      "section": "1A-265",
+      "source": "manual",
+      "card": "lamp",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0651",
+      "code": "P0651",
+      "flash": "56",
+      "section": "1A-269",
+      "source": "manual",
+      "card": "reference",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0685",
+      "code": "P0685",
+      "flash": "416",
+      "section": "1A-273",
+      "source": "manual",
+      "card": "power",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0687",
+      "code": "P0687",
+      "flash": "416",
+      "section": "1A-276",
+      "source": "manual",
+      "card": "power",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P0697",
+      "code": "P0697",
+      "flash": "57",
+      "section": "1A-278",
+      "source": "manual",
+      "card": "reference",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P1062",
+      "code": "P1062",
+      "flash": "257",
+      "section": "1A-282",
+      "source": "manual",
+      "card": "regulator",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P1063",
+      "code": "P1063",
+      "flash": "258",
+      "section": "1A-284",
+      "source": "manual",
+      "card": "regulator",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P1093",
+      "code": "P1093",
+      "flash": "226",
+      "section": "1A-286",
+      "source": "manual",
+      "card": "rail",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P1261",
+      "code": "P1261",
+      "flash": "34",
+      "section": "1A-291",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P1262",
+      "code": "P1262",
+      "flash": "34",
+      "section": "1A-293",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P1404",
+      "code": "P1404",
+      "flash": "45",
+      "section": "1A-295",
+      "source": "manual",
+      "card": "egr",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P140A",
+      "code": "P140A",
+      "flash": "345",
+      "section": "1A-298",
+      "source": "manual",
+      "card": "egr",
+      "verification": "toc_pointer_only",
+      "publish": false,
+      "hold": "Не смешивать второй EGR с первым и с соседним P140C."
+    },
+    {
+      "id": "6wg1-manual:P140B",
+      "code": "P140B",
+      "flash": "344",
+      "section": "1A-301",
+      "source": "manual",
+      "card": "egr",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P140C",
+      "code": "P140C",
+      "flash": "345",
+      "section": "1A-306",
+      "source": "manual",
+      "card": "egr",
+      "verification": "toc_pointer_only",
+      "publish": false,
+      "hold": "Flash 345 совпадает с P140A; не отображать однозначную расшифровку по одному flash."
+    },
+    {
+      "id": "6wg1-manual:P1621",
+      "code": "P1621",
+      "flash": "54",
+      "section": "1A-310",
+      "source": "manual",
+      "card": "ecu",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P1664",
+      "code": "P1664",
+      "flash": "76",
+      "section": "1A-312",
+      "source": "manual",
+      "card": "lamp",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2122",
+      "code": "P2122",
+      "flash": "121",
+      "section": "1A-316",
+      "source": "manual",
+      "card": "pedal",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2123",
+      "code": "P2123",
+      "flash": "121",
+      "section": "1A-320",
+      "source": "manual",
+      "card": "pedal",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2127",
+      "code": "P2127",
+      "flash": "122",
+      "section": "1A-324",
+      "source": "manual",
+      "card": "pedal",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2128",
+      "code": "P2128",
+      "flash": "122",
+      "section": "1A-328",
+      "source": "manual",
+      "card": "pedal",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2138",
+      "code": "P2138",
+      "flash": "124",
+      "section": "1A-332",
+      "source": "manual",
+      "card": "pedal",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2146",
+      "code": "P2146",
+      "flash": "158",
+      "section": "1A-336",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2149",
+      "code": "P2149",
+      "flash": "159",
+      "section": "1A-341",
+      "source": "manual",
+      "card": "injector",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2227",
+      "code": "P2227",
+      "flash": "71",
+      "section": "1A-346",
+      "source": "manual",
+      "card": "pressure",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2228",
+      "code": "P2228",
+      "flash": "71",
+      "section": "1A-351",
+      "source": "manual",
+      "card": "pressure",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2229",
+      "code": "P2229",
+      "flash": "71",
+      "section": "1A-355",
+      "source": "manual",
+      "card": "pressure",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2295",
+      "code": "P2295",
+      "flash": "248",
+      "section": "1A-359",
+      "source": "manual",
+      "card": "regulator",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2296",
+      "code": "P2296",
+      "flash": "218",
+      "section": "1A-363",
+      "source": "manual",
+      "card": "regulator",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P244A",
+      "code": "P244A",
+      "flash": "142",
+      "section": "1A-366",
+      "source": "manual",
+      "card": "exhaust",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P244B",
+      "code": "P244B",
+      "flash": "141",
+      "section": "1A-369",
+      "source": "manual",
+      "card": "exhaust",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2454",
+      "code": "P2454",
+      "flash": "47",
+      "section": "1A-372",
+      "source": "manual",
+      "card": "exhaust",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P2455",
+      "code": "P2455",
+      "flash": "47",
+      "section": "1A-376",
+      "source": "manual",
+      "card": "exhaust",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:P256A",
+      "code": "P256A",
+      "flash": "31",
+      "section": "1A-380",
+      "source": "manual",
+      "card": "idle",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:U0073",
+      "code": "U0073",
+      "flash": "84",
+      "section": "1A-383",
+      "source": "manual",
+      "card": "network",
+      "verification": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "6wg1-manual:U0110",
+      "code": "U0110",
+      "flash": "87",
+      "section": "1A-388",
+      "source": "manual",
+      "card": "network",
+      "verification": "toc_pointer_only",
+      "publish": false,
+      "hold": "В данной редакции относится к VNT, не применять универсальную трактовку U0110."
+    },
+    {
+      "id": "6wg1-manual:U0121",
+      "code": "U0121",
+      "flash": "89",
+      "section": "1A-391",
+      "source": "manual",
+      "card": "brake",
+      "verification": "toc_pointer_only",
+      "publish": false
+    }
+  ],
+  "system_pointers": [
+    {
+      "id": "giga6wg:6WG1 RS232",
+      "source": "giga6wg",
+      "label": "6WG1 RS232",
+      "system": "engine",
+      "card": "ecu",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:6WG1-TC CAN",
+      "source": "giga6wg",
+      "label": "6WG1-TC CAN",
+      "system": "engine",
+      "card": "ecu",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:6WG1-TC K-Line",
+      "source": "giga6wg",
+      "label": "6WG1-TC K-Line",
+      "system": "engine",
+      "card": "ecu",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:SCR",
+      "source": "giga6wg",
+      "label": "SCR",
+      "system": "aftertreatment",
+      "card": "scr",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:ABS 6",
+      "source": "giga6wg",
+      "label": "ABS 6",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:EBS",
+      "source": "giga6wg",
+      "label": "EBS",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:BCM",
+      "source": "giga6wg",
+      "label": "BCM",
+      "system": "body",
+      "card": "body",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:HVAC",
+      "source": "giga6wg",
+      "label": "HVAC",
+      "system": "climate",
+      "card": "hvac",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:ISS",
+      "source": "giga6wg",
+      "label": "ISS",
+      "system": "start-stop",
+      "card": "power",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:Mimamori",
+      "source": "giga6wg",
+      "label": "Mimamori",
+      "system": "telematics",
+      "card": "network",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:Speed control",
+      "source": "giga6wg",
+      "label": "Speed control",
+      "system": "speed",
+      "card": "speed",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:AMT Smoother G CAN",
+      "source": "giga6wg",
+      "label": "AMT Smoother G CAN",
+      "system": "gearbox",
+      "card": "gearbox",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:AMT Smoother G K-Line",
+      "source": "giga6wg",
+      "label": "AMT Smoother G K-Line",
+      "system": "gearbox",
+      "card": "gearbox",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:FMS CAN Converter",
+      "source": "giga6wg",
+      "label": "FMS CAN Converter",
+      "system": "network",
+      "card": "network",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:SRS CAN",
+      "source": "giga6wg",
+      "label": "SRS CAN",
+      "system": "safety",
+      "card": "adas",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:Cabin suspension",
+      "source": "giga6wg",
+      "label": "Cabin suspension",
+      "system": "suspension",
+      "card": "suspension",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6wg:ECS",
+      "source": "giga6wg",
+      "label": "ECS",
+      "system": "suspension",
+      "card": "suspension",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:6UZ1 K-Line",
+      "source": "giga6uz",
+      "label": "6UZ1 K-Line",
+      "system": "engine",
+      "card": "ecu",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:6UZ1-TC CAN",
+      "source": "giga6uz",
+      "label": "6UZ1-TC CAN",
+      "system": "engine",
+      "card": "ecu",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:SCR",
+      "source": "giga6uz",
+      "label": "SCR",
+      "system": "aftertreatment",
+      "card": "scr",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:ABS 6",
+      "source": "giga6uz",
+      "label": "ABS 6",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:EBS 5",
+      "source": "giga6uz",
+      "label": "EBS 5",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:EBS 5.X",
+      "source": "giga6uz",
+      "label": "EBS 5.X",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:EBS 5X GEN",
+      "source": "giga6uz",
+      "label": "EBS 5X GEN",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:EBS",
+      "source": "giga6uz",
+      "label": "EBS",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:BCM",
+      "source": "giga6uz",
+      "label": "BCM",
+      "system": "body",
+      "card": "body",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:ISS",
+      "source": "giga6uz",
+      "label": "ISS",
+      "system": "start-stop",
+      "card": "power",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:Speed control",
+      "source": "giga6uz",
+      "label": "Speed control",
+      "system": "speed",
+      "card": "speed",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:AMT Smoother G CAN",
+      "source": "giga6uz",
+      "label": "AMT Smoother G CAN",
+      "system": "gearbox",
+      "card": "gearbox",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:AMT Smoother G K-Line",
+      "source": "giga6uz",
+      "label": "AMT Smoother G K-Line",
+      "system": "gearbox",
+      "card": "gearbox",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:Meter",
+      "source": "giga6uz",
+      "label": "Meter",
+      "system": "instrument",
+      "card": "lamp",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:Camera VAT",
+      "source": "giga6uz",
+      "label": "Camera VAT",
+      "system": "safety",
+      "card": "adas",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:LDWS/VAT",
+      "source": "giga6uz",
+      "label": "LDWS/VAT",
+      "system": "safety",
+      "card": "adas",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "giga6uz:SRS CAN",
+      "source": "giga6uz",
+      "label": "SRS CAN",
+      "system": "safety",
+      "card": "adas",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:6WG1",
+      "source": "gigae6",
+      "label": "6WG1",
+      "system": "engine",
+      "card": "ecu",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:SCR 1",
+      "source": "gigae6",
+      "label": "SCR 1",
+      "system": "aftertreatment",
+      "card": "scr",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:SCR 2",
+      "source": "gigae6",
+      "label": "SCR 2",
+      "system": "aftertreatment",
+      "card": "scr",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:Immobiliser",
+      "source": "gigae6",
+      "label": "Immobiliser",
+      "system": "antitheft",
+      "card": "ecu",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:EBS 5.X KWP",
+      "source": "gigae6",
+      "label": "EBS 5.X KWP",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:EBS 5.X UDS",
+      "source": "gigae6",
+      "label": "EBS 5.X UDS",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:EBS 5X GEN",
+      "source": "gigae6",
+      "label": "EBS 5X GEN",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:EBS",
+      "source": "gigae6",
+      "label": "EBS",
+      "system": "brakes",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:BCM 17",
+      "source": "gigae6",
+      "label": "BCM 17",
+      "system": "body",
+      "card": "body",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:FMS CAN Converter",
+      "source": "gigae6",
+      "label": "FMS CAN Converter",
+      "system": "network",
+      "card": "network",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:CGW",
+      "source": "gigae6",
+      "label": "CGW",
+      "system": "gateway",
+      "card": "network",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:ISS/HSA",
+      "source": "gigae6",
+      "label": "ISS/HSA",
+      "system": "hill-start",
+      "card": "brake",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:Mimamori 17",
+      "source": "gigae6",
+      "label": "Mimamori 17",
+      "system": "telematics",
+      "card": "network",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:Mimamori",
+      "source": "gigae6",
+      "label": "Mimamori",
+      "system": "telematics",
+      "card": "network",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:Speed control",
+      "source": "gigae6",
+      "label": "Speed control",
+      "system": "speed",
+      "card": "speed",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    },
+    {
+      "id": "gigae6:AMT Smoother G CAN",
+      "source": "gigae6",
+      "label": "AMT Smoother G CAN",
+      "system": "gearbox",
+      "card": "gearbox",
+      "verification": "coverage_label_only",
+      "ecu_part": null,
+      "model_year": null,
+      "publish": false
+    }
+  ],
+  "triage_cards": {
+    "sync": [
+      "Сохранить обороты при пуске, сопутствующие коды и статус синхронизации.",
+      "Проверить крепление датчиков, жгут, следы повреждения; механические метки и осциллограмму сверять с конкретной версией двигателя."
+    ],
+    "boost": [
+      "Сопоставить команду и фактический наддув.",
+      "Проверить патрубки, фильтр, интеркулер и разъём VNT; не принуждать привод и не регулировать его без документации."
+    ],
+    "rail": [
+      "Сохранить давление заданное/фактическое и условия появления ошибки.",
+      "Проверить низкую сторону подачи и фильтр; не вскрывать рампу высокого давления. При признаках утечки остановить двигатель."
+    ],
+    "regulator": [
+      "Различать регуляторы 1 и 2 по схеме ЭБУ.",
+      "Сопоставить давление и команду клапана; не подавать внешнее питание на регулятор."
+    ],
+    "airflow": [
+      "Сопоставить расход воздуха, наддув и нагрузку.",
+      "Проверить фильтр и герметичность впуска, разъёмы; не заменять расходомер только по коду."
+    ],
+    "temperature": [
+      "Сравнить показания после длительной стоянки с температурой окружающей среды.",
+      "Проверить проводку и плавность изменения при прогреве; нормы сопротивления только для конкретного датчика."
+    ],
+    "rail_sensor": [
+      "Проверить питание и массу датчика по схеме конкретного ЭБУ.",
+      "Сопоставить сигнал с показанием сканера; не откручивать датчик на работающей или находящейся под давлением системе."
+    ],
+    "injector": [
+      "Идентифицировать цилиндр или группу по заводской схеме.",
+      "Проверить цепи обесточенными; не подавать напряжение на форсунку и не проверять её обычной контрольной лампой."
+    ],
+    "cooling": [
+      "При перегреве прекратить эксплуатацию, дать двигателю остыть.",
+      "Проверить уровень жидкости только безопасным способом, радиатор и показания температуры; не открывать горячую систему."
+    ],
+    "overspeed": [
+      "Сохранить событие и условия возникновения.",
+      "До выяснения причины не эксплуатировать двигатель с опасным превышением оборотов."
+    ],
+    "egr": [
+      "Раздельно записать заданное и фактическое положение каждого клапана, если доступно.",
+      "Проверить разъёмы и механику на остывшем двигателе; не отключать систему."
+    ],
+    "exhaust": [
+      "Дождаться остывания системы; осмотреть трубки датчика, разъёмы и выпуск.",
+      "Не запускать принудительную регенерацию или тест исполнительного механизма без точной процедуры."
+    ],
+    "speed": [
+      "На стоянке проверить нулевое показание скорости и источник данных.",
+      "Сопоставить данные приборной панели, двигателя и тормозного ЭБУ при штатной диагностике."
+    ],
+    "power": [
+      "Проверить заряд, клеммы, предохранители и массу.",
+      "Проверить падение напряжения под нагрузкой по схеме; не отсоединять АКБ при работающем двигателе."
+    ],
+    "brake": [
+      "При предупреждении о неисправности тормозов остановить машину безопасно.",
+      "Сохранить данные обоих блоков; не выполнять перемычки, отключение защит или дорожные испытания до подтверждения безопасности."
+    ],
+    "ecu": [
+      "Записать аппаратный и программный номер ЭБУ, напряжение и сопутствующие ошибки.",
+      "Проверить питание и массу прежде чем считать блок неисправным; не выполнять перепрошивку по одному коду."
+    ],
+    "reference": [
+      "Найти связанные датчики конкретной опорной цепи по схеме.",
+      "Проверить общую массу и питание; не соединять разные опорные цепи."
+    ],
+    "lamp": [
+      "Проверить состояние индикатора и команду блока при включении зажигания.",
+      "Проверить цепь индикатора по схеме; не отключать предупреждение."
+    ],
+    "pedal": [
+      "На неподвижной машине сравнить дорожки педали при плавном перемещении.",
+      "Проверить жгут и разъёмы; допустимое соотношение дорожек зависит от версии."
+    ],
+    "pressure": [
+      "Сопоставить атмосферное давление с независимым измерением и высотой.",
+      "Проверить питание и сигнал; не подменять датчик универсальным номиналом."
+    ],
+    "idle": [
+      "Сравнить заданные и фактические обороты на стоянке.",
+      "Проверить вход регулятора холостого хода и состояние PTO по конкретной схеме."
+    ],
+    "network": [
+      "Определить топологию и источник потерянной связи.",
+      "Проверить питание недоступных блоков и соединения; не измерять сопротивление включённой сети."
+    ],
+    "gearbox": [
+      "Записать положение селектора, фактическую передачу, давление воздуха при наличии и сообщения TCM.",
+      "Не выполнять обучение или принудительное переключение без условий безопасности и штатной процедуры."
+    ],
+    "body": [
+      "Сравнить команды и состояния входов на неподвижной машине.",
+      "Проверить цепи питания и массы кузовного ЭБУ по его точной схеме."
+    ],
+    "adas": [
+      "При ошибке не полагаться на ассистент; сохранить идентификаторы блока.",
+      "Осмотреть датчики и крепления; калибровать только штатным оборудованием."
+    ],
+    "suspension": [
+      "Зафиксировать автомобиль безопасно, не находиться под неподдерживаемой пневмоподвеской.",
+      "Считать ошибки, сравнить показания высоты и команду; не активировать клапаны произвольно."
+    ],
+    "hvac": [
+      "Проверить запрос климатической установки и состояние питания блока.",
+      "Оценить датчики и разъёмы; обслуживание хладагента по нормам и процедуре."
+    ],
+    "scr": [
+      "Сохранить коды двигателя и SCR, температуры и доступные данные NOx/реагента.",
+      "Проверить уровень и качество реагента по руководству; не отключать нейтрализацию."
+    ]
+  },
+  "editorial_checks": [
+    "4JJ1 excluded: parallel claim in #432. R2 #688 and #689 overlap 161 pointers, never sum them.",
+    "Flash code is not unique; use ECM identity and full DTC when available.",
+    "Manual index may refer to chapters missing from mirrored PDF; links are printed section locators, not verified complete repair procedures.",
+    "Coverage labels do not establish installed ECU or Mini adapter compatibility. Do not send live requests from this dataset.",
+    "Exact edition, ECU identity, rights, cross-pack dedup, model/year, electrical values and hardware acceptance unresolved.",
+    "Only page 1A-38 visually checked, remaining screenshot attempts failed. All rows staged as pointers, not production definitions."
+  ],
+  "counts": {
+    "code_pointers": 88,
+    "distinct_literal_codes": 88,
+    "system_pointers": 50,
+    "triage_cards": 28,
+    "held_codes": 7,
+    "flash_values": 67
+  }
+}

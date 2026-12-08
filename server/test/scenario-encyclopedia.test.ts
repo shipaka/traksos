@@ -166,6 +166,113 @@ test('calendar training separates pending proposals, reservations and actual ava
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
 
+
+test('STO civil-date training separates calendar day from confirmed time and avoids duplicate bookings',()=>{
+  for(const role of ['owner','driver','service'] as const){
+    const item=allowedScenario(role,'sto-booking-civil-day');
+    assert.ok(item);
+    assert.equal(item.steps.length,3);
+    const correct=item.steps.map(s=>s.choices.find(c=>c.recommended)?.feedback??'').join(' ');
+    assert.match(correct,/дата записи сохраняется при смене часового пояса/);
+    assert.match(correct,/без точного часа не означает запись на определённое время/);
+    assert.match(correct,/не меняем запись или оплату автоматически/);
+    assert.equal(item.link,'/help');
+  }
+  for(const role of ['master','tow','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'sto-booking-civil-day'),null);
+});
+
+test('owner and driver learn that monthly limits do not transfer between employers',()=>{
+  for(const role of ['owner','driver'] as const){
+    const item=allowedScenario(role,'driver-limit');
+    assert.ok(item);
+    const step=item.steps.find(s=>s.situation.includes('сменил автопарк'));
+    assert.ok(step);
+    const recommended=step.choices.filter(c=>c.recommended);
+    assert.equal(recommended.length,1);
+    assert.match(recommended[0]!.label,/только заявки за счёт нового владельца/);
+    assert.match(recommended[0]!.feedback,/исходного плательщика/);
+  }
+  assert.equal(allowedScenario('master','driver-limit'),null);
+});
+
+
+test('technical support course explains consent and uncertainty without pretending the feature is always enabled',()=>{
+  for(const role of roles){
+    const item=allowedScenario(role,'app-not-working');
+    assert.ok(item,role+' needs a technical support course');
+    assert.equal(item.steps.length,3);
+    const text=item.steps.map(step=>[step.situation,step.where,step.why,...step.choices.map(c=>c.label+' '+c.feedback)].join(' ')).join(' ');
+    assert.match(text,/Сообщить о проблеме/);
+    assert.match(text,/явное согласие/);
+    assert.match(text,/только при включённой функции/);
+    assert.match(text,/после перезагрузки проверить список обращений/);
+    assert.match(text,/Не меняйте текст/);
+    assert.equal(item.link,'/support/new');
+  }
+});
+
+test('optional parts recommendation training preserves revision and payment boundaries',()=>{
+  for(const role of ['owner','master'] as const){
+    const item=allowedScenario(role,'parts-recommendation-review');
+    assert.ok(item);assert.equal(item.steps.length,3);
+    const text=item.steps.map(step=>step.why+' '+step.choices.map(choice=>choice.feedback).join(' ')).join(' ');
+    assert.match(text,/по умолчанию отключён/);
+    assert.match(text,/Новая редакция требует отдельного решения/);
+    assert.match(text,/неизменённый запрос/);
+    assert.match(text,/не создаёт платёж/);
+  }
+  for(const role of ['driver','tow','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'parts-recommendation-review'),null);
+});
+
+test('STO training distinguishes a page filter from the complete financial history',()=>{
+  const item=allowedScenario('service','sto-invoice-history');
+  assert.ok(item);
+  assert.equal(item.link,'/base/money');
+  assert.equal(item.steps.length,3);
+  const text=item.steps.map(step=>[step.situation,step.why,...step.choices.map(c=>c.feedback)].join(' ')).join(' ');
+  assert.match(text,/не ограничена текущей страницей/);
+  assert.match(text,/только к текущей странице/);
+  assert.match(text,/не является подтверждённым нулём/);
+  assert.match(text,/не заменяет сверку банковских документов/);
+  assert.ok(scenariosForRole('service','старые счета').some(s=>s.id===item.id));
+  for(const role of roles.filter(r=>r!=='service'))assert.equal(allowedScenario(role,item.id),null);
+});
+
+test('order chat course teaches explicit same-key recovery, archive and current participant access',()=>{
+  for(const role of ['owner','driver','master','tow','service'] as const){
+    const item=allowedScenario(role,'order-chat-send-recovery');
+    assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.equal(item.link,'/help');
+    const text=item.steps.map(s=>s.situation+' '+s.why+' '+s.choices.filter(c=>c.recommended).map(c=>c.label+' '+c.feedback).join(' ')).join(' ');
+    assert.match(text,/тот же идентификатор/);
+    assert.match(text,/точный прежний текст/);
+    assert.match(text,/повторный запрос отправки не нужен/);
+    assert.match(text,/в архиве только читать/);
+    assert.match(text,/Прежний водитель после утраты привязки не получает доступ/);
+    assert.match(text,/отпечаток, а не исходный текст/);
+  }
+  for(const role of ['insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'order-chat-send-recovery'),null);
+});
+
+
+test('station admission course keeps existing repairs and verification separate',()=>{
+  const item=allowedScenario('service','station-admission-pause');
+  assert.ok(item);
+  assert.equal(item.steps.length,3);
+  assert.equal(item.link,'/help');
+  const text=item.steps.map(s=>s.why+' '+s.choices.filter(c=>c.recommended).map(c=>c.feedback).join(' ')).join(' ');
+  assert.match(text,/текущие записи и ремонты сохраняются/);
+  assert.match(text,/проверить фактический статус/);
+  assert.match(text,/не заменяет проверку СТО и график/);
+  assert.match(text,/не гарантирует свободное время/);
+  for(const role of ['owner','driver','master','tow','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'station-admission-pause'),null);
+});
+
 test('STO revision course requires current payer approval and separate invoice components',()=>{
   for(const role of ['owner','service'] as const){
     const item=allowedScenario(role,'sto-current-invoice-revision');
@@ -237,4 +344,55 @@ test('GPS delivery course is limited to mobile workers and does not promise back
   }
   for(const role of ['owner','driver','service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'performer-gps-acknowledgment'),null);
+});
+
+
+test('scheduled line expiry course teaches current status and preserves accepted work',()=>{
+  const id='performer-scheduled-line-expiry';
+  const master=allowedScenario('master',id);
+  assert.ok(master);
+  assert.ok(allowedScenario('tow',id));
+  assert.equal(allowedScenario('owner',id),null);
+  assert.equal(allowedScenario('service',id),null);
+  assert.match(master.steps[0].why,/актуальный график и ручное продление/);
+  assert.match(master.steps[1].why,/не отменяет принятую работу/);
+  assert.match(master.steps[2].why,/Незакреплённые приглашения освобождаются/);
+  assert.match(master.steps[2].choices[0].feedback,/действующие приглашения/);
+});
+
+
+test('live invitation course distinguishes expiry, bidding mode and current access',()=>{
+  const id='live-invitation-access';
+  const course=allowedScenario('master',id);
+  assert.ok(course);
+  assert.ok(allowedScenario('tow',id));
+  assert.equal(allowedScenario('owner',id),null);
+  assert.match(course.steps[0].why,/отменённые и просроченные звонки не восстанавливаются/);
+  assert.match(course.steps[1].why,/автоматические торги после срока закрываются/);
+  assert.match(course.steps[2].why,/текущей ролью и состоянием аккаунта/);
+});
+
+
+test('dispatch recovery course requires confirmed state and no duplicate order',()=>{
+  const id='dispatch-recovery-confirmed-state';
+  for(const role of ['owner','driver','master','tow'] as const)assert.ok(allowedScenario(role,id));
+  assert.equal(allowedScenario('insurer',id),null);
+  const course=allowedScenario('master',id);
+  assert.ok(course);
+  assert.match(course.steps[0].why,/не гарантирует выезд/);
+  assert.match(course.steps[1].choices[0].feedback,/проверяется на сервере/);
+  assert.match(course.steps[2].why,/не отменяет принятую работу/);
+});
+
+test('support queue course prioritizes the nearest first-response deadline for staff only',()=>{
+  const course=allowedScenario('admin','admin-escalation');
+  assert.ok(course);
+  assert.ok(allowedScenario('moderator','admin-escalation'));
+  assert.equal(allowedScenario('owner','admin-escalation'),null);
+  const step=course.steps.find(s=>s.situation.includes('много новых обращений'));
+  assert.ok(step);
+  assert.match(step.why,/по ближайшему сроку до ограничения в 200 записей/);
+  assert.match(step.why,/даже если просрочка ещё не отмечена/);
+  assert.equal(step.choices[0].recommended,true);
+  assert.match(step.choices[0].feedback,/не меняет правила эскалации/);
 });

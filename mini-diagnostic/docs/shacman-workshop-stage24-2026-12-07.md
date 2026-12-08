@@ -1,0 +1,3 @@
+# SHACMAN stage 24 — exact candidate coverage and ECU-family filter
+
+Audited literal composite records across SHACMAN/Weichai/Yuchai/Fast source files. Found 18 numeric WISE11 tokens excluded by the previous P/B/C/U/hex parser. Added an explicitly WISE11-scoped numeric grammar; other namespaces remain unchanged. No leading-zero normalization for manufacturer codes. Added an all-scoped valid SPN/FMI coverage regression test and optional family filter in the secondary search. The filter is a manual narrowing of candidates, not ECU detection or automatic DTC applicability. No new DTC records. All stage 19–21 CI passed; stages 22–24 require fresh CI. No changes to live read authorization.

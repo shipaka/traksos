@@ -564,7 +564,7 @@ expect(shell.includes("effMode === 'performer' && isPerformer && b") &&
   'approved 18 Nov performer popup shows live dashboard and real order with close/ESC, not fake cards');
 expect(['Работа','Клиент и ТС','Расчёт','Чат','История'].every(label=>liveOrderUi.includes(label)) &&
   liveOrderUi.includes("ptab === 'finance' ? <Money d={d} />") &&
-  liveOrderUi.includes("ptab === 'chat' ? <Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} />"),
+  liveOrderUi.includes("ptab === 'chat' ? <Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} />"),
   'approved performer order separates live work/vehicle/finance/chat/history in real tabs');
 
 console.log('VISUAL APPROVAL PENDING: exact 19 Nov source PNG vs real Chromium on the final commit.');
@@ -575,21 +575,26 @@ const garageUi=await read('web/src/screens/client.tsx');
 const fleetUi=await read('web/src/screens/fleet.tsx');
 const photoCatalog=await read('web/src/vehiclePhotoCatalog.ts');
 const photoSourceManifest=JSON.parse(await read('scripts/vehiclePhotoSources.json'));
-// Six image files are bundled now. A seventh CC0 R440 is merely a
-// plate-mask-checked SOURCE record until a reviewed WebP is actually imported.
-expect(photoSourceManifest.items.length===7 &&
-  photoSourceManifest.items.filter(x=>x.id!=='scania-r440-2010').length===6 &&
-  photoSourceManifest.items.filter(x=>x.id!=='scania-r440-2010').every(x=>photoCatalog.includes(x.id+'.webp')) &&
+const photoAssets=await Promise.all(photoSourceManifest.items.map(async item=>{
+  const file='web/public/vehicles/models/'+item.id+'.webp';
+  try{
+    const b=await readFile(file);
+    return b.length>5000 && b.length<150000 && b.subarray(0,4).toString()==='RIFF' &&
+      b.subarray(8,12).toString()==='WEBP';
+  }catch{return false;}
+}));
+expect(photoSourceManifest.items.length>=12 &&
+  photoSourceManifest.items.every(x=>photoCatalog.includes(x.id+'.webp') && x.redact?.length>0) &&
+  photoAssets.every(Boolean) &&
   photoSourceManifest.items.some(x=>x.id==='scania-r440-2010' && x.model==='r440' &&
-    x.license==='CC0 1.0' && Array.isArray(x.redact) && x.redact.length>=3) &&
-  !photoCatalog.includes('scania-r440-2010.webp') &&
+    x.license==='CC0 1.0' && x.redact.length>=3) &&
   vehicleVisual.includes('vehiclePhotoCatalog.ts') &&
   vehicleVisual.includes('Точное фото модели пока не добавлено') &&
   !vehicleVisual.includes('tracksos-hero-service-hq.webp') &&
   !vehicleVisual.includes('tracksos-photo-master.webp') &&
   fleetUi.includes('<VehicleModelPhoto brand={c.brand} model={c.model} year={c.year}/>') &&
   photoCatalog.includes('yearRequired:true'),
-  '19 Nov photo gate: six locally optimized model+generation WebPs; no unrelated fallback, wrong year or manufacturer');
+  '19 Nov photo gate: locally optimized model+generation WebPs; no unrelated fallback, wrong year or manufacturer');
 expect(performerUi.includes('<VehiclePhotoLink compact') &&
   performerUi.includes('/vehicle') &&
   shell.includes("'garage': screen = isCustomer ? <Garage focusVehicleId={b} />"),
@@ -605,6 +610,7 @@ expect(liveOrderUi.includes("ptab === 'vehicle'") &&
 // the approved home language: a real menu, real role routes and restrained
 // animation. Source checks supplement, not replace, actual APK screenshots.
 const mobileRoleMenu = await read('web/src/mobileRoleMenu.tsx');
+const cabinetMenuGroups = await read('web/src/cabinetMenuGroups.ts');
 const innerAndroidStyle = await read('web/src/androidInternalSections20261120.css');
 const androidRealScreens = await read('e2e/android-approved-real-screens.mjs');
 const mobileMenuBlock = shell.slice(shell.indexOf('const mobileTabs:'),shell.indexOf('const accountLinks:'));
@@ -618,8 +624,17 @@ expect((mobileMenuBlock.match(/\['\/menu', 'menu', 'Меню'\]/g)??[]).length =
   shell.includes("onLogout={safeLogout}") &&
   !shell.includes("mobileTabs.length > 0 && !(route[0] === 'work'") &&
   mobileRoleMenu.includes('quick.filter') &&
-  mobileRoleMenu.includes('uniqueEntries(account') &&
-  mobileRoleMenu.includes('uniqueEntries(help') &&
+  mobileRoleMenu.includes("groupCabinetMenu(account,help,[...quick.map(([href])=>href),'/profile'])") &&
+  mobileRoleMenu.includes('uniqueEntries(links,new Set())') &&
+  ['work','finance','settings','history','guidance','documents'].every(group=>mobileRoleMenu.includes('entries(groups.'+group+')')) &&
+  mobileRoleMenu.includes('href="#/profile"') &&
+  mobileRoleMenu.includes('aria-label={title}') &&
+  cabinetMenuGroups.includes('new Set(omit)') &&
+  cabinetMenuGroups.includes('[...account,...help]') &&
+  cabinetMenuGroups.includes('seen.has(path)') &&
+  cabinetMenuGroups.includes('seen.add(path)') &&
+  cabinetMenuGroups.includes('helpPaths.has(path)') &&
+  cabinetMenuGroups.includes('isDocument(path)') &&
   mobileRoleMenu.includes('tr-mobile-menu-logout'),
   'All seven Android roles have a real accessible menu and section/account/help actions, including settings and documents');
 expect(shell.includes("import './androidInternalSections20261120.css';") &&

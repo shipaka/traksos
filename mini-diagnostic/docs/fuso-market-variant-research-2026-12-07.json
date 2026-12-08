@@ -1,0 +1,704 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "canonicalIssue": 394,
+  "masterIssue": 432,
+  "existingDtc": "mini-diagnostic/docs/fuso-canter-dtc-r3-2026-12-06.md",
+  "publication": false,
+  "rights": "Facts and source pointers only; no manual images or verbatim instructions. Rights and scope review required before production import.",
+  "sources": {
+    "ruOld": {
+      "url": "https://www.fuso.dakar-auto.ru/fuso-chassis.php",
+      "locator": "Технические характеристики",
+      "kind": "RU dealer"
+    },
+    "ruTF75": {
+      "url": "https://www.fusotrucks.ru/upload/downloads/new_Canter_TF_Euro5.pdf#page=11",
+      "locator": "printed 19–20; visual verified",
+      "kind": "RU brochure"
+    },
+    "ruTF855": {
+      "url": "https://www.fusotrucks.ru/upload/downloads/new_Canter_TF_Euro5.pdf#page=12",
+      "locator": "printed 21–22; visual verified",
+      "kind": "RU brochure"
+    },
+    "ruDealer": {
+      "url": "https://fuso.dakar-auto.ru/fuso-canter-tf.php",
+      "locator": "specification 7.5 and 8.55 t",
+      "kind": "RU dealer"
+    },
+    "hk": {
+      "url": "https://www.mitsubishi-fuso.com.hk/en/product/fighter/",
+      "locator": "13.5 / 16 / 23.2 t model specifications; disclaimer Japanese version",
+      "kind": "OEM regional website"
+    },
+    "jp": {
+      "url": "https://www.mitsubishi-fuso.com/en/fusolife/30-years-of-super-great/",
+      "locator": "1996–2023 milestone sections",
+      "kind": "OEM historical overview"
+    },
+    "jp23": {
+      "url": "https://www.mitsubishi-fuso.com/en/news-main/press-release/2023/10/25/mitsubishi-fuso-unveils-the-fully-remodeled-heavy-duty-super-great-truck/",
+      "locator": "2023 launch",
+      "kind": "OEM press release"
+    },
+    "jpFighter": {
+      "url": "https://www.mitsubishi-fuso.com/en/product/fighter/",
+      "locator": "6M60 engine",
+      "kind": "OEM product page"
+    },
+    "oldManual": {
+      "url": "https://st-spares.ru/image/catalog/Remont/fuso/rukovodstvopoeksluataciifusocanter.pdf#page=7",
+      "locator": "00-2; indexed text only, screenshot unavailable",
+      "kind": "manual mirror, rights unverified"
+    }
+  },
+  "rows": [
+    {
+      "id": "ru-fe85d-e",
+      "market": "RU",
+      "family": "Canter",
+      "variant": "FE85DE",
+      "source": [
+        "ruOld"
+      ],
+      "facts": {
+        "engine": "4M50-5AT5",
+        "emissions": "Euro IV",
+        "wheelbaseMm": 3410,
+        "fuel": "common rail"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fe85d-g",
+      "market": "RU",
+      "family": "Canter",
+      "variant": "FE85DG",
+      "source": [
+        "ruOld"
+      ],
+      "facts": {
+        "engine": "4M50-5AT5",
+        "emissions": "Euro IV",
+        "wheelbaseMm": 3870,
+        "fuel": "common rail"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fe85d-h",
+      "market": "RU",
+      "family": "Canter",
+      "variant": "FE85DH",
+      "source": [
+        "ruOld"
+      ],
+      "facts": {
+        "engine": "4M50-5AT5",
+        "emissions": "Euro IV",
+        "wheelbaseMm": 4170,
+        "fuel": "common rail"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fe85d-j",
+      "market": "RU",
+      "family": "Canter",
+      "variant": "FE85DJ",
+      "source": [
+        "ruOld"
+      ],
+      "facts": {
+        "engine": "4M50-5AT5",
+        "emissions": "Euro IV",
+        "wheelbaseMm": 4470,
+        "fuel": "common rail"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fec91-3400",
+      "market": "RU",
+      "family": "Canter TF",
+      "variant": "FEC91 / 3400 mm",
+      "source": [
+        "ruTF75",
+        "ruDealer"
+      ],
+      "facts": {
+        "engine": "4P10",
+        "displacementCc": 2998,
+        "cylinders": 4,
+        "powerKw": 110,
+        "torqueNm": 370,
+        "emissions": "Euro V",
+        "aftertreatment": "DPF",
+        "gearbox": "5MT",
+        "wheelbaseMm": 3400,
+        "gvwKg": 7500,
+        "brakes": "hydraulic; ABS/EBD/ESP per dealer",
+        "alternatorNominalV": 12,
+        "alternatorRatedA": 140
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fec91-3850",
+      "market": "RU",
+      "family": "Canter TF",
+      "variant": "FEC91 / 3850 mm",
+      "source": [
+        "ruTF75",
+        "ruDealer"
+      ],
+      "facts": {
+        "engine": "4P10",
+        "displacementCc": 2998,
+        "cylinders": 4,
+        "powerKw": 110,
+        "torqueNm": 370,
+        "emissions": "Euro V",
+        "aftertreatment": "DPF",
+        "gearbox": "5MT",
+        "wheelbaseMm": 3850,
+        "gvwKg": 7500,
+        "brakes": "hydraulic; ABS/EBD/ESP per dealer",
+        "alternatorNominalV": 12,
+        "alternatorRatedA": 140
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fec91-4300",
+      "market": "RU",
+      "family": "Canter TF",
+      "variant": "FEC91 / 4300 mm",
+      "source": [
+        "ruTF75",
+        "ruDealer"
+      ],
+      "facts": {
+        "engine": "4P10",
+        "displacementCc": 2998,
+        "cylinders": 4,
+        "powerKw": 110,
+        "torqueNm": 370,
+        "emissions": "Euro V",
+        "aftertreatment": "DPF",
+        "gearbox": "5MT",
+        "wheelbaseMm": 4300,
+        "gvwKg": 7500,
+        "brakes": "hydraulic; ABS/EBD/ESP per dealer",
+        "alternatorNominalV": 12,
+        "alternatorRatedA": 140
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fec91-4750",
+      "market": "RU",
+      "family": "Canter TF",
+      "variant": "FEC91 / 4750 mm",
+      "source": [
+        "ruTF75",
+        "ruDealer"
+      ],
+      "facts": {
+        "engine": "4P10",
+        "displacementCc": 2998,
+        "cylinders": 4,
+        "powerKw": 110,
+        "torqueNm": 370,
+        "emissions": "Euro V",
+        "aftertreatment": "DPF",
+        "gearbox": "5MT",
+        "wheelbaseMm": 4750,
+        "gvwKg": 7500,
+        "brakes": "hydraulic; ABS/EBD/ESP per dealer",
+        "alternatorNominalV": 12,
+        "alternatorRatedA": 140
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fecx1-3400",
+      "market": "RU",
+      "family": "Canter TF",
+      "variant": "FECX1 / 3400 mm",
+      "source": [
+        "ruTF855",
+        "ruDealer"
+      ],
+      "facts": {
+        "engine": "4P10",
+        "displacementCc": 2998,
+        "cylinders": 4,
+        "powerKw": 129,
+        "torqueNm": 430,
+        "emissions": "Euro V",
+        "aftertreatment": "DPF+SCR",
+        "gearbox": "5MT",
+        "wheelbaseMm": 3400,
+        "gvwKg": 8550,
+        "brakes": "hydraulic; ABS/EBD/ESP per dealer",
+        "alternatorNominalV": 12,
+        "alternatorRatedA": 140
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fecx1-3850",
+      "market": "RU",
+      "family": "Canter TF",
+      "variant": "FECX1 / 3850 mm",
+      "source": [
+        "ruTF855",
+        "ruDealer"
+      ],
+      "facts": {
+        "engine": "4P10",
+        "displacementCc": 2998,
+        "cylinders": 4,
+        "powerKw": 129,
+        "torqueNm": 430,
+        "emissions": "Euro V",
+        "aftertreatment": "DPF+SCR",
+        "gearbox": "5MT",
+        "wheelbaseMm": 3850,
+        "gvwKg": 8550,
+        "brakes": "hydraulic; ABS/EBD/ESP per dealer",
+        "alternatorNominalV": 12,
+        "alternatorRatedA": 140
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fecx1-4300",
+      "market": "RU",
+      "family": "Canter TF",
+      "variant": "FECX1 / 4300 mm",
+      "source": [
+        "ruTF855",
+        "ruDealer"
+      ],
+      "facts": {
+        "engine": "4P10",
+        "displacementCc": 2998,
+        "cylinders": 4,
+        "powerKw": 129,
+        "torqueNm": 430,
+        "emissions": "Euro V",
+        "aftertreatment": "DPF+SCR",
+        "gearbox": "5MT",
+        "wheelbaseMm": 4300,
+        "gvwKg": 8550,
+        "brakes": "hydraulic; ABS/EBD/ESP per dealer",
+        "alternatorNominalV": 12,
+        "alternatorRatedA": 140
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "ru-fecx1-4750",
+      "market": "RU",
+      "family": "Canter TF",
+      "variant": "FECX1 / 4750 mm",
+      "source": [
+        "ruTF855",
+        "ruDealer"
+      ],
+      "facts": {
+        "engine": "4P10",
+        "displacementCc": 2998,
+        "cylinders": 4,
+        "powerKw": 129,
+        "torqueNm": 430,
+        "emissions": "Euro V",
+        "aftertreatment": "DPF+SCR",
+        "gearbox": "5MT",
+        "wheelbaseMm": 4750,
+        "gvwKg": 8550,
+        "brakes": "hydraulic; ABS/EBD/ESP per dealer",
+        "alternatorNominalV": 12,
+        "alternatorRatedA": 140
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "hk-fk62fgz5rdad",
+      "market": "HK/Japan specification; RU import unverified",
+      "family": "Fighter",
+      "variant": "FK62FGZ5RDAD",
+      "source": [
+        "hk"
+      ],
+      "facts": {
+        "engine": "6M60-CAT5",
+        "gvwKg": 13500,
+        "wheelbaseMm": 3810,
+        "gearbox": "6MT",
+        "displacementCc": 7545,
+        "cylinders": 6,
+        "aftertreatment": "DPF+SCR",
+        "fuel": "common rail",
+        "brakes": "air ABS"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "hk-fk62fkz5rdad",
+      "market": "HK/Japan specification; RU import unverified",
+      "family": "Fighter",
+      "variant": "FK62FKZ5RDAD",
+      "source": [
+        "hk"
+      ],
+      "facts": {
+        "engine": "6M60-CAT5",
+        "gvwKg": 13500,
+        "wheelbaseMm": 4870,
+        "gearbox": "6MT",
+        "displacementCc": 7545,
+        "cylinders": 6,
+        "aftertreatment": "DPF+SCR",
+        "fuel": "common rail",
+        "brakes": "air ABS"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "hk-fm65fm6rdac",
+      "market": "HK/Japan specification; RU import unverified",
+      "family": "Fighter",
+      "variant": "FM65FM6RDAC",
+      "source": [
+        "hk"
+      ],
+      "facts": {
+        "engine": "6M60-CAT6",
+        "gvwKg": 16000,
+        "wheelbaseMm": 5550,
+        "gearbox": "6MT",
+        "displacementCc": 7545,
+        "cylinders": 6,
+        "aftertreatment": "DPF+SCR",
+        "fuel": "common rail",
+        "brakes": "air ABS"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "hk-fm65fp6rdac",
+      "market": "HK/Japan specification; RU import unverified",
+      "family": "Fighter",
+      "variant": "FM65FP6RDAC",
+      "source": [
+        "hk"
+      ],
+      "facts": {
+        "engine": "6M60-CAT6",
+        "gvwKg": 16000,
+        "wheelbaseMm": 6080,
+        "gearbox": "6MT",
+        "displacementCc": 7545,
+        "cylinders": 6,
+        "aftertreatment": "DPF+SCR",
+        "fuel": "common rail",
+        "brakes": "air ABS"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "hk-fn63fu6rdaa",
+      "market": "HK/Japan specification; RU import unverified",
+      "family": "Fighter",
+      "variant": "FN63FU6RDAA",
+      "source": [
+        "hk"
+      ],
+      "facts": {
+        "engine": "6M60-CAT6",
+        "gvwKg": 23200,
+        "wheelbaseMm": 6530,
+        "gearbox": "Allison 6AT",
+        "displacementCc": 7545,
+        "cylinders": 6,
+        "aftertreatment": "DPF+SCR",
+        "fuel": "common rail",
+        "brakes": "air ABS"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "hk-fn63fu6rdab",
+      "market": "HK/Japan specification; RU import unverified",
+      "family": "Fighter",
+      "variant": "FN63FU6RDAB",
+      "source": [
+        "hk"
+      ],
+      "facts": {
+        "engine": "6M60-CAT6",
+        "gvwKg": 23200,
+        "wheelbaseMm": 6530,
+        "gearbox": "Eaton 9MT",
+        "displacementCc": 7545,
+        "cylinders": 6,
+        "aftertreatment": "DPF+SCR",
+        "fuel": "common rail",
+        "brakes": "air ABS"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "hk-fn62fr6rdaa",
+      "market": "HK/Japan specification; RU import unverified",
+      "family": "Fighter",
+      "variant": "FN62FR6RDAA",
+      "source": [
+        "hk"
+      ],
+      "facts": {
+        "engine": "6M60-CAT6",
+        "gvwKg": 23200,
+        "wheelbaseMm": 5650,
+        "gearbox": "Allison 6AT",
+        "displacementCc": 7545,
+        "cylinders": 6,
+        "aftertreatment": "DPF+SCR",
+        "fuel": "common rail",
+        "brakes": "air ABS"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-1996",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 1996",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "event": "launch; successor to The Great"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2000",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2000",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "engine": "6M70",
+        "event": "air suspension options"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2005",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2005",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "event": "OEM reports transition to inline six turbo diesels across range"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2007",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2007",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "aftertreatment": "urea SCR",
+        "gearbox": "INOMAT-II",
+        "event": "facelift"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2010",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2010",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "engine": "6R10"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2014",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2014",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "event": "asymmetric turbocharger"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2017",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2017",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "engineCandidates": [
+          "6R20",
+          "6S10"
+        ],
+        "gearbox": "ShiftPilot 12AMT",
+        "telematics": "Truckonnect"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2019",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2019",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "driverAssistance": "Active Drive Assist"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2021",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2021",
+      "source": [
+        "jp"
+      ],
+      "facts": {
+        "driverAssistance": [
+          "Active Drive Assist 2",
+          "Emergency Stop Assist",
+          "Active Side Guard Assist"
+        ]
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-supergreat-2023",
+      "market": "JP; RU import unverified",
+      "family": "Super Great",
+      "variant": "milestone 2023",
+      "source": [
+        "jp",
+        "jp23"
+      ],
+      "facts": {
+        "engine": "6R30",
+        "displacementCc": 12800,
+        "event": "full model change"
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    },
+    {
+      "id": "jp-fighter-6m60",
+      "market": "JP; RU import unverified",
+      "family": "Fighter",
+      "variant": "6M60 family",
+      "source": [
+        "jpFighter"
+      ],
+      "facts": {
+        "engine": "6M60",
+        "cylinders": 6
+      },
+      "review": "CANDIDATE",
+      "ecuVerified": false,
+      "diagnosticRouteVerified": false
+    }
+  ],
+  "checks": [
+    "FEC91 and FECX1 must not be collapsed into a common SCR-equipped profile; DPF vs DPF+SCR per brochure. Dealer general equipment lists SCR even before model-specific DPF-only table; specific brochure wins for candidate, confirm hardware.",
+    "12 V alternator specification is NOT diagnostic connector pin voltage; do not infer from it.",
+    "FE85D model-coding manual mirror screenshot unavailable; use dealer-supported chassis IDs only; no full VIN matching rules.",
+    "Fighter HK and Super Great JP are regional candidates; no Russian market assertion or inferred year intervals; no automatic ECU binding.",
+    "Preserve #591 128 DTC candidates and avoid duplicating them; no DTC definitions added here.",
+    "Pro repair research targets: DPF differential pressure and temperatures on both TF variants; SCR/NOx/DEF only after installed-system confirmation; hydraulic ABS wheel-speed sensors vs pneumatic ABS on Fighter; compare desired/actual rail pressure only with variant-specific manufacturer thresholds. No universal pinout, active tests or numeric diagnostic thresholds."
+  ]
+}

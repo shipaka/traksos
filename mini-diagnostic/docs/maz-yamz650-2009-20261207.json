@@ -1,0 +1,2393 @@
+{
+  "schemaVersion": 1,
+  "maker": "МАЗ",
+  "status": "research_only_not_importable",
+  "runtimeImportAllowed": false,
+  "hardwareVerified": false,
+  "activeCommandsAllowed": false,
+  "publish": false,
+  "source": {
+    "url": "https://mymotorlist.com/wp-content/uploads/manuals/ymz650-remont.pdf",
+    "title": "ЯМЗ-650. Руководство по ремонту",
+    "edition": 1,
+    "year": 2009,
+    "asOf": "2009-02-10",
+    "reviewedPrintedPages": [
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      99
+    ],
+    "review": "original page images inspected"
+  },
+  "dtcCandidates": [
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1509",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 44,
+          "blink": "2-3-5",
+          "component": "Температура кабины",
+          "condition": "high_signal",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": true,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P150A",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 44,
+          "blink": "2-3-5",
+          "component": "Температура кабины",
+          "condition": "low_signal",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": true,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P163E",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 45,
+          "blink": "3-4-2",
+          "component": "Переключатели моторного тормоза",
+          "condition": "inconsistent_state",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "brake"
+        }
+      ],
+      "alsoIn651Research": true,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P245D",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 46,
+          "blink": "3-5-1",
+          "component": "Перепуск EGR",
+          "condition": "short_supply_or_hot",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": true,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P245C",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 46,
+          "blink": "3-5-1",
+          "component": "Перепуск EGR",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": true,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P245A",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 46,
+          "blink": "3-5-1",
+          "component": "Перепуск EGR",
+          "condition": "open_load",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": true,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P2530",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 47,
+          "blink": "3-4-3",
+          "component": "Дублирующий пуск",
+          "condition": "stuck_switch",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "start"
+        },
+        {
+          "page": 99,
+          "row": 159,
+          "blink": "1-2-2",
+          "component": "Клемма 50",
+          "condition": "always_closed",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "start"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0473",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 48,
+          "blink": "3-4-5",
+          "component": "Давление выхлопа",
+          "condition": "high_signal",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "pressure"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0472",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 48,
+          "blink": "3-4-5",
+          "component": "Давление выхлопа",
+          "condition": "low_signal",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "pressure"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0470",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 48,
+          "blink": "3-4-5",
+          "component": "Давление выхлопа",
+          "condition": "implausible",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "pressure"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0490",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 49,
+          "blink": "3-5-1",
+          "component": "Привод EGR",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0489",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 50,
+          "blink": "3-5-1",
+          "component": "Привод EGR",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0404",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 51,
+          "blink": "3-5-1",
+          "component": "Привод EGR",
+          "condition": "open_load",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0403",
+      "contexts": [
+        {
+          "page": 85,
+          "row": 51,
+          "blink": "3-5-1",
+          "component": "Привод EGR",
+          "condition": "driver_hot",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0008",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 52,
+          "blink": "1-1-4",
+          "component": "Резервная синхронизация по распредвалу",
+          "condition": "fallback_camshaft",
+          "manualClass": 0,
+          "manualColumn8": "no",
+          "repairCard": "sync"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0340",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 53,
+          "blink": "1-1-3",
+          "component": "Распредвал",
+          "condition": "no_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "sync"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0341",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 53,
+          "blink": "1-1-3",
+          "component": "Распредвал",
+          "condition": "invalid_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "sync"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0335",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 54,
+          "blink": "1-1-2",
+          "component": "Коленвал",
+          "condition": "no_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "sync"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0336",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 54,
+          "blink": "1-1-2",
+          "component": "Коленвал",
+          "condition": "invalid_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "sync"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0016",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 55,
+          "blink": "1-1-4",
+          "component": "Фазы коленвал/распредвал",
+          "condition": "signals_disagree",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "sync"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0219",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 56,
+          "blink": "2-2-6",
+          "component": "Частота вращения",
+          "condition": "overspeed",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "overspeed"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0478",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 57,
+          "blink": "3-1-1",
+          "component": "Выпускная заслонка",
+          "condition": "short_supply_or_hot",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0477",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 58,
+          "blink": "3-1-1",
+          "component": "Выпускная заслонка",
+          "condition": "short_ground",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0476",
+      "contexts": [
+        {
+          "page": 86,
+          "row": 59,
+          "blink": "3-1-1",
+          "component": "Выпускная заслонка",
+          "condition": "open_load",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "actuator"
+        },
+        {
+          "page": 86,
+          "row": 59,
+          "blink": "3-1-1",
+          "component": "Выпускная заслонка",
+          "condition": "driver_hot",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1007",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 60,
+          "blink": "1-2-5",
+          "component": "FMTC_trq2qBas_MAP",
+          "condition": "map_plausibility",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "controller"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0183",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 61,
+          "blink": "2-1-5",
+          "component": "Температура топлива",
+          "condition": "high_signal",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0182",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 61,
+          "blink": "2-1-5",
+          "component": "Температура топлива",
+          "condition": "low_signal",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0692",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 62,
+          "blink": "3-1-2",
+          "component": "Вентилятор PWM",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fan"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0691",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 62,
+          "blink": "3-1-2",
+          "component": "Вентилятор PWM",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fan"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0480",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 62,
+          "blink": "3-1-2",
+          "component": "Вентилятор PWM",
+          "condition": "open_load",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fan"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0483",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 62,
+          "blink": "3-1-2",
+          "component": "Вентилятор PWM",
+          "condition": "driver_hot",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fan"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0694",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 63,
+          "blink": "3-1-2",
+          "component": "Вентилятор, дискретный привод",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fan"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0693",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 63,
+          "blink": "3-1-2",
+          "component": "Вентилятор, дискретный привод",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fan"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0526",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 64,
+          "blink": "3-1-2",
+          "component": "Обратная связь вентилятора",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fan"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0527",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 64,
+          "blink": "3-1-2",
+          "component": "Обратная связь вентилятора",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fan"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1015",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 65,
+          "blink": "2-1-3",
+          "component": "Датчик фильтра тонкой очистки",
+          "condition": "high_signal",
+          "manualClass": 3,
+          "manualColumn8": "yes",
+          "repairCard": "fuelFilter"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1016",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 66,
+          "blink": "2-1-3",
+          "component": "Датчик фильтра тонкой очистки",
+          "condition": "low_signal",
+          "manualClass": 3,
+          "manualColumn8": "yes",
+          "repairCard": "fuelFilter"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1017",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 67,
+          "blink": "2-1-3",
+          "component": "Датчик фильтра тонкой очистки",
+          "condition": "implausible",
+          "manualClass": 3,
+          "manualColumn8": "yes",
+          "repairCard": "fuelFilter"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1008",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 68,
+          "blink": "2-1-6",
+          "component": "Подогрев топливного фильтра",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "heater"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1009",
+      "contexts": [
+        {
+          "page": 87,
+          "row": 68,
+          "blink": "2-1-6",
+          "component": "Подогрев топливного фильтра",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "heater"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P2267",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 69,
+          "blink": "2-1-4",
+          "component": "Датчик водосборника",
+          "condition": "high_signal",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fuelFilter"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P2266",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 70,
+          "blink": "2-1-4",
+          "component": "Датчик водосборника",
+          "condition": "low_signal",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fuelFilter"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1018",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 71,
+          "blink": "2-1-2",
+          "component": "Фильтр тонкой очистки",
+          "condition": "filter_restriction",
+          "manualClass": 3,
+          "manualColumn8": "yes",
+          "repairCard": "fuelFilter"
+        }
+      ],
+      "alsoIn651Research": true,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P2269",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 72,
+          "blink": "2-1-1",
+          "component": "Вода в топливе",
+          "condition": "water_excess",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "fuelFilter"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0406",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 73,
+          "blink": "4-3-3",
+          "component": "ENGGSFLOWRT",
+          "condition": "remote_short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0405",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 73,
+          "blink": "4-3-3",
+          "component": "ENGGSFLOWRT",
+          "condition": "remote_short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0409",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 73,
+          "blink": "4-3-3",
+          "component": "ENGGSFLOWRT",
+          "condition": "remote_open",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        },
+        {
+          "page": 88,
+          "row": 73,
+          "blink": "4-3-3",
+          "component": "ENGGSFLOWRT",
+          "condition": "remote_device_fault",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P040D",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 74,
+          "blink": "4-3-2",
+          "component": "RXENGTEMP2",
+          "condition": "remote_short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P040C",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 74,
+          "blink": "4-3-2",
+          "component": "RXENGTEMP2",
+          "condition": "remote_short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P040A",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 74,
+          "blink": "4-3-2",
+          "component": "RXENGTEMP2",
+          "condition": "remote_open",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P040B",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 74,
+          "blink": "4-3-2",
+          "component": "RXENGTEMP2",
+          "condition": "remote_device_fault",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U0158",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 75,
+          "blink": "4-3-4",
+          "component": "DashDspl",
+          "condition": "message_timeout",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0000",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 76,
+          "blink": "4-4-1",
+          "component": "EBC1",
+          "condition": "message_timeout",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1100",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 77,
+          "blink": "4-4-2",
+          "component": "ERC1DR",
+          "condition": "message_timeout",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U0103",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 78,
+          "blink": "4-4-3",
+          "component": "ETC1",
+          "condition": "message_timeout",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U0113",
+      "contexts": [
+        {
+          "page": 88,
+          "row": 79,
+          "blink": "4-1-5",
+          "component": "EngGsFlowRt",
+          "condition": "message_timeout",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1101",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 80,
+          "blink": "4-1-6",
+          "component": "HRVD",
+          "condition": "message_timeout",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U0156",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 81,
+          "blink": "4-4-4",
+          "component": "RxAMCON",
+          "condition": "message_timeout",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U0104",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 82,
+          "blink": "4-4-5",
+          "component": "RxCCVS",
+          "condition": "message_timeout",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1102",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 83,
+          "blink": "4-5-1",
+          "component": "RxEngTemp2",
+          "condition": "message_timeout",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U0157",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 84,
+          "blink": "4-4-6",
+          "component": "TCO1",
+          "condition": "message_timeout",
+          "manualClass": 3,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1103",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 85,
+          "blink": "4-5-2",
+          "component": "TF",
+          "condition": "message_timeout",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1104",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 86,
+          "blink": "4-2-1",
+          "component": "TSC1-AE",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1105",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 86,
+          "blink": "4-2-1",
+          "component": "TSC1-AE",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1106",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 87,
+          "blink": "4-2-1",
+          "component": "TSC1-AR",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1107",
+      "contexts": [
+        {
+          "page": 89,
+          "row": 87,
+          "blink": "4-2-1",
+          "component": "TSC1-AR",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1108",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 88,
+          "blink": "4-2-2",
+          "component": "TSC1-DE",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1109",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 88,
+          "blink": "4-2-2",
+          "component": "TSC1-DE",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U110A",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 89,
+          "blink": "4-2-2",
+          "component": "TSC1-DR",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U110B",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 89,
+          "blink": "4-2-2",
+          "component": "TSC1-DR",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U110C",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 90,
+          "blink": "4-2-3",
+          "component": "TSC1-PE",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U110D",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 90,
+          "blink": "4-2-3",
+          "component": "TSC1-PE",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U110E",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 91,
+          "blink": "4-2-4",
+          "component": "TSC1-TE",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U110F",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 91,
+          "blink": "4-2-4",
+          "component": "TSC1-TE",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U113A",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 92,
+          "blink": "4-2-4",
+          "component": "TSC1-TR",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U113B",
+      "contexts": [
+        {
+          "page": 90,
+          "row": 92,
+          "blink": "4-2-4",
+          "component": "TSC1-TR",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1110",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 93,
+          "blink": "4-2-5",
+          "component": "TSC1-VE",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1111",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 93,
+          "blink": "4-2-5",
+          "component": "TSC1-VE",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1112",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 94,
+          "blink": "4-2-5",
+          "component": "TSC1-VR",
+          "condition": "timeout_control_active",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1113",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 94,
+          "blink": "4-2-5",
+          "component": "TSC1-VR",
+          "condition": "timeout_control_inactive",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1114",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 95,
+          "blink": "4-1-7",
+          "component": "TimeDate",
+          "condition": "message_timeout",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U1115",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 96,
+          "blink": "4-3-5",
+          "component": "WSI",
+          "condition": "message_timeout",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U0001",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 97,
+          "blink": "4-3-1",
+          "component": "CAN TX",
+          "condition": "message_timeout",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "U0404",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 98,
+          "blink": "2-2-7",
+          "component": "Контроллер КПП",
+          "condition": "implausible_request",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "can"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1623",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 99,
+          "blink": "3-3-4",
+          "component": "Лампа 1",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1624",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 99,
+          "blink": "3-3-4",
+          "component": "Лампа 1",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1625",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 99,
+          "blink": "3-3-4",
+          "component": "Лампа 1",
+          "condition": "open_load",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1626",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 99,
+          "blink": "3-3-4",
+          "component": "Лампа 1",
+          "condition": "driver_hot",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1627",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 100,
+          "blink": "3-3-4",
+          "component": "Лампа 2",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1628",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 100,
+          "blink": "3-3-4",
+          "component": "Лампа 2",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1629",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 100,
+          "blink": "3-3-4",
+          "component": "Лампа 2",
+          "condition": "open_load",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P162A",
+      "contexts": [
+        {
+          "page": 91,
+          "row": 100,
+          "blink": "3-3-4",
+          "component": "Лампа 2",
+          "condition": "driver_hot",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P162B",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 101,
+          "blink": "3-3-4",
+          "component": "Лампа 3",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P162C",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 101,
+          "blink": "3-3-4",
+          "component": "Лампа 3",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P162D",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 101,
+          "blink": "3-3-4",
+          "component": "Лампа 3",
+          "condition": "open_load",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P162E",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 101,
+          "blink": "3-3-4",
+          "component": "Лампа 3",
+          "condition": "driver_hot",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P060A",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 102,
+          "blink": "2-6-3",
+          "component": "CJ940 SPI",
+          "condition": "internal_link",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "controller"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P062F",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 103,
+          "blink": "2-6-5",
+          "component": "EEPROM",
+          "condition": "read_fault",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "controller"
+        },
+        {
+          "page": 92,
+          "row": 103,
+          "blink": "2-6-5",
+          "component": "EEPROM",
+          "condition": "default_value",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "controller"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0607",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 104,
+          "blink": "2-6-1",
+          "component": "ЭБУ",
+          "condition": "protective_reset",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "controller"
+        },
+        {
+          "page": 92,
+          "row": 105,
+          "blink": "2-6-1",
+          "component": "ЭБУ",
+          "condition": "unclassified_reset",
+          "manualClass": 0,
+          "manualColumn8": "no",
+          "repairCard": "controller"
+        },
+        {
+          "page": 92,
+          "row": 106,
+          "blink": "2-6-1",
+          "component": "ЭБУ",
+          "condition": "stored_reset",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "controller"
+        },
+        {
+          "page": 99,
+          "row": 160,
+          "blink": "1-1-5",
+          "component": "Таймер ЭБУ",
+          "condition": "clock_disagreement",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "controller"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1607",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 107,
+          "blink": "2-6-3",
+          "component": "CJ940 питание",
+          "condition": "internal_supply_high",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "controller"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1608",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 108,
+          "blink": "2-6-3",
+          "component": "CJ940 питание",
+          "condition": "internal_supply_low",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "controller"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P150B",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 109,
+          "blink": "2-3-6",
+          "component": "Влажность воздуха",
+          "condition": "humidity_high",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P150C",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 109,
+          "blink": "2-3-6",
+          "component": "Влажность воздуха",
+          "condition": "humidity_low",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0098",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 110,
+          "blink": "2-3-3",
+          "component": "Температура воздуха",
+          "condition": "high_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0097",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 110,
+          "blink": "2-3-3",
+          "component": "Температура воздуха",
+          "condition": "low_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0099",
+      "contexts": [
+        {
+          "page": 92,
+          "row": 110,
+          "blink": "2-3-3",
+          "component": "Температура воздуха",
+          "condition": "remote_invalid",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "temperature"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0653",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 154,
+          "blink": "1-3-1",
+          "component": "Питание датчиков 2",
+          "condition": "high_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "supply"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0652",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 154,
+          "blink": "1-3-1",
+          "component": "Питание датчиков 2",
+          "condition": "low_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "supply"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0699",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 155,
+          "blink": "1-3-1",
+          "component": "Питание датчиков 3",
+          "condition": "high_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "supply"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0698",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 155,
+          "blink": "1-3-1",
+          "component": "Питание датчиков 3",
+          "condition": "low_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "supply"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P1619",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 157,
+          "blink": "3-3-1",
+          "component": "Диагностическая лампа",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P161A",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 157,
+          "blink": "3-3-1",
+          "component": "Диагностическая лампа",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P161B",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 157,
+          "blink": "3-3-1",
+          "component": "Диагностическая лампа",
+          "condition": "open_load",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P161C",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 157,
+          "blink": "3-3-1",
+          "component": "Диагностическая лампа",
+          "condition": "driver_hot",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "lamp"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P2533",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 158,
+          "blink": "1-2-3",
+          "component": "Клемма 15",
+          "condition": "missing_signal",
+          "manualClass": 2,
+          "manualColumn8": "yes",
+          "repairCard": "start"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P2142",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 161,
+          "blink": "3-5-2",
+          "component": "Впускная заслонка",
+          "condition": "short_supply",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P2141",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 162,
+          "blink": "3-5-2",
+          "component": "Впускная заслонка",
+          "condition": "short_ground",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0487",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 163,
+          "blink": "3-5-2",
+          "component": "Впускная заслонка",
+          "condition": "open_load",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "YAMZ650_REPAIR_2009",
+      "code": "P0488",
+      "contexts": [
+        {
+          "page": 99,
+          "row": 163,
+          "blink": "3-5-2",
+          "component": "Впускная заслонка",
+          "condition": "driver_hot",
+          "manualClass": 1,
+          "manualColumn8": "no",
+          "repairCard": "actuator"
+        }
+      ],
+      "alsoIn651Research": false,
+      "publish": false,
+      "verifiedOnVehicle": false
+    }
+  ],
+  "repairCards": {
+    "temperature": "Сравнить показания при холодном моторе с окружающей средой, осмотреть контакты и жгут; электрическую норму выбирать по номеру установленного датчика.",
+    "brake": "Зафиксировать автомобиль, проверить состояния выключателей на стоянке; испытание моторного тормоза только после устранения неисправности.",
+    "actuator": "На холодном обесточенном двигателе проверить жгут, разъёмы и механическую часть согласно РЭ. Не подавать питание на выход ЭБУ.",
+    "start": "Зафиксировать машину и исключить самозапуск; проверить выключатели, реле и цепи по схеме, без перемычек.",
+    "pressure": "Проверить патрубок отбора давления на засорение и утечки после остывания; сопоставить параметр с эталонной процедурой для конкретного датчика.",
+    "sync": "Проверить фиксацию датчиков, повреждения жгута, задающие диски; сравнить осциллограммы с эталоном конкретной версии, не менять фазы по одному коду.",
+    "overspeed": "При самопроизвольном росте оборотов после безопасной остановки не запускать двигатель, обратиться к специалисту.",
+    "controller": "Сохранить идентификацию и ошибки; исключить просадку питания и плохую массу. Внутренние ошибки ЭБУ требуют профильной диагностики, не прошивать наугад.",
+    "fan": "Исключить автоматический запуск вентилятора, проверить привод и обратную связь согласно исполнению. Не приближаться к вращающимся деталям.",
+    "fuelFilter": "Проверить качество топлива и состояние фильтра; при подозрении на воду устранить загрязнение по инструкции, затем оценить низкую сторону подачи. Не размыкать рампу.",
+    "heater": "Обесточить подогрев, проверить разъём и цепь предохранителя, сверить номинал с паспортом нагревателя.",
+    "can": "Определить передающий контроллер по документации, проверить его питание и ошибки; осмотреть сеть по схеме. Не считать таймаут доказательством отказа получателя.",
+    "lamp": "Проверить лампу и проводку на отключённой цепи, сопоставить схему панели с комплектацией. Не шунтировать выход блока.",
+    "supply": "По точной схеме установить группу датчиков; проверить напряжение, массу и состояние жгута безопасным методом. Не подставлять универсальные 5/12 В без документа."
+  },
+  "conditionKey": "English condition identifiers are normalized factual categories, not copied source prose.",
+  "excluded": [
+    {
+      "code": "P1621",
+      "page": 99,
+      "row": 156,
+      "reason": "Тест отключения цилиндров, не самостоятельный отказ"
+    }
+  ],
+  "holds": [
+    "P0000 in this edition has EBC1 timeout context, not a universal no-fault token; no change to global decoder.",
+    "P1018 (filter restriction) conflicts with #711 (metering valve low current); exact ECU version required.",
+    "P0607 and P2530 have multiple source contexts; preserve all.",
+    "Column 8 copied as yes/no fact only, not a universal driving or restart recommendation.",
+    "No verified numerical pinout, live route, source rights or production import. No global unique count claimed."
+  ]
+}

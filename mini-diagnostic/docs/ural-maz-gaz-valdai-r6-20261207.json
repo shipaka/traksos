@@ -1,0 +1,1557 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "master": 432,
+  "issue": 394,
+  "publication": false,
+  "rights": "Factual identifiers and selected independent summaries, no manual copies. Rights and scope review before import.",
+  "sources": {
+    "maz": {
+      "url": "https://maz.ru/upload/iblock/1dc/Каталог_Тягачи_МАЗ.pdf",
+      "locator": "PDF pages 10–13 visually checked; dealer Главмазторг 2021 catalogue"
+    },
+    "maz6312": {
+      "url": "https://maz.ru/catalog/spectehnika/avtomobil-bortovoy-s-kmu/avtomobil-bortovoy-s-kmu-horyong-hrs206-maz-6312s5-8575-012/",
+      "locator": "engine and gearbox specification"
+    },
+    "maz6312c3": {
+      "url": "https://maz.ru/catalog/spectehnika/musorovozy/musorovoz-mk-3546-10/",
+      "locator": "chassis engine and gearbox"
+    },
+    "maz6312c9": {
+      "url": "https://maz.ru/catalog/spectehnika/sortimentovozy-lesovozy-maz/sortimentovoz-maz-6312s9/sortimentovoz-maz-631228-8528-012/",
+      "locator": "model and gearbox; URL slug differs from heading"
+    },
+    "mazList": {
+      "url": "https://maz.ru/catalog/cargo/shassi/?set_filter=y",
+      "locator": "chassis index, model labels only"
+    },
+    "mazList2": {
+      "url": "https://www.maz.ru/catalog/cargo/shassi/?set_filter=y",
+      "locator": "chassis index, model labels only"
+    },
+    "ural": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-ural-next",
+      "locator": "chassis listing lines 189; dealer data"
+    },
+    "uralDocs": {
+      "url": "https://uralaz.ru/service/docs/",
+      "locator": "manufacturer operating manual index"
+    },
+    "uralShop": {
+      "url": "https://shop.uralaz.ru/docs/rukovodstva-po-ekspluatatsii/",
+      "locator": "manufacturer index with dated manuals and diagrams"
+    },
+    "gazon": {
+      "url": "https://www.avtogaz.ru/models/gazon-next/8.7-universal/bort/specifications/",
+      "locator": "diesel and CNG specification tables"
+    },
+    "v8": {
+      "url": "https://www.avtogaz.ru/models/valdai-8/bort/specifications/",
+      "locator": "G21B specification"
+    },
+    "v12": {
+      "url": "https://www.avtogaz.ru/models/valdai-12/prom/specifications/",
+      "locator": "YaMZ 53445 specification"
+    },
+    "v18": {
+      "url": "https://www.avtogaz.ru/models/valdai-18/euro/specifications/",
+      "locator": "ISB6.7 specification"
+    },
+    "yamz": {
+      "url": "https://tdbovid.ru/assets/pdf/ymz/dvigateli_yamz_536_yamz_5361_yamz_5362_yamz_5363_yamz_5364_ih_modifikacii_i_komplektacii.pdf#page=224",
+      "locator": "table 3, indexed text; screenshot inaccessible"
+    },
+    "announcement": {
+      "url": "https://www.avtogaz.ru/about-company/news/gaz-nazval-novinki-kotorye-poyavyatsya-v-2026-godu/",
+      "locator": "2026 product plan; launch not confirmed"
+    }
+  },
+  "rows": [
+    {
+      "id": "maz-5440c5-8520-000",
+      "brand": "МАЗ",
+      "model": "5440C5-8520-000",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-53603.10",
+        "hp": 330,
+        "gearbox": "ZF 9S1310TO",
+        "axles": "4x2",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c5-8520-002",
+      "brand": "МАЗ",
+      "model": "5440C5-8520-002",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-53603.10",
+        "hp": 330,
+        "gearbox": "ZF 9S1310TO",
+        "axles": "4x2",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c5-8520-030",
+      "brand": "МАЗ",
+      "model": "5440C5-8520-030",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-53603.10",
+        "hp": 330,
+        "gearbox": "ZF 9S1310TO",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c5-8520-031",
+      "brand": "МАЗ",
+      "model": "5440C5-8520-031",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-53603.10",
+        "hp": 330,
+        "gearbox": "ZF 9S1310TO",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c5-8580-000",
+      "brand": "МАЗ",
+      "model": "5440C5-8580-000",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-53603.10",
+        "hp": 330,
+        "gearbox": "Fast Gear 9JS135TA",
+        "axles": "4x2",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c5-8580-002",
+      "brand": "МАЗ",
+      "model": "5440C5-8580-002",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-53603.10",
+        "hp": 330,
+        "gearbox": "Fast Gear 9JS135TA",
+        "axles": "4x2",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c5-8580-030",
+      "brand": "МАЗ",
+      "model": "5440C5-8580-030",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-53603.10",
+        "hp": 330,
+        "gearbox": "Fast Gear 9JS135TA",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c5-8580-031",
+      "brand": "МАЗ",
+      "model": "5440C5-8580-031",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-53603.10",
+        "hp": 330,
+        "gearbox": "Fast Gear 9JS135TA",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c9-520-030",
+      "brand": "МАЗ",
+      "model": "5440C9-520-030",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c9-520-031",
+      "brand": "МАЗ",
+      "model": "5440C9-520-031",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c9-520-032",
+      "brand": "МАЗ",
+      "model": "5440C9-520-032",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c9-570-030",
+      "brand": "МАЗ",
+      "model": "5440C9-570-030",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c9-570-031",
+      "brand": "МАЗ",
+      "model": "5440C9-570-031",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440c9-570-032",
+      "brand": "МАЗ",
+      "model": "5440C9-570-032",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 10,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440y8-520-030",
+      "brand": "МАЗ",
+      "model": "5440Y8-520-030",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 11,
+        "engine": "Cummins ISG12G E5 400",
+        "hp": 400,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "4x2",
+        "suspension": "air",
+        "fuel": "gas"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440y9-520-030",
+      "brand": "МАЗ",
+      "model": "5440Y9-520-030",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 11,
+        "engine": "Cummins ISG12 460",
+        "hp": 460,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5440y9-520-031",
+      "brand": "МАЗ",
+      "model": "5440Y9-520-031",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 11,
+        "engine": "Cummins ISG12 460",
+        "hp": 460,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "4x2",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-643028-520-011",
+      "brand": "МАЗ",
+      "model": "643028-520-011",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 11,
+        "engine": "Weichai WP12.430E50",
+        "hp": 430,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf",
+        "hydraulicPto": false
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-643028-520-012",
+      "brand": "МАЗ",
+      "model": "643028-520-012",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 11,
+        "engine": "Weichai WP12.430E50",
+        "hp": 430,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf",
+        "hydraulicPto": false
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-643028-8529-011",
+      "brand": "МАЗ",
+      "model": "643028-8529-011",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 11,
+        "engine": "Weichai WP12.430E50",
+        "hp": 430,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf",
+        "hydraulicPto": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-643028-8529-012",
+      "brand": "МАЗ",
+      "model": "643028-8529-012",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 11,
+        "engine": "Weichai WP12.430E50",
+        "hp": 430,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf",
+        "hydraulicPto": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-520-020",
+      "brand": "МАЗ",
+      "model": "6430C9-520-020",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-520-021",
+      "brand": "МАЗ",
+      "model": "6430C9-520-021",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-520-010",
+      "brand": "МАЗ",
+      "model": "6430C9-520-010",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-520-011",
+      "brand": "МАЗ",
+      "model": "6430C9-520-011",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-520-012",
+      "brand": "МАЗ",
+      "model": "6430C9-520-012",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-570-020",
+      "brand": "МАЗ",
+      "model": "6430C9-570-020",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "6x4",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-570-021",
+      "brand": "МАЗ",
+      "model": "6430C9-570-021",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "6x4",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-570-010",
+      "brand": "МАЗ",
+      "model": "6430C9-570-010",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-570-011",
+      "brand": "МАЗ",
+      "model": "6430C9-570-011",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-570-012",
+      "brand": "МАЗ",
+      "model": "6430C9-570-012",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-8529-011",
+      "brand": "МАЗ",
+      "model": "6430C9-8529-011",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf",
+        "hydraulicPto": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-8529-012",
+      "brand": "МАЗ",
+      "model": "6430C9-8529-012",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf",
+        "hydraulicPto": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-8579-011",
+      "brand": "МАЗ",
+      "model": "6430C9-8579-011",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "6x4",
+        "suspension": "leaf",
+        "hydraulicPto": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430c9-8579-012",
+      "brand": "МАЗ",
+      "model": "6430C9-8579-012",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 12,
+        "engine": "ЯМЗ-653.10",
+        "hp": 422,
+        "gearbox": "Fast Gear 16JS200TA",
+        "axles": "6x4",
+        "suspension": "leaf",
+        "hydraulicPto": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430e8-530-020",
+      "brand": "МАЗ",
+      "model": "6430E8-530-020",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 13,
+        "engine": "Mercedes OM457LA.V/4",
+        "hp": 428,
+        "gearbox": "G330-12EPSIII",
+        "axles": "6x4",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430e8-530-21",
+      "brand": "МАЗ",
+      "model": "6430E8-530-21",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 13,
+        "engine": "Mercedes OM457LA.V/4",
+        "hp": 428,
+        "gearbox": "G330-12EPSIII",
+        "axles": "6x4",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430e9-520-010",
+      "brand": "МАЗ",
+      "model": "6430E9-520-010",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 13,
+        "engine": "Mercedes OM501LA.V",
+        "hp": 435,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430e9-520-011",
+      "brand": "МАЗ",
+      "model": "6430E9-520-011",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 13,
+        "engine": "Mercedes OM501LA.V",
+        "hp": 435,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430e9-520-012",
+      "brand": "МАЗ",
+      "model": "6430E9-520-012",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 13,
+        "engine": "Mercedes OM501LA.V",
+        "hp": 435,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "leaf"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430e9-520-020",
+      "brand": "МАЗ",
+      "model": "6430E9-520-020",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 13,
+        "engine": "Mercedes OM501LA.V",
+        "hp": 435,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6430e9-520-021",
+      "brand": "МАЗ",
+      "model": "6430E9-520-021",
+      "source": "maz",
+      "facts": {
+        "pdfPage": 13,
+        "engine": "Mercedes OM501LA.V",
+        "hp": 435,
+        "gearbox": "ZF 16S2520TO",
+        "axles": "6x4",
+        "suspension": "air"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6312c5-8575-012",
+      "brand": "МАЗ",
+      "model": "6312С5-8575-012",
+      "source": "maz6312",
+      "facts": {
+        "engine": "ЯМЗ-53603",
+        "gearbox": "9JS135TA",
+        "emissions": "Euro V"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6312c3",
+      "brand": "МАЗ",
+      "model": "6312С3 (МК-3546-10)",
+      "source": "maz6312c3",
+      "facts": {
+        "engine": "ЯМЗ-53623.10",
+        "gearbox": "ZF 9S1310TO",
+        "bodySpecific": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6312c9-526-012",
+      "brand": "МАЗ",
+      "model": "6312С9-526-012",
+      "source": "maz6312c9",
+      "facts": {
+        "gearbox": "ZF 16S2520TO",
+        "engineUnconfirmed": true,
+        "urlSlugMismatch": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-4371n2-540-000",
+      "brand": "МАЗ",
+      "model": "4371N2-540-000",
+      "source": "mazList",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6310e8-8525-031",
+      "brand": "МАЗ",
+      "model": "6310E8-8525-031",
+      "source": "mazList",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5340c2-525-013",
+      "brand": "МАЗ",
+      "model": "5340C2-525-013",
+      "source": "mazList",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-4371c0-540-000",
+      "brand": "МАЗ",
+      "model": "4371C0-540-000",
+      "source": "mazList2",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-6312c5-8571-015",
+      "brand": "МАЗ",
+      "model": "6312C5-8571-015",
+      "source": "mazList2",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "maz-5340c2-585-000",
+      "brand": "МАЗ",
+      "model": "5340C2-585-000",
+      "source": "mazList2",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-4320-6952-72е5г38",
+      "brand": "Урал",
+      "model": "4320-6952-72Е5Г38",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-53623-10",
+        "gearbox": "ЯМЗ-1105",
+        "axles": "6x6",
+        "wheelbaseMm": [
+          4755,
+          1400
+        ],
+        "grossMassKg": 21300,
+        "hp": 283
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-73945-6951-01м36",
+      "brand": "Урал",
+      "model": "73945-6951-01М36",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-53676",
+        "gearbox": "ZF-9S",
+        "axles": "6x4",
+        "wheelbaseMm": [
+          5445,
+          1440
+        ],
+        "grossMassKg": 27500,
+        "hp": 328
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-5557-6152-72е5и06",
+      "brand": "Урал",
+      "model": "5557-6152-72Е5И06",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-53623-10",
+        "gearbox": "ЯМЗ-1105",
+        "axles": "6x6",
+        "wheelbaseMm": null,
+        "grossMassKg": null,
+        "hp": 273
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-4320-6958-72",
+      "brand": "Урал",
+      "model": "4320-6958-72",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-53623-10",
+        "gearbox": "ЯМЗ-1105",
+        "axles": "6x6",
+        "wheelbaseMm": [
+          4755,
+          1400
+        ],
+        "grossMassKg": 22500,
+        "hp": 273
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-4320-6951-72",
+      "brand": "Урал",
+      "model": "4320-6951-72",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-536",
+        "gearbox": "ЯМЗ-1105",
+        "axles": "6x6",
+        "wheelbaseMm": [
+          4755,
+          1400
+        ],
+        "grossMassKg": 21300,
+        "hp": null
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-4320-6951-74",
+      "brand": "Урал",
+      "model": "4320-6951-74",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-53613-10",
+        "gearbox": "ZF-9S1310T0",
+        "axles": "6x6",
+        "wheelbaseMm": [
+          4755
+        ],
+        "grossMassKg": 21300,
+        "hp": 310
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-55571",
+      "brand": "Урал",
+      "model": "55571",
+      "source": "ural",
+      "facts": {
+        "engine": null,
+        "gearbox": "МКПП",
+        "axles": "6x6",
+        "wheelbaseMm": [
+          4000
+        ],
+        "grossMassKg": 21300,
+        "hp": null
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-73945-6921-01",
+      "brand": "Урал",
+      "model": "73945-6921-01",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-53676",
+        "gearbox": "1310T0",
+        "axles": "6x4",
+        "wheelbaseMm": [
+          4905,
+          1440
+        ],
+        "grossMassKg": 27500,
+        "hp": 328
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-4320-6952-74",
+      "brand": "Урал",
+      "model": "4320-6952-74",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-53613-10",
+        "gearbox": "ZF 9S1310T0",
+        "axles": "6x6",
+        "wheelbaseMm": [
+          4755
+        ],
+        "grossMassKg": 21300,
+        "hp": 312
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ural-5557-6151-72",
+      "brand": "Урал",
+      "model": "5557-6151-72",
+      "source": "ural",
+      "facts": {
+        "engine": "ЯМЗ-53623-10",
+        "gearbox": "ЯМЗ-1105",
+        "axles": "6x6",
+        "wheelbaseMm": [
+          4000
+        ],
+        "grossMassKg": 21300,
+        "hp": 273
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "gaz-c41r13",
+      "brand": "ГАЗ",
+      "model": "ГАЗон NEXT C41R13",
+      "source": "gazon",
+      "facts": {
+        "engineFamily": "ЯМЗ-534",
+        "kw": 124.2,
+        "nm": 662,
+        "emissions": "Euro V",
+        "wheelbaseMm": 3770,
+        "seats": 3,
+        "grossMassKg": 8700,
+        "boardNominalV": 12,
+        "brakeSystems": [
+          "ABS",
+          "ASR",
+          "EBD"
+        ],
+        "brakeActuation": "pneumatic",
+        "brakeMechanism": "disc"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "gaz-c41r33",
+      "brand": "ГАЗ",
+      "model": "ГАЗон NEXT C41R33",
+      "source": "gazon",
+      "facts": {
+        "engineFamily": "ЯМЗ-534",
+        "kw": 124.2,
+        "nm": 662,
+        "emissions": "Euro V",
+        "wheelbaseMm": 4515,
+        "seats": 3,
+        "grossMassKg": 8700,
+        "boardNominalV": 12,
+        "brakeSystems": [
+          "ABS",
+          "ASR",
+          "EBD"
+        ],
+        "brakeActuation": "pneumatic",
+        "brakeMechanism": "disc"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "gaz-c42r33",
+      "brand": "ГАЗ",
+      "model": "ГАЗон NEXT C42R33",
+      "source": "gazon",
+      "facts": {
+        "engineFamily": "ЯМЗ-534",
+        "kw": 124.2,
+        "nm": 662,
+        "emissions": "Euro V",
+        "wheelbaseMm": 4515,
+        "seats": 7,
+        "grossMassKg": 8700,
+        "boardNominalV": 12,
+        "brakeSystems": [
+          "ABS",
+          "ASR",
+          "EBD"
+        ],
+        "brakeActuation": "pneumatic",
+        "brakeMechanism": "disc"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "gaz-c41r16",
+      "brand": "ГАЗ",
+      "model": "ГАЗон NEXT CNG C41R16",
+      "source": "gazon",
+      "facts": {
+        "engineFamily": "ЯМЗ-534 CNG",
+        "fuel": "CNG",
+        "ignition": "spark",
+        "kw": 109.5,
+        "nm": 490,
+        "wheelbaseMm": 3770,
+        "grossMassKg": 8700,
+        "emissions": "Euro V"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "gaz-c41r36",
+      "brand": "ГАЗ",
+      "model": "ГАЗон NEXT CNG C41R36",
+      "source": "gazon",
+      "facts": {
+        "engineFamily": "ЯМЗ-534 CNG",
+        "fuel": "CNG",
+        "ignition": "spark",
+        "kw": 109.5,
+        "nm": 490,
+        "wheelbaseMm": 4515,
+        "grossMassKg": 8700,
+        "emissions": "Euro V"
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "valdai-8-g21b",
+      "brand": "VALDAI",
+      "model": "Валдай 8",
+      "source": "v8",
+      "facts": {
+        "engine": "G21B",
+        "cc": 2499,
+        "hp": 150,
+        "nm": 420,
+        "gearbox": "6MT",
+        "grossMassKg": 7490,
+        "emissions": "Euro II per current dealer table",
+        "brakeActuation": "pneumatic",
+        "brakeMechanism": "disc",
+        "brakeSystems": [
+          "ABS"
+        ]
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "valdai-12-53445",
+      "brand": "VALDAI",
+      "model": "Валдай 12",
+      "source": "v12",
+      "facts": {
+        "engine": "ЯМЗ-53445",
+        "cc": 4433,
+        "hp": 169,
+        "nm": 662,
+        "gearbox": "6MT",
+        "grossMassKg": 11990,
+        "emissions": "Euro III per current dealer table",
+        "brakeActuation": "pneumatic",
+        "brakeMechanism": "disc",
+        "brakeSystems": [
+          "ABS"
+        ]
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "valdai-18-isb67",
+      "brand": "VALDAI",
+      "model": "Валдай 18",
+      "source": "v18",
+      "facts": {
+        "engine": "Cummins ISB6.7",
+        "cc": 6690,
+        "hp": 262,
+        "nm": 956,
+        "gearbox": "8MT",
+        "grossMassKg": 18000,
+        "emissions": "Euro V",
+        "brakeActuation": "pneumatic",
+        "brakeMechanism": "drum",
+        "brakeSystems": [
+          "ABS",
+          "ESC"
+        ]
+      },
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    }
+  ],
+  "manualIndex": [
+    {
+      "id": "ural-manual-1",
+      "scope": "5557-40",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-2",
+      "scope": "43206-41",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-3",
+      "scope": "4320-40/41",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-4",
+      "scope": "Урал-М",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-5",
+      "scope": "8x8 ЯМЗ-536",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-6",
+      "scope": "4x4/6x6 ЯМЗ-536",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-7",
+      "scope": "4x4/6x6 65654",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-8",
+      "scope": "4320/Урал-М/532301",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-9",
+      "scope": "Урал NEXT",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-10",
+      "scope": "Газодизель",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-11",
+      "scope": "6370",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-12",
+      "scope": "6370 газовый",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-13",
+      "scope": "9593",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    },
+    {
+      "id": "ural-manual-14",
+      "scope": "NEXT 6x4/С35510",
+      "source": "uralDocs",
+      "status": "OEM_INDEX_ONLY",
+      "requiresExactEdition": true
+    }
+  ],
+  "docs": [
+    {
+      "id": "ural-doc-0",
+      "document": "532301-3902036",
+      "edition": "21.02.2024",
+      "scope": "manual and figure 72 electrical schematic",
+      "source": "uralShop",
+      "status": "OEM_INDEX_ONLY",
+      "contentsInspected": false
+    },
+    {
+      "id": "ural-doc-1",
+      "document": "4320М-3902035-01",
+      "edition": "22.01.2025",
+      "scope": "Урал-М с новым обликом",
+      "source": "uralShop",
+      "status": "OEM_INDEX_ONLY",
+      "contentsInspected": false
+    },
+    {
+      "id": "ural-doc-2",
+      "document": "4320М-3902035",
+      "edition": "17.01.2025",
+      "scope": "manual",
+      "source": "uralShop",
+      "status": "OEM_INDEX_ONLY",
+      "contentsInspected": false
+    },
+    {
+      "id": "ural-doc-3",
+      "document": "6370",
+      "edition": "October 2024",
+      "scope": "manual and G.1 electrical schematic",
+      "source": "uralShop",
+      "status": "OEM_INDEX_ONLY",
+      "contentsInspected": false
+    }
+  ],
+  "heldMeasurements": [
+    {
+      "id": "yamz536-key-on-rail",
+      "engineScope": "ЯМЗ-536/5361/5362/5363/5364, source edition only",
+      "source": "yamz",
+      "parameter": "rail pressure with ignition on, engine stopped",
+      "valueRangeKPa": [
+        0,
+        400
+      ],
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "yamz536-start-rail",
+      "engineScope": "same source edition only",
+      "source": "yamz",
+      "parameter": "rail pressure described as sufficient for starting",
+      "valueMPa": 35,
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    }
+  ],
+  "cards": [
+    {
+      "id": "triage-maz-yamz",
+      "scope": "МАЗ 5440C5/C9 and 6430C9",
+      "text": "Отдельно определить семейство ЯМЗ-536 или ЯМЗ-653, маркировку ЭБУ и версию ПО. Не подбирать словарь только по модели тягача.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-maz-mercedes",
+      "scope": "МАЗ 6430E8/E9",
+      "text": "OM457LA и OM501LA не считать одной калибровкой. Проверить идентификацию установленного ЭБУ и контроллера коробки; не переносить все блоки Mercedes Actros на МАЗ.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-maz-weichai",
+      "scope": "МАЗ 643028",
+      "text": "Сопоставить точный суффикс WP12 и установленный ЭБУ с существующим справочником Weichai; не использовать ошибки ЯМЗ.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-maz-gas",
+      "scope": "МАЗ 5440Y8",
+      "text": "Газовый ISG12G и дизельный ISG12 — разные силовые установки. При подозрении на утечку прекратить работу, обратиться к специалисту по газовым системам.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-maz-gearbox",
+      "scope": "МАЗ 5440/6430",
+      "text": "Сверить маркировку ZF/Fast/G330 и наличие отдельного TCM; механическая коробка не гарантирует электронный блок.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-maz-air",
+      "scope": "МАЗ с пневмоподвеской",
+      "text": "Определить установленный контроллер регулирования уровня, проверить предупреждения, внешнее состояние разъёмов и утечки; не находиться под машиной без опор.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-ural-engine",
+      "scope": "Урал NEXT 4320/5557",
+      "text": "Сверить полный индекс двигателя ЯМЗ-536 и версию ЭБУ; разные мощности в дилерских строках не являются доказательством одной калибровки.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-ural-doc",
+      "scope": "Урал-М / 6370 / 532301",
+      "text": "Подбирать электрическую схему по номеру руководства, редакции и комплектации; не использовать универсальную распиновку по внешнему виду разъёма.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-gazon-board",
+      "scope": "ГАЗон NEXT 8,7 т",
+      "text": "Номинальные 12 В бортсети не определяют напряжение сигнального контакта. Перед измерениями сверить схему и опорное питание конкретного датчика.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-gazon-gas",
+      "scope": "ГАЗон NEXT CNG",
+      "text": "Идентифицировать газовую систему и контроллер; не применять дизельные процедуры давления рампы.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-valdai-engine",
+      "scope": "Валдай 8/12/18",
+      "text": "Разделить G21B, ЯМЗ-53445 и Cummins ISB6.7; экологический класс сверять по документам машины, а не только по модельной карточке.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-valdai-brake",
+      "scope": "Валдай 8/12/18",
+      "text": "Сверить фактический ABS/ESC и тип тормозных механизмов. При критическом предупреждении остановиться безопасно; дальнейшая проверка по инструкции установленного блока.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    },
+    {
+      "id": "triage-yamz-fuel",
+      "scope": "ЯМЗ-536",
+      "text": "При проблеме запуска сравнить запрос и фактическое давление, проверить низкую подачу и сохранённые коды. Числовые нормы пока на HOLD; высоконапорные трубки не разъединять.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null
+    }
+  ],
+  "announcements": [
+    {
+      "source": "announcement",
+      "scope": "ГАЗон NEXT / Валдай 12 ЯМЗ-535 CNG",
+      "status": "ANNOUNCED_NOT_CONFIRMED_IN_PRODUCTION"
+    }
+  ],
+  "conflicts": [
+    "Урал dealer lists ЯМЗ-53623-10 with both 273 and 283 hp, retained as source facts, no calibration inference.",
+    "Урал ЯМЗ-53613-10 listed 310/312 hp; do not normalize.",
+    "МАЗ 6312С9 page slug differs from heading; verify exact identity.",
+    "Valdai Euro II/III values are dealer table facts, not universal certification.",
+    "ЯМЗ PDF screenshot failed; no verified numeric diagnostic limits or new DTC added."
+  ],
+  "limits": "Configurations are not unique ECU profiles. Compare #396/#582/#585/#592 and current canonical catalog before import. No live TX, no guessed fitment, no shared Kotlin changes."
+}

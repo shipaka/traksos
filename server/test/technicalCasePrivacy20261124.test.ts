@@ -121,11 +121,29 @@ test('technical cases recheck verification and admin role for a previously authe
     await assert.rejects(svc.submit(capturedExpert,base),/проверенные специалисты/);
     await t.db.query("update performer_profiles set verification='approved' where user_id=$1",[expert.id]);
     assert.equal(await svc.canRead(capturedExpert),true);
+    // Recheck account state inside the service even if the caller captured
+    // an authenticated actor before blocking or account deletion.
+    await t.db.query("update users set status='blocked' where id=$1",[expert.id]);
+    assert.equal(await svc.canRead(capturedExpert),false);
+    await assert.rejects(svc.submit(capturedExpert,base),/проверенные специалисты/);
+    await assert.rejects(svc.approved(capturedExpert,''),/проверенным специалистам/);
+    await t.db.query("update users set status='active', deleted_at=now() where id=$1",[expert.id]);
+    assert.equal(await svc.canRead(capturedExpert),false);
+    await assert.rejects(svc.submit(capturedExpert,base),/проверенные специалисты/);
+    await assert.rejects(svc.approved(capturedExpert,''),/проверенным специалистам/);
+    assert.equal((await t.db.one<{n:number}>('select count(*)::int n from technical_repair_cases'))?.n,1);
+    await t.db.query("update users set deleted_at=null where id=$1",[expert.id]);
+    assert.equal(await svc.canRead(capturedExpert),true);
     await t.db.query("update users set roles=array['client']::text[] where id=$1",[admin.id]);
     await assert.rejects(svc.pending(capturedAdmin),/администратору/);
     await assert.rejects(svc.decide(capturedAdmin,first.id!,true,'Проверены измерения и результаты'),/администратору/);
     assert.equal((await t.db.one<any>('select review_state from technical_repair_cases where id=$1',[first.id]))?.review_state,'pending');
-    await t.db.query("update users set roles=array['admin']::text[] where id=$1",[admin.id]);
+    await t.db.query("update users set roles=array['admin']::text[], deleted_at=now() where id=$1",[admin.id]);
+    assert.equal(await svc.canRead(capturedAdmin),false);
+    await assert.rejects(svc.pending(capturedAdmin),/администратору/);
+    await assert.rejects(svc.decide(capturedAdmin,first.id!,true,'Проверены измерения и результаты'),/администратору/);
+    assert.equal((await t.db.one<any>('select review_state from technical_repair_cases where id=$1',[first.id]))?.review_state,'pending');
+    await t.db.query("update users set deleted_at=null where id=$1",[admin.id]);
     await svc.decide(capturedAdmin,first.id!,true,'Проверены измерения и результаты');
     assert.equal((await svc.approved(capturedExpert,'Scania')).items.length,1);
   }finally{await t.close();}

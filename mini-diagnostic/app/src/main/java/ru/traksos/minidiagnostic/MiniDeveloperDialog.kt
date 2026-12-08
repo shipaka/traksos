@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -118,15 +119,15 @@ internal fun MiniDeveloperDialog(onClose:()->Unit){
                         .filter{it.second.isNotBlank()}.forEach{(label,value)->
                             Column(verticalArrangement=Arrangement.spacedBy(3.dp)){
                                 Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(value,style=MaterialTheme.typography.bodyMedium)
+                                SelectionContainer{Text(value,style=MaterialTheme.typography.bodyMedium)}
                             }
                         }
                 }
             }
             if(website!=null)OutlinedButton(onClick={
                 linkError=runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(website+"/#/company")))}.isFailure
-            },modifier=Modifier.fillMaxWidth()){Text("Официальный сайт")}
+            },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Официальный сайт")}
             if(linkError)Text("Не удалось открыть сайт",style=MaterialTheme.typography.bodySmall)
-            TextButton(onClick={retry++},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Обновить сведения")}
+            TextButton(onClick={retry++},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Обновить сведения")}
     }
 }

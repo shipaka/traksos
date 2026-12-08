@@ -11,6 +11,7 @@ import { cancelStage, cancelSplit, cappedPct, commissionPct } from '../domain/mo
 import { legacyCashFixtureEnabled } from '../domain/paymentPolicy.ts';
 import { slot } from '../domain/schedule.ts';
 import { rub } from '../util.ts';
+import {currentChatPeople,redactChatSystemBody} from '../domain/chatVisibility.ts';
 import type { AuctionService } from './auction.ts';
 import type { OrderContinuationService } from './orderContinuation.ts';
 const SERVICE_TITLE: Record<string, string> = { consult: 'Консультация', electric: 'Электрик', air: 'Пневматика', autonomy: 'Автономка', tyre: 'Шиномонтаж', hydraulics: 'Гидравлика', diag: 'Диагност', ecu: 'Блоки управления', tow: 'Эвакуатор' };
@@ -375,6 +376,7 @@ export class OrdersService {
 
   /** null — можно сразу; строка — почему нужно подтверждение владельца; запрещено — ошибка */
   async fleetGate(user: Pick<AuthUser,'id'|'owner_id'>, service: string, amount: number, q:Queryable=this.db): Promise<string | null> {
+    if (!user.owner_id) throw forbidden('Нет действующей привязки к автопарку');
     const owner = await q.one<{ fleet: any }>('select fleet from users where id=$1', [user.owner_id]);
     const f = owner?.fleet ?? {};
     const kind = service === 'consult' ? 'consult' : service === 'tow' ? 'tow' : 'repair';
@@ -382,17 +384,18 @@ export class OrdersService {
     if (f.mode === 'approve') return 'всё через владельца';
     if (f.perOrder != null && amount > f.perOrder) return `дороже лимита на заказ ${(f.perOrder / 100).toLocaleString('ru-RU')} ₽`;
     if (f.perMonth != null) {
-      const spent = await this.monthSpent(user.id,q);
+      const spent = await this.monthSpent(user.id,user.owner_id,q);
       if (spent + amount > f.perMonth) return `сверх лимита на месяц ${(f.perMonth / 100).toLocaleString('ru-RU')} ₽`;
     }
     return null;
   }
 
-  async monthSpent(driverId: string,q:Queryable=this.db) {
+  /** The payer stays on the original order even after the driver changes fleets. */
+  async monthSpent(driverId: string, ownerId: string,q:Queryable=this.db) {
     const r = await q.one<{ s: number }>(
       `select coalesce(sum(coalesce(call_out_amount, (estimate->>'callOut')::int, 0) + coalesce(work_amount, 0)), 0)::int as s from orders
-        where created_by=$1 and status not in ('cancelled','no_performer','awaiting_owner')
-          and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId]);
+        where created_by=$1 and client_id=$2 and status not in ('cancelled','no_performer','awaiting_owner')
+          and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId, ownerId]);
     return r?.s ?? 0;
   }
 
@@ -515,69 +518,198 @@ export class OrdersService {
   }
 
   /** Звоним следующему приоритетному; очередь кончилась — общие торги */
-  async ringNext(orderId: string) {
+  async ringNext(orderId: string, queuedOnly = false) {
     const all = await this.settings.all();
-    const order = await this.db.one('select * from orders where id=$1', [orderId]);
-    if (!order || order.status !== 'searching') return;
-    if (order.auction_until) return; // уже на торгах — звонков приоритетным больше нет
-    const parallel = order.is_sos ? all.dispatch.parallelSos : all.dispatch.parallel;
-    const ringing = await this.db.one<{ c: number }>(`select count(*)::int c from order_dispatch where order_id=$1 and status='ringing'`, [orderId]);
-    const free = parallel - (ringing?.c ?? 0);
-    if (free <= 0) return;
-    const until = new Date(this.now().getTime() + all.dispatch.ringSeconds * 1000);
-    const next = await this.db.query<{ id: string; performer_id: string; distance_km: number | null }>(
-      `update order_dispatch set status='ringing', ring_until=$2, sent_at=$3
-        where id in (select d.id from order_dispatch d where d.order_id=$1 and d.status='queued'
-                       and not exists (select 1 from performer_time_reservations r where r.performer_id=d.performer_id
-                         and r.status='confirmed' and r.ends_at>$3)
-                       and not exists (select 1 from orders x where x.performer_id=d.performer_id and x.status in ('accepted','en_route','arrived','working','awaiting_confirmation') and not (x.status='awaiting_confirmation' and (
-                   x.service='consult' or exists (
-                     select 1 from order_unilateral_closures uc
-                       where uc.order_id=x.id and uc.status in ('pending_client','disputed')))))
-                     order by d.rank limit $4)
-        returning id, performer_id, distance_km`,
-      [orderId, until, this.now(), free],
-    );
-    if (!next.length && (ringing?.c ?? 0) === 0) return this.auction.start(orderId);
-    const est = order.estimate;
-    for (const n of next) {
-      await this.event(this.db, orderId, null, 'ringing', { performerId: n.performer_id });
-      await this.notifier.notify([n.performer_id], {
-        type: 'incoming_call', orderId, number: order.number, service: order.service, sos: order.is_sos, problem: order.problem,
-        address: order.address, road: order.site?.road ?? null, zone: est.zoneName, distanceKm: n.distance_km, brand: order.brand, callOut: est.callOut,
-        ringUntil: until.toISOString(),
-      }, {
-        kind: 'call',
-        title: order.service === 'consult' ? 'Консультация по телефону' : order.is_sos ? `SOS · ${est.zoneName}` : `Заявка · ${est.zoneName}`,
-        body: `${order.brand ?? 'Грузовик'} · ${order.description ?? order.problem ?? ''} · ${order.service === 'consult' ? 'консультация' : 'выезд'} ${rub(est.callOut)}`.trim(),
-        data: { orderId, ringUntil: until.toISOString() },
-        ttlSeconds: all.dispatch.ringSeconds,
-      });
-    }
+    // Serialize capacity and persisted invitation/event writes per order.
+    // No performer locks here: accept/expiry own the performer lock first.
+    const claimed = await this.db.tx(async q => {
+      const order = await q.one('select * from orders where id=$1 for update', [orderId]);
+      if (!order || order.status !== 'searching' || order.auction_until) return null;
+      if (queuedOnly && (!order.dispatch_started_at || !await q.one(
+        `select 1 where exists(select 1 from order_dispatch where order_id=$1 and status in ('missed','declined','cancelled'))
+           and not exists(select 1 from order_dispatch where order_id=$1 and status in ('ringing','bidding'))`, [orderId]))) return null;
+      const parallel = order.is_sos ? all.dispatch.parallelSos : all.dispatch.parallel;
+      const ringing = await q.one<{c:number}>(
+        "select count(*)::int c from order_dispatch where order_id=$1 and status='ringing'", [orderId]);
+      const free = parallel - (ringing?.c ?? 0);
+      if (free <= 0 || (queuedOnly && (ringing?.c ?? 0) !== 0)) return null;
+      const now = this.now(), until = new Date(now.getTime() + all.dispatch.ringSeconds * 1000);
+      // Revalidate stored queue entries against current performer eligibility;
+      // keep original queue rank rather than silently reranking the search.
+      const stages=this.auction.stages(order,all.dispatch);
+      const stage=stages?.[Number(order.sos_dispatch_stage??0)]??null;
+      if(stages && (!stage || !this.auction.roadEta))return null;
+      const queued = await q.query<Candidate & {dispatch_id:string; roles:string[]; deleted_at:Date|null; road_eta_minutes:number|null}>(
+        `select p.*,u.rating,u.status as user_status,u.roles,u.deleted_at,d.id as dispatch_id,d.road_eta_minutes,
+          (select coalesce(-sum(amount),0)::int from ledger_entries l where l.performer_id=p.user_id
+            and l.kind in ('cash_commission','cash_commission_paid')) as cash_debt
+         from order_dispatch d join performer_profiles p on p.user_id=d.performer_id
+         join users u on u.id=p.user_id
+         where d.order_id=$1 and d.status='queued'
+           and not exists(select 1 from performer_time_reservations r where r.performer_id=d.performer_id
+             and r.status='confirmed' and r.ends_at>$2)
+           and not exists(select 1 from orders x where x.performer_id=d.performer_id
+             and x.status in ('accepted','en_route','arrived','working','awaiting_confirmation')
+             and not(x.status='awaiting_confirmation' and (x.service='consult' or exists(
+               select 1 from order_unilateral_closures uc where uc.order_id=x.id
+                 and uc.status in ('pending_client','disputed')))))
+           and not exists(select 1 from performer_blocks b where b.performer_id=d.performer_id and b.client_id=$3)
+           and not exists(select 1 from client_prefs b where b.performer_id=d.performer_id and b.client_id=$3 and b.pref='hide')
+         order by d.rank,d.id`, [orderId,now,order.client_id]);
+      const ids = queued.filter(p => {
+        if(p.deleted_at || !Array.isArray(p.roles) ||
+          !p.roles.includes(p.kind==='ecu'?'master':p.kind) ||
+          p.user_id===order.client_id || p.user_id===order.created_by)return false;
+        const ranked=rankCandidates(order as any,[p],{radiusKm:stage?.radiusKm??all.dispatch.radiusKm,
+          maxCandidates:1,cashDebtLimit:all.fees.cashDebtLimit,now})[0];
+        if(!ranked)return false;
+        // A persisted road-verified invitation must not silently become an
+        // ordinary distance-only invitation when the staged policy disappears.
+        // No network request inside the order transaction; stored ETA is
+        // evidence of the original ranking, not a fresh route-time promise.
+        if(!stage)return p.road_eta_minutes==null;
+        return ranked.distanceKm!==null && typeof p.road_eta_minutes==='number' &&
+          Number.isFinite(p.road_eta_minutes) && p.road_eta_minutes>=0 &&
+          p.road_eta_minutes<=stage.maxRoadEtaMinutes;
+      }).slice(0,free).map(p=>p.dispatch_id);
+      const next = await q.query<{id:string;performer_id:string;distance_km:number|null}>(
+        "update order_dispatch set status='ringing',ring_until=$2,sent_at=$3,priority_notify_pending=true where id=any($1::uuid[]) and status='queued' returning id,performer_id,distance_km",
+        [ids,until,now]);
+      for(const n of next) await this.event(q,orderId,null,'ringing',{performerId:n.performer_id});
+      return {order,now,until,next,startAuction:!queuedOnly&&!next.length&&(ringing?.c??0)===0};
+    });
+    if(!claimed)return;
+    const {now,next,startAuction}=claimed;
+    if(startAuction)return this.auction.start(orderId);
+    for(const n of next)await this.deliverPriorityCall(n.id,now);
+  }
+
+  /** Claim only a never-attempted, current invitation. The marker is
+   * consumed BEFORE transport: a crash with unknown delivery must not
+   * cause another automatic full-screen call. No external I/O in tx. */
+  private async deliverPriorityCall(id:string,sentAt:Date) {
+    const all=await this.settings.all();
+    const claimed=await this.db.tx(async q=>{
+      const pending=await q.one<{order_id:string;performer_id:string}>(
+        "select order_id,performer_id from order_dispatch where id=$1 and sent_at=$2 and status='ringing' and priority_notify_pending and ring_until>$3",
+        [id,sentAt,this.now()]);
+      if(!pending)return null;
+      if(!await this.lockEligiblePerformer(q,pending.performer_id,pending.order_id,all.fees.cashDebtLimit)){
+        // Leave the unsent marker intact: expiry must not penalize the
+        // performer for a call that was never attempted.
+        return null;
+      }
+      if(await this.busyWith(q,pending.performer_id,null)||await this.hasUpcomingReservation(q,pending.performer_id))return null;
+      const n=await q.one<{order_id:string;performer_id:string;distance_km:number|null;ring_until:Date}>(
+        `update order_dispatch d set priority_notify_pending=false from orders o
+          where d.id=$1 and d.sent_at=$2 and d.status='ringing' and d.priority_notify_pending
+            and d.ring_until>$3 and o.id=d.order_id and o.status='searching' and o.auction_until is null
+          returning d.order_id,d.performer_id,d.distance_km,d.ring_until`,[id,sentAt,this.now()]);
+      if(!n)return null;
+      const order=await q.one('select * from orders where id=$1',[n.order_id]);
+      if(!order)throw new Error('Claimed invitation has no order');
+      return {n,order};
+    });
+    if(!claimed)return;
+    const {n,order}=claimed,orderId=n.order_id,until=new Date(n.ring_until),est=order.estimate;
+    if(!await this.db.one(
+      `select 1 from order_dispatch d join orders o on o.id=d.order_id
+        join users u on u.id=d.performer_id
+        where d.id=$1 and d.sent_at=$2 and d.status='ringing' and d.ring_until>$3
+          and o.status='searching' and o.auction_until is null and u.status='active' and u.deleted_at is null
+          and u.roles && array['master','tow','service']::text[]`,[id,sentAt,this.now()]))return;
+    const remainingMs=until.getTime()-this.now().getTime();
+    if(remainingMs<=0)return;
+    await this.notifier.notify([n.performer_id], {
+      type:'incoming_call', orderId, number:order.number, service:order.service, sos:order.is_sos, problem:order.problem,
+      address:order.address, road:order.site?.road??null, zone:est.zoneName, distanceKm:n.distance_km, brand:order.brand, callOut:est.callOut,
+      ringUntil:until.toISOString(),
+    },{
+      kind:'call',
+      title:order.service==='consult'?'Консультация по телефону':order.is_sos?`SOS · ${est.zoneName}`:`Заявка · ${est.zoneName}`,
+      body:`${order.brand??'Грузовик'} · ${order.description??order.problem??''} · ${order.service==='consult'?'консультация':'выезд'} ${rub(est.callOut)}`.trim(),
+      data:{orderId,ringUntil:until.toISOString()},
+      ttlSeconds:Math.max(1,Math.floor(remainingMs/1000)),
+    });
+  }
+
+  /** Recover only explicit pending markers written by this release. */
+  async flushPendingPriorityCalls(limit=50) {
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw new RangeError('Invalid delivery batch');
+    const rows=await this.db.query<{id:string;sent_at:Date}>(
+      `select d.id,d.sent_at from order_dispatch d join orders o on o.id=d.order_id
+        join users u on u.id=d.performer_id
+        where d.status='ringing' and d.priority_notify_pending and d.sent_at is not null and d.ring_until>$1
+          and o.status='searching' and o.auction_until is null and u.status='active' and u.deleted_at is null
+          and u.roles && array['master','tow','service']::text[]
+        order by d.ring_until,d.id limit $2`,[this.now(),limit]);
+    for(const row of rows)await this.deliverPriorityCall(row.id,row.sent_at);
+  }
+
+  /** Recover persisted queued invitations only; never restart an auction or create an order. */
+  async resumeQueuedDispatch(limit=50) {
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw new RangeError('Invalid recovery batch');
+    const rows=await this.db.query<{id:string}>(
+      `select o.id from orders o
+         where o.status='searching' and o.auction_until is null and o.dispatch_started_at is not null
+           and exists(select 1 from order_dispatch d where d.order_id=o.id and d.status='queued')
+           and exists(select 1 from order_dispatch d where d.order_id=o.id and d.status in ('missed','declined','cancelled'))
+           and not exists(select 1 from order_dispatch d where d.order_id=o.id and d.status in ('ringing','bidding'))
+         order by o.dispatch_started_at,o.id limit $1`,[limit]);
+    for(const row of rows)await this.ringNext(row.id,true);
   }
 
   /** Раз в пару секунд: истёкшие вызовы → пропущенные, звоним следующему */
   async tick() {
     const all = await this.settings.all();
-    const missed = await this.db.query<{ order_id: string; performer_id: string }>(
-      `update order_dispatch set status='missed', responded_at=$1 where status='ringing' and ring_until < $1 returning order_id, performer_id`,
-      [this.now()],
-    );
-    for (const m of missed) {
-      const p = await this.db.one<{ missed_in_row: number }>(
-        'update performer_profiles set missed_in_row = missed_in_row + 1 where user_id=$1 returning missed_in_row', [m.performer_id]);
-      this.notifier.live([m.performer_id], { type: 'call_missed', orderId: m.order_id });
-      if (p && p.missed_in_row >= all.dispatch.missedToOffline) {
-        await this.db.query(`update performer_profiles set line_status='offline' where user_id=$1`, [m.performer_id]);
-        await this.afterRelease(await this.release(this.db, m.performer_id, null));
-        await this.notifier.notify([m.performer_id], { type: 'line_status', lineStatus: 'offline' },
-          { kind: 'normal', title: 'Вы не на линии', body: `Пропущено ${p.missed_in_row} вызова подряд — заявки пока не приходят. Вернуться — одной кнопкой.`, data: {} });
+    const cutoff = this.now();
+    // Scan candidates without taking dispatch locks. Foreground accept takes
+    // the performer lock first; use the same order before changing dispatch.
+    const candidates = await this.db.query<{ performer_id: string }>(
+      `select distinct performer_id from order_dispatch
+        where status='ringing' and ring_until < $1 order by performer_id`, [cutoff]);
+    let missedCount = 0;
+    const missedOrders = new Set<string>();
+    for (const candidate of candidates) {
+      const performerId = candidate.performer_id;
+      const result = await this.db.tx(async q => {
+        await q.one('select user_id from performer_profiles where user_id=$1 for update', [performerId]);
+        const rows = await q.query<{ order_id: string; priority_notify_pending:boolean }>(
+          `update order_dispatch set status='missed', responded_at=$2
+            where performer_id=$1 and status='ringing' and ring_until < $2 returning order_id,priority_notify_pending`,
+          [performerId, cutoff]);
+        if (!rows.length) return null;
+        const attempted=rows.filter(row=>!row.priority_notify_pending).length;
+        const p = attempted?await q.one<{ missed_in_row: number }>(
+          'update performer_profiles set missed_in_row = missed_in_row + $2 where user_id=$1 returning missed_in_row',
+          [performerId, attempted]):null;
+        let released: Awaited<ReturnType<OrdersService['release']>> | null = null;
+        if (p && p.missed_in_row >= all.dispatch.missedToOffline) {
+          // A stale invitation cannot take a current job or timed break offline.
+          const changed = await q.one(
+            `update performer_profiles set line_status='offline'
+              where user_id=$1 and line_status in ('online','on_call') returning user_id`, [performerId]);
+          if (changed) released = await this.release(q, performerId, null);
+        }
+        return { rows, missedInRow: p?.missed_in_row ?? 0, released };
+      });
+      if (!result) continue;
+      missedCount += result.rows.length;
+      for (const row of result.rows)
+        this.notifier.live([performerId], { type: 'call_missed', orderId: row.order_id });
+      if (result.released) {
+        await this.afterRelease(result.released);
+        await this.notifier.notify([performerId], { type: 'line_status', lineStatus: 'offline' },
+          { kind: 'normal', title: 'Вы не на линии', body: `Пропущено ${result.missedInRow} вызова подряд — заявки пока не приходят. Вернуться — одной кнопкой.`, data: {} });
       }
+      for (const row of result.rows) missedOrders.add(row.order_id);
     }
-    for (const orderId of new Set(missed.map((m) => m.order_id))) await this.ringNext(orderId);
+    for (const orderId of missedOrders) await this.ringNext(orderId);
     // A consultation cannot be accepted or billed just because the owner is silent.
     await this.applyLineTimers();
-    return missed.length;
+    await this.resumeQueuedDispatch();
+    await this.flushPendingPriorityCalls();
+    return missedCount;
   }
 
   /**
@@ -593,17 +725,59 @@ export class OrdersService {
         where (schedule->>'on')::boolean and line_status in ('online','on_call')`);
     for (const p of scheduled) {
       if (slot(p.schedule, this.now(), p.off_schedule_until) !== 'off') continue;
-      await this.db.query(`update performer_profiles set line_status='offline', off_schedule_until=null where user_id=$1 and line_status in ('online','on_call')`, [p.user_id]);
-      await this.afterRelease(await this.release(this.db, p.user_id, null));
+      // The initial scan is only a candidate list. A manual override, new
+      // schedule or accepted job may have changed since that read.
+      const released = await this.db.tx(async q => {
+        const current = await q.one<{schedule: any; off_schedule_until: string | null; line_status: string}>(
+          'select schedule, off_schedule_until, line_status from performer_profiles where user_id=$1 for update',
+          [p.user_id]);
+        if (!current || !['online','on_call'].includes(current.line_status) ||
+          slot(current.schedule, this.now(), current.off_schedule_until) !== 'off') return null;
+        const changed = await q.one(
+          `update performer_profiles set line_status='offline', off_schedule_until=null where user_id=$1 and line_status in ('online','on_call') returning user_id`,
+          [p.user_id]);
+        if (!changed) return null;
+        return this.release(q, p.user_id, null);
+      });
+      if (!released) continue;
+      await this.afterRelease(released);
       await this.notifier.notify([p.user_id], { type: 'line_status', lineStatus: 'offline' },
         { kind: 'normal', title: 'Рабочее время закончилось', body: 'Вы не на линии — заявки не приходят. Нужно поработать ещё — выйдите на линию вручную.', data: {} });
     }
   }
 
 
+  /** Revalidate a live invitation before committing acceptance or choice.
+   * Keep the quoted price and original route estimate; this is an access
+   * and working-eligibility check, not a new ranking or tariff calculation.
+   * Lock the user, profile and order in that order. */
+  async lockEligiblePerformer(q:Queryable, performerId:string, orderId:string, cashDebtLimit:number) {
+    const actor=await q.one<{roles:string[];status:string;deleted_at:Date|null}>(
+      'select roles,status,deleted_at from users where id=$1 for share',[performerId]);
+    if(!actor||actor.status!=='active'||actor.deleted_at)return false;
+    const profile=await q.one<Candidate>(
+      `select p.*,u.rating,u.status as user_status,
+         (select coalesce(-sum(amount),0)::int from ledger_entries l
+          where l.performer_id=p.user_id and l.kind in ('cash_commission','cash_commission_paid')) as cash_debt
+        from performer_profiles p join users u on u.id=p.user_id
+        where p.user_id=$1 for update of p`,[performerId]);
+    const order=await q.one<any>('select * from orders where id=$1 for update',[orderId]);
+    if(!profile||!order||order.status!=='searching')return false;
+    const role=profile.kind==='ecu'?'master':profile.kind;
+    if(!Array.isArray(actor.roles)||!actor.roles.includes(role)||profile.kind!==performerKindFor(order.service))return false;
+    const excluded=await q.one<{blocked:boolean}>(
+      `select exists(select 1 from performer_blocks where performer_id=$1 and client_id=$2
+        union all select 1 from client_prefs where performer_id=$1 and client_id=$2 and pref='hide') as blocked`,
+      [performerId,order.client_id]);
+    if(excluded?.blocked||performerId===order.client_id||performerId===order.created_by)return false;
+    return rankCandidates(order,[profile],{radiusKm:Infinity,maxCandidates:1,cashDebtLimit,now:this.now()}).length===1;
+  }
+
   async accept(user: AuthUser, orderId: string) {
+    const all=await this.settings.all();
     const res = await this.db.tx(async (q) => {
-      await q.query('select 1 from performer_profiles where user_id=$1 for update', [user.id]);
+      if(!await this.lockEligiblePerformer(q,user.id,orderId,all.fees.cashDebtLimit))
+        throw conflict('performer_ineligible','Предложение больше недоступно — обновите список');
       if (await this.hasUpcomingReservation(q, user.id))
         throw conflict('performer_reserved', 'У вас есть подтверждённая запись. Новый выезд пока нельзя принять.');
       const d = await q.one(
@@ -652,7 +826,12 @@ export class OrdersService {
       `select d.order_id, d.ring_until, d.distance_km, o.number, o.service, o.is_sos, o.problem, o.description, o.address,
               o.brand, o.estimate, o.night, o.group_trip, o.site->'road' as road
          from order_dispatch d join orders o on o.id = d.order_id
-        where d.performer_id=$1 and d.status='ringing' and d.ring_until >= $2 order by d.sent_at`,
+         join users u on u.id=d.performer_id
+        where d.performer_id=$1 and d.status='ringing' and d.ring_until >= $2
+          and o.status='searching' and o.auction_until is null
+          and u.status='active' and u.deleted_at is null
+          and u.roles && array['master','tow','service']::text[]
+        order by d.sent_at,d.id`,
       [user.id, this.now()],
     );
   }
@@ -1505,7 +1684,15 @@ export class OrdersService {
       `insert into chat_messages(order_id, sender_id, kind, body) values ($1, null, 'system', $2) returning id, order_id, sender_id, kind, body, created_at`,
       [orderId, body],
     );
-    this.notifier.live(await this.participants(orderId), { type: 'chat', message: m });
+    if(!m)return;
+    // Retain the event shape used by installed clients, but never send
+    // customer-only financial text to a performer or obsolete participant.
+    const people=await currentChatPeople(this.db,orderId);
+    const performers=new Set(people.filter(p=>p.who==='performer').map(p=>p.id));
+    const customers=people.filter(p=>!performers.has(p.id)).map(p=>p.id);
+    if(customers.length)this.notifier.live(customers,{type:'chat',message:m});
+    if(performers.size)this.notifier.live([...performers],{type:'chat',message:{...m,body:redactChatSystemBody(body)}});
+
   }
 }
 

@@ -92,14 +92,27 @@ try{
   const compose=page.getByRole('textbox',{name:'Сообщение в эфир'});
   await compose.fill('Черновик аккаунта A');
 
-  // Polls are allowed to overlap, but only the NEWEST response wins.
+  // A slow poll owns the slot until it settles or its scope is invalidated.
   assert(await page.evaluate(()=>window.__airPolls.size)===1,'Room did not install one polling timer');
   await page.evaluate(()=>{
-    // Real registered interval callback plus the actual online event.
     window.__airPolls.forEach(tick=>tick());
     window.dispatchEvent(new Event('online'));
+    window.__airPolls.forEach(tick=>tick());
   });
-  await page.waitForFunction(()=>window.__airTest.gets.length>=3);
+  await waitNextGet(1);
+  await settle();
+  assert(await getCount()===2,'Redundant online/timer replaced the pending poll');
+  // Simulate an actual foreground boundary. The pending read is now stale;
+  // the resumed room may request immediately, even before the old GET settles.
+  await page.evaluate(()=>{
+    let visibility='hidden';
+    Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>visibility});
+    document.dispatchEvent(new Event('visibilitychange'));
+    visibility='visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await waitNextGet(2);
+  assert(await getCount()===3,'Foreground did not start exactly one fresh read');
   await page.evaluate(data=>window.__airTest.gets[2].resolve(data),
     snapshot(['Новые данные A']));
   await page.getByText('Новые данные A').waitFor();
@@ -242,3 +255,6 @@ try{
   if(errors.length)throw Error('Chromium runtime errors: '+errors.join('; '));
   console.log('PASS DriverAir: out-of-order polls, offline+retry, no automatic POST replay, A/B identity isolation, staff permissions and uncertain-write reconciliation');
 } finally { await browser.close(); }
+
+// Run foreground and bounded-tail coverage in the existing CI entrypoint.
+await import('./air-foreground-regression.mjs');

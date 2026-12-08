@@ -60,6 +60,27 @@ test('карточка пользователя: всё о человеке в �
   assert.equal((await t.api('GET', `/api/admin/users/${client.id}`, undefined, client.token)).status, 403);
 });
 
+test('admin global search preserves literal punctuation and existing access', async () => {
+  const name='Поиск 10%_\\ контроль';
+  const previous=await t.db.one<{name:string|null}>('select name from users where id=$1',[other.id]);
+  await t.db.query('update users set name=$2 where id=$1',[other.id,name]);
+  try {
+    for(const query of ['%','_','\\','10%_\\']){
+      const path='/api/admin/search?q='+encodeURIComponent(query);
+      const found=ok(await t.api('GET',path,undefined,admin.token));
+      assert.deepEqual(found.users.map((x:any)=>x.id),[other.id]);
+      assert.deepEqual(found.orders,[]);
+      assert.equal((await t.api('GET',path,undefined,client.token)).status,403);
+    }
+    for(const query of ['10%X','10X_','10X\\']){
+      const found=ok(await t.api('GET','/api/admin/search?q='+encodeURIComponent(query),undefined,admin.token));
+      assert.deepEqual(found.users,[]);
+    }
+  } finally {
+    await t.db.query('update users set name=$2 where id=$1',[other.id,previous?.name??null]);
+  }
+});
+
 test('возврат: частичный за счёт площадки и за счёт исполнителя — видно клиенту, мастеру, учёт сходится', async () => {
   const id = await orderToConfirm('online', 150_000);
   ok(await t.api('POST', `/api/orders/${id}/confirm`, {}, client.token));

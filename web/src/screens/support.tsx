@@ -1,13 +1,16 @@
+import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
 import { useEffect, useRef, useState } from 'react';
-import { get, post, fmtTime, fmtPhone, onEvent, rub } from '../api.ts';
+import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken } from '../api.ts';
 
 const ENTRY_KIND: Record<string, string> = {
   earning: 'Начислено за заявку', payout: 'Выплата', adjustment: 'Корректировка', refund_charge: 'Удержание за возврат',
   cash_commission: 'Комиссия с наличных', cash_commission_paid: 'Комиссия оплачена',
 };
 import { useLoad, useAction, useMe, Loading, Back, go } from '../ui.tsx';
+import {SupportDiagnosticThreadPanel} from './supportDiagnosticThreadPanel.tsx';
+import {readDiagnosticOrigin,diagnosticOriginQuery,type DiagnosticOrigin} from './supportDiagnosticOrigin.ts';
 
 /** A completed old-session request may not navigate or broadcast in a new one. */
 function useSupportSessionAlive() {
@@ -53,22 +56,31 @@ function SupportListSession() {
 }
 
 export function SupportNew() {
-  const { me } = useMe();
+  const { me, mode } = useMe();
   const orderId = new URLSearchParams(location.hash.split('?')[1] ?? '').get('order') ?? undefined;
   // Never carry a previous account's support draft into another identity.
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + (orderId ?? '')} orderId={orderId} />;
+  const origin=orderId?null:readDiagnosticOrigin(location.hash);
+  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (origin ?? '')} orderId={orderId} origin={origin} />;
 }
 
-function SupportNewSession({ orderId }: { orderId?: string }) {
+function SupportNewSession({ orderId,origin }: { orderId?: string;origin:DiagnosticOrigin|null }) {
   const alive = useSupportSessionAlive();
   const topics = useLoad(() => get('/api/support/topics'), []);
+  const capability = useLoad(() => orderId ? Promise.resolve({enabled:false}) :
+    get<{enabled:boolean}>('/api/support/technical-capability'), [orderId]);
+  const sessionToken = useRef(getToken());
+  const pending = useRef<{reportKey:string;text:string}|null>(null);
+  const [uncertain,setUncertain] = useState(false);
+  const [localError,setLocalError] = useState('');
   const { busy, run } = useAction();
   // Backend deduplicates order-linked tickets, but not standalone requests.
   // A synchronous lock prevents two near-simultaneous taps making two tickets
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(origin?'Не работает приложение':'');
   const [text, setText] = useState('');
+  const technical = !orderId && topic==='Не работает приложение';
+  const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
   return (
     <main>
       <Back to={orderId ? `order/${orderId}` : 'support'} />
@@ -79,20 +91,40 @@ function SupportNewSession({ orderId }: { orderId?: string }) {
       </div>}
       {!topics.data && !topics.error && <span className="note" role="status">Получаем доступные темы поддержки…</span>}
       <div className="row" role="group" aria-label="Тема обращения">{(topics.data ?? []).map((t: string) =>
-        <button type="button" key={t} className="chip" disabled={busy} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>
-      <textarea className="field" aria-label="Описание проблемы" maxLength={2000} placeholder="Что случилось — коротко" value={text} onChange={(e) => setText(e.target.value)} />
-      <button type="button" className="btn" disabled={busy || !topics.data?.includes(topic) || text.trim().length < 3} onClick={async () => {
-        if (sendingRef.current) return;
+        <button type="button" key={t} className="chip" disabled={busy || uncertain} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>
+      <textarea className="field" aria-label="Описание проблемы" disabled={busy || uncertain} maxLength={2000} placeholder="Что случилось — коротко" value={text} onChange={(e) => setText(e.target.value)} />
+      {technical && !capabilityKnown && !uncertain && <div className="stack" role="status">
+        <span className="note">Проверяем доступность безопасной отправки.</span>
+        {capability.error && <button type="button" className="btn ghost small" onClick={()=>void capability.reload()}>Повторить проверку</button>}
+      </div>}
+      {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
+      {localError && <p className="note" role="alert">{localError}</p>}
+      <button type="button" className="btn" disabled={busy || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+        if (sendingRef.current || !sessionToken.current || getToken()!==sessionToken.current) return;
         sendingRef.current = true;
+        setLocalError('');
         try {
-          const r = await run(() => post('/api/support', {
-            topic, text: text.trim(), orderId
-          }), 'Обращение зарегистрировано');
-          if (r && alive.current) location.replace(`#/support/${r.id}`);
-          // If the mobile response was lost, do not erase the draft. The user
-          // can inspect the list before deliberately retrying a new ticket.
+          const useRetry = technical && (pending.current!==null || capability.data?.enabled===true);
+          if(technical&&!useRetry&&capability.data?.enabled!==false)return;
+          if(useRetry && !pending.current){
+            if(typeof globalThis.crypto?.randomUUID!=='function'){
+              setLocalError('Безопасная отправка недоступна в этом браузере.');
+              return;
+            }
+            pending.current={reportKey:globalThis.crypto.randomUUID(),text:text.trim()};
+          }
+          const payload=pending.current;
+          const r = await run(() => useRetry && payload
+            ? post('/api/support/technical-report',payload)
+            : post('/api/support',{topic,text:text.trim(),...(orderId ? {orderId} : {})}), 'Обращение зарегистрировано');
+          if (!alive.current || getToken()!==sessionToken.current) return;
+          if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
+            pending.current=null;
+            setUncertain(false);
+            location.replace(`#/support/${r.id}`+(useRetry?diagnosticOriginQuery(origin):''));
+          }else if(useRetry)setUncertain(true);
         } finally { sendingRef.current = false; }
-      }}>Отправить</button>
+      }}>{uncertain?'Повторить отправку':'Отправить'}</button>
     </main>
   );
 }
@@ -111,18 +143,23 @@ function SupportThreadSession({ id }: { id: string }) {
   const [text, setText] = useState('');
   const sendingRef = useRef(false);
   const closingRef = useRef(false);
+  const closedRef = useRef(false);
+  const [closedConfirmed, setClosedConfirmed] = useState(false);
+  const sessionToken = useRef(getToken());
+  const current = () => alive.current && !!sessionToken.current && getToken() === sessionToken.current;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [th.data?.messages.length]);
   // useLoad already owns the matching support event subscription. A second
   // subscription used to launch two competing GETs for each single event.
-  if (!th.data) return <main><Back to="support" /><div className="stack">
+  const staff = mode === 'admin' || mode === 'moderator';
+  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin/section/support' : 'support';
+  if (!th.data) return <main><Back to={backTo} /><div className="stack">
     <Loading error={th.error} />
     {th.error && <button type="button" className="btn ghost small"
       onClick={() => void th.reload()}>Повторить загрузку переписки</button>}
   </div></main>;
   const t = th.data;
-  const staff = mode === 'admin' || mode === 'moderator';
-  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin' : 'support';
+  const isOpen = t.status === 'open' && !closedConfirmed;
   return (
     <main>
       <Back to={backTo} />
@@ -131,8 +168,12 @@ function SupportThreadSession({ id }: { id: string }) {
           <h1>№{t.number} · {t.topic}</h1>
           <div className="sub">{fmtTime(t.createdAt)}{t.order ? ` · заявка №${t.order.number}` : ''}</div>
         </div>
-        <span className={`pill ${t.status === 'open' ? 'accent' : ''}`}>{t.status === 'open' ? 'Открыто' : 'Закрыто'}</span>
+        <span className={`pill ${isOpen ? 'accent' : ''}`}>{isOpen ? 'Открыто' : 'Закрыто'}</span>
       </div>
+      {th.error && <div role="alert" className="stack">
+        <span className="note">Не удалось обновить переписку. Показаны последние полученные сообщения.</span>
+        <button type="button" className="btn ghost small" onClick={()=>void th.reload()}>Повторить обновление переписки</button>
+      </div>}
       <div className="row">
         {t.order && <a className="btn ghost small" href={`#/order/${t.order.id}`}>Открыть заявку</a>}
         {mode === 'admin' && t.author && <a className="btn ghost small" href={`#/admin/user/${t.author.id}`}>{t.author.name ?? fmtPhone(t.author.phone)} — карточка</a>}
@@ -158,15 +199,16 @@ function SupportThreadSession({ id }: { id: string }) {
             );
           })}
         </div>
-        {t.status === 'open' && (
+        {isOpen && (
           <form className="compose" onSubmit={async (e) => {
             e.preventDefault();
-            if (sendingRef.current || closingRef.current || busy || !text.trim()) return;
+            if (sendingRef.current || closingRef.current || closedRef.current || !current() || busy || !text.trim()) return;
             sendingRef.current = true;
+            const submitted = text;
             try {
-              const posted = await run(() => post(`/api/support/${id}/messages`, { body: text }), null);
-              if (posted && alive.current) {
-                setText('');
+              const posted = await run(() => post(`/api/support/${id}/messages`, { body: submitted }), null);
+              if (posted && current()) {
+                setText(draft => draft === submitted ? '' : draft);
                 void th.reload();
               }
               // On an uncertain timeout the original draft remains visible;
@@ -178,15 +220,21 @@ function SupportThreadSession({ id }: { id: string }) {
           </form>
         )}
       </div>
-      {t.status === 'open' && <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
-        if (closingRef.current || sendingRef.current || busy) return;
+      {t.diagnosticCapability?.read === true && mode !== 'moderator' &&
+        <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && isOpen}/>}
+      {isOpen && <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
+        if (closingRef.current || sendingRef.current || closedRef.current || !current() || busy) return;
         closingRef.current = true;
         try {
           const closed = await run(() => post(`/api/support/${id}/close`), 'Обращение закрыто');
-          if (closed && alive.current) void th.reload();
+          if (closed && current()) {
+            closedRef.current = true;
+            setClosedConfirmed(true);
+            void th.reload();
+          }
         } finally { closingRef.current = false; }
       }}>{staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}</button>}
-      {t.status === 'closed' && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : 'support/new')}>Новое обращение</button>}
+      {(t.status === 'closed' || closedConfirmed) && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : 'support/new')}>Новое обращение</button>}
     </main>
   );
 }
@@ -235,32 +283,43 @@ function SupportQueueResults({ status }: { status: 'open' | 'closed' }) {
 
 export function useUnread() {
   const { me } = useMe();
-  const [n, setN] = useState(0);
+  const actor=me?.id??null;
+  const [count,setCount]=useState<{actor:string|null;n:number}>({actor:null,n:0});
   useEffect(() => {
-    // The header remains mounted through role switches. A previous account's
-    // unread badge (or a late GET for it) must never appear on the next login.
-    let active = true;
-    let generation = 0;
-    setN(0);
-    if (!me?.id) return () => { active = false; };
-    const load = () => {
-      const current = ++generation;
-      void get('/api/me/notifications')
-        .then((result: { unread: number }) => {
-          if (active && current === generation && Number.isSafeInteger(result.unread))
-            setN(Math.max(0,result.unread));
-        }).catch(() => { /* Keep last confirmed count; never fake zero on outage. */ });
+    let active=true;
+    let generation=0;
+    let timer:number|undefined;
+    setCount({actor,n:0});
+    if(!actor)return ()=>{active=false;};
+    const load=()=>{
+      if(!active)return;
+      const current=++generation;
+      // Only the global unread count is needed by the header. Older
+      // servers ignore limit; the cursor API returns at most one row.
+      void get('/api/me/notifications?limit=1')
+        .then((result:{unread:number})=>{
+          if(active&&current===generation&&Number.isSafeInteger(result.unread))
+            setCount({actor,n:Math.max(0,result.unread)});
+        }).catch(()=>{/* Keep the last confirmed count for this account. */});
+    };
+    const schedule=()=>{
+      if(!active||timer!==undefined)return;
+      timer=window.setTimeout(()=>{timer=undefined;load();},250);
     };
     load();
-    const stop = onEvent(() => load());
-    window.addEventListener('traksos:notifications-read',load);
-    return () => {
-      active = false;
-      stop();
-      window.removeEventListener('traksos:notifications-read',load);
+    const stop=onEvent(schedule);
+    window.addEventListener('traksos:notifications-read',schedule);
+    window.addEventListener('online',schedule);
+    window.addEventListener('focus',schedule);
+    return ()=>{
+      active=false;stop();
+      if(timer!==undefined)window.clearTimeout(timer);
+      window.removeEventListener('traksos:notifications-read',schedule);
+      window.removeEventListener('online',schedule);
+      window.removeEventListener('focus',schedule);
     };
-  }, [me?.id]); // eslint-disable-line
-  return n;
+  },[actor]);
+  return count.actor===actor?count.n:0;
 }
 
 export function Notifications() {
@@ -269,74 +328,5 @@ export function Notifications() {
 }
 
 function NotificationsSession() {
-  const alive = useSupportSessionAlive();
-  const { me } = useMe();
-  const list = useLoad(() => get('/api/me/notifications'), [me?.id]);
-  const [readError,setReadError]=useState('');
-  const [markingAll,setMarkingAll]=useState(false);
-  const [openingId,setOpeningId]=useState<number|null>(null);
-  const open = async (n: any) => {
-    if (openingId !== null || markingAll) return;
-    setOpeningId(n.id);
-    setReadError('');
-    if (!n.read_at) {
-      try {
-        // Only the owning user can mark this actual row as read. The backend
-        // verifies user_id and returns 404 for foreign/missing IDs.
-        await post(`/api/me/notifications/${n.id}/read`);
-        if (!alive.current) return;
-        window.dispatchEvent(new Event('traksos:notifications-read'));
-        void list.reload(); // update read styling for non-navigating messages
-      } catch {
-        if (alive.current)
-          setReadError('Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.');
-        // The destination may still be useful offline for THIS account.
-      }
-    }
-    if (!alive.current) return;
-    if (n.data?.orderId) go(`order/${n.data.orderId}`);
-    else if (n.data?.ticketId) go(`support/${n.data.ticketId}`);
-    else if (n.kind === 'verification') go('work/docs');
-    else if (n.kind === 'balance') go('work');
-    else if (n.kind === 'pricing') go('profile');
-    if (alive.current) setOpeningId(null);
-  };
-  return (
-    <main>
-      <Back to="" />
-      <div className="between notifications-header"><h1>Уведомления</h1>
-        <button type="button" className="btn ghost small" disabled={markingAll || openingId !== null || !list.data?.unread} onClick={async()=>{
-          setMarkingAll(true);setReadError('');
-          try{
-            await post('/api/me/notifications/read');
-            if (!alive.current) return;
-            await list.reload();
-            if (alive.current) window.dispatchEvent(new Event('traksos:notifications-read'));
-          }catch{
-            if (alive.current) setReadError('Не удалось отметить уведомления: соединение недоступно');
-          }finally{
-            if (alive.current) setMarkingAll(false);
-          }
-        }}>Прочитать все</button>
-      </div>
-      {readError && <p className="err" role="alert">{readError}</p>}
-      {!list.data ? <div className="stack">
-        <Loading error={list.error} />
-        {list.error && <button type="button" className="btn ghost small" onClick={() => void list.reload()}>Повторить загрузку уведомлений</button>}
-      </div> : !list.data.items.length ? <div className="empty">Пока ничего</div> : (
-        <div className="rows">{list.data.items.map((n: any) => (
-          <button type="button" key={n.id} className="list-item"
-            aria-label={`Уведомление: ${n.title ?? 'TrakSOS'}. ${n.read_at ? 'Прочитано' : 'Не прочитано'}`}
-            disabled={openingId !== null || markingAll}
-            style={{ width: '100%', background: n.read_at ? 'transparent' : 'var(--accent-soft)', border: 0, textAlign: 'left', color: 'inherit' }} onClick={() => void open(n)}>
-            <div className="stack" style={{ gap: 2 }}>
-              <b style={{ fontSize: 14 }}>{n.title ?? 'TrakSOS'}</b>
-              <span style={{ fontSize: 14 }}>{n.body}</span>
-              <span className="note">{fmtTime(n.created_at)}</span>
-            </div>
-          </button>
-        ))}</div>
-      )}
-    </main>
-  );
+  return <NotificationHistory />;
 }

@@ -1,3 +1,4 @@
+import {InnInput,validInnLength} from '../innInput.tsx';
 // Кабинет исполнителя по разделам: профиль — отдельно, фильтр заявок — отдельно, деньги — отдельно.
 // Каждый раздел — своя короткая страница со своей кнопкой «Сохранить», ничего не листается до конца.
 
@@ -5,6 +6,7 @@ import { useState } from 'react';
 import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
+import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
 
 const SPECIALTIES: { id: string; name: string }[] = [
@@ -39,6 +41,8 @@ export function PerformerHub() {
     ['work/me/schedule', 'Распорядок', p.schedule?.on ? `${dayList(p.schedule.days)} · выезды ${p.schedule.from}–${p.schedule.to} · телефон до ${p.schedule.phoneTo}` : 'не задан — заявки идут, пока вы на линии'],
     ['work/me/tax', 'Налоговый статус', p.tax_status ? `${p.tax_status === 'ip' ? 'ИП' : 'Самозанятый'} · ИНН ${p.inn ?? '—'}` : 'не указан'],
     ['work/me/money', 'Финансы', 'баланс, начисления, списания, выплаты'],
+    ...(me && me.roles.includes('master') && p.kind==='master' && 'masterWorkTemplatesEnabled' in me && me.masterWorkTemplatesEnabled===true
+      ? [['work/me/work-templates','Личные шаблоны работ','черновики типовых работ и история']] as [string,string,string][] : []),
     ['invite', 'Пригласить и получать баллы', 'баллы используются по действующим правилам программы'],
     ['work/me/level', 'Мой уровень и точность', 'Новичок · Проверенный · Лучший, точность подсказок по телефону'],
     ['work/docs', 'Проверка и фото', p.verification === 'approved' ? 'пройдена' : p.submitted_at ? 'на проверке' : 'нужно пройти'],
@@ -95,7 +99,9 @@ function PerformerOnboarding() {
   const [inn, setInn] = useState('');
   const isTow = kind === 'tow';
   const isEcu = kind === 'ecu';
+  const taxIncomplete=!!(taxStatus||inn)&&(!taxStatus||!validInnLength(inn,true));
   async function save() {
+    if(taxIncomplete)return;
     const cleanCar = { brand: car.brand.trim(), color: car.color.trim(), plate: car.plate.trim().toUpperCase() };
     const hasCar = !isEcu && !!cleanCar.brand && !!cleanCar.plate;
     const body: any = { kind, name: name.trim() || undefined, taxStatus: taxStatus || null, inn: inn || null,
@@ -135,7 +141,7 @@ function PerformerOnboarding() {
         <div className="step-head"><span className="step-n">{isEcu ? 2 : isTow ? 3 : 4}</span><b>Налоговый статус</b></div>
         <TaxInputs taxStatus={taxStatus} inn={inn} onChange={(t, i) => { setTax(t); setInn(i); }} />
       </div>
-      <button className="btn" disabled={busy || !name || (!isTow && !isEcu && !spec.length)} onClick={save}>Дальше — добровольная проверка</button>
+      <button className="btn" disabled={busy || taxIncomplete || !name || (!isTow && !isEcu && !spec.length)} onClick={save}>Дальше — добровольная проверка</button>
     </main>
   );
 }
@@ -348,7 +354,7 @@ function TaxInputs({ taxStatus, inn, onChange }: { taxStatus: string; inn: strin
         <button type="button" className="seg" aria-pressed={taxStatus === 'self_employed'} onClick={() => onChange('self_employed', inn)}>Самозанятый</button>
         <button type="button" className="seg" aria-pressed={taxStatus === 'ip'} onClick={() => onChange('ip', inn)}>ИП</button>
       </div>
-      <input className="field" inputMode="numeric" placeholder="ИНН, 12 цифр" maxLength={12} value={inn} onChange={(e) => onChange(taxStatus, e.target.value.replace(/\D/g, ''))} />
+      <InnInput personal value={inn} placeholder="ИНН, 12 цифр" onChange={v=>onChange(taxStatus,v)} />
     </>
   );
 }
@@ -372,7 +378,7 @@ function TaxSectionForUser() {
         <TaxInputs taxStatus={taxStatus} inn={inn} onChange={(t, i) => { setTax(t); setInn(i); }} />
         <span className="note">Новые платные заказы будут доступны после подключения проверенного банковского расчёта. Чеки, НПД и отчёты оформляются по фактически подтверждённым операциям и условиям договора; история прежних расчётов сохраняется.</span>
       </div>
-      <button className="btn" disabled={busy || !taxStatus || inn.length !== 12} onClick={() => save({ taxStatus, inn })}>Сохранить</button>
+      <button className="btn" disabled={busy || !taxStatus || !validInnLength(inn,true)} onClick={() => save({ taxStatus, inn })}>Сохранить</button>
     </main>
   );
 }
@@ -423,6 +429,7 @@ export function MoneySection() {
   return <MoneySectionForUser key={me?.id ?? 'signed-out'} />;
 }
 function MoneySectionForUser() {
+  const { me } = useMe();
   const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
   const ledger = useLoad(() => get('/api/performer/ledger'), [], (e) => e.type === 'balance' || e.type === 'order');
   const [ask, setAsk] = useState<number | null>(null);
@@ -444,6 +451,7 @@ function MoneySectionForUser() {
           <a className="note" href="#/invite">Баллы за приглашения — правила и остаток →</a>
         </div>
       )}
+      {(me?.roles.includes('master') || me?.roles.includes('tow')) && <PerformerPeriodFinance />}
       <PointsPref />
       <span className="label">Операции</span>
       {!ledger.data ? <Loading error={ledger.error} /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (

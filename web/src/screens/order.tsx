@@ -4,8 +4,9 @@ import { APPROVED_VISUALS } from '../approvedVisuals.ts';
 import { RecommendService } from './base.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
 import { useEffect, useRef, useState } from 'react';
-import { get, post, rub, fmtTime } from '../api.ts';
-import { SERVICES, STATUS, STEPS, STEP_NAMES, RESULTS, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
+import { get, post, rub, fmtTime, getToken } from '../api.ts';
+import {chatRecoveryKey,chatRecoveryDigest,readChatRecovery,writeChatRecovery,clearChatRecovery,type ChatRecovery} from '../chatRecovery.ts';
+import { SERVICES, STATUS, STEPS, STEP_NAMES, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
 import { go } from '../ui.tsx';
 import { saveOrderPrefill } from '../orderPrefill.ts';
 import { useLoad, useAction, useMe, Loading, Back, RubInput, Field, useToast, VehicleFields } from '../ui.tsx';
@@ -21,15 +22,18 @@ import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
+import { Cancel } from './orderCancellation.tsx';
+import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
+import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
-  const {me}=useMe();
-  // Every account and request has isolated actions, chat drafts and cached data.
-  return <OrderForSession key={(me?.id??'guest')+':'+id}
+  const {me,mode}=useMe();
+  // A role, account, token or order change discards even in-memory chat resume data.
+  return <OrderForSession key={JSON.stringify([me?.id??'guest',mode,id,getToken()])}
     id={id} initialTab={initialTab} userId={me?.id??'guest'}/>;
 }
 function OrderForSession({id,initialTab,userId}:{
@@ -57,9 +61,13 @@ function OrderForSession({id,initialTab,userId}:{
   }, [id, !!o.data]); // eslint-disable-line
   const { mode } = useMe();
   const [ptab, setPtab] = useState<PerformerOrderTab>(initialTab);
-  // Keep only the panel's open/closed preference across a same-order refresh.
-  // Private data and drafts still unmount while authorization is rechecked.
-  // OrderForSession is keyed by account and order, so this cannot cross either.
+  // Preserve only local draft and history boundary in this keyed session.
+  // All server data and controls unmount during parent authorization refresh.
+  // No chat bodies or draft are persisted to storage.
+  const chatResume=useRef<ChatResume>({draft:'',oldest:null});
+  useEffect(()=>{
+    if(o.error)chatResume.current={draft:'',oldest:null};
+  },[o.error]);
   const [chatOpen, setChatOpen] = useState(() => new URLSearchParams(location.hash.split('?')[1] || '').get('chat') === '1');
   useEffect(() => { setPtab(initialTab); }, [id, initialTab]);
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
@@ -101,7 +109,7 @@ function OrderForSession({id,initialTab,userId}:{
       {(isPerformer || d.you === 'candidate') && (ptab === 'client' || ptab === 'vehicle')
         ? <ClientTab id={id} canEdit={isPerformer} historyOnly={ptab === 'vehicle'} />
         : isPerformer && ptab === 'finance' ? <Money d={d} />
-        : isPerformer && ptab === 'chat' ? <Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} />
+        : isPerformer && ptab === 'chat' ? <Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} />
         : isPerformer && ptab === 'history'
           ? <OrderTimeline events={d.events ?? []} createdAt={d.createdAt}
               acceptedAt={d.acceptedAt} arrivedAt={d.arrivedAt}
@@ -137,6 +145,10 @@ function OrderForSession({id,initialTab,userId}:{
 
       {!isPerformer && ['arrived', 'working'].includes(d.status) && d.service !== 'consult' && <WorkInProgress d={d} />}
       {d.you !== 'candidate' && d.you !== 'admin' && d.service !== 'tow' && d.service !== 'consult' && ['arrived', 'working'].includes(d.status) && <PartPicker d={d} onDone={o.reload} performer={isPerformer} />}
+      {d.id===id && d.partsRecommendationsAvailable===true && (d.you==='client'||isPerformer)
+        && d.service!=='tow' && !isConsult && ['arrived','working','awaiting_confirmation'].includes(d.status) &&
+        <OrderPartsRecommendationPanel enabled={true} accountId={userId} role={isPerformer?'master':'client'}
+          orderId={id} vehicleId={d.vehicleId}/>}
       {!isPerformer && d.status === 'awaiting_confirmation' && (
         d.unilateralClosure
           ? <EmergencyClientResponse d={d} onDone={o.reload} />
@@ -161,7 +173,7 @@ function OrderForSession({id,initialTab,userId}:{
       <OrderPhotoGallery orderId={id}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}
 
-      {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} /></section>}
+      {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} /></section>}
       </>}
 
       {d.you !== 'admin' && d.you !== 'candidate' && !(d.you === 'client' && d.status === 'no_performer') &&
@@ -232,7 +244,7 @@ function OwnerApproval({ d, onDone }: { d: any; onDone: () => void }) {
   );
 }
 
-const TOW_STEP_NAMES: Record<string, string> = { ...STEP_NAMES, accepted: 'Эвакуатор выбран', arrived: 'На месте', working: 'Погрузил', awaiting_confirmation: 'Доставил · сумма' };
+const TOW_STEP_NAMES: Record<string, string> = { ...STEP_NAMES, accepted: 'Эвакуатор выбран', arrived: 'На месте', working: 'Эвакуация', awaiting_confirmation: 'Итог · сумма' };
 const CARGO: Record<string, string> = { tractor: 'Тягач', semitrailer: 'Полуприцеп', coupling: 'Сцепка целиком', truck12: 'Грузовик до 12 т', bus: 'Автобус', special: 'Спецтехника' };
 const LOADED: Record<string, string> = { empty: 'пустой', loaded: 'гружёный', adr: 'опасный груз ADR' };
 
@@ -477,9 +489,9 @@ function Money({ d }: { d: any }) {
       {proposed && <><div className="hr" /><div className="sum total"><span>Итого</span><span>{rub(m.total)}</span></div></>}
       {d.service !== 'tow' && d.estimate?.hour != null && !proposed && <span className="note">{billingRule(d.billingStep)}</span>}
       <span className="note">
-        {d.paymentMethod === 'cash' ? 'Оплата мастеру на месте. Сумму подтверждаете в приложении.' : d.paymentMethod === 'online' ? 'Оплата через TrakSOS, мастеру — после подтверждения.' : 'Оплата по счёту на компанию.'}
+        {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Оплата эвакуаторщику на месте. Сумму подтверждаете в приложении.' : 'Оплата мастеру на месте. Сумму подтверждаете в приложении.') : d.paymentMethod === 'online' ? (d.service === 'tow' ? 'Оплата через TrakSOS, исполнителю — после подтверждения.' : 'Оплата через TrakSOS, мастеру — после подтверждения.') : 'Оплата по счёту на компанию.'}
       </span>
-      {d.result && <span className="pill">{RESULTS[d.result]}{d.resultNote ? ` · ${d.resultNote}` : ''}</span>}
+      {d.result && <span className="pill">{orderResultLabel(d.service, d.result)}{d.resultNote ? ` · ${d.resultNote}` : ''}</span>}
     </div>
   );
 }
@@ -504,6 +516,7 @@ function MasterTechbaseShortcut() {
 function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   const { me } = useMe();
   const { busy, run } = useAction();
+  const isTow = d.service === 'tow';
   const [extras, setExtras] = useState<{ name: string; amount: number | null }[]>(d.bill?.extras ?? []);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
@@ -539,37 +552,37 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
         <button className="btn" disabled={busy} onClick={() => step('arrive', 'Клиент получил вашу отметку о прибытии')}>Подтвердить: я на месте</button>
       </div>}
       {d.status === 'arrived' && <div className="master-arrival-tools">
-        <button className="btn" disabled={busy} onClick={() => step('start_work', 'Работа началась')}>Начать работу</button>
+        <button className="btn" disabled={busy} onClick={() => step('start_work', isTow ? 'Эвакуация началась' : 'Работа началась')}>{isTow ? 'Начать эвакуацию' : 'Начать работу'}</button>
         {techbaseEligible && <MasterTechbaseShortcut />}
       </div>}
       {d.status === 'working' && techbaseEligible && <div className="master-working-techbase"><MasterTechbaseShortcut /></div>}
 
       {['working', 'awaiting_confirmation'].includes(d.status) && (
         <div className="card">
-          <b>{d.status === 'awaiting_confirmation' ? 'Ждём подтверждения клиента' : 'Закрыть выезд'}</b>
+          <b>{d.status === 'awaiting_confirmation' ? 'Ждём подтверждения клиента' : isTow ? 'Завершить эвакуацию' : 'Закрыть выезд'}</b>
           <BillRows b={bill} />
           
           {bill.hour != null && <span className="note">Время идёт с «Я на месте» по цене часа {rub(bill.hour)}, о которой договорились до вызова, — его не изменить. {billingRule(bill.step)}</span>}
-          <b style={{ fontSize: 14 }}>Расходники и запчасти</b>
+          <b style={{ fontSize: 14 }}>{isTow ? 'Дополнительные расходы' : 'Расходники и запчасти'}</b>
           {extras.map((x, i) => (
             <div key={i} className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
-              <input className="field" placeholder="Что: предохранители, провод, блок…" value={x.name} maxLength={60} onChange={(e) => setExtra(i, { name: e.target.value })} style={{ flex: 2 }} />
+              <input className="field" placeholder={isTow ? 'Наименование расхода' : 'Что: предохранители, провод, блок…'} value={x.name} maxLength={60} onChange={(e) => setExtra(i, { name: e.target.value })} style={{ flex: 2 }} />
               <div style={{ flex: 1 }}><RubInput value={x.amount} onChange={(v) => setExtra(i, { amount: v })} /></div>
               <button type="button" className="btn ghost small" aria-label="Убрать строку" onClick={() => setExtras(extras.filter((_, j) => j !== i))}>×</button>
             </div>
           ))}
           {extras.length < 10 && <div className="row" style={{ gap: 6 }}>
-            {['Расходники', 'Запчасть по чеку'].map((n) => <button key={n} type="button" className="pill" onClick={() => setExtras([...extras, { name: n, amount: null }])}>+ {n}</button>)}
+            {(isTow ? ['Расходники', 'Расходы по чеку'] : ['Расходники', 'Запчасть по чеку']).map((n) => <button key={n} type="button" className="pill" onClick={() => setExtras([...extras, { name: n, amount: null }])}>+ {n}</button>)}
           </div>}
           <div className="hr" />
-          <div className="sum total"><span>За работу итого</span><span>{rub(bill.total)}</span></div>
+          <div className="sum total"><span>{isTow ? 'Дополнительные расходы итого' : 'За работу итого'}</span><span>{rub(bill.total)}</span></div>
           <span className="note">Плюс выезд {rub(d.money.callOut)}{d.money.clientFee ? ' и сервисный сбор' : ''}. Клиент увидит каждую строку.</span>
           <div className="stack">
-            {Object.entries(RESULTS).map(([k, v]) => (
+            {Object.entries(orderResultOptions(d.service)).map(([k, v]) => (
               <button key={k} type="button" className="opt" aria-pressed={result === k} onClick={() => setResult(k)}><b>{v}</b></button>
             ))}
           </div>
-          <input className="field" placeholder="Что сделали — одной строкой" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
+          <input className="field" placeholder={isTow ? 'Куда доставили машину или почему не удалось' : 'Что сделали — одной строкой'} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
           <button className="btn" disabled={busy} onClick={() =>
             run(() => post(`/api/orders/${d.id}/amount`, { extras: cleanExtras, result, note: note || undefined }), 'Клиенту отправлено на подтверждение').then((r) => r && onDone())}>
             {d.status === 'awaiting_confirmation' ? 'Исправить сумму' : 'Отправить клиенту'}
@@ -642,14 +655,14 @@ function WorkInProgress({ d }: { d: any }) {
   const due = d.money.callOut + b.time + b.wait;
   return (
     <div className="card flat" style={{ alignItems: 'center', textAlign: 'center' }}>
-      <span className="label" style={{ color: 'var(--accent)' }}>Мастер на месте · время идёт</span>
+      <span className="label" style={{ color: 'var(--accent)' }} >{d.service === 'tow' ? (d.status === 'working' ? 'Эвакуация выполняется' : 'Эвакуатор на месте') : 'Мастер на месте · время идёт'}</span>
       <div className="timer">{clock}</div>
       {b.hour != null && <>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 22 }}>{rub(due)}</div>
         <span className="note">Сейчас к оплате: выезд {rub(d.money.callOut)} + {hrs(b.units, b.step)} × {rub(b.hour)}{b.wait ? ` + ожидание ${rub(b.wait)}` : ''}. Эта сумма не меняется задним числом — мастер может добавить только расходники и запчасти, отдельными строками.</span>
         <span className="note">{billingRule(d.billingStep)}</span>
       </>}
-      <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>
+      {d.service !== 'tow' && <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>}
     </div>
   );
 }
@@ -856,7 +869,7 @@ function ConfirmAmount({ d, onDone }: { d: any; onDone: () => void }) {
     <div className="card hi">
       <b>К оплате: {rub(d.money.total)}</b>
       <span className="note">Разбивка — в карточке «Сумма» выше.</span>
-      <span className="note">Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана. {d.paymentMethod === 'cash' ? 'Деньги отдайте мастеру.' : ''}</span>
+      <span className="note">{d.service === 'tow' ? 'Выезд — по согласованной цене. Если эвакуация выполнена, можно оспорить дополнительные строки расчёта.' : 'Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана.'} {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Деньги отдайте эвакуаторщику.' : 'Деньги отдайте мастеру.') : ''}</span>
       {mode === null && pmax > 0 && (
         <div className="card flat" style={{ gap: 6 }}>
           <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={usePts} onChange={(e) => setUsePts(e.target.checked)} style={{ marginTop: 3 }} />
@@ -869,23 +882,23 @@ function ConfirmAmount({ d, onDone }: { d: any; onDone: () => void }) {
         <button className="btn ghost" onClick={() => setMode('menu')}>Не согласен</button>
       </>}
       {mode === 'menu' && <div className="stack">
-        {b?.extras?.length > 0 && <button className="opt" onClick={() => setMode('extras')}><b>Не согласен с расходниками</b><small>Работа сделана, но строки за материалы и запчасти — не те. Мастер исправит их, время не пересчитывается.</small></button>}
-        <button className="opt" onClick={() => setMode('not_done')}><b>Работа не выполнена</b><small>Поломка осталась или сделано не то. Подключим поддержку — разберёмся по чату и фото.</small></button>
+        {b?.extras?.length > 0 && <button className="opt" onClick={() => setMode('extras')}><b>{d.service === 'tow' ? 'Не согласен с дополнительными расходами' : 'Не согласен с расходниками'}</b><small>{d.service === 'tow' ? 'Эвакуация выполнена, но дополнительные строки расчёта неверны. Исполнитель сможет их исправить.' : 'Работа сделана, но строки за материалы и запчасти — не те. Мастер исправит их, время не пересчитывается.'}</small></button>}
+        <button className="opt" onClick={() => setMode('not_done')}><b>{d.service === 'tow' ? 'Эвакуация не выполнена' : 'Работа не выполнена'}</b><small>{d.service === 'tow' ? 'Машина не доставлена или доставлена не туда. Подключим поддержку — разберёмся по чату и фото.' : 'Поломка осталась или сделано не то. Подключим поддержку — разберёмся по чату и фото.'}</small></button>
         <button className="opt" onClick={() => setMode('refuse')}><b>Не буду платить</b><small>Без причины</small></button>
         <button className="btn ghost small" onClick={() => setMode(null)}>Назад</button>
       </div>}
       {(mode === 'extras' || mode === 'not_done') && <>
-        <textarea className="field" placeholder={mode === 'extras' ? 'Какая строка не так и почему' : 'Что не сделано: поломка осталась, сделали не то…'} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
+        <textarea className="field" placeholder={mode === 'extras' ? 'Какая строка не так и почему' : (d.service === 'tow' ? 'Почему эвакуация не выполнена или куда доставили машину' : 'Что не сделано: поломка осталась, сделали не то…')} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
         <button className="btn bad" disabled={busy || reason.trim().length < 5} onClick={() => mode === 'extras'
-          ? send('dispute', { reason }, 'Мастер получил ваше сообщение')
-          : send('nonpayment', { kind: 'not_done', reason }, 'Поддержка подключена')}>{mode === 'extras' ? 'Отправить мастеру' : 'Позвать поддержку'}</button>
+          ? send('dispute', { reason }, d.service === 'tow' ? 'Исполнитель получил ваше сообщение' : 'Мастер получил ваше сообщение')
+          : send('nonpayment', { kind: 'not_done', reason }, 'Поддержка подключена')}>{mode === 'extras' ? (d.service === 'tow' ? 'Отправить исполнителю' : 'Отправить мастеру') : 'Позвать поддержку'}</button>
         <button className="btn ghost small" onClick={() => setMode('menu')}>Назад</button>
       </>}
       {mode === 'refuse' && <div className="banner warn col">
         <b>Вы приняли оферту при входе</b>
         <span className="note">По <a href="#/offer/client" target="_blank" rel="noreferrer">оферте</a> выезд и время работы по согласованной цене оплачиваются, если работа выполнена. Отказ платить за выполненную работу — нарушение договора: долг могут взыскать по закону, а аккаунт — заблокировать до оплаты.</span>
-        <span className="note">Если работа не сделана — выберите «Работа не выполнена» и укажите причину.</span>
-        <button className="btn" onClick={() => setMode('not_done')}>Работа не выполнена — указать причину</button>
+        <span className="note">{d.service === 'tow' ? 'Если эвакуация не выполнена — выберите «Эвакуация не выполнена» и укажите причину.' : 'Если работа не сделана — выберите «Работа не выполнена» и укажите причину.'}</span>
+        <button className="btn" onClick={() => setMode('not_done')} >{d.service === 'tow' ? 'Эвакуация не выполнена — указать причину' : 'Работа не выполнена — указать причину'}</button>
         <button className="btn good" disabled={busy} onClick={() => send('confirm', { total: d.money.total, points: spend }, 'Сумма подтверждена')}>Подтвердить {rub(d.money.total - spend)}</button>
         <button className="btn bad small" disabled={busy} onClick={() => send('nonpayment', { kind: 'refuse' }, 'Поддержка подключена')}>Всё равно отказываюсь — позвать поддержку</button>
       </div>}
@@ -1146,29 +1159,6 @@ function Retry({ id, reason, onDone }: { id: string; reason?: string; onDone: ()
   );
 }
 
-function Cancel({ id, status, consult, onDone }: { id: string; status: string; consult?: boolean; onDone: () => void }) {
-  const { busy, run } = useAction();
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const reasons = consult ? ['Разобрался сам', 'Мастер не отвечает', 'Долго ждать', 'Ошибся с заявкой'] : ['Завелась сама', 'Нашёл другого мастера', 'Долго ждать', 'Ошибся с заявкой'];
-  if (!open) return <button className="btn ghost" onClick={() => setOpen(true)}>Отменить заявку</button>;
-  return (
-    <div className="card">
-      <b>Отменить заявку?</b>
-      {!consult && <div className="stack">
-        <b>Условия отмены выезда</b>
-        <span className="note">До назначения исполнителя — 0% стоимости выезда. Принял заявку, но не выехал — 25%. Выехал, но не достиг половины маршрута — 50%. Проехал половину маршрута или прибыл — 100%.</span>
-        <span className="note">Процент применяется к согласованной стоимости выезда. Сервисный сбор и возврат предоплаты рассчитываются отдельно по условиям заявки. Если GPS не позволяет достоверно определить этап, расчёт может потребовать проверки.</span>
-        <span className="note">Это правила, а не окончательная сумма списания. Итог зависит от подтверждённого этапа на момент отмены; сведения о платеже и возврате будут доступны в заявке.</span>
-      </div>}
-      {status !== 'searching' && consult && <span className="note">Если мастер не вышел на связь — отменяйте, деньги не спишутся.</span>}
-      <div className="scroll-x">{reasons.map((r) => <button key={r} className="chip" aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>)}</div>
-      <button className="btn bad" disabled={busy || !reason} onClick={() => run(() => post(`/api/orders/${id}/cancel`, { reason }), 'Заявка отменена').then((r) => r && onDone())}>Отменить</button>
-      <button className="btn ghost" onClick={() => setOpen(false)}>Не отменять</button>
-    </div>
-  );
-}
-
 function Review({ id, you }: { id: string; you: string }) {
   const { busy, run } = useAction();
   const pricing = useLoad(() => get('/api/pricing'), []);
@@ -1246,20 +1236,23 @@ function WorksCheck({ id }: { id: string }) {
 
 // Чат -----------------------------------------------------------------------
 
-type ChatPanelProps = {id:string;status:string;open:boolean;setOpen:(open:boolean)=>void};
-function Chat({id,status,open,setOpen}:ChatPanelProps) {
-  const {me}=useMe();
-  return <AccountOrderChat key={(me?.id??'guest')+':'+id}
-    id={id} status={status} open={open} setOpen={setOpen}/>;
+type ChatResume = {draft:string;oldest:number|null};
+type ChatPanelProps = {id:string;status:string;open:boolean;setOpen:(open:boolean)=>void;
+  resume:{current:ChatResume};authorizationSnapshot:object};
+function Chat({id,status,open,setOpen,resume,authorizationSnapshot}:ChatPanelProps) {
+  const {me,mode}=useMe();
+  return <AccountOrderChat key={(me?.id??'guest')+':'+mode+':'+id+':'+(getToken()??'')}
+    id={id} status={status} open={open} setOpen={setOpen} resume={resume} authorizationSnapshot={authorizationSnapshot}/>;
 }
-function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
+function AccountOrderChat({id,status,open,setOpen,resume,authorizationSnapshot}:ChatPanelProps) {
   const archived = ['completed', 'cancelled', 'no_performer'].includes(status);
   const { me } = useMe();
   const toast = useToast();
   const [msgs, setMsgs] = useState<any[]>([]);
   const [quick, setQuick] = useState<string[]>([]);
   const [people, setPeople] = useState<any[]>([]);
-  const [text, setText] = useState('');
+  const [text,setText]=useState(()=>resume.current.draft);
+  const setDraft=(draft:string)=>{resume.current.draft=draft;setText(draft);};
   const [seen, setSeen] = useState(0);
   const [serverClosed, setServerClosed] = useState(false);
   const [loading,setLoading]=useState(true);
@@ -1267,65 +1260,276 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
   const [retryVersion,setRetryVersion]=useState(0);
   const [sending,setSending]=useState(false);
   const sendingRef=useRef(false);
+  const [sendError,setSendError]=useState('');
+  type PendingChat = {body:string;kind:'text'|'quick';requestId:string};
+  const pendingRef=useRef<PendingChat|null>(null);
+  const [pending,setPending]=useState<PendingChat|null>(null);
+  const session=useRef(getToken());
+  const recoveryKey=useRef<string|null>(null);
+  const [recovery,setRecovery]=useState<ChatRecovery|null>(null);
+  const [recoveryReady,setRecoveryReady]=useState(false);
+  const [recoveryWarning,setRecoveryWarning]=useState('');
+  const [recoveryCheck,setRecoveryCheck]=useState(false);
+  const [recoveryStatus,setRecoveryStatus]=useState('');
+  const recoveredText=useRef<HTMLInputElement>(null);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;pendingRef.current=null;};},[]);
+  const currentSession=()=>mounted.current&&getToken()===session.current;
+  const remember=(p:PendingChat|null)=>{pendingRef.current=p;setPending(p);};
+  useEffect(()=>{
+    let active=true;
+    void (async()=>{
+      try{
+        if(!session.current||!me?.id)throw new Error('Нет активной сессии');
+        const key=await chatRecoveryKey(session.current,me.id,id);
+        if(!active||!currentSession())return;
+        const saved=readChatRecovery(key);
+        recoveryKey.current=key;setRecovery(saved);
+      }catch{
+        if(active&&currentSession())setRecoveryWarning('На этом устройстве восстановление после закрытия недоступно. Перед повторной отправкой проверьте историю.');
+      }finally{if(active&&currentSession())setRecoveryReady(true);}
+    })();
+    return()=>{active=false;};
+  },[]);
+  const clearRecovered=(requestId:string)=>{
+    if(recoveryKey.current){
+      try{clearChatRecovery(recoveryKey.current,requestId);}
+      catch{setRecoveryWarning('Не удалось очистить запись восстановления. Проверьте статус отправки при повторном открытии.');}
+    }
+    setRecovery(old=>old?.requestId===requestId?null:old);
+  };
   const archiveLabel=archived||serverClosed;
-  const readOnly = archiveLabel || loading || !!loadError;
+  const readOnly = archiveLabel || loading || !!loadError || !recoveryReady;
   const box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    let alive = true;
-    // A failed GET cannot claim "Сообщений пока нет"; hide any previous
-    // content and expose manual retry without navigating away from the order.
-    setLoading(true);setLoadError(null);
-    setMsgs([]);setQuick([]);setPeople([]);
-    get(`/api/orders/${id}/messages`).then((r) => {
-      if(!alive)return;
-      const received=Array.isArray(r.messages)?r.messages:[];
-      setMsgs(current=>[...received,...current.filter(
-        (m:any)=>!received.some((item:any)=>item.id===m.id))]);
+  const [older,setOlder]=useState<number|null>(null);
+  const [paging,setPaging]=useState(false);
+  const [historyTrimmed,setHistoryTrimmed]=useState(false);
+  const AUTO_REFRESH_PAGE_LIMIT=10;
+  const loaded=useRef<any[]>([]);
+  const scrollDistance=useRef<number|null>(null);
+  const refreshRef=useRef<()=>void>(()=>{});
+  const olderRef=useRef<()=>void>(()=>{});
+  useEffect(()=>{
+    let alive=true,busy=false,queued=false;
+    let followup:ReturnType<typeof setTimeout>|null=null;
+    let cursor:number|null=null;
+    const endpoint=`/api/orders/${id}/messages`;
+    const readPage=async(mode:'latest'|'before',before?:number)=>{
+      if(!alive||!currentSession())throw new Error('Сессия изменилась');
+      const r=await get(endpoint+'?window='+mode+'&limit=100'+(before===undefined?'':'&cursor='+before));
+      if(!r||!Array.isArray(r.messages)||r.page?.mode!==mode||typeof r.page.hasMore!=='boolean')
+        throw new Error('Сервер не подтвердил страницу переписки');
+      const rows=r.messages as any[];
+      if(rows.length>100||rows.some((m,i)=>!Number.isSafeInteger(m.id)||m.id<=0||(i>0&&m.id<=rows[i-1].id)||
+        (before!==undefined&&m.id>=before))||
+        (r.page.hasMore&&(!rows.length||r.page.nextCursor!==rows[0].id))||
+        (!r.page.hasMore&&r.page.nextCursor!==null))
+        throw new Error('Сервер вернул некорректную страницу переписки');
+      return r;
+    };
+    const publish=(rows:any[],r:any,next:number|null)=>{
+      if(!alive||!currentSession())return;
+      loaded.current=rows;
+      resume.current.oldest=rows[0]?.id??null;
+      cursor=next;setOlder(next);
+      setMsgs(rows);
       setQuick(Array.isArray(r.quickReplies)?r.quickReplies:[]);
       setPeople(Array.isArray(r.participants)?r.participants:[]);
-      setLoading(false);
-    }).catch((error) => {
-      if(!alive)return;
+      setLoadError(null);
+    };
+    const fail=(error:unknown)=>{
+      if(!alive||!currentSession())return;
+      loaded.current=[];cursor=null;setOlder(null);setHistoryTrimmed(false);
       setMsgs([]);setQuick([]);setPeople([]);
       setLoadError(error instanceof Error?error.message:'Ошибка загрузки переписки');
-      setLoading(false);
+    };
+    function drain(){
+      if(!alive||!currentSession()||!queued||followup!==null)return;
+      queued=false;
+      followup=setTimeout(()=>{followup=null;if(alive&&currentSession())void refresh();},250);
+    }
+    async function refresh(){
+      if(!alive||!currentSession())return;
+      if(busy||followup!==null){queued=true;setLoading(true);setPeople([]);setQuick([]);return;}
+      queued=false;busy=true;
+      const old=resume.current.oldest;
+      const node=box.current;
+      if(node&&node.scrollHeight-node.scrollTop-node.clientHeight>48)
+        scrollDistance.current=node.scrollHeight-node.scrollTop;
+      else scrollDistance.current=null;
+      setLoading(true);setLoadError(null);
+      setQuick([]);setPeople([]);
+      try{
+        const latest=await readPage('latest');
+        if(!alive||!currentSession())return;
+        let rows=latest.messages as any[],next:number|null=latest.page.nextCursor;
+        // Revalidate a bounded newest contiguous window; older cached bodies
+        // are discarded, never trusted across an authorization refresh.
+        let pages=1;
+        while(pages<AUTO_REFRESH_PAGE_LIMIT&&old!==null&&next!==null&&rows[0].id>old){
+          const earlier=await readPage('before',next);
+          if(!alive||!currentSession())return;
+          rows=[...earlier.messages,...rows];next=earlier.page.nextCursor;pages++;
+        }
+        const trimmed=old!==null&&next!==null&&rows[0].id>old;
+        setHistoryTrimmed(trimmed);
+        if(trimmed)scrollDistance.current=null;
+        publish(rows,latest,next);
+      }catch(error){fail(error);}
+      finally{
+        busy=false;
+        if(alive&&currentSession()){
+          // If another signal arrived while reading, keep the composer and
+          // history hidden until that authoritative follow-up has finished.
+          if(!queued)setLoading(false);
+          drain();
+        }
+      }
+    }
+    async function loadEarlier(){
+      if(!alive||!currentSession()||busy||followup!==null||cursor===null)return;
+      busy=true;setPaging(true);
+      const node=box.current;
+      scrollDistance.current=node?node.scrollHeight-node.scrollTop:null;
+      try{
+        const r=await readPage('before',cursor);
+        if(!alive||!currentSession())return;
+        publish([...r.messages,...loaded.current],r,r.page.nextCursor);
+        if(r.page.nextCursor===null)setHistoryTrimmed(false);
+      }catch(error){fail(error);}
+      finally{
+        busy=false;
+        if(alive&&currentSession()){setPaging(false);if(queued)setLoading(true);drain();}
+      }
+    }
+    refreshRef.current=()=>{void refresh();};
+    olderRef.current=()=>{void loadEarlier();};
+    const off=onEvent(e=>{
+      // The parent handles connection_restored, rechecking order access first.
+      // Its new authorized snapshot (or remount) starts the chat refresh.
+      if(e.type==='chat'&&String(e.message?.order_id)===String(id))void refresh();
     });
-    const off=onEvent((e) => {
-      if(alive && e.type==='chat' && e.message?.order_id===id)
-        setMsgs((m)=>(m.some((x)=>x.id===e.message.id)?m:[...m,e.message]));
-    });
-    return () => { alive = false; off(); };
-  }, [id, status, retryVersion]);
-  useEffect(() => {
-    setServerClosed(false);
-    setMsgs([]); setQuick([]); setPeople([]); setSeen(0);
-  }, [id]);
-  useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [msgs.length, open]);
-  useEffect(() => { if (open) setSeen(msgs.length); }, [open, msgs.length]);
+    const foreground=()=>{if(document.visibilityState==='visible')void refresh();};
+    window.addEventListener('online',foreground);
+    document.addEventListener('visibilitychange',foreground);
+    void refresh();
+    return ()=>{alive=false;if(followup!==null)clearTimeout(followup);off();window.removeEventListener('online',foreground);
+      document.removeEventListener('visibilitychange',foreground);
+      refreshRef.current=()=>{};olderRef.current=()=>{};};
+  },[id,status,retryVersion,authorizationSnapshot]);
+  useEffect(()=>{
+    if(loading||loadError||!open)return;
+    const node=box.current;
+    if(node)node.scrollTo(0,scrollDistance.current===null?node.scrollHeight:
+      Math.max(0,node.scrollHeight-scrollDistance.current));
+    scrollDistance.current=null;
+  },[msgs,open,loading,loadError]);
+  useEffect(()=>{
+    if(open&&!loading&&!loadError)setSeen(previous=>Math.max(previous,msgs[msgs.length-1]?.id??0));
+  },[open,msgs,loading,loadError]);
 
-  async function send(body: string, kind: 'text' | 'quick' = 'text') {
-    if(!body.trim()||readOnly||sendingRef.current)return;
+  async function checkRecovered(){
+    if(!currentSession()||!recovery||pendingRef.current||loading||loadError||sendingRef.current)return;
+    const saved=recovery;
+    sendingRef.current=true;setRecoveryCheck(true);
+    try{
+      const result=await get(`/api/orders/${id}/messages/request/${saved.requestId}`);
+      if(!currentSession())return;
+      if(result?.state==='committed'&&Number.isSafeInteger(result.messageId)&&result.messageId>0&&result.kind===saved.kind){
+        clearRecovered(saved.requestId);setRecoveryStatus('Предыдущая отправка подтверждена сервером.');
+        refreshRef.current();
+      }else if(result?.state==='not_observed'&&result.messageId===null){
+        setRecoveryStatus('Сервер пока не подтвердил отправку. Для повтора введите точно прежний текст.');
+      }else throw new Error('Не удалось проверить статус отправки');
+    }catch(e){
+      if(currentSession())setRecoveryStatus((e as Error).message??'Ошибка проверки статуса');
+    }finally{if(currentSession()){sendingRef.current=false;setRecoveryCheck(false);}}
+  }
+
+  async function retryRecovered(){
+    if(!currentSession()||!recovery||pendingRef.current||loading||loadError||sendingRef.current)return;
+    const saved=recovery,body=recoveredText.current?.value??'';
+    sendingRef.current=true;setRecoveryCheck(true);
+    try{
+      if(!body.trim()||await chatRecoveryDigest(saved.requestId,saved.kind,body)!==saved.digest){
+        if(currentSession())setRecoveryStatus('Текст отличается от прежней отправки. Повтор не выполнен.');
+        return;
+      }
+      if(!currentSession())return;
+      remember({body,kind:saved.kind,requestId:saved.requestId});
+    }catch{if(currentSession())setRecoveryStatus('Не удалось проверить прежний текст. Повтор не выполнен.');}
+    finally{if(currentSession()){sendingRef.current=false;setRecoveryCheck(false);}}
+    if(currentSession()&&pendingRef.current)void send('','text',true);
+  }
+
+  async function send(body: string, kind: 'text' | 'quick' = 'text', retry=false) {
+    if(!currentSession()||sendingRef.current||loading||loadError||!recoveryReady)return;
+    let attempt=pendingRef.current;
+    if(retry){
+      if(!attempt)return;
+    }else{
+      if(!body.trim()||readOnly||attempt||recovery)return;
+      // getRandomValues also works in WebViews without crypto.randomUUID.
+      try{
+        const bytes=globalThis.crypto.getRandomValues(new Uint8Array(16));
+        bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+        const hex=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+        const requestId=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+        attempt={body,kind,requestId};remember(attempt);
+      }catch{
+        setSendError('Не удалось создать безопасный идентификатор отправки. Сообщение не отправлено.');
+        return;
+      }
+    }
+    const request=attempt;
+    if(!request)return;
     sendingRef.current=true;
-    setSending(true);
+    setSending(true);setSendError('');
     try {
-      const m = await post(`/api/orders/${id}/messages`, { body, kind });
-      setMsgs((x) => (x.some((y) => y.id === m.id) ? x : [...x, m]));
-      // Do not erase a new draft typed while the previous message was posting.
-      setText(current=>current===body?'':current);
+      if(!retry&&recoveryKey.current){
+        const digest=await chatRecoveryDigest(request.requestId,request.kind,request.body);
+        if(!currentSession())return;
+        const saved={requestId:request.requestId,kind:request.kind,digest};
+        try{writeChatRecovery(recoveryKey.current,saved);setRecovery(saved);}
+        catch(e){
+          remember(null);
+          setRecoveryWarning('Не удалось сохранить идентификатор. Сообщение не отправлено. Откройте чат снова.');
+          return;
+        }
+      }
+      const m = await post(`/api/orders/${id}/messages`, request);
+      if(!currentSession())return;
+      if(!Number.isSafeInteger(m?.id)||m.id<=0)throw new Error('Сервер не подтвердил отправку сообщения');
+      clearRecovered(request.requestId);
+      remember(null);
+      refreshRef.current();
+      // An edited/new draft is never overwritten by completion of an old send.
+      if(request.kind==='text'&&resume.current.draft===request.body)setDraft('');
     } catch (e) {
-      // Concurrent completion can beat the browser event. Fail closed immediately
-      // even before the parent order status refreshes.
-      if ((e as { code?: string }).code === 'chat_closed') { setServerClosed(true); setQuick([]); }
-      toast((e as Error).message);
+      if(!currentSession())return;
+      const error=e as {code?:string;status?:number;message?:string};
+      if(error.code==='chat_closed'){setServerClosed(true);setQuick([]);}
+      // A definitive rejection is not an ambiguous transport failure. No
+      // automatic retries; uncertain attempts keep their exact payload and key.
+      if(error.status===400||error.status===403||error.code==='chat_closed'||error.code==='request_id_conflict'){
+        clearRecovered(request.requestId);
+        remember(null);
+        setSendError(error.message??'Сервер отклонил отправку.');
+      }else{
+        setSendError('Не получили подтверждение отправки. Повторите именно эту отправку — новое сообщение не будет создано дважды.');
+      }
+      refreshRef.current();
+      toast(error.message??'Ошибка отправки');
     }finally{
-      sendingRef.current=false;
-      setSending(false);
+      if(currentSession()){
+        sendingRef.current=false;setSending(false);
+      }
     }
   }
 
   // Свёрнут, пока не нажали: лента заявки не переполнена. Новые сообщения видно по счётчику.
-  const fresh = msgs.slice(seen).filter((m) => m.sender_id && m.sender_id !== me?.id && m.kind !== 'system').length;
+  const fresh = loading||loadError?0:msgs.filter((m) => m.id>seen && m.sender_id && m.sender_id !== me?.id && m.kind !== 'system').length;
   if (!open) return (
     <button type="button" className="card" onClick={() => setOpen(true)} style={{ textAlign: 'left', cursor: 'pointer', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <b>{archiveLabel ? 'Архив переписки' : '💬 Чат по заявке'}</b>
@@ -1333,13 +1537,13 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
         {fresh > 0 && <span className="pill warn">новых: {fresh}</span>}
         <span className="note">{loadError?'ошибка загрузки · открыть для повтора':
           loading?'загружаем переписку':readOnly?'только чтение':
-          msgs.length?`${msgs.length} сообщ.`:'открыть'} ▾</span>
+          msgs.length?`${msgs.length} загружено`:'открыть'} ▾</span>
       </span>
     </button>
   );
   return (
     <div className="card" aria-label={archiveLabel ? 'Архив переписки по заявке' : 'Чат по заявке'}>
-      <button type="button" onClick={() => setOpen(false)} className="between" style={{ background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer' }}><b>{archiveLabel ? 'Архив переписки' : 'Чат по заявке'}</b><span className="note">{readOnly ? 'Завершить диалог' : 'свернуть ▴'}</span></button>
+      <button type="button" onClick={() => setOpen(false)} className="between" style={{ background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer' }}><b>{archiveLabel ? 'Архив переписки' : 'Чат по заявке'}</b><span className="note">свернуть ▴</span></button>
       {(archived||serverClosed) && <span className="note">Заявка закрыта. История сообщений сохранена, новые сообщения недоступны. Для нового обращения используйте поддержку.</span>}
       {loadError&&<div className="stack" role="alert">
         <span className="note">Не удалось загрузить переписку: {loadError}</span>
@@ -1348,7 +1552,25 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
         </button>
       </div>}
       {loading&&<span className="note" role="status">Загружаем переписку…</span>}
-      {people.length > 0 && <span className="note">В чате: {people.map((p) => p.you ? 'вы' : `${({ owner: 'владелец', driver: 'водитель', performer: 'исполнитель', support: '' } as Record<string, string>)[p.who]} ${p.name ?? ''}`.trim()).join(', ')}. Номера скрыты.</span>}
+      {recoveryWarning&&<span className="note" role="status">{recoveryWarning}</span>}
+      {recoveryStatus&&<span className="note" role="status">{recoveryStatus}</span>}
+      {recovery&&!pending&&!loading&&!loadError&&<div className="stack">
+        <span className="note">Есть неподтверждённая отправка из предыдущего сеанса. Сначала проверьте её статус.</span>
+        <button type="button" className="btn ghost small" disabled={recoveryCheck} onClick={()=>{void checkRecovered();}}>Проверить статус отправки</button>
+        {recoveryStatus.startsWith('Сервер пока')&&<>
+          <input className="field" ref={recoveredText} placeholder="Точный прежний текст" maxLength={2000}/>
+          <button type="button" className="btn ghost small" disabled={recoveryCheck} onClick={()=>{void retryRecovered();}}>Повторить сохранённую отправку</button>
+        </>}
+      </div>}
+      {sendError&&<span className="note" role="alert">{sendError}</span>}
+      {pending&&!sending&&!loading&&!loadError&&<div className="stack">
+        <span className="note">Отправка без подтверждения: {pending.body}</span>
+        <button type="button" className="btn ghost small" onClick={()=>{void send('','text',true);}}>Повторить прежнюю отправку</button>
+        <span className="note">Сначала подтвердите прежнюю отправку. Новый черновик сохраняется. При выходе из заявки проверьте историю перед повторной отправкой.</span>
+      </div>}
+      {!loading&&!loadError&&people.length > 0 && <span className="note">В чате: {people.map((p) => p.you ? 'вы' : `${({ owner: 'владелец', driver: 'водитель', performer: 'исполнитель', support: '' } as Record<string, string>)[p.who]} ${p.name ?? ''}`.trim()).join(', ')}. Номера скрыты.</span>}
+      {!loading&&!loadError&&historyTrimmed&&<span className="note" role="status">Показана свежая часть переписки. Более ранние сообщения доступны по кнопке ниже.</span>}
+      {!loading&&!loadError&&older!==null&&<button type="button" className="btn ghost small" disabled={paging} onClick={()=>olderRef.current()}>{paging?'Загружаем…':'Загрузить более ранние сообщения'}</button>}
       <div className="msgs" ref={box}>
         {!loading&&!loadError&&msgs.length===0&&<span className="note">Сообщений пока нет</span>}
         {!loading&&!loadError&&msgs.map((m) => {
@@ -1365,10 +1587,10 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
       {!readOnly && (
         <>
           <div className="scroll-x">{quick.map((q) => <button key={q} type="button"
-            className="chip" disabled={sending} onClick={() => {void send(q,'quick');}}>{q}</button>)}</div>
+            className="chip" disabled={sending||!!pending||!!recovery} onClick={() => {void send(q,'quick');}}>{q}</button>)}</div>
           <form className="compose" onSubmit={(e) => { e.preventDefault();void send(text); }}>
-            <input className="field" placeholder="Сообщение" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
-            <button className="btn small" disabled={!text.trim()||sending}>{sending?'…':'➤'}</button>
+            <input className="field" placeholder="Сообщение" value={text} onChange={(e) => setDraft(e.target.value)} maxLength={2000} />
+            <button className="btn small" disabled={!text.trim()||sending||!!pending||!!recovery}>{sending?'…':'➤'}</button>
           </form>
         </>
       )}

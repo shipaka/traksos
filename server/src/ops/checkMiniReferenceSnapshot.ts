@@ -1,5 +1,5 @@
 import { open,writeFile } from 'node:fs/promises';
-import { MINI_REFERENCE_MAX_BYTES, parseMiniReferenceSnapshot } from '../domain/miniReferenceSnapshot.ts';
+import { MINI_RESEARCH_EXPORT_MAX_BYTES, parseMiniResearchExport } from '../domain/miniReferenceSnapshot.ts';
 import { summarizeMiniRepairCoverage,listMiniRepairResearchGaps } from '../domain/miniRepairCoverage.ts';
 
 // No network, database mutation, or automatic publication. Only validate a local staging export.
@@ -9,7 +9,7 @@ async function main() {
   const fd=await open(args[0],'r');
   try {
     const info=await fd.stat();
-    if(!info.isFile() || info.size<1 || info.size>MINI_REFERENCE_MAX_BYTES) throw new Error('Invalid snapshot file size');
+    if(!info.isFile() || info.size<1 || info.size>MINI_RESEARCH_EXPORT_MAX_BYTES) throw new Error('Invalid snapshot file size');
     // Bound the read even if the file grows between stat and read.
     const raw=Buffer.alloc(info.size+1);
     let offset=0;
@@ -19,7 +19,7 @@ async function main() {
       offset+=bytesRead;
     }
     if(offset!==info.size) throw new Error('Snapshot changed during read');
-    const snapshot=parseMiniReferenceSnapshot(raw.subarray(0,offset),args[1]);
+    const snapshot=parseMiniResearchExport(raw.subarray(0,offset),args[1]);
     const coverage=summarizeMiniRepairCoverage(snapshot);
     if(args[2])await writeFile(args[2],JSON.stringify(listMiniRepairResearchGaps(snapshot),null,2)+'\n',{flag:'wx'});
     const families=new Set(snapshot.rows.map(r=>r.family));
