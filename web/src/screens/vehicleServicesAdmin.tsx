@@ -22,10 +22,13 @@ export function VehicleServicesQueue() {
   const [draftScope,setDraftScope]=useState('');
   const currentDraft=draftScope===scope;
   const [direction,setDirection]=useState<'insurance'|'inspection'>('insurance');
-  const [view,setView]=useState<QueueView>('all');
+  const [view,setView]=useState<QueueView>('active');
+  const [assignment,setAssignment]=useState('all');
+  const [partnerFilter,setPartnerFilter]=useState('');
+  const [needsAction,setNeedsAction]=useState(false);
   const [page,setPage]=useState(1);
   const [search,setSearch]=useState('');
-  const url=queuePath('/api/admin/vehicle-service-requests',view,page,search,{kind:direction});
+  const url=queuePath('/api/admin/vehicle-service-requests',view,page,search,{kind:direction,assignment,...(partnerFilter?{partner:partnerFilter}:{}),needsAction:needsAction?'yes':'no'});
   const list=useAdminScopedResource<ServiceQueuePage<any>>(url,scope,admin&&currentDraft);
   const insurers=useAdminScopedResource<any[]>('/api/admin/insurers',scope,admin);
   const inspectionPartners=useAdminScopedResource<any[]>('/api/admin/inspection-partners',scope,admin);
@@ -50,7 +53,7 @@ export function VehicleServicesQueue() {
     setDraftScope(scope);setSelectedInsurers({});setNotes({});setExpiry({});
     setAccrualAmounts({});setAccrualReasons({});setPayoutAmounts({});
     setPayoutReferences({});setReversalAmounts({});setReversalReasons({});
-    setActionError('');setDirection('insurance');setView('all');setPage(1);setSearch('');
+    setActionError('');setDirection('insurance');setView('active');setPage(1);setSearch('');setAssignment('all');setPartnerFilter('');setNeedsAction(false);
   },[scope]);
   const labels: Record<string, string> = {
     submitted: 'Подана', in_review: 'На рассмотрении', need_documents: 'Нужны документы',
@@ -64,6 +67,7 @@ export function VehicleServicesQueue() {
     sent_to_partner: ['completed', 'rejected', 'cancelled'],
   };
   async function change(id:string,status:string,kind:string) {
+    if(kind==='inspection'&&status==='sent_to_partner')return;
     const startedAs=scope;
     const note=(currentDraft?(notes[id]??''):'').trim();
     const expiration=currentDraft?(expiry[id]??''):'';
@@ -131,14 +135,24 @@ export function VehicleServicesQueue() {
   return <div className="stack">
     <h2>{direction==='insurance'?'Страховые заявки':'Заявки на техосмотр'}</h2>
     <nav className="partner-workspaces" aria-label="Направление заявок">
-      <button type="button" className={'btn ghost'+(direction==='insurance'?' active':'')} aria-pressed={direction==='insurance'} onClick={()=>{setDirection('insurance');setPage(1);}}>Страхование</button>
-      <button type="button" className={'btn ghost'+(direction==='inspection'?' active':'')} aria-pressed={direction==='inspection'} onClick={()=>{setDirection('inspection');setPage(1);}}>Техосмотры</button>
+      <button type="button" className={'btn ghost'+(direction==='insurance'?' active':'')} aria-pressed={direction==='insurance'} onClick={()=>{setDirection('insurance');setPartnerFilter('');setPage(1);}}>Страхование</button>
+      <button type="button" className={'btn ghost'+(direction==='inspection'?' active':'')} aria-pressed={direction==='inspection'} onClick={()=>{setDirection('inspection');setPartnerFilter('');setPage(1);}}>Техосмотры</button>
     </nav>
     <div className="row" role="group" aria-label="Статус заявок">
-      {([['all','Все'],['active','Активные'],['history','История']] as const).map(([key,label])=><button type="button" className="chip" key={key} aria-pressed={view===key} onClick={()=>{setView(key);setPage(1);}}>{label}</button>)}
+      {([['all','Все'],['active','Активные'],['history','История']] as const).map(([key,label])=><button type="button" className="chip" key={key} aria-pressed={view===key} onClick={()=>{setView(key);if(key!=='active')setNeedsAction(false);setPage(1);}}>{label}</button>)}
     </div>
     <ServiceQueueSearch key={scope} label="Найти заявку или автомобиль" placeholder="Номер заявки, марка, модель или госномер"
       value={currentDraft?search:''} onSearch={value=>{setSearch(value);setPage(1);}}/>
+    <div className="row">
+      <label className="stack">Назначение<select className="field" value={assignment} onChange={e=>{setAssignment(e.target.value);setPage(1);}}>
+        <option value="all">Любое</option><option value="assigned">Назначенные</option><option value="unassigned">Без партнёра</option>
+      </select></label>
+      <label className="stack">Партнёр<select className="field" value={partnerFilter} onChange={e=>{setPartnerFilter(e.target.value);setPage(1);}}>
+        <option value="">Все партнёры</option>{(direction==='insurance'?eligibleInsurers:eligibleInspectors).map(p=><option key={p.id} value={p.id}>{p.name||p.id}</option>)}
+      </select></label>
+      <label><input type="checkbox" checked={needsAction} onChange={e=>{setNeedsAction(e.target.checked);if(e.target.checked)setView('active');setPage(1);}}/> Нужны действия</label>
+      <button type="button" className="btn ghost small" onClick={list.reload}>Обновить заявки</button>
+    </div>
     {queue&&<><span className="label">Активные: {queue.active} · История: {queue.history} · Показано: {rows?.length??0} из {total}</span>
       <div className="row" aria-label="Страницы реестра">
         <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
@@ -157,14 +171,19 @@ export function VehicleServicesQueue() {
       <div className="card" key={r.id}>
         <div className="between"><b>{r.kind === 'insurance' ? 'Страхование' : 'Техосмотр'} · {r.brand} {r.model ?? ''}</b><span className="pill">{labels[r.status] ?? r.status}</span></div>
         <span className="note">{r.plate ?? 'Без номера'} · {fmtTime(r.created_at)}</span>
+        <span className="note">Заявка №{String(r.id).slice(0,8)} · <button type="button" className="btn ghost small" onClick={()=>{setSearch(String(r.id).slice(0,8));setPage(1);}}>Найти по номеру</button></span>
+        {r.assigned_to&&<span className="note">Назначен: {r.assigned_name||r.assigned_to}</span>}
+        {r.kind==='inspection'&&Array.isArray(r.events)&&r.events.length>0&&<details className="stack"><summary>История статусов</summary>
+          {r.events.map((event:any,i:number)=><div key={i} className="stack"><b>{labels[event.status]??event.status} · {fmtTime(event.changed_at)}</b>{event.note&&<span>{event.note}</span>}</div>)}
+        </details>}
         {r.comment && <span className="note">Клиент: {r.comment}</span>}
         {r.policy_expires_on && <span className="note">Срок полиса: {String(r.policy_expires_on).slice(0, 10)}</span>}
         {r.staff_note && <span className="note">Предыдущий комментарий: {r.staff_note}</span>}
         {r.kind === 'insurance' && r.status === 'sent_to_partner' && (
           <div className="stack">
-            <span className="label">Назначить страховщика</span>
+            <span className="label">{r.assigned_to?'Сменить страховщика':'Назначить страховщика'}</span>
             <div className="row">
-              <select className="field" aria-label="Страховщик" value={currentDraft?(selectedInsurers[r.id]??''):''}
+              <select className="field" aria-label="Страховщик" value={currentDraft?(selectedInsurers[r.id]??r.assigned_to??''):''}
                 onChange={(e) => setSelectedInsurers((prev) => ({ ...prev, [r.id]: e.target.value }))}>
                 <option value="">Выберите партнёра</option>
                 {eligibleInsurers.map((p: any) => (
@@ -172,19 +191,20 @@ export function VehicleServicesQueue() {
                 ))}
               </select>
               <button type="button" className="btn ghost small"
-                disabled={busy||!currentDraft||!eligibleInsurers.some(p=>String(p.id)===selectedInsurers[r.id])}
+                disabled={busy||!currentDraft||selectedInsurers[r.id]===r.assigned_to||!eligibleInsurers.some(p=>String(p.id)===selectedInsurers[r.id])}
                 onClick={async()=>{
                   const startedAs=scope;
                   const insurerId=selectedInsurers[r.id];
-                  if(!eligibleInsurers.some(p=>String(p.id)===insurerId))return;
+                  if(!eligibleInsurers.some(p=>String(p.id)===insurerId)||insurerId===r.assigned_to)return;
+                  if(r.assigned_to&&!window.confirm('Сменить назначенного страховщика?'))return;
                   setActionError('');
                   const result=await run(()=>post(`/api/admin/vehicle-service-requests/${r.id}/assign-insurer`,
                     {insurerId}),'Страховщик назначен');
                   if(scopeRef.current!==startedAs)return;
                   if(result){
-                    setSelectedInsurers(old=>({...old,[r.id]:''}));list.reload();
+                    setSelectedInsurers(old=>{const next={...old};delete next[r.id];return next;});list.reload();
                   }else setActionError('Передача страховщику не подтверждена. Сверьте заявку перед повтором.');
-                }}>Передать страховщику</button>
+                }}>{r.assigned_to?'Сменить страховщика':'Передать страховщику'}</button>
             </div>
             {insurers.error&&<div className="banner warn" role="alert">Не удалось загрузить страховщиков: {insurers.error}
               <button type="button" className="btn ghost small" onClick={insurers.reload}>Повторить загрузку страховщиков</button>
@@ -193,7 +213,7 @@ export function VehicleServicesQueue() {
           </div>
         )}
 
-        {r.kind === 'inspection' && ['submitted','in_review'].includes(r.status) && (
+        {r.kind === 'inspection' && (['submitted','in_review'].includes(r.status)||(r.status==='sent_to_partner'&&!r.assigned_to)) && (
           <div className="stack">
             <span className="label">Назначить партнёра техосмотра</span>
             <div className="row">
@@ -282,6 +302,7 @@ export function VehicleServicesQueue() {
             </a>}
           <div className="row">{next[r.status]
             .filter(status=>!(status==='completed'&&r.kind==='insurance'&&r.insurance_stage))
+            .filter(status=>!(status==='sent_to_partner'&&r.kind==='inspection'))
             .map(status=><button key={status} type="button" className="btn ghost small"
               disabled={busy||!currentDraft}
               onClick={()=>void change(r.id,status,r.kind)}>{labels[status]}</button>)}</div>

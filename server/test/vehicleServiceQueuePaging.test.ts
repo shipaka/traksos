@@ -82,6 +82,14 @@ test('insurer and admin queues count all scoped rows and do not hide older activ
   assert.equal(inspections.active,1);assert.equal(inspections.items[0].id,inspection);
   const insurance=await get(staff+'?kind=insurance',admin.token);
   assert.equal(insurance.active,3);assert.equal(insurance.history,205);
+  const assigned=await get(staff+'?kind=insurance&assignment=assigned&partner='+insurer.id,admin.token);
+  assert.equal(assigned.active,2);assert.equal(assigned.history,205);
+  assert.deepEqual(new Set(assigned.items.map((x:any)=>x.id)),new Set([old,preparing]));
+  assert.ok(assigned.items.every((x:any)=>'assigned_name' in x));
+  const needsAction=await get(staff+'?kind=insurance&needsAction=yes',admin.token);
+  assert.deepEqual(new Set(needsAction.items.map((x:any)=>x.id)),new Set([old,outsider]));
+  const shortId=await get(staff+'?q='+old.slice(0,8),admin.token);
+  assert.ok(shortId.items.some((x:any)=>x.id===old));
   assert.equal((await t.api('GET',staff,undefined,insurer.token)).status,403);
   assert.equal((await t.api('GET',endpoint,undefined,client.token)).status,403);
   assert.equal((await t.api('GET',endpoint+'?page=0',undefined,insurer.token)).status,400);
