@@ -75,3 +75,38 @@ test('поддержка: курьер может выбрать проблем�
   assert.ok(queue.some((item: any) => item.id === thread.id && item.topic === topic));
   assert.equal((await t.api('GET', `/api/support/${thread.id}`, undefined, stranger.token)).status, 403);
 });
+
+test('поддержка доставки: отдельная ссылка, права текущего курьера и минимум данных', async () => {
+  const courier = await t.login('+79997770004');
+  const otherCourier = await t.login('+79997770005');
+  await t.db.query("update users set roles=array['courier']::text[] where id=any($1::uuid[])", [[courier.id, otherCourier.id]]);
+  const product = ok(await t.api('POST', '/api/admin/shop/products', {name:'Тестовая деталь поддержки',price:1000,stock:3}, admin.token));
+  ok(await t.api('PUT', '/api/admin/settings/shop', {enabled:true,delivery:true}, admin.token));
+  const order = ok(await t.api('POST', '/api/shop/orders', {items:[{productId:product.id,qty:1}],delivery:'delivery',address:'Тестовый адрес доставки, дом 1'}, client.token));
+  for (const status of ['confirmed','ready'])
+    ok(await t.api('POST', `/api/admin/shop/orders/${order.id}/status`, {status}, admin.token));
+  const assignmentRoute = `/api/admin/shop/orders/${order.id}/courier`;
+  const delivery = ok(await t.api('POST', assignmentRoute, {courierId:courier.id}, admin.token));
+  const job = ok(await t.api('GET', `/api/courier/jobs/${delivery.id}`, undefined, courier.token));
+  const payload = {topic:'Проблема с доставкой',text:'Получатель не отвечает',deliveryId:delivery.id};
+  assert.equal((await t.api('POST','/api/support',payload,otherCourier.token)).status,404);
+  assert.equal((await t.api('POST','/api/support',payload,client.token)).status,404);
+  assert.equal((await t.api('POST','/api/support',{...payload,orderId:order.id},courier.token)).status,400);
+  const thread = ok(await t.api('POST','/api/support',payload,courier.token));
+  assert.equal(thread.order,null);
+  assert.deepEqual(thread.delivery,{id:delivery.id,number:job.orderNumber});
+  const mine = ok(await t.api('GET','/api/support',undefined,courier.token));
+  assert.equal(mine.find((row:any)=>row.id===thread.id).delivery_number,job.orderNumber);
+  const staff = ok(await t.api('GET','/api/admin/support',undefined,admin.token));
+  assert.equal(staff.find((row:any)=>row.id===thread.id).delivery_number,job.orderNumber);
+  const staffThread = ok(await t.api('GET',`/api/support/${thread.id}`,undefined,admin.token));
+  assert.deepEqual(staffThread.delivery,thread.delivery);
+  assert.equal((await t.api('GET',`/api/support/${thread.id}`,undefined,otherCourier.token)).status,403);
+  ok(await t.api('POST',assignmentRoute,{courierId:otherCourier.id},admin.token));
+  assert.equal((await t.api('POST','/api/support',payload,courier.token)).status,404);
+  assert.deepEqual(ok(await t.api('GET',`/api/support/${thread.id}`,undefined,courier.token)).delivery,thread.delivery);
+  const newThread = ok(await t.api('POST','/api/support',payload,otherCourier.token));
+  assert.notEqual(newThread.id,thread.id);
+  await t.db.query("update users set roles=array['client']::text[] where id=$1",[otherCourier.id]);
+  assert.equal((await t.api('POST','/api/support',payload,otherCourier.token)).status,404);
+});
