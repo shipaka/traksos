@@ -166,6 +166,22 @@ test('calendar training separates pending proposals, reservations and actual ava
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
 
+
+test('STO civil-date training separates calendar day from confirmed time and avoids duplicate bookings',()=>{
+  for(const role of ['owner','driver','service'] as const){
+    const item=allowedScenario(role,'sto-booking-civil-day');
+    assert.ok(item);
+    assert.equal(item.steps.length,3);
+    const correct=item.steps.map(s=>s.choices.find(c=>c.recommended)?.feedback??'').join(' ');
+    assert.match(correct,/дата записи сохраняется при смене часового пояса/);
+    assert.match(correct,/без точного часа не означает запись на определённое время/);
+    assert.match(correct,/не меняем запись или оплату автоматически/);
+    assert.equal(item.link,'/help');
+  }
+  for(const role of ['master','tow','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'sto-booking-civil-day'),null);
+});
+
 test('owner and driver learn that monthly limits do not transfer between employers',()=>{
   for(const role of ['owner','driver'] as const){
     const item=allowedScenario(role,'driver-limit');
@@ -338,4 +354,42 @@ test('courier delivery support course teaches assigned active delivery and secre
   assert.match(course.steps[1].choices[0].feedback,/проверяет действующее назначение/);
   assert.match(course.steps[1].choices[0].feedback,/Не передавайте код вручения/);
   assert.match(course.steps[1].choices[0].feedback,/не меняет статус доставки/);
+});
+
+
+test('scheduled line expiry course teaches current status and preserves accepted work',()=>{
+  const id='performer-scheduled-line-expiry';
+  const master=allowedScenario('master',id);
+  assert.ok(master);
+  assert.ok(allowedScenario('tow',id));
+  assert.equal(allowedScenario('owner',id),null);
+  assert.equal(allowedScenario('service',id),null);
+  assert.match(master.steps[0].why,/актуальный график и ручное продление/);
+  assert.match(master.steps[1].why,/не отменяет принятую работу/);
+  assert.match(master.steps[2].why,/Незакреплённые приглашения освобождаются/);
+  assert.match(master.steps[2].choices[0].feedback,/действующие приглашения/);
+});
+
+
+test('live invitation course distinguishes expiry, bidding mode and current access',()=>{
+  const id='live-invitation-access';
+  const course=allowedScenario('master',id);
+  assert.ok(course);
+  assert.ok(allowedScenario('tow',id));
+  assert.equal(allowedScenario('owner',id),null);
+  assert.match(course.steps[0].why,/отменённые и просроченные звонки не восстанавливаются/);
+  assert.match(course.steps[1].why,/автоматические торги после срока закрываются/);
+  assert.match(course.steps[2].why,/текущей ролью и состоянием аккаунта/);
+});
+
+
+test('dispatch recovery course requires confirmed state and no duplicate order',()=>{
+  const id='dispatch-recovery-confirmed-state';
+  for(const role of ['owner','driver','master','tow'] as const)assert.ok(allowedScenario(role,id));
+  assert.equal(allowedScenario('insurer',id),null);
+  const course=allowedScenario('master',id);
+  assert.ok(course);
+  assert.match(course.steps[0].why,/не гарантирует выезд/);
+  assert.match(course.steps[1].choices[0].feedback,/проверяется на сервере/);
+  assert.match(course.steps[2].why,/не отменяет принятую работу/);
 });
