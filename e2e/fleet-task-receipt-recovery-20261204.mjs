@@ -34,3 +34,8 @@ try{
  if(!denied)throw Error('Stale fence accepted');
  console.log('PASS: durable scoped fleet receipt, cross-tab reservation, reload, exact clear and stale fence');
 }finally{await browser.close();}
+
+// Owner maintenance panels: isolated browser scope and delayed writes.
+await import('./fleet-maintenance-scope.mjs');
+
+await import('./insurance-reminder-setting-scope.mjs');

@@ -67,6 +67,48 @@ try {
     if(await navigation.locator('.admin-nav-item').count()!==sections.length)
       throw Error(width+'px: missing navigation section(s)');
     const search = navigation.getByRole('searchbox',{name:'Поиск раздела администрации'});
+    // Work vocabulary must find the canonical section, not create new routes.
+    for (const [query,label] of [['  ОСАГО  ','Страхование и ТО'],['КАСКО','Страхование и ТО'],['техосмотр','Страхование и ТО'],['выдать   права','Регистрация и доступы'],['назначение ролей','Регистрация и доступы']]) {
+      await search.fill(query);
+      if(await navigation.locator('.admin-nav-item').count()!==1 || !await navigation.getByRole('button',{name:label,exact:true}).isVisible())
+        throw Error(width+'px: incorrect admin section alias '+query);
+    }
+    // Exact abbreviations and everyday work vocabulary should rank the intended route first.
+    for(const [query,label] of [['ТО','Страхование и ТО'],['страховка','Страхование и ТО'],['права выдать','Регистрация и доступы'],['ошибки','Журнал ошибок'],['тикеты','Обращения'],['диспетчер','Распределение']]){
+      await search.fill(query);
+      const first=navigation.locator('.admin-nav-item').first();
+      if(await first.getAttribute('aria-label')!==label)
+        throw Error(width+'px: incorrect top-ranked admin section '+query);
+    }
+    await search.fill('ТО');
+    if(await navigation.locator('.admin-nav-item').count()!==1)
+      throw Error(width+'px: short abbreviation must not match unrelated word fragments');
+    await search.fill('несуществующий раздел 123');
+    if(await navigation.locator('.admin-nav-item').count()!==0 || !await navigation.getByText('Ничего не найдено. Попробуйте другое слово.',{exact:true}).isVisible())
+      throw Error(width+'px: unknown query should show no results');
+    await search.fill('');
+    if(await navigation.locator('.admin-nav-item').count()!==sections.length)
+      throw Error(width+'px: clearing search must restore all sections');
+    // Keyboard selection focuses the destination, Back restores the source filter.
+    await search.fill('настройки');
+    await search.focus();
+    await page.keyboard.press('Tab');
+    const settings= navigation.getByRole('button',{name:'Настройки',exact:true});
+    if(!await settings.evaluate(el=>document.activeElement===el))
+      throw Error(width+'px: keyboard cannot reach filtered section');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/#\/admin\/section\/settings$/);
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('.admin-stage-head h2')
+      && document.activeElement?.textContent==='Настройки');
+    await page.goBack();
+    await page.waitForURL(/#\/admin\/section\/summary$/);
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('.admin-nav-search input')
+      && document.activeElement?.value==='настройки');
+    if(await navigation.locator('.admin-nav-item').count()!==1)
+      throw Error(width+'px: Back did not restore filtered navigation');
+    await search.fill('');
+    if(await navigation.locator('.admin-nav-item').count()!==sections.length)
+      throw Error(width+'px: restored search cannot be cleared');
     await search.fill('страхование');
     if(await navigation.locator('.admin-nav-item').count()!==1)
       throw Error(width+'px: section filtering does not work');

@@ -13,15 +13,14 @@ import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
 import { AdminLedgerReconciliation } from './adminLedgerReconciliation.tsx';
-import { useState } from 'react';
-import { useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { SupportQueue } from './support.tsx';
 import { Stats } from './stats.tsx';
 import { OpsDashboard, WorkerCommunications } from './ops.tsx';
 import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
 import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
-import { useLoad, useAction, Loading } from '../ui.tsx';
+import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
 
 type AdminSection = 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry';
@@ -60,23 +59,133 @@ const ADMIN_GROUPS: { name: string; items: AdminNavItem[] }[] = [
   ] },
 ];
 const ADMIN_SECTIONS: AdminSection[] = ADMIN_GROUPS.flatMap(group => group.items.map(item => item.id));
+// Search vocabulary is not a new navigation entry or permission.
+const ADMIN_SEARCH_ALIASES: Partial<Record<AdminSection,string>> = {
+  vehicleServices: 'осаго каско техосмотр технический осмотр страховой полис страховка страховки',
+  access: 'выдать права выдача прав назначить роль назначение ролей предоставление доступа',
+  diagnostics: 'ошибки сбой сбои журнал ошибок',
+  support: 'тикет тикеты обращения поддержка',
+  dispatch: 'диспетчер диспетчеризация распределение вызовов',
+};
+const normalizeAdminSearch=(value:string)=>value.toLocaleLowerCase('ru-RU').replace(/ё/g,'е').trim().replace(/\s+/g,' ');
+const adminSearchWords=(value:string)=>normalizeAdminSearch(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+function adminSearchRank(item:AdminNavItem, query:string):number {
+  const name=normalizeAdminSearch(item.name);
+  const description=normalizeAdminSearch(item.description);
+  const aliases=normalizeAdminSearch(ADMIN_SEARCH_ALIASES[item.id]??'');
+  const words=adminSearchWords(query);
+  if(!words.length)return 0;
+  if(name===query)return 1000;
+  const nameWords=adminSearchWords(name), aliasWords=adminSearchWords(aliases), descriptionWords=adminSearchWords(description);
+  let score=0;
+  for(const word of words){
+    if(nameWords.includes(word))score+=100;
+    else if(aliasWords.includes(word))score+=80;
+    else if(descriptionWords.includes(word))score+=60;
+    else if(word.length>=3&&name.includes(word))score+=30;
+    else if(word.length>=3&&aliases.includes(word))score+=20;
+    else if(word.length>=3&&description.includes(word))score+=10;
+    else return 0;
+  }
+  return score/words.length;
+}
+function filterAdminGroups(query:string){
+  if(!query)return ADMIN_GROUPS;
+  return ADMIN_GROUPS.map(group=>{
+    const ranked=group.items.map(item=>({item,score:adminSearchRank(item,query)}))
+      .filter(entry=>entry.score>0).sort((a,b)=>b.score-a.score);
+    return {name:group.name,items:ranked.map(entry=>entry.item),score:ranked[0]?.score??0};
+  }).filter(group=>group.score>0).sort((a,b)=>b.score-a.score);
+}
 
-export function Admin({ initialSection }: { initialSection?: string }) {
+
+// The browser history carries only an opaque marker; typed filters stay in
+// bounded memory and are discarded on session changes or a full reload.
+const adminNavMemory = new Map<string,{account:string;hash:string;filter:string}>();
+let adminPendingFocus:{account:string;hash:string}|null=null;
+const adminHistoryMarker='traksosAdminSectionNav';
+if(typeof window!=='undefined')window.addEventListener('traksos-auth-session-change',()=>{
+  adminNavMemory.clear();adminPendingFocus=null;
+});
+function restoreAdminSearch(account:string|null){
+  const key=history.state?.[adminHistoryMarker];
+  const saved=typeof key==='string'?adminNavMemory.get(key):undefined;
+  return saved&&saved.account===account&&saved.hash===location.hash?saved:null;
+}
+function rememberAdminSearch(account:string,filter:string){
+  const state=history.state&&typeof history.state==='object'?{...history.state}:{};
+  const previous=state[adminHistoryMarker];
+  if(typeof previous==='string')adminNavMemory.delete(previous);
+  delete state[adminHistoryMarker];
+  if(filter.trim()){
+    const key=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+    adminNavMemory.set(key,{account,hash:location.hash,filter});
+    if(adminNavMemory.size>40){
+      const oldest=adminNavMemory.keys().next().value;
+      if(oldest!==undefined)adminNavMemory.delete(oldest);
+    }
+    state[adminHistoryMarker]=key;
+  }
+  history.replaceState(state,'');
+}
+
+export function Admin(props: { initialSection?: string }) {
+  const account=useMe()?.me?.id??null;
+  return <ScopedAdmin key={account??''} {...props} account={account}/>;
+}
+function ScopedAdmin({ initialSection, account }: { initialSection?: string; account:string|null }) {
   const [tab, setTab] = useState<AdminSection>(() =>
     ADMIN_SECTIONS.includes(initialSection as AdminSection) ? initialSection as AdminSection : 'summary');
-  const [navOpen, setNavOpen] = useState(false);
-  const [filter, setFilter] = useState('');
+  const [restored]=useState(()=>restoreAdminSearch(account));
+  const [navOpen, setNavOpen] = useState(!!restored);
+  const [filter, setFilter] = useState(restored?.filter??'');
+  const invalidated=useRef(false);
+  useEffect(()=>{
+    const clear=()=>{invalidated.current=true;setFilter('');setNavOpen(false);};
+    window.addEventListener('traksos-auth-session-change',clear);
+    return ()=>window.removeEventListener('traksos-auth-session-change',clear);
+  },[]);
+  const searchRef=useRef<HTMLInputElement>(null);
+  const workRef=useRef<HTMLElement>(null);
+  const focusWork=()=>{
+    const section=workRef.current;
+    const heading=section?.querySelector<HTMLElement>('.admin-stage-head h2');
+    const target=heading?.getClientRects().length?heading:section;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',inline:'nearest'});
+  };
+  useEffect(()=>{
+    const focusSearch=!!restored&&restored.account===account&&restored.hash===location.hash;
+    const focusSection=adminPendingFocus?.account===account&&adminPendingFocus?.hash===location.hash;
+    adminPendingFocus=null;
+    if(!focusSearch&&!focusSection)return;
+    const frame=requestAnimationFrame(()=>{
+      if(invalidated.current)return;
+      if(focusSearch){
+        searchRef.current?.focus({preventScroll:true});
+        searchRef.current?.scrollIntoView({block:'center',inline:'nearest'});
+      }else focusWork();
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[account,restored]);
   const selected = ADMIN_GROUPS.flatMap(group => group.items).find(item => item.id === tab)!;
-  const search = filter.trim().toLocaleLowerCase('ru-RU');
-  const groups = ADMIN_GROUPS.map(group => ({...group, items: group.items.filter(item =>
-    !search || (item.name + ' ' + item.description).toLocaleLowerCase('ru-RU').includes(search))
-  })).filter(group => group.items.length > 0);
+  const search = normalizeAdminSearch(filter);
+  const groups = filterAdminGroups(search);
   const navigate = (id: AdminSection) => {
     // Route changes already remount Admin with a fresh initialSection in main.tsx.
     // Do not render a temporary tab before changing the hash: fast input would be
     // detached during that second mount (admin search losing what was typed).
+    const target='#/admin/section/'+id;
     setNavOpen(false);
-    location.hash = '#/admin/section/' + id;
+    if(location.hash===target){
+      requestAnimationFrame(focusWork);
+      return;
+    }
+    if(account&&!invalidated.current){
+      try{rememberAdminSearch(account,filter);}catch{/* Navigation must work even when history writes are unavailable. */}
+      adminPendingFocus={account,hash:target};
+    }
+    location.hash=target;
   };
   return (
     <main className="admin-workspace">
@@ -111,7 +220,7 @@ export function Admin({ initialSection }: { initialSection?: string }) {
           <div className="admin-nav-intro"><b>Управление TrakSOS</b><span>Все рабочие инструменты в одном месте</span></div>
           <label className="admin-nav-search"><span className="label">Быстрый поиск раздела</span>
             <input className="field" type="search" placeholder="Например, заявки или страхование"
-              aria-label="Поиск раздела администрации" value={filter} onChange={event => setFilter(event.target.value)} />
+              ref={searchRef} aria-label="Поиск раздела администрации" value={filter} onChange={event => setFilter(event.target.value)} />
           </label>
           {groups.map(group => <section className="admin-nav-group" key={group.name}>
             <h2>{group.name}</h2>
@@ -126,10 +235,10 @@ export function Admin({ initialSection }: { initialSection?: string }) {
           </section>)}
           {groups.length === 0 && <p className="admin-nav-no-results">Ничего не найдено. Попробуйте другое слово.</p>}
         </nav>
-        <section className="admin-stage" aria-label={'Рабочий раздел: ' + selected.name}>
+        <section ref={workRef} tabIndex={-1} className="admin-stage" aria-label={'Рабочий раздел: ' + selected.name}>
           <header className="admin-stage-head">
             <span className="admin-stage-kicker">РАБОЧИЙ РАЗДЕЛ · TRAKSOS</span>
-            <h2>{selected.name}</h2>
+            <h2 tabIndex={-1}>{selected.name}</h2>
             <p>{selected.description}</p>
           </header>
           <div className="admin-stage-content">

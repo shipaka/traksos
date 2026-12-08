@@ -3,6 +3,8 @@ import { TextDecoder } from 'node:util';
 
 // Research-only transport. Never merge with generic DTC records or publish via a public route.
 export const MINI_REFERENCE_MAX_BYTES = 32 * 1024 * 1024;
+// Offline CLI research validation only, not the signed/mobile delivery contract.
+export const MINI_RESEARCH_EXPORT_MAX_BYTES = 64 * 1024 * 1024;
 const MAX_ROWS = 100000;
 const FORMATS = new Set([
   'spn_fmi','literal','spn_component_only','manufacturer_spn_fmi','manufacturer_display_code','manufacturer_display_hex',
@@ -79,13 +81,21 @@ function compare(a: MiniReferenceRow,b: MiniReferenceRow): number {
   return 0;
 }
 export function parseMiniReferenceSnapshot(raw: Uint8Array, expectedSha256?: string): MiniReferenceSnapshot {
-  if(!raw.byteLength || raw.byteLength>MINI_REFERENCE_MAX_BYTES) fail('invalid payload size');
+  return parseSnapshot(raw, expectedSha256, false);
+}
+export function parseMiniResearchExport(raw: Uint8Array, expectedSha256?: string): MiniReferenceSnapshot {
+  return parseSnapshot(raw, expectedSha256, true);
+}
+function parseSnapshot(raw: Uint8Array, expectedSha256: string | undefined, offlineResearch: boolean): MiniReferenceSnapshot {
+  const maxBytes=offlineResearch ? MINI_RESEARCH_EXPORT_MAX_BYTES : MINI_REFERENCE_MAX_BYTES;
+  if(!raw.byteLength || raw.byteLength>maxBytes) fail('invalid payload size');
   const sha256=createHash('sha256').update(raw).digest('hex');
   if(expectedSha256!==undefined && (!/^[a-f0-9]{64}$/.test(expectedSha256) || expectedSha256!==sha256)) fail('checksum mismatch');
   const parsed: unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
   const root=objectWithKeys(parsed,['schema','publication','rowCount','rows']);
   if((root.schema!==1 && root.schema!==2) || root.publication!=='research_only') fail('unsupported schema or publication state');
   const schema=root.schema;
+  if(schema===1 && raw.byteLength>MINI_REFERENCE_MAX_BYTES) fail('invalid schema 1 payload size');
   const input=root.rows;
   if(!Array.isArray(input) || input.length<1 || input.length>MAX_ROWS || root.rowCount!==input.length) fail('row count mismatch');
   const keys=new Set<string>();

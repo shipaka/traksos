@@ -1,0 +1,3909 @@
+{
+  "schema": "research-staging-v1",
+  "date": "2026-12-07",
+  "claim": 7473165781,
+  "brand": "MAN",
+  "parent": "96a4d58ea06a8e4e63fb5795badd0081588cb667",
+  "publish": false,
+  "runtime_import": false,
+  "live_tx": false,
+  "sources": [
+    {
+      "id": "sd",
+      "url": "https://www.balticdiag.com/files/resources/MAN_fault_codes_truck_diagnostic.pdf",
+      "document": "MAN SD 812a en, 81.99596-4772, 02.2006",
+      "visual_pages": [
+        2,
+        63,
+        64,
+        65,
+        66,
+        76,
+        192,
+        193,
+        194
+      ],
+      "rights": "copyright MAN; retain limited factual index and page locators, not manual text"
+    },
+    {
+      "id": "t175",
+      "url": "https://www.scribd.com/document/811895942/MAN-EDC17",
+      "document": "T175 2nd edition",
+      "locator": "5.1.4, 5.5, 5.6",
+      "visual": false,
+      "rights": "HTML transcription; original not checked"
+    },
+    {
+      "id": "cm",
+      "url": "https://archive.commercialmotor.com/article/12th-july-2001/17/mans-evolution-in-a-single-generation",
+      "document": "Commercial Motor 12 July 2001",
+      "locator": "Evolution engines"
+    },
+    {
+      "id": "filter",
+      "url": "https://inlinefilters.co.uk/site-index/man/vehicles-index/",
+      "document": "aftermarket application index",
+      "locator": "L2000/M2000 and F2000 entries; not OEM proof"
+    },
+    {
+      "id": "legacy",
+      "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/MAN-L2000-M2000-F2000-construction-period-1992-2005.pdf",
+      "document": "L2000 M2000 F2000 construction period 1992–2005",
+      "status": "inaccessible; lead only"
+    },
+    {
+      "id": "ru",
+      "url": "https://mangruzovik.ru/load/man_tg_a_kody_oshibok_zbr_polnoe_opisanie/1-1-0-95",
+      "document": "Russian secondary ZBR listing",
+      "status": "conflict comparison only"
+    }
+  ],
+  "code_pointers": [
+    {
+      "id": "SD812A:FFR:3197",
+      "ecu": "FFR",
+      "code": "03197",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3198",
+      "ecu": "AST",
+      "code": "03198",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3198",
+      "ecu": "EBS",
+      "code": "03198",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3198",
+      "ecu": "FFR",
+      "code": "03198",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3199",
+      "ecu": "AST",
+      "code": "03199",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3199",
+      "ecu": "EBS",
+      "code": "03199",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EMOS:3199",
+      "ecu": "EMOS",
+      "code": "03199",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3199",
+      "ecu": "FFR",
+      "code": "03199",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3200",
+      "ecu": "EBS",
+      "code": "03200",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "not_fault",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3200",
+      "ecu": "ECAS",
+      "code": "03200",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3200",
+      "ecu": "FFR",
+      "code": "03200",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3201",
+      "ecu": "EBS",
+      "code": "03201",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS_K1:3201",
+      "ecu": "EBS_K1",
+      "code": "03201",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3201",
+      "ecu": "ECAS",
+      "code": "03201",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EHLA:3201",
+      "ecu": "EHLA",
+      "code": "03201",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3201",
+      "ecu": "FFR",
+      "code": "03201",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:OBDU:3201",
+      "ecu": "OBDU",
+      "code": "03201",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:3201",
+      "ecu": "ZBR2",
+      "code": "03201",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3202",
+      "ecu": "EBS",
+      "code": "03202",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3202",
+      "ecu": "ECAS",
+      "code": "03202",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EHLA:3202",
+      "ecu": "EHLA",
+      "code": "03202",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3202",
+      "ecu": "FFR",
+      "code": "03202",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3203",
+      "ecu": "EBS",
+      "code": "03203",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3203",
+      "ecu": "ECAS",
+      "code": "03203",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EHLA:3203",
+      "ecu": "EHLA",
+      "code": "03203",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3203",
+      "ecu": "FFR",
+      "code": "03203",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:OBDU:3203",
+      "ecu": "OBDU",
+      "code": "03203",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3204",
+      "ecu": "EBS",
+      "code": "03204",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3204",
+      "ecu": "ECAS",
+      "code": "03204",
+      "fmi": null,
+      "source": "sd",
+      "page": 63,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EHLA:3204",
+      "ecu": "EHLA",
+      "code": "03204",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3204",
+      "ecu": "FFR",
+      "code": "03204",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3204",
+      "ecu": "ZBRO",
+      "code": "03204",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3205",
+      "ecu": "EBS",
+      "code": "03205",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3205",
+      "ecu": "ECAS",
+      "code": "03205",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EHLA:3205",
+      "ecu": "EHLA",
+      "code": "03205",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3205",
+      "ecu": "FFR",
+      "code": "03205",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3205",
+      "ecu": "ZBRO",
+      "code": "03205",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3206",
+      "ecu": "EBS",
+      "code": "03206",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3206",
+      "ecu": "ECAS",
+      "code": "03206",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EHLA:3206",
+      "ecu": "EHLA",
+      "code": "03206",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3206",
+      "ecu": "FFR",
+      "code": "03206",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3206",
+      "ecu": "ZBRO",
+      "code": "03206",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3207",
+      "ecu": "EBS",
+      "code": "03207",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS_K1:3207",
+      "ecu": "EBS_K1",
+      "code": "03207",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3207",
+      "ecu": "ECAS",
+      "code": "03207",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EHLA:3207",
+      "ecu": "EHLA",
+      "code": "03207",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3207",
+      "ecu": "FFR",
+      "code": "03207",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3207",
+      "ecu": "ZBRO",
+      "code": "03207",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3208",
+      "ecu": "EBS",
+      "code": "03208",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3208",
+      "ecu": "ECAS",
+      "code": "03208",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EHLA:3208",
+      "ecu": "EHLA",
+      "code": "03208",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3208",
+      "ecu": "FFR",
+      "code": "03208",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3208",
+      "ecu": "ZBRO",
+      "code": "03208",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3209",
+      "ecu": "AST",
+      "code": "03209",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3209",
+      "ecu": "EBS",
+      "code": "03209",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS_K1:3209",
+      "ecu": "EBS_K1",
+      "code": "03209",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3209",
+      "ecu": "ECAS",
+      "code": "03209",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3209",
+      "ecu": "FFR",
+      "code": "03209",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3209",
+      "ecu": "ZBRO",
+      "code": "03209",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3210",
+      "ecu": "AST",
+      "code": "03210",
+      "fmi": null,
+      "source": "sd",
+      "page": 64,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3210",
+      "ecu": "EBS",
+      "code": "03210",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EMOS:3210",
+      "ecu": "EMOS",
+      "code": "03210",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3210",
+      "ecu": "FFR",
+      "code": "03210",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:OBDU:3210",
+      "ecu": "OBDU",
+      "code": "03210",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3211",
+      "ecu": "AST",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:CNG:3211",
+      "ecu": "CNG",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3211",
+      "ecu": "EBS",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EMOS:3211",
+      "ecu": "EMOS",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3211",
+      "ecu": "FFR",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:KSM:3211",
+      "ecu": "KSM",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:OBDU:3211",
+      "ecu": "OBDU",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:TPM:3211",
+      "ecu": "TPM",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3211",
+      "ecu": "ZBRO",
+      "code": "03211",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3212",
+      "ecu": "AST",
+      "code": "03212",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3212",
+      "ecu": "EBS",
+      "code": "03212",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3212",
+      "ecu": "ECAS",
+      "code": "03212",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3212",
+      "ecu": "FFR",
+      "code": "03212",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:OBDU:3212",
+      "ecu": "OBDU",
+      "code": "03212",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:TPM:3212",
+      "ecu": "TPM",
+      "code": "03212",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3213",
+      "ecu": "AST",
+      "code": "03213",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3213",
+      "ecu": "EBS",
+      "code": "03213",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3213",
+      "ecu": "FFR",
+      "code": "03213",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:TPM:3213",
+      "ecu": "TPM",
+      "code": "03213",
+      "fmi": null,
+      "source": "sd",
+      "page": 65,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3214",
+      "ecu": "AST",
+      "code": "03214",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3214",
+      "ecu": "EBS",
+      "code": "03214",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3214",
+      "ecu": "FFR",
+      "code": "03214",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:TPM:3214",
+      "ecu": "TPM",
+      "code": "03214",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3214",
+      "ecu": "ZBRO",
+      "code": "03214",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:AST:3215",
+      "ecu": "AST",
+      "code": "03215",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3215",
+      "ecu": "EBS",
+      "code": "03215",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3215",
+      "ecu": "FFR",
+      "code": "03215",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3215",
+      "ecu": "ZBRO",
+      "code": "03215",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3216",
+      "ecu": "EBS",
+      "code": "03216",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3216",
+      "ecu": "ECAS",
+      "code": "03216",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3216",
+      "ecu": "FFR",
+      "code": "03216",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3216",
+      "ecu": "ZBRO",
+      "code": "03216",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3217",
+      "ecu": "EBS",
+      "code": "03217",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ECAS:3217",
+      "ecu": "ECAS",
+      "code": "03217",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3217",
+      "ecu": "FFR",
+      "code": "03217",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3217",
+      "ecu": "ZBRO",
+      "code": "03217",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3218",
+      "ecu": "EBS",
+      "code": "03218",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3218",
+      "ecu": "FFR",
+      "code": "03218",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3218",
+      "ecu": "ZBRO",
+      "code": "03218",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3219",
+      "ecu": "EBS",
+      "code": "03219",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3219",
+      "ecu": "FFR",
+      "code": "03219",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3219",
+      "ecu": "ZBRO",
+      "code": "03219",
+      "fmi": null,
+      "source": "sd",
+      "page": 66,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3291",
+      "ecu": "FFR",
+      "code": "03291",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3292",
+      "ecu": "EBS",
+      "code": "03292",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3292",
+      "ecu": "FFR",
+      "code": "03292",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3293",
+      "ecu": "EBS",
+      "code": "03293",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3293",
+      "ecu": "FFR",
+      "code": "03293",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3294",
+      "ecu": "EBS",
+      "code": "03294",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3294",
+      "ecu": "FFR",
+      "code": "03294",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3295",
+      "ecu": "EBS",
+      "code": "03295",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3295",
+      "ecu": "FFR",
+      "code": "03295",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3296",
+      "ecu": "EBS",
+      "code": "03296",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3296",
+      "ecu": "FFR",
+      "code": "03296",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3297",
+      "ecu": "EBS",
+      "code": "03297",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3297",
+      "ecu": "FFR",
+      "code": "03297",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3298",
+      "ecu": "EBS",
+      "code": "03298",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3298",
+      "ecu": "FFR",
+      "code": "03298",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:CNG:3299",
+      "ecu": "CNG",
+      "code": "03299",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3299",
+      "ecu": "EBS",
+      "code": "03299",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3300",
+      "ecu": "EBS",
+      "code": "03300",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "not_fault",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:FFR:3300",
+      "ecu": "FFR",
+      "code": "03300",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:OBDU:3300",
+      "ecu": "OBDU",
+      "code": "03300",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:3300",
+      "ecu": "ZBR2",
+      "code": "03300",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:3300",
+      "ecu": "ZBRO",
+      "code": "03300",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:EBS:3301",
+      "ecu": "EBS",
+      "code": "03301",
+      "fmi": null,
+      "source": "sd",
+      "page": 76,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6006",
+      "ecu": "ZBR2",
+      "code": "06006",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6007",
+      "ecu": "ZBR2",
+      "code": "06007",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6008",
+      "ecu": "ZBR2",
+      "code": "06008",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6009",
+      "ecu": "ZBR2",
+      "code": "06009",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6010",
+      "ecu": "ZBR2",
+      "code": "06010",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6011",
+      "ecu": "ZBR2",
+      "code": "06011",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6012",
+      "ecu": "ZBR2",
+      "code": "06012",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6013",
+      "ecu": "ZBR2",
+      "code": "06013",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6014",
+      "ecu": "ZBR2",
+      "code": "06014",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6015",
+      "ecu": "ZBR2",
+      "code": "06015",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6016",
+      "ecu": "ZBR2",
+      "code": "06016",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6017",
+      "ecu": "ZBR2",
+      "code": "06017",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6018",
+      "ecu": "ZBR2",
+      "code": "06018",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6019",
+      "ecu": "ZBR2",
+      "code": "06019",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6020",
+      "ecu": "ZBR2",
+      "code": "06020",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6021",
+      "ecu": "ZBR2",
+      "code": "06021",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6022",
+      "ecu": "ZBR2",
+      "code": "06022",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6023",
+      "ecu": "ZBR2",
+      "code": "06023",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6024",
+      "ecu": "ZBR2",
+      "code": "06024",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6025",
+      "ecu": "ZBR2",
+      "code": "06025",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6026",
+      "ecu": "ZBR2",
+      "code": "06026",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6027",
+      "ecu": "ZBR2",
+      "code": "06027",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6028",
+      "ecu": "ZBR2",
+      "code": "06028",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6029",
+      "ecu": "ZBR2",
+      "code": "06029",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6030",
+      "ecu": "ZBR2",
+      "code": "06030",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6032",
+      "ecu": "ZBR2",
+      "code": "06032",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6033",
+      "ecu": "ZBR2",
+      "code": "06033",
+      "fmi": null,
+      "source": "sd",
+      "page": 192,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6034",
+      "ecu": "ZBR2",
+      "code": "06034",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6035",
+      "ecu": "ZBR2",
+      "code": "06035",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6036",
+      "ecu": "ZBR2",
+      "code": "06036",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6037",
+      "ecu": "ZBR2",
+      "code": "06037",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6038",
+      "ecu": "ZBR2",
+      "code": "06038",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6039",
+      "ecu": "ZBR2",
+      "code": "06039",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6040",
+      "ecu": "ZBR2",
+      "code": "06040",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6041",
+      "ecu": "ZBR2",
+      "code": "06041",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6042",
+      "ecu": "ZBR2",
+      "code": "06042",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6043",
+      "ecu": "ZBR2",
+      "code": "06043",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6044",
+      "ecu": "ZBR2",
+      "code": "06044",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6045",
+      "ecu": "ZBR2",
+      "code": "06045",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6046",
+      "ecu": "ZBR2",
+      "code": "06046",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6047",
+      "ecu": "ZBR2",
+      "code": "06047",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6048",
+      "ecu": "ZBR2",
+      "code": "06048",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6050",
+      "ecu": "ZBR2",
+      "code": "06050",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6051",
+      "ecu": "ZBR2",
+      "code": "06051",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6052",
+      "ecu": "ZBR2",
+      "code": "06052",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6053",
+      "ecu": "ZBR2",
+      "code": "06053",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6054",
+      "ecu": "ZBR2",
+      "code": "06054",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6055",
+      "ecu": "ZBR2",
+      "code": "06055",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6056",
+      "ecu": "ZBR2",
+      "code": "06056",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6057",
+      "ecu": "ZBR2",
+      "code": "06057",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6058",
+      "ecu": "ZBR2",
+      "code": "06058",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6059",
+      "ecu": "ZBR2",
+      "code": "06059",
+      "fmi": null,
+      "source": "sd",
+      "page": 193,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6060",
+      "ecu": "ZBR2",
+      "code": "06060",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6061",
+      "ecu": "ZBR2",
+      "code": "06061",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6062",
+      "ecu": "ZBR2",
+      "code": "06062",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6110",
+      "ecu": "ZBRO",
+      "code": "06110",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6111",
+      "ecu": "ZBRO",
+      "code": "06111",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6112",
+      "ecu": "ZBRO",
+      "code": "06112",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6113",
+      "ecu": "ZBRO",
+      "code": "06113",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6114",
+      "ecu": "ZBRO",
+      "code": "06114",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6115",
+      "ecu": "ZBRO",
+      "code": "06115",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6116",
+      "ecu": "ZBRO",
+      "code": "06116",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6117",
+      "ecu": "ZBRO",
+      "code": "06117",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6118",
+      "ecu": "ZBRO",
+      "code": "06118",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6121",
+      "ecu": "ZBRO",
+      "code": "06121",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6122",
+      "ecu": "ZBRO",
+      "code": "06122",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6123",
+      "ecu": "ZBRO",
+      "code": "06123",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6124",
+      "ecu": "ZBRO",
+      "code": "06124",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6125",
+      "ecu": "ZBRO",
+      "code": "06125",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6126",
+      "ecu": "ZBRO",
+      "code": "06126",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6127",
+      "ecu": "ZBRO",
+      "code": "06127",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBRO:6128",
+      "ecu": "ZBRO",
+      "code": "06128",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "status_or_diagnostic_field",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6202",
+      "ecu": "ZBR2",
+      "code": "06202",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6203",
+      "ecu": "ZBR2",
+      "code": "06203",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6204",
+      "ecu": "ZBR2",
+      "code": "06204",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6205",
+      "ecu": "ZBR2",
+      "code": "06205",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6206",
+      "ecu": "ZBR2",
+      "code": "06206",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6207",
+      "ecu": "ZBR2",
+      "code": "06207",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6208",
+      "ecu": "ZBR2",
+      "code": "06208",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6209",
+      "ecu": "ZBR2",
+      "code": "06209",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6250",
+      "ecu": "ZBR2",
+      "code": "06250",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6251",
+      "ecu": "ZBR2",
+      "code": "06251",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6280",
+      "ecu": "ZBR2",
+      "code": "06280",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6281",
+      "ecu": "ZBR2",
+      "code": "06281",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6302",
+      "ecu": "ZBR2",
+      "code": "06302",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6303",
+      "ecu": "ZBR2",
+      "code": "06303",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    },
+    {
+      "id": "SD812A:ZBR2:6304",
+      "ecu": "ZBR2",
+      "code": "06304",
+      "fmi": null,
+      "source": "sd",
+      "page": 194,
+      "status": "index_candidate",
+      "fitment_verified": false,
+      "publish": false
+    }
+  ],
+  "collisions": [
+    {
+      "code": "03198",
+      "ecus": [
+        "AST",
+        "EBS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03199",
+      "ecus": [
+        "AST",
+        "EBS",
+        "EMOS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03200",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03201",
+      "ecus": [
+        "EBS",
+        "EBS_K1",
+        "ECAS",
+        "EHLA",
+        "FFR",
+        "OBDU",
+        "ZBR2"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03202",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "EHLA",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03203",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "EHLA",
+        "FFR",
+        "OBDU"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03204",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "EHLA",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03205",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "EHLA",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03206",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "EHLA",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03207",
+      "ecus": [
+        "EBS",
+        "EBS_K1",
+        "ECAS",
+        "EHLA",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03208",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "EHLA",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03209",
+      "ecus": [
+        "AST",
+        "EBS",
+        "EBS_K1",
+        "ECAS",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03210",
+      "ecus": [
+        "AST",
+        "EBS",
+        "EMOS",
+        "FFR",
+        "OBDU"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03211",
+      "ecus": [
+        "AST",
+        "CNG",
+        "EBS",
+        "EMOS",
+        "FFR",
+        "KSM",
+        "OBDU",
+        "TPM",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03212",
+      "ecus": [
+        "AST",
+        "EBS",
+        "ECAS",
+        "FFR",
+        "OBDU",
+        "TPM"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03213",
+      "ecus": [
+        "AST",
+        "EBS",
+        "FFR",
+        "TPM"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03214",
+      "ecus": [
+        "AST",
+        "EBS",
+        "FFR",
+        "TPM",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03215",
+      "ecus": [
+        "AST",
+        "EBS",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03216",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03217",
+      "ecus": [
+        "EBS",
+        "ECAS",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03218",
+      "ecus": [
+        "EBS",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03219",
+      "ecus": [
+        "EBS",
+        "FFR",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03292",
+      "ecus": [
+        "EBS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03293",
+      "ecus": [
+        "EBS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03294",
+      "ecus": [
+        "EBS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03295",
+      "ecus": [
+        "EBS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03296",
+      "ecus": [
+        "EBS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03297",
+      "ecus": [
+        "EBS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03298",
+      "ecus": [
+        "EBS",
+        "FFR"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03299",
+      "ecus": [
+        "CNG",
+        "EBS"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    },
+    {
+      "code": "03300",
+      "ecus": [
+        "EBS",
+        "FFR",
+        "OBDU",
+        "ZBR2",
+        "ZBRO"
+      ],
+      "rule": "reject lookup without ECU namespace",
+      "publish": false
+    }
+  ],
+  "selected_contexts": [
+    {
+      "pointer": "SD812A:EBS:3201",
+      "summary": "Цепь колесного датчика A в модуле заднего левого колеса; не путать с другими вариантами оси.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:FFR:3201",
+      "summary": "Контекст сообщения ETC1 коробки передач; не диагноз воздушного фильтра.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:ZBR2:3201",
+      "summary": "Контекст контроля ограничения потока через воздушный фильтр.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:ECAS:3201",
+      "summary": "Клапанная цепь подвески задней оси слева.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:EBS:3214",
+      "summary": "Проверка зазора датчика B заднего левого модуля; конкретный датчик определить по схеме.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:FFR:3292",
+      "summary": "Внутренняя память FFR; проверить питание перед выводом о неисправности блока.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:EBS:3292",
+      "summary": "Несовместимость номинального напряжения модуля и контроллера; проверить артикулы, не подавать другое напряжение экспериментально.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:ZBR2:6022",
+      "summary": "Отсутствуют данные суммарного расхода топлива.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:ZBR2:6023",
+      "summary": "Нет сетевых данных часового расхода.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:ZBR2:6035",
+      "summary": "Отсутствует сообщение о питании автомобиля от EDC через FFR.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:ZBR2:6040",
+      "summary": "Отсутствуют сетевые данные нагрузки задней оси от тормозного блока.",
+      "publish": false
+    },
+    {
+      "pointer": "SD812A:ZBR2:6041",
+      "summary": "Нет сетевой информации о массе от ECAS.",
+      "publish": false
+    }
+  ],
+  "edc17": [
+    {
+      "id": "T175-EDC17-4365-8",
+      "ecu": "EDC17",
+      "spn": 4365,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4366-8",
+      "ecu": "EDC17",
+      "spn": 4366,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4377-8",
+      "ecu": "EDC17",
+      "spn": 4377,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4374-8",
+      "ecu": "EDC17",
+      "spn": 4374,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3822-4",
+      "ecu": "EDC17",
+      "spn": 3822,
+      "fmi": 4,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3830-4",
+      "ecu": "EDC17",
+      "spn": 3830,
+      "fmi": 4,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4058-4",
+      "ecu": "EDC17",
+      "spn": 4058,
+      "fmi": 4,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3053-4",
+      "ecu": "EDC17",
+      "spn": 3053,
+      "fmi": 4,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4059-8",
+      "ecu": "EDC17",
+      "spn": 4059,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4060-8",
+      "ecu": "EDC17",
+      "spn": 4060,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4559-8",
+      "ecu": "EDC17",
+      "spn": 4559,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4562-8",
+      "ecu": "EDC17",
+      "spn": 4562,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3057-4",
+      "ecu": "EDC17",
+      "spn": 3057,
+      "fmi": 4,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4444-8",
+      "ecu": "EDC17",
+      "spn": 4444,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3819-8",
+      "ecu": "EDC17",
+      "spn": 3819,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3819-4",
+      "ecu": "EDC17",
+      "spn": 3819,
+      "fmi": 4,
+      "source": "t175",
+      "locator": "5.5/5.6 network troubleshooting; exact row to verify",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-4058-8",
+      "ecu": "EDC17",
+      "spn": 4058,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5 D08",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3919-8",
+      "ecu": "EDC17",
+      "spn": 3919,
+      "fmi": 8,
+      "source": "t175",
+      "locator": "5.5 D08",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3055-4",
+      "ecu": "EDC17",
+      "spn": 3055,
+      "fmi": 4,
+      "source": "t175",
+      "locator": "5.6 D20/D26",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    },
+    {
+      "id": "T175-EDC17-3056-4",
+      "ecu": "EDC17",
+      "spn": 3056,
+      "fmi": 4,
+      "source": "t175",
+      "locator": "5.6 D20/D26",
+      "status": "observed_in_multi_fault_matrix_not_single_code_definition",
+      "publish": false,
+      "fitment_verified": false
+    }
+  ],
+  "patterns": [
+    {
+      "id": "pattern-1",
+      "engine": "D08",
+      "context": "EGR to NOx I network",
+      "pairs": [
+        "T175-EDC17-4365-8",
+        "T175-EDC17-4366-8",
+        "T175-EDC17-4377-8",
+        "T175-EDC17-4374-8",
+        "T175-EDC17-3822-4",
+        "T175-EDC17-3830-4",
+        "T175-EDC17-4058-4",
+        "T175-EDC17-3053-4",
+        "T175-EDC17-4059-8",
+        "T175-EDC17-4060-8",
+        "T175-EDC17-4559-8",
+        "T175-EDC17-4562-8",
+        "T175-EDC17-3057-4",
+        "T175-EDC17-4444-8"
+      ],
+      "source": "t175",
+      "locator": "5.5",
+      "publish": false,
+      "scope": "observational; no induced faults or commands"
+    },
+    {
+      "id": "pattern-2",
+      "engine": "D08",
+      "context": "exhaust CAN global fault",
+      "pairs": [
+        "T175-EDC17-3819-8"
+      ],
+      "source": "t175",
+      "locator": "5.5",
+      "publish": false,
+      "scope": "observational; no induced faults or commands"
+    },
+    {
+      "id": "pattern-3",
+      "engine": "D08",
+      "context": "EGR wiring alternate observation",
+      "pairs": [
+        "T175-EDC17-3819-4"
+      ],
+      "source": "t175",
+      "locator": "5.5",
+      "publish": false,
+      "scope": "observational; no induced faults or commands"
+    },
+    {
+      "id": "pattern-4",
+      "engine": "D08",
+      "context": "DEF tank combination sensor supply",
+      "pairs": [
+        "T175-EDC17-4058-4",
+        "T175-EDC17-3053-4"
+      ],
+      "source": "t175",
+      "locator": "5.5",
+      "publish": false,
+      "scope": "observational; no induced faults or commands"
+    },
+    {
+      "id": "pattern-5",
+      "engine": "D20/D26",
+      "context": "CATV/EGR network context",
+      "pairs": [
+        "T175-EDC17-3055-4",
+        "T175-EDC17-3056-4",
+        "T175-EDC17-3057-4",
+        "T175-EDC17-4444-8"
+      ],
+      "source": "t175",
+      "locator": "5.6",
+      "publish": false,
+      "scope": "observational; no induced faults or commands"
+    },
+    {
+      "id": "pattern-6",
+      "engine": "D20/D26",
+      "context": "NOx I supply observation",
+      "pairs": [
+        "T175-EDC17-3822-4"
+      ],
+      "source": "t175",
+      "locator": "5.6",
+      "publish": false,
+      "scope": "observational; no induced faults or commands"
+    },
+    {
+      "id": "pattern-7",
+      "engine": "D20/D26",
+      "context": "thermocouple supply observation",
+      "pairs": [
+        "T175-EDC17-4559-8",
+        "T175-EDC17-4562-8"
+      ],
+      "source": "t175",
+      "locator": "5.6",
+      "publish": false,
+      "scope": "observational; no induced faults or commands"
+    },
+    {
+      "id": "pattern-8",
+      "engine": "D20/D26",
+      "context": "DEF tank sensor supply observation",
+      "pairs": [
+        "T175-EDC17-4058-4",
+        "T175-EDC17-3053-4"
+      ],
+      "source": "t175",
+      "locator": "5.6",
+      "publish": false,
+      "scope": "observational; no induced faults or commands"
+    }
+  ],
+  "configs": [
+    {
+      "id": "LEGACY-1",
+      "family": "F2000 Evolution",
+      "badge": "23.403FNL",
+      "engine": "D2866LF20",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 23.403FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-2",
+      "family": "F2000 Evolution",
+      "badge": "23.414F",
+      "engine": "D2866LF31",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 23.414F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-3",
+      "family": "F2000 Evolution",
+      "badge": "23.463FNL",
+      "engine": "D2876LF02",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 23.463FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-4",
+      "family": "F2000 Evolution",
+      "badge": "23.464F",
+      "engine": "D2876LF06",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 23.464F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-5",
+      "family": "F2000 Evolution",
+      "badge": "24.293FNL",
+      "engine": "D2865LF24",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 24.293FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-6",
+      "family": "F2000 Evolution",
+      "badge": "24.314F",
+      "engine": "D2866LF34",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 24.314F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-7",
+      "family": "F2000 Evolution",
+      "badge": "24.323FNL",
+      "engine": "D2865LF23",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 24.323FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-8",
+      "family": "F2000 Evolution",
+      "badge": "24.343FNL",
+      "engine": "D2865LF21",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 24.343FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-9",
+      "family": "F2000 Evolution",
+      "badge": "24.364F",
+      "engine": "D2866LF35",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 24.364F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-10",
+      "family": "F2000 Evolution",
+      "badge": "24.373FNL",
+      "engine": "D2866LF21",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 24.373FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-11",
+      "family": "F2000 Evolution",
+      "badge": "24.403FNL",
+      "engine": "D2866LF20",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 24.403FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-12",
+      "family": "F2000 Evolution",
+      "badge": "24.414F",
+      "engine": "D2866LF31",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 24.414F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-13",
+      "family": "F2000 Evolution",
+      "badge": "24.423FNL",
+      "engine": "D2866LF22",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 24.423FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-14",
+      "family": "F2000 Evolution",
+      "badge": "24.463FNL",
+      "engine": "D2876LF02",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 24.463FNL",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-15",
+      "family": "F2000 Evolution",
+      "badge": "24.464F",
+      "engine": "D2876LF06",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 24.464F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-16",
+      "family": "F2000 Evolution",
+      "badge": "26.603DF",
+      "engine": "D2840LF20",
+      "source": "filter",
+      "year": 1996,
+      "locator": "F2000 Evolution 26.603DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-17",
+      "family": "F2000 Evolution",
+      "badge": "26.604DF",
+      "engine": "D2840LF21",
+      "source": "filter",
+      "year": 1999,
+      "locator": "F2000 Evolution 26.604DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-18",
+      "family": "F2000 Evolution",
+      "badge": "27.273DF",
+      "engine": "D2865LF22",
+      "source": "filter",
+      "year": 1995,
+      "locator": "F2000 Evolution 27.273DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-19",
+      "family": "F2000 Evolution",
+      "badge": "27.293DF",
+      "engine": "D2865LF20",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 27.293DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-20",
+      "family": "F2000 Evolution",
+      "badge": "27.314F",
+      "engine": "D2866LF34",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 27.314F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-21",
+      "family": "F2000 Evolution",
+      "badge": "27.323DF",
+      "engine": "D2865LF23",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 27.323DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-22",
+      "family": "F2000 Evolution",
+      "badge": "27.343DF",
+      "engine": "D2865LF21",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 27.343DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-23",
+      "family": "F2000 Evolution",
+      "badge": "27.364F",
+      "engine": "D2866LF35",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 27.364F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-24",
+      "family": "F2000 Evolution",
+      "badge": "27.373DF",
+      "engine": "D2866LF21",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 27.373DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-25",
+      "family": "F2000 Evolution",
+      "badge": "27.403DF",
+      "engine": "D2866LF20",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 27.403DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-26",
+      "family": "F2000 Evolution",
+      "badge": "27.414F",
+      "engine": "D2866LF31",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 27.414F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-27",
+      "family": "F2000 Evolution",
+      "badge": "27.423DF",
+      "engine": "D2866LF22",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 27.423DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-28",
+      "family": "F2000 Evolution",
+      "badge": "27.463DF",
+      "engine": "D2876LF02",
+      "source": "filter",
+      "year": 1994,
+      "locator": "F2000 Evolution 27.463DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-29",
+      "family": "F2000 Evolution",
+      "badge": "27.464F",
+      "engine": "D2876LF06",
+      "source": "filter",
+      "year": 1998,
+      "locator": "F2000 Evolution 27.464F",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-30",
+      "family": "F2000 Evolution",
+      "badge": "27.603DF",
+      "engine": "D2840LF20",
+      "source": "filter",
+      "year": 1996,
+      "locator": "F2000 Evolution 27.603DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-31",
+      "family": "F2000 Evolution",
+      "badge": "27.604DF",
+      "engine": "D2840LF21",
+      "source": "filter",
+      "year": 1999,
+      "locator": "F2000 Evolution 27.604DF",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-32",
+      "family": "L2000",
+      "badge": "8.224",
+      "engine": "D0826LF03",
+      "source": "filter",
+      "year": 1995,
+      "locator": "L2000 8.224",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-33",
+      "family": "L2000",
+      "badge": "8.225",
+      "engine": "D0836",
+      "source": "filter",
+      "year": 2001,
+      "locator": "L2000 8.225",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-34",
+      "family": "L2000",
+      "badge": "9.145",
+      "engine": "D0834",
+      "source": "filter",
+      "year": 2001,
+      "locator": "L2000 9.145",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-35",
+      "family": "L2000",
+      "badge": "9.153",
+      "engine": "D0824LFL01/05",
+      "source": "filter",
+      "year": 1993,
+      "locator": "L2000 9.153",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-36",
+      "family": "L2000",
+      "badge": "9.163",
+      "engine": "D0824LFL02/06",
+      "source": "filter",
+      "year": 1994,
+      "locator": "L2000 9.163",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-37",
+      "family": "M2000",
+      "badge": "12.145",
+      "engine": "D0834",
+      "source": "filter",
+      "year": 2001,
+      "locator": "M2000 12.145",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-38",
+      "family": "M2000",
+      "badge": "12.185",
+      "engine": "D0834",
+      "source": "filter",
+      "year": 2001,
+      "locator": "M2000 12.185",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-39",
+      "family": "M2000",
+      "badge": "14.185",
+      "engine": "D0834",
+      "source": "filter",
+      "year": 2001,
+      "locator": "M2000 14.185",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-40",
+      "family": "M2000",
+      "badge": "15.185",
+      "engine": "D0834",
+      "source": "filter",
+      "year": 2001,
+      "locator": "M2000 15.185",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-41",
+      "family": "M2000",
+      "badge": "26.284",
+      "engine": "D0836LFL01",
+      "source": "filter",
+      "year": 1999,
+      "locator": "M2000 26.284",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-42",
+      "family": "M2000",
+      "badge": "ME220B",
+      "engine": "D0836",
+      "source": "filter",
+      "year": 2000,
+      "locator": "M2000 ME220B",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-43",
+      "family": "M2000",
+      "badge": "ME250B",
+      "engine": "D0836",
+      "source": "filter",
+      "year": 2000,
+      "locator": "M2000 ME250B",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-44",
+      "family": "M2000",
+      "badge": "ME280B",
+      "engine": "D0836",
+      "source": "filter",
+      "year": 2000,
+      "locator": "M2000 ME280B",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-45",
+      "family": "M2000",
+      "badge": "12.264",
+      "engine": "D0826LF17",
+      "source": "filter",
+      "year": 1998,
+      "locator": "M2000 12.264",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-46",
+      "family": "M2000",
+      "badge": "12.284",
+      "engine": "D0836LF",
+      "source": "filter",
+      "year": 1998,
+      "locator": "M2000 12.284",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-47",
+      "family": "M2000",
+      "badge": "14.284",
+      "engine": "D0836LF01",
+      "source": "filter",
+      "year": 1998,
+      "locator": "M2000 14.284",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-48",
+      "family": "M2000",
+      "badge": "15.264",
+      "engine": "D0826LFL09",
+      "source": "filter",
+      "year": 1995,
+      "locator": "M2000 15.264",
+      "note": null,
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-49",
+      "family": "L2000/M2000",
+      "badge": "Evolution family",
+      "engine": "D0824",
+      "source": "cm",
+      "year": null,
+      "locator": "L2000/M2000 Evolution family",
+      "note": "Euro2 mechanical distributor pump",
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-50",
+      "family": "L2000/M2000",
+      "badge": "Evolution family",
+      "engine": "D0826",
+      "source": "cm",
+      "year": null,
+      "locator": "L2000/M2000 Evolution family",
+      "note": "Euro2 mechanical distributor pump",
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-51",
+      "family": "L2000/M2000",
+      "badge": "Evolution family",
+      "engine": "D0834",
+      "source": "cm",
+      "year": null,
+      "locator": "L2000/M2000 Evolution family",
+      "note": "Euro3 electronic VP44",
+      "ecu_verified": false,
+      "publish": false
+    },
+    {
+      "id": "LEGACY-52",
+      "family": "L2000/M2000",
+      "badge": "Evolution family",
+      "engine": "D0836",
+      "source": "cm",
+      "year": null,
+      "locator": "L2000/M2000 Evolution family",
+      "note": "Euro3 electronic VP44",
+      "ecu_verified": false,
+      "publish": false
+    }
+  ],
+  "triage": [
+    {
+      "id": "ffr-etc",
+      "scope": "FFR / AST",
+      "guide": "При сетевых ошибках коробки сохранить список блоков, фактическую передачу и напряжение; различить ошибку источника и принимающего блока. Не включать передачу для эксперимента.",
+      "publish": false
+    },
+    {
+      "id": "ebs-wheel",
+      "scope": "EBS / EBS_K1",
+      "guide": "При красном предупреждении прекратить движение безопасно. Проверить датчик, задающий диск, проводку и загрязнение с учетом оси и типа датчика. Не переносить сопротивление между активными и пассивными датчиками.",
+      "publish": false
+    },
+    {
+      "id": "ebs-module",
+      "scope": "EBS",
+      "guide": "Сверить питание, артикул и конфигурацию модуля; проверку давления проводить штатным оборудованием. Не выполнять принудительное управление клапанами.",
+      "publish": false
+    },
+    {
+      "id": "ecas",
+      "scope": "ECAS",
+      "guide": "До осмотра надежно зафиксировать автомобиль, исключить нахождение под неподдерживаемой пневмоподвеской. Проверить питание и конкретную клапанную ветвь.",
+      "publish": false
+    },
+    {
+      "id": "ehla",
+      "scope": "EHLA",
+      "guide": "Уточнить установленную гидравлическую систему; проверить питание и разъем только по ее схеме. Не активировать клапаны из приложения.",
+      "publish": false
+    },
+    {
+      "id": "zbr-fuel",
+      "scope": "ZBR2 06022/06023",
+      "guide": "Если исчез расход, проверить наличие параметра в источнике EDC, затем передачу через FFR и ZBR; не начинать с замены датчика уровня топлива.",
+      "publish": false
+    },
+    {
+      "id": "zbr-power",
+      "scope": "ZBR2 06035",
+      "guide": "Сопоставить напряжение на аккумуляторах и питание каждого блока под нагрузкой с сетевым значением; проверить падение напряжения и массы.",
+      "publish": false
+    },
+    {
+      "id": "network",
+      "scope": "ZBR2 / FFR",
+      "guide": "Различить T-CAN, I-CAN и CAN выпуска; по отсутствующим сообщениям искать общий источник. Не использовать универсальный пин-аут.",
+      "publish": false
+    },
+    {
+      "id": "ffr-memory",
+      "scope": "FFR 03291–03298",
+      "guide": "Проверить стабильность питания, историю запуска и связанные ошибки. Внутренний код не является самостоятельным основанием перепрограммировать или заменить блок.",
+      "publish": false
+    },
+    {
+      "id": "edc17-nox",
+      "scope": "EDC17",
+      "guide": "Сопоставить ошибки связи с составом сети конкретного двигателя; проверить питание NOx и состояние разъемов при безопасной температуре.",
+      "publish": false
+    },
+    {
+      "id": "edc17-def",
+      "scope": "EDC17",
+      "guide": "При ошибках комбинированного датчика DEF отличать подставленные значения от фактических; не делать вывод о реальном уровне только по дисплею.",
+      "publish": false
+    },
+    {
+      "id": "legacy-fuel",
+      "scope": "L2000/M2000",
+      "guide": "Определить механический или электронный ТНВД по шильдику; не применять методы Common Rail к распределительному насосу.",
+      "publish": false
+    },
+    {
+      "id": "old-f2000",
+      "scope": "F2000",
+      "guide": "Идентифицировать двигатель и топливную аппаратуру по табличке. Совпадающая мощность не подтверждает одинаковые блок и проводку.",
+      "publish": false
+    },
+    {
+      "id": "tpm",
+      "scope": "TPM",
+      "guide": "Осмотреть шину и проверить давление независимым манометром; при повреждении или потере давления не продолжать эксплуатацию до проверки.",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "SD812a is a historical 2006 edition, not EDC17 or all TG vehicles.",
+    "Do not import no-fault/status rows as active errors.",
+    "FMI not supplied by SD index; do not infer.",
+    "ZBR2 06009/06010 retarder message names and 06054–06057 secondary Russian source disagree with OEM page 193; OEM pointers retained, no automatic translation merge.",
+    "T175 HTML not visually validated; A34/A47 vs A34/C47 vs 134/147 transcription conflict, do not export pinout.",
+    "D08 and D20/D26 network component sequence differs; verify diagram and VIN.",
+    "T175 matrix observations are not individual definitive diagnostic meanings.",
+    "Aftermarket legacy model fitment and year only leads; exact variant and market unresolved.",
+    "TGA exact configuration, MS5 flash, original EDC17 PDF and numeric measurements remain gaps.",
+    "Rights, exact ECU, main and cross-branch dedup, CI and import pending."
+  ]
+}

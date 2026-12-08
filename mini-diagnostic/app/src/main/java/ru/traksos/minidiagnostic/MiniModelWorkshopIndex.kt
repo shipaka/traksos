@@ -10,6 +10,100 @@ internal data class MiniWorkshopParameter(
 )
 internal object MiniModelWorkshopIndex {
     private val systems:Map<String,TruckSystem> = buildMap {
+        put("IVECO_STRALIS_2008_MS62_P142V63",TruckSystem.ENGINE)
+        put("IVECO_EUROCARGO_TECTOR_EDC7_SW33_1",TruckSystem.ENGINE)
+        put("IVECO_LA_EDC7UC31_ET_TN_440_24",TruckSystem.ENGINE)
+        put("IVECO_LA_WABCO_D_ET_TN_440_24",TruckSystem.BRAKES)
+        put("IVECO_LA_DCU15_V74_ET_TN_440_24",TruckSystem.AFTERTREATMENT)
+        put("IVECO_LA_MET_ET_TN_440_24",TruckSystem.BODY)
+        put("IVECO_LA_CLC_ET_TN_440_24",TruckSystem.BODY)
+        put("IVECO_LA_IBC2_ET_TN_440_24",TruckSystem.BODY)
+        put("IVECO_LA_IBC3_ET_TN_440_24",TruckSystem.BODY)
+        put("IVECO_LA_EST42_ET_TN_440_24",TruckSystem.RETARDER)
+        put("SCANIA_EMS_PDE_R6",TruckSystem.ENGINE)
+        put("SCANIA_EMS_RAIL_REF",TruckSystem.ENGINE)
+        put("SCANIA_EMS_SUPPLY_REF",TruckSystem.ENGINE)
+        put("SCANIA_EMS_2098_AIR_REF",TruckSystem.ENGINE)
+        put("SCANIA_EMS_2089_AIR_REF",TruckSystem.ENGINE)
+        put("SCANIA_OPTICRUISE_1995",TruckSystem.TRANSMISSION)
+        put("SCANIA_GMS_1548413",TruckSystem.TRANSMISSION)
+        put("SCANIA_GMS_ALLISON_REF",TruckSystem.TRANSMISSION)
+        put("SCANIA_EBS2_BLINK",TruckSystem.BRAKES)
+        put("SCANIA_BMS_2065508",TruckSystem.BRAKES)
+        put("SCANIA_APS_LEGACY",TruckSystem.BRAKES)
+        put("SCANIA_EMS_NOX_INFO_R6",TruckSystem.AFTERTREATMENT)
+        put("SCANIA_EEC3_LEGACY",TruckSystem.AFTERTREATMENT)
+        put("SCANIA_SMS_6_REF",TruckSystem.SUSPENSION)
+        put("SCANIA_SMS_3_REF",TruckSystem.SUSPENSION)
+        put("SCANIA_ICL2_R12",TruckSystem.INSTRUMENTS)
+        put("SCANIA_ICL_LEGACY_REF",TruckSystem.INSTRUMENTS)
+        put("SCANIA_COO_LEGACY",TruckSystem.VEHICLE_CONTROL)
+        put("SCANIA_BWS_R13",TruckSystem.BODY)
+        put("SCANIA_VIS_CUV_R13",TruckSystem.BODY)
+        put("SCANIA_AHS_ATA_R12",TruckSystem.BODY)
+        put("SCANIA_CCS_ACC_R11",TruckSystem.BODY)
+        put("SCANIA_AHS_CTS_R11",TruckSystem.BODY)
+        put("SCANIA_RET_4_BLINK",TruckSystem.RETARDER)
+        put("SCANIA_RET_1548413",TruckSystem.RETARDER)
+        put("VOLVO_D16A_EDC_SAMPLE",TruckSystem.ENGINE)
+        put("VOLVO_FH16_2010_OPUS_ENGINE",TruckSystem.ENGINE)
+        put("VOLVO_VECTRO2_COMMON",TruckSystem.ENGINE)
+        put("VOLVO_VECTRO2_D7C",TruckSystem.ENGINE)
+        put("VOLVO_VECTRO2_D12BC",TruckSystem.ENGINE)
+        put("VOLVO_VECTRO2_D7C_D12C",TruckSystem.ENGINE)
+        put("VOLVO_VECTRO2_D12B",TruckSystem.ENGINE)
+        put("VOLVO_D12A_BLINK_SECONDARY",TruckSystem.ENGINE)
+        put("VOLVO_TD_EDC_SECONDARY",TruckSystem.ENGINE)
+        put("VOLVO_TD122FS_EDC_SECONDARY",TruckSystem.ENGINE)
+        put("VOLVO_FL6_D6B_FST23104",TruckSystem.ENGINE)
+        put("VOLVO_D6B_FUEL_SECONDARY",TruckSystem.ENGINE)
+        put("VOLVO_D6B_D7C_D10B_D12C_FUEL_SECONDARY",TruckSystem.ENGINE)
+        put("VOLVO_CR_K40914241_NA",TruckSystem.ENGINE)
+        put("VOLVO_CR_FILTER_K01029637_NA",TruckSystem.ENGINE)
+        put("VOLVO_ECM_FSB284064_NA",TruckSystem.ENGINE)
+        put("VOLVO_EMS_SECONDARY_FUEL_SENSORS",TruckSystem.ENGINE)
+        put("VOLVO_FUEL_RD19026",TruckSystem.ENGINE)
+        put("VOLVO_RAIL_FSB284070",TruckSystem.ENGINE)
+        put("VOLVO_FH4_2014_AUTOCOM_EMS",TruckSystem.ENGINE)
+        put("VOLVO_EECU_284_102_08",TruckSystem.ENGINE)
+        put("VOLVO_EECU_D9A_D12D_D16C",TruckSystem.ENGINE)
+        put("VOLVO_EPRV_RD24041",TruckSystem.ENGINE)
+        put("VOLVO_EGR_RD20008",TruckSystem.ENGINE)
+        put("VOLVO_FH16_2010_OPUS_TRANSMISSION",TruckSystem.TRANSMISSION)
+        put("VOLVO_ISHIFT_AMTF_CAL_2022",TruckSystem.TRANSMISSION)
+        put("VOLVO_ISHIFT_AMTDF_X1_2021",TruckSystem.TRANSMISSION)
+        put("VOLVO_ISHIFT_TECU_HARNESS_2022",TruckSystem.TRANSMISSION)
+        put("VOLVO_ISHIFT_CCA_2021",TruckSystem.TRANSMISSION)
+        put("VOLVO_ISHIFT_CLUTCH_PROTECTION_2021",TruckSystem.TRANSMISSION)
+        put("VOLVO_ISHIFT_IMPACT_2025_SECONDARY",TruckSystem.TRANSMISSION)
+        put("VOLVO_ISHIFT_430_13_01_NA",TruckSystem.TRANSMISSION)
+        put("VOLVO_MID185_APM_SECONDARY",TruckSystem.BRAKES)
+        put("VOLVO_MID136_WHEEL_ACU",TruckSystem.BRAKES)
+        put("VOLVO_MID136_ABS_ACU",TruckSystem.BRAKES)
+        put("VOLVO_MID136_EBS_ACU",TruckSystem.BRAKES)
+        put("VOLVO_ACM_FSB284064_NA",TruckSystem.AFTERTREATMENT)
+        put("VOLVO_ACM_RD21001",TruckSystem.AFTERTREATMENT)
+        put("VOLVO_ACM_PCODE_SECONDARY",TruckSystem.AFTERTREATMENT)
+        put("VOLVO_DEF_RD21038",TruckSystem.AFTERTREATMENT)
+        put("VOLVO_EGT_RD17026",TruckSystem.AFTERTREATMENT)
+        put("VOLVO_ECS_MID150_SECONDARY",TruckSystem.SUSPENSION)
+        put("VOLVO_FH16_2010_OPUS_INSTRUMENT",TruckSystem.INSTRUMENTS)
+        put("VOLVO_MID220_TACHO_SECONDARY",TruckSystem.INSTRUMENTS)
+        put("VOLVO_MID140_GROUP28_NA",TruckSystem.INSTRUMENTS)
+        put("VOLVO_FH16_2010_OPUS_VECU",TruckSystem.VEHICLE_CONTROL)
+        put("VOLVO_FH4_2014_AUTOCOM_VMCU",TruckSystem.VEHICLE_CONTROL)
+        put("VOLVO_MID163_IMMO_SECONDARY",TruckSystem.VEHICLE_CONTROL)
+        put("VOLVO_MID144_FH_SECONDARY",TruckSystem.VEHICLE_CONTROL)
+        put("VOLVO_FH16_2010_OPUS_LIGHTING",TruckSystem.BODY)
+        put("VOLVO_FH4_2014_AUTOCOM_CIOM",TruckSystem.BODY)
+        put("VOLVO_FH4_2014_AUTOCOM_RCIOM",TruckSystem.BODY)
+        put("VOLVO_FH4_2014_AUTOCOM_TGW",TruckSystem.BODY)
+        put("VOLVO_MID146_GROUP87_NA",TruckSystem.BODY)
+        put("VOLVO_MID249_BBM_SECONDARY",TruckSystem.BODY)
+        put("VOLVO_MID216_LAMPS_SECONDARY",TruckSystem.BODY)
+        put("VOLVO_LCM_23078912_NA",TruckSystem.BODY)
+        put("VOLVO_VHD_LCM_2021_NA",TruckSystem.BODY)
+        put("VOLVO_MID222_RETARDER_SECONDARY",TruckSystem.RETARDER)
         put("SHACMAN_MISC_NBR_REFERENCE",TruckSystem.UNKNOWN)
         put("SHACMAN_STEERING_NBR_REFERENCE",TruckSystem.VEHICLE_CONTROL)
         put("SHACMAN_MOTOR_CONTROLLER_NBR_REFERENCE",TruckSystem.VEHICLE_CONTROL)
@@ -63,13 +157,48 @@ internal object MiniModelWorkshopIndex {
         val refs=MiniModelCoverageIndex.forTruck(maker,model).scopedCodes
         return families.filter{f->refs.any{ref->ref.key==f.key && f.rows.any{it.family==ref.key && it.scope==ref.scope}}}.map{it.key}.toSet()
     }
-    // Make-level candidates are not model evidence or an automatic ECU selection.
+    // Browse by named make/aggregate families; these are candidates, not fitment.
+    private val makePrefixes=mapOf(
+        "Volvo" to setOf("VOLVO_"), "Scania" to setOf("SCANIA_"),
+        "Mercedes-Benz" to setOf("MB_"), "MAN" to setOf("MAN_"),
+        "IVECO" to setOf("IVECO_"), "DAF" to setOf("DAF_"),
+        "Renault Trucks" to setOf("RENAULT_"), "КамАЗ" to setOf("KAMAZ_"),
+        "МАЗ" to setOf("MAZ_","YAMZ_"), "Shacman" to setOf("SHACMAN_"),
+        "HOWO" to setOf("SINOTRUK_"), "SITRAK" to setOf("SINOTRUK_"),
+        "Dongfeng" to setOf("DONGFENG_"), "Isuzu" to setOf("ISUZU_"),
+        "Hino" to setOf("HINO_"), "Mitsubishi Fuso" to setOf("FUSO_")
+    )
     fun brandCandidates(maker:String?,families:List<MiniWorkshopFamily> = bundled):Set<String> {
-        if(!maker.equals("Shacman",ignoreCase=true))return emptySet()
-        val shared=setOf("WEICHAI_OH6_NBR_REFERENCE","WEICHAI_WISE11_NBR_REFERENCE","WEICHAI_WISE11_BOSCH_NBR_REFERENCE","WEICHAI_EDC17","WEICHAI_WISE15C","WEICHAI_WISE10_EXTENDED","WEICHAI_WISE13A_EXTENDED",
-            "YUCHAI_CE108_REFERENCE","YUCHAI_DELPHI_REFERENCE","YUCHAI_ECI_REFERENCE","FAST_AMT_EXTENDED")
-        return families.filter{it.key.startsWith("bulletin:")&&(it.key.removePrefix("bulletin:").let{id->id.startsWith("SHACMAN_")||id in shared})}.map{it.key}.toSet()
+        val prefixes=makePrefixes.entries.firstOrNull{it.key.equals(maker,ignoreCase=true)}?.value.orEmpty()
+        val shared=if(maker.equals("Shacman",ignoreCase=true))setOf(
+            "WEICHAI_OH6_NBR_REFERENCE","WEICHAI_WISE11_NBR_REFERENCE","WEICHAI_WISE11_BOSCH_NBR_REFERENCE",
+            "WEICHAI_EDC17","WEICHAI_WISE15C","WEICHAI_WISE10_EXTENDED","WEICHAI_WISE13A_EXTENDED",
+            "YUCHAI_CE108_REFERENCE","YUCHAI_DELPHI_REFERENCE","YUCHAI_ECI_REFERENCE","FAST_AMT_EXTENDED"
+        )else emptySet()
+        return families.filter{f->
+            val namespace=f.key.substringBefore(':')
+            val id=f.key.substringAfter(':',"")
+            namespace in setOf("vendor","bulletin") &&
+                (prefixes.any{id.startsWith(it)} || id in shared)
+        }.map{it.key}.toSet()
     }
+    fun inVehicleScope(family:MiniWorkshopFamily,linked:Set<String>,candidates:Set<String>,showAll:Boolean):Boolean =
+        showAll || family.key in linked || family.key in candidates
+    // Brand filtering is a browsing aid, never proof of vehicle compatibility.
+    fun volvoFamilies(families:List<MiniWorkshopFamily> = bundled):List<MiniWorkshopFamily> =
+        families.filter { f ->
+            val namespace=f.key.substringBefore(':')
+            (namespace=="bulletin"||namespace=="vendor") && f.key.substringAfter(':',"").startsWith("VOLVO_")
+        }
+    // Preserve the exact code, separator and subtype. No fuzzy conversion.
+    fun exactCodeRows(family:MiniWorkshopFamily,query:String):List<TruckReferenceExportRow>{
+        val q=query.trim()
+        if(q.isEmpty()||q.length>100||q.any{it.isISOControl()})return emptyList()
+        return family.rows.filter{it.code.equals(q,ignoreCase=true)}
+    }
+    // Opening an exact-code result must preserve all exact matches, not fall back to a full or fuzzy list.
+    fun openedFamilyRows(family:MiniWorkshopFamily,query:String,exactEntryQuery:String?):List<TruckReferenceExportRow> =
+        if(exactEntryQuery!=null&&query==exactEntryQuery)exactCodeRows(family,query) else searchRows(family,query)
     fun searchRows(family:MiniWorkshopFamily,query:String):List<TruckReferenceExportRow>{
         val q=query.trim()
         if(q.length>100||q.any{it.isISOControl()})return emptyList()

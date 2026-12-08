@@ -79,3 +79,38 @@ test('bounded policy rejects invalid windows and histogram configuration',()=>{
   for(const p of [{...policy,windowBuckets:121},{...policy,durationBoundsMs:[10,10]},{...policy,minResponses:0},{...policy,bucketMs:0}])
     assert.throws(()=>new TechnicalHttpMetrics(p),RangeError);
 });
+
+test('repeated response registration before and after completion never doubles counts',()=>{
+  const h=harness();h.set(1000);
+  const a=Object.assign(new EventEmitter(),{statusCode:503,writableFinished:false});
+  h.metrics.observeResponse(a);h.metrics.observeResponse(a);
+  assert.equal(a.listenerCount('finish'),1);assert.equal(a.listenerCount('close'),1);
+  h.set(1050);a.writableFinished=true;a.emit('finish');a.emit('close');
+  h.metrics.observeResponse(a);
+  assert.equal(a.listenerCount('finish'),0);assert.equal(a.listenerCount('close'),0);
+  a.emit('finish');
+  const b=Object.assign(new EventEmitter(),{statusCode:200,writableFinished:false});
+  h.metrics.observeResponse(b);h.metrics.observeResponse(b);
+  h.set(1100);b.emit('close');b.emit('finish');
+  h.set(3000);
+  const s=h.metrics.snapshot();
+  assert.equal(s.completed,1);assert.equal(s.serverErrors,1);assert.equal(s.abandoned,1);
+});
+test('response completion samples clock once and attributes duration to that same bucket',()=>{
+  let at=0, reads=0;
+  const metrics=new TechnicalHttpMetrics(policy,()=>{reads++;return at++;});
+  at=1000;
+  const response=Object.assign(new EventEmitter(),{statusCode:200,writableFinished:true});
+  metrics.observeResponse(response);
+  at=1999;
+  const before=reads;
+  response.emit('finish');
+  assert.equal(reads-before,1);
+  at=2000;
+  const batch=metrics.closedBuckets();
+  assert.ok(batch);
+  assert.equal(batch.buckets.length,1);
+  assert.equal(batch.buckets[0]!.index,1);
+  assert.equal(batch.buckets[0]!.completed,1);
+  assert.deepEqual(batch.buckets[0]!.histogram,[0,0,0,1,0]);
+});

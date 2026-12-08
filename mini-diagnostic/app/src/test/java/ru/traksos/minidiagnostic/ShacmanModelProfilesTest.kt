@@ -6,7 +6,13 @@ class ShacmanModelProfilesTest {
         assertEquals(17,ShacmanModelProfiles.entries.size)
         assertEquals(44,ShacmanModelProfiles.entries.sumOf{it.facts.size})
         val candidates=TruckCatalog.candidates.single{it.maker=="Shacman"}.families.toSet()
-        assertEquals(candidates,ShacmanModelProfiles.entries.map{it.model}.toSet())
+        val documented=ShacmanModelProfiles.entries.map{it.model}.toSet()
+        val curated=TruckCatalog.curatedCandidates.single{it.maker=="Shacman"}.families.toSet()
+        assertEquals(curated,documented)
+        assertTrue(candidates.containsAll(documented))
+        val supplemental=candidates-documented
+        assertTrue(supplemental.isNotEmpty())
+        assertTrue(supplemental.all{ShacmanModelProfiles.find("Shacman",it)==null})
         assertNull(ShacmanModelProfiles.find("Volvo","X6000"))
         assertNull(ShacmanModelProfiles.find("Shacman","X6000E"))
         val ev=ShacmanModelProfiles.find("Shacman","H6000e")!!

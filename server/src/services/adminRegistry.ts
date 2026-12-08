@@ -57,7 +57,7 @@ export class AdminRegistry {
   constructor(private db: Db) {}
 
   private args(f: RegistryFilters) {
-    const q = cleanText(f.q, 120).replace(/[%_\\]/g, '');
+    const q = cleanText(f.q, 120).replace(/[%_\\]/g, '\\$&');
     const region = normalizeRegion(f.region);
     const page = Math.max(1, Math.min(100_000, Math.trunc(f.page ?? 1)));
     const pageSize = Math.max(1, Math.min(100, Math.trunc(f.pageSize ?? 30)));
@@ -65,7 +65,7 @@ export class AdminRegistry {
       values: [
         q ? '%' + q + '%' : '',
         cleanText(f.role, 60), cleanText(f.status, 30),
-        cleanText(f.verification, 30), region, cleanText(f.city, 120),
+        cleanText(f.verification, 30), region, cleanText(f.city, 120).replace(/[%_\\]/g, '\\$&'),
         cleanText(f.specialty, 60), cleanText(f.activity, 30),
         cleanText(f.company, 10), cleanText(f.tag, 50),
         Math.max(0, Math.min(5, Number(f.ratingMin ?? 0))),

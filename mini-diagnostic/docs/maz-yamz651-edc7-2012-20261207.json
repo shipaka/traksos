@@ -1,0 +1,1894 @@
+{
+  "schemaVersion": 1,
+  "maker": "МАЗ",
+  "status": "research_only_not_importable",
+  "runtimeImportAllowed": false,
+  "hardwareVerified": false,
+  "activeCommandsAllowed": false,
+  "publish": false,
+  "sources": {
+    "manual651": {
+      "url": "https://sdsyar.ru/yamz/production/yamz-650/rukovodstvo651/rukovodstvo-rem-yamz-651-2012g.pdf#page=80",
+      "section": 7,
+      "year": 2012,
+      "review": "indexed table text; screenshots unavailable"
+    },
+    "manual650": {
+      "url": "https://din76.ru/upload/medialibrary/3d8/rukovodstvo_po_remontu_dvigateley_yamz_650.pdf#page=84",
+      "section": 7,
+      "review": "indexed comparison only; screenshots unavailable"
+    },
+    "askan": {
+      "url": "https://abit.spb.ru/diagnostics/askan-10/diagnosticheskie-pakety/",
+      "review": "indexed vendor listing"
+    }
+  },
+  "dtcCandidates": [
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0118",
+      "contexts": [
+        {
+          "row": 28,
+          "blink": "2-4-1",
+          "component": "Температура ОЖ",
+          "condition": "высокий сигнал",
+          "repairCard": "coolant"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0117",
+      "contexts": [
+        {
+          "row": 28,
+          "blink": "2-4-1",
+          "component": "Температура ОЖ",
+          "condition": "низкий сигнал",
+          "repairCard": "coolant"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0115",
+      "contexts": [
+        {
+          "row": 28,
+          "blink": "2-4-1",
+          "component": "Температура ОЖ",
+          "condition": "CAN",
+          "repairCard": "coolant"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0116",
+      "contexts": [
+        {
+          "row": 28,
+          "blink": "2-4-1",
+          "component": "Температура ОЖ",
+          "condition": "сравнение температур",
+          "repairCard": "coolant"
+        },
+        {
+          "row": 29,
+          "blink": "2-4-5",
+          "component": "Прогрев",
+          "condition": "не достигнута минимальная температура",
+          "repairCard": "coolant"
+        },
+        {
+          "row": 30,
+          "blink": "2-4-5",
+          "component": "Прогрев",
+          "condition": "недостаточная скорость прогрева",
+          "repairCard": "coolant"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": true
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0301",
+      "contexts": [
+        {
+          "row": 31,
+          "blink": "5-1-1",
+          "component": "Цилиндр 1",
+          "condition": "пропуски сгорания",
+          "repairCard": "misfire"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0302",
+      "contexts": [
+        {
+          "row": 32,
+          "blink": "5-1-2",
+          "component": "Цилиндр 2",
+          "condition": "пропуски сгорания",
+          "repairCard": "misfire"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0303",
+      "contexts": [
+        {
+          "row": 33,
+          "blink": "5-1-3",
+          "component": "Цилиндр 3",
+          "condition": "пропуски сгорания",
+          "repairCard": "misfire"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0304",
+      "contexts": [
+        {
+          "row": 34,
+          "blink": "5-3-1",
+          "component": "Цилиндр 4",
+          "condition": "пропуски сгорания",
+          "repairCard": "misfire"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0305",
+      "contexts": [
+        {
+          "row": 35,
+          "blink": "5-3-2",
+          "component": "Цилиндр 5",
+          "condition": "пропуски сгорания",
+          "repairCard": "misfire"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0306",
+      "contexts": [
+        {
+          "row": 36,
+          "blink": "5-3-3",
+          "component": "Цилиндр 6",
+          "condition": "пропуски сгорания",
+          "repairCard": "misfire"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0300",
+      "contexts": [
+        {
+          "row": 37,
+          "blink": "5-1-5",
+          "component": "Несколько цилиндров",
+          "condition": "пропуски сгорания",
+          "repairCard": "misfire"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0856",
+      "contexts": [
+        {
+          "row": 38,
+          "blink": "2-2-8",
+          "component": "Запрос момента",
+          "condition": "недостоверный запрос",
+          "repairCard": "can"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0704",
+      "contexts": [
+        {
+          "row": 40,
+          "blink": "2-2-2",
+          "component": "Сцепление",
+          "condition": "сигнал CAN или датчика недостоверен",
+          "repairCard": "clutch"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0073",
+      "contexts": [
+        {
+          "row": 41,
+          "blink": "2-3-5",
+          "component": "Наружный воздух",
+          "condition": "высокий сигнал",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0072",
+      "contexts": [
+        {
+          "row": 41,
+          "blink": "2-3-5",
+          "component": "Наружный воздух",
+          "condition": "низкий сигнал",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0071",
+      "contexts": [
+        {
+          "row": 41,
+          "blink": "2-3-5",
+          "component": "Наружный воздух",
+          "condition": "недостоверный CAN",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1505",
+      "contexts": [
+        {
+          "row": 42,
+          "blink": "2-3-5",
+          "component": "VET",
+          "condition": "высокий сигнал",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1506",
+      "contexts": [
+        {
+          "row": 42,
+          "blink": "2-3-5",
+          "component": "VET",
+          "condition": "низкий сигнал",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1507",
+      "contexts": [
+        {
+          "row": 43,
+          "blink": "2-3-5",
+          "component": "Охлаждаемая зона",
+          "condition": "высокий сигнал",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1508",
+      "contexts": [
+        {
+          "row": 43,
+          "blink": "2-3-5",
+          "component": "Охлаждаемая зона",
+          "condition": "низкий сигнал",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1509",
+      "contexts": [
+        {
+          "row": 44,
+          "blink": "2-3-5",
+          "component": "Кабина",
+          "condition": "высокий сигнал",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P150A",
+      "contexts": [
+        {
+          "row": 44,
+          "blink": "2-3-5",
+          "component": "Кабина",
+          "condition": "низкий сигнал",
+          "repairCard": "air"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P163E",
+      "contexts": [
+        {
+          "row": 45,
+          "blink": "3-4-2",
+          "component": "Переключатели моторного тормоза",
+          "condition": "несогласованное состояние",
+          "repairCard": "brake"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P245D",
+      "contexts": [
+        {
+          "row": 46,
+          "blink": "3-5-1",
+          "component": "Перепуск EGR",
+          "condition": "КЗ на плюс или перегрев",
+          "repairCard": "egr"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P245C",
+      "contexts": [
+        {
+          "row": 46,
+          "blink": "3-5-1",
+          "component": "Перепуск EGR",
+          "condition": "КЗ на массу",
+          "repairCard": "egr"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P245A",
+      "contexts": [
+        {
+          "row": 46,
+          "blink": "3-5-1",
+          "component": "Перепуск EGR",
+          "condition": "нет нагрузки",
+          "repairCard": "egr"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1300",
+      "contexts": [
+        {
+          "row": 111,
+          "blink": "1-5-5",
+          "component": "Ограничение впрыска",
+          "condition": "баланс наддува",
+          "repairCard": "fuel"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1301",
+      "contexts": [
+        {
+          "row": 111,
+          "blink": "1-5-5",
+          "component": "Ограничение впрыска",
+          "condition": "баланс ТНВД",
+          "repairCard": "fuel"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1302",
+      "contexts": [
+        {
+          "row": 111,
+          "blink": "1-5-5",
+          "component": "Ограничение впрыска",
+          "condition": "настройка ПО",
+          "repairCard": "fuel"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1203",
+      "contexts": [
+        {
+          "row": 112,
+          "blink": "1-5-1",
+          "component": "Драйвер Bank1",
+          "condition": "КЗ",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1204",
+      "contexts": [
+        {
+          "row": 112,
+          "blink": "1-5-1",
+          "component": "Драйвер Bank1",
+          "condition": "КЗ нижнего плеча на массу",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1205",
+      "contexts": [
+        {
+          "row": 112,
+          "blink": "1-5-1",
+          "component": "Драйвер Bank1",
+          "condition": "зависит от настройки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1206",
+      "contexts": [
+        {
+          "row": 112,
+          "blink": "1-5-1",
+          "component": "Драйвер Bank1",
+          "condition": "не классифицировано",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1207",
+      "contexts": [
+        {
+          "row": 113,
+          "blink": "1-5-1",
+          "component": "Драйвер Bank1",
+          "condition": "зависит от настройки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1208",
+      "contexts": [
+        {
+          "row": 113,
+          "blink": "1-5-1",
+          "component": "Драйвер Bank1",
+          "condition": "зависит от настройки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1209",
+      "contexts": [
+        {
+          "row": 113,
+          "blink": "1-5-1",
+          "component": "Драйвер Bank1",
+          "condition": "нет нагрузки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P120A",
+      "contexts": [
+        {
+          "row": 113,
+          "blink": "1-5-1",
+          "component": "Драйвер Bank1",
+          "condition": "зависит от настройки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P120B",
+      "contexts": [
+        {
+          "row": 114,
+          "blink": "1-5-2",
+          "component": "Драйвер Bank2",
+          "condition": "КЗ",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P120C",
+      "contexts": [
+        {
+          "row": 114,
+          "blink": "1-5-2",
+          "component": "Драйвер Bank2",
+          "condition": "КЗ нижнего плеча на массу",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P120D",
+      "contexts": [
+        {
+          "row": 114,
+          "blink": "1-5-2",
+          "component": "Драйвер Bank2",
+          "condition": "зависит от настройки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P120E",
+      "contexts": [
+        {
+          "row": 114,
+          "blink": "1-5-2",
+          "component": "Драйвер Bank2",
+          "condition": "не классифицировано",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P120F",
+      "contexts": [
+        {
+          "row": 115,
+          "blink": "1-5-2",
+          "component": "Драйвер Bank2",
+          "condition": "зависит от настройки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1210",
+      "contexts": [
+        {
+          "row": 115,
+          "blink": "1-5-2",
+          "component": "Драйвер Bank2",
+          "condition": "зависит от настройки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1211",
+      "contexts": [
+        {
+          "row": 115,
+          "blink": "1-5-2",
+          "component": "Драйвер Bank2",
+          "condition": "нет нагрузки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1212",
+      "contexts": [
+        {
+          "row": 115,
+          "blink": "1-5-2",
+          "component": "Драйвер Bank2",
+          "condition": "зависит от настройки",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P062B",
+      "contexts": [
+        {
+          "row": 116,
+          "blink": "1-5-3",
+          "component": "Драйвер ChipA",
+          "condition": "внутренние ошибки контроллера форсунок",
+          "repairCard": "driver"
+        },
+        {
+          "row": 117,
+          "blink": null,
+          "component": "Драйвер ChipB",
+          "condition": "внутренние ошибки контроллера форсунок",
+          "repairCard": "driver"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": true
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0262",
+      "contexts": [
+        {
+          "row": 118,
+          "blink": null,
+          "component": "Форсунка 1",
+          "condition": "нижнее плечо на плюс",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0263",
+      "contexts": [
+        {
+          "row": 118,
+          "blink": null,
+          "component": "Форсунка 1",
+          "condition": "зависит от настройки или не классифицировано",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0261",
+      "contexts": [
+        {
+          "row": 118,
+          "blink": null,
+          "component": "Форсунка 1",
+          "condition": "КЗ между плечами",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1213",
+      "contexts": [
+        {
+          "row": 119,
+          "blink": null,
+          "component": "Форсунка 1",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1214",
+      "contexts": [
+        {
+          "row": 119,
+          "blink": null,
+          "component": "Форсунка 1",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0201",
+      "contexts": [
+        {
+          "row": 119,
+          "blink": null,
+          "component": "Форсунка 1",
+          "condition": "нет нагрузки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1215",
+      "contexts": [
+        {
+          "row": 119,
+          "blink": null,
+          "component": "Форсунка 1",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0265",
+      "contexts": [
+        {
+          "row": 120,
+          "blink": null,
+          "component": "Форсунка 2",
+          "condition": "нижнее плечо на плюс",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0266",
+      "contexts": [
+        {
+          "row": 120,
+          "blink": null,
+          "component": "Форсунка 2",
+          "condition": "зависит от настройки или не классифицировано",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0264",
+      "contexts": [
+        {
+          "row": 120,
+          "blink": null,
+          "component": "Форсунка 2",
+          "condition": "КЗ между плечами",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1216",
+      "contexts": [
+        {
+          "row": 121,
+          "blink": null,
+          "component": "Форсунка 2",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1217",
+      "contexts": [
+        {
+          "row": 121,
+          "blink": null,
+          "component": "Форсунка 2",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0202",
+      "contexts": [
+        {
+          "row": 121,
+          "blink": null,
+          "component": "Форсунка 2",
+          "condition": "нет нагрузки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1218",
+      "contexts": [
+        {
+          "row": 121,
+          "blink": null,
+          "component": "Форсунка 2",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0268",
+      "contexts": [
+        {
+          "row": 122,
+          "blink": null,
+          "component": "Форсунка 3",
+          "condition": "нижнее плечо на плюс",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0269",
+      "contexts": [
+        {
+          "row": 122,
+          "blink": null,
+          "component": "Форсунка 3",
+          "condition": "зависит от настройки или не классифицировано",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0267",
+      "contexts": [
+        {
+          "row": 122,
+          "blink": null,
+          "component": "Форсунка 3",
+          "condition": "КЗ между плечами",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1219",
+      "contexts": [
+        {
+          "row": 123,
+          "blink": "1-4-3",
+          "component": "Форсунка 3",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P121A",
+      "contexts": [
+        {
+          "row": 123,
+          "blink": "1-4-3",
+          "component": "Форсунка 3",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0203",
+      "contexts": [
+        {
+          "row": 123,
+          "blink": "1-4-3",
+          "component": "Форсунка 3",
+          "condition": "нет нагрузки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P121B",
+      "contexts": [
+        {
+          "row": 123,
+          "blink": "1-4-3",
+          "component": "Форсунка 3",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0271",
+      "contexts": [
+        {
+          "row": 124,
+          "blink": "1-4-4",
+          "component": "Форсунка 4",
+          "condition": "нижнее плечо на плюс",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0272",
+      "contexts": [
+        {
+          "row": 124,
+          "blink": "1-4-4",
+          "component": "Форсунка 4",
+          "condition": "зависит от настройки или не классифицировано",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0270",
+      "contexts": [
+        {
+          "row": 124,
+          "blink": "1-4-4",
+          "component": "Форсунка 4",
+          "condition": "КЗ между плечами",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P121C",
+      "contexts": [
+        {
+          "row": 125,
+          "blink": "1-4-4",
+          "component": "Форсунка 4",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P121D",
+      "contexts": [
+        {
+          "row": 125,
+          "blink": "1-4-4",
+          "component": "Форсунка 4",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0204",
+      "contexts": [
+        {
+          "row": 125,
+          "blink": "1-4-4",
+          "component": "Форсунка 4",
+          "condition": "нет нагрузки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P121E",
+      "contexts": [
+        {
+          "row": 125,
+          "blink": "1-4-4",
+          "component": "Форсунка 4",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0274",
+      "contexts": [
+        {
+          "row": 126,
+          "blink": "1-4-5",
+          "component": "Форсунка 5",
+          "condition": "нижнее плечо на плюс",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0275",
+      "contexts": [
+        {
+          "row": 126,
+          "blink": "1-4-5",
+          "component": "Форсунка 5",
+          "condition": "зависит от настройки или не классифицировано",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0273",
+      "contexts": [
+        {
+          "row": 126,
+          "blink": "1-4-5",
+          "component": "Форсунка 5",
+          "condition": "КЗ между плечами",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P121F",
+      "contexts": [
+        {
+          "row": 127,
+          "blink": "1-4-5",
+          "component": "Форсунка 5",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1220",
+      "contexts": [
+        {
+          "row": 127,
+          "blink": "1-4-5",
+          "component": "Форсунка 5",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0205",
+      "contexts": [
+        {
+          "row": 127,
+          "blink": "1-4-5",
+          "component": "Форсунка 5",
+          "condition": "нет нагрузки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1221",
+      "contexts": [
+        {
+          "row": 127,
+          "blink": "1-4-5",
+          "component": "Форсунка 5",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0277",
+      "contexts": [
+        {
+          "row": 128,
+          "blink": "1-4-6",
+          "component": "Форсунка 6",
+          "condition": "нижнее плечо на плюс",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0278",
+      "contexts": [
+        {
+          "row": 128,
+          "blink": "1-4-6",
+          "component": "Форсунка 6",
+          "condition": "зависит от настройки или не классифицировано",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0276",
+      "contexts": [
+        {
+          "row": 128,
+          "blink": "1-4-6",
+          "component": "Форсунка 6",
+          "condition": "КЗ между плечами",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1222",
+      "contexts": [
+        {
+          "row": 129,
+          "blink": "1-4-6",
+          "component": "Форсунка 6",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1223",
+      "contexts": [
+        {
+          "row": 129,
+          "blink": "1-4-6",
+          "component": "Форсунка 6",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0206",
+      "contexts": [
+        {
+          "row": 129,
+          "blink": "1-4-6",
+          "component": "Форсунка 6",
+          "condition": "нет нагрузки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1224",
+      "contexts": [
+        {
+          "row": 129,
+          "blink": "1-4-6",
+          "component": "Форсунка 6",
+          "condition": "зависит от настройки",
+          "repairCard": "injector"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1011",
+      "contexts": [
+        {
+          "row": 178,
+          "blink": "1-3-6",
+          "component": "Защитный клапан рампы",
+          "condition": "частота открытий",
+          "repairCard": "rail"
+        },
+        {
+          "row": 181,
+          "blink": "2-5-1",
+          "component": "Дозатор ТНВД",
+          "condition": "положительное отклонение давления",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": true
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1012",
+      "contexts": [
+        {
+          "row": 178,
+          "blink": "1-3-6",
+          "component": "Защитный клапан рампы",
+          "condition": "длительность открытия",
+          "repairCard": "rail"
+        },
+        {
+          "row": 182,
+          "blink": "2-5-2",
+          "component": "Дозатор ТНВД",
+          "condition": "избыток давления и подачи",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": true
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1013",
+      "contexts": [
+        {
+          "row": 178,
+          "blink": "1-3-6",
+          "component": "Защитный клапан рампы",
+          "condition": "оба условия",
+          "repairCard": "rail"
+        },
+        {
+          "row": 183,
+          "blink": "2-5-4",
+          "component": "Дозатор ТНВД",
+          "condition": "низкое давление при минимальной подаче",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": true
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0193",
+      "contexts": [
+        {
+          "row": 179,
+          "blink": "1-3-3",
+          "component": "Датчик давления рампы",
+          "condition": "высокий сигнал",
+          "repairCard": "sensor"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0192",
+      "contexts": [
+        {
+          "row": 179,
+          "blink": "1-3-3",
+          "component": "Датчик давления рампы",
+          "condition": "низкий сигнал",
+          "repairCard": "sensor"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0191",
+      "contexts": [
+        {
+          "row": 180,
+          "blink": "1-3-3",
+          "component": "Датчик давления рампы",
+          "condition": "смещение в обе стороны",
+          "repairCard": "sensor"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0087",
+      "contexts": [
+        {
+          "row": 184,
+          "blink": "2-5-3",
+          "component": "Дозатор ТНВД",
+          "condition": "давление низкое",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0088",
+      "contexts": [
+        {
+          "row": 185,
+          "blink": "2-5-3",
+          "component": "Дозатор ТНВД",
+          "condition": "давление высокое",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P101A",
+      "contexts": [
+        {
+          "row": 186,
+          "blink": "2-5-7",
+          "component": "Дозатор ТНВД",
+          "condition": "колебания давления",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1014",
+      "contexts": [
+        {
+          "row": 187,
+          "blink": "2-5-5",
+          "component": "Дозатор ТНВД",
+          "condition": "недостоверное задание дозатора",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1018",
+      "contexts": [
+        {
+          "row": 188,
+          "blink": "2-5-6",
+          "component": "Дозатор ТНВД",
+          "condition": "малый ток дозатора",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1019",
+      "contexts": [
+        {
+          "row": 189,
+          "blink": "2-5-4",
+          "component": "Дозатор ТНВД",
+          "condition": "положительное отклонение давления",
+          "repairCard": "rail"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1640",
+      "contexts": [
+        {
+          "row": 190,
+          "blink": "1-3-1",
+          "component": "Питание датчиков 12 В",
+          "condition": "выше предела",
+          "repairCard": "power"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P1641",
+      "contexts": [
+        {
+          "row": 190,
+          "blink": "1-3-1",
+          "component": "Питание датчиков 12 В",
+          "condition": "ниже предела",
+          "repairCard": "power"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0617",
+      "contexts": [
+        {
+          "row": 191,
+          "blink": "1-2-1",
+          "component": "Реле стартера",
+          "condition": "КЗ на плюс",
+          "repairCard": "starter"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    },
+    {
+      "family": "YAMZ651_REPAIR_2012_PCODE",
+      "code": "P0616",
+      "contexts": [
+        {
+          "row": 191,
+          "blink": "1-2-1",
+          "component": "Реле стартера",
+          "condition": "КЗ на массу",
+          "repairCard": "starter"
+        }
+      ],
+      "publish": false,
+      "verifiedOnVehicle": false,
+      "source": "manual651",
+      "ambiguity": false
+    }
+  ],
+  "repairCards": {
+    "coolant": "На остывшем двигателе сравнить показания ОЖ и окружающего воздуха. Проверить уровень ОЖ без открытия горячей системы, разъём, жгут, термостат; нормы взять из документа по артикулу датчика.",
+    "misfire": "Сохранить параметры и цилиндр. Проверить жгут, качество топлива и механическое состояние; сравнить вклад цилиндров по разрешённой сервисной процедуре. Не размыкать трубки Common Rail на работающем двигателе.",
+    "can": "Установить источник сообщения и проверить ошибки передающего блока. Сверить питание, массу, топологию и состояние CAN по схеме исполнения. Не делать вывод о неисправности двигателя только по сетевому коду.",
+    "clutch": "Сравнить статус сцепления с фактическим положением педали на неподвижном автомобиле, проверить крепление, жгут и источник CAN. Не обходить блокировку запуска.",
+    "air": "Установить конкретный датчик по комплектации; проверить показание на холодной машине, разъём и цепь. Не применять один номинал ко всем датчикам температуры.",
+    "brake": "На стоянке проверить состояния переключателей и проводку по схеме. Не проверять моторный тормоз на дороге до устранения неисправности.",
+    "egr": "На холодном двигателе осмотреть разъём, проводку и механический ход по инструкции. Не подавать внешнее питание на выход драйвера.",
+    "fuel": "Сопоставить запрос момента, фактическое давление и состояние наддува. Искать первичный код, не менять ТНВД только из-за ограничения.",
+    "driver": "При остановке двигателя не пытаться продолжать движение. После безопасного обесточивания проверить питание ЭБУ и внешние цепи форсунок по точной схеме; внутренние драйверы проверяет профильный сервис.",
+    "injector": "На заглушённом и безопасно обесточенном двигателе проверить разъём и жгут отдельно от ЭБУ по схеме. Не подавать питание на форсунку и не измерять сопротивление включённой цепи. Не использовать универсальный номинал.",
+    "rail": "Записать заданное и фактическое давление, проверить низкую сторону, фильтры, подсос воздуха и ошибки датчика. Высокую сторону диагностировать только по заводской процедуре после сброса давления; не ослаблять трубки под давлением.",
+    "sensor": "Сопоставить показания с заводским тестом, проверить опорную цепь, массу и сигнал по номеру датчика. Не подменять датчик или сигнал перемычкой.",
+    "power": "Проверить АКБ, заряд, питание и массу блока под нагрузкой. Цепь датчиков локализовать по схеме; 12 В здесь обозначение цепи, а не универсальная норма.",
+    "starter": "Зафиксировать автомобиль, исключить самозапуск, проверить реле и управляющую цепь по схеме при безопасном обесточивании. Не перемыкать силовые выводы."
+  },
+  "excluded": [
+    {
+      "code": "P161F",
+      "blink": "5-2-1",
+      "reason": "Уведомление о компрессионном тесте, не неисправность"
+    }
+  ],
+  "applicabilityCandidates": [
+    {
+      "module": "EDC7.650",
+      "engines": [
+        "650.10",
+        "6501.10",
+        "6502.10",
+        "652.01",
+        "6521.01"
+      ],
+      "source": "askan"
+    },
+    {
+      "module": "EDC7.530",
+      "engines": [
+        "651",
+        "6511",
+        "536-10",
+        "536-30",
+        "5361",
+        "5362",
+        "5363",
+        "5364"
+      ],
+      "source": "askan"
+    }
+  ],
+  "holds": [
+    "Не переносить P-коды 2012 на ЯМЗ-530 B2 SPN/FMI либо все ЯМЗ-650/651; точная версия ПО неизвестна.",
+    "P0116, P062B и P1011–P1013 неоднозначны; сохранять все контексты.",
+    "Пустые blink поля не восстановлены из соседних строк. Не выводить SPN/FMI из P-кода.",
+    "Нужны визуальная сверка исходных страниц, права, дедупликация, точная применяемость и CI."
+  ]
+}

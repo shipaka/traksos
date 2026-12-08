@@ -1,11 +1,13 @@
 import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.tsx';
 import { TrakAppPhone } from '../trakAppPhone.tsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
 import { post, setToken, connectWs, ApiError } from '../api.ts';
 import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
-import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, type GuestAction } from '../guestCatalog.ts';
+import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, guestMapStationChoice, type GuestAction } from '../guestCatalog.ts';
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
+import { GuestAuthSupport } from './guestInfo.tsx';
+import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
 
 const HERO_SLIDES = [
   { id: 'approved', label: 'Единая платформа TrakSOS', eyebrow: 'TRAKSOS · ПОМОЩЬ НА ДОРОГЕ И В ДЕЛЕ',
@@ -104,8 +106,8 @@ const GUEST_SERVICE_NAMES: Record<string,string> = {
   air:'Эфир водителей',club:'Клуб TrakSOS',tech:'ТехБаза',
   garage:'Мой гараж',training:'Обучение',trakbot:'TrakBot'
 };
-export function Login({ driver, entry, serviceContext }: {
-  driver?: boolean; entry?: Intent; serviceContext?: string;
+export function Login({ driver, entry, serviceContext, mapStationId }: {
+  driver?: boolean; entry?: Intent; serviceContext?: string; mapStationId?:string;
 } = {}) {
   const { reload } = useMe();
   const { busy, run } = useAction();
@@ -114,6 +116,20 @@ export function Login({ driver, entry, serviceContext }: {
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
+  const [partnerMapOpen, setPartnerMapOpen] = useState(false);
+  const partnerMapTrigger = useRef<HTMLButtonElement>(null);
+  const restorePartnerMapFocus = useRef(false);
+  const showMobilePartnerMap = partnerMapOpen && !intent && !desktopPublic && !native.isApp;
+  useEffect(() => {
+    if (desktopPublic || intent) setPartnerMapOpen(false);
+  }, [desktopPublic, intent]);
+  useLayoutEffect(() => {
+    if (!showMobilePartnerMap && restorePartnerMapFocus.current) {
+      restorePartnerMapFocus.current = false;
+      partnerMapTrigger.current?.focus();
+    }
+  }, [showMobilePartnerMap]);
+
   useEffect(() => {
     if (native.isApp) return;
     const q = window.matchMedia('(min-width: 900px)');
@@ -121,15 +137,16 @@ export function Login({ driver, entry, serviceContext }: {
     q.addEventListener('change',update);
     return () => q.removeEventListener('change',update);
   }, []);
-  // Preserve only an explicitly entered login phone while the user
-  // switches to client registration. A direct new registration starts blank.
+  // Preserve only the explicitly entered phone during an auth form transition.
+  // Direct login or registration visits start blank.
   useEffect(() => {
     if (!serviceContext || !Object.prototype.hasOwnProperty.call(GUEST_SERVICE_NAMES, serviceContext)) return;
-    rememberGuestAction(serviceContext as GuestAction);
-  }, [serviceContext]);
+    rememberGuestAction(serviceContext as GuestAction,
+      serviceContext==='sto'?guestMapStationChoice(mapStationId):undefined);
+  }, [serviceContext,mapStationId]);
   const [phone, setPhone] = useState(() => {
     try {
-      if (entry !== 'register' || sessionStorage.getItem('traksos.authTransition') !== 'register') return '+7 ';
+      if ((entry !== 'register' && entry !== 'login') || sessionStorage.getItem('traksos.authTransition') !== entry) return '+7 ';
       const draft = sessionStorage.getItem('traksos.authPhoneDraft') || '+7 ';
       sessionStorage.removeItem('traksos.authTransition');
       sessionStorage.removeItem('traksos.authPhoneDraft');
@@ -226,6 +243,21 @@ export function Login({ driver, entry, serviceContext }: {
     setCodeStatus('');
     setCodeError('');
     setInsurerOnly(false);
+  };
+
+  // Keep the reverse transition in sync with the route, just like registration.
+  // Same-route or embedded driver forms retain their existing local behavior.
+  const startPasswordLogin = () => {
+    otherAuthNumber();
+    if (!entry || driver || location.hash === '#/login') {
+      setIntent('login');
+      return;
+    }
+    try {
+      sessionStorage.setItem('traksos.authTransition', 'login');
+      sessionStorage.setItem('traksos.authPhoneDraft', phone);
+    } catch { /* Strict private browsing */ }
+    go('login');
   };
 
   // A routed auth form must clear its URL as well as local state on Back.
@@ -400,8 +432,10 @@ export function Login({ driver, entry, serviceContext }: {
       // authenticated identity. React may render protected navigation during
       // reload(); a concurrent route effect must not steal or replay this hint.
       let pending: string | null = null;
+      let pendingChoice: string | null = null;
       try {
         pending = sessionStorage.getItem('traksos.pendingLandingAction');
+        pendingChoice = sessionStorage.getItem('traksos.pendingCatalogChoice');
         sessionStorage.removeItem('traksos.pendingLandingAction');
         sessionStorage.removeItem('traksos.pendingCatalogChoice');
       } catch { /* private browsing */ }
@@ -415,7 +449,7 @@ export function Login({ driver, entry, serviceContext }: {
       try { qr = sessionStorage.getItem('traksos.qr'); } catch { /* */ }
       const roles: string[] = r.user?.roles ?? [];
       const customer = roles.includes('client') || roles.includes('driver');
-      const selectedDestination = customer ? guestCustomerDestination(pending) : null;
+      const selectedDestination = customer ? guestCustomerDestination(pending,pendingChoice) : null;
       // Dual-role admins may choose a preferred workspace on their own device.
       // A new master registration still goes to the profile first.
       const preferredMode = (() => { try { return localStorage.getItem('traksos.mode'); } catch { return null; } })();
@@ -441,12 +475,19 @@ export function Login({ driver, entry, serviceContext }: {
   // Native Android keeps the separately approved full-screen auth experience.
   const showOverlay = !native.isApp && !!intent;
 
+  const guestSosLink = (
+    <a className="public-guest-sos" href="#/explore/sos">
+      <span className="public-guest-sos-badge" aria-hidden="true">SOS</span>
+      <span>Помощь на дороге</span>
+    </a>
+  );
+
   const mobileLanding = (
     <main className="public-home public-landing" id="public-home"
-      inert={showOverlay || undefined} aria-hidden={showOverlay || undefined}>
+      inert={showOverlay || showMobilePartnerMap || undefined} aria-hidden={showOverlay || showMobilePartnerMap || undefined}>
       <div className="public-landing-head">
         <span className="public-landing-region">◉ TrakSOS — вся Россия</span>
-
+        {guestSosLink}
       </div>
 
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
@@ -568,7 +609,11 @@ export function Login({ driver, entry, serviceContext }: {
           </div>
         </div>
         <section className="public-demo-map" id="public-map" aria-label="Как выглядит карта помощи">
-          <div className="public-section-head"><span className="public-section-kicker">ЗОНА ОБСЛУЖИВАНИЯ</span><h2>Рядом с вами</h2></div>
+          <div className="public-section-head"><span className="public-section-kicker">ЗОНА ОБСЛУЖИВАНИЯ</span><h2>Карта помощи</h2></div>
+          <button type="button" className="public-map-partners" ref={partnerMapTrigger} aria-haspopup="dialog" aria-expanded={showMobilePartnerMap}
+            onClick={() => { restorePartnerMapFocus.current = true; setPartnerMapOpen(true); }}>
+            Открыть карту партнёров
+          </button>
           <div className="public-map-wrap">
             <a className="public-map-static-link" href="https://yandex.ru/maps/2/saint-petersburg/?ll=30.314130%2C59.938630&z=10"
               target="_blank" rel="noopener noreferrer" aria-label="Открыть этот район в Яндекс Картах">
@@ -598,7 +643,10 @@ export function Login({ driver, entry, serviceContext }: {
     <main className="public-home public-landing tr-native-welcome" id="public-home"
       aria-label="Главная приложения TrakSOS">
       <section className="tr-native-welcome-stage" aria-labelledby="tr-native-welcome-title">
-        <span className="tr-native-welcome-kicker">TRAKSOS · ПОМОЩЬ ГРУЗОВИКАМ</span>
+        <div className="tr-native-welcome-top">
+          <span className="tr-native-welcome-kicker">TRAKSOS · ПОМОЩЬ ГРУЗОВИКАМ</span>
+          {guestSosLink}
+        </div>
         <div className="tr-native-welcome-photo">
           <img src="/tracksos-approved-hero-owner-20261119-retouched.webp"
             alt="Фирменный грузовик TrakSOS на дороге" loading="eager" decoding="async"/>
@@ -625,7 +673,10 @@ export function Login({ driver, entry, serviceContext }: {
       <a href="#/join" className="tr-native-welcome-partner">Хотим работать с TrakSOS <span aria-hidden="true">›</span></a>
     </main>
   );
-  if (!intent) return native.isApp ? nativeLanding : desktopPublic ? <OwnerDesktopHome20261120 /> : mobileLanding;
+  if (!intent) return native.isApp ? nativeLanding : desktopPublic ? <OwnerDesktopHome20261120 /> : <>
+    {mobileLanding}
+    {showMobilePartnerMap && <PartnerNetworkMap onClose={() => setPartnerMapOpen(false)} />}
+  </>;
 
   return (
     <>
@@ -648,7 +699,11 @@ export function Login({ driver, entry, serviceContext }: {
         {serviceContext && GUEST_SERVICE_NAMES[serviceContext] &&
           <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[serviceContext]}</span>}
         <h1 id="tr-auth-title">{title}</h1>
-        <div className="sub">{sub}</div>
+        <div className="sub">{serviceContext === 'sos' && intent === 'login'
+          ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
+          : serviceContext==='sto' && guestMapStationChoice(mapStationId)
+            ? 'После входа проверим доступность выбранной СТО и откроем её карточку. Запись автоматически не создаётся.'
+            : sub}</div>
       </div>
 
       {appealToken ? (
@@ -742,7 +797,7 @@ export function Login({ driver, entry, serviceContext }: {
           {codeError && <div className="card" role="alert" style={{ borderColor: 'var(--danger, #e25b69)' }}>{codeError}</div>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
           <button className="btn" disabled={busy}>{busy ? 'Отправляем…' : 'Получить код'}</button>
-          {intent !== 'login' && <button type="button" className="btn ghost" onClick={() => { authGeneration.current += 1; setIntent('login'); otherAuthNumber(); }}>Уже есть аккаунт? Войти по паролю</button>}
+          {intent !== 'login' && <button type="button" className="btn ghost" onClick={startPasswordLogin}>Уже есть аккаунт? Войти по паролю</button>}
           {!driver && <button type="button" className="btn ghost" onClick={backToPublic}>Назад</button>}
         </form>
       ) : (
@@ -759,6 +814,7 @@ export function Login({ driver, entry, serviceContext }: {
           <button type="button" className="btn ghost" onClick={otherAuthNumber}>Другой номер</button>
         </form>
       )}
+      {showOverlay && !appealToken && (intent === 'login' || intent === 'reset') && <GuestAuthSupport />}
       </section>
       {!showOverlay && <aside className={'auth-desktop-showcase partner-showcase partner-art-'+partnerShowcaseKey}
         aria-label="Иллюстрация выбранного направления партнёрства TrakSOS">

@@ -1,8 +1,8 @@
 // Живой поиск исполнителя: радар, счётчики, отклики появляются по одному.
 // Один список — разные сортировки: «Рекомендуем / Дешевле / Быстрее / Ближе».
 
-import { useEffect, useRef, useState } from 'react';
-import { get, post, rub, onEvent } from '../api.ts';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { get, post, rub, onEvent, getToken } from '../api.ts';
 import { useAction, useToast } from '../ui.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 
@@ -22,11 +22,17 @@ const PHRASES = [
 const CONSULT_PHRASES = ['Ищем мастеров на связи', 'Сначала — тем, кто хорошо знает вашу марку', 'Мастера смотрят заявку'];
 const TOW_PHRASES = ['Ищем эвакуаторы рядом', 'Эвакуаторщики смотрят заявку', 'Считаем подачу: сборы + дорога'];
 
-export function Search({ d, onChosen }: { d: any; onChosen: () => void }) {
+type SearchProps = { d: any; onChosen: () => void };
+export function Search(props: SearchProps) {
+  const token = getToken();
+  return <SearchForSession key={JSON.stringify([props.d.id, token])} {...props} sessionToken={token} />;
+}
+function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { sessionToken: string | null }) {
   const toast = useToast();
   const { busy, run } = useAction();
   // Приоритет из формы вызова: «Ближе / Дешевле / Быстрее» — сразу сортирует отклики
   const [sort, setSort] = useState<(typeof SORTS)[number]['id']>(() => {
+    if (d.service === 'consult') return 'recommended';
     try { return ({ near: 'distance', cheap: 'price', fast: 'eta' } as Record<string, (typeof SORTS)[number]['id']>)[localStorage.getItem('traksos.prio') ?? ''] ?? 'recommended'; } catch { return 'recommended'; }
   });
   // Three refresh sources (initial, websocket and polling) used to compete:
@@ -38,22 +44,35 @@ export function Search({ d, onChosen }: { d: any; onChosen: () => void }) {
   const seen = useRef(new Set<string>());
   const choosingRef = useRef(false);
   const refreshRef = useRef<() => void>(() => {});
+  const alive = useRef(false);
+  useLayoutEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const currentSession = () => alive.current && getToken() === sessionToken;
+  const requestPending = useRef(true);
+  const [verifying, setVerifying] = useState(true);
   const data = response?.key === key ? response.value : null;
   const loadError = requestError?.key === key ? requestError.message : null;
   useEffect(() => { seen.current.clear(); choosingRef.current = false; }, [d.id]);
   useEffect(() => {
     let active = true;
     let generation = 0;
-    const load = () => {
+    const load = (discard = false) => {
+      if (!currentSession()) return;
       const current = ++generation;
+      requestPending.current = true;
+      setVerifying(true);
+      if (discard) { setResponse(null); setRequestError(null); }
       void get('/api/orders/' + d.id + '/offers?sort=' + sort)
         .then(value => {
-          if (!active || current !== generation) return;
+          if (!active || current !== generation || !currentSession()) return;
+          requestPending.current = false;
+          setVerifying(false);
           setResponse({key, value});
           setRequestError(null);
         })
         .catch(e => {
-          if (!active || current !== generation) return;
+          if (!active || current !== generation || !currentSession()) return;
+          requestPending.current = false;
+          setVerifying(false);
           // An unsuccessful refresh is NOT evidence that earlier offers are
           // still available. Hide the obsolete cards until a genuine 200.
           setResponse(null);
@@ -62,14 +81,26 @@ export function Search({ d, onChosen }: { d: any; onChosen: () => void }) {
     };
     refreshRef.current = load;
     load();
+    const recover = () => load(true);
+    const visible = () => { if (document.visibilityState === 'visible') recover(); };
     const stop = onEvent(e => {
-      if (e.orderId === d.id && e.type === 'order') load();
+      if (e.type === 'connection_restored') recover();
+      else if (e.orderId === d.id && e.type === 'order') load();
     });
-    const interval = window.setInterval(load, 10_000);
+    window.addEventListener('online', recover);
+    document.addEventListener('visibilitychange', visible);
+    // A slow GET can take up to 12 seconds. The 10-second timer must not
+    // continually invalidate a still-pending read. Explicit order and
+    // reconnect events still supersede obsolete availability immediately.
+    const interval = window.setInterval(() => {
+      if (!requestPending.current) load();
+    }, 10_000);
     return () => {
       active = false;
       generation++;
       stop();
+      window.removeEventListener('online', recover);
+      document.removeEventListener('visibilitychange', visible);
       window.clearInterval(interval);
       if (refreshRef.current === load) refreshRef.current = () => {};
     };
@@ -79,14 +110,27 @@ export function Search({ d, onChosen }: { d: any; onChosen: () => void }) {
   const isTow = d.service === 'tow';
   const phrases = isTow ? TOW_PHRASES : d.service === 'consult' ? CONSULT_PHRASES : PHRASES;
   const phrase = usePhrase(phrases, !!loadError || offers.length > 0);
-  const left = useLeft(d.autoPick ? d.auctionUntil : null);
+  // The offers response owns the current deadline. Do not resurrect a
+  // cleared deadline from the older order card or show an invalid countdown.
+  const deadline = data?.autoPick === true && typeof data.until === 'string'
+    && Number.isFinite(Date.parse(data.until)) ? data.until : null;
+  const left = useLeft(deadline);
   const lim = data?.limits ?? d.limits;
 
   async function choose(id: string) {
-    if (choosingRef.current || busy || loadError || !offers.some(offer => offer.id === id)) return;
+    if (!currentSession() || choosingRef.current || busy || requestPending.current || loadError || !offers.some(offer => offer.id === id)) return;
     choosingRef.current = true;
     try {
-      const r = await run(() => post(`/api/orders/${d.id}/offers/${id}/choose`));
+      const r = await run(async () => {
+        try {
+          const result = await post(`/api/orders/${d.id}/offers/${id}/choose`);
+          return currentSession() ? result : undefined;
+        } catch (error) {
+          if (currentSession()) throw error;
+          return undefined;
+        }
+      }, null);
+      if (!currentSession()) return;
       if (r) { toast('Исполнитель выбран'); onChosen(); }
       else refreshRef.current(); // the offer could have expired remotely
     } finally { choosingRef.current = false; }
@@ -105,7 +149,9 @@ export function Search({ d, onChosen }: { d: any; onChosen: () => void }) {
           <span className="note">
             {loadError ? 'Повторите загрузку, чтобы увидеть актуальные предложения.'
               : offers.length
-              ? (d.autoPick && left != null ? `Выберите сами — или через ${mmss(left)} назначим лучшего` : 'Выберите исполнителя — остальным сообщим сами')
+              ? (left === 0 ? 'Время автоматического выбора истекло — ожидаем подтверждения сервера.'
+                : left != null ? `Выберите сами — или через ${mmss(left)} назначим лучшего`
+                : 'Выберите исполнителя — остальным сообщим сами')
               : d.search?.candidates ? `Заявку видят ${d.search.candidates} ${plural(d.search.candidates, d.service === 'tow' ? 'эвакуаторщик' : 'мастер', d.service === 'tow' ? 'эвакуаторщика' : 'мастера', d.service === 'tow' ? 'эвакуаторщиков' : 'мастеров')}${d.service === 'consult' ? ' на связи' : ' рядом'} — ждём, кто откликнется` : 'Звоним ближайшим'}
           </span>
         </div>
@@ -116,7 +162,7 @@ export function Search({ d, onChosen }: { d: any; onChosen: () => void }) {
           и не превышает {d.searchStage.maxRoadEtaMinutes} минут с учётом сборов.
           Дальний выезд без отдельного согласия не назначается.
         </div>}
-        {d.autoPick && left != null && data?.until && <Progress until={data.until} />}
+        {deadline && left != null && left > 0 && <Progress until={deadline} />}
         {lim && <div className="sum" style={{ justifyContent: 'center', gap: 6 }}><span>{d.service === 'consult' ? 'Стоимость консультации' : `Обычная цена ${isTow ? 'перевозки' : 'выезда'}`}</span><b>{rub(lim.usual)}</b></div>}
       </div>
 
@@ -125,6 +171,7 @@ export function Search({ d, onChosen }: { d: any; onChosen: () => void }) {
           <div className="scroll-x">
             {SORTS.filter((s) => d.service !== 'consult' || s.id === 'recommended').map((s) => <button type="button" key={s.id} className="chip" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.name}</button>)}
           </div>
+          {verifying && <span className="note" role="status">Проверяем актуальность откликов…</span>}
           <div className="stack">
             {offers.map((o, i) => {
               const fresh = !seen.current.has(o.id);
@@ -155,7 +202,7 @@ export function Search({ d, onChosen }: { d: any; onChosen: () => void }) {
                   {(o.extras?.weekendPct || o.extras?.nightPct || o.extras?.waitRate) && d.service !== 'consult' ? <span className="note">Наценки мастера: {[o.extras.weekendPct && `выходные +${o.extras.weekendPct}%`, o.extras.nightPct && `ночь +${o.extras.nightPct}%`, o.extras.waitRate && `ожидание ${rub(o.extras.waitRate)}/ч`].filter(Boolean).join(' · ')}</span> : null}
                   {o.extras?.prepay === 'always' && <span className="note" style={{ color: 'var(--warn)' }}>Берёт предоплату за работу</span>}
                   {o.car && d.service !== 'consult' && <span className="note">Приедет на: {o.car.brand}{o.car.color ? `, ${o.car.color}` : ''}</span>}
-                  <button className="btn small" style={{ width: '100%' }} disabled={busy || !!loadError} onClick={() => void choose(o.id)}>Выбрать за {rub(o.price)}</button>
+                  <button className="btn small" style={{ width: '100%' }} disabled={busy || verifying || !!loadError} onClick={() => void choose(o.id)}>Выбрать за {rub(o.price)}</button>
                 </div>
               );
             })}
@@ -208,14 +255,14 @@ function usePhrase(list: readonly string[], stop: boolean) {
 }
 
 function useLeft(until: string | null) {
-  const calc = () => (until ? Math.max(0, Math.ceil((new Date(until).getTime() - Date.now()) / 1000)) : null);
-  const [left, setLeft] = useState(calc);
+  const [, refreshClock] = useState(0);
   useEffect(() => {
-    setLeft(calc());
-    const t = setInterval(() => setLeft(calc()), 500);
+    if (!until) return;
+    const t = setInterval(() => refreshClock(n => n + 1), 500);
     return () => clearInterval(t);
-  }, [until]); // eslint-disable-line
-  return left;
+  }, [until]);
+  const end = until ? Date.parse(until) : NaN;
+  return Number.isFinite(end) ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : null;
 }
 
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

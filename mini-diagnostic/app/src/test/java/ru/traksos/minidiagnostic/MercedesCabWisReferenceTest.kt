@@ -4,11 +4,11 @@ import org.junit.Test
 class MercedesCabWisReferenceTest {
     @Test fun exactCodeAndPage(){
         val rows=MercedesCabWisReference.entries
-        assertEquals(478,rows.size)
+        assertEquals(485,rows.size)
         assertEquals(rows.size,rows.distinctBy{it.family to it.code}.size)
         assertEquals(32,rows.count{it.family==BulletinFamily.MB_WIS_ICUC_BM963_964})
         assertEquals(35,rows.count{it.family==BulletinFamily.MB_WIS_MSF_BM963_964})
-        assertEquals(35,rows.count{it.family==BulletinFamily.MB_WIS_DCMD_BM963_964})
+        assertEquals(42,rows.count{it.family==BulletinFamily.MB_WIS_DCMD_BM963_964})
         assertEquals(40,rows.count{it.family==BulletinFamily.MB_WIS_RDF_BM963_964})
         assertEquals(38,rows.count{it.family==BulletinFamily.MB_WIS_HVAC_BM963_964})
         assertEquals(298,rows.count{it.family==BulletinFamily.MB_WIS_SCA_BM963_964})
@@ -19,6 +19,14 @@ class MercedesCabWisReferenceTest {
             assertTrue(card.checks.isNotEmpty())
         }
         val door=BulletinFamily.MB_WIS_DCMD_BM963_964
+        for(code in listOf("70F0E5","71F0E2","72F0E2","73F0E2","74F0E2","75F0E2","78F0E2")){
+            val row=rows.single{it.family==door && it.code==code}
+            assertTrue(row.source.endsWith("#page=78"))
+            val repair=MiniFullRepairCatalog.bulletin(door,code)!!
+            assertTrue(repair.checks.any{it.contains("A28") && it.contains("LIN 9")})
+            assertTrue(repair.wiring!!.contains("LIN 9"))
+            assertFalse(repair.originalPageReviewed)
+        }
         val sca=BulletinFamily.MB_WIS_SCA_BM963_964
         assertTrue(MiniFullRepairCatalog.bulletin(door,"51F0E3")!!.wiring!!.contains("A16.X2.32/16 — M9.X1.5/5"))
         assertTrue(MiniFullRepairCatalog.bulletin(door,"52F0E4")!!.wiring!!.contains("A16.X2.32/32 — M9.X1.5/3"))

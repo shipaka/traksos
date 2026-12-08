@@ -20,7 +20,10 @@ internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val k
     CAN_6_14_250("6E","6/14",250),
     CAN_6_14_500("6E","6/14",500),
     CAN_3_11_250("3B","3/11",250),
-    CAN_3_11_500("3B","3/11",500);
+    CAN_3_11_500("3B","3/11",500),
+    // FW3201 static selector evidence; actual cable/ECU protocol must be confirmed.
+    CAN_11_12_250("BC","11/12",250),
+    CAN_11_12_500("BC","11/12",500);
     val label: String get() = "$pins · $kbps кбит/с"
     val initCommand: String get() = "*65B_" + routeCode + "_" + kbps
 }

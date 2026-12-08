@@ -300,6 +300,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 r.identity.failure?.let{lines.add("Идентификация: " + it)}
                 r.transportFailure?.let{lines.add("Транспорт: " + it)}
                 ref?.failure?.let{lines.add("Сеанс: " + it)}
+                val field = CdpFieldDiagnostic.classify(r,entry.route)
+                session.event(field.event)
+                lines.add(field.message())
+                if (field.transportFailure != null) lines.add("Транспорт не подтверждён: " + field.transportFailure)
                 for(read in if(includeStored) listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2) else listOf(CdpEmissionRead.DM1)) {
                     lines.add(if(read==CdpEmissionRead.DM1) "Активные ошибки (DM1)" else "Ранее активные ошибки (DM2)")
                     when(val reply = ref?.results?.get(read)) {
@@ -352,7 +356,12 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             lines.add(if(scan.complete) "Проверка выбранных маршрутов завершена; это не полная диагностика."
                 else "Поиск остановлен; оставшиеся маршруты не проверялись. На неподвижном автомобиле отсоедините адаптер, если завершение не подтверждено.")
-            return MiniBenchResult(if(scan.complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
+            if(!scan.hasEcuData) lines.add("Данные ЭБУ не получены. Отсутствие ошибок не подтверждено.")
+            if(CdpFieldDiagnostic.allRejected(scan)) {
+                session.event("J1939_ALL_INIT_REJECTED")
+                lines.add("Все выбранные J1939-маршруты отклонены адаптером. Не повторяйте тот же поиск. Если штатный Autocom читает этот автомобиль, нужен его фактический протокол и штатный обмен (например, K-Line/KWP для соответствующего исполнения Actros).")
+            }
+            return MiniBenchResult(if(scan.complete && scan.hasEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
         }
         val label="Изолированный стенд J1939"
         report(label+": определяем CDP+ и прошивку…")
@@ -481,6 +490,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var identityConfirm by remember { mutableStateOf(false) }
     var j1939BenchConfirm by remember { mutableStateOf(false) }
     var j1939PilotConfirm by remember { mutableStateOf(false) }
+    var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
     var confirmedRoutes by remember { mutableStateOf(emptySet<CdpJ1939Route>()) }
     var includeStoredPilot by remember { mutableStateOf(false) }
     var includeParameterPilot by remember { mutableStateOf(false) }
@@ -877,18 +887,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         confirmButton = { TextButton(onClick = { identityConfirm = false; runProbe("identity") }) { Text("Подтверждаю, определить") } },
         dismissButton = { TextButton(onClick = { identityConfirm = false }) { Text("Отмена") } }
     )
+    if (kwpVehicleSearchOpen) KwpVehicleSearchDialog { kwpVehicleSearchOpen=false }
     if (j1939PilotConfirm) AlertDialog(
         onDismissRequest = { j1939PilotConfirm = false },
         title = { MiniConnectionDialogTitle("Автоматический поиск J1939") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Эксперимент. Выберите только маршруты J1939, контакты и скорости которых подтверждены документацией грузовика и штатного кабеля. Марка и год не обязательны. Неподвижный автомобиль, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
+                Text("Это только J1939, не поиск всех протоколов. Выберите маршруты, контакты и скорости которых подтверждены документацией грузовика и штатного кабеля. На Actros MP2/MP3 разъём может использовать K-Line; наличие 16 контактов не подтверждает CAN. Неподвижный автомобиль, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
                 for(route in CdpJ1939Route.entries) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Checkbox(checked=route in confirmedRoutes,onCheckedChange={ checked ->
                             confirmedRoutes=if(checked) confirmedRoutes+route else confirmedRoutes-route
                         })
-                        Text(route.label)
+                        Text(route.label + if (route.routeCode == "BC") " · новый, только подтверждённый кабель" else "")
                     }
                 }
                 Row(verticalAlignment=Alignment.CenterVertically) {
@@ -899,7 +910,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Checkbox(checked=includeParameterPilot,onCheckedChange={includeParameterPilot=it})
                     Text("Также получить разовый снимок параметров (эксперимент)")
                 }
-                Text("Приложение само последовательно переключит выбранные маршруты, прочитает DM1, завершит каждый сеанс и сохранит журнал. Это активные запросы, не пассивное прослушивание. При непонятном ответе или тайм-ауте поиск остановится. Нет записи и очистки ошибок. Если маршруты неизвестны, отмените.")
+                Text("Приложение само последовательно переключит выбранные маршруты, прочитает DM1, завершит каждый сеанс и сохранит журнал. Это активные запросы, не пассивное прослушивание. При точном отказе *! и подтверждённом закрытии сеанса будет проверен следующий выбранный маршрут. При непонятном ответе, тайм-ауте или неподтверждённом закрытии поиск остановится. Нет записи и очистки ошибок. Если маршруты неизвестны, отмените.")
             }
         },
         confirmButton = { TextButton(enabled=confirmedRoutes.isNotEmpty(),onClick = {
@@ -1048,7 +1059,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         val result=benchState.result?.outcome
                         if(result!=null&&!sppOpened)Text(when(result){
                             MiniBenchOutcome.SPP_CONNECTED -> if(sppOpened) "Bluetooth подключён" else "Связь с адаптером проверена"
-                            MiniBenchOutcome.FAILED -> "Не удалось подключиться"
+                            MiniBenchOutcome.FAILED -> if(lastMode=="j1939pilot" || lastMode=="j1939bench") "Диагностика не завершена" else "Не удалось подключиться"
                             MiniBenchOutcome.CANCELLED -> "Подключение отменено"
                             else -> "Проверка завершена"
                         },fontWeight=FontWeight.Medium)
@@ -1059,7 +1070,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
                                 Button(onClick={confirmedRoutes=emptySet();includeStoredPilot=false;includeParameterPilot=false;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
-                                Text("Пробное чтение по подтверждённым маршрутам; марка и год не обязательны.",style=MaterialTheme.typography.bodySmall)
+                                Text("Только J1939, не универсальная диагностика. Для Actros MP2/MP3, старых Iveco и других OEM-систем сначала уточните диагностическую линию и профиль.",style=MaterialTheme.typography.bodySmall)
+                                OutlinedButton(onClick={kwpVehicleSearchOpen=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подбор протокола по марке · K-Line / KWP (справочно)")}
                             }
                             OutlinedButton(onClick={runProbe("link")},enabled=!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                                 Text("Подключить адаптер без диагностики")
@@ -1170,6 +1182,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             OutlinedButton(onClick = { listenConfirm = true },
                 enabled = selected != null && settingsEnabled && allowed(), modifier = Modifier.fillMaxWidth()) { Text("Пассивный приём на стенде") }
+            OutlinedButton(onClick = { kwpVehicleSearchOpen=true }, enabled=settingsEnabled, modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("K-Line · подбор автомобиля и контактов")}
             OutlinedButton(onClick = { benchOpen = true }, enabled = settingsEnabled, modifier = Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Разбор записанного обмена Autocom") }
             OutlinedButton(onClick={reconnect=MiniReconnectPolicy();usbProbeOpen=true},enabled=!busy&&!sppOpened&&!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("Autocom · USB OTG (стенд)")}
             if(lastMode in listOf("identity","metadata","passive","j1939bench","j1939pilot")){

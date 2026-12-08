@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
+import { AdminOperationIncidents } from './adminOperationIncidents.tsx';
 import { diagnosticsQuery, diagnosticCsvCell, type DiagnosticFilters }
   from './adminDiagnosticsFilters20261124.ts';
 
@@ -73,6 +74,7 @@ export function AdminDiagnostics() {
     window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   return <section className="stack">
+    <details className="card"><summary>Инциденты операций</summary><AdminOperationIncidents /></details>
     <p className="note">Ошибки входа и сервера. Без паролей, SMS-кодов и номеров телефонов. Хранение — 30 дней, затем автоматическая очистка при обращении к журналу или записи нового события.</p>
     <div className="grid2">
       <label>Категория<select className="field" value={category} onChange={e => setCategory(e.target.value)}><option value="">Все</option><option value="http_server_error">Ошибка сервера</option><option value="auth_login_rejected">Отказ во входе</option></select></label>

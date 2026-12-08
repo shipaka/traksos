@@ -10,6 +10,8 @@ import type { TechnicalOverviewOptions } from './services/technicalOverview.ts';
 import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
 import type { ProviderObserver } from './services/technicalProviderObserver.ts';
 import { registerPaymentLedgerExceptionRoutes } from './http/paymentLedgerExceptionRoutes.ts';
+import { registerIncidentAdminRoutes } from './http/incidentAdminRoutes.ts';
+import type { IncidentDeadlinePilotStatus } from './services/incidentDeadlinePilot.ts';
 import { registerStoRepairRevisionRoutes } from './http/stoRepairRevisionRoutes.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
@@ -122,6 +124,8 @@ export interface Deps {
   technicalProviderObserver?: ProviderObserver;
   /** Explicit server-owned overview configuration; absent keeps route disabled. */
   technicalOverview?: TechnicalOverviewOptions;
+  /** Optional process-local read-only pilot snapshot, not global health. */
+  incidentDeadlineStatus?: ()=>IncidentDeadlinePilotStatus;
   supportDiagnosticsEnabled?: boolean;
   /** Explicit server-side pilot opt-in; disabled in the existing runtime. */
   orderPartsRecommendationsEnabled?: boolean;
@@ -1157,6 +1161,13 @@ export function createApp(d: Deps) {
     return result;
   });
   r.get('/api/courier/jobs', ['courier'], (c:AuthedCtx) => deliveries.list(c.user));
+  r.get('/api/courier/jobs/page', ['courier'], (c:AuthedCtx) => {
+    const b=parse(z.object({view:z.enum(['active','history']).default('active'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),
+      q:z.string().regex(/^\d{0,10}$/).default('')}),
+      {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return deliveries.page(c.user,b.view,b.page,b.q);
+  });
   r.get('/api/courier/jobs/:id', ['courier'], (c:AuthedCtx) => deliveries.one(c.user,c.params.id));
   r.post('/api/courier/jobs/:id/stage', ['courier'], (c:AuthedCtx) =>
     deliveries.progress(c.user,c.params.id,parse(z.object({
@@ -1932,6 +1943,7 @@ export function createApp(d: Deps) {
   r.post('/api/admin/payments/:id/refunds/:refundId/reconcile', ['admin'],
     (c: AuthedCtx) => admin.reconcileRefund(c.user, c.params.id, c.params.refundId));
   registerPaymentLedgerExceptionRoutes(r,d.db);
+  registerIncidentAdminRoutes(r,d.db,d.incidentDeadlineStatus);
   // Read-only reconciliation of bank capture intents; no resend/refund/payment
   // can be initiated from these admin routes.
   r.get('/api/admin/payment-captures', ['admin'], () => d.db.query(

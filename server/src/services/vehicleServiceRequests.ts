@@ -336,7 +336,9 @@ export class VehicleServiceRequests {
     if(!['active','history','all'].includes(view)||(group!==null&&(view!=='active'||!['action','working'].includes(group)))||!Number.isSafeInteger(page)||page<1||page>1_000_000)
       throw bad('invalid_queue_page','Некорректная страница заявок');
     const pageSize=30;
-    const search=rawSearch.trim().slice(0,100).replace(/[%_\\]/g,'');
+    // PostgreSQL LIKE treats %, _ and backslash as special. Escape rather
+    // than remove them: a punctuation-only search must not become an empty query.
+    const search=rawSearch.trim().slice(0,100).replace(/[%_\\]/g,'\\$&');
     // Static projections: a partner never receives full staff/insurance details.
     const projection=staff
       ? `r.*,v.brand,v.model,v.plate,

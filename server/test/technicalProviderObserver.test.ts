@@ -45,3 +45,19 @@ test('monitoring failures cannot replace an existing operation result or excepti
   }
   assert.equal(calls,6);
 });
+
+test('contradictory failure classifications cannot hide a thrown provider call',async()=>{
+  const {observer,observations}=fixture();
+  const failure=new Error('original failure');
+  let calls=0;
+  for(const outcome of ['completed','no_recipient','unexpected',undefined,'rejected','timeout','ambiguous']){
+    await assert.rejects(observeProviderCall(observer,'payment_lookup',async()=>{
+      calls++;throw failure;
+    },()=>outcome as ProviderOutcome),error=>error===failure);
+  }
+  assert.equal(calls,7);
+  assert.deepEqual(observations.map(r=>r.outcome),
+    ['ambiguous','ambiguous','ambiguous','ambiguous','rejected','timeout','ambiguous']);
+  beginProviderObservation(observer,'push_batch')('no_recipient');
+  assert.equal(observations.at(-1)?.outcome,'no_recipient');
+});
