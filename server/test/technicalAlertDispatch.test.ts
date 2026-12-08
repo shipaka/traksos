@@ -16,8 +16,8 @@ function harness(count=3) {
   const queue = {
     async expire(limit:number) {assert.equal(limit,2);return 0;},
     async enqueue(id:string,start:number,limit:number) {assert.equal(id,channelId);assert.equal(start,1000);assert.equal(limit,2);return 0;},
-    async claim(id:string,lease:number) {
-      assert.equal(id,channelId);assert.equal(lease,30000);
+    async claim(id:string,lease:number,notBeforeMs?:number) {
+      assert.equal(id,channelId);assert.equal(lease,30000);assert.equal(notBeforeMs,1000);
       if(failClaim) throw new Error('private queue error');
       return claims.shift()??null;
     },
