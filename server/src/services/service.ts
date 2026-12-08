@@ -217,7 +217,7 @@ export class ServiceCenters {
       paymentStatus: this.settlement(b).paymentStatus,
       paymentConfirmed: this.settlement(b).paymentStatus === 'received',
       fromOrder: !!b.from_order_id, fromOrderId: as === 'client' ? b.from_order_id : undefined,
-      caseRootId: as === 'client' ? b.case_root_id ?? null : undefined, arrivedAt: b.arrived_at, readyAt: b.ready_at, createdAt: b.created_at,
+      caseRootId: as === 'client' ? b.case_root_id ?? null : undefined, arrivedAt: b.arrived_at, readyAt: b.ready_at, createdAt: b.created_at, closedAt: b.closed_at, lastChangedAt: b.updated_at,
       daysInRepair: b.arrived_at ? Math.max(1, Math.ceil((this.now().getTime() - new Date(b.arrived_at).getTime()) / 86400_000)) : null,
       stillHereDue: as === 'service' && repair && !!b.from_order_id && new Date(b.still_here_at ?? b.arrived_at ?? b.created_at).getTime() < weekAgo,
       client: as === 'service' ? { name: b.company_name || b.client_name || 'Клиент', rating: b.client_rating } : undefined,
@@ -809,7 +809,7 @@ export class ServiceCenters {
     const rows = await this.db.query(
       `select b.*, to_char(b.when_day, 'YYYY-MM-DD') as booking_day, c.name as center_name, c.address as center_address
          from service_bookings b join service_centers c on c.id=b.center_id
-        where b.client_id=$1 ${filter} order by b.created_at desc limit 100`,
+        where b.client_id=$1 ${filter} order by case when b.status='closed' then coalesce(b.closed_at,b.updated_at,b.created_at) when b.status in ('cancelled','declined') then coalesce(b.updated_at,b.created_at) else b.created_at end desc limit 100`,
       user.owner_id ? [user.owner_id, user.id] : [user.id]);
     return rows.map((b: any) => ({ ...this.bookingView(b, 'client'),
       center: { id: b.center_id, name: b.center_name, address: b.center_address } }));

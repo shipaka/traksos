@@ -6,12 +6,13 @@ import { NEEDS } from './base.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import {PlannedVisitIntentPanel} from './plannedVisitIntentPanel.tsx';
 import {PlannedNegotiationPanel} from './plannedVisitNegotiationPanel.tsx';
+import {calendarDisplayDays,moscowCivilDay} from './clientArchiveView.ts';
 
 type CalendarItem={
   id:string; number:number; kind:'service'|'roadside'; service:string;
   day:string; brand:string|null; model:string|null;
   requested_time:string|null; confirmed_time:string|null;
-  starts_at:string|null; ends_at:string|null; order_id:string|null;
+  starts_at:string|null; ends_at:string|null; order_id:string|null; order_status?:string|null;
   confirmation:'pending'|'confirmed'|'in_progress'|'ready'|'invoiced'|'disputed'|'cancelled'|'declined'|'completed';
 };
 type MaintenanceDate={id:string;vehicle_id:string;kind:'maintenance'|'inspection';day:string;brand:string|null;model:string|null;source:'owner_confirmed'};
@@ -54,6 +55,8 @@ function timeLabel(item:CalendarItem){
 export function ClientCalendar({userId,date,as='client',period='week',plannedVisitPilotEnabled=false,plannedVisitOwner=false,plannedVisitNegotiationEnabled=false}:{userId:string;date:string;as?:'client'|'performer';period?:'day'|'week';plannedVisitPilotEnabled?:boolean;plannedVisitOwner?:boolean;plannedVisitNegotiationEnabled?:boolean}){
   const performer=as==='performer';
   const [negotiationRevision,setNegotiationRevision]=useState(0);
+  const [filter,setFilter]=useState('all');
+  const [search,setSearch]=useState('');
   const root=performer?'work/jobs':'orders';
   const route=root+'/calendar';
   const from=validDay(date)?date:today();
@@ -71,9 +74,11 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
     'calendar:'+as+':'+userId+':'+from+':'+to,
     e=>['order','booking','fleet','reservation'].includes(e.type));
   const select=(day:string)=>{if(validDay(day))go(pathFor(day));};
-  const items=calendar.data?.items??[];
-  const maintenance=performer?[]:(calendar.data?.maintenanceDates?.items??[]);
-  const groups=Array.from(new Set([...items.map(item=>item.day),...maintenance.map(item=>item.day)])).sort();
+  const term=search.trim().replace(/^№\s*/,'').toLocaleLowerCase('ru-RU');
+  const items=(calendar.data?.items??[]).filter(x=>performer||((filter==='all'||filter===x.kind)&&(!term||[x.number,x.brand,x.model,stateNames[x.confirmation]].join(' ').toLocaleLowerCase('ru-RU').includes(term))));
+  const maintenance=performer?[]:(calendar.data?.maintenanceDates?.items??[]).filter(x=>(filter==='all'||filter==='maintenance')&&(!term||[x.brand,x.model,x.kind==='maintenance'?'ТО':'Техосмотр'].join(' ').toLocaleLowerCase('ru-RU').includes(term)));
+  const displayDays=(item:CalendarItem)=>performer?[item.day]:calendarDisplayDays(item,from,to);
+  const groups=Array.from(new Set([...items.flatMap(displayDays),...maintenance.map(item=>item.day)])).sort();
   return <main className={(performer?'performer-orders-page':'client-orders-page')+' stack'}>
     <h1>Заявки</h1>
     <div className="scroll-x" role="tablist" aria-label="Разделы заявок">
@@ -87,10 +92,10 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
       <span className="note">{performer?'Ваши связанные с заявками интервалы выездов.':'Записи на СТО, согласуемые выезды и подтверждённые владельцем сроки ТО и техосмотра.'} Все даты и время — московские. Отсутствие записей не означает доступность мастера.</span>
       <div className="row" role="group" aria-label="Период просмотра" style={{gap:8}}>
         <button type="button" className="chip" aria-pressed={single} onClick={()=>go(pathFor(from,'day'))}>День</button>
-        <button type="button" className="chip" aria-pressed={!single} onClick={()=>go(pathFor(from,'week'))}>Неделя</button>
+        <button type="button" className="chip" aria-pressed={!single} onClick={()=>go(pathFor(from,'week'))}>{performer?'Неделя':'7 дней'}</button>
       </div>
       <label className="stack" style={{gap:4}}>
-        <span className="label">{single?'Дата просмотра':'Начало недели просмотра'}</span>
+        <span className="label">{single?'Дата просмотра':performer?'Начало недели просмотра':'7 дней с выбранной даты'}</span>
         <input type="date" aria-label="Начало периода" value={from} min="1900-01-01" max="9999-12-24" onChange={e=>select(e.target.value)}/>
       </label>
       <div className="row" style={{flexWrap:'wrap',gap:8}}>
@@ -98,6 +103,7 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
         <button className="btn ghost small" type="button" onClick={()=>select(today())}>Сегодня</button>
         <button className="btn ghost small" type="button" disabled={!validDay(shift(from,days))} onClick={()=>select(shift(from,days))}>{single?'День →':'7 дней →'}</button>
       </div>
+      {!performer&&<div className="stack"><label className="stack">Тип записи<select className="field" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Все</option><option value="service">СТО</option><option value="roadside">Выезды</option><option value="maintenance">Плановые сроки</option></select></label><label className="stack">Номер, машина или статус<input className="field" value={search} onChange={e=>setSearch(e.target.value)}/></label></div>}
       <p className="note">{dateLabel(from)}{!single?' — '+dateLabel(to):''}</p>
       <button className="btn ghost small" type="button" onClick={()=>{void calendar.reload();}}>Обновить календарь</button>
       {calendar.error?<div role="alert" className="stack"><b>Не удалось загрузить календарь</b>
@@ -106,15 +112,17 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
       :calendar.data&&<>
         {calendar.data.truncated&&<p role="status" className="note">Показаны первые 500 записей. {single?'Часть записей не вошла в список; проверьте конкретную заявку в истории.':'Выберите режим «День», чтобы сузить период.'}</p>}
         {!performer&&calendar.data.maintenanceDates?.truncated&&<p role="status" className="note">Показаны первые 500 сроков обслуживания. Сузьте период или откройте гараж.</p>}
-        {!groups.length?<div className="empty">На этот период записей нет</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
+        {!groups.length?<div className="empty">{!performer&&(filter!=='all'||term)?'По фильтру в этом периоде записей нет':'На этот период записей нет'}</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
           <h3>{dateLabel(day)}</h3>
-          <div className="rows">{items.filter(item=>item.day===day).map(item=><a key={item.kind+':'+item.id}
+          <div className="rows">{items.filter(item=>displayDays(item).includes(day)).map(item=><a key={item.kind+':'+item.id}
             href={item.kind==='service'?'#/booking/'+item.id:'#/order/'+item.order_id}
             className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap'}}>
             <div className="stack" style={{gap:4,minWidth:0,overflowWrap:'anywhere'}}>
               <b>№{item.number} · {item.kind==='service'?'СТО: '+(NEEDS[item.service]??'Ремонт'):(SERVICES[item.service]?.name??'Выезд')}</b>
               <span className="note">{[item.brand,item.model].filter(Boolean).join(' ')||'Автомобиль не указан'}</span>
               <span>{timeLabel(item)}</span>
+              {!performer&&item.kind==='roadside'&&item.starts_at&&moscowCivilDay(item.starts_at)<day&&<span className="note">Продолжение с {dateLabel(moscowCivilDay(item.starts_at))}</span>}
+              {!performer&&item.kind==='roadside'&&item.confirmation==='pending'&&['accepted','en_route','arrived','working'].includes(item.order_status??'')&&<span className="note">Мастер принял заявку · время ещё не согласовано</span>}
             </div>
             <span className={'pill '+(item.confirmation==='confirmed'?'good':'')}>{stateNames[item.confirmation]??'Статус уточняется'}</span>
           </a>)}{maintenance.filter(item=>item.day===day).map(item=><a key={'due:'+item.id}
