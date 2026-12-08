@@ -22,6 +22,7 @@ type Percentile={upperBoundMs:number|null;state:'observed'|'insufficient'|'overf
 const safe=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 export class TechnicalHttpMetrics {
   private readonly buckets=new Map<number,Bucket>();
+  private readonly observedResponses=new WeakSet<ResponseObservation>();
   private readonly bounds:number[];
   private readonly policy:HttpMetricPolicy;
   private lastTime:number;
@@ -52,7 +53,9 @@ export class TechnicalHttpMetrics {
     return index;
   }
   record(durationMs:number,statusCode:number|null):void{
-    const index=this.advance(this.now());
+    this.recordAt(this.advance(this.now()),durationMs,statusCode);
+  }
+  private recordAt(index:number|null,durationMs:number,statusCode:number|null):void{
     if(index===null||index<this.firstBucket)return;
     let b=this.buckets.get(index);
     if(!b){b={completed:0,serverErrors:0,abandoned:0,invalid:0,histogram:Array(this.bounds.length+1).fill(0)};this.buckets.set(index,b);}
@@ -64,9 +67,12 @@ export class TechnicalHttpMetrics {
     const bin=this.bounds.findIndex(bound=>durationMs<=bound);
     b.histogram[bin<0?this.bounds.length:bin]!++;
   }
-  // Attach only once per selected request, before the handler begins.
+  // Repeated registration of the same response is ignored, without keeping it alive.
+  // Attach before the handler begins.
   // 'finish' means written to Node transport, not received by the client.
   observeResponse(response:ResponseObservation):void{
+    if(this.observedResponses.has(response))return;
+    this.observedResponses.add(response);
     const started=this.now();
     const startedIndex=this.advance(started),epochId=this.epochId;
     let done=false;
@@ -77,8 +83,9 @@ export class TechnicalHttpMetrics {
       done=true;
       response.removeListener('finish',finish);response.removeListener('close',close);
       const ended=this.now();
-      if(this.advance(ended)!==null&&startedIndex!==null&&epochId===this.epochId)
-        this.record(ended-started,status);
+      const endedIndex=this.advance(ended);
+      if(endedIndex!==null&&startedIndex!==null&&epochId===this.epochId)
+        this.recordAt(endedIndex,ended-started,status);
     };
     response.once('finish',finish);response.once('close',close);
   }
