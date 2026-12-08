@@ -365,7 +365,7 @@ try{
 
   // Booking route switch must immediately discard a previous customer's
   // question and typed private answer, even if the old GET resolves late.
-  await change('booking');
+  await page.evaluate(()=>{window.__sto.changeBooking('booking-1');window.__sto.changeView('booking');});
   await waitGet('/api/bookings/booking-1');
   const oldBooking=await page.evaluate(()=>window.__sto.pending.findIndex(x=>x.path==='/api/bookings/booking-1'));
   await answer(oldBooking,booking('первой записи'));
