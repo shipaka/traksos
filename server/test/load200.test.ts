@@ -209,13 +209,23 @@ test('concurrent duplicate support notifications do not create multiple tickets 
 
 
 test('one cash settlement and 12-way SOS continuation race reconcile across client, master and admin', {timeout:180_000},async()=>{
- const customer=account('client',72),worker=account('master',0);
+ const customer=account('client',72);
  const order=ok(await t.api('POST','/api/orders',{
    service:'electric',zoneId:'spb',brand:'Scania',
    address:'Тестовая парковка Санкт-Петербург',paymentMethod:'cash',
    description:'Электрика не работает, нужна помощь',
  },customer.token)).order;
  const id=order.id as string;
+ // Dispatch ranks 45 otherwise equivalent masters and invites a subset.
+ // Pick a real invited fixture account instead of assuming index zero wins
+ // the tie; do not insert invitations or relax the API authorization.
+ const invitations=await t.db.query<{performer_id:string}>(
+   "select performer_id from order_dispatch where order_id=$1 and status='bidding'",[id]);
+ const invited=new Set(invitations.map(x=>x.performer_id));
+ const worker=allAccounts.find(x=>x.role==='master'&&invited.has(x.id));
+ assert.ok(worker,'at least one verified fixture master must receive an actual dispatch invitation');
+ const notInvited=allAccounts.find(x=>x.role==='master'&&!invited.has(x.id));
+ if(notInvited)assert.equal((await t.api('POST','/api/orders/'+id+'/offers',{},notInvited.token)).status,403);
  const bid=ok(await t.api('POST','/api/orders/'+id+'/offers',{},worker.token));
  assert.ok(bid);
  const offers=ok(await t.api('GET','/api/orders/'+id+'/offers',undefined,customer.token));

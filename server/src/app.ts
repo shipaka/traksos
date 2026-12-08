@@ -1588,6 +1588,17 @@ export function createApp(d: Deps) {
 
   r.get('/api/my-performers', true, (c: AuthedCtx) => orders.myPerformers(c.user));
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
+  r.get('/api/performer/orders/page', performerRoles, (c: AuthedCtx) => {
+    const view = c.query.get('view') ?? 'active';
+    const page = c.query.get('page') ?? '1';
+    const q = c.query.get('q') ?? '';
+    if ((view !== 'active' && view !== 'history') || !/^[1-9][0-9]{0,5}$/.test(page) ||
+        (q !== '' && !/^[0-9]{1,10}$/.test(q)) ||
+        ['view','page','q'].some(k=>c.query.getAll(k).length>1) ||
+        [...c.query.keys()].some(k=>!['view','page','q'].includes(k)))
+      throw bad('bad_order_page', 'Некорректные параметры списка заявок');
+    return orders.performerOrderPage(c.user,view,Number(page),q===''?null:Number(q));
+  });
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
   const orderPartsRecommendations = d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg'
