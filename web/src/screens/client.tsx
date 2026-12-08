@@ -1013,22 +1013,23 @@ function NewOrderForAccount({service}:{service:string}) {
 
 // Мои заявки ----------------------------------------------------------------
 
-export function Orders({as,calendarDate,calendarPeriod}:{as:'client'|'performer';calendarDate?:string;calendarPeriod?:'day'|'week'}) {
+type ClientOrdersTab = 'now' | 'my' | 'hist' | 'black';
+const clientOrdersRoutes: Record<ClientOrdersTab,string> = {now:'orders',my:'orders/masters',hist:'orders/history',black:'orders/blacklist'};
+export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'client'|'performer';calendarDate?:string;calendarPeriod?:'day'|'week';clientTab?:ClientOrdersTab}) {
   const {me}=useMe();
   if(calendarDate!==undefined)
     return <ClientCalendar key={(me?.id??'guest')+':'+as} userId={me?.id??'guest'} date={calendarDate} as={as} period={calendarPeriod}
       plannedVisitPilotEnabled={as==='client'&&(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true}
       plannedVisitOwner={!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver')}
       plannedVisitNegotiationEnabled={(me as (typeof me & {plannedVisitNegotiationEnabled?:boolean}))?.plannedVisitNegotiationEnabled===true&&(as==='client'?!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver'):!!me&&me.roles.some(role=>role==='master'||role==='tow'))}/>;
-  return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'}/>;
+  return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'} ctab={clientTab}/>;
 }
-function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
+function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:string;ctab:ClientOrdersTab}) {
   const list=usePrivateRead<any[]>(()=>get(`/api/orders?as=${as}`),
     'orders:'+userId+':'+as,e=>e.type==='order');
   const bookings=usePrivateRead<any[]>(()=>as==='client'?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as,e=>e.type==='booking');
   const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
-  const [ctab, setCtab] = useState<'now' | 'my' | 'hist' | 'black'>('now');
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><PerformerBlacklist /></main>;
   if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} />{list.data ? <JobsByCar orders={list.data} /> : <Loading error={list.error} />}</main>;
   const live = (o: any) => !['completed', 'cancelled', 'no_performer'].includes(o.status);
@@ -1042,7 +1043,7 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
       {as === 'client' && (
         <div className="scroll-x" role="tablist">
           {([['now', `Сейчас${list.data ? ` · ${list.data.filter(live).length}` : ''}`], ['my', 'Мои мастера'], ['hist', 'История'], ['black', 'Чёрный список']] as const).map(([k, n]) => (
-            <button key={k} className="chip" role="tab" aria-pressed={ctab === k} onClick={() => setCtab(k)}>{n}</button>
+            <button key={k} className="chip" role="tab" aria-pressed={ctab === k} onClick={() => go(clientOrdersRoutes[k])}>{n}</button>
           ))}
           <button type="button" className="chip" role="tab" aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
         </div>
