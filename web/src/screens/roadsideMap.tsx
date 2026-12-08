@@ -66,7 +66,11 @@ export function RoadsideMap({point,kind='request',address,updatedAt,synthetic=fa
             onClick={()=>setApprovedFor(consentScope)}>
             Загрузить карту OpenStreetMap</button>
         </>:<><b>Нужна точка на карте</b>
-          <small>Укажите местоположение при оформлении заявки. Сервис не рисует условных мастеров как настоящих.</small>
+          <small>{kind==='service'
+            ?'Координаты въезда на СТО пока не указаны. В карточке СТО отметьте точку по GPS, находясь у фактического въезда.'
+            :kind==='performer'
+              ?'Координаты исполнителя пока не получены. На карте показывается только переданная точка, а не предполагаемое положение.'
+              :'Укажите местоположение при оформлении заявки. Сервис не рисует условных мастеров как настоящих.'}</small>
         </>}
        </div>}
       {showExternalMap&&<div className="roadside-map-overlay" aria-hidden="true">

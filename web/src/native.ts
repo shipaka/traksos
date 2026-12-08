@@ -53,6 +53,15 @@ export const native = {
 
   /** Ответ на вызов из уведомления или экрана блокировки (уже отправлен приложением — handled) */
   onCallAction(fn: CallAction) {
-    on('callAction', (d) => fn(d.orderId, d.action, d.handled === 'true'));
+    const handler=(d:any)=>{
+      if(typeof d?.orderId!=='string'||!d.orderId||(d.action!=='accept'&&d.action!=='decline'))return;
+      fn(d.orderId,d.action,d.handled==='true');
+    };
+    on('callAction',handler);
+    return ()=>{
+      const list=listeners.callAction;
+      const index=list?.indexOf(handler)??-1;
+      if(index>=0)list.splice(index,1);
+    };
   },
 };

@@ -26,6 +26,7 @@ test('incident HTTP list and detail expose only registered incident history', {t
     const get=(suffix='')=>t.api('GET',path+suffix,undefined,admin.token);
     const open=ok(await get());
     assert.equal(open.scope,'open');
+    assert.equal(open.matchingCount,2);
     assert.equal(open.coverage,'registered_operations_only');
     assert.deepEqual(open.monitor,{state:'not_configured',inFlight:false,last:null});
     assert.deepEqual(open.items.map((x:any)=>x.correlationId),[payment.correlationId,sms.correlationId]);
@@ -34,8 +35,10 @@ test('incident HTTP list and detail expose only registered incident history', {t
     const history=ok(await get('?scope=history&limit=1'));
     assert.equal(history.items[0].correlationId,recovered.correlationId);
     assert.equal(history.truncated,true);
+    assert.equal(history.matchingCount,3);
     assert.deepEqual(ok(await get('?scope=history&component=sms')).items.map((x:any)=>x.correlationId),[sms.correlationId]);
-    assert.equal(ok(await get('?scope=history&correlationId='+normal.correlationId)).items.length,0);
+    const absent=ok(await get('?scope=history&correlationId='+normal.correlationId));
+    assert.equal(absent.items.length,0);assert.equal(absent.matchingCount,0);
     assert.equal(ok(await get('?scope=history&correlationId='+recovered.correlationId)).items.length,1);
     const detail=ok(await get('/'+recovered.correlationId+'?limit=2'));
     assert.equal(detail.operation.outcome,'succeeded');

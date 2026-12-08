@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, patch, fmtTime, onEvent } from '../api.ts';
 import { useAction, useMe } from '../ui.tsx';
 import { insurancePresentation } from '../insurancePresentation.ts';
@@ -11,32 +11,51 @@ const validFutureDate=(value:string):boolean=>{
 };
 
 /** Оформление заявки для владельца или водителя с разрешением владельца. */
-export function VehicleServiceApplication({ vehicleId, onCreated }: { vehicleId: string; onCreated: () => void }) {
-  const { busy, run } = useAction();
+export function VehicleServiceApplication(props: { vehicleId: string; onCreated: () => void }) {
+  const {me}=useMe();
+  return <ScopedVehicleServiceApplication key={JSON.stringify([me?.id??null,props.vehicleId])} {...props}/>;
+}
+function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string;onCreated:()=>void}){
+  const [busy,setBusy]=useState(false);
   const [kind, setKind] = useState<'insurance' | 'inspection'>('insurance');
   const [comment, setComment] = useState('');
   const [open, setOpen] = useState(false);
-  const vehicleIdRef=useRef(vehicleId);
-  vehicleIdRef.current=vehicleId;
-  useEffect(()=>{
-    // The vehicle selection can change without unmounting this form.
-    // Never retain the previous truck's comment or open submit action.
-    setKind('insurance');setComment('');setOpen(false);
-  },[vehicleId]);
+  const [message,setMessage]=useState('');
+  const [uncertain,setUncertain]=useState(false);
+  const [sessionEnded,setSessionEnded]=useState(false);
+  const active=useRef(false),pending=useRef(false);
+  useLayoutEffect(()=>{
+    active.current=true;
+    const invalidate=()=>{
+      active.current=false;setOpen(false);setComment('');setMessage('');setBusy(false);setSessionEnded(true);
+    };
+    window.addEventListener('traksos-auth-session-change',invalidate);
+    return ()=>{active.current=false;window.removeEventListener('traksos-auth-session-change',invalidate);};
+  },[]);
+  if(sessionEnded)return <p role="status">Сессия изменилась. Откройте карточку машины снова.</p>;
   return (
     <div className="stack">
-      <button type="button" className="btn ghost small" onClick={() => setOpen(!open)}>
+      <button type="button" className="btn ghost small" disabled={busy} onClick={() => setOpen(!open)}>
         {open ? 'Скрыть оформление' : 'Страхование / техосмотр'}
       </button>
       {open && <form className="stack" onSubmit={async (e) => {
         e.preventDefault();
-        if (kind === 'insurance') return;
-        const created = await run(() => post('/api/vehicle-service-requests', { vehicleId, kind, comment: comment || undefined }), 'Заявка отправлена');
-        if (created && vehicleIdRef.current===vehicleId) {
-          setOpen(false);setComment('');onCreated();
+        if(kind!=='inspection'||!active.current||pending.current||uncertain)return;
+        pending.current=true;setBusy(true);setMessage('');
+        let confirmed=false;
+        try{
+          await post('/api/vehicle-service-requests',{vehicleId,kind,comment:comment||undefined});
+          confirmed=true;
+        }catch{
+          if(active.current){setUncertain(true);setMessage('Отправка не подтверждена. Проверьте историю заявок перед повтором.');}
+        }finally{
+          pending.current=false;if(active.current)setBusy(false);
+        }
+        if(confirmed&&active.current){
+          setOpen(false);setComment('');setMessage('Заявка отправлена');onCreated();
         }
       }}>
-        <select className="field" aria-label="Услуга" value={kind} onChange={(e) => setKind(e.target.value as 'insurance' | 'inspection')}>
+        <select className="field" aria-label="Услуга" disabled={busy} value={kind} onChange={(e) => setKind(e.target.value as 'insurance' | 'inspection')}>
           <option value="insurance">Страхование</option>
           <option value="inspection">Техосмотр</option>
         </select>
@@ -48,11 +67,13 @@ export function VehicleServiceApplication({ vehicleId, onCreated }: { vehicleId:
           <a className="btn" href={`#/insurance/request/new/${vehicleId}`}>Выбрать агента и заполнить анкету →</a>
         </>}
         {kind === 'inspection' && <>
-        <textarea className="field" aria-label="Комментарий к заявке" placeholder="Комментарий (необязательно)" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} />
+        <textarea className="field" aria-label="Комментарий к заявке" placeholder="Комментарий (необязательно)" disabled={busy} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} />
         <span className="note">Заявка передаётся на обработку. Оформление полиса или техосмотра выполняет уполномоченный партнёр.</span>
-        <button className="btn small" disabled={busy}>Отправить заявку</button>
+        <button className="btn small" disabled={busy||uncertain}>Отправить заявку</button>
+        {uncertain&&<button type="button" className="btn ghost small" onClick={()=>{setUncertain(false);setMessage('');}}>Я проверил историю, разрешить повтор</button>}
         </>}
       </form>}
+      {message&&<p role={uncertain?'alert':'status'}>{message}</p>}
     </div>
   );
 }
