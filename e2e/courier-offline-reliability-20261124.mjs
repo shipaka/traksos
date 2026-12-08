@@ -21,6 +21,7 @@ const stubs={
   './dict.ts':"export const BRANDS=[]; export const MODELS={}; export const YEARS=[];",
   './screens/offers.tsx':"export function reportApiError(){}",
   './courierApproved20261120.css':'',
+  './approvedPcCourier20261120.css':'',
 };
 const bundle=await build({
   stdin:{
@@ -29,6 +30,7 @@ const bundle=await build({
       import {createRoot} from 'react-dom/client';
       import {MeCtx} from './web/src/ui.tsx';
       import {CourierDesk,CourierDelivery} from './web/src/screens/courier.tsx';
+      import {ApprovedPcCourier} from './web/src/screens/approvedPcCourier20261120.tsx';
       window.__courierMock={pending:[],requests:[],posts:[]};
       function Test(){
         const [view,setView]=useState({section:'desk',id:'A',user:'courier-one'});
@@ -36,7 +38,7 @@ const bundle=await build({
         const me={id:view.user,roles:['courier'],owner_id:null};
         return React.createElement(MeCtx.Provider,{
           value:{me,mode:'courier',reload:async()=>{},setMode:()=>{}}
-        },view.section==='desk'||view.section==='jobs'
+        },view.section==='pc'?React.createElement(ApprovedPcCourier):view.section==='desk'||view.section==='jobs'
             ?React.createElement(CourierDesk,{section:view.section==='jobs'?'jobs':'home'})
             :React.createElement(CourierDelivery,{id:view.id}));
       }
@@ -81,10 +83,13 @@ try{
   const change=async(section,id,user='courier-one')=>
     page.evaluate(v=>window.__switchCourierView(v),{section,id,user});
 
+  const qp=(view,page,q='')=>'/api/courier/jobs/page?'+new URLSearchParams({view,page:String(page),q});
+  const response=(view,page,total,items,totalUnits=total)=>({view,page,pageSize:30,total,totalUnits,items});
+  const active=qp('active',1);
   await pending('/api/courier/presence',1);
-  await pending('/api/courier/jobs',1);
+  await pending(active,1);
   await respond('/api/courier/presence',0,'offline',true);
-  await respond('/api/courier/jobs',0,'offline',true);
+  await respond(active,0,'offline',true);
   await page.getByText('Не удалось проверить статус линии').waitFor();
   await page.getByText('Не удалось загрузить доставки').waitFor();
 
@@ -95,8 +100,8 @@ try{
   await page.getByText('На линии',{exact:true}).waitFor();
   const jobsRetry=page.getByRole('button',{name:'Повторить',exact:true});
   await jobsRetry.click();
-  await pending('/api/courier/jobs',2);
-  await respond('/api/courier/jobs',1,[]);
+  await pending(active,2);
+  await respond(active,1,response('active',1,0,[]));
   await page.getByText('Назначенных доставок нет').waitFor();
 
   // Same React component is reused when the URL changes to another delivery.
@@ -167,11 +172,9 @@ try{
   await page.getByText('Не удалось обновить назначенную доставку').waitFor();
   // Page and account changes must never let a late old page become current.
   await change('jobs','E','courier-two');
-  const qp=(view,page,q='')=>'/api/courier/jobs/page?'+new URLSearchParams({view,page:String(page),q});
-  const response=(view,page,total,items)=>({view,page,pageSize:30,total,items});
-  const active=qp('active',1),history=qp('history',1),second=qp('history',2);
-  await pending(active,1);
-  await respond(active,0,response('active',1,1,[makeJob('live',900)]));
+  const history=qp('history',1),second=qp('history',2);
+  await pending(active,3);
+  await respond(active,2,response('active',1,1,[makeJob('live',900)]));
   await page.getByText('Доставка №900',{exact:true}).waitFor();
   await page.getByText('1 ед. · Позиций: 1',{exact:true}).waitFor();
   await page.getByRole('button',{name:'История',exact:true}).click();
@@ -192,10 +195,33 @@ try{
   await page.getByText('Найдено: 1 · страница 1 из 1',{exact:true}).waitFor();
   if(await page.getByText('Доставка №777',{exact:true}).count())throw Error('Late page replaced search');
   await change('jobs','E','courier-three');
-  await pending(active,2);
+  await pending(active,4);
   if(await page.getByText('Доставка №42',{exact:true}).count())throw Error('Previous courier history visible');
-  await respond(active,1,response('active',1,0,[]));
+  await respond(active,3,response('active',1,0,[]));
   await page.getByText('Найдено: 0 · страница 1 из 1',{exact:true}).waitFor();
+  const preview=Array.from({length:30},(_,i)=>makeJob('preview-'+i,2000+i,'assigned'));
+  await change('desk','E','courier-three');
+  await pending(active,5);
+  await respond(active,4,response('active',1,105,preview,525));
+  await page.locator('.courier-overview').getByText('525',{exact:true}).waitFor();
+  if(await page.locator('.courier-overview').getByText('105',{exact:true}).count()!==2)
+    throw Error('Mobile dashboard counts only preview rows');
+  await page.getByText('Ещё остановки · 104',{exact:false}).waitFor();
+  await change('pc','E','courier-three');
+  await pending(active,6);
+  await respond(active,5,response('active',1,105,preview,525));
+  await page.locator('.courier-pc-stats').getByText('525',{exact:true}).waitFor();
+  if(await page.locator('.courier-pc-stats').getByText('105',{exact:true}).count()!==2)
+    throw Error('Desktop dashboard counts only preview rows');
+  await page.getByText('Все активные доставки · 105',{exact:true}).waitFor();
+  await change('pc','E','courier-four');
+  await pending(active,7);
+  await respond(active,6,'offline',true);
+  await page.getByText('Не удалось загрузить рейсы.',{exact:false}).waitFor();
+  if(await page.locator('.courier-pc-stats').getByText('525',{exact:true}).count())
+    throw Error('Failed dashboard read exposes stale totals');
+  if(await page.getByText('Тестовый адрес preview-0',{exact:true}).count())
+    throw Error('Failed dashboard read exposes former courier address');
   if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
   if((await page.evaluate(()=>window.__courierMock.posts.length))!==0)
     throw Error('Read-only test unexpectedly wrote delivery status or code');
