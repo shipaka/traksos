@@ -362,7 +362,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
             </a>
           ))}
         </div>
-      ) : <div className="empty">{history.query?'По этому запросу в недавней истории ничего не найдено.':'За 30 дней закрытых записей нет'}</div>)}
+      ) : <div className="empty">{history.query?'По этому запросу в недавней истории ничего не найдено.':'За 30 дней закрытых записей нет'}</div>}
       </>}
     </main>
   );
