@@ -7,7 +7,7 @@ test('notification opens exact booking and insurance policy, without routing oth
   assert.equal(noticeDestination({kind:'booking',data:{bookingId:'b-1'}},['client']),'booking/b-1');
   assert.equal(noticeDestination({kind:'vehicle_service',title:'Готовый страховой полис',data:{requestId:'r-1'}},['client']),'insurance/request/r-1');
   assert.equal(noticeDestination({kind:'vehicle_service',title:'Осмотр',data:{requestId:'r-1'}},['client']),null);
-  assert.equal(noticeDestination({kind:'booking',data:{bookingId:'../wrong'}},['client']),'booking/..%2Fwrong');
+  assert.equal(noticeDestination({kind:'booking',data:{bookingId:'../wrong'}},['client']),null);
   assert.equal(noticeDestination({kind:'booking',data:{bookingId:'..'}},['client']),null);
 });
 test('service verification reaches service, not performer; normal order and support routes preserved',()=>{

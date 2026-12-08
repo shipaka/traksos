@@ -6,13 +6,14 @@ export function createListReturnStore(){
   return {
     remember(value:ListSnapshot){if(value.scope)pending=value;},
     peek(scope:string,key:string,hash:string){
-      return scope&&pending?.scope===scope&&pending.key===key&&(pending.source===hash||pending.back===hash)?pending:null;
+      return !!scope&&pending?.scope===scope&&pending.key===key&&(pending.source===hash||pending.back===hash)?pending:null;
     },
     back(scope:string,target:string,fallback:string){
       return scope&&pending?.scope===scope&&pending.target===target?pending.back:fallback;
     },
     move(hash:string){if(pending&&![pending.source,pending.target,pending.back].includes(hash))pending=null;},
     clear(){pending=null;},
+    isCurrent(value:ListSnapshot){return pending===value;},
     consume(value:ListSnapshot){if(pending===value)pending=null;}
   };
 }
@@ -28,7 +29,7 @@ export function rememberListClick(event:{button:number;ctrlKey:boolean;metaKey:b
   rememberListReturn(scope,key,target,back,row,state);
 }
 export function restoreListRow(snapshot:ListSnapshot|null){
-  if(!snapshot)return;
+  if(!snapshot||!store.isCurrent(snapshot))return;
   const row=Array.from(document.querySelectorAll<HTMLElement>('[data-list-return-row]')).find(el=>el.dataset.listReturnRow===snapshot.row);
   if(row){row.focus({preventScroll:true});row.scrollIntoView({block:'center',inline:'nearest'});}
   store.consume(snapshot);

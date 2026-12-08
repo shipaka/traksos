@@ -143,7 +143,7 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
       if(alive.current)setMarkingAll(false);
     }
   };
-  const pagination=(position:string)=>(pageNumber>1||canOlder)&&<div className="row" aria-label={'Страницы уведомлений · '+position}>
+  const pagination=(pageNumber>1||canOlder)&&<div className="row" aria-label="Страницы уведомлений">
       <span className="note">Страница {pageNumber}</span>
       {pageNumber>1&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>move(newer)}>Более новые</button>}
       {pageNumber>2&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>move(newest)}>К последним уведомлениям</button>}
@@ -156,7 +156,7 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
         onClick={()=>void markAll()}>Прочитать все</button>
     </div>
     {readError&&<p className="err" role="alert">{readError}</p>}
-    {pagination('в начале списка')}
+    {pagination}
     {loading&&data&&!error&&<p className="note" role="status">Обновляем уведомления…</p>}
     {error||!data?<div className="stack">
       <Loading error={error}/>
@@ -173,6 +173,5 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
         </div>
       </button>)}
     </div>}
-    {pagination('в конце списка')}
   </main>;
 }

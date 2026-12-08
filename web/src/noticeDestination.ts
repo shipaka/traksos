@@ -1,5 +1,5 @@
 type NoticeLink={kind:string;title?:string;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;centerId?:string}};
-const segment=(id:unknown)=>typeof id==='string'&&id.trim()&&id!=='.'&&id!=='..'?encodeURIComponent(id):null;
+const segment=(id:unknown)=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(id)?encodeURIComponent(id):null;
 /** Resolve only known resource fields and known event kinds; server ACL still applies. */
 export function noticeDestination(n:NoticeLink,roles:readonly string[]):string|null{
   const d=n.data??{};

@@ -147,8 +147,9 @@ function SupportThreadSession({ id }: { id: string }) {
   // subscription used to launch two competing GETs for each single event.
   const staff = mode === 'admin' || mode === 'moderator';
   const fallback = mode === 'moderator' ? 'moderation/support' : staff ? 'admin/section/support' : 'support';
-  const backTo=listBack(listScope(me?.id,mode),'#/'+fallback).replace(/^#\//,'');
-  if (!th.data) return <main><Back to={backTo} /><div className="stack">
+  const savedBack=listBack(listScope(me?.id,mode),'');
+  const back=savedBack?<a className="note" href={savedBack}>← Назад</a>:<Back to={fallback} />;
+  if (!th.data) return <main>{back}<div className="stack">
     <Loading error={th.error} />
     {th.error && <button type="button" className="btn ghost small"
       onClick={() => void th.reload()}>Повторить загрузку переписки</button>}
@@ -158,7 +159,7 @@ function SupportThreadSession({ id }: { id: string }) {
   const courierDelivery=t.delivery?.id&&mode==='courier'&&me?.roles.includes('courier')&&!staff?t.delivery.id:null;
   return (
     <main>
-      <Back to={backTo} />
+      {back}
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
           <h1>№{t.number} · {t.topic}</h1>

@@ -53,16 +53,17 @@ export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}=
 
 export function ModCase({ id }: { id: string }) {
   const { me,mode } = useMe();
-  const backTo = listBack(listScope(me?.id,mode),mode==='moderator'?'#/moderation/cases':'#/admin/section/queue').replace(/^#\//,'');
+  const savedBack=listBack(listScope(me?.id,mode),'');
+  const back=savedBack?<a className="note" href={savedBack}>← Очередь</a>:<Back to={mode==='moderator'?'moderation/cases':'admin/section/queue'} label="Очередь" />;
   const c = useLoad(() => get(`/api/mod/cases/${id}`), [id]);
   const { busy, run } = useAction();
   const [note, setNote] = useState('');
   const d = c.data;
-  if (!d) return <main><Back to={backTo} label="Очередь" /><Loading error={c.error} /></main>;
+  if (!d) return <main>{back}<Loading error={c.error} /></main>;
   const act = async (path: string, body: any, okText: string) => { const r = await run(() => post(`/api/mod/cases/${id}/${path}`, body), okText); if (r) c.setData(r); return r; };
   return (
     <main>
-      <Back to={backTo} label="Очередь" />
+      {back}
       <div>
         <h1>{d.kindName} №{d.number}</h1>
         <div className="sub">{d.title} · {fmtTime(d.createdAt)}</div>

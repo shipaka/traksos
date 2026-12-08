@@ -14,19 +14,24 @@ const stubs={
   import React from 'react';
   export function Back(){return <a href="#/">Назад</a>;}
   export function Loading({error}){return <span role="status">{error??'Загрузка'}</span>;}
-  export function go(path){window.mock.routes.push(path);}
+  export function go(path){window.mock.routes.push(path);location.hash='#/'+path;}
+  export function useMe(){return {me:{id:window.mock.account,roles:['client','service']},mode:'client'};}
+  export function useToast(){return value=>window.mock.toasts.push(value);}
  `
 };
 const b=await build({
  stdin:{sourcefile:'notification-history-entry.tsx',loader:'tsx',resolveDir:process.cwd(),contents:`
-   import React,{useState} from 'react';
+   import React,{useEffect,useState} from 'react';
    import {createRoot} from 'react-dom/client';
    import {NotificationHistory} from './web/src/screens/notificationHistory.tsx';
-   window.mock={gets:[],posts:[],listeners:[],routes:[]};
+   window.mock={gets:[],posts:[],listeners:[],routes:[],toasts:[],account:'a'};
+   location.hash='#/notifications';
    function App(){
      const [account,setAccount]=useState('a');
-     window.switchAccount=setAccount;
-     return <NotificationHistory key={account}/>;
+     const [hash,setHash]=useState(location.hash);
+     useEffect(()=>{const update=()=>setHash(location.hash);window.addEventListener('hashchange',update);return ()=>window.removeEventListener('hashchange',update);},[]);
+     window.switchAccount=setAccount;window.mock.account=account;
+     return hash==='#/notifications'?<NotificationHistory key={account}/>:<a href="#/notifications">К уведомлениям</a>;
    }
    createRoot(document.getElementById('root')).render(<App/>);
  `},
@@ -116,6 +121,28 @@ try{
  assert.equal(await button(/Уведомление: Чужой ответ/).count(),0);
  assert.equal(await button(/Уведомление: Промежуточный ответ/).count(),0);
  assert.equal(await page.getByText('Другой аккаунт',{exact:true}).count(),1);
+ // Actual hash transition and remount of the real notification component.
+ await page.evaluate(()=>window.mock.listeners.forEach(fn=>fn({type:'booking'})));
+ await wait('gets',endpoint,6);
+ await settle('gets',endpoint,5,{unread:2,items:[notice(203,'Новое'),notice(190,'Граница')],nextBefore:190});
+ await button('Более старые').click();
+ const restoredPath=endpoint+'?before=190';
+ await wait('gets',restoredPath,1);
+ const booking={...notice(189,'Сервис ждёт вас'),kind:'booking',data:{bookingId:'booking-1'}};
+ await settle('gets',restoredPath,0,{unread:2,items:[booking],nextBefore:null});
+ await button(/Уведомление: Сервис ждёт вас/).click();
+ await wait('posts',endpoint+'/189/read',1);
+ await settle('posts',endpoint+'/189/read',0,'read offline',true);
+ await page.getByRole('link',{name:'К уведомлениям'}).waitFor();
+ assert.equal(await page.evaluate(()=>location.hash),'#/booking/booking-1');
+ assert.equal(await page.evaluate(()=>window.mock.toasts.length),1);
+ await page.getByRole('link',{name:'К уведомлениям'}).click();
+ await wait('gets',restoredPath,2);
+ await settle('gets',restoredPath,1,{unread:2,items:[booking],nextBefore:null});
+ await button(/Уведомление: Сервис ждёт вас/).waitFor();
+ await page.getByRole('alert').waitFor();
+ await page.waitForFunction(()=>document.activeElement?.dataset.listReturnRow==='notice:189');
+ assert.equal(await page.getByText('Страница 2',{exact:true}).count(),1);
  assert.deepEqual(errors,[]);
  console.log('notification history pagination: PASS');
 }finally{await browser.close();}
