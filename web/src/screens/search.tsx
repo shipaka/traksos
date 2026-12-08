@@ -110,7 +110,11 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
   const isTow = d.service === 'tow';
   const phrases = isTow ? TOW_PHRASES : d.service === 'consult' ? CONSULT_PHRASES : PHRASES;
   const phrase = usePhrase(phrases, !!loadError || offers.length > 0);
-  const left = useLeft(d.autoPick ? d.auctionUntil : null);
+  // The offers response owns the current deadline. Do not resurrect a
+  // cleared deadline from the older order card or show an invalid countdown.
+  const deadline = data?.autoPick === true && typeof data.until === 'string'
+    && Number.isFinite(Date.parse(data.until)) ? data.until : null;
+  const left = useLeft(deadline);
   const lim = data?.limits ?? d.limits;
 
   async function choose(id: string) {
@@ -145,7 +149,9 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
           <span className="note">
             {loadError ? 'Повторите загрузку, чтобы увидеть актуальные предложения.'
               : offers.length
-              ? (d.autoPick && left != null ? `Выберите сами — или через ${mmss(left)} назначим лучшего` : 'Выберите исполнителя — остальным сообщим сами')
+              ? (left === 0 ? 'Время автоматического выбора истекло — ожидаем подтверждения сервера.'
+                : left != null ? `Выберите сами — или через ${mmss(left)} назначим лучшего`
+                : 'Выберите исполнителя — остальным сообщим сами')
               : d.search?.candidates ? `Заявку видят ${d.search.candidates} ${plural(d.search.candidates, d.service === 'tow' ? 'эвакуаторщик' : 'мастер', d.service === 'tow' ? 'эвакуаторщика' : 'мастера', d.service === 'tow' ? 'эвакуаторщиков' : 'мастеров')}${d.service === 'consult' ? ' на связи' : ' рядом'} — ждём, кто откликнется` : 'Звоним ближайшим'}
           </span>
         </div>
@@ -156,7 +162,7 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
           и не превышает {d.searchStage.maxRoadEtaMinutes} минут с учётом сборов.
           Дальний выезд без отдельного согласия не назначается.
         </div>}
-        {d.autoPick && left != null && data?.until && <Progress until={data.until} />}
+        {deadline && left != null && left > 0 && <Progress until={deadline} />}
         {lim && <div className="sum" style={{ justifyContent: 'center', gap: 6 }}><span>{d.service === 'consult' ? 'Стоимость консультации' : `Обычная цена ${isTow ? 'перевозки' : 'выезда'}`}</span><b>{rub(lim.usual)}</b></div>}
       </div>
 
@@ -249,14 +255,14 @@ function usePhrase(list: readonly string[], stop: boolean) {
 }
 
 function useLeft(until: string | null) {
-  const calc = () => (until ? Math.max(0, Math.ceil((new Date(until).getTime() - Date.now()) / 1000)) : null);
-  const [left, setLeft] = useState(calc);
+  const [, refreshClock] = useState(0);
   useEffect(() => {
-    setLeft(calc());
-    const t = setInterval(() => setLeft(calc()), 500);
+    if (!until) return;
+    const t = setInterval(() => refreshClock(n => n + 1), 500);
     return () => clearInterval(t);
-  }, [until]); // eslint-disable-line
-  return left;
+  }, [until]);
+  const end = until ? Date.parse(until) : NaN;
+  return Number.isFinite(end) ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : null;
 }
 
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
