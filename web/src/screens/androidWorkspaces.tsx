@@ -176,11 +176,6 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
       <span className="and19-role-caption"><NavGlyph glyph="◉" />{isDriver ? 'Водитель автопарка' : 'Клиент · Владелец автопарка'}</span>
       <span className="and19-role-chevron" aria-hidden="true">⌄</span>
     </a>
-    {native.isApp&&!reviewOnly&&online&&notificationStatus!=='enabled'&&<section className="and19-panel" role="status">
-      <strong>Уведомления о заявках</strong>
-      <p>{notificationStatus==='permission'?'Не выдано разрешение на уведомления.':notificationStatus==='disabled'?'Уведомления приложения отключены.':notificationStatus==='channel'?'Канал входящих вызовов отключён.':'Не удалось проверить разрешения уведомлений.'} Проверьте системные настройки, иначе можно пропустить заявку.</p>
-      <button type="button" className="btn secondary" onClick={()=>native.openNotificationSettings()}>Настройки уведомлений</button>
-    </section>}
     <div className="and19-cover"><h1>Рабочий стол</h1></div>
     {loading ? <MobileLoading label="Проверяем активные заявки" /> : error && !current
       ? <section className="and19-panel" role="alert"><strong>Не удалось обновить заявки</strong><p>{error}</p><button className="and19-action" onClick={retry}>Повторить</button></section>
@@ -325,6 +320,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <a className="note" href="#/work/me/schedule">Настройки графика →</a>
       </div> : <PcPerformerAvailability mobile onChanged={reloadAuctions}/>}
     </div>
+    {native.isApp&&!reviewOnly&&online&&notificationStatus!=='enabled'&&<section className="and19-panel" role="status">
+      <strong>Уведомления о заявках</strong>
+      <p>{notificationStatus==='permission'?'Не выдано разрешение на уведомления.':notificationStatus==='disabled'?'Уведомления приложения отключены.':notificationStatus==='channel'?'Канал входящих вызовов отключён.':'Не удалось проверить разрешения уведомлений.'} Проверьте системные настройки, иначе можно пропустить заявку.</p>
+      <button type="button" className="btn secondary" onClick={()=>native.openNotificationSettings()}>Настройки уведомлений</button>
+    </section>}
     <div className="and19-cover"><h1>Рабочий стол</h1></div>
     {active.length ? <section className="and19-panel and19-main-order">
       <div className="and19-order-open">
