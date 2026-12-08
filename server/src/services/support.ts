@@ -263,7 +263,7 @@ export class SupportService {
          from support_tickets t left join orders o on o.id=t.order_id where t.user_id=$1 order by t.updated_at desc limit 50`, [user.id]);
   }
 
-  /** Очередь: сначала открытые, где последнее слово за пользователем */
+  /** Неотвеченные обращения — по ближайшему сроку первого ответа; затем ожидающие сотрудника. */
   async queue(status: 'open' | 'closed' = 'open') {
     return this.db.query(
       `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.created_at, t.updated_at,
@@ -272,7 +272,10 @@ export class SupportService {
               (select body from support_messages m where m.ticket_id=t.id order by m.id desc limit 1) as last,
               (select not from_staff from support_messages m where m.ticket_id=t.id and m.sender_id is not null order by m.id desc limit 1) as waiting
          from support_tickets t join users u on u.id=t.user_id left join orders o on o.id=t.order_id left join users a on a.id=t.assignee_id
-        where t.status=$1 order by waiting desc nulls last, t.updated_at desc limit 200`, [status]);
+        where t.status=$1
+        order by case when t.status='open' and t.first_staff_reply_at is null and t.sla_deadline_at is not null then 0 else 1 end,
+          case when t.status='open' and t.first_staff_reply_at is null then t.sla_deadline_at end asc nulls last,
+          waiting desc nulls last, t.updated_at desc, t.id asc limit 200`, [status]);
   }
 
   async thread(user: AuthUser, ticketId: string, diagnosticsEnabled = false) {
