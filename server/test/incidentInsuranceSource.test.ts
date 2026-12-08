@@ -54,3 +54,34 @@ test('PG source shows interrupted cycle as unknown and late confirmed completion
     assert.equal(events.length,1);
   }finally{await t.close();}
 });
+
+test('unavailable or invalid registration clock never prevents the existing worker',async()=>{
+  let calls=0,starts=0,observations=0;
+  const journal={async start(){starts++;return 'recorded' as const;},async observe(){observations++;return 'recorded' as const;}};
+  for(const now of [()=>{throw Error('private clock');},()=>NaN,()=>-1,()=>1.5,()=>253402300799999]){
+    const warnings:string[]=[];
+    assert.equal(await observeInsuranceReminderCycle(journal,async()=>++calls,now,s=>warnings.push(s)),calls);
+    assert.deepEqual(warnings,['start']);
+  }
+  assert.equal(calls,5);assert.equal(starts,0);assert.equal(observations,0);
+  const original=Error('original worker failure');
+  await assert.rejects(observeInsuranceReminderCycle(journal,async()=>{calls++;throw original;},
+    ()=>{throw Error('clock');},()=>{throw Error('logger');}),e=>e===original);
+  assert.equal(calls,6);
+});
+test('failed or regressed finish clock never fabricates durable completion or masks result',async()=>{
+  let starts=0,observations=0,calls=0;
+  const journal={async start(){starts++;return 'recorded' as const;},async observe(){observations++;return 'recorded' as const;}};
+  for(const end of [()=>999,()=>NaN,()=>Infinity,()=>{throw Error('private clock');}]){
+    let reads=0;
+    const now=()=>++reads===1?1000:end();
+    const warnings:string[]=[];
+    assert.equal(await observeInsuranceReminderCycle(journal,async()=>{calls++;return 'original';},now,s=>warnings.push(s)),'original');
+    assert.deepEqual(warnings,['observe']);
+  }
+  let reads=0;
+  const original=Error('worker failure');
+  await assert.rejects(observeInsuranceReminderCycle(journal,async()=>{calls++;throw original;},
+    ()=>++reads===1?1000:999,()=>{}),e=>e===original);
+  assert.equal(starts,5);assert.equal(calls,5);assert.equal(observations,0);
+});

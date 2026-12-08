@@ -28,7 +28,7 @@ const bundle=await build({
       import React,{useState} from 'react';
       import {createRoot} from 'react-dom/client';
       import {MeCtx} from './web/src/ui.tsx';
-      import {EconomicsGuide} from './web/src/screens/economicsGuide.tsx';
+      import {EconomicsGuide,EconomicsPage} from './web/src/screens/economicsGuide.tsx';
       import {Invite} from './web/src/screens/invite.tsx';
       window.__economicsMock={paths:[],pending:[],token:'bearer-A'};
       function TestApp(){
@@ -36,16 +36,18 @@ const bundle=await build({
         const [identity,setIdentity]=useState('ci-demo-user');
         const [invite,setInvite]=useState(false);
         const [guest,setGuest]=useState(false);
+        const [financePage,setFinancePage]=useState(false);
         window.__showGuestFinance=()=>{window.__economicsMock.token=null;setGuest(true);};
         window.__changeFinanceSession=(id,token)=>{window.__economicsMock.token=token;setIdentity(id);};
         window.__showInvite=()=>setInvite(true);
+        window.__courierFinance=(standalone)=>{setInvite(false);setMode('courier');setFinancePage(standalone);};
         window.__changeEconomicsRole=setMode;
-        const me={id:identity,roles:mode==='client'?['client']:['master'],
+        const me={id:identity,roles:mode==='client'?['client']:mode==='courier'?['courier']:['master'],
           owner_id:null};
         if(guest)return React.createElement(EconomicsGuide,{inOffer:true});
         return React.createElement(MeCtx.Provider,{
           value:{me,mode,reload:async()=>{},setMode}
-        },React.createElement(invite?Invite:EconomicsGuide));
+        },React.createElement(invite?Invite:financePage?EconomicsPage:EconomicsGuide));
       }
       createRoot(document.getElementById('root')).render(React.createElement(TestApp));
     `,
@@ -158,6 +160,21 @@ try{
   await page.getByText('Страница 2 · показано 1 из 101. Список обновляется при загрузке.').waitFor();
   await page.locator('details .sum > span').filter({hasText:'PRIVATE INVITED C PAGE TWO'}).waitFor();
   if(await page.getByRole('button',{name:'Следующая'}).isEnabled())throw Error('Unexpected next page beyond total');
+  // Courier has no server FinanceRole: embedded guide and direct route must
+  // not request finance data or show any previous workspace's conditions.
+  await page.evaluate(()=>window.__courierFinance(false));
+  await link.waitFor({state:'detached'});
+  const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await settle();
+  if(await page.getByRole('region',{name:/Финансовые условия/}).count())
+    throw Error('Courier rendered unsupported private financial guide');
+  if(await page.evaluate(()=>window.__economicsMock.paths.length)!==9)
+    throw Error('Courier embedded guide issued unsupported finance request');
+  await page.evaluate(()=>window.__courierFinance(true));
+  await page.getByRole('region',{name:'Условия для курьера'}).waitFor();
+  await settle();
+  if(await page.evaluate(()=>window.__economicsMock.paths.length)!==9)
+    throw Error('Courier direct finance route issued unsupported request');
   await page.evaluate(()=>window.__showGuestFinance());
   await link.waitFor({state:'detached'});
   if(await page.getByRole('region',{name:/Финансовые условия/}).count())throw Error('Guest rendered private finances');

@@ -36,7 +36,10 @@ const incidentDeadlinePilot=createIncidentDeadlinePilot({
   sandbox:config.sandboxInstance,driver:db.driver,enabled:config.incidentDeadlinePilot,
 },incidentJournal);
 const app = createApp({ db, sms: createSms(), push: createPush(), payments,
-  incidentDeadlineStatus:incidentDeadlinePilot?.status });
+  incidentDeadlineStatus:incidentDeadlinePilot?.status,
+  fleetStaffPilotEnabled: config.fleetStaffPilotEnabled,
+  platformStaffPilotEnabled: config.platformStaffPilotEnabled,
+});
 
 const serveWeb = staticHandler(config.webRoot);
 const publicWeather = new PublicWeatherService();

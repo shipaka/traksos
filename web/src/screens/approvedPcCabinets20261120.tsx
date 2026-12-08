@@ -6,7 +6,7 @@
  */
 import {useEffect, useState, type ReactNode} from 'react';
 import {get, onEvent, post} from '../api.ts';
-import {insurancePresentation, insuranceQueueGroup, type InsuranceQueueGroup} from '../insurancePresentation.ts';
+import {insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber, type InsuranceQueueGroup} from '../insurancePresentation.ts';
 import {RoadsideMap} from './roadsideMap.tsx';
 import {useAction, useLoad, useMe} from '../ui.tsx';
 import {STATUS, SERVICES} from '../dict.ts';
@@ -125,7 +125,7 @@ function Calendar({items=[],kind='orders'}:{
   const appointments=chosen?items.filter(item=>orderDate(item)===chosen):[];
   const href=(item:any)=>kind==='service'?'#/base/car/'+item.id
     :kind==='insurance'?'#/insurance/request/'+item.id
-    :kind==='inspection'?'#/inspections/processing'
+    :kind==='inspection'?'#/inspections/'+encodeURIComponent(String(item.id))
     :'#/order/'+item.id;
   return <Pane title="Календарь">
     <div className="approved-pc-cal-head"><button onClick={()=>setShift(v=>v-1)} aria-label="Предыдущий месяц">‹</button><b>{monthName}</b><button onClick={()=>setShift(v=>v+1)} aria-label="Следующий месяц">›</button></div>
@@ -140,7 +140,7 @@ function Calendar({items=[],kind='orders'}:{
     {chosen&&<div className="approved-pc-cal-results" role="region" aria-label={'Записи на '+chosen}>
       <p className="approved-pc-cal-selection">{chosen.split('-').reverse().join('.')}: {appointments.length} записей</p>
       {appointments.length?appointments.map((item:any)=><a key={item.id} href={href(item)} className="approved-pc-cal-entry">
-        <strong>№{text(item.number||item.id)}</strong>
+        <strong title={kind==='insurance'||kind==='inspection'?String(item.id):undefined}>№{kind==='insurance'||kind==='inspection'?partnerCaseDisplayNumber(item):text(item.number||item.id)}</strong>
         <small>{vehicleLabel(transport(item))} · {text(item.needName||item.description||item.statusName,'Открыть запись')}</small>
       </a>):<p className="approved-pc-caveat">На выбранную дату подтверждённых записей нет.</p>}
     </div>}
@@ -607,12 +607,12 @@ function InsuranceDesk({inspection}:{inspection:boolean}){
     <WorkLayout left={<Pane title={inspection?'Назначенные осмотры':'Страховые заявки'}>
       {!source.data?<LoadingBlock error={source.error} retry={source.reload}/>:items.length?items.map((o:any)=>
         <RowItem key={o.id} label={(inspection?'ТО ':'Полис ')+vehicleLabel(o)} info={text(o.comment)}
-          active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={inspection ? text(o.status) : stageLabel(o)} v={o}/>)
+          active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={inspection ? inspectionStatusLabel(o.status) : stageLabel(o)} v={o}/>)
         :<Empty>{!inspection && mode==='active' ? 'Нет заявок в работе.' : 'Назначенных заявок в выбранном разделе нет.'}</Empty>}
     </Pane>}
     center={selected?<section className="approved-pc-case">
-      <header><div><small>{inspection?'ДЕЛО ТЕХОСМОТРА':'СТРАХОВОЕ ДЕЛО'}</small><h2>№{text(selected.number||selected.id)}</h2></div>
-        <span className="approved-pc-stage">{inspection ? text(selected.status) : stageLabel(selected)}</span></header>
+      <header><div><small>{inspection?'ДЕЛО ТЕХОСМОТРА':'СТРАХОВОЕ ДЕЛО'}</small><h2 title={String(selected.id)}>№{partnerCaseDisplayNumber(selected)}</h2></div>
+        <span className="approved-pc-stage">{inspection ? inspectionStatusLabel(selected.status) : stageLabel(selected)}</span></header>
       <div className="approved-pc-case-main"><Photo v={selected}/><div className="approved-pc-facts">
         <h3>{vehicleLabel(selected)}</h3><p><b>Клиент:</b> {text(selected.client_name||selected.client?.name)}</p>
         <p><b>VIN:</b> {text(selected.vin)}</p><p><b>Заявка:</b> {text(selected.comment,'Детали внутри дела')}</p>
