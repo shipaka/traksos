@@ -36,7 +36,7 @@ export function AccountMenuDetails({children}:{children:ReactNode}) {
       // The sticky header is below the fixed bar in the stacking order.
       // Keep every menu action in the scrollable area above that bar.
       const available=Math.max(0,Math.floor(Math.min(bottom,barTop)-nav.getBoundingClientRect().top-8));
-      nav.style.maxHeight=`min(65vh, 550px, ${available}px)`;
+      nav.style.maxHeight=`${Math.min(Math.floor(window.innerHeight*.65),550,available)}px`;
     };
     current.addEventListener('toggle',fit);
     window.addEventListener('resize',fit);
