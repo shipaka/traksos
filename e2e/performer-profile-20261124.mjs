@@ -64,6 +64,8 @@ try{
  await render('MoneySection','second');
  check(await page.getByText('Сеть недоступна').count()>0,
    'Finance error hidden as a successful zero balance');
+ await page.getByRole('button',{name:'Повторить загрузку баланса'}).waitFor();
+ await page.getByRole('button',{name:'Повторить загрузку операций'}).waitFor();
 
  // Exercise the production period component in the real cabinet. Only the
  // transport is controlled; requests remain pending until explicitly settled.
