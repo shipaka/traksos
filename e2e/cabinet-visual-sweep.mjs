@@ -78,6 +78,36 @@ try {
       // Capture the fully rendered state after that finite reveal.
       await page.waitForTimeout(450);
       await verify('home-stable');
+      // The driver shares the customer home. Verify the actual rendered word,
+      // not merely document-level overflow (a broken label can still fit).
+      if (entry.name==='driver' && width===390) {
+        try {
+          for (const phoneWidth of [390,320]) {
+            await page.setViewportSize({width:phoneWidth,height:900});
+            const grid=page.locator('.and19-services');
+            await grid.waitFor({state:'visible'});
+            await page.evaluate(()=>document.fonts.ready);
+            const geometry=await grid.evaluate(el=>{
+              const cards=[...el.querySelectorAll(':scope > a')];
+              const card=cards.find(a=>a.querySelector('.and19-service-label')?.textContent?.trim()==='Консультация');
+              const label=card?.querySelector('.and19-service-label');
+              if(!card||!label)return {count:cards.length,missing:true};
+              const range=document.createRange();
+              range.selectNodeContents(label);
+              const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+              const tile=card.getBoundingClientRect();
+              const bounds=el.getBoundingClientRect();
+              return {count:cards.length,lines:rects.length,
+                contained:rects.every(r=>r.left>=tile.left-1&&r.right<=tile.right+1),
+                rowFits:cards.every(a=>{const r=a.getBoundingClientRect();return r.left>=bounds.left-1&&r.right<=bounds.right+1;})};
+            });
+            if(geometry.count!==4||geometry.lines!==1||!geometry.contained||!geometry.rowFits)
+              throw Error('driver '+phoneWidth+'px: consultation title or service grid broken '+JSON.stringify(geometry));
+          }
+        } finally {
+          await page.setViewportSize({width,height:900});
+        }
+      }
       if (width >= 900) {
         const inline=await page.locator('.approved-pc-bot').count();
         const floating=await page.locator('.trakbot-dock-launcher').count();
