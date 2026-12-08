@@ -59,3 +59,19 @@ test('статистика: считает заявки, доли и деньг�
   assert.ok(Array.isArray(s.byDay) && s.byDay.length >= 1);
   assert.equal((await t.api('GET', '/api/admin/stats', undefined, client.token)).status, 403);
 });
+
+test('поддержка: курьер может выбрать проблему с доставкой, тема видна в очереди', async () => {
+  const courier = await t.login('+79997770003');
+  await t.db.query("update users set roles=array['courier']::text[] where id=$1", [courier.id]);
+  const topic = 'Проблема с доставкой';
+  const topics = ok(await t.api('GET', '/api/support/topics', undefined, courier.token));
+  assert.ok(topics.includes(topic));
+  const thread = ok(await t.api('POST', '/api/support', { topic, text: 'Получатель не отвечает' }, courier.token));
+  assert.equal(thread.topic, topic);
+  assert.equal(thread.order, null, 'доставка не является ремонтной заявкой');
+  const mine = ok(await t.api('GET', '/api/support', undefined, courier.token));
+  assert.ok(mine.some((item: any) => item.id === thread.id && item.topic === topic));
+  const queue = ok(await t.api('GET', '/api/admin/support', undefined, admin.token));
+  assert.ok(queue.some((item: any) => item.id === thread.id && item.topic === topic));
+  assert.equal((await t.api('GET', `/api/support/${thread.id}`, undefined, stranger.token)).status, 403);
+});
