@@ -44,7 +44,7 @@ function SupportListSession() {
         <div className="rows">{list.data.map((t: any) => (
           <a key={t.id} href={`#/support/${t.id}`} className="list-item">
             <div className="stack" style={{ gap: 2 }}>
-              <b>№{t.number} · {t.topic}{t.order_number ? ` · заявка №${t.order_number}` : ''}</b>
+              <b>№{t.number} · {t.topic}{t.order_number ? ` · заявка №${t.order_number}` : ''}{t.delivery_number != null ? ` · доставка №${t.delivery_number}` : ''}</b>
               <span className="note">{fmtTime(t.updated_at)} · {t.last?.slice(0, 60)}</span>
             </div>
             <span className={`pill ${t.status === 'open' ? 'accent' : ''}`}>{t.status === 'open' ? 'Открыто' : 'Закрыто'}</span>
@@ -57,17 +57,24 @@ function SupportListSession() {
 
 export function SupportNew() {
   const { me, mode } = useMe();
-  const orderId = new URLSearchParams(location.hash.split('?')[1] ?? '').get('order') ?? undefined;
-  // Never carry a previous account's support draft into another identity.
-  const origin=orderId?null:readDiagnosticOrigin(location.hash);
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (origin ?? '')} orderId={orderId} origin={origin} />;
+  const query = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  const orderId = query.get('order') ?? undefined;
+  const deliveryId = query.get('delivery') ?? undefined;
+  const deliveryContext = deliveryId !== undefined;
+  const validDelivery = deliveryContext && !query.has('order') && mode==='courier' && !!me?.roles.includes('courier') && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(deliveryId??'');
+  // Reject malformed or mixed context instead of silently creating an unrelated ticket.
+  if(deliveryContext&&!validDelivery)return <main><Back to="support"/><h1>Написать в поддержку</h1><p role="alert">Не удалось определить доступную доставку. Откройте её карточку повторно.</p><a href="#/courier/jobs">Мои доставки</a></main>;
+  const origin=orderId||deliveryContext?null:readDiagnosticOrigin(location.hash);
+  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (origin ?? '')} orderId={orderId} deliveryId={deliveryId} origin={origin} />;
 }
 
-function SupportNewSession({ orderId,origin }: { orderId?: string;origin:DiagnosticOrigin|null }) {
+function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;deliveryId?: string;origin:DiagnosticOrigin|null }) {
   const alive = useSupportSessionAlive();
   const topics = useLoad(() => get('/api/support/topics'), []);
-  const capability = useLoad(() => orderId ? Promise.resolve({enabled:false}) :
-    get<{enabled:boolean}>('/api/support/technical-capability'), [orderId]);
+  const capability = useLoad(() => orderId||deliveryId ? Promise.resolve({enabled:false}) :
+    get<{enabled:boolean}>('/api/support/technical-capability'), [orderId,deliveryId]);
+  const delivery=useLoad(()=>deliveryId?get<{id:string;orderNumber:number}>('/api/courier/jobs/'+encodeURIComponent(deliveryId)):Promise.resolve(null),[deliveryId]);
+  const confirmedDelivery=!!deliveryId&&!delivery.error&&delivery.data?.id===deliveryId&&Number.isSafeInteger(delivery.data?.orderNumber)&&Number(delivery.data?.orderNumber)>0;
   const sessionToken = useRef(getToken());
   const pending = useRef<{reportKey:string;text:string}|null>(null);
   const [uncertain,setUncertain] = useState(false);
@@ -77,14 +84,19 @@ function SupportNewSession({ orderId,origin }: { orderId?: string;origin:Diagnos
   // A synchronous lock prevents two near-simultaneous taps making two tickets
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
-  const [topic, setTopic] = useState(origin?'Не работает приложение':'');
+  const [topic, setTopic] = useState(deliveryId?'Проблема с доставкой':origin?'Не работает приложение':'');
   const [text, setText] = useState('');
-  const technical = !orderId && topic==='Не работает приложение';
+  const technical = !orderId && !deliveryId && topic==='Не работает приложение';
   const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
   return (
     <main>
-      <Back to={orderId ? `order/${orderId}` : 'support'} />
+      {deliveryId?<a className="note" href={'#/courier/jobs/'+encodeURIComponent(deliveryId)}>← Вернуться к доставке</a>:<Back to={orderId ? `order/${orderId}` : 'support'} />}
       <h1>{orderId ? 'Позвать поддержку' : 'Написать в поддержку'}</h1>
+      {deliveryId&&(confirmedDelivery?<p className="note">Обращение по доставке №{delivery.data!.orderNumber}</p>:
+        <div className="stack" role={delivery.error||delivery.data?'alert':'status'}>
+          <span>{delivery.error||delivery.data?'Не удалось подтвердить доступ к доставке. Отправка недоступна.':'Проверяем доставку…'}</span>
+          {(delivery.error||delivery.data)&&<button type="button" className="btn ghost small" onClick={()=>void delivery.reload()}>Повторить проверку доставки</button>}
+        </div>)}
       {topics.error && <div className="stack" role="alert">
         <span className="note">Не удалось загрузить темы обращений: {topics.error}</span>
         <button type="button" className="btn ghost small" onClick={() => void topics.reload()}>Повторить загрузку тем</button>
@@ -99,8 +111,8 @@ function SupportNewSession({ orderId,origin }: { orderId?: string;origin:Diagnos
       </div>}
       {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
       {localError && <p className="note" role="alert">{localError}</p>}
-      <button type="button" className="btn" disabled={busy || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
-        if (sendingRef.current || !sessionToken.current || getToken()!==sessionToken.current) return;
+      <button type="button" className="btn" disabled={busy || (deliveryId&&!confirmedDelivery) || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+        if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;
         sendingRef.current = true;
         setLocalError('');
         try {
@@ -116,7 +128,7 @@ function SupportNewSession({ orderId,origin }: { orderId?: string;origin:Diagnos
           const payload=pending.current;
           const r = await run(() => useRetry && payload
             ? post('/api/support/technical-report',payload)
-            : post('/api/support',{topic,text:text.trim(),...(orderId ? {orderId} : {})}), 'Обращение зарегистрировано');
+            : post('/api/support',{topic,text:text.trim(),...(orderId ? {orderId} : {}),...(deliveryId ? {deliveryId} : {})}), 'Обращение зарегистрировано');
           if (!alive.current || getToken()!==sessionToken.current) return;
           if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
             pending.current=null;
@@ -151,22 +163,23 @@ function SupportThreadSession({ id }: { id: string }) {
   useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [th.data?.messages.length]);
   // useLoad already owns the matching support event subscription. A second
   // subscription used to launch two competing GETs for each single event.
-  if (!th.data) return <main><Back to="support" /><div className="stack">
+  const staff = mode === 'admin' || mode === 'moderator';
+  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin/section/support' : 'support';
+  if (!th.data) return <main><Back to={backTo} /><div className="stack">
     <Loading error={th.error} />
     {th.error && <button type="button" className="btn ghost small"
       onClick={() => void th.reload()}>Повторить загрузку переписки</button>}
   </div></main>;
   const t = th.data;
   const isOpen = t.status === 'open' && !closedConfirmed;
-  const staff = mode === 'admin' || mode === 'moderator';
-  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin' : 'support';
+  const courierDelivery=t.delivery?.id&&mode==='courier'&&me?.roles.includes('courier')&&!staff?t.delivery.id:null;
   return (
     <main>
       <Back to={backTo} />
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
           <h1>№{t.number} · {t.topic}</h1>
-          <div className="sub">{fmtTime(t.createdAt)}{t.order ? ` · заявка №${t.order.number}` : ''}</div>
+          <div className="sub">{fmtTime(t.createdAt)}{t.order ? ` · заявка №${t.order.number}` : ''}{t.delivery?.number != null ? ` · доставка №${t.delivery.number}` : ''}</div>
         </div>
         <span className={`pill ${isOpen ? 'accent' : ''}`}>{isOpen ? 'Открыто' : 'Закрыто'}</span>
       </div>
@@ -176,6 +189,7 @@ function SupportThreadSession({ id }: { id: string }) {
       </div>}
       <div className="row">
         {t.order && <a className="btn ghost small" href={`#/order/${t.order.id}`}>Открыть заявку</a>}
+        {courierDelivery&&<a className="btn ghost small" href={'#/courier/jobs/'+encodeURIComponent(courierDelivery)}>Вернуться к доставке</a>}
         {mode === 'admin' && t.author && <a className="btn ghost small" href={`#/admin/user/${t.author.id}`}>{t.author.name ?? fmtPhone(t.author.phone)} — карточка</a>}
       </div>
       {t.entry && mode !== 'moderator' && (
@@ -234,7 +248,7 @@ function SupportThreadSession({ id }: { id: string }) {
           }
         } finally { closingRef.current = false; }
       }}>{staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}</button>}
-      {(t.status === 'closed' || closedConfirmed) && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : 'support/new')}>Новое обращение</button>}
+      {(t.status === 'closed' || closedConfirmed) && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : courierDelivery?'support/new?delivery='+encodeURIComponent(courierDelivery):'support/new')}>Новое обращение</button>}
     </main>
   );
 }
@@ -268,7 +282,7 @@ function SupportQueueResults({ status }: { status: 'open' | 'closed' }) {
         <div className="rows">{q.data.map((t: any) => (
           <a key={t.id} href={`#/support/${t.id}`} className="list-item">
             <div className="stack" style={{ gap: 2 }}>
-              <b>№{t.number} · {t.topic}{t.order_number ? ` · заявка №${t.order_number}` : ''}</b>
+              <b>№{t.number} · {t.topic}{t.order_number ? ` · заявка №${t.order_number}` : ''}{t.delivery_number != null ? ` · доставка №${t.delivery_number}` : ''}</b>
               <span className="note">{t.name ?? fmtPhone(t.phone)} · {fmtTime(t.updated_at)} · {t.last?.slice(0, 50)}</span>
             </div>
             {t.status === 'open' && t.waiting ? <span className="pill warn">Ждёт ответа</span> : t.assignee_name ? <span className="note">{t.assignee_name}</span> : null}
