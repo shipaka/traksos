@@ -84,27 +84,36 @@ function DocumentsAccount({scope,token,reloadMe}:{scope:string;token:string;relo
 
 function DocRow({r,token,busy,upload}:{r:any;token:string;busy:boolean;upload:(kind:string,f:File)=>Promise<void>}) {
   const [src, setSrc] = useState<string | null>(null);
+  const [photoState, setPhotoState] = useState<'idle'|'loading'|'ready'|'error'>('idle');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const abort = new AbortController();
     let url: string | null = null;
+    const current = () => !abort.signal.aborted && getToken() === token;
+    const clear = () => {
+      abort.abort();
+      if (url) { URL.revokeObjectURL(url); url = null; }
+    };
+    const invalidate = () => { clear(); setSrc(null); setPhotoState('idle'); };
     setSrc(null);
-    if (r.doc) {
+    setPhotoState(r.doc ? 'loading' : 'idle');
+    window.addEventListener('traksos-auth-external-change', invalidate);
+    if (r.doc && current()) {
       authedImage(`/api/documents/${r.doc.id}/file`, {
         signal: abort.signal,
         allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
       }).then(u => {
-        // An old photo request may settle after this row unmounts or its
-        // document ID changes. Revoke it immediately, never reuse its pixels.
-        if (abort.signal.aborted||getToken()!==token) { URL.revokeObjectURL(u); return; }
+        if (!current()) { URL.revokeObjectURL(u); return; }
         url = u;
         setSrc(u);
-      }).catch(() => {});
+        setPhotoState('ready');
+      }).catch(() => { if (current()) setPhotoState('error'); });
     }
     return () => {
-      abort.abort();
-      if (url) URL.revokeObjectURL(url);
+      window.removeEventListener('traksos-auth-external-change', invalidate);
+      clear();
     };
-  }, [r.doc?.id,token]);
+  }, [r.doc?.id,token,attempt]);
 
   const status = r.doc?.status;
   return (
@@ -116,7 +125,12 @@ function DocRow({r,token,busy,upload}:{r:any;token:string;busy:boolean;upload:(k
         {status === 'rejected' && <span className="pill bad">Переснять</span>}
       </div>
       <span className="note">{status === 'rejected' ? `Модератор: ${r.doc.note}` : r.hint}</span>
-      {src && <img src={src} alt={r.name} style={{ width: '100%', maxHeight: 220, objectFit: 'contain', borderRadius: 12 }} />}
+      {photoState === 'loading' && <span className="note" role="status">Загружаем фото…</span>}
+      {photoState === 'error' && <div className="stack" role="alert">
+        <span className="note">Не удалось открыть фото. Статус документа не изменился.</span>
+        <button type="button" className="btn ghost small" onClick={()=>{if(getToken()===token){setPhotoState('loading');setAttempt(x=>x+1);}}}>Повторить загрузку фото: {r.name}</button>
+      </div>}
+      {src && photoState === 'ready' && <img src={src} alt={r.name} onError={()=>setPhotoState('error')} style={{ width: '100%', maxHeight: 220, objectFit: 'contain', borderRadius: 12 }} />}
       {status !== 'approved' && (
         <label className="btn ghost" style={{ cursor: 'pointer' }}>
           {busy ? 'Загружаю…' : r.doc ? 'Переснять' : 'Снять'}
