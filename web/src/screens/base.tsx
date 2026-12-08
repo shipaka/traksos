@@ -9,6 +9,8 @@ import { DestinationCard } from './DestinationCard.tsx';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 import { StoNightAgreementPanel } from './stoNightAgreementPanel.tsx';
+import {useStoRecentHistory} from './stoRecentHistory.tsx';
+import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryState,stoDeliveryRows,type StoDeliveryState} from '../stoDeliveryStatus.ts';
 // The station workplace always calls the real API. Authorized sandbox accounts
 // use the same code on a separate origin and isolated database.
 const baseGet = get;
@@ -210,6 +212,8 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
   const { me } = useMe();
   const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
   const [tab, setTab] = useState<'req' | 'cars' | 'expected' | 'ready' | 'done'>(initialTab);
+  const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
+  const history=useStoRecentHistory<any>(cab.data?.groups?.done??[]);
   const { busy, run } = useAction();
   if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} reload={cab.reload} /></main>;
   const { center, groups } = cab.data;
@@ -236,6 +240,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
     </main>
   );
   const cars = [...groups.repair, ...groups.ready];
+  const deliveryRows=stoDeliveryRows<any>(groups.ready,delivery);
   const focus = groups.repair[0] ?? groups.ready[0] ?? groups.expected[0] ?? null;
   return (
     <main className="base-workspace">
@@ -276,7 +281,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
       )}
       {focus&&<section className="and20-sto-focus" aria-label="Текущий ремонт или ближайшая запись">
         <div className="and20-sto-focus-heading">
-          <strong>{groups.repair.length?'Текущий ремонт':focus.status==='ready'?'Готово к выдаче':'Ближайшая запись'}</strong>
+          <strong>{groups.repair.length?'Текущий ремонт':stoDeliveryState(focus.status)?STO_DELIVERY_LABELS[stoDeliveryState(focus.status)!]:'Ближайшая запись'}</strong>
           <span className="and20-state">{focus.statusName||'В работе'}</span>
         </div>
         <div className="and20-sto-focus-vehicle">
@@ -294,7 +299,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
         <small>Расчёт и согласование работ — в карточке этого ремонта.</small>
       </section>}
       <div className="scroll-x" role="group" aria-label="Разделы заявок рембазы">
-        {([['req', `Входящие · ${groups.requests.length}`], ['cars', `Машины у вас · ${cars.length}`], ['expected', `Записи · ${groups.expected.length}`], ['ready', `К выдаче · ${groups.ready.length}`], ['done', 'История']] as const).map(([k, n]) => (
+        {([['req', `Входящие · ${groups.requests.length}`], ['cars', `Машины у вас · ${cars.length}`], ['expected', `Записи · ${groups.expected.length}`], ['ready', `Выдача и расчёт · ${groups.ready.length}`], ['done', 'История']] as const).map(([k, n]) => (
           <button key={k} className="chip" type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>
         ))}
       </div>
@@ -328,29 +333,37 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
           <span className="note">Нажмите на машину — откроется её карточка: статус, заметки, компания, история.</span>
         </div>
       ) : <div className="empty">Машин у вас пока нет. Принятые записи до приезда доступны в разделе «Записи».</div>)}
-      {tab === 'ready' && (groups.ready.length ? (
-        <div className="rows">
-          {groups.ready.map((b: any) => (
+      {tab === 'ready' && <>
+        <div className="scroll-x" role="group" aria-label="Состояние выдачи и расчёта">
+          {STO_DELIVERY_STATES.map(state=><button key={state} className="chip" type="button" aria-pressed={delivery===state}
+            onClick={()=>setDelivery(state)}>{STO_DELIVERY_LABELS[state]} · {stoDeliveryRows<any>(groups.ready,state).length}</button>)}
+        </div>
+        <p className="note">{STO_DELIVERY_NEXT[delivery]}</p>
+        {deliveryRows.length ? <div className="rows">
+          {deliveryRows.map((b: any) => (
             <a key={b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item">
               <div className="stack" style={{gap:2}}>
                 <b>{carName(b.vehicle)} · {b.vehicle?.plate ?? 'без номера'}</b>
                 <span className="note">{b.client?.name} · {b.needName} · {b.statusName}</span>
               </div>
-              <span className="pill good">Открыть заказ ›</span>
+              <span className={'pill '+TONE[b.status]}>{STO_DELIVERY_LABELS[delivery]} ›</span>
             </a>
           ))}
-        </div>
-      ) : <div className="empty">Готовых к выдаче машин пока нет</div>)}
-      {tab === 'done' && (groups.done.length ? (
+        </div> : <div className="empty">В выбранном состоянии машин пока нет.</div>}
+      </>}
+      {tab === 'done' && <>
+        {history.controls}
+        {history.rows.length ? (
         <div className="rows">
-          {groups.done.map((b: any) => (
+          {history.rows.map((b: any) => (
             <a key={b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item">
               <div className="stack" style={{ gap: 2 }}><b>{carName(b.vehicle)} · {b.vehicle?.plate ?? ''}</b><span className="note">{fmtTime(b.createdAt)} · {b.needName}{b.amount ? ` · ${rub(b.amount)}` : ''}</span></div>
               <span className={`pill ${TONE[b.status]}`}>{b.statusName}</span>
             </a>
           ))}
         </div>
-      ) : <div className="empty">За 30 дней закрытых нет</div>)}
+      ) : <div className="empty">{history.query?'По этому запросу в недавней истории ничего не найдено.':'За 30 дней закрытых записей нет'}</div>}
+      </>}
     </main>
   );
 }
@@ -450,6 +463,7 @@ function BaseCarPanel({ id }: { id: string }) {
     } finally { acting.current = false; }
   };
   const inRepair = REPAIR.some(([s]) => s === d.status);
+  const deliveryState=stoDeliveryState(d.status);
   return (
     <main>
       <Back to={baseRoutePath('base')} label="Рембаза" />
@@ -481,6 +495,11 @@ function BaseCarPanel({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      {deliveryState&&<section className={'banner col '+(deliveryState==='disputed'?'warn':'')} aria-label="Состояние выдачи и расчёта">
+        <b>{STO_DELIVERY_LABELS[deliveryState]}</b><span className="note">{STO_DELIVERY_NEXT[deliveryState]}</span>
+        {deliveryState==='disputed'&&<a className="btn ghost small" href="#/support">Открыть поддержку</a>}
+      </section>}
 
       {['expected', 'arrived', 'diagnostics', 'in_work', 'waiting_part', 'agreeing', 'ready'].includes(d.status) && (
         <div className="card col" aria-label="Подбор запчастей для ремонта">

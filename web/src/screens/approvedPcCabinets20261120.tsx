@@ -20,10 +20,12 @@ import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability} from './base.tsx';
+import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {native} from '../native.ts';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
 import {ownRatingLabel} from '../ownRating.ts';
 import {ApprovedPcCourier} from './approvedPcCourier20261120.tsx';
+import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryRows,stoDeliveryState,type StoDeliveryState} from '../stoDeliveryStatus.ts';
 
 export type ApprovedPCRole = 'driver'|'owner'|'master'|'tow'|'service'|'insurer'|'inspection'|'courier'|'moderator'|'admin';
 const activeStates = new Set(['searching','accepted','en_route','arrived','working','awaiting_confirmation','pending_client','disputed']);
@@ -454,6 +456,7 @@ function SelectedServiceCase({booking}:{booking:any}){
     ['agreeing','Согласование'],['in_work','В работе'],['ready','К выдаче']
   ];
   const position=statuses.findIndex(([id])=>id===d.status);
+  const deliveryState=stoDeliveryState(d.status);
   return <section className="approved-pc-case approved-pc-service-case">
     <header>
       <div><small>КАРТОЧКА РЕМОНТА · СТО</small><h2>Ремонт №{text(d.number||d.id)} · {text(d.statusName,'Текущий этап')}</h2></div>
@@ -483,9 +486,11 @@ function SelectedServiceCase({booking}:{booking:any}){
         </div>
         <p className="approved-pc-caveat">Следующий этап подтверждается в серверной карточке, после проверки прав и состояния ремонта.</p>
       </Pane>
-      <div className="approved-pc-case-actions"><a className="approved-pc-primary" href={'#/base/car/'+d.id}>Продолжить ремонт</a>
+      {deliveryState&&<Pane title={STO_DELIVERY_LABELS[deliveryState]}><p>{STO_DELIVERY_NEXT[deliveryState]}</p>
+        {deliveryState==='disputed'&&<a className="approved-pc-small-link" href="#/support">Открыть поддержку →</a>}</Pane>}
+      <div className="approved-pc-case-actions"><a className="approved-pc-primary" href={'#/base/car/'+d.id}>{deliveryState?'Открыть карточку ремонта':'Продолжить ремонт'}</a>
         <a href={'#/base/car/'+d.id}>Документы и фото</a>
-        <a href={'#/base/car/'+d.id}>Согласовать работы</a>
+        {!deliveryState&&<a href={'#/base/car/'+d.id}>Согласовать работы</a>}
       </div>
     </>}
     {tab==='client'&&<div className="approved-pc-case-main approved-pc-sto-main">
@@ -513,12 +518,18 @@ function SelectedServiceCase({booking}:{booking:any}){
 }
 
 function ServiceDesk(){
+  const {me}=useMe();
+  return <ServiceDeskAccount key={me?.id??'guest'}/>;
+}
+function ServiceDeskAccount(){
   const data=useLoad(()=>get<any>('/api/base'),[],e=>e.type==='booking');
   const [mode,setMode]=useState<'req'|'repair'|'ready'|'done'>('repair');
   const [chosen,setChosen]=useState('');
+  const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
   const g=data.data?.groups;
   const buckets={req:g?.requests||[],repair:g?.repair||[],ready:g?.ready||[],done:g?.done||[]};
-  const list=buckets[mode];
+  const history=useStoRecentHistory<any>(buckets.done,()=>setChosen(''));
+  const list=mode==='ready'?stoDeliveryRows<any>(buckets.ready,delivery):mode==='done'?history.rows:buckets[mode];
   const selected=list.find((v:any)=>String(v.id)===chosen)||list[0];
   const expected=g?.expected||[];
   // A brand-new repair station must complete the real onboarding before its workdesk appears.
@@ -529,10 +540,15 @@ function ServiceDesk(){
     <Heading title="СТО / рембаза" roleArt="service" roleIcon="service" description={data.data?.center?.name||'Входящие обращения, ремонт, ожидание и выдача транспорта'}/>
     <Tabs active={mode} onChange={(id)=>{setMode(id as typeof mode);setChosen('')}} items={[
       ['req','Входящие',g?buckets.req.length:null],['repair','В ремонте',g?buckets.repair.length:null],
-      ['ready','К выдаче',g?buckets.ready.length:null],['done','История',g?buckets.done.length:null]]}/>
+      ['ready','Выдача и расчёт',g?buckets.ready.length:null],['done','История',g?buckets.done.length:null]]}/>
     {!g?<LoadingBlock error={data.error} retry={data.reload}/>:<WorkLayout
-      left={<><Pane title={mode==='repair'?'В ремонте':mode==='req'?'Новые обращения':mode==='ready'?'К выдаче':'История'}>
-        {list.length?list.map(card):<Empty>Заявок в этом разделе нет.</Empty>}</Pane>
+      left={<><Pane title={mode==='repair'?'В ремонте':mode==='req'?'Новые обращения':mode==='ready'?'Выдача и расчёт':'История'}>
+        {mode==='ready'&&<div className="row" role="group" aria-label="Состояние выдачи и расчёта">
+          {STO_DELIVERY_STATES.map(state=><button key={state} type="button" className="chip" aria-pressed={delivery===state}
+            onClick={()=>{setDelivery(state);setChosen('')}}>{STO_DELIVERY_LABELS[state]} · {stoDeliveryRows<any>(buckets.ready,state).length}</button>)}
+        </div>}
+        {mode==='done'&&history.controls}
+        {list.length?list.map(card):<Empty>{mode==='done'&&history.query?'По этому запросу в недавней истории ничего не найдено.':'Заявок в этом разделе нет.'}</Empty>}</Pane>
         <Pane title={'Ожидаем приезд · '+expected.length}>{expected.map((b:any)=>
           <RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName)} v={b.vehicle}
             href={'#/base/car/'+b.id} badge={text(b.statusName,'Ожидаем')}/>)}

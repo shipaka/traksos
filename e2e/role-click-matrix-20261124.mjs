@@ -246,7 +246,7 @@ try{
       // Queue tabs are actual work actions, particularly for insurance and
       // inspections where the sidebar only exposes home and profile.
       const queues={
-        service:['Входящие','В ремонте','К выдаче','История'],
+        service:['Входящие','В ремонте','Выдача и расчёт','История'],
         insurer:['Требуют действий','В работе','Все','История'],
         inspection:['Осмотры в работе','История']
       }[mode];
