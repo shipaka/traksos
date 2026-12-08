@@ -1,6 +1,9 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { setup, ok, type T } from './helpers.ts';
+import type { T } from './helpers.ts';
+// Synthetic moderator fixture must satisfy the real staff allowlist before config loads.
+process.env.MODERATOR_PHONES = '+79997770007';
+const { setup, ok } = await import('./helpers.ts');
 
 let t: T;
 let admin: any, client: any, stranger: any;
