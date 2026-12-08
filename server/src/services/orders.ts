@@ -725,8 +725,22 @@ export class OrdersService {
         where (schedule->>'on')::boolean and line_status in ('online','on_call')`);
     for (const p of scheduled) {
       if (slot(p.schedule, this.now(), p.off_schedule_until) !== 'off') continue;
-      await this.db.query(`update performer_profiles set line_status='offline', off_schedule_until=null where user_id=$1 and line_status in ('online','on_call')`, [p.user_id]);
-      await this.afterRelease(await this.release(this.db, p.user_id, null));
+      // The initial scan is only a candidate list. A manual override, new
+      // schedule or accepted job may have changed since that read.
+      const released = await this.db.tx(async q => {
+        const current = await q.one<{schedule: any; off_schedule_until: string | null; line_status: string}>(
+          'select schedule, off_schedule_until, line_status from performer_profiles where user_id=$1 for update',
+          [p.user_id]);
+        if (!current || !['online','on_call'].includes(current.line_status) ||
+          slot(current.schedule, this.now(), current.off_schedule_until) !== 'off') return null;
+        const changed = await q.one(
+          `update performer_profiles set line_status='offline', off_schedule_until=null where user_id=$1 and line_status in ('online','on_call') returning user_id`,
+          [p.user_id]);
+        if (!changed) return null;
+        return this.release(q, p.user_id, null);
+      });
+      if (!released) continue;
+      await this.afterRelease(released);
       await this.notifier.notify([p.user_id], { type: 'line_status', lineStatus: 'offline' },
         { kind: 'normal', title: 'Рабочее время закончилось', body: 'Вы не на линии — заявки не приходят. Нужно поработать ещё — выйдите на линию вручную.', data: {} });
     }
@@ -812,7 +826,12 @@ export class OrdersService {
       `select d.order_id, d.ring_until, d.distance_km, o.number, o.service, o.is_sos, o.problem, o.description, o.address,
               o.brand, o.estimate, o.night, o.group_trip, o.site->'road' as road
          from order_dispatch d join orders o on o.id = d.order_id
-        where d.performer_id=$1 and d.status='ringing' and d.ring_until >= $2 order by d.sent_at`,
+         join users u on u.id=d.performer_id
+        where d.performer_id=$1 and d.status='ringing' and d.ring_until >= $2
+          and o.status='searching' and o.auction_until is null
+          and u.status='active' and u.deleted_at is null
+          and u.roles && array['master','tow','service']::text[]
+        order by d.sent_at,d.id`,
       [user.id, this.now()],
     );
   }

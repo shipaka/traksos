@@ -110,6 +110,21 @@ try {
         throw Error(width+'px native CTA stack missing at 320px');
       if(width>=360 && Math.abs(registerRect.top-loginRect.top)>3)
         throw Error(width+'px native CTA pair lost its 2-column approved layout');
+      const sos=welcome.locator('.public-guest-sos');
+      if(!await sos.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.height>=44 && r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth &&
+          el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      })) throw Error(width+'px native guest SOS is hidden or covered on the first screen');
+      await sos.tap();
+      await page.waitForURL('**/#/explore/sos');
+      await page.getByText('После входа выберите выездного мастера, эвакуатор или СТО.',{exact:false}).waitFor();
+      await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')==='sos');
+      await page.goBack();
+      await welcome.waitFor({state:'visible'});
+      await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')===null);
+      await assertClean(width+'px native SOS and system Back');
+
       const services=welcome.locator('details.tr-native-welcome-services');
       if(await services.evaluate(e=>e.open))
         throw Error(width+'px native services must be collapsed by default');
