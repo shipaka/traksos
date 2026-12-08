@@ -97,13 +97,22 @@ function rememberAdminSearch(account:string,filter:string){
   history.replaceState(state,'');
 }
 
-export function Admin({ initialSection }: { initialSection?: string }) {
+export function Admin(props: { initialSection?: string }) {
+  const account=useMe()?.me?.id??null;
+  return <ScopedAdmin key={account??''} {...props} account={account}/>;
+}
+function ScopedAdmin({ initialSection, account }: { initialSection?: string; account:string|null }) {
   const [tab, setTab] = useState<AdminSection>(() =>
     ADMIN_SECTIONS.includes(initialSection as AdminSection) ? initialSection as AdminSection : 'summary');
-  const account=useMe()?.me?.id??null;
   const [restored]=useState(()=>restoreAdminSearch(account));
   const [navOpen, setNavOpen] = useState(!!restored);
   const [filter, setFilter] = useState(restored?.filter??'');
+  const invalidated=useRef(false);
+  useEffect(()=>{
+    const clear=()=>{invalidated.current=true;setFilter('');setNavOpen(false);};
+    window.addEventListener('traksos-auth-session-change',clear);
+    return ()=>window.removeEventListener('traksos-auth-session-change',clear);
+  },[]);
   const searchRef=useRef<HTMLInputElement>(null);
   const workRef=useRef<HTMLElement>(null);
   const focusWork=()=>{
@@ -119,6 +128,7 @@ export function Admin({ initialSection }: { initialSection?: string }) {
     adminPendingFocus=null;
     if(!focusSearch&&!focusSection)return;
     const frame=requestAnimationFrame(()=>{
+      if(invalidated.current)return;
       if(focusSearch){
         searchRef.current?.focus({preventScroll:true});
         searchRef.current?.scrollIntoView({block:'center',inline:'nearest'});
@@ -141,7 +151,7 @@ export function Admin({ initialSection }: { initialSection?: string }) {
       requestAnimationFrame(focusWork);
       return;
     }
-    if(account){
+    if(account&&!invalidated.current){
       try{rememberAdminSearch(account,filter);}catch{/* Navigation must work even when history writes are unavailable. */}
       adminPendingFocus={account,hash:target};
     }
