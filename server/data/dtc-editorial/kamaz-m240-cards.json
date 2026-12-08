@@ -1,0 +1,2315 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "112",
+      "expectedDescription": "ДПКВ. Проверить цепь, диск и форму сигнала.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "ДПКВ",
+      "titleEn": "Crankshaft position sensor",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "ДПКВ. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Проверить цепь, диск и форму сигнала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Crankshaft position sensor. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check the circuit, trigger wheel and signal waveform.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "113",
+      "expectedDescription": "ДПРВ. Проверить цепь, диск и форму сигнала.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "ДПРВ",
+      "titleEn": "Camshaft position sensor",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "ДПРВ. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Проверить цепь, диск и форму сигнала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Camshaft position sensor. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check the circuit, trigger wheel and signal waveform.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "114",
+      "expectedDescription": "Положение ДПРВ. Проверить установку диска и синхронизацию по руководству.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Положение ДПРВ",
+      "titleEn": "Camshaft position signal alignment",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Положение ДПРВ. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Проверить установку диска и синхронизацию по руководству.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Camshaft position signal alignment. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check trigger wheel installation and synchronization using the manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "131",
+      "expectedDescription": "Питание датчиков. По схеме проверить ветви опорного питания; допуски по версии ЭБУ.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Питание датчиков",
+      "titleEn": "Sensor power supply",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Питание датчиков. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "По схеме проверить ветви опорного питания; допуски по версии ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Sensor power supply. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check reference supply branches using the diagram; limits depend on ECU version.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "133",
+      "expectedDescription": "Датчик давления рампы. Сравнить показания, проверить цепь; не вскрывать рампу.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Датчик давления рампы",
+      "titleEn": "Fuel rail pressure sensor",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Датчик давления рампы. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Сравнить показания, проверить цепь; не вскрывать рампу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Fuel rail pressure sensor. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Compare readings and check the circuit; do not open the rail.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "141",
+      "expectedDescription": "Цепь форсунки 1. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 1",
+      "titleEn": "Injector 1 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 1. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 1 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "142",
+      "expectedDescription": "Цепь форсунки 2. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 2",
+      "titleEn": "Injector 2 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 2. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 2 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "143",
+      "expectedDescription": "Цепь форсунки 3. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 3",
+      "titleEn": "Injector 3 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 3. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 3 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "144",
+      "expectedDescription": "Цепь форсунки 4. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 4",
+      "titleEn": "Injector 4 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 4. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 4 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "145",
+      "expectedDescription": "Цепь форсунки 5. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 5",
+      "titleEn": "Injector 5 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 5. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 5 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "146",
+      "expectedDescription": "Цепь форсунки 6. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 6",
+      "titleEn": "Injector 6 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 6. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 6 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "147",
+      "expectedDescription": "Цепь форсунки 7. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 7",
+      "titleEn": "Injector 7 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 7. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 7 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "148",
+      "expectedDescription": "Цепь форсунки 8. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 8",
+      "titleEn": "Injector 8 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 8. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 8 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "149",
+      "expectedDescription": "Цепь форсунки 9. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 9",
+      "titleEn": "Injector 9 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 9. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 9 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "151",
+      "expectedDescription": "Цепь форсунки 10. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 10",
+      "titleEn": "Injector 10 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 10. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 10 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "152",
+      "expectedDescription": "Цепь форсунки 11. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 11",
+      "titleEn": "Injector 11 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 11. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 11 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "153",
+      "expectedDescription": "Цепь форсунки 12. На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Цепь форсунки 12",
+      "titleEn": "Injector 12 circuit",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Цепь форсунки 12. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На обесточенной машине проверить жгут и разъём по схеме; не подавать внешнее напряжение. Уточнить наличие форсунки с данным номером в фактической комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Injector 12 circuit. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "With the vehicle de-energized inspect harness and connector using the diagram; do not apply external voltage. Confirm this injector exists in the actual configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "211",
+      "expectedDescription": "Вода в топливе. Проверить водоотделитель, качество топлива и датчик.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Вода в топливе",
+      "titleEn": "Water in fuel",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Вода в топливе. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Проверить водоотделитель, качество топлива и датчик.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Water in fuel. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check water separator, fuel quality and sensor.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "215",
+      "expectedDescription": "Температура топлива. Сопоставить показания и проверить цепь.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Температура топлива",
+      "titleEn": "Fuel temperature",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Температура топлива. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Сопоставить показания и проверить цепь.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Fuel temperature. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Compare readings and inspect the circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "221",
+      "expectedDescription": "Положение педали. Проверить согласованность дорожек.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Положение педали",
+      "titleEn": "Pedal position",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Положение педали. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Проверить согласованность дорожек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Pedal position. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check agreement between pedal sensor tracks.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "226",
+      "expectedDescription": "Превышение оборотов. При реальном превышении следовать аварийной процедуре; не запускать до проверки.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Превышение оборотов",
+      "titleEn": "Engine overspeed",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Превышение оборотов. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "При реальном превышении следовать аварийной процедуре; не запускать до проверки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Engine overspeed. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "For actual overspeed follow the emergency procedure; do not restart before inspection.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "231",
+      "expectedDescription": "Давление коллектора. Сравнить давления и проверить цепь.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Давление коллектора",
+      "titleEn": "Manifold pressure",
+      "editorial": {
+        "sourceLocator": "p.18; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Давление коллектора. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Сравнить давления и проверить цепь.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Manifold pressure. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Compare pressure readings and check the circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "232",
+      "expectedDescription": "Атмосферное давление. Сравнить давления и проверить цепь.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Атмосферное давление",
+      "titleEn": "Atmospheric pressure",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Атмосферное давление. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Сравнить давления и проверить цепь.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Atmospheric pressure. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Compare pressure readings and check the circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "233",
+      "expectedDescription": "Температура наддува. На холодном двигателе сравнить температуры и проверить цепь.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Температура наддува",
+      "titleEn": "Charge-air temperature",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Температура наддува. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На холодном двигателе сравнить температуры и проверить цепь.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Charge-air temperature. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "On a cold engine compare temperatures and check the circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "234",
+      "expectedDescription": "Температура коллектора. На холодном двигателе сравнить температуры и проверить цепь.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Температура коллектора",
+      "titleEn": "Manifold temperature",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Температура коллектора. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "На холодном двигателе сравнить температуры и проверить цепь.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Manifold temperature. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "On a cold engine compare temperatures and check the circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "241",
+      "expectedDescription": "Температура ОЖ. Проверить показания и цепь после остывания.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Температура ОЖ",
+      "titleEn": "Coolant temperature",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Температура ОЖ. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Проверить показания и цепь после остывания.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Coolant temperature. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check readings and circuit after cooling.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "242",
+      "expectedDescription": "Перегрев двигателя. Остановить двигатель безопасно; не открывать горячую систему.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Перегрев двигателя",
+      "titleEn": "Engine overheating",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Перегрев двигателя. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Остановить двигатель безопасно; не открывать горячую систему.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Engine overheating. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Stop the engine safely; do not open the hot cooling system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "243",
+      "expectedDescription": "Давление масла. При предупреждении остановить двигатель; измерить давление штатным способом.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Давление масла",
+      "titleEn": "Oil pressure",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Давление масла. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "При предупреждении остановить двигатель; измерить давление штатным способом.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Oil pressure. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "If warned, stop the engine; measure pressure using the approved method.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "244",
+      "expectedDescription": "Температура масла. Проверить показания и цепь после остывания.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Температура масла",
+      "titleEn": "Oil temperature",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Температура масла. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Проверить показания и цепь после остывания.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Oil temperature. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check readings and circuit after cooling.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "245",
+      "expectedDescription": "Перегрев масла. Остановить двигатель безопасно; проверить смазку и охлаждение.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Перегрев масла",
+      "titleEn": "Oil overheating",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Перегрев масла. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Остановить двигатель безопасно; проверить смазку и охлаждение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Oil overheating. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Stop the engine safely; check lubrication and cooling.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "253",
+      "expectedDescription": "Давление рампы вне допуска. Сравнить заданное и фактическое давление; не разгерметизировать высокое давление.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Давление рампы вне допуска",
+      "titleEn": "Fuel rail pressure outside limits",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Давление рампы вне допуска. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Сравнить заданное и фактическое давление; не разгерметизировать высокое давление.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Fuel rail pressure outside limits. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Compare target and actual pressure; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-blink-aec0705119.json",
+      "protocol": "OEM",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 BLINK REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "324",
+      "expectedDescription": "Скорость автомобиля. Проверить сигнал скорости и цепь по схеме.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Скорость автомобиля",
+      "titleEn": "Vehicle speed",
+      "editorial": {
+        "sourceLocator": "p.19; lamp code only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Ламповый код; не считать SPN/FMI или OBD-кодом.",
+          "meaning": "Скорость автомобиля. Код обозначает указанную группу неисправностей, а не доказанный дефект детали.",
+          "location": null,
+          "checks": "Проверить сигнал скорости и цепь по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. Lamp code; not an SPN/FMI pair or OBD code.",
+          "meaning": "Vehicle speed. The code identifies a fault group, not proof of component failure.",
+          "location": null,
+          "checks": "Check speed signal and circuit using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "94:1",
+      "expectedDescription": "P008A — Падение давления подачи топлива. Возможные причины: Датчик, ограничение подачи, воздух в топливе. Что проверить: Сверить фактическое давление подачи с заводским нормативом; осмотреть фильтры, магистрали и разъём.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Падение давления подачи топлива",
+      "titleEn": "Low fuel supply pressure",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Падение давления подачи топлива. Обозначение в исходной таблице: P008A. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, ограничение подачи, воздух в топливе. Сверить фактическое давление подачи с заводским нормативом; осмотреть фильтры, магистрали и разъём.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Low fuel supply pressure. Source table label: P008A. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, restricted supply or air in fuel. Compare actual supply pressure with the manufacturer limit; inspect filters, lines and connector.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "94:0",
+      "expectedDescription": "P008B — Повышенное давление подачи топлива. Возможные причины: Датчик, ограничение подачи, воздух в топливе. Что проверить: Сверить фактическое давление подачи с заводским нормативом; осмотреть фильтры, магистрали и разъём.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Повышенное давление подачи топлива",
+      "titleEn": "High fuel supply pressure",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Повышенное давление подачи топлива. Обозначение в исходной таблице: P008B. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, ограничение подачи, воздух в топливе. Сверить фактическое давление подачи с заводским нормативом; осмотреть фильтры, магистрали и разъём.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "High fuel supply pressure. Source table label: P008B. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, restricted supply or air in fuel. Compare actual supply pressure with the manufacturer limit; inspect filters, lines and connector.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "106:4",
+      "expectedDescription": "P0107 — Низкий сигнал давления наддува. Возможные причины: Датчик, контакт или цепь сигнала. Что проверить: С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Низкий сигнал давления наддува",
+      "titleEn": "Low boost pressure sensor signal",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Низкий сигнал давления наддува. Обозначение в исходной таблице: P0107. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, контакт или цепь сигнала. С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Low boost pressure sensor signal. Source table label: P0107. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, connection or signal circuit. With power isolated inspect connector and wiring according to the diagram; compare readings using the approved instrument.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "106:3",
+      "expectedDescription": "P0108 — Высокий сигнал давления наддува. Возможные причины: Датчик, контакт или цепь сигнала. Что проверить: С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Высокий сигнал давления наддува",
+      "titleEn": "High boost pressure sensor signal",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Высокий сигнал давления наддува. Обозначение в исходной таблице: P0108. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, контакт или цепь сигнала. С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "High boost pressure sensor signal. Source table label: P0108. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, connection or signal circuit. With power isolated inspect connector and wiring according to the diagram; compare readings using the approved instrument.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "132:4",
+      "expectedDescription": "P0102 — Низкий сигнал расходомера воздуха. Возможные причины: Датчик, контакт или цепь сигнала. Что проверить: С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Низкий сигнал расходомера воздуха",
+      "titleEn": "Low mass airflow sensor signal",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Низкий сигнал расходомера воздуха. Обозначение в исходной таблице: P0102. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, контакт или цепь сигнала. С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Low mass airflow sensor signal. Source table label: P0102. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, connection or signal circuit. With power isolated inspect connector and wiring according to the diagram; compare readings using the approved instrument.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "132:3",
+      "expectedDescription": "P0103 — Высокий сигнал расходомера воздуха. Возможные причины: Датчик, контакт или цепь сигнала. Что проверить: С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Высокий сигнал расходомера воздуха",
+      "titleEn": "High mass airflow sensor signal",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Высокий сигнал расходомера воздуха. Обозначение в исходной таблице: P0103. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, контакт или цепь сигнала. С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "High mass airflow sensor signal. Source table label: P0103. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, connection or signal circuit. With power isolated inspect connector and wiring according to the diagram; compare readings using the approved instrument.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "190:4",
+      "expectedDescription": "P0337 — Низкий сигнал ДПКВ. Возможные причины: Датчик, проводка, зазор или задающий диск. Что проверить: Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Низкий сигнал ДПКВ",
+      "titleEn": "Low crankshaft position sensor signal",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Низкий сигнал ДПКВ. Обозначение в исходной таблице: P0337. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, проводка, зазор или задающий диск. Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Low crankshaft position sensor signal. Source table label: P0337. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, wiring, gap or trigger wheel. Compare speed and synchronization during cranking; inspect connectors, trigger wheel and scope signals using the specific engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "723:4",
+      "expectedDescription": "P0342 — Низкий сигнал ДПРВ. Возможные причины: Датчик, проводка, зазор или задающий диск. Что проверить: Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Низкий сигнал ДПРВ",
+      "titleEn": "Low camshaft position sensor signal",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Низкий сигнал ДПРВ. Обозначение в исходной таблице: P0342. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, проводка, зазор или задающий диск. Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Low camshaft position sensor signal. Source table label: P0342. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, wiring, gap or trigger wheel. Compare speed and synchronization during cranking; inspect connectors, trigger wheel and scope signals using the specific engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "105:4",
+      "expectedDescription": "P0112 — Низкий сигнал температуры наддувочного воздуха. Возможные причины: Датчик, цепь либо реальное изменение температуры. Что проверить: На холодном двигателе сопоставить показания температур с окружающей средой; проверить питание, сигнал и разъём по схеме.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Низкий сигнал температуры наддувочного воздуха",
+      "titleEn": "Low charge-air temperature signal",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Низкий сигнал температуры наддувочного воздуха. Обозначение в исходной таблице: P0112. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, цепь либо реальное изменение температуры. На холодном двигателе сопоставить показания температур с окружающей средой; проверить питание, сигнал и разъём по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Low charge-air temperature signal. Source table label: P0112. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, circuit or actual temperature change. With engine cold compare temperatures with ambient; check supply, signal and connector according to the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "105:3",
+      "expectedDescription": "P0113 — Высокий сигнал температуры наддувочного воздуха. Возможные причины: Датчик, цепь либо реальное изменение температуры. Что проверить: На холодном двигателе сопоставить показания температур с окружающей средой; проверить питание, сигнал и разъём по схеме.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Высокий сигнал температуры наддувочного воздуха",
+      "titleEn": "High charge-air temperature signal",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Высокий сигнал температуры наддувочного воздуха. Обозначение в исходной таблице: P0113. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, цепь либо реальное изменение температуры. На холодном двигателе сопоставить показания температур с окружающей средой; проверить питание, сигнал и разъём по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "High charge-air temperature signal. Source table label: P0113. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, circuit or actual temperature change. With engine cold compare temperatures with ambient; check supply, signal and connector according to the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "629:12",
+      "expectedDescription": "P0606 — Ошибка самопроверки ЭБУ. Возможные причины: Самопроверка контроллера или его питание. Что проверить: Сохранить отчёт; проверить питание и массу ЭБУ под нагрузкой, идентификатор ПО. Не перепрошивать по одному коду.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Ошибка самопроверки ЭБУ",
+      "titleEn": "ECU self-test fault",
+      "editorial": {
+        "sourceLocator": "p.1; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Ошибка самопроверки ЭБУ. Обозначение в исходной таблице: P0606. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Самопроверка контроллера или его питание. Сохранить отчёт; проверить питание и массу ЭБУ под нагрузкой, идентификатор ПО. Не перепрошивать по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "ECU self-test fault. Source table label: P0606. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Controller self-test or its power supply. Save the report; check ECU supply and ground under load and software identifier. Do not reflash based on one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "523613:7",
+      "expectedDescription": "P1011 — Отклонение регулирования давления рампы. Возможные причины: Регулятор, клапан, проводка, насос или топливопровод. Что проверить: Сопоставить заданное и фактическое давление рампы на штатном приборе; проверить низкую сторону и цепи. Не разгерметизировать высокое давление.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Отклонение регулирования давления рампы",
+      "titleEn": "Fuel rail pressure regulation deviation",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Отклонение регулирования давления рампы. Обозначение в исходной таблице: P1011. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Регулятор, клапан, проводка, насос или топливопровод. Сопоставить заданное и фактическое давление рампы на штатном приборе; проверить низкую сторону и цепи. Не разгерметизировать высокое давление.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Fuel rail pressure regulation deviation. Source table label: P1011. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Regulator, valve, wiring, pump or fuel line. Compare requested and actual rail pressure using approved equipment; inspect low-pressure side and circuits. Do not open the high-pressure system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "108:4",
+      "expectedDescription": "P2228 — Низкий сигнал барометрического датчика. Возможные причины: Датчик, контакт или цепь сигнала. Что проверить: С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Низкий сигнал барометрического датчика",
+      "titleEn": "Low barometric sensor signal",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Низкий сигнал барометрического датчика. Обозначение в исходной таблице: P2228. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, контакт или цепь сигнала. С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Low barometric sensor signal. Source table label: P2228. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, connection or signal circuit. With power isolated inspect connector and wiring according to the diagram; compare readings using the approved instrument.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "108:3",
+      "expectedDescription": "P2229 — Высокий сигнал барометрического датчика. Возможные причины: Датчик, контакт или цепь сигнала. Что проверить: С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Высокий сигнал барометрического датчика",
+      "titleEn": "High barometric sensor signal",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Высокий сигнал барометрического датчика. Обозначение в исходной таблице: P2229. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, контакт или цепь сигнала. С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "High barometric sensor signal. Source table label: P2229. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, connection or signal circuit. With power isolated inspect connector and wiring according to the diagram; compare readings using the approved instrument.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "523470:11",
+      "expectedDescription": "P1110 — Неисправность клапана разгрузки рампы. Возможные причины: Регулятор, клапан, проводка, насос или топливопровод. Что проверить: Сопоставить заданное и фактическое давление рампы на штатном приборе; проверить низкую сторону и цепи. Не разгерметизировать высокое давление.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Неисправность клапана разгрузки рампы",
+      "titleEn": "Fuel rail relief valve fault",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Неисправность клапана разгрузки рампы. Обозначение в исходной таблице: P1110. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Регулятор, клапан, проводка, насос или топливопровод. Сопоставить заданное и фактическое давление рампы на штатном приборе; проверить низкую сторону и цепи. Не разгерметизировать высокое давление.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Fuel rail relief valve fault. Source table label: P1110. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Regulator, valve, wiring, pump or fuel line. Compare requested and actual rail pressure using approved equipment; inspect low-pressure side and circuits. Do not open the high-pressure system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "174:16",
+      "expectedDescription": "P0168 — Перегрев топлива. Возможные причины: Перегрев топлива или неверное измерение. Что проверить: Безопасно остановиться при предупреждении; проверить фактическую температуру, охлаждение и обратную магистраль по руководству.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Перегрев топлива",
+      "titleEn": "Fuel overheating",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Перегрев топлива. Обозначение в исходной таблице: P0168. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Перегрев топлива или неверное измерение. Безопасно остановиться при предупреждении; проверить фактическую температуру, охлаждение и обратную магистраль по руководству.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Fuel overheating. Source table label: P0168. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Fuel overheating or incorrect measurement. Stop safely if warned; check actual temperature, cooling and return line using the manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "110:4",
+      "expectedDescription": "P0117 — Низкий сигнал датчика температуры ОЖ. Возможные причины: Датчик, цепь либо реальное изменение температуры. Что проверить: На холодном двигателе сопоставить показания температур с окружающей средой; проверить питание, сигнал и разъём по схеме.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Низкий сигнал датчика температуры ОЖ",
+      "titleEn": "Low coolant temperature sensor signal",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Низкий сигнал датчика температуры ОЖ. Обозначение в исходной таблице: P0117. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, цепь либо реальное изменение температуры. На холодном двигателе сопоставить показания температур с окружающей средой; проверить питание, сигнал и разъём по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Low coolant temperature sensor signal. Source table label: P0117. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, circuit or actual temperature change. With engine cold compare temperatures with ambient; check supply, signal and connector according to the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "110:3",
+      "expectedDescription": "P0118 — Высокий сигнал датчика температуры ОЖ. Возможные причины: Датчик, цепь либо реальное изменение температуры. Что проверить: На холодном двигателе сопоставить показания температур с окружающей средой; проверить питание, сигнал и разъём по схеме.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Высокий сигнал датчика температуры ОЖ",
+      "titleEn": "High coolant temperature sensor signal",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Высокий сигнал датчика температуры ОЖ. Обозначение в исходной таблице: P0118. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, цепь либо реальное изменение температуры. На холодном двигателе сопоставить показания температур с окружающей средой; проверить питание, сигнал и разъём по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "High coolant temperature sensor signal. Source table label: P0118. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, circuit or actual temperature change. With engine cold compare temperatures with ambient; check supply, signal and connector according to the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "520224:12",
+      "expectedDescription": "P0603 — Ошибка проверки EEPROM. Возможные причины: Самопроверка контроллера или его питание. Что проверить: Сохранить отчёт; проверить питание и массу ЭБУ под нагрузкой, идентификатор ПО. Не перепрошивать по одному коду.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Ошибка проверки EEPROM",
+      "titleEn": "EEPROM self-test fault",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Ошибка проверки EEPROM. Обозначение в исходной таблице: P0603. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Самопроверка контроллера или его питание. Сохранить отчёт; проверить питание и массу ЭБУ под нагрузкой, идентификатор ПО. Не перепрошивать по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "EEPROM self-test fault. Source table label: P0603. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Controller self-test or its power supply. Save the report; check ECU supply and ground under load and software identifier. Do not reflash based on one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "520223:11",
+      "expectedDescription": "P0610 — Перезапуск ЭБУ. Возможные причины: АКБ, генератор, питание или масса ЭБУ. Что проверить: Измерить напряжение на батарее и на входе ЭБУ при пуске; проверить падение напряжения, предохранители и соединения.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Перезапуск ЭБУ",
+      "titleEn": "ECU restart",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Перезапуск ЭБУ. Обозначение в исходной таблице: P0610. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: АКБ, генератор, питание или масса ЭБУ. Измерить напряжение на батарее и на входе ЭБУ при пуске; проверить падение напряжения, предохранители и соединения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "ECU restart. Source table label: P0610. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Battery, alternator, ECU supply or ground. Measure battery and ECU input voltage during starting; check voltage drop, fuses and connections.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "3050:1",
+      "expectedDescription": "P0420 — Снижение эффективности нейтрализатора. Возможные причины: Сбой эффективности или связанного оборудования SCR. Что проверить: Сохранить связанные коды; проверить качество реагента, утечки, показания NOx и температуры; применять процедуру конкретной системы.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Снижение эффективности нейтрализатора",
+      "titleEn": "Reduced catalyst efficiency",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Снижение эффективности нейтрализатора. Обозначение в исходной таблице: P0420. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Сбой эффективности или связанного оборудования SCR. Сохранить связанные коды; проверить качество реагента, утечки, показания NOx и температуры; применять процедуру конкретной системы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Reduced catalyst efficiency. Source table label: P0420. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Efficiency fault or associated SCR equipment. Save related codes; check reagent quality, leaks, NOx and temperature readings using the procedure for the specific system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "190:8",
+      "expectedDescription": "P0336 — Сбой синхронизации ДПКВ. Возможные причины: Датчик, проводка, зазор или задающий диск. Что проверить: Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Сбой синхронизации ДПКВ",
+      "titleEn": "Crankshaft synchronization fault",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Сбой синхронизации ДПКВ. Обозначение в исходной таблице: P0336. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, проводка, зазор или задающий диск. Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Crankshaft synchronization fault. Source table label: P0336. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, wiring, gap or trigger wheel. Compare speed and synchronization during cranking; inspect connectors, trigger wheel and scope signals using the specific engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "190:5",
+      "expectedDescription": "P0335 — Обрыв цепи ДПКВ. Возможные причины: Датчик, проводка, зазор или задающий диск. Что проверить: Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Обрыв цепи ДПКВ",
+      "titleEn": "Crankshaft sensor circuit open",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Обрыв цепи ДПКВ. Обозначение в исходной таблице: P0335. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, проводка, зазор или задающий диск. Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Crankshaft sensor circuit open. Source table label: P0335. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, wiring, gap or trigger wheel. Compare speed and synchronization during cranking; inspect connectors, trigger wheel and scope signals using the specific engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "723:8",
+      "expectedDescription": "P0341 — Недопустимый сигнал ДПРВ. Возможные причины: Датчик, проводка, зазор или задающий диск. Что проверить: Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Недопустимый сигнал ДПРВ",
+      "titleEn": "Invalid camshaft sensor signal",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Недопустимый сигнал ДПРВ. Обозначение в исходной таблице: P0341. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, проводка, зазор или задающий диск. Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Invalid camshaft sensor signal. Source table label: P0341. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, wiring, gap or trigger wheel. Compare speed and synchronization during cranking; inspect connectors, trigger wheel and scope signals using the specific engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "84:11",
+      "expectedDescription": "P0501 — Сбой датчика скорости машины. Возможные причины: Датчик, контакт или цепь сигнала. Что проверить: С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Сбой датчика скорости машины",
+      "titleEn": "Vehicle speed sensor fault",
+      "editorial": {
+        "sourceLocator": "p.2; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Сбой датчика скорости машины. Обозначение в исходной таблице: P0501. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, контакт или цепь сигнала. С отключённым питанием проверить разъём и проводку по схеме; сравнить показание со штатным прибором.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Vehicle speed sensor fault. Source table label: P0501. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, connection or signal circuit. With power isolated inspect connector and wiring according to the diagram; compare readings using the approved instrument.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "723:2",
+      "expectedDescription": "P0351 — Неверное положение сигнала ДПРВ. Возможные причины: Датчик, проводка, зазор или задающий диск. Что проверить: Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Неверное положение сигнала ДПРВ",
+      "titleEn": "Incorrect camshaft signal position",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Неверное положение сигнала ДПРВ. Обозначение в исходной таблице: P0351. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, проводка, зазор или задающий диск. Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Incorrect camshaft signal position. Source table label: P0351. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, wiring, gap or trigger wheel. Compare speed and synchronization during cranking; inspect connectors, trigger wheel and scope signals using the specific engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "723:5",
+      "expectedDescription": "P0340 — Обрыв цепи ДПРВ. Возможные причины: Датчик, проводка, зазор или задающий диск. Что проверить: Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Обрыв цепи ДПРВ",
+      "titleEn": "Camshaft sensor circuit open",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Обрыв цепи ДПРВ. Обозначение в исходной таблице: P0340. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Датчик, проводка, зазор или задающий диск. Сравнить обороты и синхронизацию при пуске; проверить разъёмы, диск и сигналы осциллографом по руководству конкретного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Camshaft sensor circuit open. Source table label: P0340. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Sensor, wiring, gap or trigger wheel. Compare speed and synchronization during cranking; inspect connectors, trigger wheel and scope signals using the specific engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "110:0",
+      "expectedDescription": "P0217 — Аварийный перегрев двигателя. Возможные причины: Реальный перегрев либо неисправность измерения. Что проверить: При аварийном предупреждении безопасно остановить двигатель; не открывать горячую систему охлаждения. После остывания проверить уровни, вентилятор и показания.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Аварийный перегрев двигателя",
+      "titleEn": "Critical engine overheating",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Аварийный перегрев двигателя. Обозначение в исходной таблице: P0217. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Реальный перегрев либо неисправность измерения. При аварийном предупреждении безопасно остановить двигатель; не открывать горячую систему охлаждения. После остывания проверить уровни, вентилятор и показания.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Critical engine overheating. Source table label: P0217. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Actual overheating or measurement fault. If an emergency warning occurs stop the engine safely; do not open the hot cooling system. After cooling check levels, fan and readings.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "105:0",
+      "expectedDescription": "P0127 — Аварийная температура наддува. Возможные причины: Привод, датчик, воздуховод или управление наддувом. Что проверить: Проверить герметичность впуска, разъёмы; сравнить заданное и фактическое давление и температуру. Не регулировать привод без заводской процедуры.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Аварийная температура наддува",
+      "titleEn": "Critical charge-air temperature",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Аварийная температура наддува. Обозначение в исходной таблице: P0127. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Привод, датчик, воздуховод или управление наддувом. Проверить герметичность впуска, разъёмы; сравнить заданное и фактическое давление и температуру. Не регулировать привод без заводской процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Critical charge-air temperature. Source table label: P0127. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Actuator, sensor, air duct or boost control. Check intake sealing and connectors; compare target and actual pressure and temperature. Do not adjust the actuator without the manufacturer procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "74:0",
+      "expectedDescription": "P0219 — Превышение допустимых оборотов. Возможные причины: Неуправляемая подача топлива или неверный выбор передачи. Что проверить: При реальном превышении оборотов действовать по аварийной процедуре изготовителя; не запускать повторно до проверки причины.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Превышение допустимых оборотов",
+      "titleEn": "Engine overspeed",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Превышение допустимых оборотов. Обозначение в исходной таблице: P0219. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Неуправляемая подача топлива или неверный выбор передачи. При реальном превышении оборотов действовать по аварийной процедуре изготовителя; не запускать повторно до проверки причины.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Engine overspeed. Source table label: P0219. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Uncontrolled fuel delivery or incorrect gear selection. For actual overspeed follow the manufacturer emergency procedure; do not restart until the cause is investigated.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "110:18",
+      "expectedDescription": "P0217 — Температура двигателя превышает предел по таблице М240. Возможные причины: Реальный перегрев либо неисправность измерения. Что проверить: При аварийном предупреждении безопасно остановить двигатель; не открывать горячую систему охлаждения. После остывания проверить уровни, вентилятор и показания.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Температура двигателя превышает предел по таблице М240",
+      "titleEn": "Engine temperature exceeds the M240 table limit",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Температура двигателя превышает предел по таблице М240. Обозначение в исходной таблице: P0217. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Реальный перегрев либо неисправность измерения. При аварийном предупреждении безопасно остановить двигатель; не открывать горячую систему охлаждения. После остывания проверить уровни, вентилятор и показания.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Engine temperature exceeds the M240 table limit. Source table label: P0217. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Actual overheating or measurement fault. If an emergency warning occurs stop the engine safely; do not open the hot cooling system. After cooling check levels, fan and readings.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "639:19",
+      "expectedDescription": "U0113 / P0863 — Два соответствия: потеря связи с SCR (стр.3) либо АКП (стр.6). Возможные причины: В этой редакции пара не уникальна: SCR либо АКП. Что проверить: Уточнить исходный P-код и блок; проверить питание соответствующего контроллера и состояние CAN по схеме. Не выбирать причину только по паре.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Два соответствия: потеря связи с SCR (стр.3) либо АКП (стр.6)",
+      "titleEn": "Two source mappings: communication with SCR or automatic transmission lost",
+      "editorial": {
+        "sourceLocator": "p.3 and p.6; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Два соответствия: потеря связи с SCR (стр.3) либо АКП (стр.6). Обозначение в исходной таблице: U0113 / P0863. Однозначное соответствие не установлено.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: В этой редакции пара не уникальна: SCR либо АКП. Уточнить исходный P-код и блок; проверить питание соответствующего контроллера и состояние CAN по схеме. Не выбирать причину только по паре.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Two source mappings: communication with SCR or automatic transmission lost. Source table label: U0113 / P0863. No unique mapping is established.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: This pair is not unique in this edition: SCR or automatic transmission. Identify the original displayed code and controller; check the relevant controller supply and CAN using the diagram. Do not choose a cause based on the pair alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "2634:5",
+      "expectedDescription": "P1230 — Обрыв управления главным реле. Возможные причины: Проводка, катушка, соединение либо выход ЭБУ. Что проверить: На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Обрыв управления главным реле",
+      "titleEn": "Main relay control open circuit",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Обрыв управления главным реле. Обозначение в исходной таблице: P1230. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Проводка, катушка, соединение либо выход ЭБУ. На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Main relay control open circuit. Source table label: P1230. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Wiring, coil, connection or ECU output. With the vehicle de-energized check the fuse, circuit and relay using the diagram; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "2634:4",
+      "expectedDescription": "P1230 — КЗ главного реле на массу. Возможные причины: Проводка, катушка, соединение либо выход ЭБУ. Что проверить: На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "КЗ главного реле на массу",
+      "titleEn": "Main relay short to ground",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "КЗ главного реле на массу. Обозначение в исходной таблице: P1230. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Проводка, катушка, соединение либо выход ЭБУ. На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Main relay short to ground. Source table label: P1230. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Wiring, coil, connection or ECU output. With the vehicle de-energized check the fuse, circuit and relay using the diagram; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "2634:3",
+      "expectedDescription": "P1230 — КЗ главного реле на питание. Возможные причины: Проводка, катушка, соединение либо выход ЭБУ. Что проверить: На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "КЗ главного реле на питание",
+      "titleEn": "Main relay short to supply",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "КЗ главного реле на питание. Обозначение в исходной таблице: P1230. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Проводка, катушка, соединение либо выход ЭБУ. На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Main relay short to supply. Source table label: P1230. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Wiring, coil, connection or ECU output. With the vehicle de-energized check the fuse, circuit and relay using the diagram; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "1351:5",
+      "expectedDescription": "P0645 — Обрыв управления реле кондиционера. Возможные причины: Проводка, катушка, соединение либо выход ЭБУ. Что проверить: На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "Обрыв управления реле кондиционера",
+      "titleEn": "Air-conditioning relay control open circuit",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "Обрыв управления реле кондиционера. Обозначение в исходной таблице: P0645. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Проводка, катушка, соединение либо выход ЭБУ. На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Air-conditioning relay control open circuit. Source table label: P0645. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Wiring, coil, connection or ECU output. With the vehicle de-energized check the fuse, circuit and relay using the diagram; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "1351:4",
+      "expectedDescription": "P0646 — КЗ реле кондиционера на массу. Возможные причины: Проводка, катушка, соединение либо выход ЭБУ. Что проверить: На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "КЗ реле кондиционера на массу",
+      "titleEn": "Air-conditioning relay short to ground",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "КЗ реле кондиционера на массу. Обозначение в исходной таблице: P0646. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Проводка, катушка, соединение либо выход ЭБУ. На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Air-conditioning relay short to ground. Source table label: P0646. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Wiring, coil, connection or ECU output. With the vehicle de-energized check the fuse, circuit and relay using the diagram; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "kamaz-m240-aec0705119-r1.json",
+      "protocol": "J1939",
+      "make": "KAMAZ",
+      "ecu": "ABIT M240 REFERENCE",
+      "variant": "AEC 07.05.119 2018-04-11",
+      "code": "1351:3",
+      "expectedDescription": "P0647 — КЗ реле кондиционера на питание. Возможные причины: Проводка, катушка, соединение либо выход ЭБУ. Что проверить: На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+      "sourceUrl": "https://abit.spb.ru/files/m240_code.pdf",
+      "titleRu": "КЗ реле кондиционера на питание",
+      "titleEn": "Air-conditioning relay short to supply",
+      "editorial": {
+        "sourceLocator": "p.3; exact edition only",
+        "ru": {
+          "scope": "АБИТ M240, таблица AEC 07.05.119 от 11.04.2018. Только эта редакция; применимость к конкретному автомобилю, двигателю и аппаратной версии ЭБУ не подтверждена. Формат SPN:FMI; буквенное обозначение сохранено только как контекст источника.",
+          "meaning": "КЗ реле кондиционера на питание. Обозначение в исходной таблице: P0647. Это обозначение из таблицы, не подтверждённый универсальный псевдоним сканера.",
+          "location": null,
+          "checks": "Возможные причины по накопленной записи: Проводка, катушка, соединение либо выход ЭБУ. На обесточенной машине проверить предохранитель, цепь и реле по схеме; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "ABIT M240, AEC 07.05.119 dated 2018-04-11. Exact edition only; vehicle, engine and ECU hardware applicability are not confirmed. SPN:FMI format; the letter-number label is retained solely as source context.",
+          "meaning": "Air-conditioning relay short to supply. Source table label: P0647. This is a source table label, not a confirmed universal scanner alias.",
+          "location": null,
+          "checks": "Possible causes in the existing editorial record: Wiring, coil, connection or ECU output. With the vehicle de-energized check the fuse, circuit and relay using the diagram; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
