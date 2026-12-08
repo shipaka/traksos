@@ -210,14 +210,55 @@ try{
     window.__setSupportMe({id:'moderator-A',roles:['moderator']});
     window.__setSupportMode('moderator');window.__setSupportView('queue');
   });
-  const openQueue='/api/admin/support?status=open',closedQueue='/api/admin/support?status=closed';
+  const supportPagePath=(staff,status,page=1,q='',overdue=false)=>(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q,overdue:overdue?'1':'0'});
+  const supportPage=(status,page,total,items)=>({status,page,pageSize:30,total,items,serverNow:'2026-12-01T12:00:00Z'});
+  const openQueue=supportPagePath(true,'open'),closedQueue=supportPagePath(true,'closed');
   await wait('GET',openQueue,1);
   await page.getByRole('button',{name:'Закрытые'}).click();
   await wait('GET',closedQueue,1);
-  await finish('GET',openQueue,0,'resolve',[{id:'open-secret',number:55,topic:'OPEN-SECRET',status:'open'}]);
+  await finish('GET',openQueue,0,'resolve',supportPage('open',1,1,[{id:'open-secret',number:55,topic:'OPEN-SECRET',status:'open'}]));
   assert(await page.getByText('OPEN-SECRET').count()===0,'Open ticket appeared in closed queue');
-  await finish('GET',closedQueue,0,'resolve',[{id:'closed-case',number:56,topic:'CLOSED-CASE',status:'closed'}]);
+  await finish('GET',closedQueue,0,'resolve',supportPage('closed',1,1,[{id:'closed-case',number:56,topic:'CLOSED-CASE',status:'closed'}]));
   await page.getByText(/CLOSED-CASE/).waitFor();
+
+  await page.getByRole('button',{name:'Открытые',exact:true}).click();
+  await wait('GET',openQueue,2);
+  const overdueRow={id:'overdue-old',number:12,topic:'OLD-OVERDUE',status:'open',first_pending:true,overdue:true,
+    created_at:'2026-12-01T09:30:00Z',updated_at:'2026-12-01T09:30:00Z',sla_deadline_at:'2026-12-01T10:30:00Z'};
+  await finish('GET',openQueue,1,'resolve',supportPage('open',1,206,[overdueRow]));
+  await page.getByText('Найдено: 206 · страница 1 из 7',{exact:true}).waitFor();
+  await page.getByText('Просрочено',{exact:true}).waitFor();
+  await page.getByText('Первый ответ: ожидание 2 ч 30 мин',{exact:true}).waitFor();
+  await page.getByRole('checkbox',{name:'Только просроченные'}).check();
+  const duePath=supportPagePath(true,'open',1,'',true);
+  await wait('GET',duePath,1);
+  await finish('GET',duePath,0,'resolve',supportPage('open',1,1,[overdueRow]));
+  await page.getByText('Найдено: 1 · страница 1 из 1',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Закрытые',exact:true}).click();
+  await wait('GET',closedQueue,2);
+  await finish('GET',closedQueue,1,'resolve',supportPage('closed',1,206,[{id:'new-closed',number:99,topic:'NEW-CLOSED',status:'closed'}]));
+  await page.getByText('Найдено: 206 · страница 1 из 7',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Следующая страница'}).click();
+  const secondClosed=supportPagePath(true,'closed',2);
+  await wait('GET',secondClosed,1);
+  await page.getByRole('searchbox',{name:'Номер обращения, заявки или доставки'}).fill('12');
+  await page.getByRole('button',{name:'Найти',exact:true}).click();
+  const searchClosed=supportPagePath(true,'closed',1,'12');
+  await wait('GET',searchClosed,1);
+  await finish('GET',searchClosed,0,'resolve',supportPage('closed',1,1,[{id:'archive-old',number:12,topic:'ARCHIVE-OLD',status:'closed'}]));
+  await page.getByText(/ARCHIVE-OLD/).waitFor();
+  await finish('GET',secondClosed,0,'resolve',supportPage('closed',2,206,[{id:'late-page',number:99,topic:'LATE-PAGE',status:'closed'}]));
+  assert(await page.getByText(/LATE-PAGE/).count()===0,'Late page replaced current search');
+  await page.evaluate(()=>{window.__setSupportView('list');});
+  const personalOpen=supportPagePath(false,'open');
+  await wait('GET',personalOpen,1);
+  await finish('GET',personalOpen,0,'resolve',supportPage('open',1,1,[overdueRow]));
+  await page.getByText(/OLD-OVERDUE/).waitFor();
+  await page.evaluate(()=>window.__setSupportMe({id:'moderator-new',roles:['moderator']}));
+  await wait('GET',personalOpen,2);
+  assert(await page.getByText(/OLD-OVERDUE/).count()===0,'Previous account personal list leaked');
+  await finish('GET',personalOpen,1,'resolve',supportPage('open',1,0,[]));
+  await page.getByText('Найдено: 0 · страница 1 из 1',{exact:true}).waitFor();
 
   // New support request text must not cross identities.
   await page.evaluate(()=>window.__setSupportView('new'));
