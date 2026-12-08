@@ -105,6 +105,34 @@ try {
       if (!await page.locator('.and19-main-order .and19-timeline').count())throw Error('Performer timeline missing');
       if (!await page.locator('.and19-client-contact').count())
         throw Error('Approved 618.png client-contact card absent from synthetic performer review');
+      // Keep operational links ahead of the vehicle illustration, facts and metrics.
+      // Use the real debug component and fixed native-style bottom bar.
+      for(const width of [320,390]){
+        await page.setViewportSize({width,height:640});
+        await page.evaluate(()=>window.scrollTo(0,0));
+        const layout=await page.locator('.and19-performer').evaluate(root=>{
+          const order=root.querySelector('.and19-order-heading-link');
+          const photo=root.querySelector('.and19-order-photo-link');
+          const metrics=root.querySelector('.and19-metrics');
+          const contacts=root.querySelector('.and19-client-contact');
+          const route=root.querySelector('.and19-order-route');
+          const controls=[order,...(contacts?contacts.querySelectorAll('a'):[]),route?.querySelector('a')];
+          const bottom=document.querySelector('.and19-review-tabbar')?.getBoundingClientRect().top??innerHeight;
+          const before=(a,b)=>a&&b&&!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
+          const hit=el=>{
+            if(!el)return false;
+            const r=el.getBoundingClientRect();
+            const target=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+            return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=bottom+1&&el.contains(target);
+          };
+          return {ordered:before(order,contacts)&&before(contacts,route)&&before(route,photo)&&before(photo,metrics),
+            controls:controls.map(el=>({label:el?.getAttribute('aria-label')||el?.textContent,hit:hit(el),bottom:el?.getBoundingClientRect().bottom})),
+            barTop:bottom};
+        });
+        if(!layout.ordered||layout.controls.some(c=>!c.hit))
+          throw Error(role+' '+width+'px priority actions not reachable on first screen '+JSON.stringify(layout));
+      }
+      await page.setViewportSize({width:390,height:844});
       const stage=page.locator('.and19-stage-primary');
       if(await stage.count()!==1||!(await stage.innerText()).includes('Я на месте') ||
          await page.locator('.and19-stage-complete.is-disabled').count()!==1)
