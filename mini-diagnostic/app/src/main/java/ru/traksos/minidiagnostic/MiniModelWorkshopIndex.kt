@@ -157,13 +157,33 @@ internal object MiniModelWorkshopIndex {
         val refs=MiniModelCoverageIndex.forTruck(maker,model).scopedCodes
         return families.filter{f->refs.any{ref->ref.key==f.key && f.rows.any{it.family==ref.key && it.scope==ref.scope}}}.map{it.key}.toSet()
     }
-    // Make-level candidates are not model evidence or an automatic ECU selection.
+    // Browse by named make/aggregate families; these are candidates, not fitment.
+    private val makePrefixes=mapOf(
+        "Volvo" to setOf("VOLVO_"), "Scania" to setOf("SCANIA_"),
+        "Mercedes-Benz" to setOf("MB_"), "MAN" to setOf("MAN_"),
+        "IVECO" to setOf("IVECO_"), "DAF" to setOf("DAF_"),
+        "Renault Trucks" to setOf("RENAULT_"), "КамАЗ" to setOf("KAMAZ_"),
+        "МАЗ" to setOf("MAZ_","YAMZ_"), "Shacman" to setOf("SHACMAN_"),
+        "HOWO" to setOf("SINOTRUK_"), "SITRAK" to setOf("SINOTRUK_"),
+        "Dongfeng" to setOf("DONGFENG_"), "Isuzu" to setOf("ISUZU_"),
+        "Hino" to setOf("HINO_"), "Mitsubishi Fuso" to setOf("FUSO_")
+    )
     fun brandCandidates(maker:String?,families:List<MiniWorkshopFamily> = bundled):Set<String> {
-        if(!maker.equals("Shacman",ignoreCase=true))return emptySet()
-        val shared=setOf("WEICHAI_OH6_NBR_REFERENCE","WEICHAI_WISE11_NBR_REFERENCE","WEICHAI_WISE11_BOSCH_NBR_REFERENCE","WEICHAI_EDC17","WEICHAI_WISE15C","WEICHAI_WISE10_EXTENDED","WEICHAI_WISE13A_EXTENDED",
-            "YUCHAI_CE108_REFERENCE","YUCHAI_DELPHI_REFERENCE","YUCHAI_ECI_REFERENCE","FAST_AMT_EXTENDED")
-        return families.filter{it.key.startsWith("bulletin:")&&(it.key.removePrefix("bulletin:").let{id->id.startsWith("SHACMAN_")||id in shared})}.map{it.key}.toSet()
+        val prefixes=makePrefixes.entries.firstOrNull{it.key.equals(maker,ignoreCase=true)}?.value.orEmpty()
+        val shared=if(maker.equals("Shacman",ignoreCase=true))setOf(
+            "WEICHAI_OH6_NBR_REFERENCE","WEICHAI_WISE11_NBR_REFERENCE","WEICHAI_WISE11_BOSCH_NBR_REFERENCE",
+            "WEICHAI_EDC17","WEICHAI_WISE15C","WEICHAI_WISE10_EXTENDED","WEICHAI_WISE13A_EXTENDED",
+            "YUCHAI_CE108_REFERENCE","YUCHAI_DELPHI_REFERENCE","YUCHAI_ECI_REFERENCE","FAST_AMT_EXTENDED"
+        )else emptySet()
+        return families.filter{f->
+            val namespace=f.key.substringBefore(':')
+            val id=f.key.substringAfter(':',"")
+            namespace in setOf("vendor","bulletin") &&
+                (prefixes.any{id.startsWith(it)} || id in shared)
+        }.map{it.key}.toSet()
     }
+    fun inVehicleScope(family:MiniWorkshopFamily,linked:Set<String>,candidates:Set<String>,showAll:Boolean):Boolean =
+        showAll || family.key in linked || family.key in candidates
     // Brand filtering is a browsing aid, never proof of vehicle compatibility.
     fun volvoFamilies(families:List<MiniWorkshopFamily> = bundled):List<MiniWorkshopFamily> =
         families.filter { f ->

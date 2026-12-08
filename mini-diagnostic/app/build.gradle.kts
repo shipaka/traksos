@@ -119,6 +119,31 @@ if (pilotBuild && founderRequired) {
 }
 
 
+// Read the same research originals as TechBase staging, never a second editable dataset.
+// The allowlist is intentionally narrow; a normal release receives none of these assets.
+val pilotWorkshopResearchNames = listOf(
+    "hino-n04ctf-electrical-r5-20261207.json",
+    "isuzu-elf-electrical-r5-20261207.json",
+    "isuzu-denso-2004-electrical-giga-manuals-r6-20261207.json",
+    "shacman-electrical-r29-2026-12-07.json"
+)
+val pilotWorkshopResearchDir = layout.buildDirectory.dir("generated/pilotWorkshopResearch")
+val copyPilotWorkshopResearch = tasks.register<Sync>("copyPilotWorkshopResearch") {
+    val sourceDir = layout.projectDirectory.dir("../docs/research-data")
+    from(sourceDir) { include(pilotWorkshopResearchNames) }
+    into(pilotWorkshopResearchDir.map { it.dir("pilot-workshop") })
+    doFirst {
+        pilotWorkshopResearchNames.forEach { name ->
+            require(sourceDir.file(name).asFile.isFile) { "Missing pilot workshop research: $name" }
+        }
+    }
+}
+android.sourceSets.getByName("debug").assets.srcDir(pilotWorkshopResearchDir)
+if (pilotBuild && founderRequired) {
+    android.sourceSets.getByName("release").assets.srcDir(pilotWorkshopResearchDir)
+}
+tasks.named("preBuild").configure { dependsOn(copyPilotWorkshopResearch) }
+
 // Opt-in research snapshot export from the same Kotlin data used by the app.
 // Run :app:testDebugUnitTest --tests '*TechBaseSnapshotJsonTest' -PminiReferenceExport=true
 if (providers.gradleProperty("miniReferenceExport").orNull == "true") {
