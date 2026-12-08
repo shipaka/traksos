@@ -7,7 +7,7 @@ import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/route
 import { maskPhones } from '../util.ts';
 import { createSupportTechnicalReport } from './supportTechnicalReport.ts';
 
-export const TOPICS = ['Мастер не приехал', 'Не согласен с суммой', 'Проблема с оплатой', 'Отказ от оплаты', 'Вернуть деньги', 'Жалоба на исполнителя', 'Жалоба на клиента', 'Не работает приложение', 'Другое'];
+export const TOPICS = ['Мастер не приехал', 'Не согласен с суммой', 'Проблема с оплатой', 'Отказ от оплаты', 'Вернуть деньги', 'Жалоба на исполнителя', 'Жалоба на клиента', 'Не работает приложение', 'Проблема с доставкой', 'Другое'];
 
 const isStaff = (u: AuthUser) => u.roles.includes('admin') || u.roles.includes('moderator');
 
