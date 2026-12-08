@@ -22,6 +22,7 @@ import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
+import { Cancel } from './orderCancellation.tsx';
 import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
@@ -1153,29 +1154,6 @@ function Retry({ id, reason, onDone }: { id: string; reason?: string; onDone: ()
           width="480" height="384" decoding="async"/>
       </div>
     </section>
-  );
-}
-
-function Cancel({ id, status, consult, onDone }: { id: string; status: string; consult?: boolean; onDone: () => void }) {
-  const { busy, run } = useAction();
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const reasons = consult ? ['Разобрался сам', 'Мастер не отвечает', 'Долго ждать', 'Ошибся с заявкой'] : ['Завелась сама', 'Нашёл другого мастера', 'Долго ждать', 'Ошибся с заявкой'];
-  if (!open) return <button className="btn ghost" onClick={() => setOpen(true)}>Отменить заявку</button>;
-  return (
-    <div className="card">
-      <b>Отменить заявку?</b>
-      {!consult && <div className="stack">
-        <b>Условия отмены выезда</b>
-        <span className="note">До назначения исполнителя — 0% стоимости выезда. Принял заявку, но не выехал — 25%. Выехал, но не достиг половины маршрута — 50%. Проехал половину маршрута или прибыл — 100%.</span>
-        <span className="note">Процент применяется к согласованной стоимости выезда. Сервисный сбор и возврат предоплаты рассчитываются отдельно по условиям заявки. Если GPS не позволяет достоверно определить этап, расчёт может потребовать проверки.</span>
-        <span className="note">Это правила, а не окончательная сумма списания. Итог зависит от подтверждённого этапа на момент отмены; сведения о платеже и возврате будут доступны в заявке.</span>
-      </div>}
-      {status !== 'searching' && consult && <span className="note">Если мастер не вышел на связь — отменяйте, деньги не спишутся.</span>}
-      <div className="scroll-x">{reasons.map((r) => <button key={r} className="chip" aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>)}</div>
-      <button className="btn bad" disabled={busy || !reason} onClick={() => run(() => post(`/api/orders/${id}/cancel`, { reason }), 'Заявка отменена').then((r) => r && onDone())}>Отменить</button>
-      <button className="btn ghost" onClick={() => setOpen(false)}>Не отменять</button>
-    </div>
   );
 }
 
