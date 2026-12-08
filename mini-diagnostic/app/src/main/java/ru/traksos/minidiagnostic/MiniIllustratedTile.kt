@@ -1,7 +1,6 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -18,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -66,7 +64,7 @@ internal fun miniTileArtwork(art:String):Int?=when(art){
 @Composable
 internal fun MiniTileScene(art:String,modifier:Modifier=Modifier){
     val resource=miniTileArtwork(art) ?: return
-    Image(painterResource(resource),contentDescription=null,modifier=modifier,
+    MiniRasterImage(resource,null,modifier,
         contentScale=if(art=="SERVICE_HERO")ContentScale.Crop else ContentScale.Fit)
 }
 

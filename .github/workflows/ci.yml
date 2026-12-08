@@ -37,6 +37,54 @@ jobs:
       - name: Classify exact changed paths
         id: route
         run: python3 scripts/ci-scope.py
+  platform-server-tests:
+    needs: scope
+    if: needs.scope.outputs.mini_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    # Separate hosted runner and disposable database per shard; serial tests within each.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        timeout-minutes: 10
+      - name: Verify complete test inventory
+        run: node --test scripts/test-server-shards.test.mjs
+      - name: Server tests (isolated shard)
+        id: server_tests
+        timeout-minutes: 20
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          rc=0
+          timeout --signal=TERM --kill-after=15s 18m node scripts/test-server-shards.mjs "$SHARD_INDEX" 4 || rc=$?
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+            echo '::error::Server shard exceeded bounded runtime; no partial success accepted.'
+          fi
+          exit "$rc"
+      - name: Server shard summary
+        if: always()
+        run: |
+          echo "Server shard ${{ matrix.shard }}: ${{ steps.server_tests.outcome }}" >> "$GITHUB_STEP_SUMMARY"
   platform-full:
     needs: scope
     if: needs.scope.outputs.mini_only != 'true'
@@ -95,20 +143,6 @@ jobs:
       - name: Сервер — типы
         timeout-minutes: 10
         run: npm run typecheck
-      - name: Сервер — тесты
-        id: server_tests
-        # GNU timeout fails the step and leaves time for always() diagnostics.
-        # The suite now contains >1798 sequential PostgreSQL/other tests.
-        # Preserve a hard deadline; do not skip, shard without isolated DBs,
-        # or treat incomplete TAP output as success.
-        timeout-minutes: 17
-        run: |
-          rc=0
-          timeout --signal=TERM --kill-after=15s 15m npm test || rc=$?
-          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-            echo '::error::Server tests exceeded the 15-minute budget or were killed; inspect the last test output.'
-          fi
-          exit "$rc"
       - name: Инвентаризация активных модулей и CSS
         run: |
           node --test scripts/audit-ui-reachability.test.mjs
@@ -139,9 +173,14 @@ jobs:
           node e2e/trakbot-android-compact.mjs
           node e2e/trakbot-session-techcodes-20261124.mjs
           node e2e/support-account-lifecycle-20261124.mjs
+          node e2e/support-diagnostic-preview-20261130.mjs
+          node e2e/support-diagnostic-thread-20261130.mjs
+          node e2e/support-diagnostic-origin-20261130.mjs
+          node e2e/notification-history-pagination.mjs
           node e2e/public-service-routing.mjs
           node e2e/legacy-guest-deeplinks.mjs
           node e2e/api-session-race.mjs
+          node e2e/session-logout-reliability.mjs
           # Real React admin CSV import, partial-batch retry and account-change isolation (synthetic API only).
           node e2e/catalog-import-browser-20261124.mjs
           # Local, synthetic, real IndexedDB; two concurrent tabs must not roll back the index.
@@ -152,12 +191,16 @@ jobs:
           node e2e/shop-admin-photo-reliability-20261124.mjs
           # Actual DriverAir React UI: offline, A/B account boundary, delayed polls.
           node e2e/air-session-20261124.mjs
+          node e2e/air-foreground-regression.mjs
           # Real STO account, finance, search and booking React; isolated synthetic transport.
           node e2e/sto-workspace-reliability-20261124.mjs
           # Admin payout queue must reconcile uncertain writes before another action.
           node e2e/station-payout-reconcile-20261124.mjs
           # Real React+Chromium; synthetic error responses, never private production media.
           node e2e/order-photo-error-ui.mjs
+          node e2e/verification-photo-retry.mjs
+          node e2e/order-cancellation-reopen.mjs
+          node e2e/search-offer-revalidation.mjs
           # Sign-in, client registration and partner onboarding must stay above the approved public page.
           node e2e/auth-overlay.mjs
           # In-flight SMS and password responses cannot switch the user's identity.
@@ -175,14 +218,18 @@ jobs:
           # Verified production private-read hook, real customer account-switch UI and order chat.
           node e2e/client-private-read-20261124.mjs
           node e2e/client-account-switch-20261124.mjs
+          node e2e/inn-profile-input.mjs
           node e2e/client-order-chat-20261124.mjs
+          node e2e/order-parts-recommendations-20261130.mjs
           node e2e/performer-request-settings.mjs e2e/shots
           # Real performer React profile: same-route account isolation, schedule/finance and form contracts.
           node e2e/performer-profile-20261124.mjs
+          node e2e/master-work-templates-20261129.mjs
           # An unverified desktop master can work; old GPS sessions cannot leak.
           node e2e/performer-line-session-20261124.mjs
           node e2e/ws-ticket-url.mjs
           node e2e/admin-ops.mjs e2e/shots
+          node e2e/admin-case-pages.mjs
           SHOTS_DIR=e2e/shots/roles node e2e/role-matrix.mjs
           SHOTS_DIR=e2e/shots/insurance node e2e/insurance-flow.mjs
           node e2e/insurer-inspection-reliability-20261124.mjs
@@ -202,6 +249,7 @@ jobs:
           node e2e/moderator-staff-route-20261124.mjs
           node e2e/staff-cabinet-refresh-20261204.mjs
           node e2e/fleet-task-receipt-recovery-20261204.mjs
+          node e2e/garage-trailer-operation-guard.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.
@@ -216,8 +264,12 @@ jobs:
           node e2e/ecu-handoff-web-session-20261124.mjs
           node e2e/roadside-map-gps-consent-20261124.mjs
           node e2e/admin-master-switch.mjs
+          node e2e/hybrid-cabinet-switch-20261125.mjs
           node e2e/staff-security.mjs
           node e2e/cabinet-navigation-audit.mjs
+          node e2e/account-menu-pointer-20261125.mjs
+          node e2e/cabinet-menu-groups-current.mjs
+          node e2e/admin-technical-overview-20261129.mjs
           node e2e/admin-navigation-ux.mjs
           node e2e/cabinet-visual-sweep.mjs
           node e2e/android-approved-workspaces.mjs
@@ -248,7 +300,7 @@ jobs:
           echo '### TrakSOS — контроль версии' >> "$GITHUB_STEP_SUMMARY"
           echo "- Commit: \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
           echo '- Запланированные проверки: Docker Compose, бэкапы, типы, сервер, веб, дизайн, браузер и офлайн. Выполненные шаги см. в журнале CI.' >> "$GITHUB_STEP_SUMMARY"
-          echo '- Серверные тесты: ${{ steps.server_tests.outcome }} (лимит 10 минут; общий лимит задания 40 минут).' >> "$GITHUB_STEP_SUMMARY"
+          echo '- Серверные тесты: обязательная матрица из 4 изолированных групп; итог в required job test.' >> "$GITHUB_STEP_SUMMARY"
           echo '- Любая ошибка в шагах выше запрещает считать сборку готовой.' >> "$GITHUB_STEP_SUMMARY"
           echo '- Скриншоты сохранены в screens, если браузер смог их создать.' >> "$GITHUB_STEP_SUMMARY"
           echo '- Ручные блокеры: VPS, SMS.ru, RuStore Push на физическом устройстве, юридические документы, платёжная схема.' >> "$GITHUB_STEP_SUMMARY"
@@ -263,7 +315,7 @@ jobs:
 
   # Keep the existing required status name, with real evidence for either lane.
   test:
-    needs: [scope, platform-full]
+    needs: [scope, platform-server-tests, platform-full]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 36
@@ -276,6 +328,7 @@ jobs:
           SCOPE_RESULT: ${{ needs.scope.result }}
           MINI_ONLY: ${{ needs.scope.outputs.mini_only }}
           PLATFORM_RESULT: ${{ needs.platform-full.result }}
+          SERVER_RESULT: ${{ needs.platform-server-tests.result }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -283,10 +336,12 @@ jobs:
           case "$MINI_ONLY" in
             true)
               [[ "$PLATFORM_RESULT" == skipped ]]
+              [[ "$SERVER_RESULT" == skipped ]]
               python3 scripts/wait-for-mini-ci.py
               ;;
             false)
               [[ "$PLATFORM_RESULT" == success ]]
+              [[ "$SERVER_RESULT" == success ]]
               ;;
             *) echo "Invalid CI scope"; exit 1 ;;
           esac

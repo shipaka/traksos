@@ -109,6 +109,22 @@ try{
  assert(await load.count()===0,'missing coordinates offered a misleading load action');
  assert(external.length===2,'missing GPS caused vendor request');
 
+ // Missing-point guidance must match the map's role and never load a vendor.
+ for(const width of [320,390,1440]){
+   await page.setViewportSize({width,height:844});
+   await change({kind:'service'});
+   await page.getByRole('region',{name:'Карта рембазы'}).getByText(/В карточке СТО отметьте точку по GPS/).waitFor();
+   assert(await page.getByText(/при оформлении заявки/).count()===0,'STO card displays customer instructions');
+   await change({kind:'performer'});
+   await page.getByRole('region',{name:'Карта исполнителя'}).getByText(/Координаты исполнителя пока не получены/).waitFor();
+   assert(await page.getByText(/В карточке СТО/).count()===0,'Performer map displays station instructions');
+   await change({kind:'request'});
+   await page.getByRole('region',{name:'Карта места вызова'}).getByText(/Укажите местоположение при оформлении заявки/).waitFor();
+   assert(await iframe.count()===0&&await load.count()===0,'Missing point exposed map loading');
+   assert(external.length===2,'Role guidance sent coordinates to external vendor');
+ }
+
+
  await change({point:{lat:59.960123,lng:30.360321},synthetic:true});
  await page.getByText('Демонстрационные координаты — не реальный выезд').waitFor();
  assert(await iframe.count()===0,'synthetic location automatically sent to map vendor');

@@ -286,6 +286,22 @@ class MainActivity : AppCompatActivity() {
                 // Свой сайт — внутри; карты, телефоны и прочее — во внешних приложениях
                 if (url.scheme == "https" &&
                     url.host.equals(Uri.parse(Session.server(this@MainActivity)).host, ignoreCase = true)) return false
+                // A public directory phone must only prefill the system dialer, never place a call.
+                if (url.scheme.equals("tel", ignoreCase = true)) {
+                    val number = url.schemeSpecificPart.orEmpty()
+                    if (req.isForMainFrame && req.hasGesture() &&
+                        number.matches(Regex("""\+?[0-9][0-9 ()-]{4,24}""")) &&
+                        number.count { it in '0'..'9' } in 5..15) {
+                        try {
+                            startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            // No dialer available: consume the link, never fall back to a direct call.
+                        } catch (_: SecurityException) {
+                            // Device policy can restrict external activities.
+                        }
+                    }
+                    return true
+                }
                 return try { startActivity(Intent(Intent.ACTION_VIEW, url)); true } catch (_: Exception) { true }
             }
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {

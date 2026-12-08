@@ -36,9 +36,13 @@ internal class MiniParameterStore(private val dir:File) {
     companion object { private val writeLock=Any() }
     private val pattern=Regex("params-(DEMO|VERIFIED_ECU)-[0-9]+-[0-9a-f-]{36}(\\.partial)?\\.csv")
     private fun stem(file:File)=file.name.removeSuffix(".csv").removeSuffix(".partial")
-    fun files():List<File> = dir.listFiles()?.filter{it.isFile && pattern.matches(it.name) && it.length() in 1..1_048_576}
-        ?.groupBy{stem(it)}?.values?.map{group->group.firstOrNull{!it.name.endsWith(".partial.csv")}?:group.first()}
-        ?.sortedByDescending{it.lastModified()}.orEmpty()
+    fun files():List<File> {
+        if(!dir.exists())return emptyList()
+        val entries=dir.listFiles()?:error("HISTORY_UNAVAILABLE")
+        return entries.filter{it.isFile && pattern.matches(it.name) && it.length() in 1..1_048_576}
+            .groupBy{stem(it)}.values.map{group->group.firstOrNull{!it.name.endsWith(".partial.csv")}?:group.first()}
+            .sortedWith(compareByDescending<File>{it.lastModified()}.thenBy{it.name})
+    }
     fun save(r:MiniParameterRecording,id:String=UUID.randomUUID().toString(),partial:Boolean=false):File = synchronized(writeLock){
         check(r.samples.isNotEmpty()){"EMPTY_RECORD"}
         require(UUID.fromString(id).toString()==id)
@@ -77,7 +81,7 @@ private fun valueText(v:Double?)=v?.let{String.format(Locale.ROOT,"%.2f",it)}?:"
 
 @Composable
 private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParameterSample>){
-    val numbers=samples.flatMap{r->graph.channels.mapNotNull{MiniParameterContinuity.plotValue(r,it.id)}}
+    val numbers=remember(graph,samples){samples.flatMap{r->graph.channels.mapNotNull{MiniParameterContinuity.plotValue(r,it.id)}}}
     val lower=numbers.minOrNull()?:0.0
     val upper=numbers.maxOrNull()?:1.0
     val padding=max((upper-lower)*0.12,max(abs(upper)*0.005,0.01))
@@ -143,7 +147,7 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
                 }
             }
             if(samples.any{it.quality!=MiniSampleQuality.AVAILABLE})Surface(color=MaterialTheme.colorScheme.errorContainer,shape=MaterialTheme.shapes.small,modifier=Modifier.fillMaxWidth()){
-                Text("Красный пунктир / 0* — потеря или устаревание данных, не измеренное значение.",
+                Text("Красный пунктир у нуля — отметка потери данных, не измерение. Актуальное значение обозначено «—».",
                     modifier=Modifier.padding(10.dp),color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.bodySmall)
             }
             graph.channels.forEachIndexed{i,c->
@@ -152,7 +156,7 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
                     Text(c.title,modifier=Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
                     val latest=samples.lastOrNull()
                     if(latest!=null && latest.quality!=MiniSampleQuality.AVAILABLE)
-                        Text("0* "+c.unit,color=lossColor,fontWeight=FontWeight.SemiBold)
+                        Text("— "+c.unit,color=lossColor,fontWeight=FontWeight.SemiBold)
                     else Text(valueText(latest?.values?.get(c.id))+" "+c.unit,fontWeight=FontWeight.SemiBold)
                 }
             }
@@ -172,6 +176,8 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     var selected by remember(system){mutableStateOf(MiniWorkspacePreferences.selection(system,prefs.getString(system.name+"_graphs",null)))}
     var expanded by rememberSaveable(system){mutableStateOf(groups.firstOrNull()?.title)}
     var showPicker by rememberSaveable(system){mutableStateOf(false)}
+    var showDemoTools by rememberSaveable(system){mutableStateOf(false)}
+    var showEmptyPlots by rememberSaveable(system){mutableStateOf(false)}
     var demo by remember(system){mutableStateOf(false)}
     var demoLostAt by remember(system){mutableStateOf<Long?>(null)}
     var demoStallAt by remember(system){mutableStateOf<Long?>(null)}
@@ -320,7 +326,11 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                 Text("Демо графиков",fontWeight=FontWeight.Bold)
                 Text("Искусственные значения, не с автомобиля",style=MaterialTheme.typography.bodySmall)
             }
-            Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
+            Switch(checked=demo,onCheckedChange={v->
+                demo=v
+                if(finished==null || saved!=null || finished?.samples?.isEmpty()==true)showCapture=false
+                if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}
+            },enabled=recording==null)
         }
     }
     if(demo){
@@ -342,8 +352,13 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
         }+" · повторов "+demoRetry+"/3",style=MaterialTheme.typography.bodySmall)
         if(demoPhase==MiniReadPhase.EXHAUSTED)OutlinedButton(onClick={demoManualRetry=true},enabled=!demoManualRetry,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: повторить соединение")}
         Text("Последний пакет: "+(packetAge?.let{String.format(Locale.ROOT,"%.1f с назад",it/1000.0)}?:"нет")+" · без нового отсчёта: "+missingChannels+"/"+allChannels.size,style=MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick={demoLostAt=SystemClock.elapsedRealtime();demoQuality=MiniSampleQuality.LINK_LOST},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить обрыв на 5 с")}
-        OutlinedButton(onClick={demoStallAt=SystemClock.elapsedRealtime()},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить зависание данных на 5 с")}
+        TextButton(onClick={showDemoTools=!showDemoTools},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+            Text(if(showDemoTools)"Скрыть тесты демо" else "Дополнительные тесты демо")
+        }
+        if(showDemoTools){
+            OutlinedButton(onClick={demoLostAt=SystemClock.elapsedRealtime();demoQuality=MiniSampleQuality.LINK_LOST},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("ДЕМО: проверить обрыв на 5 с")}
+            OutlinedButton(onClick={demoStallAt=SystemClock.elapsedRealtime()},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("ДЕМО: проверить зависание данных на 5 с")}
+        }
     }
     OutlinedButton(onClick={showPicker=!showPicker},enabled=recording==null,modifier=Modifier.fillMaxWidth()){
         Text((if(showPicker)"Скрыть выбор" else "Выбрать графики")+" · "+selected.size+" / 6")
@@ -359,7 +374,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                             Checkbox(checked=graph.id in selected,onCheckedChange={checked->
                                 selected=if(checked)selected+graph.id else selected-graph.id
-                                showCapture=false
+                                if(finished==null || saved!=null || finished?.samples?.isEmpty()==true)showCapture=false
                             },enabled=recording==null && (graph.id in selected || selected.size<6))
                             Column(Modifier.weight(1f)){
                                 Text(graph.title)
@@ -371,6 +386,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
             }
         }
     }
+    if(demo || recording!=null || finished!=null || saved!=null || message.isNotEmpty()){
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text("Запись показаний",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
@@ -400,7 +416,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
             } else {
                 LinearProgressIndicator(progress={elapsed.toFloat()/duration},modifier=Modifier.fillMaxWidth())
                 Text("Запись DEMO: "+elapsed+" / "+duration+" с · отсчётов: "+captureRows.size)
-                Button(onClick={stop()},modifier=Modifier.fillMaxWidth()){Text("Остановить и сохранить")}
+                Button(onClick={stop()},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Остановить и сохранить")}
             }
             if(checkpointWarning && recording!=null)Text("Не удалось записать промежуточную копию. Данные пока в памяти.",color=MaterialTheme.colorScheme.error)
             if(message.isNotEmpty())Text(message)
@@ -413,6 +429,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
             }
         }
     }
+    }
     val shown=if(showCapture)captureRows else if(demo)preview else emptyList()
     val shownGraphs=if(showCapture && finished!=null){
         val ids=finished!!.channels.map{it.id}.toSet()
@@ -421,7 +438,13 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     if(shownGraphs.isEmpty())Text("Выберите хотя бы один график.")
     else{
         Text(if(showCapture)"Запись · DEMO" else if(demo)"Текущие графики · DEMO" else "Графики · нет связи с ЭБУ",fontWeight=FontWeight.Bold)
-        shownGraphs.forEach{graph->MiniParameterPlot(graph,shown)}
+        if(!demo&&!showCapture&&shown.isEmpty()){
+            TextButton(onClick={showEmptyPlots=!showEmptyPlots},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                Text(if(showEmptyPlots)"Скрыть пустые графики" else "Показать выбранные графики ("+shownGraphs.size+")")
+            }
+        }
+        if(demo||showCapture||shown.isNotEmpty()||showEmptyPlots)
+            shownGraphs.forEach{graph->MiniParameterPlot(graph,shown)}
     }
 }
 
@@ -463,22 +486,75 @@ internal fun MiniParameterFileActions(file:File){
     if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
 }
 
+// Keep all local recordings available without composing up to 50 cards at once.
+internal const val MINI_HISTORY_PAGE_SIZE=8
+internal fun miniHistoryLastPage(count:Int):Int = ((count.coerceAtLeast(1)-1)/MINI_HISTORY_PAGE_SIZE)
+
+// Restore only an exact entry from the current validated store listing, never
+// a path supplied by saved state and never an active recording or permission.
+internal fun miniRestoreParameterFile(files:List<File>,name:String?):File? =
+    name?.let{wanted->files.singleOrNull{it.name==wanted}}
+
 @Composable
 internal fun MiniParameterHistory(){
     val context=LocalContext.current
     val store=remember(context){MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))}
-    var files by remember{mutableStateOf(store.files())}
-    var opened by remember{mutableStateOf<File?>(null)}
+    val scope=rememberCoroutineScope()
+    var files by remember{mutableStateOf<List<File>>(emptyList())}
+    var loaded by remember{mutableStateOf(false)}
+    var loadError by remember{mutableStateOf(false)}
+    var deleting by remember{mutableStateOf(false)}
+    var refresh by remember{mutableIntStateOf(0)}
+    var filter by rememberSaveable{mutableStateOf(MiniParameterHistoryFilter.ALL)}
+    var page by rememberSaveable{mutableIntStateOf(0)}
+    var openedName by rememberSaveable{mutableStateOf<String?>(null)}
+    val filteredCount=files.count(filter::matches)
+    val (currentPage,shownFiles)=remember(files,filter,page){miniParameterHistoryPage(files,filter,page)}
+    val opened=miniRestoreParameterFile(shownFiles,openedName)
     var remove by remember{mutableStateOf<File?>(null)}
     var message by remember{mutableStateOf("")}
+    DisposableEffect(context){
+        val lifecycle=(context as? ComponentActivity)?.lifecycle
+        val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_START)refresh++}
+        lifecycle?.addObserver(observer)
+        onDispose{lifecycle?.removeObserver(observer)}
+    }
+    LaunchedEffect(store,refresh){
+        loaded=false
+        loadError=false
+        val result=withContext(Dispatchers.IO){runCatching{store.files()}}
+        result.onSuccess{updated->
+            files=updated
+            page=page.coerceIn(0,miniHistoryLastPage(files.count(filter::matches)))
+            if(openedName!=null && miniRestoreParameterFile(files,openedName)==null)openedName=null
+        }.onFailure{loadError=true}
+        loaded=true
+    }
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Записи параметров · "+files.size+" / 50",fontWeight=FontWeight.Bold)
-            if(files.isEmpty())MiniEmptyState("Записей пока нет","Сохранённые графики и CSV появятся здесь после записи параметров.")
-            files.forEach{file->
+            Text(if(loaded&&!loadError)"Записи параметров · "+files.size+" / 50" else "Записи параметров",fontWeight=FontWeight.Bold)
+            OutlinedButton(onClick={refresh++},enabled=loaded&&!deleting,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Обновить список")}
+            if(!loaded||deleting)MiniLoadingLine()
+            if(loadError)Text("Не удалось прочитать локальную историю. Повторите обновление списка.",color=MaterialTheme.colorScheme.error)
+            if(loaded&&!loadError&&files.isEmpty())MiniEmptyState("Записей пока нет","Сохранённые графики и CSV появятся здесь после записи параметров.")
+            if(loaded&&!loadError&&files.isNotEmpty()){
+                val columns=miniAdaptiveColumns()
+                MiniParameterHistoryFilter.entries.chunked(columns).forEach{row->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        row.forEach{item->
+                            FilterChip(selected=filter==item,onClick={filter=item;page=0;openedName=null},enabled=!deleting,
+                                label={Text(item.title)},modifier=Modifier.weight(1f).heightIn(min=48.dp))
+                        }
+                        if(columns==2&&row.size==1)Spacer(Modifier.weight(1f))
+                    }
+                }
+                Text("Показано записей: "+filteredCount+" из "+files.size,style=MaterialTheme.typography.labelMedium)
+                if(shownFiles.isEmpty())MiniEmptyState("Нет записей в этой категории","Выберите другой фильтр.")
+            }
+            if(loaded&&!loadError&&!deleting)shownFiles.forEach{file->
                 key(file.name){
                     val label=if(file.name.startsWith("params-DEMO-"))"DEMO" else "ЭБУ"
-                    OutlinedCard(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
+                    OutlinedCard(onClick={openedName=if(opened==file)null else file.name},modifier=Modifier.fillMaxWidth()){
                         Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                             MiniTileScene("DATA",Modifier.size(52.dp))
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
@@ -492,10 +568,11 @@ internal fun MiniParameterHistory(){
                     if(opened==file){
                         if(file.name.endsWith(".partial.csv"))Text("Сохранены отсчёты до прерывания. Запись не продолжена автоматически.",style=MaterialTheme.typography.bodySmall)
                         MiniParameterFileActions(file)
-                        TextButton(onClick={remove=file}){Text("Удалить запись")}
+                        TextButton(onClick={remove=file},enabled=!deleting,modifier=Modifier.heightIn(min=48.dp)){Text("Удалить запись")}
                     }
                 }
             }
+            if(loaded&&!loadError&&!deleting)MiniReferencePager(currentPage,filteredCount,MINI_HISTORY_PAGE_SIZE){page=it;openedName=null}
             if(message.isNotEmpty())Text(message)
         }
     }
@@ -503,9 +580,19 @@ internal fun MiniParameterHistory(){
         AlertDialog(onDismissRequest={remove=null},title={MiniConnectionDialogTitle("Удалить запись параметров?")},
             text={Text("Будет удалена только локальная копия. Сохранённые внешние CSV останутся.")},
             confirmButton={TextButton(onClick={
-                message=if(store.delete(file))"Запись удалена" else "Не удалось удалить запись"
-                files=store.files();opened=null;remove=null
-            }){Text("Удалить")}},
+                if(!deleting){
+                    deleting=true
+                    remove=null
+                    scope.launch{
+                        val ok=withContext(Dispatchers.IO){runCatching{store.delete(file)}.getOrDefault(false)}
+                        message=if(ok)"Запись удалена" else "Не удалось удалить запись"
+                        openedName=null
+                        loaded=false
+                        refresh++
+                        deleting=false
+                    }
+                }
+            },enabled=!deleting){Text("Удалить")}},
             dismissButton={TextButton(onClick={remove=null}){Text("Отмена")}})
     }
 }

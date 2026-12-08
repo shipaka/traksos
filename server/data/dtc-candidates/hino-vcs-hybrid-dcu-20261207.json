@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "origin": "Five official Hino bulletins, six selected PDF page images inspected; factual editorial candidate data",
+  "sources": [
+    {
+      "id": "SB-18-029",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10149201-9999.pdf",
+      "scope": "US MY2017–2019 J08 conventional / J05 COE",
+      "pages": [
+        2
+      ]
+    },
+    {
+      "id": "TT-21-008",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201819-0001.pdf",
+      "scope": "US Hino MY2020 onward with ESC",
+      "pages": [
+        2
+      ]
+    },
+    {
+      "id": "SB-16-018",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "scope": "US Hino COE 155/155h/195/195h MY2013–2017",
+      "pages": [
+        1
+      ]
+    },
+    {
+      "id": "SB-15-020",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184822-9999.pdf",
+      "scope": "US Hino 155h/195h MY2013–2016 hybrid troubleshooting",
+      "pages": [
+        2
+      ]
+    },
+    {
+      "id": "SB-16-015",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "scope": "US Hino 238/258/268/338 MY2011–2017",
+      "pages": [
+        1,
+        2
+      ]
+    }
+  ],
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VCS",
+      "variant": "US Hino COE 155/155h/195/195h MY2013–2017 / SB-16-018",
+      "code": "P161F",
+      "description": "Неисправность реле исполнительного механизма; возможна ложная регистрация при низком напряжении",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID INVERTER",
+      "variant": "US Hino 155h/195h MY2013–2016 hybrid troubleshooting / SB-15-020",
+      "code": "P0A78",
+      "description": "Неисправность инвертора: превышение тока электродвигателя",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184822-9999.pdf",
+      "locator": "PDF p.2; monitor alias TC15",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "code": "P142A",
+      "description": "Температура насоса DEF вне диапазона",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "code": "P204B",
+      "description": "Недостоверность давления DEF",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "code": "P20A1",
+      "description": "Реверсивный клапан насоса DEF заклинил закрытым",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "code": "P208A",
+      "description": "Обрыв цепи мотора насоса DEF",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "code": "P208B",
+      "description": "Функциональный сбой мотора насоса DEF",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "evidence": "candidate_visual_source"
+    }
+  ],
+  "field_observations": [
+    {
+      "code": "P20DE",
+      "variant": "US MY2017–2019 J08 conventional / J05 COE / SB-18-029",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10149201-9999.pdf",
+      "locator": "PDF p.2",
+      "note": "Датчик давления топлива с маркировкой 8720 — ранняя версия, 9470 — изменённая. Проверить маркировку, сопутствующие DTC и актуальное руководство; не заменять деталь только по коду.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P161F",
+      "variant": "US Hino COE 155/155h/195/195h MY2013–2017 / SB-16-018",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "При низком напряжении возможен ложный код VCS. Проверить питание и применимость обновления ПО перед выводом о реле.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P0A78",
+      "variant": "US Hino 155h/195h MY2013–2016 hybrid troubleshooting / SB-15-020",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184822-9999.pdf",
+      "locator": "PDF p.2",
+      "note": "Возможна потеря рекуперативного торможения и функции остановки двигателя на холостом ходу. При предупреждении HV нужна квалифицированная диагностика; не вскрывать высоковольтную систему.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P142A",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Возможна ошибка старого ПО DCU либо повреждение насоса и коррозия разъёма.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P204B",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Возможна ложная регистрация старой калибровкой DCU.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P20A1",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Возможна ложная регистрация старой калибровкой DCU.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P208A",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "После прерванного завершения работы SCR в мороз возможны повреждение насоса и попадание DEF в разъём.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P208B",
+      "variant": "US Hino 238/258/268/338 MY2011–2017 / SB-16-015",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Проверить состояние насоса и разъёма SCR с учётом риска замерзания DEF; не заключать о неисправности только по коду.",
+      "evidence": "candidate_visual_source"
+    }
+  ],
+  "calibration_observations": [
+    {
+      "ecu": "VCS",
+      "powertrain": "Diesel",
+      "years": "2012–2015",
+      "part": "S8992-E0401",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Subject vehicles begin MY2013; MY2012 listed only in software table, verify applicability."
+    },
+    {
+      "ecu": "VCS",
+      "powertrain": "Diesel",
+      "years": "2016–2017",
+      "part": "S8992-E0412",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Subject vehicles begin MY2013; MY2012 listed only in software table, verify applicability."
+    },
+    {
+      "ecu": "VCS",
+      "powertrain": "Hybrid",
+      "years": "2012–2013",
+      "part": "S8992-E0401",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Subject vehicles begin MY2013; MY2012 listed only in software table, verify applicability."
+    },
+    {
+      "ecu": "VCS",
+      "powertrain": "Hybrid",
+      "years": "2014",
+      "part": "S8992-E0341",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Subject vehicles begin MY2013; MY2012 listed only in software table, verify applicability."
+    },
+    {
+      "ecu": "VCS",
+      "powertrain": "Hybrid",
+      "years": "2015",
+      "part": "S8992-E0351",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Subject vehicles begin MY2013; MY2012 listed only in software table, verify applicability."
+    },
+    {
+      "ecu": "VCS",
+      "powertrain": "Hybrid",
+      "years": "2016",
+      "part": "S8992-E0361",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Subject vehicles begin MY2013; MY2012 listed only in software table, verify applicability."
+    },
+    {
+      "ecu": "VCS",
+      "powertrain": "Hybrid",
+      "years": "2017",
+      "part": "S8992-E0561",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "locator": "PDF p.1",
+      "note": "Subject vehicles begin MY2013; MY2012 listed only in software table, verify applicability."
+    },
+    {
+      "ecu": "DCU",
+      "years": "2017",
+      "part": "89550-E0241",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.2"
+    },
+    {
+      "ecu": "DCU",
+      "years": "2016",
+      "part": "89550-E0182",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.2"
+    },
+    {
+      "ecu": "DCU",
+      "years": "2011–2015",
+      "part": "89550-E0142",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "locator": "PDF p.2"
+    }
+  ],
+  "system_observations": [
+    {
+      "system": "ABS",
+      "variant": "US Hino MY2020 onward with ESC",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201819-0001.pdf",
+      "locator": "PDF p.2",
+      "tool": "WABCO Toolbox",
+      "connector": "16-pin DLC",
+      "note": "OEM tool coverage only, not evidence of Autocom support or universal pinout."
+    },
+    {
+      "system": "ESC",
+      "variant": "US Hino MY2020 onward with ESC",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201819-0001.pdf",
+      "locator": "PDF p.2",
+      "tool": "WABCO Toolbox",
+      "connector": "16-pin DLC",
+      "note": "OEM tool coverage only, not evidence of Autocom support or universal pinout."
+    },
+    {
+      "system": "CMS",
+      "variant": "US Hino MY2020 onward with ESC",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201819-0001.pdf",
+      "locator": "PDF p.2",
+      "tool": "WABCO Toolbox",
+      "connector": "16-pin DLC",
+      "note": "OEM tool coverage only, not evidence of Autocom support or universal pinout."
+    },
+    {
+      "system": "LDW",
+      "variant": "US Hino MY2020 onward with ESC",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201819-0001.pdf",
+      "locator": "PDF p.2",
+      "tool": "WABCO Toolbox",
+      "connector": "16-pin DLC",
+      "note": "OEM tool coverage only, not evidence of Autocom support or universal pinout."
+    },
+    {
+      "system": "SAS",
+      "variant": "US Hino MY2020 onward with ESC",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201819-0001.pdf",
+      "locator": "PDF p.2",
+      "tool": "Hino DX2",
+      "connector": "16-pin DLC",
+      "note": "OEM zero-point learning requires DX2; no active calibration instructions or Mini support claim."
+    }
+  ],
+  "component_observations": [
+    {
+      "component": "Fuel pressure sensor",
+      "part": "89458E0050",
+      "markings": [
+        {
+          "mark": "8720",
+          "revision": "earlier"
+        },
+        {
+          "mark": "9470",
+          "revision": "improved"
+        }
+      ],
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10149201-9999.pdf",
+      "locator": "PDF p.2",
+      "variant": "US MY2017–2019 J08 conventional / J05 COE"
+    }
+  ],
+  "review_notes": [
+    "No high-voltage measurement procedure or active diagnosis supplied. P0A78 is a code definition, not repair authorization.",
+    "Separate source edition scopes. US model applicability does not establish Russia-market compatibility. No generic DLC pinout or Autocom protocol inference.",
+    "Software numbers are historical bulletin references, not latest software or a programming recommendation. Do not copy images, reflash, force tests or clear faults as part of this package.",
+    "No rights clearance, runtime integration or hardware acceptance."
+  ],
+  "audit": {
+    "prior_pr_records": 612,
+    "prior_pr_unique_keys": 612,
+    "main_reference_records": 143,
+    "exact_overlap_prior_pr_with_main": 0,
+    "new_records": 7,
+    "new_literals_vs_prior_pr": [
+      "P161F",
+      "P0A78",
+      "P142A"
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+# SHACMAN stage 18 — EBS pages 8 and 11
+
+56 selected exact associations (30+26) from https://tehvostok.ru/diagnostika/sistema/elektropnevmaticheskaya-tormoznaya-sistema/?p=8 and https://tehvostok.ru/diagnostika/sistema/elektropnevmaticheskaya-tormoznaya-sistema/?p=11. Four descriptions truncated and deferred: C0F5E00, C125E00, C135E00, C145E00. Other pages (9,10,12,13) inaccessible in current retrieval. 245 EBS entries in branch. No inferred pinouts, normal ranges or vehicle fitment. Separate brake demand valve, trailer control valve, wheel sensor and wear checks; no active commands. Dealer index shared across several makes, secondary source rights need review. Prior stage 14 CI passed; stages 15–18 need checks.

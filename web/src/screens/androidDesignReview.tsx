@@ -25,9 +25,8 @@ const sampleOrder = {
   performer_rating: 4.9,
   performer_rating_count: 312,
   client_name: 'ООО «ТрансЛогистика» · пример',
-  // Owner-approved 618.png names R440 (2010). Never substitute the R520 photo:
-  // until a plate-redacted, license-checked R440 asset is bundled, the real
-  // ApprovedOrderTruck deliberately renders its clearly labeled illustration.
+  // Owner-approved 618.png names R440 (2010); use the bundled photo of this
+  // model and generation, never a photo of a different Scania.
   vehicle: { brand: 'Scania', model: 'R440', year: 2010 },
   // API and rub() always use kopecks, even in a zero-effect demo.
   money: { amount: 1000000, clientFee: 50000, total: 1050000 },
@@ -86,7 +85,7 @@ export function AndroidDesignReview({ role }: { role?: string }) {
               commissionPct:5, payout:950000
             }}]} auctions={[]} online={true} busy={false}
             todayCount={3} reviewOnly reloadJobs={() => {}}
-            setLine={() => {}} balance={{ to_pay: 950000 }} reloadAuctions={() => {}} />
+            accountRating={{rating:4.9,rating_count:312}} balance={{ to_pay: 950000 }} reloadAuctions={() => {}} />
         : <AndroidClientWorkspace
             orders={[sampleOrder]} loading={false} error={null}
             me={{ roles: selected === 'driver' ? ['driver'] : ['client'],

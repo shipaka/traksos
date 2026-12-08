@@ -23,7 +23,7 @@ internal object MiniRepairSnapshotBridge {
             }
             "bulletin" -> {
                 val e=BulletinFamily.entries.firstOrNull{it.name==family}?:return null
-                if(e==BulletinFamily.MAN_FFR_DISPLAY_TYPE)return null
+                if(e==BulletinFamily.MAN_FFR_DISPLAY_TYPE||row.format!=TruckReferenceExport.bulletinFormat(e))return null
                 MiniFullRepairCatalog.bulletin(e,row.code)
             }
             "trailer","auxiliary" -> {
@@ -34,7 +34,7 @@ internal object MiniRepairSnapshotBridge {
         }?.let{help->
             // Keep source links as provenance, not fetch commands. Omit malformed
             // optional links; the original row.source remains independently validated.
-            help.copy(materials=help.materials.filter{validHttps(it.url)}.distinctBy{it.url})
+            help.copy(materials=help.materials.filter{validHttps(it.url)}.distinctBy{it.url}.take(16))
         }
     }
     private fun validHttps(s:String):Boolean=runCatching{

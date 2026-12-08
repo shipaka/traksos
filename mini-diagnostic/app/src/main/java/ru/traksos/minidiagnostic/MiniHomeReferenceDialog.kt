@@ -8,11 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-internal enum class MiniReferencePage { FAULTS, REFERENCES, TRUCK_CODES, TRAILER_CODES, GUIDE, TRUCK_PARTS, TRAILER_PARTS, MODULES }
+internal enum class MiniReferencePage { FAULTS, REFERENCES, TRUCK_CODES, TRAILER_CODES, GUIDE, TRUCK_PARTS, TRAILER_PARTS, MODULES, ENCYCLOPEDIA_VEHICLES, ENCYCLOPEDIA_ECUS }
 
 @Composable
 internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniReferencePage)->Unit,onClose:()->Unit){
     when(page){
+        MiniReferencePage.ENCYCLOPEDIA_VEHICLES -> MiniEncyclopediaDialog(true){onNavigate(MiniReferencePage.REFERENCES)}
+        MiniReferencePage.ENCYCLOPEDIA_ECUS -> MiniEncyclopediaDialog(false){onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.TRUCK_CODES -> TruckVendorDtcDialog{onNavigate(MiniReferencePage.FAULTS)}
         MiniReferencePage.GUIDE -> DiagnosticGuideDialog{onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.TRUCK_PARTS -> MiniPartCatalogDialog(VehicleKind.TRUCK){onNavigate(MiniReferencePage.REFERENCES)}
@@ -28,6 +30,8 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                         MiniReferencePage.TRUCK_CODES to "Коды грузовиков",
                         MiniReferencePage.TRAILER_CODES to "Коды прицепов")
                     else listOf(
+                        MiniReferencePage.ENCYCLOPEDIA_VEHICLES to "Энциклопедия по машинам",
+                        MiniReferencePage.ENCYCLOPEDIA_ECUS to "Энциклопедия по блокам ЭБУ",
                         MiniReferencePage.GUIDE to "Разъёмы, кабели и подключение",
                         MiniReferencePage.MODULES to "Каталог модуляторов прицепов",
                         MiniReferencePage.TRUCK_PARTS to "Артикулы ЭБУ грузовиков",

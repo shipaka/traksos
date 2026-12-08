@@ -434,3 +434,6 @@ try {
 } finally {
   await browser.close();
 }
+
+// Run the actual shared React-hook regression as part of this required CI suite.
+await import('./ui-action-load-guards.mjs');

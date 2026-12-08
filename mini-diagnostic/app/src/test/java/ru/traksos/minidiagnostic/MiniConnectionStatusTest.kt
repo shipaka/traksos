@@ -87,4 +87,21 @@ class MiniConnectionStatusTest {
         assertFalse(miniConnectionShowIcons(360f,1.4f))
         assertTrue(miniConnectionShowIcons(360f,1f))
     }
+
+    @Test fun clientStatusPreservesUnknownAndMissingSelection(){
+        val unknown=ui(health=MiniBluetoothHealth.UNKNOWN).clientView()
+        assertEquals("Не подтверждён",unknown.link)
+        assertEquals("Не подтверждён",unknown.compactLabels().adapter)
+        assertTrue(unknown.hint.contains("Проверяем"))
+        assertTrue(ui(selected=false).clientView().hint.contains("Выберите"))
+        assertEquals("Проверка остановлена",ui(ready.begin().cancel()).clientView().hint)
+    }
+    @Test fun journalWarningRemainsVisibleAfterFailedProbe(){
+        val running=ready.begin()
+        val failed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.FAILED,"timeout"))
+        val status=ui(failed,journal="Ошибка записи журнала").clientView()
+        assertEquals(MiniConnectionTone.ERROR,status.tone)
+        assertTrue(status.hint.contains("журнал"))
+        assertEquals("Не подключён",status.link)
+    }
 }

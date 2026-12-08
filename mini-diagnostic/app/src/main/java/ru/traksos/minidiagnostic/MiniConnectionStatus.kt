@@ -52,12 +52,12 @@ internal object MiniConnectionStatus {
             return ui("SPP открыт · проверка","Связь с ЭБУ не установлена",MiniConnectionTone.OPEN)
         if(probing || bench.phase==MiniBenchPhase.RUNNING)
             return ui("Проверка соединения…","Ожидание результата",MiniConnectionTone.WORKING)
+        if(journalWarning.isNotBlank())
+            return ui("Не подключён",journalWarning,MiniConnectionTone.ERROR)
         if(bench.result?.outcome==MiniBenchOutcome.FAILED)
             return ui("Не подключён",detail.lineSequence().firstOrNull{line ->
                 listOf("Истекло время","Ошибка SPP","Ошибка соединения","Не удалось","Разрешение Bluetooth","Сопряжение потеряно","Остановлено:").any{line.startsWith(it)}
             }?.take(160) ?: "Ошибка последней проверки",MiniConnectionTone.ERROR,true)
-        if(journalWarning.isNotBlank())
-            return ui("Не подключён",journalWarning,MiniConnectionTone.ERROR)
         if(bench.result?.outcome==MiniBenchOutcome.CANCELLED)
             return ui("Не подключён","Проверка остановлена",MiniConnectionTone.NEUTRAL,true)
         if(bench.result!=null)
@@ -73,6 +73,7 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
     val shortLink=when{
         retainedLink -> "Bluetooth подключён"
         tone==MiniConnectionTone.OPEN || tone==MiniConnectionTone.WORKING -> "Проверка связи"
+        link=="Не подтверждён" -> "Не подтверждён"
         else -> "Не подключён"
     }
     val shortHint=when{
@@ -82,6 +83,9 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
         tone==MiniConnectionTone.ERROR -> "Проверьте питание адаптера и Bluetooth"
         tone==MiniConnectionTone.WORKING || tone==MiniConnectionTone.OPEN -> "Проверяем адаптер"
         historical && hint.contains("завершена") -> "Проверка завершена"
+        historical && hint.contains("остановлена") -> "Проверка остановлена"
+        hint.startsWith("Выберите") || link=="Не подтверждён" -> hint
+        adapter=="Адаптер не выбран" -> "Выберите адаптер"
         else -> "Готов к подключению"
     }
     return copy(adapter=if(adapter.contains("ESP32"))"TrakSOS Mini" else if(adapter.contains("Autocom"))"Autocom / Delphi" else adapter,
@@ -94,7 +98,7 @@ internal fun MiniConnectionUi.compactLabels():MiniCompactConnectionLabels {
     val adapterState=if(retainedLink) "Подключён" else when(tone){
         MiniConnectionTone.WORKING,MiniConnectionTone.OPEN -> "Проверка связи"
         MiniConnectionTone.ERROR -> "Нет связи"
-        MiniConnectionTone.NEUTRAL -> "Не подключён"
+        MiniConnectionTone.NEUTRAL -> if(link=="Не подтверждён")"Не подтверждён" else "Не подключён"
     }
     val ecuState=when{
         ecu.contains("ДЕМО: обрыв") -> "Демо · обрыв"
@@ -144,7 +148,7 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                         Text(labels.adapter,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.labelSmall)
                     }
                     if(showIcons)Text("· · ·",color=ecuColor,style=MaterialTheme.typography.labelMedium)
-                    Canvas(Modifier.size(20.dp)){
+                    if(showIcons)Canvas(Modifier.size(20.dp)){
                         val w=size.width;val h=size.height;val sw=1.5.dp.toPx()
                         drawRect(ecuColor,Offset(w*.22f,h*.22f),Size(w*.56f,h*.56f),style=Stroke(sw))
                         for(v in listOf(.34f,.5f,.66f)){
@@ -160,9 +164,11 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                     }
                     if(onDetails!=null)Text("›",color=ecuColor,style=MaterialTheme.typography.titleLarge)
                 }
-                if(ui.tone==MiniConnectionTone.ERROR)Text(ui.hint,
+                if(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
+                    ui.link=="Не подтверждён" || (ui.retainedLink&&ui.hint.contains("журнал",ignoreCase=true)))Text(ui.hint,
                     modifier=Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,bottom=8.dp),
-                    color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.labelSmall,
+                    color=if(ui.tone==MiniConnectionTone.ERROR||ui.hint.contains("журнал",ignoreCase=true))MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.labelSmall,
                     textAlign=TextAlign.Start)
                 if(ui.tone==MiniConnectionTone.WORKING||(ui.tone==MiniConnectionTone.OPEN&&!ui.retainedLink))
                     MiniLoadingLine()

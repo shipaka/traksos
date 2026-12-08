@@ -42,14 +42,18 @@ test('Private TrakBot: consent to chat, separate user histories, no billing, no 
   assert.equal(a.coverage, 'generic_found');
   assert.match(a.message.body, /P0087/);
   assert.match(a.message.body, /Iveco/);
+  assert.match(a.message.body, /редакционная карточка TrakSOS/);
+  assert.match(a.message.body, /пилотная карточка, не заводская проверка/);
   const own = ok(await t.api('GET', '/api/trakbot/messages', undefined, client.token));
   assert.equal(own.messages.length, 2);
   assert.equal(own.messages[0].role, 'user');
   assert.equal(own.messages[1].role, 'bot');
+  assert.equal(own.messages[1].body, a.message.body, 'provenance must persist with the private reply');
   const other = ok(await t.api('GET', '/api/trakbot/messages', undefined, stranger.token));
   assert.equal(other.messages.length, 0);
   const b = ok(await t.api('POST', '/api/trakbot/answer', { message: 'SPN 123 FMI 2' }, stranger.token));
   assert.equal(b.coverage, 'not_supported');
+  assert.match(b.message.body, /пока не поддерживается/);
   assert.equal(b.handoffSuggested, true);
   assert.equal(b.chargeAllowed, false);
   assert.equal((await t.api('GET', '/api/trakbot/messages')).status, 401);

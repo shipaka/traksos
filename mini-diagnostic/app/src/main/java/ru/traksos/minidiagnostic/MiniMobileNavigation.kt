@@ -13,6 +13,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -128,22 +132,45 @@ internal fun miniFunctionLabel(fn:MiniDiagnosticFunction)=when(fn){
     MiniDiagnosticFunction.IDENTITY -> "ECU"
     MiniDiagnosticFunction.CLEAR -> "CLEAR"
 }
+// Keep unavailable operations discoverable without presenting them as working actions.
+internal fun miniPrimaryFunctions():List<MiniDiagnosticFunction> = listOf(
+    MiniDiagnosticFunction.ERRORS, MiniDiagnosticFunction.PARAMETERS, MiniDiagnosticFunction.IDENTITY
+)
+
 @Composable
 internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
-    MiniDiagnosticFunction.entries.chunked(miniAdaptiveColumns()).forEach { pair ->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            pair.forEach { fn ->
-                OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).fillMaxHeight()){
-                    MiniIllustratedTile(miniFunctionLabel(fn),fn.title,fn.subtitle,when(fn){
-                        MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
-                        MiniDiagnosticFunction.ERRORS,MiniDiagnosticFunction.IDENTITY -> "Справка / офлайн"
-                        else -> "В разработке"
-                    })
+    var showUnavailable by rememberSaveable { mutableStateOf(false) }
+    miniPrimaryFunctions().forEach { fn ->
+        OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.fillMaxWidth()){
+            Row(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(12.dp),
+                horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
+                MiniTileScene(miniFunctionLabel(fn),Modifier.size(44.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+                    Text(fn.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+                    Text(fn.subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if(fn==MiniDiagnosticFunction.PARAMETERS)"Демо · запись" else "Справка / офлайн",
+                        style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
+                }
+                Text("›",color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    TextButton(onClick={showUnavailable=!showUnavailable},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+        Text(if(showUnavailable)"Скрыть недоступные функции" else "Недоступные функции (3)")
+    }
+    if(showUnavailable){
+        MiniDiagnosticFunction.entries.filterNot{it in miniPrimaryFunctions()}.forEach{fn->
+            OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.fillMaxWidth()){
+                Column(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text(fn.title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold)
+                    Text("В разработке · только информация",style=MaterialTheme.typography.bodySmall,
+                        color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
     }
 }
+
 @Composable
 internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
     val explanation=when(fn){
@@ -163,18 +190,43 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
     }
 }
 
+// Preserve the approved artwork; prioritize controls on short windows.
+internal fun miniHomeCompact(heightDp:Int,fontScale:Float):Boolean =
+    heightDp<480 || heightDp/fontScale.coerceAtLeast(1f)<400f
+
+internal fun miniHomeHeroHeight(heightDp:Int,fontScale:Float):Int =
+    if(miniHomeCompact(heightDp,fontScale))80 else 132
+
 @Composable
-internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit){
-    // Approved service-bay category scene; no claim of an exact truck model.
-    Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
-        Box(Modifier.fillMaxWidth().height(132.dp)){
-            MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
-            // The product name already appears beside the logo in the header.
+internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit,
+    resumeAction:@Composable ()->Unit={}){
+    val height=LocalConfiguration.current.screenHeightDp
+    val scale=LocalDensity.current.fontScale
+    val compact=miniHomeCompact(height,scale)
+    val heroHeight=miniHomeHeroHeight(height,scale)
+    val artwork:@Composable ()->Unit={
+        // Approved service-bay category scene, not an exact model photo.
+        Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
+            Box(Modifier.fillMaxWidth().height(heroHeight.dp)){
+                MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
+            }
         }
     }
-    Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
-        colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
-        Text("Подключение",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+    val connectionAction:@Composable ()->Unit={
+        Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
+            colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
+            Text("Подключение",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+        }
+        resumeAction()
+    }
+    // Never force scrolling past a decorative image to reach the main action
+    // on a short or large-text screen. No new destinations or live commands.
+    if(compact){
+        connectionAction()
+        artwork()
+    }else{
+        artwork()
+        connectionAction()
     }
     Text("Доступно без подключения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
     listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
@@ -191,15 +243,19 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
 }
 @Composable
 internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSelect:(TruckSystem)->Unit){
-    val columns=miniAdaptiveColumns()
-    MiniMobileFlow.systems(kind).chunked(columns).forEach{pair->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            pair.forEach{system->
-                OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp).fillMaxHeight()){
-                    MiniIllustratedTile(miniSystemLabel(system),system.title,MiniOemBlockLabels.hint(maker,system))
+    MiniMobileFlow.systems(kind).forEach{system->
+        OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp)){
+            Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),
+                verticalAlignment=Alignment.CenterVertically){
+                MiniTileScene(miniSystemLabel(system),Modifier.size(48.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text(system.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+                    MiniOemBlockLabels.hint(maker,system)?.takeIf{it.isNotBlank()}?.let{hint->
+                        Text(hint,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
+                Text("›",color=MaterialTheme.colorScheme.primary)
             }
-            if(columns==2 && pair.size==1)Spacer(Modifier.weight(1f))
         }
     }
 }

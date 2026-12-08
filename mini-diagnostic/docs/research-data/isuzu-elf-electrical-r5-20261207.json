@@ -1,0 +1,2125 @@
+{
+  "schema": "research-measurement-index-v1",
+  "status": "research_only_not_importable",
+  "publish": false,
+  "base": "e0451d94b2866a569f25322a8bf79d7896fd1479",
+  "sources": [
+    {
+      "id": "denso",
+      "document": "00400601EA",
+      "revision": "2009-07",
+      "url": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20ELF%204HK1%204JJ1%20Engine.pdf",
+      "visual_pages": [
+        "cover",
+        "1-1",
+        "1-3",
+        "1-4",
+        "1-5",
+        "1-6",
+        "1-7",
+        "1-8",
+        "1-9",
+        "1-10",
+        "1-11"
+      ],
+      "rights": "not cleared; factual references only, no reproduced figures or text"
+    },
+    {
+      "id": "n2008-38",
+      "document": "4JJ1 workshop manual",
+      "page": "1A-38",
+      "url": "https://www.manualslib.com/manual/3915848/Isuzu-4jj1.html?page=41",
+      "verification": "HTML column transcription; no original page image",
+      "rights": "not cleared"
+    },
+    {
+      "id": "n2008-39",
+      "document": "4JJ1 workshop manual",
+      "page": "1A-39",
+      "url": "https://www.manualslib.com/manual/3915848/Isuzu-4jj1.html?page=42",
+      "verification": "HTML column transcription; no original page image",
+      "rights": "not cleared"
+    }
+  ],
+  "counts": {
+    "part_references": 16,
+    "measurement_observations": 47,
+    "visual_denso_observations": 11,
+    "html_typical_observations": 36,
+    "component_notes": 7,
+    "triage_cards": 17,
+    "candidate_links": 139,
+    "holds": 4
+  },
+  "parts": [
+    {
+      "id": "part-1",
+      "component": "pump",
+      "scope": "4HK1",
+      "denso": "294000-058#",
+      "oem": "8973815580",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-2",
+      "component": "pump",
+      "scope": "4JJ1",
+      "denso": "294000-120#",
+      "oem": "8973815554",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-3",
+      "component": "injector",
+      "scope": "4HK1",
+      "denso": "095000-639#",
+      "oem": "8976097912",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-4",
+      "component": "injector",
+      "scope": "4JJ1",
+      "denso": "095000-803#",
+      "oem": "8980749090",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-5",
+      "component": "rail",
+      "scope": "ELF_unspecified",
+      "denso": "095440-091#",
+      "oem": "8980118881",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-6",
+      "component": "ecu",
+      "scope": "4HK1",
+      "denso": "275800-670#",
+      "oem": "8980701280",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-7",
+      "component": "ckp",
+      "scope": "4HK1",
+      "denso": "949979-031#",
+      "oem": "8976069430",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-8",
+      "component": "ckp",
+      "scope": "4JJ1",
+      "denso": "949979-012#",
+      "oem": "8973121081",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-9",
+      "component": "cmp",
+      "scope": "4HK1",
+      "denso": "949979-169#",
+      "oem": "8980190240",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-10",
+      "component": "cmp",
+      "scope": "4JJ1",
+      "denso": "949979-012#",
+      "oem": "8973121081",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-11",
+      "component": "map",
+      "scope": "ELF_unspecified",
+      "denso": "079800-797#",
+      "oem": "8980094180",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-12",
+      "component": "baro",
+      "scope": "4JJ1",
+      "denso": "079800-911#",
+      "oem": "8980445200",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-13",
+      "component": "dpd_pressure",
+      "scope": "ELF_unspecified",
+      "denso": "104990-101#",
+      "oem": "8973599852",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-14",
+      "component": "dpd_pressure",
+      "scope": "ELF_unspecified",
+      "denso": "104990-104#",
+      "oem": "8973603682",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-15",
+      "component": "egt",
+      "scope": "ELF_unspecified",
+      "denso": "265600-125#",
+      "oem": "8980043290",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    },
+    {
+      "id": "part-16",
+      "component": "egt",
+      "scope": "ELF_unspecified",
+      "denso": "265600-126#",
+      "oem": "8980043300",
+      "source_id": "denso",
+      "page": "1-1",
+      "publish": false,
+      "fitment": "manual listing only; verify installed part and suffix; # is source wildcard, not an orderable exact part"
+    }
+  ],
+  "measurements": [
+    {
+      "id": "map-low",
+      "component": "map",
+      "source_id": "denso",
+      "page": "1-9",
+      "scope": "ELF_MAP_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Vcc=5 V, absolute pressure 66.6 kPa",
+      "unit": "V",
+      "value": 0.5,
+      "note": "Source graph; no tolerance.",
+      "publish": false
+    },
+    {
+      "id": "map-high",
+      "component": "map",
+      "source_id": "denso",
+      "page": "1-9",
+      "scope": "ELF_MAP_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Vcc=5 V, absolute pressure 333.3 kPa",
+      "unit": "V",
+      "value": 4.5,
+      "note": "Source graph; no tolerance.",
+      "publish": false
+    },
+    {
+      "id": "baro-low",
+      "component": "baro",
+      "source_id": "denso",
+      "page": "1-9",
+      "scope": "4JJ1_BARO_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Vcc=5 V, absolute pressure 13.3 kPa",
+      "unit": "V",
+      "value": 1,
+      "note": "Do not apply to MAP sensor.",
+      "publish": false
+    },
+    {
+      "id": "baro-high",
+      "component": "baro",
+      "source_id": "denso",
+      "page": "1-9",
+      "scope": "4JJ1_BARO_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Vcc=5 V, absolute pressure 199.9 kPa",
+      "unit": "V",
+      "value": 4.5,
+      "note": "No test voltage on TRIM contact.",
+      "publish": false
+    },
+    {
+      "id": "egt-50",
+      "component": "egt",
+      "source_id": "denso",
+      "page": "1-11",
+      "scope": "ELF_EGT_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Sensor temperature 50 °C, source chart",
+      "unit": "ohm",
+      "value": 106000,
+      "note": "Chart points only; not instructions to heat a sensor in the field.",
+      "publish": false
+    },
+    {
+      "id": "egt-650",
+      "component": "egt",
+      "source_id": "denso",
+      "page": "1-11",
+      "scope": "ELF_EGT_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Sensor temperature 650 °C, source chart",
+      "unit": "ohm",
+      "value": 346,
+      "note": "Chart points only; not instructions to heat a sensor in the field.",
+      "publish": false
+    },
+    {
+      "id": "egt-700",
+      "component": "egt",
+      "source_id": "denso",
+      "page": "1-11",
+      "scope": "ELF_EGT_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Sensor temperature 700 °C, source chart",
+      "unit": "ohm",
+      "value": 287,
+      "note": "Chart points only; not instructions to heat a sensor in the field.",
+      "publish": false
+    },
+    {
+      "id": "dpd-0",
+      "component": "dpd_pressure",
+      "source_id": "denso",
+      "page": "1-11",
+      "scope": "ELF_DPF_pressure_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Differential pressure 0 kPa",
+      "unit": "V",
+      "value": 1,
+      "note": "Chart points; verify exact variant and supply, never apply pressure to installed sensor.",
+      "publish": false
+    },
+    {
+      "id": "dpd-100",
+      "component": "dpd_pressure",
+      "source_id": "denso",
+      "page": "1-11",
+      "scope": "ELF_DPF_pressure_part_match_required",
+      "kind": "nominal_characteristic_not_pass_fail_limit",
+      "condition": "Differential pressure 100 kPa",
+      "unit": "V",
+      "value": 4.5,
+      "note": "Chart points; verify exact variant and supply, never apply pressure to installed sensor.",
+      "publish": false
+    },
+    {
+      "id": "limiter-old",
+      "component": "rail",
+      "source_id": "denso",
+      "page": "1-5",
+      "scope": "previous_rail_design",
+      "kind": "design_reference",
+      "condition": "Previous pressure limiter opening rating",
+      "unit": "MPa",
+      "value": 200,
+      "note": "Historical rating, NOT a commanded or test pressure.",
+      "publish": false
+    },
+    {
+      "id": "limiter-new",
+      "component": "rail",
+      "source_id": "denso",
+      "page": "1-5",
+      "scope": "revised_rail_design",
+      "kind": "design_reference",
+      "condition": "Revised pressure limiter opening rating",
+      "unit": "MPa",
+      "value": 221,
+      "note": "NOT a normal rail pressure, DTC threshold, or test target.",
+      "publish": false
+    },
+    {
+      "id": "app2-idle",
+      "component": "app",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "V",
+      "approx": 4.5,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "app2-1700rpm",
+      "component": "app",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "V",
+      "min": 3.7,
+      "max": 4.3,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "egr-target-e4-idle",
+      "component": "egr",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_Euro4_doc",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "%",
+      "maxExclusive": 95,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "egr-target-e4-1700rpm",
+      "component": "egr",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_Euro4_doc",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "%",
+      "maxExclusive": 55,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "egr-position-e4-idle",
+      "component": "egr",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_Euro4_doc",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "%",
+      "maxExclusive": 95,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "egr-position-e4-1700rpm",
+      "component": "egr",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_Euro4_doc",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "%",
+      "maxExclusive": 55,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "egr-target-other-idle",
+      "component": "egr",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_except_Euro4_doc",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "%",
+      "value": 0,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "egr-target-other-1700rpm",
+      "component": "egr",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_except_Euro4_doc",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "%",
+      "value": 0,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "egr-position-other-idle",
+      "component": "egr",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_except_Euro4_doc",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "%",
+      "value": 0,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "egr-position-other-1700rpm",
+      "component": "egr",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_except_Euro4_doc",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "%",
+      "value": 0,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "throttle-command-idle",
+      "component": "throttle",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "%",
+      "value": 0,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "throttle-command-1700rpm",
+      "component": "throttle",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "%",
+      "value": 0,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "throttle-target-idle",
+      "component": "throttle",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "%",
+      "minExclusive": 90,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "throttle-target-1700rpm",
+      "component": "throttle",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "%",
+      "minExclusive": 90,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "throttle-position-idle",
+      "component": "throttle",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "%",
+      "minExclusive": 100,
+      "note": "Unusual >100% as printed: HOLD until original page and scaling verified.",
+      "publish": false
+    },
+    {
+      "id": "throttle-position-1700rpm",
+      "component": "throttle",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "%",
+      "minExclusive": 100,
+      "note": "Unusual >100% as printed: HOLD until original page and scaling verified.",
+      "publish": false
+    },
+    {
+      "id": "throttle-signal-idle",
+      "component": "throttle",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "V",
+      "minExclusive": 3.9,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "throttle-signal-1700rpm",
+      "component": "throttle",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "V",
+      "minExclusive": 3.9,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "idle-up-idle",
+      "component": "idle_up",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "V",
+      "min": 0.3,
+      "max": 0.6,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "idle-up-1700rpm",
+      "component": "idle_up",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "V",
+      "min": 0.3,
+      "max": 0.6,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "comp-1-idle",
+      "component": "injector",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "mm3",
+      "min": -5,
+      "max": 5,
+      "note": "Correction value, not measured injected quantity or injector pass/fail limit.",
+      "publish": false
+    },
+    {
+      "id": "comp-1-1700rpm",
+      "component": "injector",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "mm3",
+      "value": 0,
+      "note": "Correction value, not measured injected quantity or injector pass/fail limit.",
+      "publish": false
+    },
+    {
+      "id": "comp-2-idle",
+      "component": "injector",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "mm3",
+      "min": -5,
+      "max": 5,
+      "note": "Correction value, not measured injected quantity or injector pass/fail limit.",
+      "publish": false
+    },
+    {
+      "id": "comp-2-1700rpm",
+      "component": "injector",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "mm3",
+      "value": 0,
+      "note": "Correction value, not measured injected quantity or injector pass/fail limit.",
+      "publish": false
+    },
+    {
+      "id": "comp-3-idle",
+      "component": "injector",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "mm3",
+      "min": -5,
+      "max": 5,
+      "note": "Correction value, not measured injected quantity or injector pass/fail limit.",
+      "publish": false
+    },
+    {
+      "id": "comp-3-1700rpm",
+      "component": "injector",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "mm3",
+      "value": 0,
+      "note": "Correction value, not measured injected quantity or injector pass/fail limit.",
+      "publish": false
+    },
+    {
+      "id": "comp-4-idle",
+      "component": "injector",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "mm3",
+      "min": -5,
+      "max": 5,
+      "note": "Correction value, not measured injected quantity or injector pass/fail limit.",
+      "publish": false
+    },
+    {
+      "id": "comp-4-1700rpm",
+      "component": "injector",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "mm3",
+      "value": 0,
+      "note": "Correction value, not measured injected quantity or injector pass/fail limit.",
+      "publish": false
+    },
+    {
+      "id": "ignition-idle",
+      "component": "supply",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "V",
+      "min": 22,
+      "max": 30,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "ignition-1700rpm",
+      "component": "supply",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "V",
+      "min": 22,
+      "max": 30,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "battery-idle",
+      "component": "supply",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "V",
+      "min": 22,
+      "max": 30,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "battery-1700rpm",
+      "component": "supply",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "V",
+      "min": 22,
+      "max": 30,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "speed-idle",
+      "component": "speed",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "Engine idle, source table",
+      "unit": "km/h",
+      "value": 0,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "speed-1700rpm",
+      "component": "speed",
+      "source_id": "n2008-38",
+      "page": "1A-38",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700 rpm stationary, source table",
+      "unit": "km/h",
+      "value": 0,
+      "note": "Typical scanner reading, verify exact ECU/conditions; HTML only.",
+      "publish": false
+    },
+    {
+      "id": "pto-voltage-idle",
+      "component": "pto",
+      "source_id": "n2008-39",
+      "page": "1A-39",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "idle",
+      "unit": "V",
+      "maxExclusive": 0.4,
+      "note": "PTO remote throttle inactive source condition; not a full-travel sensor characteristic.",
+      "publish": false
+    },
+    {
+      "id": "pto-voltage-1700rpm",
+      "component": "pto",
+      "source_id": "n2008-39",
+      "page": "1A-39",
+      "scope": "4JJ1_doc_specific",
+      "kind": "typical_scan_value_not_fault_threshold",
+      "condition": "1700rpm",
+      "unit": "V",
+      "maxExclusive": 0.4,
+      "note": "PTO remote throttle inactive source condition; not a full-travel sensor characteristic.",
+      "publish": false
+    }
+  ],
+  "component_notes": [
+    {
+      "component": "pump",
+      "scope": "4HK1",
+      "fact": "SCV SV2, normally open",
+      "page": "1-3",
+      "source_id": "denso",
+      "publish": false
+    },
+    {
+      "component": "pump",
+      "scope": "4JJ1",
+      "fact": "SCV SV3, normally open",
+      "page": "1-4",
+      "source_id": "denso",
+      "publish": false
+    },
+    {
+      "component": "ckp",
+      "scope": "4HK1/4JJ1 in edition",
+      "fact": "MRE active sensor, signal/supply/ground",
+      "page": "1-8",
+      "source_id": "denso",
+      "publish": false
+    },
+    {
+      "component": "cmp",
+      "scope": "4HK1/4JJ1 in edition",
+      "fact": "MRE active sensor, signal/supply/ground",
+      "page": "1-8",
+      "source_id": "denso",
+      "publish": false
+    },
+    {
+      "component": "ecu",
+      "scope": "4JJ1",
+      "fact": "non-DENSO ECU",
+      "page": "1-7",
+      "source_id": "denso",
+      "publish": false
+    },
+    {
+      "component": "injector",
+      "scope": "4HK1/4JJ1 in edition",
+      "fact": "solenoid, individual ID marking",
+      "page": "1-6",
+      "source_id": "denso",
+      "publish": false
+    },
+    {
+      "component": "rail",
+      "scope": "revised design",
+      "fact": "flow damper removed in revised version",
+      "page": "1-5",
+      "source_id": "denso",
+      "publish": false
+    }
+  ],
+  "cards": [
+    {
+      "id": "map",
+      "title": "Датчик давления наддува",
+      "related_code_candidates": [
+        "P0107",
+        "P0108",
+        "P0237",
+        "P0238",
+        "P0234",
+        "P0299"
+      ],
+      "first_check_ru": "Сравнить абсолютное давление при остановленном двигателе с BARO. Проверить номер детали, питание, массу и сигнал по схеме. Не использовать датчик давления как манометр высокого давления.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "map-low",
+        "map-high"
+      ],
+      "parts": [
+        "part-11"
+      ]
+    },
+    {
+      "id": "baro",
+      "title": "Атмосферное давление",
+      "related_code_candidates": [
+        "P2227",
+        "P2228",
+        "P2229"
+      ],
+      "first_check_ru": "Сравнить с местным абсолютным давлением. Уточнить контакт TRIM по схеме, не подключать к нему питание.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "baro-low",
+        "baro-high"
+      ],
+      "parts": [
+        "part-12"
+      ]
+    },
+    {
+      "id": "egt",
+      "title": "Датчики температуры выхлопа",
+      "related_code_candidates": [
+        "P0426",
+        "P0427",
+        "P0428",
+        "P042B",
+        "P042C",
+        "P042D"
+      ],
+      "first_check_ru": "На остывшем автомобиле сравнить каналы и окружающую температуру. Для измерения сопротивления сначала отключить датчик штатным способом; не нагревать горелкой.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "egt-50",
+        "egt-650",
+        "egt-700"
+      ],
+      "parts": [
+        "part-15",
+        "part-16"
+      ]
+    },
+    {
+      "id": "dpd_pressure",
+      "title": "Датчик перепада DPF",
+      "related_code_candidates": [
+        "P2452",
+        "P2453",
+        "P2454",
+        "P2455",
+        "P2456",
+        "P242F",
+        "P2002"
+      ],
+      "first_check_ru": "Осмотреть трубки после остывания, сопоставить показания при остановленном двигателе, затем штатные параметры. Не запускать прожиг по одному значению.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "dpd-0",
+        "dpd-100"
+      ],
+      "parts": [
+        "part-13",
+        "part-14"
+      ]
+    },
+    {
+      "id": "rail",
+      "title": "Рампа и ограничитель давления",
+      "related_code_candidates": [
+        "P0087",
+        "P0088",
+        "P0089",
+        "P0093",
+        "P1093"
+      ],
+      "first_check_ru": "Сверить маркировку рампы и регулятора, записать заданное и фактическое давление. Не пытаться достигнуть давления открытия ограничителя и не разъединять трубки под давлением.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "limiter-old",
+        "limiter-new"
+      ],
+      "parts": [
+        "part-5"
+      ]
+    },
+    {
+      "id": "pump",
+      "title": "ТНВД и SCV",
+      "related_code_candidates": [
+        "P0091",
+        "P0092",
+        "P0087",
+        "P0088"
+      ],
+      "first_check_ru": "Установить вариант SV2/SV3, проверить фильтр и проводку, сравнить параметры. Не подавать внешнее питание и не отключать клапан при работающем двигателе.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [],
+      "parts": [
+        "part-1",
+        "part-2"
+      ]
+    },
+    {
+      "id": "injector",
+      "title": "Форсунки",
+      "related_code_candidates": [
+        "P0201",
+        "P0202",
+        "P0203",
+        "P0204",
+        "P1261",
+        "P1262",
+        "P2146",
+        "P2149"
+      ],
+      "first_check_ru": "Сверить тип, маркировку, данные коррекции и состояние жгута. Не путать коррекцию с доказательством отказа форсунки, не подавать питание на драйвер.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "comp-1-idle",
+        "comp-1-1700rpm",
+        "comp-2-idle",
+        "comp-2-1700rpm",
+        "comp-3-idle",
+        "comp-3-1700rpm",
+        "comp-4-idle",
+        "comp-4-1700rpm"
+      ],
+      "parts": [
+        "part-3",
+        "part-4"
+      ]
+    },
+    {
+      "id": "ckp",
+      "title": "ДПКВ",
+      "related_code_candidates": [
+        "P0335",
+        "P0336",
+        "P0016"
+      ],
+      "first_check_ru": "В указанной редакции активный MRE; осциллографом проверить сигнал по схеме, при прокрутке безопасно наблюдать обороты. Не применять универсальную норму сопротивления катушки.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [],
+      "parts": [
+        "part-7",
+        "part-8"
+      ]
+    },
+    {
+      "id": "cmp",
+      "title": "ДПРВ",
+      "related_code_candidates": [
+        "P0340",
+        "P0341",
+        "P0016"
+      ],
+      "first_check_ru": "Активный MRE, проверить питание и форму сигнала относительно массы по схеме. Не переносить расположение контактов между корпусами.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [],
+      "parts": [
+        "part-9",
+        "part-10"
+      ]
+    },
+    {
+      "id": "ecu",
+      "title": "Контроллер",
+      "related_code_candidates": [
+        "P0601",
+        "P0602",
+        "P0606"
+      ],
+      "first_check_ru": "Сохранить идентификаторы; 4JJ1 в этой редакции использует не DENSO ECU. Схема 4HK1 не подходит по умолчанию.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [],
+      "parts": [
+        "part-6"
+      ]
+    },
+    {
+      "id": "app",
+      "title": "Педаль газа",
+      "related_code_candidates": [
+        "P2122",
+        "P2123",
+        "P2127",
+        "P2128",
+        "P2138"
+      ],
+      "first_check_ru": "Сопоставить каналы на неподвижной машине; типичные параметры не являются пределами срабатывания DTC.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "app2-idle",
+        "app2-1700rpm"
+      ],
+      "parts": []
+    },
+    {
+      "id": "egr",
+      "title": "EGR",
+      "related_code_candidates": [
+        "P0401",
+        "P0404",
+        "P0409",
+        "P1404"
+      ],
+      "first_check_ru": "Сопоставить запрос и положение с учётом экологического исполнения, проверить разъёмы после остывания. Не отключать систему.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "egr-target-e4-idle",
+        "egr-target-e4-1700rpm",
+        "egr-position-e4-idle",
+        "egr-position-e4-1700rpm",
+        "egr-target-other-idle",
+        "egr-target-other-1700rpm",
+        "egr-position-other-idle",
+        "egr-position-other-1700rpm"
+      ],
+      "parts": []
+    },
+    {
+      "id": "throttle",
+      "title": "Впускная заслонка",
+      "related_code_candidates": [
+        "P0122",
+        "P0123",
+        "P0638"
+      ],
+      "first_check_ru": "Проверить команду и обратную связь. Не перемещать механизм силой, а значение >100% не интерпретировать до проверки масштаба.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "throttle-command-idle",
+        "throttle-command-1700rpm",
+        "throttle-target-idle",
+        "throttle-target-1700rpm",
+        "throttle-position-idle",
+        "throttle-position-1700rpm",
+        "throttle-signal-idle",
+        "throttle-signal-1700rpm"
+      ],
+      "parts": []
+    },
+    {
+      "id": "idle_up",
+      "title": "Повышение холостых оборотов",
+      "related_code_candidates": [],
+      "first_check_ru": "Проверить состояние выключателя, комплектацию и сигнал на неподвижной машине, без изменения калибровок.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "idle-up-idle",
+        "idle-up-1700rpm"
+      ],
+      "parts": []
+    },
+    {
+      "id": "supply",
+      "title": "Питание",
+      "related_code_candidates": [
+        "P0560",
+        "P0563",
+        "P0641",
+        "P0651",
+        "P0697",
+        "P0685",
+        "P0687"
+      ],
+      "first_check_ru": "Проверить клеммы, массы, предохранители; 22–30 В относится к конкретным отображаемым параметрам 24-вольтовой машины, не к выводам датчиков.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "ignition-idle",
+        "ignition-1700rpm",
+        "battery-idle",
+        "battery-1700rpm"
+      ],
+      "parts": []
+    },
+    {
+      "id": "speed",
+      "title": "Скорость",
+      "related_code_candidates": [
+        "P0500",
+        "P0502",
+        "P0503",
+        "P215A"
+      ],
+      "first_check_ru": "Проверить источник скорости и ошибки других блоков, не устраивать дорожный тест при неисправных тормозах.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "speed-idle",
+        "speed-1700rpm"
+      ],
+      "parts": []
+    },
+    {
+      "id": "pto",
+      "title": "КОМ/PTO",
+      "related_code_candidates": [
+        "P253A",
+        "P256A"
+      ],
+      "first_check_ru": "При обездвиженном автомобиле проверить комплектацию, статус выключателя и значение параметра без запуска оборудования.",
+      "editorial": true,
+      "publish": false,
+      "measurements": [
+        "pto-voltage-idle",
+        "pto-voltage-1700rpm"
+      ],
+      "parts": []
+    }
+  ],
+  "candidate_links": [
+    {
+      "card_id": "map",
+      "prior_record_id": "isuzu:4jj1:e4:P0107",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "map",
+      "prior_record_id": "isuzu:4jj1:e4:P0108",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "map",
+      "prior_record_id": "isuzu:4jj1:e4:P0234",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "map",
+      "prior_record_id": "isuzu:4jj1:e4:P0299",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "map",
+      "prior_record_id": "isuzu:4jj1:e5:P0234",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "map",
+      "prior_record_id": "isuzu:4jj1:e5:P0237",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "map",
+      "prior_record_id": "isuzu:4jj1:e5:P0238",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "map",
+      "prior_record_id": "isuzu:4jj1:e5:P0299",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "baro",
+      "prior_record_id": "isuzu:4jj1:e4:P2227",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "baro",
+      "prior_record_id": "isuzu:4jj1:e4:P2228",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "baro",
+      "prior_record_id": "isuzu:4jj1:e4:P2229",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "baro",
+      "prior_record_id": "isuzu:4jj1:e5:P2227",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "baro",
+      "prior_record_id": "isuzu:4jj1:e5:P2228",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "baro",
+      "prior_record_id": "isuzu:4jj1:e5:P2229",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e4:P0426",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e4:P0427",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e4:P0428",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e4:P042B",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e4:P042C",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e4:P042D",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e5:P0426",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e5:P0427",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e5:P0428",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e5:P042B",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e5:P042C",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egt",
+      "prior_record_id": "isuzu:4jj1:e5:P042D",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e4:P242F",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e4:P2452",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e4:P2453",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e4:P2454",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e4:P2455",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e4:P2456",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e5:P2002",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e5:P242F",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e5:P2453",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e5:P2454",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e5:P2455",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "dpd_pressure",
+      "prior_record_id": "isuzu:4jj1:e5:P2456",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e4:P0087",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e4:P0088",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e4:P0089",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e4:P0093",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e4:P1093",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e5:P0087",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e5:P0088",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e5:P0089",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e5:P0093",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "rail",
+      "prior_record_id": "isuzu:4jj1:e5:P1093",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pump",
+      "prior_record_id": "isuzu:4jj1:e4:P0087",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pump",
+      "prior_record_id": "isuzu:4jj1:e4:P0088",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pump",
+      "prior_record_id": "isuzu:4jj1:e4:P0091",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pump",
+      "prior_record_id": "isuzu:4jj1:e4:P0092",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pump",
+      "prior_record_id": "isuzu:4jj1:e5:P0087",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pump",
+      "prior_record_id": "isuzu:4jj1:e5:P0088",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pump",
+      "prior_record_id": "isuzu:4jj1:e5:P0091",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pump",
+      "prior_record_id": "isuzu:4jj1:e5:P0092",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e4:P0201",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e4:P0202",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e4:P0203",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e4:P0204",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e4:P1261",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e4:P1262",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e4:P2146",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e4:P2149",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e5:P0201",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e5:P0202",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e5:P0203",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e5:P0204",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e5:P1261",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e5:P1262",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e5:P2146",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "injector",
+      "prior_record_id": "isuzu:4jj1:e5:P2149",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ckp",
+      "prior_record_id": "isuzu:4jj1:e4:P0016",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ckp",
+      "prior_record_id": "isuzu:4jj1:e4:P0335",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ckp",
+      "prior_record_id": "isuzu:4jj1:e4:P0336",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ckp",
+      "prior_record_id": "isuzu:4jj1:e5:P0016",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ckp",
+      "prior_record_id": "isuzu:4jj1:e5:P0335",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ckp",
+      "prior_record_id": "isuzu:4jj1:e5:P0336",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "cmp",
+      "prior_record_id": "isuzu:4jj1:e4:P0016",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "cmp",
+      "prior_record_id": "isuzu:4jj1:e4:P0340",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "cmp",
+      "prior_record_id": "isuzu:4jj1:e4:P0341",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "cmp",
+      "prior_record_id": "isuzu:4jj1:e5:P0016",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "cmp",
+      "prior_record_id": "isuzu:4jj1:e5:P0340",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "cmp",
+      "prior_record_id": "isuzu:4jj1:e5:P0341",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ecu",
+      "prior_record_id": "isuzu:4jj1:e4:P0601",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ecu",
+      "prior_record_id": "isuzu:4jj1:e4:P0602",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ecu",
+      "prior_record_id": "isuzu:4jj1:e4:P0606",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ecu",
+      "prior_record_id": "isuzu:4jj1:e5:P0601",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ecu",
+      "prior_record_id": "isuzu:4jj1:e5:P0602",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "ecu",
+      "prior_record_id": "isuzu:4jj1:e5:P0606",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e4:P2122",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e4:P2123",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e4:P2127",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e4:P2128",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e4:P2138",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e5:P2122",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e5:P2123",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e5:P2127",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e5:P2128",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "app",
+      "prior_record_id": "isuzu:4jj1:e5:P2138",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egr",
+      "prior_record_id": "isuzu:4jj1:e4:P0401",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egr",
+      "prior_record_id": "isuzu:4jj1:e4:P0404",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egr",
+      "prior_record_id": "isuzu:4jj1:e4:P0409",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egr",
+      "prior_record_id": "isuzu:4jj1:e4:P1404",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egr",
+      "prior_record_id": "isuzu:4jj1:e5:P0401",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egr",
+      "prior_record_id": "isuzu:4jj1:e5:P0404",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egr",
+      "prior_record_id": "isuzu:4jj1:e5:P0409",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "egr",
+      "prior_record_id": "isuzu:4jj1:e5:P1404",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "throttle",
+      "prior_record_id": "isuzu:4jj1:e4:P0122",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "throttle",
+      "prior_record_id": "isuzu:4jj1:e4:P0123",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "throttle",
+      "prior_record_id": "isuzu:4jj1:e4:P0638",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "throttle",
+      "prior_record_id": "isuzu:4jj1:e5:P0122",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "throttle",
+      "prior_record_id": "isuzu:4jj1:e5:P0123",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "throttle",
+      "prior_record_id": "isuzu:4jj1:e5:P0638",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e4:P0560",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e4:P0563",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e4:P0641",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e4:P0651",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e4:P0685",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e4:P0687",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e4:P0697",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e5:P0560",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e5:P0563",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e5:P0641",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e5:P0651",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e5:P0685",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e5:P0687",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "supply",
+      "prior_record_id": "isuzu:4jj1:e5:P0697",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "speed",
+      "prior_record_id": "isuzu:4jj1:e4:P0500",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "speed",
+      "prior_record_id": "isuzu:4jj1:e4:P0502",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "speed",
+      "prior_record_id": "isuzu:4jj1:e4:P0503",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "speed",
+      "prior_record_id": "isuzu:4jj1:e5:P0500",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "speed",
+      "prior_record_id": "isuzu:4jj1:e5:P0502",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "speed",
+      "prior_record_id": "isuzu:4jj1:e5:P0503",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "speed",
+      "prior_record_id": "isuzu:4jj1:e5:P215A",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pto",
+      "prior_record_id": "isuzu:4jj1:e4:P253A",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pto",
+      "prior_record_id": "isuzu:4jj1:e4:P256A",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pto",
+      "prior_record_id": "isuzu:4jj1:e5:P253A",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    },
+    {
+      "card_id": "pto",
+      "prior_record_id": "isuzu:4jj1:e5:P256A",
+      "status": "candidate_editorial_link_not_fitment",
+      "publish": false
+    }
+  ],
+  "prior_r3_head": "bee856b1426bd217647202dae52015ffc8c00c97",
+  "holds": [
+    {
+      "topic": "throttle_position",
+      "ids": [
+        "throttle-position-idle",
+        "throttle-position-1700rpm"
+      ],
+      "reason": "Unusual >100% typical reading; no verified scale."
+    },
+    {
+      "topic": "part_variants",
+      "reason": "EGT/DPD variants not distinguished on characteristic chart; applicability requires exact part verification."
+    },
+    {
+      "topic": "scan_table",
+      "reason": "HTML-only, column alignment and vehicle conditions require original page verification."
+    },
+    {
+      "topic": "ecu",
+      "reason": "4JJ1 ECU supplier not specified beyond non-DENSO; 4HK1 pins not transferable."
+    }
+  ],
+  "limitations": [
+    "No electrical test thresholds or exact harness pin numbering established; no images copied.",
+    "No extrapolation to later ECU, 6HK1 or GIGA. Part numbers are edition-specific references, not fitment confirmation.",
+    "No live traffic, publication, rights clearance or code import. All readings conditional and require verification."
+  ]
+}

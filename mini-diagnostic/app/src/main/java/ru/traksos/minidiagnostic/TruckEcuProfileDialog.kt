@@ -61,11 +61,21 @@ fun TruckEcuProfileDialog(maker: String, family: String, initialSystem: TruckSys
                     Text(ref.source,style=MaterialTheme.typography.bodySmall)
                 }
             }
+            MazCandidateLookupContent(maker,family,system)
             ProfileField("Артикул ЭБУ",part,{part=it})
             if(part.isNotBlank()) {
                 val matches=MiniPartCatalog.lookup(VehicleKind.TRUCK,part)
                 if(matches.isEmpty())Text("Артикул не найден в справочнике.")
                 else matches.forEach{PartReferenceContent(it)}
+            }
+            if(maker=="Scania"&&part.isNotBlank()){
+                val candidates=remember(part,system){ScaniaWorkshopScope.familiesForPart(part).filter{system==TruckSystem.UNKNOWN||it.system==system}}
+                Text("Справочники Scania по номеру ЭБУ: "+candidates.size)
+                candidates.forEach{candidate->
+                    Text(candidate.title+" · "+candidate.rows.size+" записей",style=MaterialTheme.typography.bodySmall)
+                    candidate.rows.firstOrNull()?.let{Text(it.scope,style=MaterialTheme.typography.bodySmall)}
+                }
+                Text("Совпадение номера не подтверждает ПО, модель или возможность живой диагностики.")
             }
             ProfileField("Аппаратная ревизия ЭБУ",hardware,{hardware=it})
             ProfileField("Версия ПО ЭБУ",software,{software=it})

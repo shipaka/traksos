@@ -1,0 +1,2031 @@
+{
+  "schema": "traksos-research-hino-r1",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "master_issue": 432,
+  "profile_issue": 394,
+  "sources": {
+    "N": {
+      "title": "DENSO 00400058E, Common Rail System for Hino Dutro / Toyota Dyna N04C-T#; November 2003",
+      "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "scope": "N04C-TF, initial 2003 edition; not all N04C",
+      "rights": "unresolved; numeric factual references only; no source images or copied manual procedures"
+    },
+    "E": {
+      "title": "DENSO 00400061E, New Common Rail System for Hino E13C; February 2004",
+      "url": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf",
+      "scope": "E13C system documented in 2004; suffix/calibration and vehicle applicability unresolved",
+      "rights": "unresolved; numeric factual references only"
+    },
+    "J": {
+      "title": "Hino 238 Workshop Manual, J08E engine control contents",
+      "url": "https://www.manualslib.com/manual/1275365/Hino-238.html?page=4",
+      "scope": "238, 258LP, 268, 338, 358 listed by mirror; North American variant, not Russia/Japan 500",
+      "rights": "unresolved; index only"
+    },
+    "W": {
+      "title": "Hino WP-23-001, 18 Jan 2023",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10231442-0001.pdf",
+      "scope": "Certain MY2011–2021 conventional J08 trucks; VIN eligibility; North America",
+      "rights": "publicly accessible OEM bulletin; republication rights unverified"
+    },
+    "T": {
+      "title": "Hino TT-16-007, 24 May 2016",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10119453-9999.pdf",
+      "scope": "MY2011–2017 conventional and MY2013–2017 COE, North America",
+      "rights": "publicly accessible OEM bulletin; republication rights unverified"
+    },
+    "R": {
+      "title": "Russian dealer model range",
+      "url": "https://hino.leoncomtrans.ru/",
+      "scope": "Russian sales labels; not ECU fitment"
+    },
+    "P": {
+      "title": "Jaltest Hino Japan coverage",
+      "url": "https://www.jaltest.com/ru/pokrytie/17/1/943/camion/hino-japan/",
+      "scope": "Japanese selection families from 2017; third-party tool coverage is not Mini coverage"
+    }
+  },
+  "model_candidates": [
+    {
+      "source": "R",
+      "family": "300",
+      "model": "XZU6",
+      "engine": null,
+      "fitment": "unverified",
+      "publish": false
+    },
+    {
+      "source": "R",
+      "family": "300",
+      "model": "XZU7",
+      "engine": null,
+      "fitment": "unverified",
+      "publish": false
+    },
+    {
+      "source": "R",
+      "family": "500",
+      "model": "GD",
+      "engine": null,
+      "fitment": "unverified",
+      "publish": false
+    },
+    {
+      "source": "R",
+      "family": "500",
+      "model": "GH",
+      "engine": null,
+      "fitment": "unverified",
+      "publish": false
+    },
+    {
+      "source": "R",
+      "family": "500",
+      "model": "FM",
+      "engine": null,
+      "fitment": "unverified",
+      "publish": false
+    },
+    {
+      "source": "R",
+      "family": "700",
+      "model": "FS",
+      "engine": null,
+      "fitment": "unverified",
+      "publish": false
+    },
+    {
+      "source": "P",
+      "family": "Dutro / 300",
+      "model": "2KG/2PG/2RG/2SG (2017–)",
+      "engine": "N04C",
+      "fitment": "unverified",
+      "publish": false
+    },
+    {
+      "source": "P",
+      "family": "Ranger / 500",
+      "model": "2DG/2KG/2PG (2017–)",
+      "engine": "J08E",
+      "fitment": "unverified",
+      "publish": false
+    },
+    {
+      "source": "P",
+      "family": "Profia / 700",
+      "model": "2DG/2KG/2PG/2RG (2017–)",
+      "engine": "E13C",
+      "fitment": "unverified",
+      "publish": false
+    }
+  ],
+  "editorial_check_groups": {
+    "rail": {
+      "component": "Common Rail",
+      "orientation": "Сохранить стоп-кадр; сопоставить заданное и фактическое давление в одинаковом режиме, проверить подачу и фильтрацию низкого давления. Не ослаблять трубки высокого давления. Нормативы брать по номеру ЭБУ/насоса."
+    },
+    "leak": {
+      "component": "Топливный тракт",
+      "orientation": "При видимой течи остановить двигатель, исключить источники воспламенения; не искать утечку рукой. Диагностика герметичности по заводской процедуре после безопасного сброса давления."
+    },
+    "air": {
+      "component": "Впуск / наддув",
+      "orientation": "На остановленном остывшем двигателе проверить патрубки, разъёмы, следы повреждения проводки; сравнить давление и температуру с условиями измерения. Не менять датчик только по коду."
+    },
+    "temp": {
+      "component": "Датчики температуры",
+      "orientation": "После холодной выдержки проверить правдоподобие показаний относительно окружающей среды. Осмотреть жгут; точные сопротивления и распиновку брать по артикулу."
+    },
+    "injector": {
+      "component": "Форсунка / драйвер",
+      "orientation": "Зафиксировать цилиндр и соседние ошибки. При отключённом зажигании проверить доступные разъёмы; мастер сверяет электрические нормы и коррекции для конкретного блока. Не подавать питание на форсунку напрямую."
+    },
+    "balance": {
+      "component": "Баланс цилиндров",
+      "orientation": "Сравнить коррекции при стабильном режиме с нормой данного ЭБУ; проверить общую подачу топлива, затем механическое состояние и форсунки по процедуре. Код не доказывает неисправность форсунки."
+    },
+    "sync": {
+      "component": "Синхронизация двигателя",
+      "orientation": "При прокрутке наблюдать обороты и признак синхронизации, проверить разъёмы и жгут. Для формы импульсов и зазора нужен точный вариант датчика. Не угадывать пины."
+    },
+    "egr": {
+      "component": "EGR",
+      "orientation": "Сравнить заданное и фактическое положение/поток; осмотреть доступные соединения, проверить сопутствующие коды впуска. Не отключать систему и не запускать исполнительные тесты без OEM-процедуры."
+    },
+    "pedal": {
+      "component": "Педаль / органы управления",
+      "orientation": "На неподвижном автомобиле проверить плавность показаний каналов и их корреляцию, разъёмы и питание по схеме. Не перемыкать сигнальные цепи."
+    },
+    "ecu": {
+      "component": "ЭБУ / питание",
+      "orientation": "Проверить состояние аккумуляторов, массы, предохранителей и питание по точной схеме; сохранить все коды. Не перепрошивать и не заменять блок без идентификации и проверки питания."
+    },
+    "switch": {
+      "component": "Входы ЭБУ / выключатели",
+      "orientation": "На неподвижной машине сопоставить статус входа с физическим положением выключателя; проверить разъём и штатную проводку. Не перемыкать блокировки."
+    },
+    "turbo": {
+      "component": "Управление турбиной",
+      "orientation": "Сравнить заданный и фактический наддув, проверить внешние соединения и герметичность впуска на остывшем двигателе. При признаках разрушения турбины прекратить эксплуатацию."
+    },
+    "cool": {
+      "component": "Охлаждение",
+      "orientation": "При перегреве безопасно остановиться; не открывать горячую систему. После остывания проверить уровень, утечки и правдоподобие показаний; дальнейшие тесты по руководству."
+    },
+    "dpf": {
+      "component": "DPF / топливное дозирование",
+      "orientation": "Проверить сопутствующие коды, историю регенераций и правдоподобие параметров; не выполнять принудительную регенерацию при неизвестной причине или опасной загрузке фильтра."
+    },
+    "unknown": {
+      "component": "Не классифицировано",
+      "orientation": "Нужна точная заводская расшифровка и идентификация ЭБУ; не предлагать ремонт по одному номеру."
+    }
+  },
+  "records": [
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0087",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0088",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0190",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0191",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0192",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0193",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0093",
+      "check_group": "leak",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0095",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0097",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0098",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0100",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0102",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0103",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0105",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0107",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0108",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0110",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0112",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0113",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0115",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0117",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0118",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0168",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0180",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0182",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0183",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0120",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0122",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0123",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0200",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0234",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0299",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0263",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0266",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0269",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0272",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38–39",
+      "code": "P0335",
+      "check_group": "sync",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38–39",
+      "code": "P0339",
+      "check_group": "sync",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38–39",
+      "code": "P0340",
+      "check_group": "sync",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P0400",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P0405",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P0406",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P0500",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P0504",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P1530",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P0607",
+      "check_group": "ecu",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P1611",
+      "check_group": "ecu",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P0627",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P1229",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P1238",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P1601",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P1251",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P1133",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P1143",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2120",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2122",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2123",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2125",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2127",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2128",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2138",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2121",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2226",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2228",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P2229",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.39",
+      "code": "P0488",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0047",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0048",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0049",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0088",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0093",
+      "check_group": "leak",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0096",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0097",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0098",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0102",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0103",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0108",
+      "check_group": "air",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0112",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0113",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.13",
+      "code": "P0117",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0118",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0187",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0188",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0191",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0192",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0193",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0200",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0201",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0202",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0203",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0204",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0205",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0206",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0217",
+      "check_group": "cool",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0219",
+      "check_group": "unknown",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0234",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.14",
+      "code": "P0237",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15",
+      "code": "P0263",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15",
+      "code": "P0266",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15",
+      "code": "P0269",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15",
+      "code": "P0272",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15",
+      "code": "P0275",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15",
+      "code": "P0278",
+      "check_group": "balance",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15",
+      "code": "P0335",
+      "check_group": "sync",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15",
+      "code": "P0340",
+      "check_group": "sync",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15–16",
+      "code": "P0401",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15–16",
+      "code": "P0402",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15–16",
+      "code": "P0489",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.15–16",
+      "code": "P0490",
+      "check_group": "egr",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0500",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0501",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0510",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0617",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0545",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0546",
+      "check_group": "temp",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0540",
+      "check_group": "ecu",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0605",
+      "check_group": "ecu",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0606",
+      "check_group": "ecu",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0907",
+      "check_group": "ecu",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16",
+      "code": "P0611",
+      "check_group": "ecu",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16–17",
+      "code": "P0628",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.16–17",
+      "code": "P0629",
+      "check_group": "rail",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P0686",
+      "check_group": "ecu",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P0704",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P0850",
+      "check_group": "switch",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1062",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1063",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1067",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1068",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1071",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1072",
+      "check_group": "turbo",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1132",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1133",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1142",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1143",
+      "check_group": "pedal",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "p.17",
+      "code": "P1211",
+      "check_group": "injector",
+      "evidence": "candidate",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-71",
+      "code": "P0047",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-78",
+      "code": "P0048",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-85",
+      "code": "P006E",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-90",
+      "code": "P006F",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-95",
+      "code": "P007B",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-113",
+      "code": "P007C",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-113",
+      "code": "P007D",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-122",
+      "code": "P0088",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-146",
+      "code": "P0096",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-161",
+      "code": "P0097",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-161",
+      "code": "P0098",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-170",
+      "code": "P00AF",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-175",
+      "code": "P0101",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-187",
+      "code": "P0104",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-195",
+      "code": "P0106",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-202",
+      "code": "P0108",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-210",
+      "code": "P0112",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-210",
+      "code": "P0113",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-219",
+      "code": "P0115",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-231",
+      "code": "P0117",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-231",
+      "code": "P0118",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-241",
+      "code": "P011A",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-252",
+      "code": "P011C",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-260",
+      "code": "P0122",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-260",
+      "code": "P0123",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-273",
+      "code": "P0128",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-280",
+      "code": "P016E",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-280",
+      "code": "P016F",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-304",
+      "code": "P0182",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-304",
+      "code": "P0183",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-313",
+      "code": "P0191",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-335",
+      "code": "P0192",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-335",
+      "code": "P0193",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-346",
+      "code": "P01A5",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-355",
+      "code": "P01A6",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-364",
+      "code": "P0200",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-367",
+      "code": "P0201",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-367",
+      "code": "P0202",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-367",
+      "code": "P0203",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-367",
+      "code": "P0204",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-367",
+      "code": "P0205",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-367",
+      "code": "P0206",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-376",
+      "code": "P0217",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-383",
+      "code": "P0219",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-390",
+      "code": "P0222",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-390",
+      "code": "P0223",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-402",
+      "code": "P0234",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-409",
+      "code": "P0237",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-418",
+      "code": "P0263",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-418",
+      "code": "P0266",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-418",
+      "code": "P0269",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-418",
+      "code": "P0272",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-418",
+      "code": "P0275",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-418",
+      "code": "P0278",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-434",
+      "code": "P026C",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-434",
+      "code": "P026D",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-452",
+      "code": "P0299",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-459",
+      "code": "P0300",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-469",
+      "code": "P0301",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-469",
+      "code": "P0302",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-469",
+      "code": "P0303",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-469",
+      "code": "P0304",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-469",
+      "code": "P0305",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-469",
+      "code": "P0306",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-481",
+      "code": "P0335",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-489",
+      "code": "P0336",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-497",
+      "code": "P0340",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-504",
+      "code": "P0341",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-512",
+      "code": "P0381",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-519",
+      "code": "P0401",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-537",
+      "code": "P0402",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-550",
+      "code": "P0404",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-557",
+      "code": "P0405",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-557",
+      "code": "P0406",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-564",
+      "code": "P041B",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-579",
+      "code": "P041C",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-579",
+      "code": "P041D",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-589",
+      "code": "P0420",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-596",
+      "code": "P0489",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-596",
+      "code": "P0490",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-603",
+      "code": "P049D",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-610",
+      "code": "P04D5",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-610",
+      "code": "P04D6",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-619",
+      "code": "P0500",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-619",
+      "code": "P0501",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-627",
+      "code": "P0504",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-635",
+      "code": "P0519",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-639",
+      "code": "P0524",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-646",
+      "code": "P0562",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-646",
+      "code": "P0563",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-654",
+      "code": "P05F1",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-664",
+      "code": "P0605",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-667",
+      "code": "P0606",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-670",
+      "code": "P0607",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-673",
+      "code": "P0610",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-677",
+      "code": "P0611",
+      "evidence": "index_only",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "contents → 4-680",
+      "code": "P0617",
+      "evidence": "index_only",
+      "publish": false
+    }
+  ],
+  "bulletin_cases": [
+    {
+      "source": "W",
+      "locator": "PDF p.2",
+      "code": "P2002",
+      "summary": "Нарушение работы сажевого фильтра; бюллетень связывает риск повреждения DPF с изменением впрыска.",
+      "check_group": "dpf",
+      "evidence": "bulletin_context",
+      "publish": false
+    },
+    {
+      "source": "W",
+      "locator": "PDF p.2",
+      "code": "P244B",
+      "summary": "Незавершённое восстановление фильтра в контексте этого бюллетеня.",
+      "check_group": "dpf",
+      "evidence": "bulletin_context",
+      "publish": false
+    },
+    {
+      "source": "T",
+      "locator": "PDF p.1",
+      "code": "P20DE",
+      "summary": "В этом бюллетене отмечена возможная связь с загрязнением топлива в тракте дозатора; это не полная расшифровка DTC.",
+      "check_group": "dpf",
+      "evidence": "bulletin_context",
+      "publish": false
+    },
+    {
+      "source": "T",
+      "locator": "PDF p.1",
+      "code": "P20DF",
+      "summary": "Проверить возможность ограничения подачи к дозатору из-за загрязнения; точное значение DTC отдельно.",
+      "check_group": "dpf",
+      "evidence": "bulletin_context",
+      "publish": false
+    },
+    {
+      "source": "T",
+      "locator": "PDF p.1",
+      "code": "P0087",
+      "summary": "В этом парке загрязнение топлива входит в перечень возможных причин появления кода.",
+      "check_group": "rail",
+      "evidence": "bulletin_context",
+      "publish": false
+    },
+    {
+      "source": "T",
+      "locator": "PDF p.1",
+      "code": "P016F",
+      "summary": "Бюллетень указывает загрязнение топлива как возможную причину; код не доказывает загрязнение.",
+      "check_group": "rail",
+      "evidence": "bulletin_context",
+      "publish": false
+    }
+  ],
+  "counts": {
+    "by_source": {
+      "N": 66,
+      "E": 70,
+      "J": 97,
+      "W": 2,
+      "T": 4,
+      "R": 0,
+      "P": 0
+    },
+    "scoped_records": 239,
+    "distinct_code_strings": 159,
+    "model_labels": 9
+  },
+  "hold": [
+    "License/redistribution review, exact ECU part number and calibration, VIN/model-year fitment; no inferred Russia fitment from US bulletins.",
+    "J08E contents entries are numeric index only; no DTC descriptions asserted.",
+    "N04C P0335/P0340/P0400/P1611 have multiple conditions under one code; retain ambiguity until detail review.",
+    "E13C P0907 printed in 2004 edition: verify possible source typo against official revision; do not normalize to P0607.",
+    "No exact electrical specs, pinouts, active commands or hardware support inferred."
+  ]
+}

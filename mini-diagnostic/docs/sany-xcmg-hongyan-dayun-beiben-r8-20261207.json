@@ -1,0 +1,2954 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "master": 432,
+  "issue": 394,
+  "publication": false,
+  "rights": "Independent factual scope and source pointers only; no manual images or reproduced fault tables. Source rights and scope review required.",
+  "sources": {
+    "sanyPdf": {
+      "url": "https://sm-sany.ru/upload/iblock/66c/1lqzvy86e3qrk05ew3lt10df2pspguof.pdf#page=2",
+      "locator": "p2 visually inspected"
+    },
+    "sanyIndex": {
+      "url": "https://sm-sany.ru/product/samosvaly/",
+      "locator": "model list; conflicting power values"
+    },
+    "sanyArticle": {
+      "url": "https://exkavator.ru/main/news/news_partners/143182_podgotovleni_dlya_ekspluatatsii_v_tyagyolih_usloviyah_obzor_gruzovoy_tehniki_sany.html",
+      "locator": "2023 partner article SYZ320C and D495AS"
+    },
+    "sanyMine": {
+      "url": "https://tmbk.ru/uploads/private/d033e22ae348aeb5660fc2140aec35850c4da997/tech-documentation-018b4325-2061-75b5-805f-53cc3c294eb2-663ec4b12055.pdf#page=1",
+      "locator": "p1 visually inspected"
+    },
+    "xcmgRu": {
+      "url": "https://xcmg-rf.ru/product/samosval-hanvan-g7/",
+      "locator": "specification table"
+    },
+    "xcmgGlobal": {
+      "url": "https://www.xcmg.co/products/truck/heavy-duty-truck/dump-truck/xga3250d5wc/",
+      "locator": "2026-08-12 global table"
+    },
+    "xcmgGlobal2": {
+      "url": "https://www.xcmg.co/products/truck/heavy-duty-truck/dump-truck/xga3251d2wc/",
+      "locator": "2026-08-12 global table"
+    },
+    "xcmgIndex": {
+      "url": "https://xcmgmarket.ru/catalogue/ekskavatory/",
+      "locator": "RU product listing"
+    },
+    "xcmgMine": {
+      "url": "https://xcmg.tevex.ru/production/samosvaly/",
+      "locator": "quarry model list"
+    },
+    "hyTable": {
+      "url": "https://hytruck-ru.com/3d-cargo-truck.html",
+      "locator": "CQ1255HTG444/504 table, export configurations"
+    },
+    "hyRu": {
+      "url": "https://car.ms/new/lcv/hongyan/russia/",
+      "locator": "RU marketplace seller descriptions, not homologation"
+    },
+    "hyMixer": {
+      "url": "https://hongyan-trucks.com/truck-models/hongyan-concrete-mixer/",
+      "locator": "export mixer specification"
+    },
+    "hyLNG": {
+      "url": "https://hongyan-trucks.com/hongyan-lng-trucks/",
+      "locator": "supplier article, Genlyon C6 LNG delivery claim"
+    },
+    "hyIndex": {
+      "url": "https://hongyan-trucks.com/resources/",
+      "locator": "brochure index only"
+    },
+    "dayunPdf": {
+      "url": "https://dayunrussia.ru/media/download/dayun-v9-6x4-x4251-air-list-a4-new.pdf#page=2",
+      "locator": "p2 indexed text; screenshot inaccessible"
+    },
+    "dayunExpo": {
+      "url": "https://www.st-kt.ru/news/tyagachi-dayun-na-vystavke-comtrans-2023",
+      "locator": "2023 Russian exhibit lineup"
+    },
+    "dayunIndex": {
+      "url": "https://dayuntruck.ru/",
+      "locator": "RU distributor listing"
+    },
+    "dayunC4180": {
+      "url": "https://dayuntruck.ru/catalog/kpg/sedelnyy-tyagach-dayun-cgc4180-kpg-vysokaya-kabina/",
+      "locator": "CNG variant"
+    },
+    "dayunL4180": {
+      "url": "https://dayuntruck.ru/catalog/spg/sedelnyy-tyagach-dayun-cgc4180-gazovyy-dvigatel-430-l-s-spg/",
+      "locator": "LNG variant"
+    },
+    "dayunC4250Air": {
+      "url": "https://dayuntruck.ru/catalog/kpg/sedelnyy-tyagach-dayun-cgc4250-tip-topliva-kpg-podveska-pnevmaticheskaya/",
+      "locator": "CNG air suspension"
+    },
+    "dayunC4250Leaf": {
+      "url": "https://dayuntruck.ru/catalog/kpg/sedelnyy-tyagach-dayun-cgc4250-kpg-podveska-ressornaya/",
+      "locator": "CNG leaf suspension"
+    },
+    "dayunL4250Air": {
+      "url": "https://dayuntruck.ru/catalog/spg/sedelnyy-tyagach-dayun-cgc4250-tip-topliva-spg-podveska-pnevmaticheskaya/",
+      "locator": "LNG air suspension"
+    },
+    "dayunL4250Leaf": {
+      "url": "https://dayuntruck.ru/catalog/spg/sedelnyy-tyagach-dayun-cgc4250-spg-szhizhennyy-prirodnyy-gaz-metan-podveska-ressornaya/",
+      "locator": "LNG leaf suspension"
+    },
+    "beiben": {
+      "url": "https://beifang-benchi.ru/ru/make/beiben-north-benz.html",
+      "locator": "chassis listings; Chinese catalogue via RU site, import unverified"
+    },
+    "beiben2538": {
+      "url": "https://ru.beiben-trucks.com/north-benz-2538-tractor-truck_p1070.html",
+      "locator": "export vendor exact 2538SZ spec and comparison rows"
+    },
+    "beibenRu": {
+      "url": "https://auto.ru/truck/beifang/all/",
+      "locator": "RU listing evidence, not technical certification"
+    },
+    "hyCodeLead": {
+      "url": "https://patlas.net/oshibki/marki/hongyan",
+      "locator": "secondary diagnostic source; rights and accuracy unknown"
+    },
+    "sanyCodeLead": {
+      "url": "https://patlas.net/oshibki/marki/sany",
+      "locator": "secondary diagnostic source, no confirmed matching ECU"
+    },
+    "hyParts": {
+      "url": "https://hongyan-trucks.com/catalog/",
+      "locator": "assembly and part lookup index"
+    },
+    "r702_sanyPdf": {
+      "url": "https://sm-sany.ru/upload/iblock/66c/1lqzvy86e3qrk05ew3lt10df2pspguof.pdf#page=2",
+      "locator": "p2 visually inspected"
+    },
+    "r702_sanyRu": {
+      "url": "https://sm-sany.ru/product/samosvaly/",
+      "locator": "RU dealer model list, engine variants"
+    },
+    "r702_sanyReview": {
+      "url": "https://exkavator.ru/main/news/news_partners/143182_podgotovleni_dlya_ekspluatatsii_v_tyagyolih_usloviyah_obzor_gruzovoy_tehniki_sany.html",
+      "locator": "SYZ320C and D495AS sections, 2023"
+    },
+    "r702_x3250": {
+      "url": "https://xcmgmarket.ru/catalogue/samosvaly/xcmg-xga3250d5wc",
+      "locator": "RU dealer spec table"
+    },
+    "r702_x3310": {
+      "url": "https://xcmgmarket.ru/catalogue/samosvaly/xcmg-xga3310d5we",
+      "locator": "RU dealer model page; power cross-check regional dealer summary"
+    },
+    "r702_xList": {
+      "url": "https://xcmgmarket.ru/catalogue/",
+      "locator": "RU catalogue XGA4185D5WA"
+    },
+    "r702_xParts": {
+      "url": "https://xcmgmarket.ru/zapchasti/zapchasti-dlya-samosvalov",
+      "locator": "WP12 engine family for both XGA road dump trucks"
+    },
+    "r702_xRegion": {
+      "url": "https://xcmgmarket.ru/regiony/samosvaly-xcmg-samara",
+      "locator": "316 kW XGA3310D5WE"
+    },
+    "r702_h4": {
+      "url": "https://hytruck-ru.com/3d-cargo-truck.html",
+      "locator": "Genlyon Euro IV cargo model table"
+    },
+    "r702_h3": {
+      "url": "https://hytruck-ru.com/1d-tractor-truck.html",
+      "locator": "Euro III tractor model table"
+    },
+    "r702_h8": {
+      "url": "https://hytruck-ru.com/1-3-8-4-cargo-truck.html",
+      "locator": "8x4 table contradicts page title; common engine alternatives not allocated"
+    },
+    "r702_h5": {
+      "url": "https://hytruck-ru.com/1-9-tractor-truck.html",
+      "locator": "Euro V tractor model and engine"
+    },
+    "r702_h42": {
+      "url": "https://hytruck-ru.com/1-3-tractor-truck.html",
+      "locator": "Euro V 4x2 page model index and engine; verify index"
+    },
+    "r702_hKing8": {
+      "url": "https://hytruck-ru.com/2-11-dump-truck.html",
+      "locator": "Kingkan 8x4 Euro III"
+    },
+    "r702_hKing6": {
+      "url": "https://hytruck-ru.com/2-9-dump-truck.html",
+      "locator": "Kingkan 6x4 Euro III right-hand-drive"
+    },
+    "r702_hXin": {
+      "url": "https://hytruck-ru.com/3-10-cargo-truck.html",
+      "locator": "XinDaKang 6x6 Euro III"
+    },
+    "r702_hBev42": {
+      "url": "https://hytruck-ru.com/1-10-tractor-truck.html",
+      "locator": "BEV 4x2"
+    },
+    "r702_hBev64": {
+      "url": "https://hytruck-ru.com/1-11-tractor-truck.html",
+      "locator": "BEV 6x4"
+    },
+    "r702_hBev84": {
+      "url": "https://hytruck-ru.com/2-14-dump-truck.html",
+      "locator": "BEV 8x4"
+    },
+    "r702_dExpo": {
+      "url": "https://www.st-kt.ru/news/tyagachi-dayun-na-vystavke-comtrans-2023",
+      "locator": "three V9 Russian exhibition configurations"
+    },
+    "r702_dPdf": {
+      "url": "https://dayunrussia.ru/media/download/dayun-v9-6x4-x4251-air-list-a4-new.pdf#page=2",
+      "locator": "indexed p2; screenshot failed"
+    },
+    "r702_d4180lng": {
+      "url": "https://dayuntruck.ru/catalog/spg/sedelnyy-tyagach-dayun-cgc4180-gazovyy-dvigatel-430-l-s-spg/",
+      "locator": "RU distributor LNG spec"
+    },
+    "r702_d4180cng": {
+      "url": "https://dayuntruck.ru/catalog/kpg/sedelnyy-tyagach-dayun-cgc4180-kpg-vysokaya-kabina/",
+      "locator": "RU distributor CNG spec"
+    },
+    "r702_d4250lngAir": {
+      "url": "https://dayuntruck.ru/catalog/spg/sedelnyy-tyagach-dayun-cgc4250-tip-topliva-spg-podveska-pnevmaticheskaya/",
+      "locator": "RU distributor LNG air"
+    },
+    "r702_d4250cngAir": {
+      "url": "https://dayuntruck.ru/catalog/kpg/sedelnyy-tyagach-dayun-cgc4250-tip-topliva-kpg-podveska-pnevmaticheskaya/",
+      "locator": "RU distributor CNG air"
+    },
+    "r702_d4250lngLeaf": {
+      "url": "https://dayuntruck.ru/catalog/spg/sedelnyy-tyagach-dayun-cgc4250-spg-szhizhennyy-prirodnyy-gaz-metan-podveska-ressornaya/",
+      "locator": "RU distributor LNG leaf"
+    },
+    "r702_d4250cngLeaf": {
+      "url": "https://dayuntruck.ru/catalog/kpg/sedelnyy-tyagach-dayun-cgc4250-kpg-podveska-ressornaya/",
+      "locator": "RU distributor CNG leaf"
+    },
+    "r702_dExport": {
+      "url": "https://dayun-truck.com/dayun-cargo-truck",
+      "locator": "supplier N series family index"
+    },
+    "r702_bIndex": {
+      "url": "https://beifang-benchi.ru/ru/make/beiben-north-benz.html",
+      "locator": "Chinese vehicle catalogue, Russian-language mirror; not RU certification"
+    },
+    "r702_b2538": {
+      "url": "https://ru.beiben-trucks.com/north-benz-2538-tractor-truck_p1070.html",
+      "locator": "export supplier WP10.380E32"
+    },
+    "r702_b2638": {
+      "url": "https://ru.beiben-trucks.com/",
+      "locator": "export supplier 2638 summary"
+    },
+    "r702_b2642": {
+      "url": "https://ru.beiben-trucks.com/beiben-2642-rhd-logging-truck_p1330.html",
+      "locator": "export RHD logging configuration"
+    }
+  },
+  "rows": [
+    {
+      "id": "sany-syz320-e0",
+      "brand": "SANY",
+      "model": "SYZ320C-8S",
+      "source": "sanyPdf",
+      "facts": {
+        "engine": "D12C5-462E0",
+        "cc": 12120,
+        "kw": 340,
+        "hp": 462,
+        "emissions": "Euro V",
+        "axles": "6x4",
+        "gearbox": "Fast 12JSD240T-B",
+        "brakeSystems": [
+          "ABS",
+          "ESC",
+          "EBS"
+        ],
+        "brakeActuation": "air drum",
+        "wheelbaseMm": [
+          4000,
+          1400
+        ]
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "sany-320c8s-e0",
+        "brand": "SANY",
+        "model": "SYZ320C-8S",
+        "source": "r702_sanyPdf",
+        "facts": {
+          "engine": "D12C5-462E0",
+          "cc": 12120,
+          "kw": 340,
+          "hp": 462,
+          "cylinders": 6,
+          "emissions": "Euro V",
+          "gearbox": "Fast 12JSD240T-B",
+          "gearboxType": "MT",
+          "axles": "6x4",
+          "wheelbaseMm": [
+            4000,
+            1400
+          ],
+          "brakes": [
+            "pneumatic",
+            "drum",
+            "ABS",
+            "ESC",
+            "EBS"
+          ],
+          "visualPage": 2
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "sany-syz320-e1",
+      "brand": "SANY",
+      "model": "SYZ320C-8S U body",
+      "source": "sanyIndex",
+      "facts": {
+        "engine": "D12C5-462E1",
+        "hp": 462,
+        "axles": "6x4"
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "sany-320c8sv-e1",
+        "brand": "SANY",
+        "model": "SYZ320C 8S V U-body",
+        "source": "r702_sanyRu",
+        "facts": {
+          "engine": "D12C5-462E1",
+          "hp": 462,
+          "axles": "6x4"
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "sany-syz320-w",
+      "brand": "SANY",
+      "model": "SYZ320C-8W",
+      "source": "sanyArticle",
+      "facts": {
+        "engine": "WP10.336E52",
+        "hp": 336,
+        "torqueNm": 1500,
+        "emissions": "Euro V",
+        "conflictingIndexHp": 462
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "sany-320c8w",
+        "brand": "SANY",
+        "model": "SYZ320C 8W",
+        "source": "r702_sanyRu",
+        "facts": {
+          "engine": "WP10.336E52",
+          "powerConflict": true,
+          "crossSource": "r702_sanyReview",
+          "hpCrossSource": 336
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "sany-syz434c-8s-u",
+      "brand": "SANY",
+      "model": "SYZ434C-8S",
+      "source": "sanyIndex",
+      "facts": {
+        "engine": "D12C5-490E0",
+        "body": "U",
+        "axles": "8x4",
+        "hpListed": 473,
+        "powerConflict": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "sany-434c-u",
+        "brand": "SANY",
+        "model": "SYZ434C 8S V U-body",
+        "source": "r702_sanyRu",
+        "facts": {
+          "engine": "D12C5-490E0",
+          "hpSource": 473,
+          "axles": "8x4",
+          "calibrationNotInferred": true
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "sany-syz434c-8s-p",
+      "brand": "SANY",
+      "model": "SYZ434C-8S",
+      "source": "sanyIndex",
+      "facts": {
+        "engine": "D12C5-490E0",
+        "body": "P",
+        "axles": "8x4",
+        "hpListed": 473,
+        "powerConflict": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "sany-434c-p",
+        "brand": "SANY",
+        "model": "SYZ434C 8S V P-body",
+        "source": "r702_sanyRu",
+        "facts": {
+          "engine": "D12C5-490E0",
+          "hpSource": 473,
+          "axles": "8x4",
+          "calibrationNotInferred": true
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "sany-syz436c-8s",
+      "brand": "SANY",
+      "model": "SYZ436C-8S",
+      "source": "sanyIndex",
+      "facts": {
+        "engine": "D12C5-490E0",
+        "hpListed": 490,
+        "powerConflict": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "sany-syz436c-8s-v",
+        "brand": "SANY",
+        "model": "SYZ436C 8S V",
+        "source": "r702_sanyRu",
+        "facts": {
+          "engine": "D12C5-490E0",
+          "hpSource": 490
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "sany-d495as",
+      "brand": "SANY",
+      "model": "D495AS",
+      "source": "sanyArticle",
+      "facts": {
+        "engine": "D12C5-490E1",
+        "hp": 490,
+        "torqueNm": 2200,
+        "emissions": "Euro V",
+        "gearbox": "Fast 12-speed automated per article",
+        "brakeSystems": [
+          "ABS",
+          "ESC",
+          "EBS"
+        ],
+        "brakeActuation": "air disc"
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "sany-d495as",
+        "brand": "SANY",
+        "model": "D495AS",
+        "source": "r702_sanyReview",
+        "facts": {
+          "catalogueOnly": true,
+          "ruExhibitionYear": 2023
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "sany-skt90s",
+      "brand": "SANY",
+      "model": "SKT90S",
+      "source": "sanyMine",
+      "facts": {
+        "engine": "WP13G530E310",
+        "kw": 390,
+        "hp": 530,
+        "torqueNm": 2300,
+        "gearbox": "FC 6A250DPR",
+        "axles": "6x4"
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "quarry_separate",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "xcmg-3250-ru",
+      "brand": "XCMG",
+      "model": "XGA3250D5WC Hanvan G7",
+      "source": "xcmgRu",
+      "facts": {
+        "engine": "WP12.375E50",
+        "kw": 276,
+        "hp": 375,
+        "gearbox": "12JSD200T-B",
+        "axles": "6x4",
+        "brakes": "drum"
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "xcmg-xga3250d5wc",
+        "brand": "XCMG",
+        "model": "XGA3250D5WC",
+        "source": "r702_x3250",
+        "facts": {
+          "engine": "WP12.375E50",
+          "kw": 276,
+          "gearbox": "12JSD180T",
+          "wheelbaseMm": [
+            4000,
+            1400
+          ],
+          "emissions": "Euro V",
+          "retarderListed": true
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "xcmg-3250-export",
+      "brand": "XCMG",
+      "model": "XGA3250D5WC XG1-H",
+      "source": "xcmgGlobal",
+      "facts": {
+        "engine": "SC10E380Q5",
+        "liters": 10.42,
+        "kw": 279,
+        "emissions": "Euro V",
+        "gearbox": "12JSDX200T-B",
+        "pto": "QH50",
+        "axles": "6x4"
+      },
+      "market": "export, RU fitment unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "xcmg-3251-export",
+      "brand": "XCMG",
+      "model": "XGA3251D2WC",
+      "source": "xcmgGlobal2",
+      "facts": {
+        "engine": "SC10E400Q3B",
+        "liters": 10.42,
+        "kw": 294,
+        "emissions": "Euro II",
+        "gearbox": "10JSD180T",
+        "pto": "QH50",
+        "axles": "6x4"
+      },
+      "market": "export, RU fitment unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "xcmg-xga3310d5we",
+      "brand": "XCMG",
+      "model": "XGA3310D5WE",
+      "source": "xcmgIndex",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "xcmg-xga3310d5we",
+        "brand": "XCMG",
+        "model": "XGA3310D5WE",
+        "source": "r702_xParts",
+        "facts": {
+          "engineFamily": "WP12",
+          "kw": 316,
+          "powerSource": "r702_xRegion",
+          "exactSuffixUnconfirmed": true
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "xcmg-xga4185d5wa",
+      "brand": "XCMG",
+      "model": "XGA4185D5WA",
+      "source": "xcmgIndex",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "xcmg-xga4185d5wa",
+        "brand": "XCMG",
+        "model": "XGA4185D5WA",
+        "source": "r702_xList",
+        "facts": {
+          "catalogueOnly": true
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "xcmg-xga76",
+      "brand": "XCMG",
+      "model": "XGA76",
+      "source": "xcmgMine",
+      "facts": {
+        "engine": "WP12G460E310",
+        "kw": 338
+      },
+      "market": "RU quarry catalogue",
+      "type": "quarry_separate",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "xcmg-xg90h",
+      "brand": "XCMG",
+      "model": "XG90H",
+      "source": "xcmgMine",
+      "facts": {
+        "engine": null,
+        "kw": 338
+      },
+      "market": "RU quarry catalogue",
+      "type": "quarry_separate",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "xcmg-xg105",
+      "brand": "XCMG",
+      "model": "XG105",
+      "source": "xcmgMine",
+      "facts": {
+        "engine": "WP13G530E310",
+        "kw": 390
+      },
+      "market": "RU quarry catalogue",
+      "type": "quarry_separate",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "xcmg-xda40",
+      "brand": "XCMG",
+      "model": "XDA40",
+      "source": "xcmgMine",
+      "facts": {
+        "engine": "Benz OM502",
+        "kw": 350
+      },
+      "market": "RU quarry catalogue",
+      "type": "quarry_separate",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "xcmg-xda60e",
+      "brand": "XCMG",
+      "model": "XDA60E",
+      "source": "xcmgMine",
+      "facts": {
+        "engine": "Cummins QSK19",
+        "kw": 522
+      },
+      "market": "RU quarry catalogue",
+      "type": "quarry_separate",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "xcmg-xg130",
+      "brand": "XCMG",
+      "model": "XG130",
+      "source": "xcmgMine",
+      "facts": {
+        "engine": "WP15HG770E304",
+        "kw": 566
+      },
+      "market": "RU quarry catalogue",
+      "type": "quarry_separate",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-cq1255htg444",
+      "brand": "Hongyan",
+      "model": "CQ1255HTG444",
+      "source": "hyTable",
+      "facts": {
+        "engine": "SFHC9 350",
+        "hp": 350,
+        "nm": 1500,
+        "gearbox": "FAST 10-speed",
+        "wheelbaseMm": [
+          4400,
+          1400
+        ],
+        "liters": 8.71,
+        "emissions": "Euro IV",
+        "axles": "6x4"
+      },
+      "market": "export catalogue, RU fitment unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "hongyan-cq1255htg444",
+        "brand": "Hongyan",
+        "model": "CQ1255HTG444",
+        "source": "r702_h4",
+        "facts": {
+          "engine": "SFHC9 350",
+          "gearbox": "FAST 10-speed",
+          "axles": "6x4",
+          "emissions": "Euro IV"
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "hongyan-cq1255htg504",
+      "brand": "Hongyan",
+      "model": "CQ1255HTG504",
+      "source": "hyTable",
+      "facts": {
+        "engine": "SFHC9 390",
+        "hp": 390,
+        "nm": 1590,
+        "gearbox": "FAST 12-speed",
+        "wheelbaseMm": [
+          5000,
+          1400
+        ],
+        "liters": 8.71,
+        "emissions": "Euro IV",
+        "axles": "6x4"
+      },
+      "market": "export catalogue, RU fitment unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "hongyan-cq1255htg504",
+        "brand": "Hongyan",
+        "model": "CQ1255HTG504",
+        "source": "r702_h4",
+        "facts": {
+          "engine": "SFHC9 390",
+          "gearbox": "FAST 12-speed",
+          "axles": "6x4",
+          "emissions": "Euro IV"
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "hongyan-cq3346hv39",
+      "brand": "Hongyan",
+      "model": "CQ3346HV39",
+      "source": "hyRu",
+      "facts": {
+        "liters": 8.7,
+        "hp": 390,
+        "axles": "6x4",
+        "gearbox": "MT",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-cq3406hv43",
+      "brand": "Hongyan",
+      "model": "CQ3406HV43",
+      "source": "hyRu",
+      "facts": {
+        "liters": 11.1,
+        "hp": 430,
+        "axles": "8x4",
+        "gearbox": "MT",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-cq4186hv52",
+      "brand": "Hongyan",
+      "model": "CQ4186HV52",
+      "source": "hyRu",
+      "facts": {
+        "liters": 12.8,
+        "hp": null,
+        "axles": "4x2",
+        "gearbox": "MT",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-cq3346hv43x",
+      "brand": "Hongyan",
+      "model": "CQ3346HV43X",
+      "source": "hyRu",
+      "facts": {
+        "liters": 11.1,
+        "hp": 430,
+        "axles": "6x6",
+        "gearbox": "MT",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-cq3346hv35",
+      "brand": "Hongyan",
+      "model": "CQ3346HV35",
+      "source": "hyRu",
+      "facts": {
+        "liters": 8.7,
+        "hp": 350,
+        "axles": "6x4",
+        "gearbox": "MT",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-cq3266hv35",
+      "brand": "Hongyan",
+      "model": "CQ3266HV35",
+      "source": "hyRu",
+      "facts": {
+        "liters": 8.7,
+        "hp": 350,
+        "axles": "6x4",
+        "gearbox": "MT",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-cq5346hv35",
+      "brand": "Hongyan",
+      "model": "CQ5346HV35",
+      "source": "hyRu",
+      "facts": {
+        "liters": 8.7,
+        "hp": 350,
+        "axles": null,
+        "gearbox": null,
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-cq5316hv39",
+      "brand": "Hongyan",
+      "model": "CQ5316HV39",
+      "source": "hyRu",
+      "facts": {
+        "liters": 8.7,
+        "hp": 390,
+        "axles": null,
+        "gearbox": null,
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-genlyon-c6hr-520",
+      "brand": "Hongyan",
+      "model": "Genlyon C6HR 520",
+      "source": "hyRu",
+      "facts": {
+        "liters": 12.8,
+        "hp": 520,
+        "axles": "4x2",
+        "gearbox": "automatic",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-genlyon-c6hr-560",
+      "brand": "Hongyan",
+      "model": "Genlyon C6HR 560",
+      "source": "hyRu",
+      "facts": {
+        "liters": 12.8,
+        "hp": 560,
+        "axles": "6x4",
+        "gearbox": "MT",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-genlyon-c500-430",
+      "brand": "Hongyan",
+      "model": "Genlyon C500 430",
+      "source": "hyRu",
+      "facts": {
+        "liters": 11.1,
+        "hp": 430,
+        "axles": "6x6",
+        "gearbox": "MT",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-genlyon-c500-520",
+      "brand": "Hongyan",
+      "model": "Genlyon C500 520",
+      "source": "hyRu",
+      "facts": {
+        "liters": 12.8,
+        "hp": 520,
+        "axles": "4x2",
+        "gearbox": "automatic",
+        "engineCodeUnknown": true
+      },
+      "market": "RU marketplace observation only",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-c9-390-mixer",
+      "brand": "Hongyan",
+      "model": "6x4 concrete mixer",
+      "source": "hyMixer",
+      "facts": {
+        "engine": "Cursor C9.390",
+        "hp": 390,
+        "axles": "6x4"
+      },
+      "market": "export brochure",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-c6-lng",
+      "brand": "Hongyan",
+      "model": "Genlyon C6 LNG",
+      "source": "hyLNG",
+      "facts": {
+        "engineFamily": "SAIC Power E-series",
+        "hp": 440,
+        "fuel": "LNG"
+      },
+      "market": "supplier claim of RU delivery; exact vehicle unverified",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hongyan-kingkan",
+      "brand": "Hongyan",
+      "model": "Kingkan",
+      "source": "hyIndex",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "export catalogue",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dayun-x4251-air",
+      "brand": "Dayun",
+      "model": "V9 6x4 X4251 AIR",
+      "source": "dayunPdf",
+      "facts": {
+        "engine": "WP12.460E50",
+        "liters": 11.596,
+        "kw": 338,
+        "hp": 460,
+        "torqueNm": 2110,
+        "emissions": "Euro V",
+        "gearbox": "F16JZ26A",
+        "gearboxTypeUnconfirmed": true,
+        "retarder": "FHB400",
+        "pto": "QH70",
+        "axles": "6x4",
+        "wheelbaseMm": 3900,
+        "brakeSystems": [
+          "EBS",
+          "ESC"
+        ],
+        "assistance": [
+          "TPMS",
+          "LDWS",
+          "FCW",
+          "ACC"
+        ],
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-v9-x4251-air",
+        "brand": "Dayun",
+        "model": "V9 X4251 AIR",
+        "source": "r702_dExpo",
+        "facts": {
+          "engine": "WP12.460E50",
+          "axles": "6x4",
+          "commonRail": true,
+          "rearSuspension": "air",
+          "indexedSupplement": "r702_dPdf",
+          "kw": 338,
+          "nm": 2110,
+          "gearbox": "F16JZ26A",
+          "retarder": "FHB400",
+          "pto": "QH70",
+          "supplementStatus": "INDEXED_TEXT_ONLY"
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-v9-4x2-x4181",
+      "brand": "Dayun",
+      "model": "V9 4x2 X4181",
+      "source": "dayunExpo",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-v9-x4181",
+        "brand": "Dayun",
+        "model": "V9 X4181",
+        "source": "r702_dExpo",
+        "facts": {
+          "engine": "WP12.460E50",
+          "axles": "4x2",
+          "commonRail": true
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-v9-6x4-x4251",
+      "brand": "Dayun",
+      "model": "V9 6x4 X4251",
+      "source": "dayunExpo",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-v9-x4251",
+        "brand": "Dayun",
+        "model": "V9 X4251",
+        "source": "r702_dExpo",
+        "facts": {
+          "engine": "WP12.460E50",
+          "axles": "6x4",
+          "commonRail": true
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-cgc4180-cng",
+      "brand": "Dayun",
+      "model": "CGC4180 CNG",
+      "source": "dayunC4180",
+      "facts": {
+        "fuel": "CNG",
+        "hp": 430,
+        "engineCodeUnconfirmed": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-cgc4180-cng",
+        "brand": "Dayun",
+        "model": "CGC4180 CNG",
+        "source": "r702_d4180cng",
+        "facts": {
+          "fuel": "CNG",
+          "engineCandidate": "WP13NG430E52",
+          "engineEvidence": "related LNG only; verify CNG label",
+          "hp": 430,
+          "gearbox": "C12JSDQXL220TA",
+          "axles": "4x2"
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-cgc4180-lng",
+      "brand": "Dayun",
+      "model": "CGC4180 LNG",
+      "source": "dayunL4180",
+      "facts": {
+        "fuel": "LNG",
+        "hp": 430,
+        "engineCodeUnconfirmed": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-cgc4180-lng",
+        "brand": "Dayun",
+        "model": "CGC4180 LNG",
+        "source": "r702_d4180lng",
+        "facts": {
+          "fuel": "LNG",
+          "engineCandidate": "WP13NG430E52",
+          "engineEvidence": "source",
+          "hp": 430,
+          "gearbox": "C12JSDQXL220TA",
+          "axles": "4x2"
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-cgc4250-cng-air",
+      "brand": "Dayun",
+      "model": "CGC4250 CNG",
+      "source": "dayunC4250Air",
+      "facts": {
+        "fuel": "CNG",
+        "suspension": "air",
+        "engine": "WP12NG400E50",
+        "hp": 400,
+        "ignition": "spark",
+        "cylinders": 6
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-cgc4250-cng-air",
+        "brand": "Dayun",
+        "model": "CGC4250 CNG air",
+        "source": "r702_d4250cngAir",
+        "facts": {
+          "fuel": "CNG",
+          "engine": "WP12NG400E50",
+          "hp": 400,
+          "axles": "6x4",
+          "rearSuspension": "air"
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-cgc4250-cng-leaf",
+      "brand": "Dayun",
+      "model": "CGC4250 CNG",
+      "source": "dayunC4250Leaf",
+      "facts": {
+        "fuel": "CNG",
+        "suspension": "leaf",
+        "engine": "WP12NG400E50",
+        "hp": 400,
+        "ignition": "spark",
+        "cylinders": 6
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-cgc4250-cng-leaf",
+        "brand": "Dayun",
+        "model": "CGC4250 CNG leaf",
+        "source": "r702_d4250cngLeaf",
+        "facts": {
+          "fuel": "CNG",
+          "engine": "WP12NG400E50",
+          "hp": 400,
+          "axles": "6x4",
+          "rearSuspension": "leaf",
+          "gearbox": "12JSDX220TA-B"
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-cgc4250-lng-air",
+      "brand": "Dayun",
+      "model": "CGC4250 LNG",
+      "source": "dayunL4250Air",
+      "facts": {
+        "fuel": "LNG",
+        "suspension": "air",
+        "engine": "WP12NG400E50",
+        "hp": 400,
+        "ignition": "spark",
+        "cylinders": 6
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-cgc4250-lng-air",
+        "brand": "Dayun",
+        "model": "CGC4250 LNG air",
+        "source": "r702_d4250lngAir",
+        "facts": {
+          "fuel": "LNG",
+          "engine": "WP12NG400E50",
+          "hp": 400,
+          "axles": "6x4",
+          "rearSuspension": "air"
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-cgc4250-lng-leaf",
+      "brand": "Dayun",
+      "model": "CGC4250 LNG",
+      "source": "dayunL4250Leaf",
+      "facts": {
+        "fuel": "LNG",
+        "suspension": "leaf",
+        "engine": "WP12NG400E50",
+        "hp": 400,
+        "ignition": "spark",
+        "cylinders": 6
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "dayun-cgc4250-lng-leaf",
+        "brand": "Dayun",
+        "model": "CGC4250 LNG leaf",
+        "source": "r702_d4250lngLeaf",
+        "facts": {
+          "fuel": "LNG",
+          "engine": "WP12NG400E50",
+          "hp": 400,
+          "axles": "6x4",
+          "rearSuspension": "leaf",
+          "gearbox": "12JSDX220TA-B"
+        },
+        "market": "RU catalogue or distribution evidence",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "dayun-4250-diesel-air",
+      "brand": "Dayun",
+      "model": "4250 6x4",
+      "source": "dayunIndex",
+      "facts": {
+        "fuel": "diesel",
+        "suspension": "air",
+        "retarder": true,
+        "catalogueOnly": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dayun-4250-diesel-leaf",
+      "brand": "Dayun",
+      "model": "4250 6x4",
+      "source": "dayunIndex",
+      "facts": {
+        "fuel": "diesel",
+        "suspension": "leaf",
+        "retarder": null,
+        "catalogueOnly": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dayun-chassis-lng",
+      "brand": "Dayun",
+      "model": "6x4 chassis",
+      "source": "dayunIndex",
+      "facts": {
+        "fuel": "LNG",
+        "suspension": "leaf",
+        "retarder": null,
+        "catalogueOnly": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dayun-lowcab-lng",
+      "brand": "Dayun",
+      "model": "low cab tractor",
+      "source": "dayunIndex",
+      "facts": {
+        "fuel": "LNG",
+        "suspension": "leaf",
+        "retarder": null,
+        "catalogueOnly": true
+      },
+      "market": "RU dealer or published RU configuration",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-nd4250bd5j7z09",
+      "brand": "Beiben",
+      "model": "ND4250BD5J7Z09",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "ISGe5-380",
+          "ISGe5-430",
+          "ISGe5-460"
+        ],
+        "grossMassKg": 25000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd4250bd5j7z09",
+        "brand": "Beiben",
+        "model": "ND4250BD5J7Z09",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "ISGe5-380",
+            "ISGe5-430",
+            "ISGe5-460"
+          ],
+          "enginePairingUnconfirmed": true
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd1250bd5j7z02",
+      "brand": "Beiben",
+      "model": "ND1250BD5J7Z02",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.350E53"
+        ],
+        "grossMassKg": 25000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd1250bd5j7z02",
+        "brand": "Beiben",
+        "model": "ND1250BD5J7Z02",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "WP10.350E53"
+          ],
+          "enginePairingUnconfirmed": false
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd1310dd5j6z03",
+      "brand": "Beiben",
+      "model": "ND1310DD5J6Z03",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP12.375E50"
+        ],
+        "grossMassKg": 31000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd1310dd5j6z03",
+        "brand": "Beiben",
+        "model": "ND1310DD5J6Z03",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "WP12.375E50"
+          ],
+          "enginePairingUnconfirmed": false
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd1310dd5j7z02",
+      "brand": "Beiben",
+      "model": "ND1310DD5J7Z02",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP12.375E50"
+        ],
+        "grossMassKg": 31000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd1310dd5j7z02",
+        "brand": "Beiben",
+        "model": "ND1310DD5J7Z02",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "WP12.375E50"
+          ],
+          "enginePairingUnconfirmed": false
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd2310gd5j6z00",
+      "brand": "Beiben",
+      "model": "ND2310GD5J6Z00",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.350E53",
+          "WP12.375E50"
+        ],
+        "grossMassKg": 31000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd2310gd5j6z00",
+        "brand": "Beiben",
+        "model": "ND2310GD5J6Z00",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "WP10.350E53",
+            "WP12.375E50"
+          ],
+          "enginePairingUnconfirmed": true
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd2250fd5j6z00",
+      "brand": "Beiben",
+      "model": "ND2250FD5J6Z00",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.350E53",
+          "WP12.375E50",
+          "WP10.310E53"
+        ],
+        "grossMassKg": 25000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd2250fd5j6z00",
+        "brand": "Beiben",
+        "model": "ND2250FD5J6Z00",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "WP10.350E53",
+            "WP12.375E50",
+            "WP10.310E53"
+          ],
+          "enginePairingUnconfirmed": true
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd2160ed5j6z00",
+      "brand": "Beiben",
+      "model": "ND2160ED5J6Z00",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.310E53",
+          "WP10.350E53"
+        ],
+        "grossMassKg": 16000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd2160ed5j6z00",
+        "brand": "Beiben",
+        "model": "ND2160ED5J6Z00",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "WP10.310E53",
+            "WP10.350E53"
+          ],
+          "enginePairingUnconfirmed": true
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd5250zljz13",
+      "brand": "Beiben",
+      "model": "ND5250ZLJZ13",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.350E53",
+          "WP12.375E50"
+        ],
+        "grossMassKg": 25000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd5250zljz13",
+        "brand": "Beiben",
+        "model": "ND5250ZLJZ13",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "WP10.350E53",
+            "WP12.375E50"
+          ],
+          "chassis": "ND3250BD5J6Z05",
+          "enginePairingUnconfirmed": true
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd5250zljz05",
+      "brand": "Beiben",
+      "model": "ND5250ZLJZ05",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.336E40",
+          "WP12.375E40"
+        ],
+        "grossMassKg": 25000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-nd5250zljz05",
+        "brand": "Beiben",
+        "model": "ND5250ZLJZ05",
+        "source": "r702_bIndex",
+        "facts": {
+          "engineCandidates": [
+            "WP10.336E40",
+            "WP12.375E40"
+          ],
+          "chassis": "ND12502B41J",
+          "enginePairingUnconfirmed": true
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-nd5310zxxz00",
+      "brand": "Beiben",
+      "model": "ND5310ZXXZ00",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.336E40",
+          "WP12.375E40"
+        ],
+        "grossMassKg": 31000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-nd5310zxxz",
+      "brand": "Beiben",
+      "model": "ND5310ZXXZ",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.336E40"
+        ],
+        "grossMassKg": 31000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-nd5252zxx",
+      "brand": "Beiben",
+      "model": "ND5252ZXX",
+      "source": "beiben",
+      "facts": {
+        "engineOptions": [
+          "WP10.270"
+        ],
+        "grossMassKg": 25000,
+        "installedEngineUnverified": true
+      },
+      "market": "Chinese catalogue via RU site; RU import unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-2538sz",
+      "brand": "Beiben",
+      "model": "2538SZ",
+      "source": "beiben2538",
+      "facts": {
+        "engine": "WP10.380E32",
+        "kw": 280,
+        "torqueNm": 1460,
+        "liters": 9.726,
+        "axles": "6x4",
+        "wheelbaseMm": [
+          3450,
+          1450
+        ],
+        "emissionsUnverified": true
+      },
+      "market": "export vendor; RU fitment unconfirmed",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-2538",
+        "brand": "Beiben",
+        "model": "2538",
+        "source": "r702_b2538",
+        "facts": {
+          "engine": "WP10.380E32"
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-1834s-wd615-34",
+      "brand": "Beiben",
+      "model": "1834S",
+      "source": "beiben2538",
+      "facts": {
+        "engine": "WD615.34",
+        "axles": "4x2",
+        "engineSuffixUnknown": true
+      },
+      "market": "export comparison table",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-2634-wp10-340",
+      "brand": "Beiben",
+      "model": "2634",
+      "source": "beiben2538",
+      "facts": {
+        "engine": "WP10.340",
+        "axles": "6x4",
+        "engineSuffixUnknown": true
+      },
+      "market": "export comparison table",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-2642-wp12-420",
+      "brand": "Beiben",
+      "model": "2642",
+      "source": "beiben2538",
+      "facts": {
+        "engine": "WP12.420",
+        "axles": "6x4",
+        "engineSuffixUnknown": true
+      },
+      "market": "export comparison table",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-2642-wp10-420",
+      "brand": "Beiben",
+      "model": "2642",
+      "source": "beiben2538",
+      "facts": {
+        "engine": "WP10.420",
+        "axles": "6x4",
+        "engineSuffixUnknown": true
+      },
+      "market": "export comparison table",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-2638s-wp10-380",
+      "brand": "Beiben",
+      "model": "2638S",
+      "source": "beiben2538",
+      "facts": {
+        "engine": "WP10.380",
+        "axles": "6x4",
+        "engineSuffixUnknown": true
+      },
+      "market": "export comparison table",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "beiben-2638-wp10-380",
+      "brand": "Beiben",
+      "model": "2638",
+      "source": "beiben2538",
+      "facts": {
+        "engine": "WP10.380",
+        "axles": "6x4",
+        "engineSuffixUnknown": true
+      },
+      "market": "export comparison table",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "secondaryReview": {
+        "id": "beiben-2638",
+        "brand": "Beiben",
+        "model": "2638",
+        "source": "r702_b2638",
+        "facts": {
+          "engineFamily": "WP10 380",
+          "gearbox": "12JS200T"
+        },
+        "market": "export; RU applicability unconfirmed",
+        "status": "RESEARCH_CANDIDATE",
+        "ecuObserved": false,
+        "routeVerified": false,
+        "relation": "same or likely related catalogue configuration; retain independent values and wording, not verified interchangeability",
+        "publication": false
+      }
+    },
+    {
+      "id": "beiben-2538-ru",
+      "brand": "Beiben",
+      "model": "2538",
+      "source": "beibenRu",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "RU marketplace evidence; exact build unknown",
+      "type": "road",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sany-syz439c-8s-v",
+      "brand": "SANY",
+      "model": "SYZ439C 8S V",
+      "source": "r702_sanyRu",
+      "facts": {
+        "engine": "D12C5-490E0",
+        "hpSource": 490
+      },
+      "market": "RU catalogue or distribution evidence",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq4254htvg324vc",
+      "brand": "Hongyan",
+      "model": "CQ4254HTVG324V(C)",
+      "source": "r702_h3",
+      "facts": {
+        "engine": "WP10.380E32",
+        "hp": 380,
+        "nm": 1460,
+        "gearbox": "FAST 12-speed",
+        "axles": "6x4",
+        "emissions": "Euro III"
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq4254htvg324bc",
+      "brand": "Hongyan",
+      "model": "CQ4254HTVG324B/C",
+      "source": "r702_h3",
+      "facts": {
+        "engine": "WP12.430E201",
+        "hp": 430,
+        "nm": 2000,
+        "gearbox": "FAST 12-speed",
+        "axles": "6x4",
+        "emissionsSource": "Euro III; confirm suffix"
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq1314htg426",
+      "brand": "Hongyan",
+      "model": "CQ1314HTG426",
+      "source": "r702_h8",
+      "facts": {
+        "engineCandidates": [
+          "WP10.336",
+          "WP10.375",
+          "F2CE0681C*B052",
+          "F2CE0681B*B052",
+          "WP10.340E32",
+          "WP10.380E32"
+        ],
+        "enginePairingUnconfirmed": true,
+        "gearboxCandidates": [
+          "RT-11509C"
+        ],
+        "wheelbaseMm": [
+          1800,
+          4200,
+          1350
+        ],
+        "axles": "8x4 per table; title conflict",
+        "emissions": "Euro III"
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq1314htg466",
+      "brand": "Hongyan",
+      "model": "CQ1314HTG466",
+      "source": "r702_h8",
+      "facts": {
+        "engineCandidates": [
+          "WP10.336",
+          "WP10.375",
+          "F2CE0681C*B052",
+          "F2CE0681B*B052",
+          "WP10.340E32",
+          "WP10.380E32"
+        ],
+        "enginePairingUnconfirmed": true,
+        "gearboxCandidates": [
+          "RT-11509C",
+          "12JS160T"
+        ],
+        "wheelbaseMm": [
+          1800,
+          4600,
+          1350
+        ],
+        "axles": "8x4 per table; title conflict",
+        "emissions": "Euro III"
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq4257hd10384t",
+      "brand": "Hongyan",
+      "model": "CQ4257HD10384T",
+      "source": "r702_h5",
+      "facts": {
+        "engine": "SC10ET380Q6",
+        "gearbox": "FAST 10-speed",
+        "axles": "6x4",
+        "emissionsSource": "Euro V"
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq3316htvg306l",
+      "brand": "Hongyan",
+      "model": "CQ3316HTVG306L",
+      "source": "r702_h42",
+      "facts": {
+        "engine": "SFHC13 520",
+        "gearbox": "ZF 12AMT",
+        "axleAndIndexConflict": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq3315htg336",
+      "brand": "Hongyan",
+      "model": "Kingkan CQ3315HTG336",
+      "source": "r702_hKing8",
+      "facts": {
+        "engine": "C9 390",
+        "axles": "8x4",
+        "emissions": "Euro III"
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq3254htg384",
+      "brand": "Hongyan",
+      "model": "Kingkan CQ3254HTG384",
+      "source": "r702_hKing6",
+      "facts": {
+        "engine": "C9 340",
+        "axles": "6x4",
+        "emissions": "Euro III",
+        "rightHandDrive": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq5254hmg464ea",
+      "brand": "Hongyan",
+      "model": "XinDaKang CQ5254HMG464E(A)",
+      "source": "r702_hXin",
+      "facts": {
+        "engine": "WP10.340E32",
+        "gearbox": "FAST 12-speed",
+        "axles": "6x6",
+        "emissions": "Euro III"
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq4180bevss441",
+      "brand": "Hongyan",
+      "model": "CQ4180BEVSS441",
+      "source": "r702_hBev42",
+      "facts": {
+        "electric": true,
+        "motor": "CRRC TZ400XS035",
+        "gearbox": "FAST 6E240",
+        "axles": "4x2",
+        "highVoltageDiagnosticNotSupported": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq4250bevss404",
+      "brand": "Hongyan",
+      "model": "CQ4250BEVSS404",
+      "source": "r702_hBev64",
+      "facts": {
+        "electric": true,
+        "motor": "CRRC TZ400XS035",
+        "gearbox": "FAST 6E240",
+        "axles": "6x4",
+        "highVoltageDiagnosticNotSupported": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "hongyan-cq3310beves46s",
+      "brand": "Hongyan",
+      "model": "CQ3310BEVES46S",
+      "source": "r702_hBev84",
+      "facts": {
+        "electric": true,
+        "motor": "Te Baijia TZ400XSTPG04",
+        "gearbox": "FAST 6E240",
+        "axles": "8x4",
+        "highVoltageDiagnosticNotSupported": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "dayun-n8",
+      "brand": "Dayun",
+      "model": "N8",
+      "source": "r702_dExport",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "dayun-n8e",
+      "brand": "Dayun",
+      "model": "N8E",
+      "source": "r702_dExport",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "dayun-n9",
+      "brand": "Dayun",
+      "model": "N9",
+      "source": "r702_dExport",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "dayun-n6",
+      "brand": "Dayun",
+      "model": "N6",
+      "source": "r702_dExport",
+      "facts": {
+        "catalogueOnly": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-nd1250bd5j6z01",
+      "brand": "Beiben",
+      "model": "ND1250BD5J6Z01",
+      "source": "r702_bIndex",
+      "facts": {
+        "engineCandidates": [
+          "WP10.350E53",
+          "WP12.375E50"
+        ],
+        "enginePairingUnconfirmed": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-nd5310ccyz22",
+      "brand": "Beiben",
+      "model": "ND5310CCYZ22",
+      "source": "r702_bIndex",
+      "facts": {
+        "engineCandidates": [
+          "YC6L290-42",
+          "YC6L320-42"
+        ],
+        "chassis": "ND1310D46J6Z02",
+        "enginePairingUnconfirmed": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-nd5310ccyz10",
+      "brand": "Beiben",
+      "model": "ND5310CCYZ10",
+      "source": "r702_bIndex",
+      "facts": {
+        "engineCandidates": [
+          "WP7.270E40",
+          "WP7.300E40",
+          "WP10.270E40"
+        ],
+        "chassis": "ND13106D46J",
+        "partialEngineList": true,
+        "enginePairingUnconfirmed": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-nd5250ccyz01",
+      "brand": "Beiben",
+      "model": "ND5250CCYZ01",
+      "source": "r702_bIndex",
+      "facts": {
+        "engineCandidates": [
+          "WP10.300E40",
+          "WP10.270E40"
+        ],
+        "chassis": "ND12500B56J7",
+        "enginePairingUnconfirmed": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-nd5500ttzz01",
+      "brand": "Beiben",
+      "model": "ND5500TTZZ01",
+      "source": "r702_bIndex",
+      "facts": {
+        "engineCandidates": [
+          "WP12.375E50",
+          "WP12.430E50"
+        ],
+        "enginePairingUnconfirmed": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-nd5500ttzz00",
+      "brand": "Beiben",
+      "model": "ND5500TTZZ00",
+      "source": "r702_bIndex",
+      "facts": {
+        "engineCandidates": [
+          "WP10.350E53",
+          "WP12.375E50"
+        ],
+        "enginePairingUnconfirmed": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-nd5340ttzz01",
+      "brand": "Beiben",
+      "model": "ND5340TTZZ01",
+      "source": "r702_bIndex",
+      "facts": {
+        "engineCandidates": [
+          "WP10.350E53",
+          "WP12.375E50"
+        ],
+        "enginePairingUnconfirmed": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-nd3250bd5j6z05",
+      "brand": "Beiben",
+      "model": "ND3250BD5J6Z05",
+      "source": "r702_bIndex",
+      "facts": {
+        "engineCandidates": [
+          "WP10.350E53",
+          "WP12.375E50"
+        ],
+        "secondSuffixCrossCheckedFrom": "ND5250ZLJZ13",
+        "enginePairingUnconfirmed": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "beiben-2642-rhd-logging",
+      "brand": "Beiben",
+      "model": "2642 RHD logging",
+      "source": "r702_b2642",
+      "facts": {
+        "engine": "WD12.420E32",
+        "gearbox": "12JS200T",
+        "rightHandDrive": true
+      },
+      "market": "export; RU applicability unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false,
+      "type": "road",
+      "publication": false,
+      "reviewOrigin": "PR #702"
+    }
+  ],
+  "sourceLeads": [
+    {
+      "id": "hongyan-sfhc9-index",
+      "source": "hyCodeLead",
+      "scope": "SFH C9",
+      "status": "HOLD_SECONDARY_DTC_INDEX",
+      "publish": false
+    },
+    {
+      "id": "sany-index",
+      "source": "sanyCodeLead",
+      "scope": "SANY systems; exact ECU unverified",
+      "status": "HOLD_SECONDARY_DTC_INDEX",
+      "publish": false
+    },
+    {
+      "id": "hongyan-brochures",
+      "source": "hyIndex",
+      "scope": "Genlyon/Kingkan/engine documentation",
+      "status": "INDEX_ONLY",
+      "publish": false
+    },
+    {
+      "id": "hongyan-assembly",
+      "source": "hyParts",
+      "scope": "assembly tag/parts catalogue",
+      "status": "INDEX_ONLY",
+      "publish": false
+    }
+  ],
+  "cards": [
+    {
+      "id": "triage-sany-diesel",
+      "scope": "SANY SYZ320",
+      "text": "Сначала сверить D12C5 или WP10 по шильдику; одинаковая модель самосвала не подтверждает одинаковый ЭБУ.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-sany-gear",
+      "scope": "SANY D495AS / SYZ320",
+      "text": "Различать механическую и автоматизированную КПП; подтвердить TCM по маркировке, не запускать обучение без штатной процедуры.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-sany-brake",
+      "scope": "SANY дорожные шасси",
+      "text": "При критическом предупреждении тормозов остановиться безопасно. Сверить артикул ABS/EBS и фактическую схему.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-xcmg-engine",
+      "scope": "XGA3250D5WC",
+      "text": "Выбирать WP12 или SC10E только по фактическому двигателю; не переносить прошивку или коды между семействами.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-xcmg-quarry",
+      "scope": "XCMG/SANY карьерные",
+      "text": "Отдельная категория техники, не утверждать совместимость дорожного адаптера. Перед обслуживанием соблюдать заводскую процедуру фиксации машины и кузова.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-hongyan-engine",
+      "scope": "Hongyan Genlyon",
+      "text": "Название Cursor/SFH C9 не определяет ЭБУ; сверить точный номер блока и суффикс двигателя.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-hongyan-variant",
+      "scope": "Hongyan CQ серии",
+      "text": "Проверить полный заводской индекс, шильдик двигателя и коробки; не определять контроллер по объёму двигателя в объявлении.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-dayun-diesel",
+      "scope": "Dayun V9",
+      "text": "Подтвердить версию WP12, номер КПП, ретардера и наличие TCM; не считать тип коробки установленным по противоречивой листовке.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-dayun-retarder",
+      "scope": "Dayun X4251 AIR",
+      "text": "Проверить идентификацию ретардера FHB400, сохранённые события и заводские требования; без активных тестов до точного регламента.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-gas",
+      "scope": "Dayun CGC4180/4250 / Hongyan C6",
+      "text": "Разделять CNG и LNG, не переносить дизельные процедуры впрыска. При подозрении на утечку прекратить эксплуатацию, обратиться к специалисту.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-dayun-adas",
+      "scope": "Dayun V9",
+      "text": "При ошибке ADAS идентифицировать радар/камеру; калибровка только по документации конкретного производителя.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-beiben-ecus",
+      "scope": "Beiben ND / 2538",
+      "text": "Уточнить установленный WP10/WP12/ISG/WD615 и калибровку. Перечень вариантов шасси не равен установленному ЭБУ.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-beiben-mercedes",
+      "scope": "Beiben North Benz",
+      "text": "Происхождение конструкции шасси не доказывает совместимость блоков Mercedes-Benz.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-fuel",
+      "scope": "Все дизели",
+      "text": "Сравнить заданное и фактическое давление, проверить низкую подачу и фильтры по заводскому регламенту; не разъединять трубки высокого давления.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-unknown",
+      "scope": "Все марки",
+      "text": "Сохранять исходные коды, идентификатор ЭБУ и версию ПО при неизвестном профиле; не угадывать распиновки.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "r702_triage-sany-d12",
+      "scope": "SANY D12C5",
+      "text": "Сверить полный суффикс двигателя и номер ЭБУ; E0/E1 не считать одинаковой калибровкой.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-sany-wp10",
+      "scope": "SANY SYZ320C 8W",
+      "text": "Сверить маркировку WP10 и калибровку; конфликт мощности в каталоге не использовать для выбора словаря.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-sany-brake",
+      "scope": "SYZ320C-8S",
+      "text": "При критическом предупреждении тормозов безопасно остановиться. Идентифицировать фактический ABS/EBS и пользоваться его документацией.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-xcmg-engine",
+      "scope": "XCMG XGA",
+      "text": "Различать точный WP12.375E50 и неопределённый WP12; подтверждать номер ЭБУ до привязки кодов.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-xcmg-retarder",
+      "scope": "XGA3250D5WC",
+      "text": "Подтвердить наличие и модель ретардера по фактической комплектации, сохранить его собственные ошибки.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-hongyan-fuel",
+      "scope": "Hongyan diesel",
+      "text": "Различать WP10/WP12, SFHC9/13, SC10 и F2CE; не переносить нормы давления и расшифровки между семействами.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-hongyan-gearbox",
+      "scope": "Hongyan FAST/ZF",
+      "text": "Сверить фактическую коробку, наличие ЭБУ и версию; не применять команды обучения AMT к механической КПП.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-hongyan-bev",
+      "scope": "Hongyan BEV",
+      "text": "Высоковольтная диагностика не подтверждена. Не вскрывать высоковольтную систему; при предупреждении обращаться к квалифицированному специалисту.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-dayun-diesel",
+      "scope": "Dayun V9",
+      "text": "Подтвердить WP12.460E50 и идентификатор ЭБУ, проверить низкую подачу и сравнить целевое и фактическое давление; не ослаблять высоконапорные трубки.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-dayun-gas",
+      "scope": "Dayun CGC4180/4250",
+      "text": "Разделять LNG/CNG и дизель; при подозрении на утечку прекратить эксплуатацию, исключить источники воспламенения и обратиться к специалисту.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-dayun-air",
+      "scope": "Dayun AIR",
+      "text": "При неисправности регулировки высоты идентифицировать блок и проверять внешнее состояние разъёмов; не работать под неподпёртой подвеской.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-dayun-fhb",
+      "scope": "Dayun V9 X4251 AIR",
+      "text": "Артикул FHB400 из индексированного документа пока кандидат, подтвердить на машине перед подбором справочника.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-beiben-variants",
+      "scope": "Beiben ND series",
+      "text": "Одна запись шасси может содержать несколько двигателей: выбирать по шильдику и калибровке, не по первому варианту.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-beiben-wdwp",
+      "scope": "Beiben 2642",
+      "text": "WD12 и WP12 нельзя автоматически приравнивать; подтвердить полный индекс.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    },
+    {
+      "id": "r702_triage-unknown",
+      "scope": "All five brands",
+      "text": "При неопределённом ЭБУ сохранять сырой код, идентификатор блока и журнал сеанса; не подставлять распиновку или пороги по аналогии.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null,
+      "reviewOrigin": "PR #702"
+    }
+  ],
+  "conflicts": [
+    "XGA3250D5WC RU WP12.375E50 vs global SC10E380Q5 and gearbox suffix differs; separate records.",
+    "SYZ320C 8W dealer index says 462 hp but 2023 SANY partner article says 336 hp WP10.336E52; retain source conflict.",
+    "SYZ434C index 473 hp with D12C5-490E0 vs SYZ436C 490 hp; don't infer calibration.",
+    "Dayun X4251 AIR brochure screenshot failed, indexed facts only; gearbox described as mechanical despite other sources calling it AMT; keep type unresolved.",
+    "Hongyan seller listings do not establish engine suffix, ECU or factory fitment.",
+    "Beiben translated catalogue and marketplace cannot establish exact Russian engine configuration.",
+    "Quarry equipment held separate from road diagnostic coverage.",
+    "SYZ320C 8W dealer power differs from engine suffix and 2023 secondary source; no calibration inferred.",
+    "SYZ434C D12C5-490E0 dealer lists 473 hp; retained as source fact.",
+    "Dayun V9 PDF screenshot inaccessible; F16JZ26A description and FHB400 data indexed-only, no inferred TCM.",
+    "Hongyan CQ1314 page title 6x4 vs table 8x4; gross mass typo omitted and engine options not paired.",
+    "Hongyan CQ3316 code and 4x2 page title require verification; not accepted as confirmed fitment.",
+    "Chinese export and Russian-language mirror are not evidence of Russian sale or homologation.",
+    "EV and gas variants are not diesel profiles; no active high-voltage or gas-system tests."
+  ],
+  "limits": "No new verified DTC, numeric diagnostic thresholds or live routes. Existing shared engine dictionary retained. Deduplicate model/engine keys against #528/#592/current main before import.",
+  "reconciliation": {
+    "canonicalPr": 701,
+    "secondaryPr": 702,
+    "secondaryHead": "aaea9f2ecebff169b976896cd8090c3c0fba111d",
+    "secondaryRights": "Factual identifiers, source pointers and original triage only. Rights review required before import.",
+    "secondaryLimits": "No new DTC definitions or live commands. Link to existing Weichai/Cummins dictionaries only after actual ECU and scope match; dedup against existing model catalog. Excludes military vehicles and off-road machinery outside road-truck scope.",
+    "relatedSourceRecords": 32,
+    "newCandidateRecords": 26,
+    "scope": "32 related catalogue entries are grouped with their source observations; variant aliases are not proof of equivalence. 7 quarry-only entries remain separate and excluded from road-truck import. No publication or ECU fitment.",
+    "publication": false
+  }
+}

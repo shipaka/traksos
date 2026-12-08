@@ -1,0 +1,1500 @@
+{
+  "schema": "research_only_not_importable",
+  "brand": "Mercedes-Benz",
+  "wave": 27,
+  "publish": false,
+  "active_commands": false,
+  "dtc_definitions": [],
+  "sources": [
+    {
+      "id": "MP2",
+      "url": "https://www.scribd.com/document/551204427/Actros-MPII-Basic-Training",
+      "scope": "2003 BM930–934; pp38–42",
+      "evidence": "HTML text"
+    },
+    {
+      "id": "GM07",
+      "url": "https://www.scribd.com/document/583947485/gm",
+      "scope": "04/2007 BM930/932/933/934, sheet V PE54.21-W-2400N",
+      "evidence": "HTML legend"
+    },
+    {
+      "id": "GM08",
+      "url": "https://www.scribd.com/document/958271959/Mercedes-Benz-Actros-2646-electric-manual",
+      "scope": "October 2008 bodybuilder manual E26, E29; BM930–934",
+      "evidence": "HTML extracted translation; original wiring image unverified"
+    },
+    {
+      "id": "BA14",
+      "url": "https://manuals.daimlertruck.com/truckownermanuals/assets/Actros_963-964/pdf/BADiBA_SFTP_Actros_Antos963_Arocs964_04-14_1_en_GB.pdf",
+      "scope": "04/2014 BM963/964 printed pp384–387",
+      "evidence": "PDF text only; screenshots 386–389 inaccessible"
+    },
+    {
+      "id": "GEN5",
+      "url": "https://emdi.app/en-us/documents/ov0001w1909fa",
+      "scope": "WIS Gen5 component index",
+      "evidence": "HTML index; drawings unverified"
+    },
+    {
+      "id": "HALDEX",
+      "url": "https://www.haldex.com/en/europe/trailer-application-guide/cables/iso7638-power-for-trailer/",
+      "scope": "EB+ 24V Power-A cable",
+      "evidence": "manufacturer HTML"
+    },
+    {
+      "id": "ATEGO",
+      "url": "https://emdi.app/ja/documents/ov0001w1909b",
+      "scope": "WIS exact body 972.899 condition where specified",
+      "evidence": "HTML index; no other Atego/Axor fitment inferred"
+    },
+    {
+      "id": "NET03",
+      "url": "https://manualmachine.com/mercedes/ags/4535701-service-manual/",
+      "scope": "10/2003 BM930–934 training network",
+      "evidence": "HTML"
+    },
+    {
+      "id": "GEN5SOCKET",
+      "url": "https://emdi.app/en-us/documents/pe3119w2006f",
+      "scope": "PE31.19-W-2006F",
+      "evidence": "metadata only"
+    },
+    {
+      "id": "GEN5POWER",
+      "url": "https://emdi.app/en-us/documents/pe5421w2164f",
+      "scope": "PE54.21-W-2164F",
+      "evidence": "metadata only"
+    },
+    {
+      "id": "GEN5CAN",
+      "url": "https://emdi.app/en-us/documents/pe0019w2150fn",
+      "scope": "PE00.19-W-2150FN",
+      "evidence": "metadata only"
+    }
+  ],
+  "rows": [
+    {
+      "id": "GM07:legend:A7",
+      "source": "GM07",
+      "group": "legend",
+      "key": "A7",
+      "ru": "Модуль GM",
+      "locator": "10A",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:X11",
+      "source": "GM07",
+      "group": "legend",
+      "key": "X11",
+      "ru": "15-контактный световой разъём",
+      "locator": "52L",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:X12",
+      "source": "GM07",
+      "group": "legend",
+      "key": "X12",
+      "ru": "7-контактная розетка ABS",
+      "locator": "53L",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:X89",
+      "source": "GM07",
+      "group": "legend",
+      "key": "X89",
+      "ru": "24S световой разъём",
+      "locator": "54L",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:X90",
+      "source": "GM07",
+      "group": "legend",
+      "key": "X90",
+      "ru": "24N световой разъём",
+      "locator": "54L",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:F5-A7",
+      "source": "GM07",
+      "group": "legend",
+      "key": "F5-A7",
+      "ru": "Постоянное питание прицепа",
+      "locator": "50B",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:F9-A7",
+      "source": "GM07",
+      "group": "legend",
+      "key": "F9-A7",
+      "ru": "Постоянное питание ABS",
+      "locator": "51B",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:F22-A7",
+      "source": "GM07",
+      "group": "legend",
+      "key": "F22-A7",
+      "ru": "Питание ABS от зажигания",
+      "locator": "49B",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:F23-A7",
+      "source": "GM07",
+      "group": "legend",
+      "key": "F23-A7",
+      "ru": "Защита стоп-сигнала прицепа/надстройки",
+      "locator": "45B",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:X1.3",
+      "source": "GM07",
+      "group": "legend",
+      "key": "X1.3",
+      "ru": "Переход кабина–рама",
+      "locator": "66G",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:X2.3",
+      "source": "GM07",
+      "group": "legend",
+      "key": "X2.3",
+      "ru": "Переход кабина–рама",
+      "locator": "26G",
+      "publish": false
+    },
+    {
+      "id": "GM07:legend:X6.1",
+      "source": "GM07",
+      "group": "legend",
+      "key": "X6.1",
+      "ru": "Переход кабина–рама",
+      "locator": "38G/45G",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:1",
+      "source": "GM08",
+      "group": "X25",
+      "key": "1",
+      "ru": "Габариты справа",
+      "pin": 1,
+      "color": "серый/красный",
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:2",
+      "source": "GM08",
+      "group": "X25",
+      "key": "2",
+      "ru": "ABS, клемма 15",
+      "pin": 2,
+      "color": "зелёный/жёлтый",
+      "fuse": "F22-A7",
+      "ratingA": 10,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:3",
+      "source": "GM08",
+      "group": "X25",
+      "key": "3",
+      "ru": "Постоянное питание световой розетки",
+      "pin": 3,
+      "color": "красный",
+      "fuse": "F5-A7",
+      "ratingA": 20,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:4",
+      "source": "GM08",
+      "group": "X25",
+      "key": "4",
+      "ru": "Правый поворот",
+      "pin": 4,
+      "color": "чёрный/зелёный/красный",
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:5",
+      "source": "GM08",
+      "group": "X25",
+      "key": "5",
+      "ru": "ABS, клемма 30",
+      "pin": 5,
+      "color": "красный",
+      "fuse": "F9-A7",
+      "ratingA": 30,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:6",
+      "source": "GM08",
+      "group": "X25",
+      "key": "6",
+      "ru": "ABS, клемма 30",
+      "pin": 6,
+      "color": "красный",
+      "fuse": "F9-A7",
+      "ratingA": 30,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:7",
+      "source": "GM08",
+      "group": "X25",
+      "key": "7",
+      "ru": "Задний ход",
+      "pin": 7,
+      "color": "белый/красный",
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:8",
+      "source": "GM08",
+      "group": "X25",
+      "key": "8",
+      "ru": "Не используется",
+      "pin": 8,
+      "color": null,
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:9",
+      "source": "GM08",
+      "group": "X25",
+      "key": "9",
+      "ru": "Противотуманный фонарь",
+      "pin": 9,
+      "color": "жёлтый/чёрный/белый",
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:10",
+      "source": "GM08",
+      "group": "X25",
+      "key": "10",
+      "ru": "Левый поворот",
+      "pin": 10,
+      "color": "чёрный/фиолетовый/красный",
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:11",
+      "source": "GM08",
+      "group": "X25",
+      "key": "11",
+      "ru": "Не используется",
+      "pin": 11,
+      "color": null,
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:12",
+      "source": "GM08",
+      "group": "X25",
+      "key": "12",
+      "ru": "Стоп-сигнал",
+      "pin": 12,
+      "color": "чёрный/красный",
+      "fuse": "F23-A7",
+      "ratingA": 15,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:13",
+      "source": "GM08",
+      "group": "X25",
+      "key": "13",
+      "ru": "Габариты слева",
+      "pin": 13,
+      "color": "серый/чёрный",
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:14",
+      "source": "GM08",
+      "group": "X25",
+      "key": "14",
+      "ru": "Признак ABS прицепа",
+      "pin": 14,
+      "color": "зелёный/жёлтый/чёрный",
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "GM08:X25:15",
+      "source": "GM08",
+      "group": "X25",
+      "key": "15",
+      "ru": "Остановка двигателя ADR; не задействовано в описании",
+      "pin": 15,
+      "color": null,
+      "fuse": null,
+      "ratingA": null,
+      "locator": "E26",
+      "hold": "Translation and exact harness variant require review; X25 is GM connector, not trailer socket",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:1",
+      "source": "MP2",
+      "group": "X11",
+      "key": "1",
+      "ru": "Левый поворот",
+      "pin": 1,
+      "maxA": 2,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:2",
+      "source": "MP2",
+      "group": "X11",
+      "key": "2",
+      "ru": "Правый поворот",
+      "pin": 2,
+      "maxA": 2,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:3",
+      "source": "MP2",
+      "group": "X11",
+      "key": "3",
+      "ru": "Противотуманный фонарь",
+      "pin": 3,
+      "maxA": 2,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:4",
+      "source": "MP2",
+      "group": "X11",
+      "key": "4",
+      "ru": "Масса 31",
+      "pin": 4,
+      "maxA": 10,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:5",
+      "source": "MP2",
+      "group": "X11",
+      "key": "5",
+      "ru": "Левые габариты",
+      "pin": 5,
+      "maxA": 4,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:6",
+      "source": "MP2",
+      "group": "X11",
+      "key": "6",
+      "ru": "Правые габариты",
+      "pin": 6,
+      "maxA": 4,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:7",
+      "source": "MP2",
+      "group": "X11",
+      "key": "7",
+      "ru": "Стоп 54",
+      "pin": 7,
+      "maxA": 7.5,
+      "notes": "F23 15 A; K1",
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:8",
+      "source": "MP2",
+      "group": "X11",
+      "key": "8",
+      "ru": "Задний ход",
+      "pin": 8,
+      "maxA": 4,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:9",
+      "source": "MP2",
+      "group": "X11",
+      "key": "9",
+      "ru": "Клемма 30",
+      "pin": 9,
+      "maxA": 10,
+      "notes": "F5 20 A",
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:10",
+      "source": "MP2",
+      "group": "X11",
+      "key": "10",
+      "ru": "Резерв",
+      "pin": 10,
+      "maxA": null,
+      "notes": "FF5.1 18/5; 1.5 mm²",
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:11",
+      "source": "MP2",
+      "group": "X11",
+      "key": "11",
+      "ru": "Резерв",
+      "pin": 11,
+      "maxA": null,
+      "notes": "FF5.1 18/6; 1.5 mm²",
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:12",
+      "source": "MP2",
+      "group": "X11",
+      "key": "12",
+      "ru": "Резерв",
+      "pin": 12,
+      "maxA": null,
+      "notes": "FF5.1 18/7; 1.5 mm²",
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:13",
+      "source": "MP2",
+      "group": "X11",
+      "key": "13",
+      "ru": "Масса 31",
+      "pin": 13,
+      "maxA": 10,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:14",
+      "source": "MP2",
+      "group": "X11",
+      "key": "14",
+      "ru": "CAN H к PSM",
+      "pin": 14,
+      "maxA": null,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:X11:15",
+      "source": "MP2",
+      "group": "X11",
+      "key": "15",
+      "ru": "CAN L к PSM",
+      "pin": 15,
+      "maxA": null,
+      "notes": null,
+      "locator": "p39",
+      "scope": "early MP2 training, not generic ISO12098 assignments",
+      "publish": false
+    },
+    {
+      "id": "MP2:component:LOAD",
+      "source": "MP2",
+      "group": "component",
+      "key": "LOAD",
+      "ru": "Распознавание и контроль ламп по потребляемому току",
+      "locator": "p38",
+      "publish": false
+    },
+    {
+      "id": "MP2:component:FLASH",
+      "source": "MP2",
+      "group": "component",
+      "key": "FLASH",
+      "ru": "Ускоренное мигание возможно при выявлении дефекта лампы",
+      "locator": "p38",
+      "publish": false
+    },
+    {
+      "id": "MP2:component:A64",
+      "source": "MP2",
+      "group": "component",
+      "key": "A64",
+      "ru": "FM, передняя часть под кабиной со стороны пассажира",
+      "locator": "p42",
+      "publish": false
+    },
+    {
+      "id": "MP2:component:A65",
+      "source": "MP2",
+      "group": "component",
+      "key": "A65",
+      "ru": "HM, справа на раме за задней осью",
+      "locator": "p42",
+      "publish": false
+    },
+    {
+      "id": "MP2:component:FM-SUPPLY",
+      "source": "MP2",
+      "group": "component",
+      "key": "FM-SUPPLY",
+      "ru": "Защита питания FM 80 А в описанном варианте",
+      "locator": "p42",
+      "publish": false
+    },
+    {
+      "id": "MP2:component:HM-SUPPLY",
+      "source": "MP2",
+      "group": "component",
+      "key": "HM-SUPPLY",
+      "ru": "Защита питания HM 60 А в описанном варианте",
+      "locator": "p42",
+      "publish": false
+    },
+    {
+      "id": "NET03:network:CAN3",
+      "source": "NET03",
+      "group": "network",
+      "key": "CAN3",
+      "ru": "CAN рамы",
+      "publish": false
+    },
+    {
+      "id": "NET03:network:CAN7",
+      "source": "NET03",
+      "group": "network",
+      "key": "CAN7",
+      "ru": "CAN прицепа PSM",
+      "publish": false
+    },
+    {
+      "id": "NET03:network:CAN8",
+      "source": "NET03",
+      "group": "network",
+      "key": "CAN8",
+      "ru": "CAN надстройки",
+      "publish": false
+    },
+    {
+      "id": "NET03:network:CAN11",
+      "source": "NET03",
+      "group": "network",
+      "key": "CAN11",
+      "ru": "CAN тормозной системы прицепа",
+      "publish": false
+    },
+    {
+      "id": "NET03:network:X13",
+      "source": "NET03",
+      "group": "network",
+      "key": "X13",
+      "ru": "Диагностический разъём",
+      "publish": false
+    },
+    {
+      "id": "NET03:network:A11",
+      "source": "NET03",
+      "group": "network",
+      "key": "A11",
+      "ru": "Блок тормозной системы BS",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:F9",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "F9",
+      "ru": "Диагностическая розетка",
+      "ratingA": 10,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:F15",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "F15",
+      "ru": "Прицеп, клемма 30",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:F16",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "F16",
+      "ru": "ABS прицепа, клемма 30",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:F25",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "F25",
+      "ru": "ABS прицепа, клемма 15",
+      "ratingA": 10,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:F31",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "F31",
+      "ru": "Стоп-сигнал прицепа",
+      "ratingA": 15,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:F1",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "F1",
+      "ru": "Тормоза, клемма 30.1",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:F30",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "F30",
+      "ru": "Тормоза, клемма 30.2",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:F26",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "F26",
+      "ru": "CPC/PSM, клемма 15",
+      "ratingA": 10,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:SCA:K6",
+      "source": "BA14",
+      "group": "SCA",
+      "key": "K6",
+      "ru": "Реле стоп-сигнала прицепа",
+      "ratingA": null,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F2",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F2",
+      "ru": "Диагностическая розетка",
+      "ratingA": 10,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F10",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F10",
+      "ru": "Стоп-сигнал прицепа/надстройки",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F16",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F16",
+      "ru": "ABS прицепа, клемма 15",
+      "ratingA": 10,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F25",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F25",
+      "ru": "ABS прицепа, клемма 30",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F26",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F26",
+      "ru": "Прицеп, клемма 30",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F1",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F1",
+      "ru": "Тормоза, клемма 30.1",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F37",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F37",
+      "ru": "Тормоза, клемма 30.2",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F40",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F40",
+      "ru": "CPC/PSM, клемма 15",
+      "ratingA": 10,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:F11",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "F11",
+      "ru": "PSM/холодильник, клемма 30",
+      "ratingA": 20,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "BA14:single-SAM:K6",
+      "source": "BA14",
+      "group": "single-SAM",
+      "key": "K6",
+      "ru": "Реле стоп-сигнала прицепа",
+      "ratingA": null,
+      "locator": "printed pp384–387",
+      "scope": "GM fuse panel variant must be identified; PDF screenshots unavailable",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:cable:1",
+      "source": "HALDEX",
+      "group": "cable",
+      "key": "1",
+      "ru": "Постоянный плюс",
+      "pin": 1,
+      "mm2": 4,
+      "color": "красный",
+      "scope": "Haldex EB+ cable only; not Mercedes wire colors",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:cable:2",
+      "source": "HALDEX",
+      "group": "cable",
+      "key": "2",
+      "ru": "Плюс от зажигания",
+      "pin": 2,
+      "mm2": 1.5,
+      "color": "чёрный",
+      "scope": "Haldex EB+ cable only; not Mercedes wire colors",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:cable:3",
+      "source": "HALDEX",
+      "group": "cable",
+      "key": "3",
+      "ru": "Возврат питания электроники",
+      "pin": 3,
+      "mm2": 1.5,
+      "color": "жёлтый",
+      "scope": "Haldex EB+ cable only; not Mercedes wire colors",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:cable:4",
+      "source": "HALDEX",
+      "group": "cable",
+      "key": "4",
+      "ru": "Возврат постоянного питания",
+      "pin": 4,
+      "mm2": 4,
+      "color": "коричневый",
+      "scope": "Haldex EB+ cable only; not Mercedes wire colors",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:cable:5",
+      "source": "HALDEX",
+      "group": "cable",
+      "key": "5",
+      "ru": "Цепь контрольной лампы",
+      "pin": 5,
+      "mm2": 1.5,
+      "color": "белый",
+      "scope": "Haldex EB+ cable only; not Mercedes wire colors",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:cable:6",
+      "source": "HALDEX",
+      "group": "cable",
+      "key": "6",
+      "ru": "CAN H",
+      "pin": 6,
+      "mm2": 1.5,
+      "color": "бело-зелёный",
+      "scope": "Haldex EB+ cable only; not Mercedes wire colors",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:cable:7",
+      "source": "HALDEX",
+      "group": "cable",
+      "key": "7",
+      "ru": "CAN L",
+      "pin": 7,
+      "mm2": 1.5,
+      "color": "бело-коричневый",
+      "scope": "Haldex EB+ cable only; not Mercedes wire colors",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:measurement:P30",
+      "source": "HALDEX",
+      "group": "measurement",
+      "key": "P30",
+      "ru": "Постоянная ветвь; проверка питания по процедуре Haldex",
+      "pair": "Power-A 1–4",
+      "condition": "зажигание выключено",
+      "value": "B+",
+      "scope": "supplier procedure only; not generic J1939 or Mercedes test limit; no lamp on CAN",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:measurement:P15-OFF",
+      "source": "HALDEX",
+      "group": "measurement",
+      "key": "P15-OFF",
+      "ru": "Коммутируемая ветвь",
+      "pair": "Power-A 2–3",
+      "condition": "зажигание выключено",
+      "value": "0 V",
+      "scope": "supplier procedure only; not generic J1939 or Mercedes test limit; no lamp on CAN",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:measurement:P15-ON",
+      "source": "HALDEX",
+      "group": "measurement",
+      "key": "P15-ON",
+      "ru": "Коммутируемая ветвь",
+      "pair": "Power-A 2–3",
+      "condition": "зажигание включено",
+      "value": "B+",
+      "scope": "supplier procedure only; not generic J1939 or Mercedes test limit; no lamp on CAN",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:measurement:CANH",
+      "source": "HALDEX",
+      "group": "measurement",
+      "key": "CANH",
+      "ru": "Около 2/3 B+, зависит от нагрузки и обмена",
+      "pair": "ISO7638 6–4",
+      "condition": "питание включено",
+      "value": "12–18 V typical",
+      "scope": "supplier procedure only; not generic J1939 or Mercedes test limit; no lamp on CAN",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:measurement:CANL",
+      "source": "HALDEX",
+      "group": "measurement",
+      "key": "CANL",
+      "ru": "Около 1/3 B+, зависит от нагрузки и обмена",
+      "pair": "ISO7638 7–4",
+      "condition": "питание включено",
+      "value": "6–10 V typical",
+      "scope": "supplier procedure only; not generic J1939 or Mercedes test limit; no lamp on CAN",
+      "publish": false
+    },
+    {
+      "id": "HALDEX:measurement:CONT",
+      "source": "HALDEX",
+      "group": "measurement",
+      "key": "CONT",
+      "ru": "Не допустимое сопротивление контакта под нагрузкой",
+      "pair": "кабель ISO7638–Power-A",
+      "condition": "обесточен и отсоединён",
+      "value": "<5 Ω supplier continuity criterion",
+      "scope": "supplier procedure only; not generic J1939 or Mercedes test limit; no lamp on CAN",
+      "publish": false
+    },
+    {
+      "id": "GEN5:component:X102.15",
+      "source": "GEN5",
+      "group": "component",
+      "key": "X102.15",
+      "ru": "24В, 15 контактов",
+      "documents": [
+        "PE31.19-W-2006F",
+        "PE00.19-W-2150FK",
+        "PE54.18-W-2200F",
+        "PE54.21-W-2164F",
+        "PE54.21-W-2172F",
+        "PE82.88-W-2000F"
+      ],
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "GEN5:component:X102a.15",
+      "source": "GEN5",
+      "group": "component",
+      "key": "X102a.15",
+      "ru": "Вторая 15-контактная розетка",
+      "documents": [
+        "PE54.21-W-2164F"
+      ],
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "GEN5:component:X103.7",
+      "source": "GEN5",
+      "group": "component",
+      "key": "X103.7",
+      "ru": "ABS, 7 контактов",
+      "documents": [
+        "PE54.21-W-2164F",
+        "PE00.19-W-2150FN",
+        "PE31.19-W-2006F",
+        "PE42.25-W-2003F"
+      ],
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "GEN5:component:X103a.5",
+      "source": "GEN5",
+      "group": "component",
+      "key": "X103a.5",
+      "ru": "ABS, 5 контактов",
+      "documents": [
+        "PE54.21-W-2164F",
+        "PE31.19-W-2006F"
+      ],
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "GEN5:component:X83.15",
+      "source": "GEN5",
+      "group": "component",
+      "key": "X83.15",
+      "ru": "Соединение надстройки кабина–рама",
+      "documents": [
+        "PE54.21-W-2162FA",
+        "PE54.18-W-2200F",
+        "PE54.65-W-2102F",
+        "PE82.10-W-2410F",
+        "PE82.10-W-2410FA"
+      ],
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "GEN5:component:X100.16",
+      "source": "GEN5",
+      "group": "component",
+      "key": "X100.16",
+      "ru": "Диагностическая розетка",
+      "documents": [
+        "PE00.19-W-2150FM",
+        "PE07.16-W-2002FE",
+        "PE07.16-W-2002FG",
+        "PE54.21-W-2136F",
+        "PE54.21-W-2163FA",
+        "PE54.22-W-2001F",
+        "PE82.85-W-2111F"
+      ],
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "GEN5SOCKET:document:PE31.19-W-2006F",
+      "source": "GEN5SOCKET",
+      "group": "document",
+      "key": "PE31.19-W-2006F",
+      "ru": "Схема розеток",
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "GEN5POWER:document:PE54.21-W-2164F",
+      "source": "GEN5POWER",
+      "group": "document",
+      "key": "PE54.21-W-2164F",
+      "ru": "Распределитель питания рамы",
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "GEN5CAN:document:PE00.19-W-2150FN",
+      "source": "GEN5CAN",
+      "group": "document",
+      "key": "PE00.19-W-2150FN",
+      "ru": "Схема CAN",
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:F9",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "F9",
+      "ru": "ABS прицепа клемма 30, держатель A3",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:F18",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "F18",
+      "ru": "ABS прицепа клемма 15, держатель A2",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:F33",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "F33",
+      "ru": "Дополнительные поворотники 12/24 В, A3",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:F50",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "F50",
+      "ru": "Питание 15-контактной розетки 24 В, A2",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:X11",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "X11",
+      "ru": "15 контактов; назначение ABS в индексе требует уточнения",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:X11.1",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "X11.1",
+      "ru": "15 контактов за кабиной; спорная маркировка ABS",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:X12",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "X12",
+      "ru": "7-контактная ABS розетка",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:X12.1",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "X12.1",
+      "ru": "7-контактная ABS розетка за кабиной",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:X35",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "X35",
+      "ru": "13 контактов 12 В",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:X35.1",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "X35.1",
+      "ru": "13 контактов 12 В за кабиной",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:A36",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "A36",
+      "ru": "Модуль дополнительных поворотников 12 В",
+      "doc": "PE31.19-W-2000AD",
+      "condition": "body 972.899",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:K10",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "K10",
+      "ru": "Реле отключения ABS прицепа",
+      "doc": "PE31.19-W-2000AC",
+      "condition": "index model scope, no body condition shown",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    },
+    {
+      "id": "ATEGO:component:Y23",
+      "source": "ATEGO",
+      "group": "component",
+      "key": "Y23",
+      "ru": "Электропневматический клапан управления прицепом",
+      "doc": "PE42.25-W-2001DA",
+      "condition": "index model scope, no body condition shown",
+      "ratingA": null,
+      "diagramReviewed": false,
+      "publish": false
+    }
+  ],
+  "triage": [
+    {
+      "id": "triage:no-abs",
+      "symptom": "Нет питания EBS",
+      "refs": [
+        "GM08:X25:2",
+        "GM08:X25:5",
+        "GM08:X25:6",
+        "HALDEX:measurement:P30",
+        "HALDEX:measurement:P15-ON"
+      ],
+      "checks": "Разделить постоянное и коммутируемое питание, сверить конкретный GM и обе массы. Не объединять цепи.",
+      "publish": false
+    },
+    {
+      "id": "triage:mp4",
+      "symptom": "Нет питания ABS на MP4",
+      "refs": [
+        "BA14:SCA:F16",
+        "BA14:SCA:F25",
+        "BA14:single-SAM:F16",
+        "BA14:single-SAM:F25"
+      ],
+      "checks": "Сначала опознать тип панели. Одинаковые номера имеют противоположные функции.",
+      "publish": false
+    },
+    {
+      "id": "triage:no-comm",
+      "symptom": "Питание есть, EBS не отвечает",
+      "refs": [
+        "NET03:network:CAN11",
+        "NET03:network:CAN7",
+        "HALDEX:cable:6",
+        "HALDEX:cable:7"
+      ],
+      "checks": "Отличить CAN ISO11992 от PSM и CAN рамы; проверить пригодность адаптера, кабель и штатную топологию.",
+      "publish": false
+    },
+    {
+      "id": "triage:light",
+      "symptom": "Нет всех фонарей",
+      "refs": [
+        "GM08:X25:3",
+        "MP2:X11:4",
+        "MP2:X11:13"
+      ],
+      "checks": "Проверить предусмотренную схему питания и возврата; раздельно проверить тягач, кабель и прицеп.",
+      "publish": false
+    },
+    {
+      "id": "triage:stop",
+      "symptom": "Нет стоп-сигналов прицепа",
+      "refs": [
+        "GM08:X25:12",
+        "BA14:SCA:F31",
+        "BA14:single-SAM:F10"
+      ],
+      "checks": "Уточнить поколение и тип панели; проверять по штатной цепи без перемычек.",
+      "publish": false
+    },
+    {
+      "id": "triage:left",
+      "symptom": "Не горят габариты слева",
+      "refs": [
+        "GM08:X25:13",
+        "MP2:X11:5"
+      ],
+      "checks": "Сверить сторону и нагрузку, осмотреть контакты и жгут; не подавать питание на неизвестный выход.",
+      "publish": false
+    },
+    {
+      "id": "triage:right",
+      "symptom": "Не горят габариты справа",
+      "refs": [
+        "GM08:X25:1",
+        "MP2:X11:6"
+      ],
+      "checks": "Сверить сторону и нагрузку, осмотреть контакты и жгут; исключить неверное исполнение.",
+      "publish": false
+    },
+    {
+      "id": "triage:indicator",
+      "symptom": "Ускоренно мигает указатель",
+      "refs": [
+        "MP2:component:LOAD",
+        "MP2:component:FLASH",
+        "GM08:X25:4",
+        "GM08:X25:10"
+      ],
+      "checks": "Сопоставить тип лампы, фактическую нагрузку и индикацию. Не добавлять случайный резистор.",
+      "publish": false
+    },
+    {
+      "id": "triage:break",
+      "symptom": "Пропадает связь при движении",
+      "refs": [
+        "GM07:legend:X1.3",
+        "GM07:legend:X2.3",
+        "GM07:legend:X6.1"
+      ],
+      "checks": "Осмотреть участки гибкого жгута при безопасно обездвиженной машине; конкретные промежуточные пины по VIN-схеме.",
+      "publish": false
+    },
+    {
+      "id": "triage:gen5",
+      "symptom": "Нет связи на Gen5",
+      "refs": [
+        "GEN5:component:X103.7",
+        "GEN5:component:X103a.5",
+        "GEN5CAN:document:PE00.19-W-2150FN"
+      ],
+      "checks": "Разделить пяти- и семиконтактную розетки; найти применимую схему по комплектации. Не считать индекс подтверждением маршрута.",
+      "publish": false
+    },
+    {
+      "id": "triage:diag",
+      "symptom": "Не подключается диагностический прибор",
+      "refs": [
+        "GEN5:component:X100.16",
+        "BA14:SCA:F9",
+        "BA14:single-SAM:F2"
+      ],
+      "checks": "Проверить штатный диагностический порт и его питание, а не световую розетку.",
+      "publish": false
+    },
+    {
+      "id": "triage:atego",
+      "symptom": "Отсутствует питание ABS на кузове 972.899",
+      "refs": [
+        "ATEGO:component:F9",
+        "ATEGO:component:F18",
+        "ATEGO:component:X12.1"
+      ],
+      "checks": "Подтвердить точное исполнение кузова; не переносить схему GM Actros.",
+      "publish": false
+    },
+    {
+      "id": "triage:repeat",
+      "symptom": "Повторно перегорает защита",
+      "refs": [
+        "GM08:X25:2",
+        "GM08:X25:5",
+        "GM08:X25:6"
+      ],
+      "checks": "Локализовать ветвь обесточенного жгута по заводской схеме. Не увеличивать номинал защиты.",
+      "publish": false
+    },
+    {
+      "id": "triage:wrongpins",
+      "symptom": "Перепутаны 15-pin и EBS",
+      "refs": [
+        "MP2:X11:14",
+        "MP2:X11:15",
+        "HALDEX:cable:6",
+        "HALDEX:cable:7"
+      ],
+      "checks": "Назначение и уровень шины различаются; не подключать CAN-адаптер до идентификации разъёма и интерфейса.",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "No exact MP3 VIN or full wiring route confirmed; 2008 manual is a candidate, not universal MP3 fitment.",
+    "MP4 SCA versus single SAM assignments kept separate; source PDF screenshots failed.",
+    "No wiring drawing image verified; WIS indexes only.",
+    "Atego body 972.899 limited scope; Axor/Econic evidence not added without confirmed source.",
+    "Source rights and complete corpus dedup pending; no automatic import or live diagnostic commands.",
+    "No brake activation, bypass, unapproved load test or universal resistance threshold."
+  ]
+}

@@ -137,8 +137,18 @@ export const GUEST_CUSTOMER_DESTINATIONS: Readonly<Record<GuestAction,string>> =
   tech:'#/techbase/driver', garage:'#/garage',
   training:'#/training', trakbot:'#/trakbot'
 };
-export function guestCustomerDestination(service: string | null | undefined): string | null {
+// A public-map station is an untrusted, read-only route hint. Only a
+// canonical UUID may become a station path; never accept arbitrary redirects.
+export function guestMapStationChoice(id:string|null|undefined):string|undefined {
+  return typeof id==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+    ? 'map-'+id.toLowerCase() : undefined;
+}
+export function guestCustomerDestination(service: string | null | undefined, choice?:string|null): string | null {
   if (!service || !Object.prototype.hasOwnProperty.call(GUEST_CUSTOMER_DESTINATIONS,service)) return null;
+  if(service==='sto' && typeof choice==='string' && choice.startsWith('sto/map-')){
+    const valid=guestMapStationChoice(choice.slice('sto/map-'.length));
+    if(valid)return '#/services/'+valid.slice(4)+'/public-map';
+  }
   return GUEST_CUSTOMER_DESTINATIONS[service as GuestAction];
 }
 export function rememberGuestAction(service: GuestAction, item?: string) {

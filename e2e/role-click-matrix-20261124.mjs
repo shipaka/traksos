@@ -1,6 +1,6 @@
 // Actual clicks through the approved cabinets, on the local synthetic visual server.
 // Run after owner20-cabinet-evidence and approved-pc-courier-real, which create fixtures.
-// No order, payment, or delivery is submitted. Logout touches synthetic sessions only.
+// No order, payment, or delivery is submitted. Logout and reversible station admission changes touch synthetic local fixtures only.
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {expectedTabs,assertRoleTabs,assertActiveTab,assertRoleMenu,desktopActions,assertDesktopActions} from './role-click-contract.mjs';
@@ -126,6 +126,39 @@ async function openMobileMenu(page,assertClean){
   }
   return menu;
 }
+// The actual mounted station control must change server state, not just its label.
+// This is a local synthetic account; restore its original status even if a UI assertion fails.
+async function assertStationAdmission(page,token,assertClean){
+  const endpoint='/api/base/availability';
+  const initial=await api(endpoint,'GET',undefined,token);
+  if(typeof initial.paused!=='boolean')throw Error('Station fixture has no confirmed admission state');
+  const control=page.getByLabel('Доступность СТО для новых записей',{exact:true});
+  await control.waitFor({state:'visible',timeout:15000});
+  if(await control.count()!==1)throw Error('Duplicate station admission controls');
+  const button=paused=>control.getByRole('button',{name:paused?/Статус · Приём приостановлен/:/Статус · Приём разрешён/});
+  const toggle=async(from,to)=>{
+    await button(from).click();
+    await control.getByRole('button',{name:to?'Приостановить приём':'Разрешить новые записи',exact:true}).click();
+    await button(to).waitFor({state:'visible',timeout:15000});
+    await page.waitForFunction(()=>!document.querySelector('[aria-label="Доступность СТО для новых записей"] button')?.disabled,undefined,{timeout:15000});
+    const actual=await api(endpoint,'GET',undefined,token);
+    if(actual.paused!==to||actual.hours!==initial.hours||actual.verification!==initial.verification)
+      throw Error('Station admission UI does not match server, or unrelated settings changed');
+    await assertClean('station admission '+to);
+  };
+  try{
+    await toggle(initial.paused,!initial.paused);
+    await toggle(!initial.paused,initial.paused);
+  }finally{
+    const actual=await api(endpoint,'GET',undefined,token);
+    if(actual.paused!==initial.paused){
+      // Cleanup only. A failed UI assertion remains a failure.
+      await api(endpoint,'PUT',{paused:initial.paused},token);
+      if((await api(endpoint,'GET',undefined,token)).paused!==initial.paused)
+        throw Error('Could not restore synthetic station admission fixture');
+    }
+  }
+}
 try{
  for(const [role,phone,pass,mode] of cases){
   for(const surface of surfaces){
@@ -171,6 +204,11 @@ try{
     if(surface.name==='mobile-browser'){
       await acceptBrowserCookie(page,home,assertClean);
       result.cookieConsentPersisted=true;
+    }
+    if(mode==='service'){
+      await assertStationAdmission(page,token,assertClean);
+      result.stationAdmissionRoundTrip=true;
+      result.clicked.push('station-admission:pause-resume');
     }
     if(surface.width===390){
       assertRoleTabs(mode,await linksOf(page.locator('.tabbar a')));

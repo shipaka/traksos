@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / Mercedes Mini reference wave 29 acm-delta",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "ACM",
+      "variant": "MB_WIS_ACM_BM963_964",
+      "code": "B30C1F",
+      "description": "DPF засорён или заблокирован (SI49.20-W-0032A, 2016)",
+      "source": "https://emdi.app/en/documents/si4920w0032a",
+      "locator": "MercedesAcmServiceReference.kt / MB_WIS_ACM_BM963_964 / B30C1F",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "ACM",
+      "variant": "MB_WIS_ACM_BM963_964",
+      "code": "B30C14",
+      "description": "B37 давление перед DOC: сигнал недостоверен (SI49.20-W-0032A, 2016)",
+      "source": "https://emdi.app/en/documents/si4920w0032a",
+      "locator": "MercedesAcmServiceReference.kt / MB_WIS_ACM_BM963_964 / B30C14",
+      "evidence": "candidate"
+    }
+  ]
+}

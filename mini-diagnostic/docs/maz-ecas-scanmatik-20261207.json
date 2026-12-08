@@ -1,0 +1,1058 @@
+{
+  "schemaVersion": 1,
+  "maker": "МАЗ",
+  "stage": "ECAS and ECU source audit",
+  "runtimeImportAllowed": false,
+  "hardwareVerified": false,
+  "activeCommandsAllowed": false,
+  "publish": false,
+  "sources": {
+    "scanmatik": {
+      "url": "https://www.scanmatik.ru/applicability/scanmatik2/MAZ_2.pdf",
+      "version": "2.22.4",
+      "review": "page images 1–2 reviewed; page 3 empty"
+    },
+    "dealer": {
+      "url": "https://mazprice.ru/articles/diagnostika-i-vozmozhnye-povrezhdeniya-ecas",
+      "review": "HTML table inspected"
+    },
+    "manualText": {
+      "url": "https://mazcom.ru/upload/iblock/af0/af0c0b74676b3a62d317906a92c38d2d.pdf#page=179",
+      "document": "6430-3902002 РЭ, часть 2",
+      "review": "indexed text 54.31-04/05; PDF image unavailable; hold until visual verification"
+    }
+  },
+  "ecuIndex": [
+    {
+      "id": "maz-ecu-1",
+      "system": "ENGINE",
+      "name": "Элара 50.3763 Евро3",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-2",
+      "system": "ENGINE",
+      "name": "M230.E3",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-3",
+      "system": "ENGINE",
+      "name": "Абит M240",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-4",
+      "system": "ENGINE",
+      "name": "Абит/Ителма МД22",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-5",
+      "system": "ENGINE",
+      "name": "EDC7UC31 ММЗ-245.7E3 P_765",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-6",
+      "system": "ENGINE",
+      "name": "EDC7UC31 ММЗ-245.7E4 P_986",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-7",
+      "system": "ENGINE",
+      "name": "EDC7UC31 ЯМЗ-650/651/534/536",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-8",
+      "system": "ENGINE",
+      "name": "EDC17CV44/54 Weichai WP",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-9",
+      "system": "ENGINE",
+      "name": "Cummins CM2150/CM2220",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-10",
+      "system": "ENGINE",
+      "name": "Daimler MR EURO3",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-11",
+      "system": "ENGINE",
+      "name": "Daimler MR EURO4/5",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-12",
+      "system": "ENGINE",
+      "name": "Daimler MR CNG",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-13",
+      "system": "ENGINE",
+      "name": "Weichai WISE15C WP10H",
+      "page": 1,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-14",
+      "system": "BRAKES",
+      "name": "WABCO ABS-D/E (KWP2000)",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": "KWP2000",
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-15",
+      "system": "BRAKES",
+      "name": "WABCO ABS E+ E4/E8 (CAN)",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": "CAN",
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-16",
+      "system": "BRAKES",
+      "name": "WABCO EBS3",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-17",
+      "system": "BRAKES",
+      "name": "Knorr-Bremse ABS 6",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-18",
+      "system": "BRAKES",
+      "name": "ЭКРАН ЭБК АДЮИ",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-19",
+      "system": "SUSPENSION",
+      "name": "WABCO ECAS 6x2",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-20",
+      "system": "SUSPENSION",
+      "name": "WABCO ECAS Truck JED677",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-21",
+      "system": "SUSPENSION",
+      "name": "ЭКРАН БЭУП АДЮИ.452925.002",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-22",
+      "system": "SUSPENSION",
+      "name": "Knorr-Bremse ELC 5",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-23",
+      "system": "AFTERTREATMENT",
+      "name": "SCR Detronic MGS",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-24",
+      "system": "AFTERTREATMENT",
+      "name": "SCR Emitec GEN3",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-25",
+      "system": "VEHICLE_CONTROL",
+      "name": "ADM2",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-26",
+      "system": "VEHICLE_CONTROL",
+      "name": "ADM3",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-27",
+      "system": "VEHICLE_CONTROL",
+      "name": "CPC/FR (CPC1)",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-28",
+      "system": "VEHICLE_CONTROL",
+      "name": "CPC4-IMO-ECAN",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    },
+    {
+      "id": "maz-ecu-29",
+      "system": "ENGINE",
+      "name": "FLA",
+      "page": 2,
+      "source": "scanmatik",
+      "modelFitment": null,
+      "protocolHint": null,
+      "scope": "Только индекс стороннего сканера; не доказательство совместимости Mini."
+    }
+  ],
+  "dtcCandidates": [
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "0-1",
+      "description": "Блок управления: сбой настройки уровня или внутренний дефект",
+      "card": "ecu",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "0-2",
+      "description": "Блок управления: сбой настройки уровня или внутренний дефект",
+      "card": "ecu",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "0-3",
+      "description": "Блок управления: сбой настройки уровня или внутренний дефект",
+      "card": "ecu",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "0-4",
+      "description": "Блок управления: сбой настройки уровня или внутренний дефект",
+      "card": "ecu",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "0-5",
+      "description": "Блок управления: сбой настройки уровня или внутренний дефект",
+      "card": "ecu",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "0-6",
+      "description": "Блок управления: сбой настройки уровня или внутренний дефект",
+      "card": "ecu",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "1-0",
+      "description": "Датчик высоты: разрыв цепи либо контакт с положительным питанием",
+      "card": "sensor",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "1-1",
+      "description": "Датчик высоты: разрыв цепи либо контакт с положительным питанием",
+      "card": "sensor",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "1-2",
+      "description": "Датчик высоты: разрыв цепи либо контакт с положительным питанием",
+      "card": "sensor",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "1-4",
+      "description": "Датчик высоты: замыкание на массу",
+      "card": "sensor",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "1-5",
+      "description": "Датчик высоты: замыкание на массу",
+      "card": "sensor",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "1-6",
+      "description": "Датчик высоты: замыкание на массу",
+      "card": "sensor",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "2-0",
+      "description": "Клапанный модуль: разрыв цепи либо контакт с положительным питанием",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "2-1",
+      "description": "Клапанный модуль: разрыв цепи либо контакт с положительным питанием",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "2-2",
+      "description": "Клапанный модуль: разрыв цепи либо контакт с положительным питанием",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "2-3",
+      "description": "Клапанный модуль: разрыв цепи либо контакт с положительным питанием",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "2-4",
+      "description": "Клапанный модуль: разрыв цепи либо контакт с положительным питанием",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "3-0",
+      "description": "Клапанный модуль: замыкание на массу",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "3-1",
+      "description": "Клапанный модуль: замыкание на массу",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "3-2",
+      "description": "Клапанный модуль: замыкание на массу",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "3-3",
+      "description": "Клапанный модуль: замыкание на массу",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "3-4",
+      "description": "Клапанный модуль: замыкание на массу",
+      "card": "valve",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "4-0",
+      "description": "Датчик высоты: сигнал вне допуска при подъёме",
+      "card": "height",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "4-1",
+      "description": "Датчик высоты: сигнал вне допуска при подъёме",
+      "card": "height",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "4-2",
+      "description": "Датчик высоты: сигнал вне допуска при подъёме",
+      "card": "height",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "4-4",
+      "description": "Датчик высоты: сигнал вне допуска при опускании",
+      "card": "height",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "4-5",
+      "description": "Датчик высоты: сигнал вне допуска при опускании",
+      "card": "height",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "4-6",
+      "description": "Датчик высоты: сигнал вне допуска при опускании",
+      "card": "height",
+      "rangeMeaning": true,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "1-1",
+      "description": "Датчик высоты: короткое на положительное питание",
+      "card": "sensor",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "1-2",
+      "description": "Датчик высоты: разрыв или короткое на массу",
+      "card": "sensor",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "2-1",
+      "description": "Впускной клапан AV: короткое на положительное питание",
+      "card": "valve",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "2-2",
+      "description": "Впускной клапан AV: короткое на массу",
+      "card": "valve",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "2-3",
+      "description": "Впускной клапан AV: разрыв катушки",
+      "card": "valve",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "3-1",
+      "description": "Управляющий клапан EV: короткое на положительное питание",
+      "card": "valve",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "3-2",
+      "description": "Управляющий клапан EV: короткое на массу",
+      "card": "valve",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "3-3",
+      "description": "Управляющий клапан EV: разрыв катушки",
+      "card": "valve",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "4-2",
+      "description": "Слишком высокое питание; проверить регулятор",
+      "card": "supply",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "4-3",
+      "description": "Слишком низкое питание; проверить АКБ и защитные цепи",
+      "card": "supply",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "4-7",
+      "description": "Несовпадение контрольной суммы EPROM",
+      "card": "memory",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "4-8",
+      "description": "Несовпадение контрольной суммы ПО",
+      "card": "memory",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "5-1",
+      "description": "Цепь индикатора Warning: разрыв или короткое на массу",
+      "card": "lamp",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "5-3",
+      "description": "Цепь индикатора отказа: разрыв или короткое на массу",
+      "card": "lamp",
+      "rangeMeaning": false,
+      "format": "two_group_blink",
+      "source": [
+        "dealer",
+        "manualText"
+      ],
+      "manualSection": "54.31-04",
+      "exactEcuPart": null,
+      "publish": false,
+      "verifiedOnVehicle": false
+    }
+  ],
+  "nonFault": [
+    {
+      "family": "MAZ_ECAS_WABCO_BLINK",
+      "code": "0-0"
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "0-0"
+    }
+  ],
+  "repairCards": {
+    "ecu": [
+      "Проверить питание и массу блока под нагрузкой, состояние разъёмов; сверить артикул и процедуру калибровки по заводскому РЭ. Не менять блок по одному коду."
+    ],
+    "sensor": [
+      "Обезопасить подвеску механическими опорами, обесточить по РЭ. Осмотреть тягу датчика, крепёж и разъём. Сверить цепи с точной схемой, измерить отдельно жгут и датчик по нормам его артикула."
+    ],
+    "valve": [
+      "Зафиксировать кузов механическими опорами, исключить движение подвески и стравить давление по РЭ. Проверить разъём, жгут и обмотку при отключённом питании; номинал взять по артикулу клапана."
+    ],
+    "height": [
+      "Не работать под неподдерживаемой рамой. Проверить рычаг датчика, механическое ограничение хода, утечки и корректность показаний по РЭ; не запускать калибровку до устранения механической причины."
+    ],
+    "supply": [
+      "Проверить АКБ, зарядную систему, предохранители и падение напряжения по плюсу и массе до блока. Сопоставить результаты с требованиями конкретного исполнения."
+    ],
+    "memory": [
+      "Сохранить идентификацию и ошибки; проверить стабильность питания и массу. Не перепрошивать и не менять блок без проверки заводской процедуры."
+    ],
+    "lamp": [
+      "Проверить питание панели, лампу и провод до блока по схеме комплектации; не шунтировать выход ЭБУ."
+    ]
+  },
+  "heldMeasurements": [
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "4-2",
+      "condition": "above",
+      "value": 31.5,
+      "unit": "V",
+      "kind": "fault detection threshold, not expected supply",
+      "publish": false
+    },
+    {
+      "family": "MAZ_ECAS_EKRAN_BLINK",
+      "code": "4-3",
+      "condition": "below",
+      "value": 18,
+      "unit": "V",
+      "kind": "fault detection threshold, not expected supply",
+      "publish": false
+    },
+    {
+      "family": "MAZ_ECAS",
+      "min": 690,
+      "max": 820,
+      "unit": "kPa",
+      "kind": "manual symptom-specific reservoir pressure; variant verification pending",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "WABCO group ranges retain shared meanings; no individual sensor/channel assignment inferred.",
+    "Do not translate blink codes into SPN/FMI or apply to ECAS JED677 without exact evidence.",
+    "No ECU pinout, winding resistance, model fitment or live support inferred.",
+    "Review rights, all canonical/queued packs, manual page image and ECU revision before import."
+  ]
+}

@@ -4,7 +4,7 @@ import java.security.MessageDigest
 
 // Deterministic transport of research data, never a publication approval or a signature.
 object TechBaseSnapshotJson {
-    private fun quote(value: String): String = buildString {
+    internal fun quote(value: String): String = buildString {
         append('"')
         for (c in value) when(c) {
             '"' -> append("\\\"")
@@ -22,9 +22,9 @@ object TechBaseSnapshotJson {
     fun encodeWithRepair(rows:List<TruckReferenceExportRow>):ByteArray=encodeInternal(rows,true)
 
     private fun encodeInternal(rows: List<TruckReferenceExportRow>,includeRepair:Boolean): ByteArray {
-        require(rows.size in 1..100000)
+        require(rows.size in 1..100000) { "Snapshot row count ${rows.size} outside 1..100000" }
         val sorted = rows.sortedWith(compareBy({ it.family }, { it.format }, { it.code }))
-        require(sorted.distinctBy { Triple(it.family,it.format,it.code) }.size == sorted.size)
+        require(sorted.distinctBy { Triple(it.family,it.format,it.code) }.size == sorted.size) { "Duplicate snapshot composite key" }
         val result = buildString {
             append("{\"schema\":").append(if(includeRepair)2 else 1).append(",\"publication\":\"research_only\",\"rowCount\":")
             append(sorted.size).append(",\"rows\":[")
@@ -38,7 +38,9 @@ object TechBaseSnapshotJson {
                 append(",\"scope\":").append(quote(row.scope))
                 if(includeRepair){
                     append(",\"repair\":")
-                    val r=MiniRepairSnapshotBridge.forRow(row)
+                    val r=try { MiniRepairSnapshotBridge.forRow(row) } catch (e:IllegalArgumentException) {
+                        throw IllegalArgumentException("Repair export failed for ${row.family}/${row.format}/${row.code}",e)
+                    }
                     if(r==null)append("null") else{
                         append("{\"scope\":").append(quote(r.scope))
                         append(",\"location\":").append(quote(r.location))
@@ -58,7 +60,11 @@ object TechBaseSnapshotJson {
             }
             append("]}\n")
         }.toByteArray(Charsets.UTF_8)
-        require(result.size <= 32 * 1024 * 1024)
+        // Local research v2 includes authored repair guidance. The signed/download package limit is separate.
+        val maxBytes = (if (includeRepair) 64 else 32) * 1024 * 1024
+        require(result.size <= maxBytes) {
+            "Snapshot schema ${if(includeRepair)2 else 1}: ${result.size} bytes for ${sorted.size} rows exceeds $maxBytes-byte bound"
+        }
         return result
     }
 

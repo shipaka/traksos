@@ -38,6 +38,7 @@ const apiStub=`
     m.calls.push(rec);
     return new Promise((resolve,reject)=>m.pending.push({...rec,resolve,reject}));
   }
+  export const getToken=()=>window.__supportMock.token;
   export const get=path=>call('GET',path);
   export const post=(path,body)=>call('POST',path,body);
   export const fmtTime=value=>String(value||'');
@@ -54,21 +55,22 @@ const bundle=await build({
       import React,{useState} from 'react';
       import {createRoot} from 'react-dom/client';
       import {TestContext} from './web/src/ui.tsx';
-      import {SupportThread,SupportQueue,SupportList,SupportNew,Notifications} from './web/src/screens/support.tsx';
-      window.__supportMock={calls:[],pending:[],listeners:[]};
+      import {SupportThread,SupportQueue,SupportList,SupportNew,Notifications,useUnread} from './web/src/screens/support.tsx';
+      window.__supportMock={calls:[],pending:[],listeners:[],token:'account-A'};
+      function Badge(){const count=useUnread();return <output aria-label="Непрочитанные">{count}</output>;}
       function App(){
         const [me,setMe]=useState({id:'account-A',roles:['client']});
         const [mode,setMode]=useState('client');
         const [view,setView]=useState('thread');
         const [ticket,setTicket]=useState('ticket-1');
-        Object.assign(window,{__setSupportMe:setMe,__setSupportMode:setMode,
+        Object.assign(window,{__setSupportMe:me=>{window.__supportMock.token=me?.id??null;setMe(me);},__setSupportMode:setMode,
           __setSupportView:setView,__setSupportTicket:setTicket,
           __emitSupport:event=>window.__supportMock.listeners.forEach(fn=>fn(event))});
         return <TestContext.Provider value={{me,mode}}>
           {view==='thread'?<SupportThread id={ticket}/>:
           view==='queue'?<SupportQueue/>:
           view==='new'?<SupportNew/>:
-          view==='list'?<SupportList/>:<Notifications/>}
+          view==='list'?<SupportList/>:view==='badge'?<Badge/>:<Notifications/>}
         </TestContext.Provider>;
       }
       createRoot(document.getElementById('root')).render(<App/>);
@@ -81,11 +83,12 @@ const bundle=await build({
     name:'synthetic-support-transport',
     setup(b){
       b.onResolve({filter:/./},arg=>{
+        if(arg.path==='../native.ts')return {path:'native',namespace:'support-stub'};
         if(arg.path==='../ui.tsx'||arg.path==='./web/src/ui.tsx')return {path:'ui',namespace:'support-stub'};
         if(arg.path==='../api.ts'||arg.path==='./web/src/api.ts')return {path:'api',namespace:'support-stub'};
       });
       b.onLoad({filter:/./,namespace:'support-stub'},arg=>({resolveDir:process.cwd(),
-        contents:arg.path==='ui'?uiStub:apiStub,loader:arg.path==='ui'?'tsx':'js',
+        contents:arg.path==='ui'?uiStub:arg.path==='native'?'export const native={isApp:false};':apiStub,loader:arg.path==='ui'?'tsx':'js',
       }));
     },
   }],
@@ -102,7 +105,12 @@ const browser=await chromium.launch();
 try{
   const page=await browser.newPage({viewport:{width:390,height:844},locale:'ru-RU'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.setContent('<!doctype html><html lang="ru"><body><div id="root"></div></body></html>');
+  // A fulfilled loopback document supplies a secure context without real network.
+  await page.route('**/*',route=>route.request().url()==='http://localhost:8765/'
+    ?route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="ru"><body><div id="root"></div></body></html>'})
+    :route.abort());
+  await page.goto('http://localhost:8765/');
+  assert(await page.evaluate(()=>isSecureContext&&typeof crypto.randomUUID==='function'),'Secure UUID fixture required');
   await page.addScriptTag({content:js});
   const counts=(method,path)=>page.evaluate(({method,path})=>
     window.__supportMock.pending.filter(x=>x.method===method&&x.path===path).length,{method,path});
@@ -164,7 +172,38 @@ try{
   assert(await counts('POST',closePath)===1,'Double close made duplicate POST calls');
   await finish('POST',closePath,0,'resolve',ticket('PRIVATE-ACCOUNT-C','closed'));
   await wait('GET',thread,6);
-  await finish('GET',thread,5,'resolve',ticket('PRIVATE-ACCOUNT-C','closed'));
+  // A confirmed close must not reopen actions while the follow-up GET is delayed.
+  await page.getByRole('button',{name:'Новое обращение'}).waitFor();
+  assert(await closing.count()===0&&await compose.count()===0,'Confirmed closure still allows writes');
+  await finish('GET',thread,5,'reject','refresh offline');
+  await page.getByRole('button',{name:'Повторить обновление переписки'}).click();
+  await wait('GET',thread,7);
+  await finish('GET',thread,6,'resolve',ticket('PRIVATE-ACCOUNT-C','open'));
+  await page.getByRole('button',{name:'Новое обращение'}).waitFor();
+  assert(await closing.count()===0&&await compose.count()===0,'Stale read revived closed ticket actions');
+  assert(await counts('POST',closePath)===1,'Closure unexpectedly repeated');
+
+  // A successful earlier send cannot erase a newly typed draft.
+  await page.evaluate(()=>window.__setSupportMe({id:'account-D',roles:['client']}));
+  await wait('GET',thread,8);
+  await finish('GET',thread,7,'resolve',ticket('PRIVATE-ACCOUNT-D'));
+  await page.getByText('PRIVATE-ACCOUNT-D').waitFor();
+  await compose.fill('First message');
+  await page.locator('.compose button[type=submit]').click();
+  await wait('POST',postPath,2);
+  await compose.fill('Next draft while sending');
+  await finish('POST',postPath,1,'resolve',{ok:true});
+  await wait('GET',thread,9);
+  await finish('GET',thread,8,'resolve',ticket('First message'));
+  await page.getByText('First message',{exact:true}).waitFor();
+  assert(await compose.inputValue()==='Next draft while sending','Successful old send discarded new draft');
+  await page.locator('.compose button[type=submit]').click();
+  await wait('POST',postPath,3);
+  await finish('POST',postPath,2,'resolve',{ok:true});
+  await wait('GET',thread,10);
+  await finish('GET',thread,9,'resolve',ticket('Next draft while sending'));
+  await page.waitForFunction(()=>document.querySelector('.compose input')?.value==='');
+  assert(await counts('POST',postPath)===3,'Unexpected duplicate send');
 
   // Staff queue status switch: an old open request cannot fill closed tab.
   await page.evaluate(()=>{
@@ -204,6 +243,46 @@ try{
     'Late previous-account ticket creation redirected the new user');
   await finish('GET','/api/support/topics',2,'resolve',['Другое']);
 
+  // Standalone technical reports: unknown capability must never silently fall back.
+  const capability='/api/support/technical-capability', technicalPath='/api/support/technical-report';
+  const topicButton=page.getByRole('button',{name:'Не работает приложение'});
+  const reportText=page.getByRole('textbox',{name:'Описание проблемы'});
+  const send=page.getByRole('button',{name:'Отправить',exact:true});
+  await page.evaluate(()=>{window.__setSupportMode('client');window.__setSupportMe({id:'technical-A',roles:['client']});});
+  await wait('GET','/api/support/topics',4);
+  await wait('GET',capability,4);
+  await finish('GET','/api/support/topics',3,'resolve',['Не работает приложение']);
+  await topicButton.click();await reportText.fill('Synthetic technical issue');
+  assert(await send.isDisabled(),'Unknown capability permits unsafe fallback');
+  await finish('GET',capability,3,'reject','offline');
+  await page.getByRole('button',{name:'Повторить проверку'}).click();
+  await wait('GET',capability,5);
+  await finish('GET',capability,4,'resolve',{enabled:true});
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Отправить'&&!b.disabled));
+  await send.evaluate(b=>{b.click();b.click();});
+  await wait('POST',technicalPath,1);
+  assert(await counts('POST',technicalPath)===1,'Double tap created duplicate report requests');
+  const first=await page.evaluate(p=>window.__supportMock.calls.find(x=>x.method==='POST'&&x.path===p).body,technicalPath);
+  assert(/^[0-9a-f-]{36}$/.test(first.reportKey)&&first.text==='Synthetic technical issue','Invalid report key or text');
+  await finish('POST',technicalPath,0,'reject','uncertain response');
+  const retry=page.getByRole('button',{name:'Повторить отправку',exact:true});
+  await retry.waitFor();
+  assert(await reportText.isDisabled()&&await topicButton.isDisabled(),'Uncertain report draft is editable');
+  await retry.click();await wait('POST',technicalPath,2);
+  const second=await page.evaluate(p=>window.__supportMock.calls.filter(x=>x.method==='POST'&&x.path===p)[1].body,technicalPath);
+  assert(JSON.stringify(first)===JSON.stringify(second),'Retry changed the report key or text');
+  const beforeSwitch=await page.evaluate(()=>location.hash);
+  await page.evaluate(()=>window.__setSupportMe({id:'technical-B',roles:['client']}));
+  await wait('GET','/api/support/topics',5);await wait('GET',capability,6);
+  await finish('POST',technicalPath,1,'resolve',{id:'12345678-1234-4234-8234-123456789012'});
+  assert(await reportText.inputValue()==='', 'Technical draft leaked to another account');
+  assert(await page.evaluate(()=>location.hash)===beforeSwitch,'Stale technical retry navigated another account');
+  await finish('GET','/api/support/topics',4,'resolve',['Не работает приложение']);
+  await finish('GET',capability,5,'resolve',{enabled:false});
+  await topicButton.click();await reportText.fill('Legacy technical issue');await send.click();
+  await wait('POST','/api/support',2);
+  assert(await counts('POST',technicalPath)===2,'Disabled capability used new technical endpoint');
+  await finish('POST','/api/support',1,'resolve',{id:'12345678-1234-4234-8234-123456789013'});
   // The notifications screen must forget A's cached private inbox.
   await page.evaluate(()=>{
     window.__setSupportMe({id:'account-A',roles:['client']});
@@ -240,6 +319,33 @@ try{
   assert(await page.evaluate(()=>location.hash)===notificationHash,
     'Late old-account notification navigated the new account to a private ticket');
   await finish('GET',notifications,3,'resolve',{unread:0,items:[]});
+  // The always-mounted header must not reuse an earlier actor's count.
+  const badgePath=notifications+'?limit=1';
+  await page.evaluate(()=>window.__setSupportView('badge'));
+  await wait('GET',badgePath,1);
+  await finish('GET',badgePath,0,'resolve',{unread:17,items:[]});
+  const badge=page.getByLabel('Непрочитанные');
+  await page.waitForFunction(()=>document.querySelector('output')?.textContent==='17');
+  await page.evaluate(()=>{
+    for(const type of ['announcement','support','order_status','support'])
+      window.__emitSupport({type});
+  });
+  await wait('GET',badgePath,2);
+  assert(await counts('GET',badgePath)===2,'A burst of events created duplicate badge GETs');
+  await page.evaluate(()=>window.__setSupportMe({id:'account-F',roles:['client']}));
+  await wait('GET',badgePath,3);
+  assert(await badge.innerText()==='0','Old account count exposed during new login');
+  await finish('GET',badgePath,1,'resolve',{unread:99,items:[]});
+  await finish('GET',badgePath,2,'resolve',{unread:2,items:[]});
+  await page.waitForFunction(()=>document.querySelector('output')?.textContent==='2');
+  await page.evaluate(()=>window.dispatchEvent(new Event('traksos:notifications-read')));
+  await wait('GET',badgePath,4);
+  await finish('GET',badgePath,3,'reject','offline badge');
+  assert(await badge.innerText()==='2','Failed refresh incorrectly cleared confirmed count');
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await wait('GET',badgePath,5);
+  await finish('GET',badgePath,4,'resolve',{unread:0,items:[]});
+  await page.waitForFunction(()=>document.querySelector('output')?.textContent==='0');
   assert(errors.length===0,'React runtime errors: '+errors.join('; '));
   console.log('PASS: support thread, drafts, status filter, notifications and double POST scoped to account');
 } finally {await browser.close();}

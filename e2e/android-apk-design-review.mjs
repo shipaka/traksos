@@ -87,17 +87,18 @@ try {
       if(!vehicleText.includes('Scania R440 2010'))
         throw Error(role+': debug app is not showing approved 618.png vehicle: '+vehicleText);
       const imageSource=await page.locator('.and19-main-order .tr-approved-order-truck img').getAttribute('src');
-      if(imageSource?.includes('scania-r520') ||
-        (imageSource?.includes('/vehicles/models/') && !imageSource.includes('scania-r440')))
-        throw Error(role+': wrong model photograph displayed for R440 2010: '+imageSource);
-      const photo=page.locator('.and19-main-order img[src*="/vehicles/models/"]');
-      if (await photo.count()) {
-        const ok=await photo.first().evaluate(img=>img.complete&&img.naturalWidth>0);
-        if (!ok)throw Error('Approved manufacturer/model photo is not visible: '+role);
-      }
+      if(imageSource!=='/vehicles/models/scania-r440-2010.webp')
+        throw Error(role+': exact bundled R440 photograph missing: '+imageSource);
+      const photo=page.locator('.and19-main-order img[src="/vehicles/models/scania-r440-2010.webp"]');
+      const ok=await photo.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth===900;});
+      if(!ok)throw Error('Approved manufacturer/model photo is not visible: '+role);
     } else {
       const toggle=page.locator('.and19-line button');
-      if (!await toggle.count())throw Error('Performer availability is missing');
+      if (await toggle.count()!==1 || !(await toggle.innerText()).includes('На линии'))throw Error('Synthetic performer availability is missing');
+      await toggle.click();
+      if (!page.url().endsWith('/#/android-review/'+role) || !await page.getByText('Это просмотр оформления.',{exact:false}).count() || apiMutations.length)
+        throw Error('Synthetic status control must remain inert and never change account data');
+      if (await page.locator('[aria-label="Выбор доступности"]').count())throw Error('Synthetic status must not open live controls');
       if (!await page.locator('.and19-main-order .and19-timeline').count())throw Error('Performer timeline missing');
       if (!await page.locator('.and19-client-contact').count())
         throw Error('Approved 618.png client-contact card absent from synthetic performer review');
@@ -153,6 +154,37 @@ try {
     await assertClean(role+' Android debug preview');
     if (apiMutations.length)throw Error('Unsafe preview '+JSON.stringify({apiMutations}));
     console.log('REAL COMPONENT, SYNTHETIC DATA:',role,'390px');
+  }
+  // Native performer status and metric text must fit even on small phones.
+  // Browser emulation proves geometry, not an actual Android WebView version.
+  for(const role of ['master','tow']) for(const width of [320,390]){
+    await page.setViewportSize({width,height:640});
+    await page.goto(BASE+'/#/android-review/'+role,{waitUntil:'domcontentloaded'});
+    await page.locator('.and19-performer .and19-metrics').waitFor();
+    for(const scale of [1,1.25]){
+      const result=await page.locator('.and19-performer').evaluate((root,scale)=>{
+        const caption=root.querySelector('.and19-role-caption');
+        const availability=root.querySelector('.performer-mobile-availability');
+        const metrics=Array.from(root.querySelectorAll('.and19-metrics>a'));
+        const values=metrics.map(a=>a.querySelector('strong'));
+        if(!caption||!availability||values.length!==3||values.some(v=>!v))return {ok:false,reason:'missing controls'};
+        for(const v of values){
+          if(!v.dataset.normalSize)v.dataset.normalSize=String(parseFloat(getComputedStyle(v).fontSize));
+          v.style.fontSize=Number(v.dataset.normalSize)*scale+'px';
+        }
+        const c=caption.getBoundingClientRect(),a=availability.getBoundingClientRect();
+        const fits=(v,card)=>{
+          const bounds=card.getBoundingClientRect(), range=document.createRange();
+          range.selectNodeContents(v);
+          return Array.from(range.getClientRects()).every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1&&r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1);
+        };
+        return {ok:c.bottom<=a.top+1&&values.every((v,i)=>fits(v,metrics[i])),
+          captionBottom:c.bottom,statusTop:a.top,values:values.map(v=>v.textContent)};
+      },scale);
+      if(!result.ok)throw Error(role+' '+width+'px font '+scale+' performer layout clipped '+JSON.stringify(result));
+    }
+    await page.screenshot({path:output+'/'+role+'-'+width+'-large-text.png'});
+    await assertClean(role+' narrow performer geometry');
   }
   await page.setViewportSize({width:320,height:740});
   await page.goto(BASE+'/#/android-review/client',{waitUntil:'domcontentloaded'});

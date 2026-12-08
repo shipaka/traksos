@@ -60,7 +60,7 @@ try {
     await page.route('**/api/me/notifications/read', route => route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({ok:true}),
     }));
-    await page.route('**/api/me/notifications', route => route.fulfill({
+    await page.route(url=>url.pathname==='/api/me/notifications'&&(!url.search||url.search==='?limit=1'), route => route.fulfill({
       status:200,contentType:'application/json',
       body:JSON.stringify({unread:0,items:[]}),
     }));
@@ -95,6 +95,8 @@ try {
     // order/pricing traffic; the independent compact-chat test stays opt-in.
     await page.goto(BASE+'/#/menu',{waitUntil:'domcontentloaded'});
     const launch = page.getByRole('button',{name:'Открыть TrakBot'});
+    await page.locator('.account-menu > summary').waitFor({timeout:15000});
+    assert(!unauthorized.length,'Synthetic session received 401 before compact chat: '+JSON.stringify(unauthorized));
     await launch.waitFor({timeout:15000});
     await launch.click();
     const dialog=page.getByRole('dialog',{name:'TrakBot — личный помощник'});
@@ -194,7 +196,15 @@ try {
     await page.locator('.trakbot-dock-panel').waitFor({state:'visible'});
     assert(!await page.locator('.trakbot-dock--editing').count(),
       width+'×'+height+': reopened bot retained stale keyboard-editing state');
-    await page.locator('.trakbot-dock-close').click();
+    const closeButton=page.locator('.trakbot-dock-close');
+    const closeGeometry=await closeButton.evaluate(el=>{
+      const box=el.getBoundingClientRect(),head=el.closest('.trakbot-dock-head').getBoundingClientRect();
+      const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+      return {width:box.width,height:box.height,inside:box.left>=head.left-.5&&box.right<=head.right+.5&&box.top>=head.top-.5&&box.bottom<=head.bottom+.5,hit:hit===el||el.contains(hit)};
+    });
+    assert(closeGeometry.width>=44&&closeGeometry.height>=44&&closeGeometry.inside&&closeGeometry.hit,
+      width+'×'+height+': close touch target inaccessible '+JSON.stringify(closeGeometry));
+    await closeButton.click();
     assert(await page.locator('.trakbot-dock-panel').count()===0,
       width+'×'+height+': close blocked');
     assert(!errors.length, width+'×'+height+': runtime errors '+errors.join(' | '));

@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -102,9 +103,7 @@ internal fun MiniDeveloperDialog(onClose:()->Unit){
         catch(_:Exception){stale=true}
         finally{busy=false}
     }
-    AlertDialog(onDismissRequest=onClose,title={Text("О разработчике")},text={
-        Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(12.dp)){
+    MiniScrollableDialog("О разработчике",onClose,canClose=true,showConnection=false,spacing=12){
             MiniLogo(Modifier.width(180.dp).height(36.dp))
             Text("Mini Diagnostic",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             Text("Версия "+BuildConfig.VERSION_NAME,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -120,16 +119,15 @@ internal fun MiniDeveloperDialog(onClose:()->Unit){
                         .filter{it.second.isNotBlank()}.forEach{(label,value)->
                             Column(verticalArrangement=Arrangement.spacedBy(3.dp)){
                                 Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(value,style=MaterialTheme.typography.bodyMedium)
+                                SelectionContainer{Text(value,style=MaterialTheme.typography.bodyMedium)}
                             }
                         }
                 }
             }
             if(website!=null)OutlinedButton(onClick={
                 linkError=runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(website+"/#/company")))}.isFailure
-            },modifier=Modifier.fillMaxWidth()){Text("Официальный сайт")}
+            },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Официальный сайт")}
             if(linkError)Text("Не удалось открыть сайт",style=MaterialTheme.typography.bodySmall)
-            TextButton(onClick={retry++},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Обновить сведения")}
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+            TextButton(onClick={retry++},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Обновить сведения")}
+    }
 }

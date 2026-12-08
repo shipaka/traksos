@@ -1,5 +1,7 @@
 // Связь с сервером: HTTP + WebSocket. Токен хранится в localStorage (в Android — тоже, внутри WebView).
 
+import {clearAllChatRecovery} from './chatRecovery.ts';
+
 declare const __API_URL__: string;
 export const API_URL = (window as any).TRAKSOS_API ?? (__API_URL__ || '');
 
@@ -15,6 +17,8 @@ let sessionEpoch = 0;
 const isCurrentSession = (bearer: string | null, epoch: number) =>
   token === bearer && sessionEpoch === epoch;
 export const getToken = () => token;
+// In-memory only; a replaced login must not inherit a pending logout.
+export const getSessionEpoch = () => sessionEpoch;
 export function setToken(t: string | null) {
   const changed=token!==t;
   if (changed) {
@@ -23,6 +27,7 @@ export function setToken(t: string | null) {
     // A failed POST retains its idempotency key in module memory as well as
     // sessionStorage. NEVER reuse that key for another signed-in account.
     fallbackPending = null;
+    clearAllChatRecovery();
     store.set('traksos.offlineIdentity', null);
     try { sessionStorage.removeItem('traksos.pendingOrder'); } catch { /* unavailable */ }
     store.set('traksos.savedOrderDraft.v1', null);
@@ -77,7 +82,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   // The deadline includes both headers AND the complete response body.
   // A peer can send headers promptly and then stop transmitting JSON.
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), method === 'GET' ? 12_000 : 30_000);
+  const timer = setTimeout(() => timeout.abort(), path === '/api/auth/logout' ? 5_000 : method === 'GET' ? 12_000 : 30_000);
   const abortCaller=()=>timeout.abort();
   caller?.addEventListener('abort',abortCaller,{once:true});
   try {
