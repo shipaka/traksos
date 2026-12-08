@@ -80,7 +80,11 @@ type Intent = 'help' | 'login' | 'register' | 'join' | 'reset' | 'activate';
 function authErrorMessage(error: unknown, fallback: string): string {
   if (!(error instanceof ApiError)) return fallback;
   const requestId = error.data?.requestId;
-  return error.message + (typeof requestId === 'string' && requestId ? ' · Код обращения: ' + requestId : '');
+  // Mixed-version deployments may still return the old provider-specific text.
+  const message = error.code === 'sms_rejected'
+    ? 'Не удалось отправить код. Повторите попытку позже или обратитесь в поддержку.'
+    : error.message;
+  return message + (typeof requestId === 'string' && requestId ? ' · Код обращения: ' + requestId : '');
 }
 
 /** Куда вести после входа: по ролям из ответа сервера */
@@ -183,7 +187,11 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     ? Math.max(0,Math.ceil((smsDeadline.until-smsNow)/1000)) : 0;
   useEffect(()=>{
     if(!smsDeadline)return;
-    const timer=window.setInterval(()=>setSmsNow(Date.now()),1000);
+    const timer=window.setInterval(()=>{
+      const now=Date.now();
+      setSmsNow(now);
+      if(now>=smsDeadline.until)window.clearInterval(timer);
+    },1000);
     return ()=>window.clearInterval(timer);
   },[smsDeadline]);
   const startSmsCooldown = (digits:string) => {

@@ -12,6 +12,6 @@ Base: b31913c5e7bc4e12dd1066a50e1bf5c8eca4eeff
 - SHOP-02: disabled catalog status and purchase history first, no promotional hero before it.
 - SHOP-03: distinguish completed missing-vehicle read from pending/error; manual retry and garage link.
 - SHOP-04: closed catalogue does not advertise search; vehicle-specific history and garage link.
-- SHOP-05: history identifies authorized vehicle and direct return to truck card; trailer return still to garage (not dedicated trailer route). Do not expose private details across account switches.
+- SHOP-05: history identifies authorized vehicle; direct return to truck or trailer card via existing garage route, with card scroll and archive visibility only for an authorized owner. Do not expose private details across account switches.
 
-Browser regression extensions: e2e/auth-overlay.mjs (intercept synthetic SMS endpoints, no live SMS) and e2e/shop-client-session-reliability-20261124.mjs (actual React, synthetic API). Not executed at coding time; exact-head CI and actual APK/production acceptance remain separate. No live orders, payments, production deployment or new auth policy.
+Browser regression extensions: e2e/auth-overlay.mjs (intercept synthetic SMS endpoints, including mixed-version provider error; no live SMS), e2e/auth-session-transition-hardening-20261124.mjs (canonical recovery route, stale response cancellation unchanged) and e2e/shop-client-session-reliability-20261124.mjs (actual React, synthetic API). Not executed at coding time; exact-head CI and actual APK/production acceptance remain separate. No live orders, payments, production deployment or new auth policy.

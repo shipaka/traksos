@@ -122,11 +122,12 @@ try {
     await reset.waitFor();
     await reset.locator('input[type=tel]').fill('+7 999 111 22 33');
     let smsCalls=0;
-    await page.route('**/api/auth/code',route=>{smsCalls++;return route.fulfill(smsCalls===1?{status:502,json:{error:'sms_rejected',message:'Не удалось отправить код. Повторите попытку позже или обратитесь в поддержку.',requestId:'ci-auth'}}:{json:{sent:true}})});
+    await page.route('**/api/auth/code',route=>{smsCalls++;return route.fulfill(smsCalls===1?{status:502,json:{error:'sms_rejected',message:'SMS.ru отклонил отправку. Проверьте баланс и ограничения SMS.ru; повторить можно после исправления.',requestId:'ci-auth'}}:{json:{sent:true}})});
     await page.route('**/api/auth/verify',route=>route.fulfill({status:400,json:{error:'wrong_code',message:'Неверный код'}}));
     try{
       await reset.getByRole('button',{name:'Получить код',exact:true}).click();
       await reset.getByRole('alert').filter({hasText:'Код обращения: ci-auth'}).waitFor();
+      if(await reset.getByText(/Проверьте баланс/).count())throw Error('SMS provider diagnostics exposed to customer');
       await reset.getByRole('button',{name:'Получить код',exact:true}).click();
       const code=reset.locator('input[autocomplete=one-time-code]');
       await code.waitFor();

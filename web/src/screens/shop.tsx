@@ -447,7 +447,7 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
     [page, vehicleId], (e) => e.type === 'shop');
   useEffect(()=>setPage(0),[vehicleId,me?.id]);
   return <main>
-    {vehicleId ? <a className="note" href={trailerId?'#/garage':'#/garage/'+encodeURIComponent(vehicleId)}>← К моей технике</a> : <Back to="shop" label="Магазин" />}
+    {vehicleId ? <a className="note" href={'#/garage/'+encodeURIComponent(vehicleId)}>← К моей технике</a> : <Back to="shop" label="Магазин" />}
     <h1>История покупок</h1>
     {vehicleId && <div className="note" role="status">Техника: {vehicleContext.error?'не удалось проверить данные':!vehicleContext.data?'проверяем…':label||'недоступна'}</div>}
     {!history.data ? <div className="stack">
