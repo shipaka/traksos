@@ -440,22 +440,28 @@ try{
        const assignedInspection={id:assignedId,kind:'inspection',number:'LOCAL-TO-999',status:'sent_to_partner',
          brand:'Scania',model:'R440',year:2014,plate:'ТЕСТ',client_name:'Локальный клиент CI',
          comment:'Учебный осмотр — никаких реальных документов',created_at:new Date().toISOString()};
+       // The legacy latest-100 list deliberately excludes the old active case.
+       // Only the authoritative paginated endpoint may expose it.
+       const closedInspection={...assignedInspection,id:'00000000-0000-4000-8000-000000000998',
+         number:'LOCAL-TO-HISTORY',status:'completed',brand:'DAF',model:'XF'};
        await page.route(url=>url.pathname==='/api/insurer/inspections',
          route=>route.fulfill({status:200,contentType:'application/json',
-           body:JSON.stringify([assignedInspection])}));
-       // The current UI reads an authoritative page and an independently
-       // authorized detail. Keep the legacy list for the approved PC desk.
+           body:JSON.stringify([closedInspection])}));
+       const inspectionReads=[];
+       // Both layouts read an authoritative page and an independently authorized detail.
        await page.route(url=>url.pathname==='/api/insurer/inspections/page',
          route=>{
            const query=new URL(route.request().url()).searchParams;
            const page=Number(query.get('page')||'1');
            const search=(query.get('q')||'').trim().toLowerCase();
            const matches=!search||JSON.stringify(assignedInspection).toLowerCase().includes(search);
-           const items=page===1&&query.get('view')!=='history'&&matches?[assignedInspection]:[];
+           const view=query.get('view');
+           inspectionReads.push({view,page});
+           const items=view==='history'&&page<=4?[closedInspection]:page===1&&view!=='history'&&matches?[assignedInspection]:[];
            const active=matches?1:0;
            return route.fulfill({status:200,contentType:'application/json',
-             body:JSON.stringify({items,active,history:0,action:active,working:0,completed:0,
-               stages:active?{sent_to_partner:1}:{},page,pageSize:30})});
+             body:JSON.stringify({items,active,history:105,action:active,working:0,completed:105,
+               stages:active?{sent_to_partner:1,completed:105}:{completed:105},page,pageSize:30})});
          });
        const detailRequests=[];
        await page.route(url=>url.pathname.startsWith('/api/insurer/inspections/')&&url.pathname!=='/api/insurer/inspections/page',
@@ -472,6 +478,22 @@ try{
          throw Error('Insurer cannot access the inspection workspace despite server authorization');
        await page.locator(width>=1440?'.approved-pc-insurance':'.partner-workspaces')
          .first().waitFor({state:'visible',timeout:14000});
+       if(width>=1440){
+         const desk=page.locator('.approved-pc-insurance');
+         await desk.locator('a[href="#/inspections/'+assignedId+'"]').waitFor({state:'visible'});
+         if(!inspectionReads.some(r=>r.view==='active'&&r.page===1))
+           throw Error('Desktop inspection queue did not use authoritative active page');
+         await desk.getByRole('tab',{name:/История/}).click();
+         await desk.getByText('Страница 1 из 4 · Всего: 105',{exact:true}).waitFor();
+         await desk.getByRole('button',{name:'Далее',exact:true}).click();
+         await desk.getByText('Страница 2 из 4 · Всего: 105',{exact:true}).waitFor();
+         if(!inspectionReads.some(r=>r.view==='history'&&r.page===2))
+           throw Error('Desktop inspection history did not read page 2');
+         await desk.getByRole('tab',{name:/Осмотры в работе/}).click();
+         await desk.locator('a[href="#/inspections/'+assignedId+'"]').waitFor({state:'visible'});
+         await desk.getByText('Страница 1 из 1 · Всего: 1',{exact:true}).waitFor();
+         await desk.getByText(/Расписание визитов пока не подключено/).waitFor();
+       }
        await page.screenshot({path:out+'/insurer-inspection-'+width+'-viewport.png',
          fullPage:false,animations:'disabled',scale:'css'});
        await assertClean(c.id+' '+width+' inspection list');
