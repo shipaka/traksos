@@ -249,6 +249,34 @@ try{
   await inboxPage.locator('.approved-pc-case').getByText('Получена новая заявка',{exact:true}).waitFor();
   await inboxPage.getByRole('tab',{name:/^Требуют действий/}).waitFor();
   await inboxPage.screenshot({path:OUT+'/insurer-desktop-incoming.png',fullPage:true});
+  // Search context belongs to the active partner session, not the detail URL.
+  for(const width of [1440,390]){
+    await inboxPage.setViewportSize({width,height:width===1440?900:844});
+    await inboxPage.goto(BASE+'/#/insurance/requests');
+    const search=inboxPage.getByRole('searchbox',{name:'Найти автомобиль'});
+    await search.fill(incoming.request.plate);
+    await inboxPage.getByRole('button',{name:'Найти',exact:true}).click();
+    const card=inboxPage.locator('.insurer-case-card').filter({has:inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]')});
+    await card.locator('summary').click();
+    await card.getByRole('link',{name:/Открыть страховую заявку и чат/}).click();
+    await inboxPage.waitForURL('**/#/insurance/request/'+requestId);
+    await inboxPage.getByRole('link',{name:/К списку страховых заявок/}).click();
+    await inboxPage.waitForURL('**/#/insurance/requests');
+    await search.waitFor();
+    assert(await search.inputValue()===incoming.request.plate,'Search context lost on return at '+width);
+    await inboxPage.locator('.insurer-case-card').filter({has:inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]')}).waitFor();
+  }
+  await inboxPage.setViewportSize({width:1440,height:900});
+  await inboxPage.goto(BASE+'/#/insurance/chats');
+  const chatSearch=inboxPage.getByRole('searchbox',{name:'Найти страховое дело'});
+  await chatSearch.fill(incoming.request.plate);
+  await inboxPage.getByRole('button',{name:'Найти',exact:true}).click();
+  await inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]').click();
+  await inboxPage.getByRole('link',{name:/К списку чатов/}).click();
+  await inboxPage.waitForURL('**/#/insurance/chats');
+  await chatSearch.waitFor();
+  assert(await chatSearch.inputValue()===incoming.request.plate,'Chat search context lost on return');
+  await inboxPage.goto(BASE+'/#/insurance');
   await inboxPage.getByRole('tab',{name:/^В работе/}).click();
   await inboxPage.getByText('Нет заявок в работе.',{exact:true}).waitFor();
   await api('POST','/api/insurance/requests/'+requestId+'/accept',{},partner.token);
