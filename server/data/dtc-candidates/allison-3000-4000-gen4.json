@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / Allison Gen4 TS3989EN",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 4",
+      "code": "P0711",
+      "description": "Недостоверная динамика температуры масла. Только Gen4: терморезистор в поддоне; TCM 80-pin 54 (провод 154) и 58 (158), разъём КПП 20-pin 18 и 19. При 20 °C 3511–3653 Ом на отключённой цепи; опорное напряжение 4,75–5,0 В на TCM через штатный breakout с разъёмом КПП отсоединённым. Сначала подтвердить тип TCM, температуру, состояние разъёмов и уровень масла; сопротивление измерять только без питания.",
+      "source": "https://trucktransdiag.com/downloads/4gen.pdf",
+      "locator": "TS3989EN, section 6-85–6-89, steps 4–8",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 4",
+      "code": "P0712",
+      "description": "Низкий сигнал температуры масла. Только Gen4: терморезистор в поддоне; TCM 80-pin 54 (провод 154) и 58 (158), разъём КПП 20-pin 18 и 19. При 20 °C 3511–3653 Ом на отключённой цепи; опорное напряжение 4,75–5,0 В на TCM через штатный breakout с разъёмом КПП отсоединённым. Сначала подтвердить тип TCM, температуру, состояние разъёмов и уровень масла; сопротивление измерять только без питания.",
+      "source": "https://trucktransdiag.com/downloads/4gen.pdf",
+      "locator": "TS3989EN, section 6-90–6-94; circuit diagram",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 4",
+      "code": "P0713",
+      "description": "Высокий сигнал температуры масла. Только Gen4: терморезистор в поддоне; TCM 80-pin 54 (провод 154) и 58 (158), разъём КПП 20-pin 18 и 19. При 20 °C 3511–3653 Ом на отключённой цепи; опорное напряжение 4,75–5,0 В на TCM через штатный breakout с разъёмом КПП отсоединённым. Сначала подтвердить тип TCM, температуру, состояние разъёмов и уровень масла; сопротивление измерять только без питания.",
+      "source": "https://trucktransdiag.com/downloads/4gen.pdf",
+      "locator": "TS3989EN, section 6-95–6-99; circuit diagram",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 4",
+      "code": "P0716",
+      "description": "Недостоверная частота вращения турбины. Только Gen4: индуктивный датчик турбины, контакты TCM 80/20 (провода 180/120), витая пара. Номинал при 20 °C: 340 Ом для исполнения с января 2006, 300 Ом для прежнего; это ориентир, не допуск. Подтвердить номер датчика и вариант КПП, проверить сигнал и жгут; не подавать внешнее напряжение.",
+      "source": "https://trucktransdiag.com/downloads/4gen.pdf",
+      "locator": "TS3989EN, section 6-100–6-101, resistance table",
+      "evidence": "candidate"
+    }
+  ]
+}
