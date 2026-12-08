@@ -1,0 +1,3466 @@
+{
+  "schema": "research-staging-v1",
+  "date": "2026-12-07",
+  "scope": "Denso February 2004 154-pin ECU variants 4HK1 ELF and 6HK1 GM560, plus separate GIGA Japanese manual index",
+  "sources": {
+    "denso": {
+      "url": "https://manuals-free.com/uploads/files/2021-04/1618908127_isuzu-4hk1-6hk1-type-engine.pdf",
+      "document": "00400056E",
+      "edition": "2004-02",
+      "review": "cover and printed pp16–18,22–24,41–46 visually inspected; third-party mirror; rights unknown"
+    },
+    "giga": {
+      "url": "https://www.autocd.info/IsuzuWorkShopManuals/IsuzuJapan/IsuzuJ_2_GIGA_Workshop.html",
+      "review": "third-party Japanese GIGA manual index only; individual manuals not reviewed"
+    },
+    "oem": {
+      "url": "https://rmi.isuzu.co.jp/standardized-navigation",
+      "review": "OEM RMI navigation / licensing pointer"
+    }
+  },
+  "publish": false,
+  "import": false,
+  "pins": [
+    {
+      "id": "4HK1:A-17",
+      "engine": "4HK1",
+      "pin": "A-17",
+      "label": "CAN1H",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-18",
+      "engine": "4HK1",
+      "pin": "A-18",
+      "label": "CAN1L",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-16",
+      "engine": "4HK1",
+      "pin": "A-16",
+      "label": "CAN1-SLD",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-19",
+      "engine": "4HK1",
+      "pin": "A-19",
+      "label": "KWP2000",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-20",
+      "engine": "4HK1",
+      "pin": "A-20",
+      "label": "CLASS2",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-21",
+      "engine": "4HK1",
+      "pin": "A-21",
+      "label": "CLASS2",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-17",
+      "engine": "6HK1",
+      "pin": "A-17",
+      "label": "CAN1H",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-18",
+      "engine": "6HK1",
+      "pin": "A-18",
+      "label": "CAN1L",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-16",
+      "engine": "6HK1",
+      "pin": "A-16",
+      "label": "CAN1-SLD",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-19",
+      "engine": "6HK1",
+      "pin": "A-19",
+      "label": "N/A",
+      "page": 44,
+      "source": "denso",
+      "status": "not_mounted",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-20",
+      "engine": "6HK1",
+      "pin": "A-20",
+      "label": "CLASS2",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-21",
+      "engine": "6HK1",
+      "pin": "A-21",
+      "label": "CLASS2",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-1",
+      "engine": "4HK1",
+      "pin": "A-1",
+      "label": "CASE-GND",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-2",
+      "engine": "4HK1",
+      "pin": "A-2",
+      "label": "P-GND",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-3",
+      "engine": "4HK1",
+      "pin": "A-3",
+      "label": "P-GND",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-26",
+      "engine": "4HK1",
+      "pin": "A-26",
+      "label": "P-GND",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-27",
+      "engine": "4HK1",
+      "pin": "A-27",
+      "label": "P-GND",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-49",
+      "engine": "4HK1",
+      "pin": "A-49",
+      "label": "+B",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-50",
+      "engine": "4HK1",
+      "pin": "A-50",
+      "label": "+B",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-51",
+      "engine": "4HK1",
+      "pin": "A-51",
+      "label": "BATT",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-52",
+      "engine": "4HK1",
+      "pin": "A-52",
+      "label": "M-REL",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-53",
+      "engine": "4HK1",
+      "pin": "A-53",
+      "label": "M-REL",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-23",
+      "engine": "4HK1",
+      "pin": "A-23",
+      "label": "IG1-SW",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-73",
+      "engine": "4HK1",
+      "pin": "A-73",
+      "label": "+B",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-1",
+      "engine": "6HK1",
+      "pin": "A-1",
+      "label": "CASE-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-2",
+      "engine": "6HK1",
+      "pin": "A-2",
+      "label": "P-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-3",
+      "engine": "6HK1",
+      "pin": "A-3",
+      "label": "P-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-26",
+      "engine": "6HK1",
+      "pin": "A-26",
+      "label": "P-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-27",
+      "engine": "6HK1",
+      "pin": "A-27",
+      "label": "P-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-49",
+      "engine": "6HK1",
+      "pin": "A-49",
+      "label": "+B",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-50",
+      "engine": "6HK1",
+      "pin": "A-50",
+      "label": "+B",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-51",
+      "engine": "6HK1",
+      "pin": "A-51",
+      "label": "BATT",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-52",
+      "engine": "6HK1",
+      "pin": "A-52",
+      "label": "M-REL",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-53",
+      "engine": "6HK1",
+      "pin": "A-53",
+      "label": "M-REL",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-22",
+      "engine": "6HK1",
+      "pin": "A-22",
+      "label": "IG0-SW",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-23",
+      "engine": "6HK1",
+      "pin": "A-23",
+      "label": "IG1-SW",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-73",
+      "engine": "6HK1",
+      "pin": "A-73",
+      "label": "(+B)",
+      "page": 45,
+      "source": "denso",
+      "status": "conditional_internal_supply",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-7",
+      "engine": "4HK1",
+      "pin": "A-7",
+      "label": "APS1-GND",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-8",
+      "engine": "4HK1",
+      "pin": "A-8",
+      "label": "APS2-GND",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-9",
+      "engine": "4HK1",
+      "pin": "A-9",
+      "label": "APS3-GND",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-31",
+      "engine": "4HK1",
+      "pin": "A-31",
+      "label": "APS1",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-32",
+      "engine": "4HK1",
+      "pin": "A-32",
+      "label": "APS2",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-33",
+      "engine": "4HK1",
+      "pin": "A-33",
+      "label": "APS3",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-54",
+      "engine": "4HK1",
+      "pin": "A-54",
+      "label": "APS1-VCC",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-55",
+      "engine": "4HK1",
+      "pin": "A-55",
+      "label": "APS2-VCC",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-56",
+      "engine": "4HK1",
+      "pin": "A-56",
+      "label": "APS3-VCC",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-7",
+      "engine": "6HK1",
+      "pin": "A-7",
+      "label": "APS1-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-8",
+      "engine": "6HK1",
+      "pin": "A-8",
+      "label": "APS2-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-9",
+      "engine": "6HK1",
+      "pin": "A-9",
+      "label": "APS3-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-31",
+      "engine": "6HK1",
+      "pin": "A-31",
+      "label": "APS1",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-32",
+      "engine": "6HK1",
+      "pin": "A-32",
+      "label": "APS2",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-33",
+      "engine": "6HK1",
+      "pin": "A-33",
+      "label": "APS3",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-54",
+      "engine": "6HK1",
+      "pin": "A-54",
+      "label": "APS1-VCC",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-55",
+      "engine": "6HK1",
+      "pin": "A-55",
+      "label": "APS2-VCC",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-56",
+      "engine": "6HK1",
+      "pin": "A-56",
+      "label": "APS3-VCC",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-13",
+      "engine": "4HK1",
+      "pin": "B-13",
+      "label": "PFUEL-GND",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-25",
+      "engine": "4HK1",
+      "pin": "B-25",
+      "label": "PFUEL",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-26",
+      "engine": "4HK1",
+      "pin": "B-26",
+      "label": "PFUEL",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-47",
+      "engine": "4HK1",
+      "pin": "B-47",
+      "label": "PFUEL-VCC",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-13",
+      "engine": "6HK1",
+      "pin": "B-13",
+      "label": "PFUEL-GND",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-25",
+      "engine": "6HK1",
+      "pin": "B-25",
+      "label": "PFUEL",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-26",
+      "engine": "6HK1",
+      "pin": "B-26",
+      "label": "PFUEL",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-47",
+      "engine": "6HK1",
+      "pin": "B-47",
+      "label": "PFUEL-VCC",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-20",
+      "engine": "4HK1",
+      "pin": "B-20",
+      "label": "SCVLO",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-21",
+      "engine": "4HK1",
+      "pin": "B-21",
+      "label": "SCVLO",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-33",
+      "engine": "4HK1",
+      "pin": "B-33",
+      "label": "SCVHI",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-34",
+      "engine": "4HK1",
+      "pin": "B-34",
+      "label": "SCVHI",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-20",
+      "engine": "6HK1",
+      "pin": "B-20",
+      "label": "SCVLO",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-21",
+      "engine": "6HK1",
+      "pin": "B-21",
+      "label": "SCVLO",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-33",
+      "engine": "6HK1",
+      "pin": "B-33",
+      "label": "SCVHI",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-34",
+      "engine": "6HK1",
+      "pin": "B-34",
+      "label": "SCVHI",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-12",
+      "engine": "4HK1",
+      "pin": "B-12",
+      "label": "PB-GND",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-24",
+      "engine": "4HK1",
+      "pin": "B-24",
+      "label": "PBOOST",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-46",
+      "engine": "4HK1",
+      "pin": "B-46",
+      "label": "PB-VCC",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-12",
+      "engine": "6HK1",
+      "pin": "B-12",
+      "label": "PB-GND",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-24",
+      "engine": "6HK1",
+      "pin": "B-24",
+      "label": "PBOOST",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-46",
+      "engine": "6HK1",
+      "pin": "B-46",
+      "label": "PB-VCC",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-15",
+      "engine": "4HK1",
+      "pin": "B-15",
+      "label": "MAF-GND",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-28",
+      "engine": "4HK1",
+      "pin": "B-28",
+      "label": "MAF",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-15",
+      "engine": "6HK1",
+      "pin": "B-15",
+      "label": "MAF-GND",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-28",
+      "engine": "6HK1",
+      "pin": "B-28",
+      "label": "MAF",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-35",
+      "engine": "4HK1",
+      "pin": "B-35",
+      "label": "THW",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-37",
+      "engine": "4HK1",
+      "pin": "B-37",
+      "label": "THA",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-41",
+      "engine": "4HK1",
+      "pin": "B-41",
+      "label": "THF1",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-36",
+      "engine": "4HK1",
+      "pin": "B-36",
+      "label": "N/A",
+      "page": 42,
+      "source": "denso",
+      "status": "not_mounted",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-42",
+      "engine": "4HK1",
+      "pin": "B-42",
+      "label": "N/A",
+      "page": 42,
+      "source": "denso",
+      "status": "not_mounted",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-35",
+      "engine": "6HK1",
+      "pin": "B-35",
+      "label": "THW",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-37",
+      "engine": "6HK1",
+      "pin": "B-37",
+      "label": "THA",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-41",
+      "engine": "6HK1",
+      "pin": "B-41",
+      "label": "THF1",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-36",
+      "engine": "6HK1",
+      "pin": "B-36",
+      "label": "THO",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-42",
+      "engine": "6HK1",
+      "pin": "B-42",
+      "label": "THF2-unused",
+      "page": 45,
+      "source": "denso",
+      "status": "unused",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-18",
+      "engine": "4HK1",
+      "pin": "B-18",
+      "label": "G-SLD",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-19",
+      "engine": "4HK1",
+      "pin": "B-19",
+      "label": "NE-SLD",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-30",
+      "engine": "4HK1",
+      "pin": "B-30",
+      "label": "G",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-31",
+      "engine": "4HK1",
+      "pin": "B-31",
+      "label": "NE+",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-32",
+      "engine": "4HK1",
+      "pin": "B-32",
+      "label": "NE-",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-51",
+      "engine": "4HK1",
+      "pin": "B-51",
+      "label": "G-VB",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-18",
+      "engine": "6HK1",
+      "pin": "B-18",
+      "label": "G-SLD",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-19",
+      "engine": "6HK1",
+      "pin": "B-19",
+      "label": "NE-SLD",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-30",
+      "engine": "6HK1",
+      "pin": "B-30",
+      "label": "G",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-31",
+      "engine": "6HK1",
+      "pin": "B-31",
+      "label": "NE+",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-32",
+      "engine": "6HK1",
+      "pin": "B-32",
+      "label": "NE-",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-51",
+      "engine": "6HK1",
+      "pin": "B-51",
+      "label": "G-VB",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-14",
+      "engine": "4HK1",
+      "pin": "B-14",
+      "label": "POIL-GND",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-27",
+      "engine": "4HK1",
+      "pin": "B-27",
+      "label": "N/A",
+      "page": 42,
+      "source": "denso",
+      "status": "not_mounted",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-48",
+      "engine": "4HK1",
+      "pin": "B-48",
+      "label": "POIL-VCC",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-14",
+      "engine": "6HK1",
+      "pin": "B-14",
+      "label": "POIL-GND",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-27",
+      "engine": "6HK1",
+      "pin": "B-27",
+      "label": "POIL",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-48",
+      "engine": "6HK1",
+      "pin": "B-48",
+      "label": "POIL-VCC",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-52",
+      "engine": "6HK1",
+      "pin": "B-52",
+      "label": "LOL-SW",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-7",
+      "engine": "4HK1",
+      "pin": "B-7",
+      "label": "EBM1",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-8",
+      "engine": "4HK1",
+      "pin": "B-8",
+      "label": "EBM2",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-17",
+      "engine": "4HK1",
+      "pin": "B-17",
+      "label": "EGR-GND",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-53",
+      "engine": "4HK1",
+      "pin": "B-53",
+      "label": "EGR-POS",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-49",
+      "engine": "4HK1",
+      "pin": "B-49",
+      "label": "EGR-VCC",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-7",
+      "engine": "6HK1",
+      "pin": "B-7",
+      "label": "EBM-U",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-8",
+      "engine": "6HK1",
+      "pin": "B-8",
+      "label": "EBM-V",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-9",
+      "engine": "6HK1",
+      "pin": "B-9",
+      "label": "EBM-W",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-17",
+      "engine": "6HK1",
+      "pin": "B-17",
+      "label": "EGR-GND",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-38",
+      "engine": "6HK1",
+      "pin": "B-38",
+      "label": "EGR-UPOS",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-39",
+      "engine": "6HK1",
+      "pin": "B-39",
+      "label": "EGR-VPOS",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-40",
+      "engine": "6HK1",
+      "pin": "B-40",
+      "label": "EGR-WPOS",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-49",
+      "engine": "6HK1",
+      "pin": "B-49",
+      "label": "EGR-VCC",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-16",
+      "engine": "4HK1",
+      "pin": "B-16",
+      "label": "INT-GND",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-29",
+      "engine": "4HK1",
+      "pin": "B-29",
+      "label": "INT",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-50",
+      "engine": "4HK1",
+      "pin": "B-50",
+      "label": "INT-VCC",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-1",
+      "engine": "6HK1",
+      "pin": "B-1",
+      "label": "AVNT",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-16",
+      "engine": "6HK1",
+      "pin": "B-16",
+      "label": "VNTPOS-GND",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-29",
+      "engine": "6HK1",
+      "pin": "B-29",
+      "label": "VNTPOS-SIG",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-50",
+      "engine": "6HK1",
+      "pin": "B-50",
+      "label": "VNTPOS-VCC",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-3",
+      "engine": "4HK1",
+      "pin": "B-3",
+      "label": "COMMON1",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-4",
+      "engine": "4HK1",
+      "pin": "B-4",
+      "label": "COMMON2",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-5",
+      "engine": "4HK1",
+      "pin": "B-5",
+      "label": "COMMON1",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-6",
+      "engine": "4HK1",
+      "pin": "B-6",
+      "label": "COMMON2",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-43",
+      "engine": "4HK1",
+      "pin": "B-43",
+      "label": "TWV-D",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-45",
+      "engine": "4HK1",
+      "pin": "B-45",
+      "label": "TWV-B",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-56",
+      "engine": "4HK1",
+      "pin": "B-56",
+      "label": "TWV-C",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:B-58",
+      "engine": "4HK1",
+      "pin": "B-58",
+      "label": "TWV-A",
+      "page": 43,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-3",
+      "engine": "6HK1",
+      "pin": "B-3",
+      "label": "COMMON1",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-4",
+      "engine": "6HK1",
+      "pin": "B-4",
+      "label": "COMMON2",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-5",
+      "engine": "6HK1",
+      "pin": "B-5",
+      "label": "COMMON1",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-6",
+      "engine": "6HK1",
+      "pin": "B-6",
+      "label": "COMMON2",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-43",
+      "engine": "6HK1",
+      "pin": "B-43",
+      "label": "TWV-D",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-44",
+      "engine": "6HK1",
+      "pin": "B-44",
+      "label": "TWV-F",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-45",
+      "engine": "6HK1",
+      "pin": "B-45",
+      "label": "TWV-B",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-56",
+      "engine": "6HK1",
+      "pin": "B-56",
+      "label": "TWV-C",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-57",
+      "engine": "6HK1",
+      "pin": "B-57",
+      "label": "TWV-E",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:B-58",
+      "engine": "6HK1",
+      "pin": "B-58",
+      "label": "TWV-A",
+      "page": 46,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-39",
+      "engine": "4HK1",
+      "pin": "A-39",
+      "label": "SPD",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-28",
+      "engine": "4HK1",
+      "pin": "A-28",
+      "label": "TACHO",
+      "page": 41,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-39",
+      "engine": "6HK1",
+      "pin": "A-39",
+      "label": "VSS+",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-40",
+      "engine": "6HK1",
+      "pin": "A-40",
+      "label": "VSS-",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-14",
+      "engine": "6HK1",
+      "pin": "A-14",
+      "label": "VSS-SLD",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-28",
+      "engine": "6HK1",
+      "pin": "A-28",
+      "label": "TACHO",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-81",
+      "engine": "6HK1",
+      "pin": "A-81",
+      "label": "VSOUT1",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-82",
+      "engine": "6HK1",
+      "pin": "A-82",
+      "label": "VSOUT2",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-62",
+      "engine": "4HK1",
+      "pin": "A-62",
+      "label": "BK1-SW",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-63",
+      "engine": "4HK1",
+      "pin": "A-63",
+      "label": "BK2-SW",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-64",
+      "engine": "4HK1",
+      "pin": "A-64",
+      "label": "CL-SW",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-62",
+      "engine": "6HK1",
+      "pin": "A-62",
+      "label": "BK1-SW",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-63",
+      "engine": "6HK1",
+      "pin": "A-63",
+      "label": "BK2-SW",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-64",
+      "engine": "6HK1",
+      "pin": "A-64",
+      "label": "CL-SW",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-65",
+      "engine": "6HK1",
+      "pin": "A-65",
+      "label": "N-SW",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-74",
+      "engine": "4HK1",
+      "pin": "A-74",
+      "label": "GL-CONT",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "4HK1:A-79",
+      "engine": "4HK1",
+      "pin": "A-79",
+      "label": "GL-L",
+      "page": 42,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-74",
+      "engine": "6HK1",
+      "pin": "A-74",
+      "label": "GL-REL",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-79",
+      "engine": "6HK1",
+      "pin": "A-79",
+      "label": "GL-L",
+      "page": 45,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-37",
+      "engine": "6HK1",
+      "pin": "A-37",
+      "label": "LFUEL1",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-38",
+      "engine": "6HK1",
+      "pin": "A-38",
+      "label": "LFUEL2",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    },
+    {
+      "id": "6HK1:A-12",
+      "engine": "6HK1",
+      "pin": "A-12",
+      "label": "COM-GND",
+      "page": 44,
+      "source": "denso",
+      "status": "listed",
+      "publish": false
+    }
+  ],
+  "reference_points": [
+    {
+      "id": "ref:01",
+      "engine": "4HK1",
+      "quantity": "rail design range",
+      "min": 0,
+      "max": 160,
+      "unit": "MPa",
+      "page": 16,
+      "condition": "System description; not idle or cranking target",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:02",
+      "engine": "6HK1",
+      "quantity": "rail design range",
+      "min": 0,
+      "max": 160,
+      "unit": "MPa",
+      "page": 16,
+      "condition": "System description; not idle or cranking target",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:03",
+      "engine": "4HK1",
+      "quantity": "limiter opening",
+      "min": 191,
+      "max": 209,
+      "unit": "MPa",
+      "page": 17,
+      "condition": "200 ±9, device characteristic, not an instruction to raise pressure",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:04",
+      "engine": "6HK1",
+      "quantity": "limiter opening",
+      "min": 212,
+      "max": 230,
+      "unit": "MPa",
+      "page": 17,
+      "condition": "221 ±9, device characteristic, not an instruction to raise pressure",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:05",
+      "engine": "both",
+      "quantity": "limiter reclosing",
+      "min": 50,
+      "max": 50,
+      "unit": "MPa",
+      "page": 17,
+      "condition": "Approximate schematic characteristic, never use as safe depressurization threshold",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:06",
+      "engine": "both",
+      "quantity": "pressure sensor output",
+      "min": 1,
+      "max": 1,
+      "unit": "V",
+      "page": 17,
+      "condition": "At 0 MPa, graph reference only",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:07",
+      "engine": "both",
+      "quantity": "pressure sensor output",
+      "min": 4.2,
+      "max": 4.2,
+      "unit": "V",
+      "page": 17,
+      "condition": "At 200 MPa, graph reference only; never deliberately pressurize to this point",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:08",
+      "engine": "both",
+      "quantity": "flow damper return threshold",
+      "min": null,
+      "max": 1,
+      "unit": "MPa",
+      "page": 18,
+      "condition": "Below 1 MPa, component operation description, not safe service pressure",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:09",
+      "engine": "both",
+      "quantity": "fuel thermistor internal pull-up",
+      "min": 5,
+      "max": 5,
+      "unit": "V",
+      "page": 22,
+      "condition": "Internal ECU circuit reference; not exact terminal acceptance limit",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    },
+    {
+      "id": "ref:10",
+      "engine": "both",
+      "quantity": "built-in atmospheric sensor output",
+      "min": 3.8,
+      "max": 3.8,
+      "unit": "V",
+      "page": 23,
+      "condition": "At 107 kPa, internal ECU sensor graph; no external test pin inferred",
+      "source": "denso",
+      "publish": false,
+      "usage": "reference_only"
+    }
+  ],
+  "triage_cards": [
+    {
+      "id": "4HK1:network",
+      "engine": "4HK1",
+      "title": "Связь ЭБУ",
+      "pins": [
+        "4HK1:A-17",
+        "4HK1:A-18",
+        "4HK1:A-16",
+        "4HK1:A-19",
+        "4HK1:A-20",
+        "4HK1:A-21"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:U2104",
+        "d04:4HK1:U2106"
+      ],
+      "steps": [
+        "Уточнить номер блока и реальный тип сети по документации.",
+        "Сначала проверить питание ЭБУ; осматривать жгут без подачи внешних сигналов.",
+        "Контакт A19 у 6HK1 не считать линией KWP. Номера относятся к ЭБУ, не к диагностической колодке."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:network",
+      "engine": "6HK1",
+      "title": "Связь ЭБУ",
+      "pins": [
+        "6HK1:A-17",
+        "6HK1:A-18",
+        "6HK1:A-16",
+        "6HK1:A-19",
+        "6HK1:A-20",
+        "6HK1:A-21"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:U1300",
+        "d04:6HK1:U1301",
+        "d04:6HK1:U2104"
+      ],
+      "steps": [
+        "Уточнить номер блока и реальный тип сети по документации.",
+        "Сначала проверить питание ЭБУ; осматривать жгут без подачи внешних сигналов.",
+        "Контакт A19 у 6HK1 не считать линией KWP. Номера относятся к ЭБУ, не к диагностической колодке."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:power",
+      "engine": "4HK1",
+      "title": "Питание и массы",
+      "pins": [
+        "4HK1:A-1",
+        "4HK1:A-2",
+        "4HK1:A-3",
+        "4HK1:A-26",
+        "4HK1:A-27",
+        "4HK1:A-49",
+        "4HK1:A-50",
+        "4HK1:A-51",
+        "4HK1:A-52",
+        "4HK1:A-53",
+        "4HK1:A-23",
+        "4HK1:A-73"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0563",
+        "d04:4HK1:P0562",
+        "d04:4HK1:P0686"
+      ],
+      "steps": [
+        "Сохранить данные просадки при пуске.",
+        "Проверить предохранители, падение напряжения на цепях питания и массы с заводской схемой.",
+        "A73 у 6HK1 имеет особую сноску о внутреннем соединении; не считать обязательным внешним вводом питания."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:power",
+      "engine": "6HK1",
+      "title": "Питание и массы",
+      "pins": [
+        "6HK1:A-1",
+        "6HK1:A-2",
+        "6HK1:A-3",
+        "6HK1:A-26",
+        "6HK1:A-27",
+        "6HK1:A-49",
+        "6HK1:A-50",
+        "6HK1:A-51",
+        "6HK1:A-52",
+        "6HK1:A-53",
+        "6HK1:A-22",
+        "6HK1:A-23",
+        "6HK1:A-73"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0563",
+        "d04:6HK1:P0562",
+        "d04:6HK1:P2920"
+      ],
+      "steps": [
+        "Сохранить данные просадки при пуске.",
+        "Проверить предохранители, падение напряжения на цепях питания и массы с заводской схемой.",
+        "A73 у 6HK1 имеет особую сноску о внутреннем соединении; не считать обязательным внешним вводом питания."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:aps",
+      "engine": "4HK1",
+      "title": "Педаль акселератора",
+      "pins": [
+        "4HK1:A-7",
+        "4HK1:A-8",
+        "4HK1:A-9",
+        "4HK1:A-31",
+        "4HK1:A-32",
+        "4HK1:A-33",
+        "4HK1:A-54",
+        "4HK1:A-55",
+        "4HK1:A-56"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P1597",
+        "d04:4HK1:P1594",
+        "d04:4HK1:P1593",
+        "d04:4HK1:P2122",
+        "d04:4HK1:P2123",
+        "d04:4HK1:P2127",
+        "d04:4HK1:P2128",
+        "d04:4HK1:P2132",
+        "d04:4HK1:P2133",
+        "d04:4HK1:P1125",
+        "d04:4HK1:P2138",
+        "d04:4HK1:P2140",
+        "d04:4HK1:P2139"
+      ],
+      "steps": [
+        "На неподвижной машине наблюдать плавность трёх дорожек.",
+        "Проверить каждую опорную цепь отдельно; не соединять их между собой.",
+        "Допустимое напряжение, взаимное соотношение дорожек и распиновку датчика уточнять по номеру детали."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:aps",
+      "engine": "6HK1",
+      "title": "Педаль акселератора",
+      "pins": [
+        "6HK1:A-7",
+        "6HK1:A-8",
+        "6HK1:A-9",
+        "6HK1:A-31",
+        "6HK1:A-32",
+        "6HK1:A-33",
+        "6HK1:A-54",
+        "6HK1:A-55",
+        "6HK1:A-56"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P1277",
+        "d04:6HK1:P1278",
+        "d04:6HK1:P1282",
+        "d04:6HK1:P1283",
+        "d04:6HK1:P1287",
+        "d04:6HK1:P1288",
+        "d04:6HK1:P1125",
+        "d04:6HK1:P1271",
+        "d04:6HK1:P1272",
+        "d04:6HK1:P1273"
+      ],
+      "steps": [
+        "На неподвижной машине наблюдать плавность трёх дорожек.",
+        "Проверить каждую опорную цепь отдельно; не соединять их между собой.",
+        "Допустимое напряжение, взаимное соотношение дорожек и распиновку датчика уточнять по номеру детали."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:rail",
+      "engine": "4HK1",
+      "title": "Датчик давления топлива",
+      "pins": [
+        "4HK1:B-13",
+        "4HK1:B-25",
+        "4HK1:B-26",
+        "4HK1:B-47"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0193",
+        "d04:4HK1:P0192",
+        "d04:4HK1:P0088",
+        "d04:4HK1:P1094",
+        "d04:4HK1:P0087"
+      ],
+      "steps": [
+        "Сопоставить значение сканера с сигналом в рамках штатной процедуры.",
+        "Проверить цепи без вскрытия магистрали высокого давления.",
+        "Два одинаковых обозначения в таблице не означают два независимых канала датчика."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:rail",
+      "engine": "6HK1",
+      "title": "Датчик давления топлива",
+      "pins": [
+        "6HK1:B-13",
+        "6HK1:B-25",
+        "6HK1:B-26",
+        "6HK1:B-47"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0193",
+        "d04:6HK1:P0192",
+        "d04:6HK1:P0190",
+        "d04:6HK1:P1088",
+        "d04:6HK1:P0087",
+        "d04:6HK1:P1087",
+        "d04:6HK1:P0088"
+      ],
+      "steps": [
+        "Сопоставить значение сканера с сигналом в рамках штатной процедуры.",
+        "Проверить цепи без вскрытия магистрали высокого давления.",
+        "Два одинаковых обозначения в таблице не означают два независимых канала датчика."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:scv",
+      "engine": "4HK1",
+      "title": "Клапан дозирования",
+      "pins": [
+        "4HK1:B-20",
+        "4HK1:B-21",
+        "4HK1:B-33",
+        "4HK1:B-34"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0092",
+        "d04:4HK1:P0091",
+        "d04:4HK1:P0089",
+        "d04:4HK1:P2293",
+        "d04:4HK1:P2294",
+        "d04:4HK1:P1093"
+      ],
+      "steps": [
+        "Проверить низкую сторону подачи, фильтр и разъём.",
+        "Сохранить давление заданное/фактическое и сопутствующие ошибки.",
+        "Не подавать питание на клапан напрямую; калибровка только штатным методом."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:scv",
+      "engine": "6HK1",
+      "title": "Клапан дозирования",
+      "pins": [
+        "6HK1:B-20",
+        "6HK1:B-21",
+        "6HK1:B-33",
+        "6HK1:B-34"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0092",
+        "d04:6HK1:P0091",
+        "d04:6HK1:P2921",
+        "d04:6HK1:P2922",
+        "d04:6HK1:P2923"
+      ],
+      "steps": [
+        "Проверить низкую сторону подачи, фильтр и разъём.",
+        "Сохранить давление заданное/фактическое и сопутствующие ошибки.",
+        "Не подавать питание на клапан напрямую; калибровка только штатным методом."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:boost",
+      "engine": "4HK1",
+      "title": "Наддув",
+      "pins": [
+        "4HK1:B-12",
+        "4HK1:B-24",
+        "4HK1:B-46"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0238",
+        "d04:4HK1:P0237",
+        "d04:4HK1:P0299",
+        "d04:4HK1:P0234"
+      ],
+      "steps": [
+        "Осмотреть патрубки, соединения и разъём датчика.",
+        "Сравнить давление с атмосферным при неработающем двигателе, учитывая тип показания.",
+        "Не назначать универсальный допуск напряжения."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:boost",
+      "engine": "6HK1",
+      "title": "Наддув",
+      "pins": [
+        "6HK1:B-12",
+        "6HK1:B-24",
+        "6HK1:B-46"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0238",
+        "d04:6HK1:P0237",
+        "d04:6HK1:P0234"
+      ],
+      "steps": [
+        "Осмотреть патрубки, соединения и разъём датчика.",
+        "Сравнить давление с атмосферным при неработающем двигателе, учитывая тип показания.",
+        "Не назначать универсальный допуск напряжения."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:maf",
+      "engine": "4HK1",
+      "title": "Расход воздуха",
+      "pins": [
+        "4HK1:B-15",
+        "4HK1:B-28"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0103",
+        "d04:4HK1:P0102"
+      ],
+      "steps": [
+        "Сопоставить расход воздуха с нагрузкой и наддувом.",
+        "Проверить воздуховоды, фильтр, проводку и питание по схеме датчика."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:maf",
+      "engine": "6HK1",
+      "title": "Расход воздуха",
+      "pins": [
+        "6HK1:B-15",
+        "6HK1:B-28"
+      ],
+      "related_r2_pointers": [],
+      "steps": [
+        "Сопоставить расход воздуха с нагрузкой и наддувом.",
+        "Проверить воздуховоды, фильтр, проводку и питание по схеме датчика."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:temp",
+      "engine": "4HK1",
+      "title": "Температуры",
+      "pins": [
+        "4HK1:B-35",
+        "4HK1:B-37",
+        "4HK1:B-41",
+        "4HK1:B-36",
+        "4HK1:B-42"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0118",
+        "d04:4HK1:P0117",
+        "d04:4HK1:P0113",
+        "d04:4HK1:P0112",
+        "d04:4HK1:P0183",
+        "d04:4HK1:P0182"
+      ],
+      "steps": [
+        "После остывания сравнить температуры с окружающей средой.",
+        "Следить за плавностью прогрева; B42 6HK1 помечен неиспользуемым.",
+        "Не переносить характеристику одного термистора на другой."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:temp",
+      "engine": "6HK1",
+      "title": "Температуры",
+      "pins": [
+        "6HK1:B-35",
+        "6HK1:B-37",
+        "6HK1:B-41",
+        "6HK1:B-36",
+        "6HK1:B-42"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0118",
+        "d04:6HK1:P0117",
+        "d04:6HK1:P0113",
+        "d04:6HK1:P0112",
+        "d04:6HK1:P0183",
+        "d04:6HK1:P0182"
+      ],
+      "steps": [
+        "После остывания сравнить температуры с окружающей средой.",
+        "Следить за плавностью прогрева; B42 6HK1 помечен неиспользуемым.",
+        "Не переносить характеристику одного термистора на другой."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:sync",
+      "engine": "4HK1",
+      "title": "Синхронизация",
+      "pins": [
+        "4HK1:B-18",
+        "4HK1:B-19",
+        "4HK1:B-30",
+        "4HK1:B-31",
+        "4HK1:B-32",
+        "4HK1:B-51"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0335",
+        "d04:4HK1:P0340"
+      ],
+      "steps": [
+        "Проверить доступные обороты и синхронизацию при пуске.",
+        "Осмотреть экраны и разъёмы; сравнить осциллограмму только с эталоном.",
+        "Не угадывать амплитуду, зазор или фазовый угол."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:sync",
+      "engine": "6HK1",
+      "title": "Синхронизация",
+      "pins": [
+        "6HK1:B-18",
+        "6HK1:B-19",
+        "6HK1:B-30",
+        "6HK1:B-31",
+        "6HK1:B-32",
+        "6HK1:B-51"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0335",
+        "d04:6HK1:P0385"
+      ],
+      "steps": [
+        "Проверить доступные обороты и синхронизацию при пуске.",
+        "Осмотреть экраны и разъёмы; сравнить осциллограмму только с эталоном.",
+        "Не угадывать амплитуду, зазор или фазовый угол."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:oil",
+      "engine": "4HK1",
+      "title": "Давление масла",
+      "pins": [
+        "4HK1:B-14",
+        "4HK1:B-27",
+        "4HK1:B-48"
+      ],
+      "related_r2_pointers": [],
+      "steps": [
+        "При аварийном предупреждении остановить двигатель.",
+        "На 4HK1 B27 обозначен N/A; не принимать наличие питания и массы за наличие измерительного входа.",
+        "Механическую проверку проводить по сервисной процедуре."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:oil",
+      "engine": "6HK1",
+      "title": "Давление масла",
+      "pins": [
+        "6HK1:B-14",
+        "6HK1:B-27",
+        "6HK1:B-48",
+        "6HK1:B-52"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0523",
+        "d04:6HK1:P0522"
+      ],
+      "steps": [
+        "При аварийном предупреждении остановить двигатель.",
+        "На 4HK1 B27 обозначен N/A; не принимать наличие питания и массы за наличие измерительного входа.",
+        "Механическую проверку проводить по сервисной процедуре."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:egr",
+      "engine": "4HK1",
+      "title": "EGR",
+      "pins": [
+        "4HK1:B-7",
+        "4HK1:B-8",
+        "4HK1:B-17",
+        "4HK1:B-53",
+        "4HK1:B-49"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0406",
+        "d04:4HK1:P0405",
+        "d04:4HK1:P1404",
+        "d04:4HK1:P0400"
+      ],
+      "steps": [
+        "Различать двухпроводный мотор 4HK1 и трёхфазную схему 6HK1.",
+        "Сохранить команду и обратную связь, если доступны; не подавать внешнее питание.",
+        "Проверять механику после остывания."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:egr",
+      "engine": "6HK1",
+      "title": "EGR",
+      "pins": [
+        "6HK1:B-7",
+        "6HK1:B-8",
+        "6HK1:B-9",
+        "6HK1:B-17",
+        "6HK1:B-38",
+        "6HK1:B-39",
+        "6HK1:B-40",
+        "6HK1:B-49"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P2901",
+        "d04:6HK1:P2902",
+        "d04:6HK1:P2903"
+      ],
+      "steps": [
+        "Различать двухпроводный мотор 4HK1 и трёхфазную схему 6HK1.",
+        "Сохранить команду и обратную связь, если доступны; не подавать внешнее питание.",
+        "Проверять механику после остывания."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:int_vnt",
+      "engine": "4HK1",
+      "title": "Положение впуска/VNT",
+      "pins": [
+        "4HK1:B-16",
+        "4HK1:B-29",
+        "4HK1:B-50"
+      ],
+      "related_r2_pointers": [],
+      "steps": [
+        "На разных ЭБУ одинаковые номера контактов относятся к разным исполнительным узлам.",
+        "Проверить идентификацию детали и сопоставить команду с обратной связью.",
+        "Не проводить принудительную активацию по исследовательской схеме."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:int_vnt",
+      "engine": "6HK1",
+      "title": "Положение впуска/VNT",
+      "pins": [
+        "6HK1:B-1",
+        "6HK1:B-16",
+        "6HK1:B-29",
+        "6HK1:B-50"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P2565",
+        "d04:6HK1:P2564",
+        "d04:6HK1:P2900"
+      ],
+      "steps": [
+        "На разных ЭБУ одинаковые номера контактов относятся к разным исполнительным узлам.",
+        "Проверить идентификацию детали и сопоставить команду с обратной связью.",
+        "Не проводить принудительную активацию по исследовательской схеме."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:injector",
+      "engine": "4HK1",
+      "title": "Форсунки",
+      "pins": [
+        "4HK1:B-3",
+        "4HK1:B-4",
+        "4HK1:B-5",
+        "4HK1:B-6",
+        "4HK1:B-43",
+        "4HK1:B-45",
+        "4HK1:B-56",
+        "4HK1:B-58"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P1264",
+        "d04:4HK1:P1263",
+        "d04:4HK1:P2152",
+        "d04:4HK1:P1266",
+        "d04:4HK1:P1265",
+        "d04:4HK1:P2155",
+        "d04:4HK1:P0201",
+        "d04:4HK1:P0202",
+        "d04:4HK1:P0203",
+        "d04:4HK1:P0204",
+        "d04:4HK1:P1261"
+      ],
+      "steps": [
+        "Проверять обесточенную цепь по процедуре изготовителя.",
+        "Не пользоваться обычной контрольной лампой и не подавать питание на форсунки.",
+        "Цилиндровую привязку TWV не переносить из схемы 4HK1 на 6HK1; спорные определения R2 остаются на hold."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:injector",
+      "engine": "6HK1",
+      "title": "Форсунки",
+      "pins": [
+        "6HK1:B-3",
+        "6HK1:B-4",
+        "6HK1:B-5",
+        "6HK1:B-6",
+        "6HK1:B-43",
+        "6HK1:B-44",
+        "6HK1:B-45",
+        "6HK1:B-56",
+        "6HK1:B-57",
+        "6HK1:B-58"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P1264",
+        "d04:6HK1:P1263",
+        "d04:6HK1:P2011",
+        "d04:6HK1:P1266",
+        "d04:6HK1:P1265",
+        "d04:6HK1:P2012",
+        "d04:6HK1:P0201",
+        "d04:6HK1:P0202",
+        "d04:6HK1:P0203",
+        "d04:6HK1:P0204",
+        "d04:6HK1:P0205",
+        "d04:6HK1:P0206",
+        "d04:6HK1:P1261"
+      ],
+      "steps": [
+        "Проверять обесточенную цепь по процедуре изготовителя.",
+        "Не пользоваться обычной контрольной лампой и не подавать питание на форсунки.",
+        "Цилиндровую привязку TWV не переносить из схемы 4HK1 на 6HK1; спорные определения R2 остаются на hold."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:speed",
+      "engine": "4HK1",
+      "title": "Скорость",
+      "pins": [
+        "4HK1:A-39",
+        "4HK1:A-28"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0500"
+      ],
+      "steps": [
+        "Проверить нулевую скорость на стоянке и источник сигнала.",
+        "4HK1 и 6HK1 имеют различающиеся входы; форму сигнала уточнить по комплектации."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:speed",
+      "engine": "6HK1",
+      "title": "Скорость",
+      "pins": [
+        "6HK1:A-39",
+        "6HK1:A-40",
+        "6HK1:A-14",
+        "6HK1:A-28",
+        "6HK1:A-81",
+        "6HK1:A-82"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0500"
+      ],
+      "steps": [
+        "Проверить нулевую скорость на стоянке и источник сигнала.",
+        "4HK1 и 6HK1 имеют различающиеся входы; форму сигнала уточнить по комплектации."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:brake_clutch",
+      "engine": "4HK1",
+      "title": "Выключатели тормоза и сцепления",
+      "pins": [
+        "4HK1:A-62",
+        "4HK1:A-63",
+        "4HK1:A-64"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0571"
+      ],
+      "steps": [
+        "На неподвижной машине наблюдать штатное изменение входов.",
+        "Не перемыкать цепи блокировки и не отключать защиту."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:brake_clutch",
+      "engine": "6HK1",
+      "title": "Выключатели тормоза и сцепления",
+      "pins": [
+        "6HK1:A-62",
+        "6HK1:A-63",
+        "6HK1:A-64",
+        "6HK1:A-65"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0704",
+        "d04:6HK1:P0571"
+      ],
+      "steps": [
+        "На неподвижной машине наблюдать штатное изменение входов.",
+        "Не перемыкать цепи блокировки и не отключать защиту."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "4HK1:glow",
+      "engine": "4HK1",
+      "title": "Подогрев запуска",
+      "pins": [
+        "4HK1:A-74",
+        "4HK1:A-79"
+      ],
+      "related_r2_pointers": [
+        "d04:4HK1:P0382"
+      ],
+      "steps": [
+        "Уточнить тип контроллера или реле и номинал свечей.",
+        "Проверить питание и предохранители по документации, не подавать напрямую напряжение."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:glow",
+      "engine": "6HK1",
+      "title": "Подогрев запуска",
+      "pins": [
+        "6HK1:A-74",
+        "6HK1:A-79"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0382"
+      ],
+      "steps": [
+        "Уточнить тип контроллера или реле и номинал свечей.",
+        "Проверить питание и предохранители по документации, не подавать напрямую напряжение."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    },
+    {
+      "id": "6HK1:fuel_level",
+      "engine": "6HK1",
+      "title": "Уровень топлива",
+      "pins": [
+        "6HK1:A-37",
+        "6HK1:A-38",
+        "6HK1:A-12"
+      ],
+      "related_r2_pointers": [
+        "d04:6HK1:P0463",
+        "d04:6HK1:P0462",
+        "d04:6HK1:P1433",
+        "d04:6HK1:P1432",
+        "d04:6HK1:P0461"
+      ],
+      "steps": [
+        "Уточнить число баков и вариант датчика.",
+        "Сопоставить показания с количеством топлива; A38 имеет двойное обозначение в источнике, точную функцию проверить."
+      ],
+      "publish": false,
+      "verification": "editorial triage, not a factory procedure"
+    }
+  ],
+  "giga_manual_pointers": [
+    {
+      "id": "giga:D03-072",
+      "document": "D03-072",
+      "index_edition_label": "22.0",
+      "topic": "lng",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:D03-069",
+      "document": "D03-069",
+      "index_edition_label": "21.0",
+      "topic": "cng",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-685",
+      "document": "302-685",
+      "index_edition_label": "21.0",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:D03-063",
+      "document": "D03-063",
+      "index_edition_label": "20.0-21.5",
+      "topic": "general",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-641",
+      "document": "302-641",
+      "index_edition_label": "20.0-21.5",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-646",
+      "document": "302-646",
+      "index_edition_label": "20.0-21.5",
+      "topic": "wiring_tractor",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:D03-055",
+      "document": "D03-055",
+      "index_edition_label": "19.0-19.5",
+      "topic": "general",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-592",
+      "document": "302-592",
+      "index_edition_label": "19.0",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-616",
+      "document": "302-616",
+      "index_edition_label": "19.5",
+      "topic": "wiring_tractor",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:D03-043",
+      "document": "D03-043",
+      "index_edition_label": "17.0",
+      "topic": "general",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-560",
+      "document": "302-560",
+      "index_edition_label": "17.0",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:D03-033",
+      "document": "D03-033",
+      "index_edition_label": "16.0",
+      "topic": "cng",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-517",
+      "document": "302-517",
+      "index_edition_label": "16.0",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:D03-031",
+      "document": "D03-031",
+      "index_edition_label": "15.0",
+      "topic": "general",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-502",
+      "document": "302-502",
+      "index_edition_label": "15.0",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-523",
+      "document": "302-523",
+      "index_edition_label": "15.0",
+      "topic": "wiring_tractor",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:D03-015",
+      "document": "D03-015",
+      "index_edition_label": "10.0-14.6",
+      "topic": "general",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-393",
+      "document": "302-393",
+      "index_edition_label": "10.0-14.6",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-395",
+      "document": "302-395",
+      "index_edition_label": "10.0-14.6",
+      "topic": "wiring_tractor",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-371",
+      "document": "302-371",
+      "index_edition_label": "07.0-09.5",
+      "topic": "6WG1_control",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-362",
+      "document": "302-362",
+      "index_edition_label": "07.0-09.0",
+      "topic": "6UZ1_control",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-330",
+      "document": "302-330",
+      "index_edition_label": "07.0-09.5",
+      "topic": "brakes",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-333",
+      "document": "302-333",
+      "index_edition_label": "07.0-09.5",
+      "topic": "Smoother_G_MJX12",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-375",
+      "document": "302-375",
+      "index_edition_label": "07.0-09.5",
+      "topic": "Smoother_G_MJX16",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-385",
+      "document": "302-385",
+      "index_edition_label": "09.0",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-388",
+      "document": "302-388",
+      "index_edition_label": "09.0",
+      "topic": "wiring_tractor",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-340",
+      "document": "302-340",
+      "index_edition_label": "07.0",
+      "topic": "vehicle_control",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-327",
+      "document": "302-327",
+      "index_edition_label": "07.0",
+      "topic": "6UZ1_mechanical",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-372",
+      "document": "302-372",
+      "index_edition_label": "07.0",
+      "topic": "6WG1_mechanical",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-331",
+      "document": "302-331",
+      "index_edition_label": "07.0",
+      "topic": "MAL",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-332",
+      "document": "302-332",
+      "index_edition_label": "07.0",
+      "topic": "MJT",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-373",
+      "document": "302-373",
+      "index_edition_label": "07.0",
+      "topic": "MAP",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-374",
+      "document": "302-374",
+      "index_edition_label": "07.0",
+      "topic": "MJX16_manual",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-341",
+      "document": "302-341",
+      "index_edition_label": "07.0",
+      "topic": "wiring_truck",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-376",
+      "document": "302-376",
+      "index_edition_label": "07.0",
+      "topic": "wiring_tractor",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-340",
+      "document": "305-340",
+      "index_edition_label": "06.0",
+      "topic": "6UZ1_TC_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-323",
+      "document": "302-323",
+      "index_edition_label": "06.0",
+      "topic": "6UZ1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:005-111",
+      "document": "005-111",
+      "index_edition_label": "06.0-",
+      "topic": "DPD_ash",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-314",
+      "document": "305-314",
+      "index_edition_label": "05.0",
+      "topic": "6WF1_6WG1_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-315",
+      "document": "305-315",
+      "index_edition_label": "05.0",
+      "topic": "6UZ1_TC_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-292",
+      "document": "302-292",
+      "index_edition_label": "05.0",
+      "topic": "6WF1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-293",
+      "document": "302-293",
+      "index_edition_label": "05.0",
+      "topic": "6WG1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-294",
+      "document": "302-294",
+      "index_edition_label": "05.0",
+      "topic": "6UZ1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-327",
+      "document": "305-327",
+      "index_edition_label": "05.0",
+      "topic": "ABS_ASR",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-328",
+      "document": "305-328",
+      "index_edition_label": "05.0",
+      "topic": "EBS_IESC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-285",
+      "document": "302-285",
+      "index_edition_label": "05.0",
+      "topic": "Smoother_G_MJX12",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-286",
+      "document": "302-286",
+      "index_edition_label": "05.0",
+      "topic": "Smoother_G_MJX16",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-316",
+      "document": "305-316",
+      "index_edition_label": "05.0",
+      "topic": "Smoother_G_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-280",
+      "document": "305-280",
+      "index_edition_label": "03.0-04.0",
+      "topic": "electronic_governor",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-281",
+      "document": "305-281",
+      "index_edition_label": "03.0-04.0",
+      "topic": "common_rail_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-279",
+      "document": "305-279",
+      "index_edition_label": "03.0-04.0",
+      "topic": "air_suspension",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-277",
+      "document": "305-277",
+      "index_edition_label": "03.0-04.0",
+      "topic": "Smoother_G_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-245",
+      "document": "302-245",
+      "index_edition_label": "03.0",
+      "topic": "6SD1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-246",
+      "document": "302-246",
+      "index_edition_label": "03.0",
+      "topic": "6WF1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-247",
+      "document": "302-247",
+      "index_edition_label": "03.0",
+      "topic": "6WG1_TCR_TCN",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-248",
+      "document": "302-248",
+      "index_edition_label": "03.0",
+      "topic": "6WG1_TCC_TCS",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:505-028",
+      "document": "505-028",
+      "index_edition_label": "01.0-02.0",
+      "topic": "Smoother_G_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:505-029",
+      "document": "505-029",
+      "index_edition_label": "00.0-02.0",
+      "topic": "EBS_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-224",
+      "document": "305-224",
+      "index_edition_label": "00.0",
+      "topic": "IE_common_rail_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-246",
+      "document": "305-246",
+      "index_edition_label": "00.0",
+      "topic": "IE_electronic_governor",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-203",
+      "document": "302-203",
+      "index_edition_label": "00.0",
+      "topic": "8PE1_10PE1",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-204",
+      "document": "302-204",
+      "index_edition_label": "00.0",
+      "topic": "6WF1_TC_6WG1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-205",
+      "document": "302-205",
+      "index_edition_label": "00.0",
+      "topic": "6SD1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-211",
+      "document": "302-211",
+      "index_edition_label": "00.0",
+      "topic": "6TE1",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-217",
+      "document": "302-217",
+      "index_edition_label": "00.0",
+      "topic": "8TD1_10TD1",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-218",
+      "document": "302-218",
+      "index_edition_label": "00.0",
+      "topic": "6WG1_TCC_TCS",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-237",
+      "document": "305-237",
+      "index_edition_label": "00.0",
+      "topic": "ABS_ASR",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-226",
+      "document": "305-226",
+      "index_edition_label": "00.0",
+      "topic": "HSA",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-227",
+      "document": "302-227",
+      "index_edition_label": "00.0",
+      "topic": "wiring_EBS_Smoother_G",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-193",
+      "document": "302-193",
+      "index_edition_label": "99.0",
+      "topic": "6WF1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-206",
+      "document": "302-206",
+      "index_edition_label": "99.0",
+      "topic": "MJT_semiautomatic_clutch",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-243",
+      "document": "305-243",
+      "index_edition_label": "95.0-99.0",
+      "topic": "harness_repair",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-207",
+      "document": "305-207",
+      "index_edition_label": "98.0",
+      "topic": "air_suspension_4bag",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-184",
+      "document": "302-184",
+      "index_edition_label": "97.0-98.0",
+      "topic": "wiring",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:302-160",
+      "document": "302-160",
+      "index_edition_label": "97.0",
+      "topic": "6WG1_TC",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:502-005",
+      "document": "502-005",
+      "index_edition_label": "97.0",
+      "topic": "10TD1",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    },
+    {
+      "id": "giga:305-196",
+      "document": "305-196",
+      "index_edition_label": "97.0",
+      "topic": "ECOGIT_troubleshooting",
+      "source": "giga",
+      "market": "Japan index only",
+      "publish": false,
+      "verification": "bibliographic pointer only"
+    }
+  ],
+  "holds": [
+    "No cross-application to 2009 R5 or later engines, no DLC mapping from ECU pins. Verify physical ECU ID and connector orientation first.",
+    "A19 4HK1 KWP2000 versus 6HK1 N/A; no live traffic based on this.",
+    "B27 oil-pressure input not mounted on 4HK1; 6HK1 present.",
+    "B29/B16/B50 intake versus VNT; EGR motor variants differ.",
+    "A73 6HK1 conditional internal +B, B42 unused. Do not energize based on this research.",
+    "4HK1 TWV table gives cylinder labels but historical DTC wording conflict remains. 6HK1 table gives channel letters only; no cylinder inference.",
+    "All numerical values are historical component characteristics, not universal pass/fail, and not service safety thresholds. Do not pressure-test rail to verify limiter.",
+    "GIGA manual edition strings kept verbatim as catalog labels; not confirmed production-year applicability.",
+    "#688/#689 share R2 DTC pointers; resolve canonically before import. Related pointers are links, not new DTC records. Rights review required."
+  ],
+  "counts": {
+    "selected_pin_refs": 170,
+    "triage_cards": 33,
+    "reference_points": 10,
+    "giga_manual_pointers": 77,
+    "linked_r2_pointers": 130,
+    "code_card_links": 130
+  }
+}

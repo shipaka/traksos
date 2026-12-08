@@ -1,0 +1,2 @@
+# CAB-10: menu grouping and pointer regression
+Port only grouping from #315 on current main #554; reuse role-filtered existing links, preserve route labels and approved navigation. Finance, settings, history, help and documents are separate; history/help/documents at end. No role changes, no new routes, no auth/logout changes. Restore exact old #306 pointer regression to CI. #306 closure after its regression passes in main; #315 remains partial until other tests and hybrid switches reconciled. #522.

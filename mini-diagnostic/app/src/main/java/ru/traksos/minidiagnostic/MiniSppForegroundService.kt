@@ -16,12 +16,13 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 internal enum class MiniSppPhase { IDLE, CONNECTING, CONNECTED, FAILED }
 internal data class MiniSppSession(val generation:Long=0,val phase:MiniSppPhase=MiniSppPhase.IDLE,
-    val device:BluetoothDevice?=null,val message:String="")
+    val device:BluetoothDevice?=null,val message:String="",val retryAttempt:Int=0,val openedAtMs:Long?=null)
     
 // Single process owner; all mutations occur on Android main thread. The screen
 // observes state rather than owning the connection. No ECU writes in this service.
@@ -33,10 +34,10 @@ internal object MiniSppSessionOwner {
     fun journal(c:Context):AutocomLocalJournal {
         return localJournal ?: AutocomLocalJournal(java.io.File(c.applicationContext.noBackupFilesDir,"autocom-wire-journal-v1")).also{localJournal=it}
     }
-    fun connect(c:Context,device:BluetoothDevice){
+    fun connect(c:Context,device:BluetoothDevice,retryAttempt:Int=0){
         if(state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return
         val id=state.value.generation+1
-        mutable.value=MiniSppSession(id,MiniSppPhase.CONNECTING,device,"Подключаемся к адаптеру…")
+        mutable.value=MiniSppSession(id,MiniSppPhase.CONNECTING,device,"Подключаемся к адаптеру…",retryAttempt.coerceIn(0,MiniReconnectPolicy.DELAYS.size))
         try{
             val intent=Intent(c,MiniSppForegroundService::class.java).putExtra("generation",id)
             if(Build.VERSION.SDK_INT>=26)c.startForegroundService(intent) else c.startService(intent)
@@ -51,7 +52,7 @@ internal object MiniSppSessionOwner {
             if(state.value.generation==id&&state.value.phase==MiniSppPhase.CONNECTING)mutable.value=state.value.copy(message=m)
         }){r->
             if(state.value.generation==id&&state.value.phase==MiniSppPhase.CONNECTING){
-                if(r.outcome==MiniBenchOutcome.SPP_CONNECTED)mutable.value=state.value.copy(phase=MiniSppPhase.CONNECTED,message=r.message)
+                if(r.outcome==MiniBenchOutcome.SPP_CONNECTED)mutable.value=state.value.copy(phase=MiniSppPhase.CONNECTED,message=r.message,openedAtMs=SystemClock.elapsedRealtime())
                 else if(fail(id,r.message))onClosed()
             }
         }
@@ -60,7 +61,8 @@ internal object MiniSppSessionOwner {
         val s=state.value
         if(s.generation!=id||s.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return false
         probe?.stop("LINK_LOST",message);probe=null
-        mutable.value=s.copy(phase=MiniSppPhase.FAILED,message=message)
+        mutable.value=s.copy(phase=MiniSppPhase.FAILED,message=message,
+            retryAttempt=MiniReconnectPolicy.attemptAfterLinkLoss(s.retryAttempt,s.openedAtMs,SystemClock.elapsedRealtime()),openedAtMs=null)
         return true
     }
     fun stop(c:Context,reason:String="USER_DISCONNECTED"):Boolean{
@@ -85,7 +87,7 @@ class MiniSppForegroundService:Service(){
     private val health=object:Runnable{
         override fun run(){
             val s=MiniSppSessionOwner.state.value
-            if(s.generation!=generation)return
+            if(s.generation!=generation||s.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return
             val allowed=Build.VERSION.SDK_INT<31||checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED
             val ready=allowed&&runCatching{
                 val a=(getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)?.adapter
@@ -97,17 +99,17 @@ class MiniSppForegroundService:Service(){
     }
     override fun onBind(intent:Intent?):IBinder?=null
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int{
-        if(intent?.action=="ru.traksos.minidiagnostic.STOP_SPP"){
-            if(intent.getLongExtra("generation",-1)==MiniSppSessionOwner.state.value.generation){
-                MiniSppSessionOwner.stop(this);stopSelf()
-            }
-            return START_NOT_STICKY
-        }
         val id=intent?.getLongExtra("generation",-1)?:-1
         val s=MiniSppSessionOwner.state.value
-        if(id==generation&&s.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return START_NOT_STICKY
-        if(id!=s.generation||s.phase!=MiniSppPhase.CONNECTING){stopSelfResult(startId);return START_NOT_STICKY}
-        generation=id
+        when(MiniSppServiceGate.decide(id,generation,s.generation,s.phase,
+            intent?.action=="ru.traksos.minidiagnostic.STOP_SPP")){
+            MiniSppServiceAction.IGNORE -> return START_NOT_STICKY
+            MiniSppServiceAction.STOP_IDLE -> {stopSelfResult(startId);return START_NOT_STICKY}
+            MiniSppServiceAction.STOP_CURRENT -> {
+                MiniSppSessionOwner.stop(this);stopSelf();return START_NOT_STICKY
+            }
+            MiniSppServiceAction.START -> generation=id
+        }
         try{
             val nm=getSystemService(NotificationManager::class.java)
             if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(NotificationChannel("mini_spp","Диагностический адаптер",NotificationManager.IMPORTANCE_LOW))
@@ -127,8 +129,9 @@ class MiniSppForegroundService:Service(){
         return START_NOT_STICKY
     }
     override fun onTaskRemoved(rootIntent:Intent?){
-        if(MiniSppSessionOwner.state.value.generation==generation)MiniSppSessionOwner.stop(this,"TASK_REMOVED")
-        stopSelf()
+        val s=MiniSppSessionOwner.state.value
+        if(s.generation==generation){MiniSppSessionOwner.stop(this,"TASK_REMOVED");stopSelf()}
+        else if(s.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))stopSelf()
         super.onTaskRemoved(rootIntent)
     }
     override fun onDestroy(){

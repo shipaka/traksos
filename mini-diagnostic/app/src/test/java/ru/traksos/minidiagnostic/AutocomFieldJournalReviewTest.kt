@@ -29,6 +29,26 @@ START UTC_EPOCH_MS=0 MODE=identity
         assertEquals(listOf(BenchMetaKey.DEVICE,BenchMetaKey.FIRMWARE),session.observations.map{it.key})
         assertEquals(listOf("CDP+","3201"),session.observations.map{it.value})
     }
+    @Test fun discoveryPreflightEventsRemainCompatibleWithRealIdentityCapture(){
+        for(event in listOf("DISCOVERY_CANCELLED","DISCOVERY_CANCEL_UNCONFIRMED","DISCOVERY_CANCEL_PERMISSION_MISSING")){
+            val r=review(observed.replace("418 EVENT SPP_CONNECTED","1 EVENT $event\n418 EVENT SPP_CONNECTED"))
+            assertEquals(0,r.rejected)
+            assertEquals(listOf("CDP+","3201"),r.sessions.single().observations.map{it.value})
+        }
+    }
+    @Test fun misplacedOrRepeatedDiscoveryEventsCannotValidateCapture(){
+        val misplaced=review(observed.replace("418 EVENT SPP_CONNECTED","418 EVENT SPP_CONNECTED\n419 EVENT DISCOVERY_CANCELLED"))
+        assertEquals(AutocomFieldJournalReview.Rejection.INVALID_EVENT,misplaced.failures.single().reason)
+        assertTrue(misplaced.sessions.isEmpty())
+        val repeated=review(observed.replace("418 EVENT SPP_CONNECTED","1 EVENT DISCOVERY_CANCELLED\n2 EVENT DISCOVERY_CANCEL_UNCONFIRMED\n418 EVENT SPP_CONNECTED"))
+        assertEquals(AutocomFieldJournalReview.Rejection.DUPLICATE_EVENT,repeated.failures.single().reason)
+        assertTrue(repeated.sessions.isEmpty())
+    }
+    @Test fun discoveryPreflightIsNotConnectionOrReplyEvidence(){
+        val r=review(observed.replace("418 EVENT SPP_CONNECTED","1 EVENT DISCOVERY_CANCELLED"))
+        assertEquals(AutocomFieldJournalReview.Rejection.NO_LINK,r.failures.single().reason)
+        assertTrue(r.sessions.isEmpty())
+    }
     @Test fun fragmentedRxPreservesReply(){
         val r=review(observed.replace("625 RX 2A 33 32 30 31 0D","625 RX 2A 33\n626 RX 32 30 31 0D"))
         assertEquals("3201",r.sessions.single().observations.last().value)

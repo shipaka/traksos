@@ -1,0 +1,1593 @@
+{
+  "schema": "traksos-research-hino-r2",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "sources": {
+    "D": {
+      "url": "https://www.scribd.com/document/582570910/DENSO-CRS-HINO-J05-J08",
+      "document": "DENSO 00400041EB, revision 2010.05, section 8.1(1)",
+      "scope": "2004/2007 model J05D/J08E, North American medium trucks, shared table; cylinders 5/6 J08E only; DPF conditional",
+      "evidence": "HTML text; redistribution rights unresolved"
+    },
+    "H": {
+      "url": "https://www.tgidirect.com/sqlimages/Hinosc/2014/2014%20COE/300series_14MY%20Workshop%20Manual%20Interactive%20PDF%20Jul16-Final/pdf/S7-LXJE03C_1.pdf",
+      "document": "HINO 300 series MY2014 COE, S7-LXJE03C_1, ENGINE (J05E)",
+      "scope": "2014 COE J05E; not universal Russian 300/500",
+      "evidence": "indexed PDF text; page images unavailable (screenshot requests failed); rights unresolved"
+    },
+    "N": {
+      "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de",
+      "document": "DENSO 00400058E November 2003",
+      "scope": "N04C-TF Hino Dutro/Toyota Dyna",
+      "evidence": "HTML text and independent same-document mirror; rights unresolved"
+    }
+  },
+  "counts": {
+    "records": 106,
+    "by_source": {
+      "D": 79,
+      "H": 19,
+      "N": 8
+    },
+    "distinct_code_strings": 93,
+    "parts": 34,
+    "model_year_associations": 14,
+    "check_groups": 14
+  },
+  "editorial_checks": {
+    "turbo": "На остывшем моторе осмотреть разъёмы привода, жгут, герметичность впуска; сравнить требуемый и фактический наддув. Не подавать внешнее питание на привод и не изменять упоры.",
+    "fuel": "Сопоставить целевое и измеренное давление в одном режиме, проверить внешние признаки утечки и ограничения подачи; любые измерения высокого давления выполнять только штатным оборудованием. Трубки под давлением не разъединять.",
+    "sensor": "Проверить правдоподобие параметра, разъём, питание/массу по схеме точного ЭБУ. Сигнал проверять подходящим прибором, не замыкать контакты.",
+    "temp": "После холодной выдержки сравнить температуры с окружающей средой и соседними датчиками, проверить жгут. Сопротивление сверять по конкретному датчику и температуре.",
+    "injector": "Сохранить номера цилиндров и данные коррекций. При выключенном питании проверить доступные разъёмы; высоковольтный драйвер требует заводской процедуры. Не подавать батарейное питание на форсунку.",
+    "balance": "Проверить общую топливоподачу, устойчивость работы, коррекции цилиндров; затем механическое состояние по руководству. Ошибка баланса не доказывает неисправность форсунки.",
+    "sync": "При прокрутке проверить обороты и доступный статус синхронизации, состояние разъёмов и жгута. Сигналы осциллографа сравнить с эталоном точного двигателя.",
+    "egr": "Сопоставить команду и обратную связь EGR, проверить впуск, MAF и жгут. Не отключать систему; исполнительные тесты только по OEM-процедуре.",
+    "switch": "На неподвижной машине сопоставить показания входов с фактическим положением органов управления. Не перемыкать защитные цепи.",
+    "stop": "При предупреждении о критическом давлении масла, перегреве или превышении допустимых оборотов прекратить эксплуатацию безопасным способом; не продолжать нагружать двигатель до выяснения причины. Горячую систему охлаждения не открывать.",
+    "ecu": "Проверить питание, массы, состояние разъёмов и связанные коды; исключить внешнюю неисправность перед заменой или программированием ЭБУ.",
+    "dpf": "Проверить соседние DTC, историю регенерации и показания температур/перепада давления. Не запускать принудительную регенерацию при неизвестной причине или опасной загрузке.",
+    "throttle": "На неподвижной машине сравнить заданное и фактическое положение заслонки, проверить жгут. Не принуждать электропривод вручную под питанием.",
+    "brake": "При нарушении тормозной функции прекратить эксплуатацию; проверить электрические соединения только по OEM-процедуре на зафиксированном автомобиле. Не обходить защиту."
+  },
+  "records": [
+    {
+      "source": "D",
+      "locator": "1-30",
+      "code": "P0045",
+      "description": "Отказ исполнительного механизма VNT",
+      "check_group": "turbo",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30",
+      "code": "P0087",
+      "description": "Фактическое давление рампы длительно ниже заданного",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30",
+      "code": "P0088",
+      "description": "Избыточное давление рампы, устойчивое либо кратковременное",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30",
+      "code": "P0102",
+      "description": "Низкий выход расходомера",
+      "check_group": "sensor",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30",
+      "code": "P0103",
+      "description": "Высокий выход расходомера",
+      "check_group": "sensor",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30",
+      "code": "P0108",
+      "description": "Недостоверное измерение наддува",
+      "check_group": "sensor",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30–31",
+      "code": "P0112",
+      "description": "Низкий сигнал температуры впуска",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30–31",
+      "code": "P0113",
+      "description": "Высокий сигнал температуры впуска",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30–31",
+      "code": "P0117",
+      "description": "Низкий сигнал температуры ОЖ",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-30–31",
+      "code": "P0118",
+      "description": "Высокий сигнал температуры ОЖ",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0122",
+      "description": "Низкий сигнал положения электронной заслонки",
+      "check_group": "throttle",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0123",
+      "description": "Высокий сигнал положения электронной заслонки",
+      "check_group": "throttle",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0182",
+      "description": "Низкий сигнал температуры топлива",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0183",
+      "description": "Высокий сигнал температуры топлива",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0191",
+      "description": "Недостоверная характеристика датчика давления рампы",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0192",
+      "description": "Низкий сигнал давления рампы",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0193",
+      "description": "Высокий сигнал давления рампы",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0200",
+      "description": "Повышенное напряжение зарядной цепи управления форсунками",
+      "check_group": "ecu",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0201",
+      "description": "Обрыв цепи форсунки цилиндра 1",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0202",
+      "description": "Обрыв цепи форсунки цилиндра 2",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0203",
+      "description": "Обрыв цепи форсунки цилиндра 3",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-31",
+      "code": "P0204",
+      "description": "Обрыв цепи форсунки цилиндра 4",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0205",
+      "description": "Обрыв цепи форсунки цилиндра 5",
+      "check_group": "injector",
+      "qualifier": "J08E six-cylinder only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0206",
+      "description": "Обрыв цепи форсунки цилиндра 6",
+      "check_group": "injector",
+      "qualifier": "J08E six-cylinder only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0217",
+      "description": "Перегрев двигателя",
+      "check_group": "stop",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0219",
+      "description": "Обороты выше допустимого предела",
+      "check_group": "stop",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0234",
+      "description": "Избыточный наддув",
+      "check_group": "turbo",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0237",
+      "description": "Низкий сигнал MAP",
+      "check_group": "turbo",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0263",
+      "description": "Неравномерность вклада цилиндра 1",
+      "check_group": "balance",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0266",
+      "description": "Неравномерность вклада цилиндра 2",
+      "check_group": "balance",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0269",
+      "description": "Неравномерность вклада цилиндра 3",
+      "check_group": "balance",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0272",
+      "description": "Неравномерность вклада цилиндра 4",
+      "check_group": "balance",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0275",
+      "description": "Неравномерность вклада цилиндра 5",
+      "check_group": "balance",
+      "qualifier": "J08E six-cylinder only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32",
+      "code": "P0278",
+      "description": "Неравномерность вклада цилиндра 6",
+      "check_group": "balance",
+      "qualifier": "J08E six-cylinder only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32–33",
+      "code": "P0335",
+      "description": "Нарушение распознавания сигналов положения коленвала/распредвала",
+      "check_group": "sync",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32–33",
+      "code": "P0336",
+      "description": "Некорректное число импульсов коленвала",
+      "check_group": "sync",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32–33",
+      "code": "P0340",
+      "description": "Нарушение сигнала распредвала",
+      "check_group": "sync",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-32–33",
+      "code": "P0341",
+      "description": "Некорректное число импульсов распредвала",
+      "check_group": "sync",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33",
+      "code": "P0400",
+      "description": "Отклонение потока EGR в любую сторону",
+      "check_group": "egr",
+      "qualifier": "Both excessive and insufficient conditions share code",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33",
+      "code": "P0500",
+      "description": "Низкий/отсутствующий сигнал скорости",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33",
+      "code": "P0501",
+      "description": "Высокий/некорректный сигнал скорости",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33",
+      "code": "P0504",
+      "description": "Недостоверное состояние выключателя тормоза",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33",
+      "code": "P0510",
+      "description": "Вход холостого хода зафиксирован во включённом состоянии",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33",
+      "code": "P0524",
+      "description": "Недостаточное давление масла",
+      "check_group": "stop",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33",
+      "code": "P0540",
+      "description": "Электрическая неисправность реле подогрева впуска",
+      "check_group": "ecu",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33–34",
+      "code": "P0545",
+      "description": "Низкий сигнал датчика температуры выхлопа 1",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-33–34",
+      "code": "P0546",
+      "description": "Высокий сигнал датчика температуры выхлопа 1",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0605",
+      "description": "Ошибка флеш-памяти ЭБУ",
+      "check_group": "ecu",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0606",
+      "description": "Внутренний аппаратный сбой ЭБУ",
+      "check_group": "ecu",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0607",
+      "description": "Сбой контролирующей микросхемы ЭБУ",
+      "check_group": "ecu",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0611",
+      "description": "Пониженное напряжение зарядной цепи форсунок",
+      "check_group": "ecu",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0686",
+      "description": "Главное реле не отключается",
+      "check_group": "ecu",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0617",
+      "description": "Электрическая неисправность входа стартера",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0704",
+      "description": "Недостоверный сигнал выключателя сцепления",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0850",
+      "description": "Недостоверный сигнал нейтрали",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P1133",
+      "description": "Высокий сигнал внешнего акселератора",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P1143",
+      "description": "Высокий сигнал регулятора холостого хода",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0628",
+      "description": "Обрыв/замыкание на массу цепи SCV",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34",
+      "code": "P0629",
+      "description": "Замыкание цепи SCV на питание",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34–35",
+      "code": "P1211",
+      "description": "Общая цепь форсунок 1: замыкание на массу",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34–35",
+      "code": "P1212",
+      "description": "Общая цепь форсунок 1: обрыв либо замыкание на плюс",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34–35",
+      "code": "P1214",
+      "description": "Общая цепь форсунок 2: замыкание на массу",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-34–35",
+      "code": "P1215",
+      "description": "Общая цепь форсунок 2: обрыв либо замыкание на плюс",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1426",
+      "description": "Недостоверная характеристика датчика перепада давления",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1427",
+      "description": "Низкий сигнал перепада давления",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1428",
+      "description": "Высокий сигнал перепада давления",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P2002",
+      "description": "Неисправность системы сажевого фильтра",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1458",
+      "description": "Сбой управления приводом EGR, тип 1",
+      "check_group": "egr",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1459",
+      "description": "Сбой управления приводом EGR, тип 2",
+      "check_group": "egr",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1530",
+      "description": "Неисправность входа выключателя остановки двигателя",
+      "check_group": "switch",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1601",
+      "description": "Некорректные данные калибровочного QR-кода форсунки (несколько условий)",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1681",
+      "description": "Цепь соленоида моторного тормоза: обрыв либо замыкание на массу",
+      "check_group": "brake",
+      "qualifier": "DPF-equipped vehicles only per source",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-35",
+      "code": "P1682",
+      "description": "Цепь соленоида моторного тормоза: замыкание на плюс",
+      "check_group": "brake",
+      "qualifier": "DPF-equipped vehicles only per source",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-36",
+      "code": "P2032",
+      "description": "Низкий сигнал температуры выхлопа 2",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-36",
+      "code": "P2033",
+      "description": "Высокий сигнал температуры выхлопа 2",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-36",
+      "code": "P2080",
+      "description": "Недостоверная характеристика температуры выхлопа 1",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-36",
+      "code": "P2084",
+      "description": "Недостоверная характеристика температуры выхлопа 2",
+      "check_group": "dpf",
+      "qualifier": "DPF-equipped vehicles only",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-36",
+      "code": "P2100",
+      "description": "Замыкание на массу цепи электронной заслонки",
+      "check_group": "throttle",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-36",
+      "code": "P2101",
+      "description": "Заедание электронной заслонки",
+      "check_group": "throttle",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-21; indexed lines 2225–2268",
+      "code": "P0047",
+      "description": "Замыкание электромотора VNT на батарейное питание",
+      "check_group": "turbo",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-21; indexed lines 2225–2268",
+      "code": "P0048",
+      "description": "Замыкание электромотора VNT на массу",
+      "check_group": "turbo",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-21; indexed lines 2225–2268",
+      "code": "P006E",
+      "description": "Питание привода VNT ниже допустимого",
+      "check_group": "turbo",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-21; indexed lines 2225–2268",
+      "code": "P006F",
+      "description": "Питание привода VNT выше допустимого",
+      "check_group": "turbo",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-21; indexed lines 2250–2268",
+      "code": "P007B",
+      "description": "Недостоверная температура на выходе интеркулера",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-21; indexed lines 2250–2268",
+      "code": "P007C",
+      "description": "Низкий сигнал температуры на выходе интеркулера",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-21; indexed lines 2250–2268",
+      "code": "P007D",
+      "description": "Высокий сигнал температуры на выходе интеркулера",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-22; indexed lines 2285–2303",
+      "code": "P0088",
+      "description": "Избыточное давление Common Rail",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-22; indexed lines 2308–2339",
+      "code": "P0096",
+      "description": "Недостоверная температура во впускном коллекторе",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-22; indexed lines 2308–2339",
+      "code": "P0097",
+      "description": "Низкий сигнал температуры впускного коллектора",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "2-22; indexed lines 2308–2339",
+      "code": "P0098",
+      "description": "Высокий сигнал температуры впускного коллектора",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "indexed lines 2380–2394",
+      "code": "P0104",
+      "description": "Сигнал расходомера за пределами диапазона",
+      "check_group": "sensor",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "indexed lines 2380–2394",
+      "code": "P0106",
+      "description": "Недостоверное давление наддува",
+      "check_group": "sensor",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "indexed lines 2493–2509",
+      "code": "P0122",
+      "description": "Низкий сигнал датчика положения впускной заслонки 1",
+      "check_group": "throttle",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "indexed lines 2493–2509",
+      "code": "P0123",
+      "description": "Высокий сигнал датчика положения впускной заслонки 1",
+      "check_group": "throttle",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "indexed lines 2594–2605",
+      "code": "P0182",
+      "description": "Низкий сигнал температуры топлива",
+      "check_group": "temp",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "indexed lines 2629–2691",
+      "code": "P0191",
+      "description": "Недопустимый сигнал основного/резервного каналов датчика рампы",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "indexed lines 2696–2709",
+      "code": "P0200",
+      "description": "Повышенное напряжение цепи заряда драйвера форсунок",
+      "check_group": "ecu",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "H",
+      "locator": "indexed lines 2703–2709",
+      "code": "P0201",
+      "description": "Разрыв цепи форсунки цилиндра 1",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0087",
+      "description": "Неисправность давления рампы, фиксированный выход",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0088",
+      "description": "Высокое давление рампы в связи с клапаном насоса",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0093",
+      "description": "Признаки утечки топлива",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0191",
+      "description": "Выход за диапазон датчика рампы с резервным каналом",
+      "check_group": "fuel",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0095",
+      "description": "Неисправность второго датчика температуры воздуха за турбиной",
+      "check_group": "temp",
+      "qualifier": "Source groups all three codes; individual electrical subconditions not asserted",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0097",
+      "description": "Неисправность второго датчика температуры воздуха за турбиной",
+      "check_group": "temp",
+      "qualifier": "Source groups all three codes; individual electrical subconditions not asserted",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0098",
+      "description": "Неисправность второго датчика температуры воздуха за турбиной",
+      "check_group": "temp",
+      "qualifier": "Source groups all three codes; individual electrical subconditions not asserted",
+      "evidence": "candidate_text_verified",
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.38",
+      "code": "P0200",
+      "description": "Неисправность внешнего электронного драйвера EDU",
+      "check_group": "injector",
+      "qualifier": null,
+      "evidence": "candidate_text_verified",
+      "publish": false
+    }
+  ],
+  "parts": [
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "HP3",
+      "oem": "22730-1261B",
+      "denso": "294000-0191",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "rail",
+      "oem": "22760-1170A",
+      "denso": "095440-0490",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "injector",
+      "oem": "23910-1271A",
+      "denso": "095000-5321",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "ECU",
+      "oem": "89660-37460",
+      "denso": "101758-6580",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "EDU",
+      "oem": "89870-37030",
+      "denso": "101310-5391",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "pedal module",
+      "oem": "78100-37550",
+      "denso": "198800-3150",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "CKP",
+      "oem": "89411-1630A",
+      "denso": "029600-1361",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "CMP",
+      "oem": "89410-1570A",
+      "denso": "949979-1310",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "coolant temperature",
+      "oem": "83420-1250A",
+      "denso": "071560-0110",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "MAF",
+      "oem": "22204-21010",
+      "denso": "197400-2000",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "intake temperature",
+      "oem": "89441-4310A",
+      "denso": "071500-2490",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "boost pressure",
+      "oem": "89390-1080A",
+      "denso": "079800-5890",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "EGR valve",
+      "oem": "17350-1170A",
+      "denso": "135000-7051",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "exhaust temperature inlet",
+      "oem": "89441-37020",
+      "denso": "265600-0600",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "p.1",
+      "edition": "2003",
+      "component": "exhaust temperature outlet",
+      "oem": "89441-37030",
+      "denso": "265600-0530",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2004",
+      "component": "HP3",
+      "oem": "S2273-01321",
+      "denso": "294000-025#",
+      "qualifier": "J05D",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2004",
+      "component": "HP4",
+      "oem": "S2273-01311",
+      "denso": "294050-001#",
+      "qualifier": "J08E",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2004",
+      "component": "rail",
+      "oem": "S2276-01221",
+      "denso": "095440-053#",
+      "qualifier": "J05D",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2004",
+      "component": "rail",
+      "oem": "S2276-01181",
+      "denso": "095440-048#",
+      "qualifier": "J08E",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2004",
+      "component": "injector",
+      "oem": "S2391-01311",
+      "denso": "095000-539#",
+      "qualifier": "J05D",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2004",
+      "component": "injector",
+      "oem": "S2391-01361",
+      "denso": "095000-528#",
+      "qualifier": "J08E",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2004",
+      "component": "ECU",
+      "oem": "S8956-06540",
+      "denso": "102758-301#",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2007",
+      "component": "HP3",
+      "oem": "22100-E0110",
+      "denso": "294000-065#",
+      "qualifier": "J05D",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2007",
+      "component": "HP4",
+      "oem": "22100-E0101",
+      "denso": "294050-015#",
+      "qualifier": "J08E",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2007",
+      "component": "injector",
+      "oem": "23670-E0231",
+      "denso": "095000-692#",
+      "qualifier": "J05D",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2007",
+      "component": "injector",
+      "oem": "23670-E0201",
+      "denso": "095000-681#",
+      "qualifier": "J08E",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2007",
+      "component": "ECU without bracket",
+      "oem": "89661-E0030",
+      "denso": "275800-422#",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2007",
+      "component": "ECU with bracket",
+      "oem": "98660-E0100",
+      "denso": "102758-422#",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2010",
+      "component": "HP4",
+      "oem": "22100-E0351-B",
+      "denso": "294050-036#",
+      "qualifier": "J08E",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2010",
+      "component": "rail",
+      "oem": "23810-E0170",
+      "denso": "095440-156#",
+      "qualifier": "J08E",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2010",
+      "component": "ECU",
+      "oem": "89661-E0041",
+      "denso": "112500-100#",
+      "qualifier": "J08E",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2010",
+      "component": "CKP",
+      "oem": "S8941-11280-A",
+      "denso": "029600-057#",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2010",
+      "component": "MAP",
+      "oem": "89421-E0050",
+      "denso": "079800-941#",
+      "qualifier": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-3–1-4 product list",
+      "edition": "2010",
+      "component": "DPF differential pressure",
+      "oem": "S8939-01090-B",
+      "denso": "104990-106#",
+      "qualifier": null,
+      "publish": false
+    }
+  ],
+  "models": [
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2004",
+      "engine": "J05D",
+      "label": "145",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2004",
+      "engine": "J05D",
+      "label": "165",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2004",
+      "engine": "J05D",
+      "label": "185",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2004",
+      "engine": "J08E",
+      "label": "238",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2004",
+      "engine": "J08E",
+      "label": "268",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2004",
+      "engine": "J08E",
+      "label": "308",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2004",
+      "engine": "J08E",
+      "label": "338",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2007",
+      "engine": "J05D",
+      "label": "145",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2007",
+      "engine": "J05D",
+      "label": "165",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2007",
+      "engine": "J05D",
+      "label": "185",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2007",
+      "engine": "J08E",
+      "label": "238",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2007",
+      "engine": "J08E",
+      "label": "258",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2007",
+      "engine": "J08E",
+      "label": "268",
+      "market": "North America",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "1-1–1-2, section 1.2",
+      "edition": "2007",
+      "engine": "J08E",
+      "label": "338",
+      "market": "North America",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "N rows refine R1; never count them as additional DTCs.",
+    "D rows apply to shared table; per-model ECU support and software identifiers remain unverified. Parts are edition-scoped identifiers not replacement recommendations; # indicates incomplete suffix.",
+    "H PDF page images unavailable; descriptions based on indexed text only. No exact pinout or measured values promoted.",
+    "2007 rail rows in DENSO mirror label J05E/J08D while application list says J05D/J08E; do not normalize; held out. 2010 injector DENSO number resembles pump number; held out.",
+    "P0097/P0098 N04C and J05E are different measurement locations, E13C R1 points to EGR temperature. P0200 N04C external EDU vs J05D/J08E and J05E ECU charge circuit. Never globalize.",
+    "Publication/license, per-code conflict review, exact ECU/vehicle applicability, actual hardware acceptance and CI pending. No source diagrams reproduced."
+  ]
+}

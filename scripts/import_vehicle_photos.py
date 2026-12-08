@@ -43,7 +43,7 @@ def download_original(name: str) -> bytes:
     url = commons_url(name)
     req = urllib.request.Request(url, headers={
         "User-Agent": "TrakSosVehiclePhotoImporter/1.0 (+https://github.com/shipaka/traksos/issues/186)",
-        "Accept": "image/jpeg,image/png,image/webp,*/*;q=0.2",
+        "Accept": "image/jpeg,image/png,image/webp,image/tiff,*/*;q=0.2",
     })
     # No arbitrary URLs from manifest. Only the validated Commons file object.
     with urllib.request.urlopen(req, timeout=35) as resp:
@@ -76,7 +76,9 @@ def prepare(row: dict) -> bytes:
     raw = download_original(row["sourceFile"])
     try:
         image = Image.open(io.BytesIO(raw))
-        if image.format not in ("JPEG", "PNG", "WEBP"):
+        if image.format not in ("JPEG", "PNG", "WEBP") and not (
+            image.format == "TIFF" and pathlib.Path(row["sourceFile"]).suffix.lower() in (".tif", ".tiff")
+        ):
             raise ValueError("Unexpected source image encoding")
         image.load()
     except (UnidentifiedImageError, OSError) as exc:
@@ -98,7 +100,13 @@ def prepare(row: dict) -> bytes:
         image.paste(anonymized, area)
 
     image = image.crop(box_pixels(row["crop"], width, height))
-    image = ImageOps.fit(image, OUTPUT_SIZE, method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    framing = row.get("framing", "cover")
+    if framing == "contain":
+        image = ImageOps.pad(image, OUTPUT_SIZE, method=Image.Resampling.LANCZOS, color=(14, 32, 49))
+    elif framing == "cover":
+        image = ImageOps.fit(image, OUTPUT_SIZE, method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    else:
+        raise ValueError(f"Unknown photo framing: {framing}")
     out = io.BytesIO()
     image.save(out, format="WEBP", quality=78, method=6, exif=b"")
     data = out.getvalue()

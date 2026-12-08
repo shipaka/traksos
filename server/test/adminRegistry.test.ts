@@ -116,6 +116,26 @@ test('CRM registry: real roles, regional source, combined filters, export and au
     assert.ok(log.some((x:any)=>x.action==='crm.update'));
     assert.ok(log.some((x:any)=>x.action==='crm.export'));
 
+    // Both listing and export use the same literal filters, including city.
+    await t.db.query('update users set name=$2 where id=$1',[stranger.id,'Поиск 10%_\\ контроль']);
+    ok(await t.api('POST',`/api/admin/registry/${stranger.id}/metadata`,{
+      region:'lo',city:'Тест 10%_\\ город',
+    },admin.token));
+    for(const field of ['q','city']){
+      for(const query of ['%','_','\\','10%_\\','10%X','10X_','10X\\']){
+        const filter={[field]:query};
+        const expected=['%','_','\\','10%_\\'].includes(query)?1:0;
+        const listed=ok(await t.api('GET','/api/admin/registry?'+new URLSearchParams(filter),undefined,admin.token));
+        assert.equal(listed.total,expected);
+        assert.deepEqual(listed.items.map((x:any)=>x.id),expected?[stranger.id]:[]);
+        const exported=ok(await t.api('POST','/api/admin/registry/export',filter,admin.token));
+        assert.equal(exported.total,expected);
+        assert.equal(exported.count,expected);
+        assert.equal(exported.csv.includes(stranger.id),expected===1);
+        assert.ok(!exported.csv.includes(client.id));
+      }
+    }
+
     const invalid=await t.api('POST',`/api/admin/registry/${client.id}/metadata`,{note:'a'.repeat(2001)},admin.token);
     assert.equal(invalid.status,400);
     assert.equal((await t.api('GET','/api/admin/registry?region=unassigned',undefined,admin.token)).status,200);

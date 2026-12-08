@@ -1,0 +1,776 @@
+{
+  "schema": "traksos-research-hino-r11",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "sources": {
+    "U": {
+      "url": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "document": "S7-UNAE10C 3/4 (USA); S7-CNAE10C 3/4 (Canada)",
+      "scope": "Hino 238, 258LP, 268, 338, 358; production codes NE8J, NF8J, NJ8J, NV8J; related engine manual J08E-VB/VC S5-UJ08E10A",
+      "locator": "cover/chapter reference; chapter 5 contents 5-1",
+      "evidence": "HTML text; redistribution rights and exact ECU/firmware unverified"
+    },
+    "M": {
+      "url": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13 (mirror p579); additional individual chapter summaries at https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "evidence": "HTML text, not independently checked against original image; other requested table pages inaccessible"
+    }
+  },
+  "scope_correction": {
+    "applies_to": [
+      "R9 BCU/VCS",
+      "R10 BCU",
+      "R11 DCU"
+    ],
+    "source": "U",
+    "manual_family": "S7-UNAE10C/S7-CNAE10C",
+    "market": [
+      "USA",
+      "Canada"
+    ],
+    "models": [
+      "238",
+      "258LP",
+      "268",
+      "338",
+      "358"
+    ],
+    "production_codes": [
+      "NE8J",
+      "NF8J",
+      "NJ8J",
+      "NV8J"
+    ],
+    "engine_manual": "S5-UJ08E10A (J08E-VB/VC)",
+    "note": "Model group and manual applicability confirmed from chapter reference; individual DCU/BCU/VCS software, exact fitment and year remain unresolved. No mapping to all Russian HINO 500.",
+    "publish": false
+  },
+  "records": [
+    {
+      "code": "P0071",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-17",
+      "description": "Недостоверная температура окружающего воздуха",
+      "check_group": "temperature",
+      "meaning_locator": "5-12; mirror p578 summary",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P0072",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-32",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P0073",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-42",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P0562",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-52",
+      "description": "Низкое напряжение питания датчиков DCU",
+      "check_group": "power",
+      "meaning_locator": "5-52; mirror p618",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P0563",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-56",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P060C",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-60",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P062F",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-63",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P0667",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-66",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P0668",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-69",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P0669",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-72",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P068A",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-75",
+      "description": "Нарушение работы главного реле DCU",
+      "check_group": "power",
+      "meaning_locator": "5-75; mirror p641",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P142A",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-83",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P142B",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-88",
+      "description": "Недостоверная температура насоса реагента",
+      "check_group": "temperature",
+      "meaning_locator": "5-100; mirror p666",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P202E",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-103",
+      "description": "Нарушение количества дозируемого реагента",
+      "check_group": "dosing",
+      "meaning_locator": "5-103; mirror p669",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P203C",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-110",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P203D",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-114",
+      "description": "Высокий сигнал датчика уровня DEF",
+      "check_group": "level",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2044",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-118",
+      "description": "Низкий сигнал второго датчика температуры бака DEF",
+      "check_group": "temperature",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2045",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-122",
+      "description": "Высокий сигнал второго датчика температуры бака DEF",
+      "check_group": "temperature",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2047",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-126",
+      "description": "Нарушение работы дозирующей форсунки DEF",
+      "check_group": "dosing",
+      "meaning_locator": "5-13; 5-126",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2048",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-129",
+      "description": "Неисправность низкой стороны цепи форсунки DEF",
+      "check_group": "dosing",
+      "meaning_locator": "5-13; 5-129",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2049",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-135",
+      "description": "Неисправность высокой стороны цепи форсунки DEF",
+      "check_group": "dosing",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P204B",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-142",
+      "description": "Недостоверное показание давления реагента",
+      "check_group": "pressure",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P204C",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-146",
+      "description": "Низкий сигнал датчика давления DEF",
+      "check_group": "pressure",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P204D",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-153",
+      "description": "Высокий сигнал датчика давления DEF",
+      "check_group": "pressure",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P205B",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-160",
+      "description": "Недостоверная температура реагента в баке",
+      "check_group": "temperature",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P205C",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-173",
+      "description": "Низкий сигнал температуры DEF в баке",
+      "check_group": "temperature",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P205D",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-177",
+      "description": "Высокий сигнал температуры DEF в баке",
+      "check_group": "temperature",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P206A",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-181",
+      "description": "Неисправность датчика качества реагента",
+      "check_group": "quality",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P208A",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-185",
+      "description": "Обрыв нагрузки в цепи мотора насоса DEF",
+      "check_group": "pump",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P208B",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-190",
+      "description": "Нарушение работы мотора насоса DEF",
+      "check_group": "pump",
+      "meaning_locator": "5-13",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P208C",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-193",
+      "description": "Низкий уровень цепи мотора насоса DEF",
+      "check_group": "pump",
+      "meaning_locator": "5-14; mirror p580 summary",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P208D",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-197",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20A0",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-201",
+      "description": "Обрыв нагрузки в цепи реверсивного клапана насоса DEF",
+      "check_group": "pump",
+      "meaning_locator": "5-206; mirror p772",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P20A1",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-208",
+      "description": "Реверсивный клапан насоса DEF застрял закрытым",
+      "check_group": "pump",
+      "meaning_locator": "5-208; mirror p774",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P20A2",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-212",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20A3",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-219",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20B1",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-225",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20B2",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-231",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20B3",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-243",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20B4",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-249",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20E8",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-255",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20E9",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-266",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P20F4",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-274",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2201",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-281",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2202",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-294",
+      "description": "Обрыв цепи переднего NOx-датчика или его подогрева",
+      "check_group": "nox",
+      "meaning_locator": "5-15; mirror p581 summary",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2203",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-298",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2204",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-302",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2209",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-312",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2212",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-323",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2215",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-334",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2216",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-338",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2222",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-342",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2481",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-353",
+      "description": "Низкий сигнал датчика температуры перед SCR",
+      "check_group": "temperature",
+      "meaning_locator": "5-353",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2482",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-360",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2483",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-368",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2510",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-386",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "P2BAE",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-393",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "U0029",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-404",
+      "description": "Нарушение связи по CAN двигателя; уточнить конкретный сегмент",
+      "check_group": "network",
+      "meaning_locator": "5-406",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "U0038",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-407",
+      "description": "Нет обмена по диагностической CAN-сети DCU",
+      "check_group": "network",
+      "meaning_locator": "5-407–409",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "U0100",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-410",
+      "description": "DCU не получает сообщения от двигателя",
+      "check_group": "network",
+      "meaning_locator": "5-410–412",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "U029D",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-415",
+      "description": "Нет связи DCU с NOx-датчиком перед SCR",
+      "check_group": "network",
+      "meaning_locator": "5-415–417",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "U029E",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-418",
+      "description": "Нет связи DCU с NOx-датчиком после SCR",
+      "check_group": "network",
+      "meaning_locator": "5-418–419",
+      "evidence": "text_candidate",
+      "publish": false
+    },
+    {
+      "code": "U02A2",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-421",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "code": "U0597",
+      "scope": "S7-UNAE10C-3 DEF SCR DCU",
+      "protocol": "OEM",
+      "source": "U",
+      "locator": "5-424",
+      "evidence": "numeric_index_only",
+      "publish": false
+    }
+  ],
+  "editorial_checks": {
+    "temperature": "На остывшем автомобиле сопоставить показания с окружающей средой и соседними датчиками, проверить разъёмы; сопротивление только по идентифицированному датчику.",
+    "power": "Проверить низковольтное питание и массы по схеме; учитывать штатное завершение работы DCU после выключения зажигания. Не перемыкать реле.",
+    "dosing": "Проверить сопутствующие коды и видимые утечки/кристаллизацию. Проверка дозирования в сервисе по OEM; не подавать питание напрямую.",
+    "level": "Сопоставить фактический уровень с показаниями, проверить соединения и ошибки датчика бака.",
+    "pressure": "Сопоставить давление и команду при штатной работе, осмотреть тракт на течи; не разъединять магистрали под давлением.",
+    "quality": "Проверить историю заправки, соответствие реагента и связанные коды; не добавлять посторонние жидкости и не отключать систему.",
+    "pump": "Проверить питание, доступные соединения и внешние признаки нарушения подачи; не принуждать насос и клапаны.",
+    "nox": "Проверить связанные коды, разъёмы, герметичность выпуска и температурные данные. Не менять катализатор по одному коду.",
+    "network": "Сохранить коды всех блоков, проверить питание отсутствующего узла и топологию по точной схеме; не подавать напряжение на CAN."
+  },
+  "measurements": [
+    {
+      "code": "P2481",
+      "parameter": "SCR inlet exhaust temperature sensor resistance",
+      "unit": "ohm",
+      "value": 220,
+      "temperature_c": 20,
+      "conditions": "датчик отключён, LOCK, холодная система; точный артикул и оригинальная схема обязательны",
+      "locator": "5-355",
+      "kind": "measurement_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2481",
+      "parameter": "sensor signal voltage",
+      "unit": "V",
+      "comparison": "<",
+      "value": 0.7,
+      "conditions": "ON; порог регистрации DTC, не номинальное питание",
+      "locator": "5-353",
+      "kind": "detection_threshold",
+      "publish": false
+    },
+    {
+      "code": "P2BAE",
+      "parameter": "ambient temperature sensor resistance",
+      "unit": "ohm",
+      "value": 1700,
+      "temperature_c": 25,
+      "conditions": "датчик отсоединён, LOCK; принадлежность точной процедуре и артикул проверить",
+      "locator": "5-396",
+      "kind": "measurement_candidate",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "All publish=false. Numeric contents pointers are factual identifiers, not full descriptions. Meaning candidates are original short summaries of selected table/procedure headings, not reproductions of procedures.",
+    "Earlier R7 DCU context is a different J05E manual; same literal U codes are not new globally unique DTCs. Earlier R8 MY2015–2016 heater bulletin scope remains separate; no same-ECU proof.",
+    "R11 source is HTML text. Full DCU table images unavailable; no visual verification claimed. VCS descriptions and instrument/body full tables remain to be refined. J07E/A05C/P11C complete tables still unresolved. No runtime, active tests, bypasses, rights clearance or hardware validation.",
+    "P2BAE measurement locator is contextual; check exact sensor part and chapter applicability before use."
+  ],
+  "counts": {
+    "records": 64,
+    "descriptions": 30,
+    "index_only": 34,
+    "measurements": 3,
+    "models": 5,
+    "production_codes": 4
+  }
+}

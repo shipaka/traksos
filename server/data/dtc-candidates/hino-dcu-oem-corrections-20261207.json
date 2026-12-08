@@ -1,0 +1,671 @@
+{
+  "schema": 1,
+  "origin": "Selected factual Hino 268 HTML manual labels and six official Hino publications (page images inspected for the bulletins); research only",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P203D",
+      "description": "Уровень DEF: высокий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-114",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P2044",
+      "description": "Датчик температуры DEF 2: низкий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-118",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P2045",
+      "description": "Датчик температуры DEF 2: высокий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-122",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P2047",
+      "description": "Функциональный сбой дозатора DEF",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-126",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P2048",
+      "description": "Дозатор DEF: обрыв низкой стороны",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-129",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P2049",
+      "description": "Дозатор DEF: обрыв высокой стороны",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-135",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P204B",
+      "description": "Давление DEF: достоверность",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-142",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P204C",
+      "description": "Давление DEF: низкий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-146",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P204D",
+      "description": "Давление DEF: высокий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-153",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P205B",
+      "description": "Температура DEF: достоверность",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-160",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P205C",
+      "description": "Температура DEF: низкий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-173",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P205D",
+      "description": "Температура DEF: высокий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-177",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P206A",
+      "description": "Датчик качества DEF",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-181",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P208A",
+      "description": "Мотор насоса DEF: обрыв",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-185",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P208B",
+      "description": "Мотор насоса DEF: функциональный сбой",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
+      "locator": "printed 5-13; procedure 5-190",
+      "evidence": "candidate_html_transcription",
+      "associated_engine_code": "P204F"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P0071",
+      "description": "Температура окружающего воздуха: достоверность",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-17 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P0072",
+      "description": "Температура окружающего воздуха: низкий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-32 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P0073",
+      "description": "Температура окружающего воздуха: высокий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-49 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P142B",
+      "description": "Температура насоса DEF 1: достоверность",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-98 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P208C",
+      "description": "Мотор насоса DEF: низкий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-193 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P208D",
+      "description": "Мотор насоса DEF: высокий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-197 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P20A0",
+      "description": "Реверсивный клапан насоса DEF: обрыв",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-201 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P20A1",
+      "description": "Реверсивный клапан насоса DEF заклинил закрытым",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-208 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P20A2",
+      "description": "Реверсивный клапан насоса DEF: низкий сигнал",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-212 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P20F4",
+      "description": "Нарушение расхода DEF",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-278 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P2201",
+      "description": "NOx до SCR: достоверность/контроль",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-281 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "P2202",
+      "description": "NOx до SCR и нагреватель: обрыв",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-294 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "Hino 268 workshop manual DCU chapter 5 (EN01H16F02040F); exact edition and ECU part unresolved",
+      "code": "U029D",
+      "description": "Потеря связи с NOx до SCR",
+      "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
+      "locator": "printed 5-415 (HTML heading/table excerpt)",
+      "evidence": "candidate_html_transcription"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino MY2015–2016; SB-15-021 manuals S7-LXJE05A/08A and S7-UNAE11A/12A",
+      "code": "P20BD",
+      "description": "Нагреватель DEF 1: обрыв или низкий сигнал",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "locator": "p.2",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino MY2015–2016; SB-15-021 manuals S7-LXJE05A/08A and S7-UNAE11A/12A",
+      "code": "P20B9",
+      "description": "Нагреватель DEF 2: обрыв или низкий сигнал",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "locator": "p.2",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino MY2015–2016; SB-15-021 manuals S7-LXJE05A/08A and S7-UNAE11A/12A",
+      "code": "P20C1",
+      "description": "Нагреватель DEF 3: обрыв или низкий сигнал",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "locator": "p.2",
+      "evidence": "candidate_visual_source"
+    }
+  ],
+  "monitor_observations": [
+    {
+      "code": "P20BD",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino MY2015–2016; SB-15-021 manuals S7-LXJE05A/08A and S7-UNAE11A/12A",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "locator": "p.2",
+      "description": "Нагреватель DEF 1: обрыв или низкий сигнал",
+      "parameter": "internal drive FET voltage difference",
+      "threshold": "<2 V",
+      "conditions": "ignition ON, defrost disabled, ambient > -5 °C",
+      "kind": "monitor_trigger_not_service_limit",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P20B9",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino MY2015–2016; SB-15-021 manuals S7-LXJE05A/08A and S7-UNAE11A/12A",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "locator": "p.2",
+      "description": "Нагреватель DEF 2: обрыв или низкий сигнал",
+      "parameter": "internal drive FET voltage difference",
+      "threshold": "<2 V",
+      "conditions": "ignition ON, defrost disabled, ambient > -5 °C",
+      "kind": "monitor_trigger_not_service_limit",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P20C1",
+      "ecu": "DEF SCR DCU",
+      "variant": "US Hino MY2015–2016; SB-15-021 manuals S7-LXJE05A/08A and S7-UNAE11A/12A",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "locator": "p.2",
+      "description": "Нагреватель DEF 3: обрыв или низкий сигнал",
+      "parameter": "internal drive FET voltage difference",
+      "threshold": "<2 V",
+      "conditions": "ignition ON, defrost disabled, ambient > -5 °C",
+      "kind": "monitor_trigger_not_service_limit",
+      "evidence": "candidate_visual_source"
+    }
+  ],
+  "field_observations": [
+    {
+      "code": "P0340",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2014/MC-10185585-9999.pdf",
+      "locator": "pp.1,5–6",
+      "variant": "Hino J05E/J08E US MY2005–2014; sample 600 series MY2005–2010",
+      "ecu": "ENGINE ECU",
+      "note": "Проверить посадку CMP, крепление, коррозию привалочной поверхности и состояние чувствительного элемента до заключения о неисправности.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P0341",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2014/MC-10185585-9999.pdf",
+      "locator": "pp.1,5–6",
+      "variant": "Hino J05E/J08E US MY2005–2014; sample 600 series MY2005–2010",
+      "ecu": "ENGINE ECU",
+      "note": "Проверить посадку CMP, крепление, коррозию привалочной поверхности и состояние чувствительного элемента до заключения о неисправности.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P244B",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184865-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional J08 MY2011–2016",
+      "ecu": "ENGINE ECU",
+      "note": "При совместных кодах DPF и наддува сначала исключить ограничение выпуска; код наддува не доказывает отказ турбины.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P141F",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184865-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional J08 MY2011–2016",
+      "ecu": "ENGINE ECU",
+      "note": "При совместных кодах DPF и наддува сначала исключить ограничение выпуска; код наддува не доказывает отказ турбины.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P226C",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184865-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional J08 MY2011–2016",
+      "ecu": "ENGINE ECU",
+      "note": "При совместных кодах DPF и наддува сначала исключить ограничение выпуска; код наддува не доказывает отказ турбины.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P0299",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184865-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional J08 MY2011–2016",
+      "ecu": "ENGINE ECU",
+      "note": "При совместных кодах DPF и наддува сначала исключить ограничение выпуска; код наддува не доказывает отказ турбины.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P2201",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117716-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional 238/258/268/338 MY2015–2016",
+      "ecu": "DCU",
+      "note": "Возможен дефект нагревателя NOx после конденсации; проверить по актуальной документации.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P2214",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117716-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional 238/258/268/338 MY2015–2016",
+      "ecu": "DCU",
+      "note": "Возможен дефект нагревателя NOx после конденсации; проверить по актуальной документации.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P206B",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117716-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional 238/258/268/338 MY2015–2016",
+      "ecu": "DCU",
+      "note": "Возможен дефект нагревателя NOx после конденсации; проверить по актуальной документации.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P207F",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117716-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional 238/258/268/338 MY2015–2016",
+      "ecu": "DCU",
+      "note": "Возможен дефект нагревателя NOx после конденсации; проверить по актуальной документации.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P20EE",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117716-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional 238/258/268/338 MY2015–2016",
+      "ecu": "DCU",
+      "note": "Возможен дефект нагревателя NOx после конденсации; проверить по актуальной документации.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P142A",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117716-9999.pdf",
+      "locator": "p.1",
+      "variant": "US conventional 238/258/268/338 MY2015–2016",
+      "ecu": "DCU",
+      "note": "Возможна ложная регистрация кода в старой калибровке.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P0005",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117751-9999.pdf",
+      "locator": "p.1",
+      "variant": "US COE 155/155h/195/195h MY2013–2017 J05E",
+      "ecu": "ENGINE ECU",
+      "note": "Возможное заедание отсечного клапана топливного дозатора выпуска; проверить загрязнение топливной системы и фильтров. Не разгерметизировать систему под давлением.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P20DE",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117751-9999.pdf",
+      "locator": "p.1",
+      "variant": "US COE 155/155h/195/195h MY2013–2017 J05E",
+      "ecu": "ENGINE ECU",
+      "note": "Возможное заедание отсечного клапана топливного дозатора выпуска; проверить загрязнение топливной системы и фильтров. Не разгерметизировать систему под давлением.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P20DF",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117751-9999.pdf",
+      "locator": "p.1",
+      "variant": "US COE 155/155h/195/195h MY2013–2017 J05E",
+      "ecu": "ENGINE ECU",
+      "note": "Возможное заедание отсечного клапана топливного дозатора выпуска; проверить загрязнение топливной системы и фильтров. Не разгерметизировать систему под давлением.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P2201",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11006074-0001.pdf",
+      "locator": "p.2",
+      "variant": "Certain US Hino S-Series 4HK1 MY2022–2024 option IE1; VIN confirmation required",
+      "ecu": "ECM/DCU calibration context",
+      "note": "Известная ошибка калибровки OBD; проверка участия VIN в кампании через производителя. Не назначать замену датчика или катализатора по одному коду.",
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "code": "P20EE",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11006074-0001.pdf",
+      "locator": "p.2",
+      "variant": "Certain US Hino S-Series 4HK1 MY2022–2024 option IE1; VIN confirmation required",
+      "ecu": "ECM/DCU calibration context",
+      "note": "Известная ошибка калибровки OBD; проверка участия VIN в кампании через производителя. Не назначать замену датчика или катализатора по одному коду.",
+      "evidence": "candidate_visual_source"
+    }
+  ],
+  "measurement_observations": [
+    {
+      "id": "cmp-600-harness",
+      "variant": "US Hino 600 MY2005–2010 example SB-14-003",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2014/MC-10185585-9999.pdf",
+      "locator": "p.5",
+      "signal": "D32–MREV, D30–MREG, D19–MRES",
+      "reference": "<2 Ω",
+      "conditions": "LOCK, isolated harness, confirm connector",
+      "linked_codes": [
+        "P0340",
+        "P0341"
+      ],
+      "evidence": "candidate_visual_source"
+    },
+    {
+      "id": "cmp-600-power",
+      "variant": "US Hino 600 MY2005–2010 example SB-14-003",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2014/MC-10185585-9999.pdf",
+      "locator": "p.5",
+      "signal": "MREV–MREG",
+      "reference": "4.5–5.5 V",
+      "conditions": "HOLD: text says ON; table says LOCK; resolve with current OEM manual",
+      "linked_codes": [
+        "P0340",
+        "P0341"
+      ],
+      "evidence": "hold_source_conflict"
+    },
+    {
+      "id": "def-heater-feed-continuity",
+      "variant": "US Hino MY2015–2016; SB-15-021 manuals S7-LXJE05A/08A and S7-UNAE11A/12A",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "locator": "p.6",
+      "signal": "LD–HTR+ (each heater)",
+      "reference": "continuity",
+      "conditions": "LOCK; disconnected relay and heater connectors; isolated circuit",
+      "linked_codes": [
+        "P20BD",
+        "P20B9",
+        "P20C1"
+      ],
+      "evidence": "candidate_visual_source"
+    }
+  ],
+  "component_observations": [
+    {
+      "component": "J05E exhaust fuel cut valve",
+      "part": "S2210E0035",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117751-9999.pdf",
+      "locator": "p.1",
+      "variant": "US COE MY2013–2017"
+    }
+  ],
+  "calibration_observations": [
+    {
+      "model_year": 2015,
+      "part": "89550-E0142",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117716-9999.pdf",
+      "locator": "p.1"
+    },
+    {
+      "model_year": 2016,
+      "part": "89550-E0182",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10117716-9999.pdf",
+      "locator": "p.1"
+    }
+  ],
+  "audit": {
+    "baseline_records": 574,
+    "baseline_unique_scoped_keys": 574,
+    "baseline_distinct_literal_codes": 264,
+    "new_scoped_records": 31,
+    "new_distinct_literal_codes": [
+      "P203D",
+      "P2044",
+      "P2045",
+      "P2047",
+      "P2048",
+      "P2049",
+      "P204B",
+      "P204C",
+      "P204D",
+      "P205B",
+      "P205C",
+      "P205D",
+      "P206A",
+      "P208A",
+      "P208B",
+      "P0071",
+      "P0072",
+      "P0073",
+      "P142B",
+      "P208C",
+      "P208D",
+      "P20A0",
+      "P20A1",
+      "P20A2",
+      "P20F4",
+      "P2201",
+      "P2202",
+      "U029D",
+      "P20BD",
+      "P20B9",
+      "P20C1"
+    ]
+  },
+  "review_notes": [
+    "DCU and engine P204F are separate; associated engine code only where source table explicitly lists it. Do not equate P2044/P205C sensor 2 vs other sensor.",
+    "Manual HTML source pages 578,580–582 unavailable as full page, only summary/headings used; no claim complete table or image verification. Exact ECU and market applicability unknown.",
+    "6 official PDFs inspected on selected pages, not full manuals. SB14-003 p5 ON/LOCK contradiction held. No inferred pinouts, active tests, calibration writes, forced regeneration or part replacement solely from DTC.",
+    "Verify source rights, exact model/ECU mapping, integration and CI before publication. No vehicle compatibility or hardware acceptance."
+  ]
+}

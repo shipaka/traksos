@@ -40,6 +40,30 @@ try {
     if (!await dialog.locator('input[type=password]').isVisible())
       throw Error(width + ': password login missing');
     await page.screenshot({ path: 'e2e/shots/auth-overlay/login-' + width + '.png', animations: 'disabled' });
+    // Existing guest support stays behind sign-in for private tickets,
+    // but public operator contacts must be reachable without credentials.
+    const support=dialog.locator('.guest-auth-support');
+    let legalState='error';
+    await page.route('**/api/legal',route=>route.fulfill(legalState==='error'
+      ? {status:503,json:{error:'unavailable'}}
+      : {json:legalState==='empty'?{}:{phone:'+7 (999) 000-00-00',email:'help@example.test'}}));
+    try {
+      await support.locator('summary').click();
+      await support.getByText('Не удалось загрузить контакты.',{exact:true}).waitFor();
+      legalState='empty';
+      await support.getByRole('button',{name:'Повторить загрузку контактов'}).click();
+      await support.getByText('Контакты поддержки пока не опубликованы.',{exact:true}).waitFor();
+      await support.locator('summary').click();
+      legalState='ready';
+      await support.locator('summary').click();
+      await support.locator('a[href="mailto:help@example.test"]').waitFor();
+      if(await support.locator('a[href="tel:+79990000000"]').count()!==1)
+        throw Error(width+': public support phone not available');
+      if(await dialog.locator('input[type=password]').count()!==1)
+        throw Error(width+': guest assistance replaced the approved login form');
+      await support.locator('summary').click();
+    } finally { await page.unroute('**/api/legal'); }
+
 
     // Switching from login to client registration must not wipe the entered
     // phone, and must not accidentally send an SMS or start partner onboarding.
@@ -53,6 +77,16 @@ try {
     if (!await landing.isVisible()) throw Error(width + ': signup replaced public landing');
     await page.screenshot({ path: 'e2e/shots/auth-overlay/register-' + width + '.png', animations: 'disabled' });
 
+    await signup.getByRole('button', { name: 'Уже есть аккаунт? Войти по паролю' }).click();
+    await page.waitForURL('**/#/login');
+    await dialog.waitFor();
+    if ((await dialog.locator('input[type=tel]').inputValue()).replace(/\D/g,'') !== '79991112233' ||
+        await dialog.locator('input[type=password]').inputValue() !== '')
+      throw Error(width + ': reverse registration transition lost phone or restored credentials');
+    await dialog.getByRole('button', { name: 'Нет аккаунта? Зарегистрироваться' }).click();
+    await page.waitForURL('**/#/register');
+    await signup.waitFor();
+
     await page.getByRole('navigation', { name: 'Тип регистрации' })
       .getByRole('link', { name: 'Зарегистрироваться как партнёр' }).click();
     await page.waitForURL('**/#/join');
@@ -64,6 +98,18 @@ try {
     if (!await partner.getByRole('button', { name: 'Автономщик', exact: true }).isVisible())
       throw Error(width + ': master specialties unavailable in partner dialog');
     await page.screenshot({ path: 'e2e/shots/auth-overlay/partner-' + width + '.png', animations: 'disabled' });
+
+    await partner.locator('input[type=tel]').fill('+7 999 222 33 44');
+    await partner.getByRole('button', { name: 'Уже есть аккаунт? Войти по паролю' }).click();
+    await page.waitForURL('**/#/login');
+    await dialog.waitFor();
+    if ((await dialog.locator('input[type=tel]').inputValue()).replace(/\D/g,'') !== '79992223344' ||
+        await dialog.locator('input[type=password]').inputValue() !== '')
+      throw Error(width + ': reverse partner transition lost phone or restored credentials');
+    await page.reload();
+    await dialog.waitFor();
+    if (await dialog.locator('input[type=tel]').inputValue() !== '+7 ')
+      throw Error(width + ': one-shot login draft was not consumed');
 
     await page.keyboard.press('Escape');
     await page.waitForURL('**/#/');
@@ -82,6 +128,35 @@ try {
     if (await page.getByRole('dialog').count()) throw Error(width + ': backdrop click did not close modal');
     if (errors.length) throw Error(width + ': JS errors ' + errors.join('; '));
     await context.close();
+  }
+  // Narrow and short viewport geometry, no credentials or SMS submissions.
+  for(const [width,height] of [[320,640],[640,320]]){
+    const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',locale:'ru-RU'});
+    try{
+      const page=await context.newPage();
+      for(const [path,name] of [['login','Вход по номеру телефона'],['register','Регистрация в TrakSOS'],['join','Работать с TrakSOS']]){
+        await page.goto(BASE+'/#/'+path);
+        const dialog=page.getByRole('dialog',{name});
+        await dialog.waitFor();
+        const geometry=await dialog.evaluate(el=>{
+          const box=el.getBoundingClientRect(),close=el.querySelector('.tr-auth-close').getBoundingClientRect();
+          return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,closeWidth:close.width,closeHeight:close.height,scroll:el.scrollWidth,client:el.clientWidth};
+        });
+        if(geometry.left<0||geometry.right>width+1||geometry.top<0||geometry.bottom>height+1||geometry.closeWidth<44||geometry.closeHeight<44||geometry.scroll>geometry.client+1)
+          throw Error(path+' '+width+'x'+height+' auth dialog overflow '+JSON.stringify(geometry));
+        const controls=dialog.locator('form .btn,form .seg,form input.field,.guest-signup-kind a,.auth-entry-options button');
+        for(const control of await controls.all()){
+          if(!await control.isVisible())continue;
+          await control.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          const g=await control.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {h:r.height,l:r.left,r:r.right,hit:hit===el||el.contains(hit)};});
+          if(g.h<44||g.l<0||g.r>width+1||!g.hit)throw Error(path+' compact auth control inaccessible '+JSON.stringify(g));
+        }
+        await dialog.locator('.tr-auth-close').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await page.screenshot({path:'e2e/shots/auth-overlay/'+path+'-'+width+'x'+height+'.png'});
+        await dialog.getByRole('button',{name:'Закрыть окно'}).click();
+        await page.waitForURL('**/#/');
+      }
+    }finally{await context.close();}
   }
   // Accessibility: switching off motion must remove all decorative animation,
   // including the panel trace, flare and primary CTA.

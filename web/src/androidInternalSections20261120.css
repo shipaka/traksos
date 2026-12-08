@@ -259,8 +259,8 @@
  html:is(.traksos-native,.traksos-browser) .app:not(.guest-app) .tr-mobile-menu-section-icon svg{
    width:18px;height:18px;
  }
- html:is(.traksos-native,.traksos-browser) .app:not(.guest-app) .tr-mobile-menu-section-head > span:last-child{
-   flex:1;min-width:0;
+ html:is(.traksos-native,.traksos-browser) .app:not(.guest-app) .tr-mobile-menu-section-head > .tr-mobile-menu-section-copy{
+   flex:1;min-width:0;overflow-wrap:anywhere;
  }
  html:is(.traksos-native,.traksos-browser) .app:not(.guest-app) .tr-mobile-menu-section-head h2{
    margin:0 0 3px;padding:0;
@@ -384,8 +384,8 @@ html.traksos-reduced-motion.traksos-native .app:not(.guest-app) .account-menu[op
    color:#fff;font-size:14px;font-weight:800;line-height:1.25;
  }
  html:is(.traksos-native,.traksos-browser) .app:not(.guest-app) .tr-mobile-menu-disclosure{
-   display:grid;place-items:center;flex:none;
-   width:25px;height:25px;
+   display:grid;place-items:center;flex:0 0 25px;
+   box-sizing:border-box;width:25px;height:25px;
    border:1px solid #55788d;
    border-radius:8px;
    background:#224155;

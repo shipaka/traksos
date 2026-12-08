@@ -1,0 +1,10 @@
+# HeavyDuty automatic protocol detection — static evidence, 2026-12-07
+
+Refs #447. User-provided diagnosis.dll SHA256 773f2b097d47bdcd23cea0d964daea6d7eba93b40f37159f68df67e673eebd67, inspected offline, no vendor binary committed.
+
+## Original control flow
+EobdHardware.open 0x06001AD1 offsets 475–562 selects firmware-dependent path using SystemSettings.runEobdWithObdFirm 0x06000E23 (System.getProperty("eobd.run_with_obd_firm"), Boolean.parseBoolean); otherwise HeavyDuty flag selects openEOBD_HeavyDuty. Effective property at runtime not established.
+CarInterface.openEOBD_HeavyDuty 0x06000186 calls getAdpStatus (0x06000121 -> 0x06000122, *203; possible adapter state effect), then *650. Exact normalized 0 closes and rejects; 1 requests ISO15765 scan all and SAE J1939 via buildConnectCommand 0x0600010A. Enum_ObdProtocolRequested .cctor 0x06002CAA sets values 9 and 8, getVCIConnectionType 0x06002CA6 converts to hex, making the reconstructed selection string *652_9_8. Selection timeout argument 540 (30s with original ticks conversion). Adapter returns a name looked up in CDP_PROTOCOL_NAME_MAP; only HeavyDuty=true accepted. Failure path closes via *607. No claim these are safe commands on arbitrary firmware or pin routes.
+EobdProtocolData .cctor 0x06001C0E, EobdProtocolRecord .ctor 0x06001C14 and isUseInHeavyDuty 0x06001C12 establish exact nine accepted strings: SAE J1939-21; ISO 15765-4 (CAN 11-250 / 11-500 / 29-250 / 29-500); ISO 27145-4 (same four). J1939 response does not encode bitrate; no inferred pin assignment. This is separate from the OBD-firmware path with *65B_6E_250 and *608V; do not combine.
+## Implementation
+Pure logical reply recognition, no TX or live vehicle gate change. Local Kotlin smoke: 26 assertions passed, 7 preparation / 9 protocol / 10 rejected. Three JUnit methods staged. No physical adapter validation. To establish deployed mode and routing, acquire authorized original Autocom host trace of one stationary truck's standard read-only diagnostic session using existing CDP+, no additional diagnostic adapter. Capture initialization, exact protocol selection, one real read and closure. CI pending.

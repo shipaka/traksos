@@ -1,0 +1,2120 @@
+{
+  "schema": "traksos-research-hino-r3",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "sources": {
+    "E": {
+      "url": "https://manuals.plus/m/fd21b074514175894bf23594cb882c1e7a1ae31500bd5614ed63ca0d63e4e7d3",
+      "document": "DENSO 00400061E, February 2004, section 4-1",
+      "scope": "E13C R1 same edition, refine or extend; no universal fitment",
+      "evidence": "HTML mirror"
+    },
+    "J": {
+      "url": "https://pdfcoffee.com/hino-j08e-engine-workshop-manualpdf-pdf-free.html",
+      "document": "HINO J08E workshop manual, ENGINE DIAGNOSIS CODE chapter 16, JP300021606010xx",
+      "scope": "Specific J08E workshop variant; exact publication number, year, application, ECU and connector drawings unresolved",
+      "evidence": "HTML extraction; diagrams and units may be incomplete"
+    },
+    "S": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10231440-0001.pdf",
+      "document": "HINO NOx sensor warranty communication, page 2",
+      "scope": "Certain MY2011–2021 North American conventional J08 trucks, VIN eligibility required",
+      "evidence": "PDF page 2 visually inspected"
+    },
+    "M": {
+      "url": "https://www.jaltest.com/en/coverage/17/1/943/kamioni/hino-japan/",
+      "document": "Jaltest Hino Japan truck coverage",
+      "scope": "Japanese selection group/engine relationships, third party; no Mini compatibility or VIN fitment"
+    },
+    "A": {
+      "url": "https://www.autocd.ru/Hino/Hino500SeriesWorkshopManuals.html",
+      "document": "Index of Hino 500 workshop manuals, S7-MFCE01H",
+      "scope": "Australian group with J07E/J08E/A09C variants; index only"
+    },
+    "B": {
+      "url": "https://www.autocd.biz/index.html?gc=5984&q=10&sha=0",
+      "document": "Index WM-70AL22GENEH",
+      "scope": "700 group E13C/A09C; index only"
+    }
+  },
+  "counts": {
+    "records": 129,
+    "by_source": {
+      "E": 60,
+      "J": 65,
+      "S": 4
+    },
+    "E_refinements": 12,
+    "E_extensions": 48,
+    "literal_codes": 111,
+    "spec_candidates": 15,
+    "japan_selection_groups": 16,
+    "manual_groups": 2,
+    "check_groups": 12
+  },
+  "editorial_checks": {
+    "fuel": "Проверять топливоподачу и показания давления без вскрытия магистрали высокого давления; насос и форсунки проверять на штатном оборудовании.",
+    "egr": "Сравнить команды и обратную связь, сопутствующие коды и состояние разъёмов; не выполнять принудительные тесты без точной процедуры.",
+    "sensor": "Сначала сверить идентичность датчика, температуру/режим, разъёмы и жгут; измерять только по подтверждённой схеме.",
+    "network": "Сохранить коды всех доступных блоков; проверить питание отсутствующего узла, топологию, разъёмы и согласование шины по документации. Не подавать питание на CAN.",
+    "brake": "При нарушении торможения остановить эксплуатацию; не обходить защиту и не активировать исполнительные элементы без заводской процедуры.",
+    "ecu": "Проверить питание и массы, идентификаторы ПО и сопутствующие неисправности прежде чем делать вывод о блоке.",
+    "dpf": "Проверить сопутствующие коды и показания датчиков; исключить утечки выхлопа. Не выполнять принудительную регенерацию при неизвестной причине.",
+    "scr": "Сопоставить ошибки NOx, температур, дозирования и качества DEF; проверить разъёмы и герметичность. Не заменять катализатор по одному коду.",
+    "stop": "При перегреве, опасной потере мощности или превышении оборотов безопасно остановить машину; горячую систему не вскрывать.",
+    "switch": "На неподвижной машине сопоставить статус входа с положением органа управления. Не перемыкать цепи безопасности.",
+    "injector": "Сохранить цилиндр и коррекции; отключённые цепи проверять по OEM, не подавать внешнее питание на форсунки.",
+    "turbo": "Проверить разъёмы и герметичность на остывшем моторе; сопоставить целевой и фактический наддув."
+  },
+  "records": [
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 176–178, 210–213",
+      "code": "P0096",
+      "monitor_codes": [
+        88
+      ],
+      "description": "Заедание EGR в закрытом положении по температурной диагностике",
+      "check_group": "egr",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 176–178, 210–213",
+      "code": "P0401",
+      "monitor_codes": [
+        88
+      ],
+      "description": "Недостаточный поток EGR",
+      "check_group": "egr",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 176–178, 210–213",
+      "code": "P0402",
+      "monitor_codes": [
+        88
+      ],
+      "description": "Избыточный поток EGR",
+      "check_group": "egr",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 176–178, 210–213",
+      "code": "P0489",
+      "monitor_codes": [
+        81
+      ],
+      "description": "Цепь первого соленоида EGR: обрыв либо замыкание на массу",
+      "check_group": "egr",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 176–178, 210–213",
+      "code": "P0490",
+      "monitor_codes": [
+        81
+      ],
+      "description": "Цепь первого соленоида EGR: замыкание на плюс",
+      "check_group": "egr",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 230–235",
+      "code": "P1062",
+      "monitor_codes": [
+        32
+      ],
+      "description": "Цепь соленоида VNT 2, обрыв/масса",
+      "check_group": "turbo",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 230–235",
+      "code": "P1063",
+      "monitor_codes": [
+        32
+      ],
+      "description": "Цепь соленоида VNT 2, плюс",
+      "check_group": "turbo",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 230–235",
+      "code": "P1067",
+      "monitor_codes": [
+        33
+      ],
+      "description": "Цепь соленоида VNT 3, обрыв/масса",
+      "check_group": "turbo",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 230–235",
+      "code": "P1068",
+      "monitor_codes": [
+        33
+      ],
+      "description": "Цепь соленоида VNT 3, плюс",
+      "check_group": "turbo",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 230–235",
+      "code": "P1071",
+      "monitor_codes": [
+        38
+      ],
+      "description": "Некорректные импульсы скорости турбины",
+      "check_group": "turbo",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 230–235",
+      "code": "P1072",
+      "monitor_codes": [
+        38
+      ],
+      "description": "Отсутствие импульсов скорости турбины",
+      "check_group": "turbo",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 240–243",
+      "code": "P1211",
+      "monitor_codes": [
+        57
+      ],
+      "description": "Общая цепь форсунок 1, масса",
+      "check_group": "injector",
+      "relationship": "refines_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 240–243",
+      "code": "P1212",
+      "monitor_codes": [
+        57
+      ],
+      "description": "Общая цепь форсунок 1, обрыв/плюс",
+      "check_group": "injector",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 240–243",
+      "code": "P1214",
+      "monitor_codes": [
+        58
+      ],
+      "description": "Общая цепь форсунок 2, масса",
+      "check_group": "injector",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 240–243",
+      "code": "P1215",
+      "monitor_codes": [
+        58
+      ],
+      "description": "Общая цепь форсунок 2, обрыв/плюс",
+      "check_group": "injector",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 244–245, 281–282",
+      "code": "P1229",
+      "monitor_codes": [
+        76
+      ],
+      "description": "Избыточная подача ТНВД",
+      "check_group": "fuel",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 244–245, 281–282",
+      "code": "P1266",
+      "monitor_codes": [
+        77
+      ],
+      "description": "Нарушение подачи ТНВД",
+      "check_group": "fuel",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 244–245, 281–282",
+      "code": "P2633",
+      "monitor_codes": [
+        72
+      ],
+      "description": "Цепь PCV2, обрыв/масса",
+      "check_group": "fuel",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 244–245, 281–282",
+      "code": "P2634",
+      "monitor_codes": [
+        72
+      ],
+      "description": "Цепь PCV2, плюс",
+      "check_group": "fuel",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 246–251",
+      "code": "P1402",
+      "monitor_codes": [
+        82
+      ],
+      "description": "Цепь соленоида EGR 2, обрыв/масса",
+      "check_group": "egr",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 246–251",
+      "code": "P1403",
+      "monitor_codes": [
+        82
+      ],
+      "description": "Цепь соленоида EGR 2, плюс",
+      "check_group": "egr",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 246–251",
+      "code": "P1407",
+      "monitor_codes": [
+        83
+      ],
+      "description": "Цепь соленоида EGR 3, обрыв/масса",
+      "check_group": "egr",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 246–251",
+      "code": "P1408",
+      "monitor_codes": [
+        83
+      ],
+      "description": "Цепь соленоида EGR 3, плюс",
+      "check_group": "egr",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 246–251",
+      "code": "P1412",
+      "monitor_codes": [
+        84
+      ],
+      "description": "Цепь импульсного клапана EGR, обрыв/масса",
+      "check_group": "egr",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 246–251",
+      "code": "P1413",
+      "monitor_codes": [
+        84
+      ],
+      "description": "Цепь импульсного клапана EGR, плюс",
+      "check_group": "egr",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML row 252",
+      "code": "P1416",
+      "monitor_codes": [
+        85
+      ],
+      "description": "Перегрев охладителя EGR",
+      "check_group": "stop",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 253–256",
+      "code": "P1417",
+      "monitor_codes": [
+        19
+      ],
+      "description": "Низкий сигнал температуры охлаждения EGR",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 253–256",
+      "code": "P1418",
+      "monitor_codes": [
+        19
+      ],
+      "description": "Высокий сигнал температуры охлаждения EGR",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 253–256",
+      "code": "P1427",
+      "monitor_codes": [
+        96
+      ],
+      "description": "Низкий сигнал давления выхлопа",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 253–256",
+      "code": "P1428",
+      "monitor_codes": [
+        96
+      ],
+      "description": "Высокий сигнал давления выхлопа",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 257–262,267–268",
+      "code": "P1462",
+      "monitor_codes": [
+        26
+      ],
+      "description": "Соленоид моторного замедлителя 1, обрыв/масса",
+      "check_group": "brake",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 257–262,267–268",
+      "code": "P1463",
+      "monitor_codes": [
+        26
+      ],
+      "description": "Соленоид моторного замедлителя 1, плюс",
+      "check_group": "brake",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 257–262,267–268",
+      "code": "P1467",
+      "monitor_codes": [
+        27
+      ],
+      "description": "Соленоид моторного замедлителя 2, обрыв/масса",
+      "check_group": "brake",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 257–262,267–268",
+      "code": "P1468",
+      "monitor_codes": [
+        27
+      ],
+      "description": "Соленоид моторного замедлителя 2, плюс",
+      "check_group": "brake",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 257–262,267–268",
+      "code": "P1472",
+      "monitor_codes": [
+        27
+      ],
+      "description": "Реле трансмиссионного замедлителя, обрыв/масса",
+      "check_group": "brake",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 257–262,267–268",
+      "code": "P1473",
+      "monitor_codes": [
+        29
+      ],
+      "description": "Реле трансмиссионного замедлителя, плюс",
+      "check_group": "brake",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 257–262,267–268",
+      "code": "P1681",
+      "monitor_codes": [
+        28
+      ],
+      "description": "Соленоид выпускного тормоза, обрыв/масса",
+      "check_group": "brake",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 257–262,267–268",
+      "code": "P1682",
+      "monitor_codes": [
+        28
+      ],
+      "description": "Соленоид выпускного тормоза, плюс",
+      "check_group": "brake",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 263–266",
+      "code": "P1530",
+      "monitor_codes": [
+        46
+      ],
+      "description": "Вход остановки двигателя замкнут",
+      "check_group": "switch",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 263–266",
+      "code": "P1565",
+      "monitor_codes": [
+        43
+      ],
+      "description": "Вход круиза зафиксирован во включённом состоянии",
+      "check_group": "switch",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 263–266",
+      "code": "P1676",
+      "monitor_codes": [
+        48
+      ],
+      "description": "Недостоверный сигнал выключателя PCS",
+      "check_group": "switch",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML row 265",
+      "code": "P1601",
+      "monitor_codes": [
+        2
+      ],
+      "description": "Некорректные калибровочные данные форсунок",
+      "check_group": "injector",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 269–271",
+      "code": "P2002",
+      "monitor_codes": [
+        91
+      ],
+      "description": "Нарушение работы DPF",
+      "check_group": "dpf",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 269–271",
+      "code": "P2032",
+      "monitor_codes": [
+        98
+      ],
+      "description": "Низкий сигнал второй температуры выхлопа",
+      "check_group": "dpf",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 269–271",
+      "code": "P2033",
+      "monitor_codes": [
+        98
+      ],
+      "description": "Высокий сигнал второй температуры выхлопа",
+      "check_group": "dpf",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 272–278",
+      "code": "P2120",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Неисправность обоих каналов педали",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 272–278",
+      "code": "P2121",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Недостоверный канал педали 1",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 272–278",
+      "code": "P2122",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Низкий сигнал канала педали 1",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 272–278",
+      "code": "P2123",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Высокий сигнал канала педали 1",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 272–278",
+      "code": "P2126",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Недостоверный канал педали 2",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 272–278",
+      "code": "P2127",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Низкий сигнал канала педали 2",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 272–278",
+      "code": "P2128",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Высокий сигнал канала педали 2",
+      "check_group": "sensor",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 279–280",
+      "code": "P2228",
+      "monitor_codes": [
+        15
+      ],
+      "description": "Низкий сигнал встроенного бародатчика",
+      "check_group": "ecu",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 279–280",
+      "code": "P2229",
+      "monitor_codes": [
+        15
+      ],
+      "description": "Высокий сигнал встроенного бародатчика",
+      "check_group": "ecu",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 283–288",
+      "code": "U0101",
+      "monitor_codes": [
+        9
+      ],
+      "description": "Нарушена связь с блоком трансмиссии",
+      "check_group": "network",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 283–288",
+      "code": "U0104",
+      "monitor_codes": [
+        9
+      ],
+      "description": "Нарушена связь с блоком круиза",
+      "check_group": "network",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 283–288",
+      "code": "U0121",
+      "monitor_codes": [
+        9
+      ],
+      "description": "Нарушена связь с ABS",
+      "check_group": "network",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 283–288",
+      "code": "U0132",
+      "monitor_codes": [
+        9
+      ],
+      "description": "Нарушена связь с пневмоподвеской",
+      "check_group": "network",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 283–288",
+      "code": "U0155",
+      "monitor_codes": [
+        9
+      ],
+      "description": "Нарушена связь с приборной панелью",
+      "check_group": "network",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "E",
+      "locator": "section 4-1, HTML rows 283–288",
+      "code": "U1001",
+      "monitor_codes": [
+        9
+      ],
+      "description": "Нарушение обмена CAN, bus-off",
+      "check_group": "network",
+      "relationship": "extends_R1_E13C",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-15–17",
+      "code": "P0335",
+      "monitor_codes": [
+        13
+      ],
+      "description": "Основной датчик частоты вращения либо оба датчика",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-15–17",
+      "code": "P0340",
+      "monitor_codes": [
+        12
+      ],
+      "description": "Вспомогательный датчик частоты вращения",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-18–20",
+      "code": "P0117",
+      "monitor_codes": [
+        11
+      ],
+      "description": "Низкий сигнал температуры ОЖ",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-18–20",
+      "code": "P0118",
+      "monitor_codes": [
+        11
+      ],
+      "description": "Высокий сигнал температуры ОЖ",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-18–20",
+      "code": "P0182",
+      "monitor_codes": [
+        14
+      ],
+      "description": "Низкий сигнал температуры топлива",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-18–20",
+      "code": "P0183",
+      "monitor_codes": [
+        14
+      ],
+      "description": "Высокий сигнал температуры топлива",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-19",
+      "code": "P0217",
+      "monitor_codes": [
+        6
+      ],
+      "description": "Перегрев",
+      "check_group": "stop",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-19",
+      "code": "P0219",
+      "monitor_codes": [
+        7
+      ],
+      "description": "Превышение оборотов",
+      "check_group": "stop",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-21–23",
+      "code": "P0108",
+      "monitor_codes": [
+        37
+      ],
+      "description": "Высокий сигнал давления наддува",
+      "check_group": "turbo",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-21–23",
+      "code": "P0237",
+      "monitor_codes": [
+        37
+      ],
+      "description": "Низкий сигнал давления наддува",
+      "check_group": "turbo",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-21–23",
+      "code": "P0234",
+      "monitor_codes": [
+        39
+      ],
+      "description": "Избыточный наддув",
+      "check_group": "turbo",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-23–26",
+      "code": "P0088",
+      "monitor_codes": [
+        68,
+        69,
+        76
+      ],
+      "description": "Высокое давление рампы либо избыточная подача насоса",
+      "check_group": "fuel",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-23–26",
+      "code": "P0191",
+      "monitor_codes": [
+        67
+      ],
+      "description": "Недостоверный датчик давления рампы",
+      "check_group": "fuel",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-23–26",
+      "code": "P0192",
+      "monitor_codes": [
+        67
+      ],
+      "description": "Низкий сигнал давления рампы",
+      "check_group": "fuel",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-23–26",
+      "code": "P0193",
+      "monitor_codes": [
+        67
+      ],
+      "description": "Высокий сигнал давления рампы",
+      "check_group": "fuel",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-28–34",
+      "code": "P2121",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Недостоверный канал педали 1",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-28–34",
+      "code": "P2122",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Низкий сигнал канала 1",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-28–34",
+      "code": "P2123",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Высокий сигнал канала 1",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-28–34",
+      "code": "P2126",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Недостоверный канал педали 2",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-28–34",
+      "code": "P2127",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Низкий сигнал канала 2",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-28–34",
+      "code": "P2128",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Высокий сигнал канала 2",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-28–34",
+      "code": "P2120",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Оба канала педали",
+      "check_group": "sensor",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-34",
+      "code": "P2228",
+      "monitor_codes": [
+        15
+      ],
+      "description": "Низкий сигнал атмосферного давления",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-34",
+      "code": "P2229",
+      "monitor_codes": [
+        15
+      ],
+      "description": "Высокий сигнал атмосферного давления",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-35–39",
+      "code": "P1211",
+      "monitor_codes": [
+        57
+      ],
+      "description": "Общая цепь форсунок 1, масса",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-35–39",
+      "code": "P1212",
+      "monitor_codes": [
+        57
+      ],
+      "description": "Общая цепь форсунок 1, плюс",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-35–39",
+      "code": "P1214",
+      "monitor_codes": [
+        58
+      ],
+      "description": "Общая цепь форсунок 2, масса",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-35–39",
+      "code": "P1215",
+      "monitor_codes": [
+        58
+      ],
+      "description": "Общая цепь форсунок 2, плюс",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-39–42",
+      "code": "P0201",
+      "monitor_codes": [
+        51
+      ],
+      "description": "Нарушение цепи форсунки цилиндра 1",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-39–42",
+      "code": "P0202",
+      "monitor_codes": [
+        52
+      ],
+      "description": "Нарушение цепи форсунки цилиндра 2",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-39–42",
+      "code": "P0203",
+      "monitor_codes": [
+        53
+      ],
+      "description": "Нарушение цепи форсунки цилиндра 3",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-39–42",
+      "code": "P0204",
+      "monitor_codes": [
+        54
+      ],
+      "description": "Нарушение цепи форсунки цилиндра 4",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-39–42",
+      "code": "P0205",
+      "monitor_codes": [
+        55
+      ],
+      "description": "Нарушение цепи форсунки цилиндра 5",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-39–42",
+      "code": "P0206",
+      "monitor_codes": [
+        56
+      ],
+      "description": "Нарушение цепи форсунки цилиндра 6",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-42–44",
+      "code": "P0263",
+      "monitor_codes": [
+        61
+      ],
+      "description": "Отклонение вклада цилиндра 1",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-42–44",
+      "code": "P0266",
+      "monitor_codes": [
+        62
+      ],
+      "description": "Отклонение вклада цилиндра 2",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-42–44",
+      "code": "P0269",
+      "monitor_codes": [
+        63
+      ],
+      "description": "Отклонение вклада цилиндра 3",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-42–44",
+      "code": "P0272",
+      "monitor_codes": [
+        64
+      ],
+      "description": "Отклонение вклада цилиндра 4",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-42–44",
+      "code": "P0275",
+      "monitor_codes": [
+        65
+      ],
+      "description": "Отклонение вклада цилиндра 5",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-42–44",
+      "code": "P0278",
+      "monitor_codes": [
+        66
+      ],
+      "description": "Отклонение вклада цилиндра 6",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-44–46",
+      "code": "P0628",
+      "monitor_codes": [
+        74
+      ],
+      "description": "Нарушение цепи SCV",
+      "check_group": "fuel",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-44–46",
+      "code": "P0629",
+      "monitor_codes": [
+        74
+      ],
+      "description": "SCV, замыкание на питание",
+      "check_group": "fuel",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-44–46",
+      "code": "P2635",
+      "monitor_codes": [
+        75,
+        77,
+        79
+      ],
+      "description": "SCV заедает либо нарушение работы/давления насоса",
+      "check_group": "fuel",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P0489",
+      "monitor_codes": [
+        81
+      ],
+      "description": "Неисправность соленоида EGR 1",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P0490",
+      "monitor_codes": [
+        81
+      ],
+      "description": "Неисправность соленоида EGR 1",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P1402",
+      "monitor_codes": [
+        82
+      ],
+      "description": "Неисправность соленоида EGR 2",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P1403",
+      "monitor_codes": [
+        82
+      ],
+      "description": "Неисправность соленоида EGR 2",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P0404",
+      "monitor_codes": [
+        88
+      ],
+      "description": "Заедание EGR 1",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P1401",
+      "monitor_codes": [
+        89
+      ],
+      "description": "Заедание EGR 2",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P0405",
+      "monitor_codes": [
+        86
+      ],
+      "description": "Низкий сигнал положения EGR 1",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P0406",
+      "monitor_codes": [
+        86
+      ],
+      "description": "Высокий сигнал положения EGR 1",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P0407",
+      "monitor_codes": [
+        87
+      ],
+      "description": "Низкий сигнал положения EGR 2",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-47–53",
+      "code": "P0408",
+      "monitor_codes": [
+        87
+      ],
+      "description": "Высокий сигнал положения EGR 2",
+      "check_group": "egr",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-54–56",
+      "code": "P0540",
+      "monitor_codes": [
+        25
+      ],
+      "description": "Цепь предпускового подогрева",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-54–56",
+      "code": "P0605",
+      "monitor_codes": [
+        3
+      ],
+      "description": "Внутренняя ошибка ЭБУ",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-54–56",
+      "code": "P0606",
+      "monitor_codes": [
+        3
+      ],
+      "description": "Внутренняя ошибка ЭБУ",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-54–56",
+      "code": "P0607",
+      "monitor_codes": [
+        3
+      ],
+      "description": "Внутренняя ошибка ЭБУ",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-54–56",
+      "code": "P0200",
+      "monitor_codes": [
+        59
+      ],
+      "description": "Цепь заряда драйвера форсунок",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-54–56",
+      "code": "P0611",
+      "monitor_codes": [
+        59
+      ],
+      "description": "Цепь заряда драйвера форсунок",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-54–56",
+      "code": "P0686",
+      "monitor_codes": [
+        5
+      ],
+      "description": "Неисправность главного реле",
+      "check_group": "ecu",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-55",
+      "code": "P1601",
+      "monitor_codes": [
+        2
+      ],
+      "description": "Некорректные данные коррекции форсунок",
+      "check_group": "injector",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-58–60",
+      "code": "P1142",
+      "monitor_codes": [
+        44
+      ],
+      "description": "Неисправность регулятора холостого хода",
+      "check_group": "switch",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-58–60",
+      "code": "P1143",
+      "monitor_codes": [
+        44
+      ],
+      "description": "Неисправность регулятора холостого хода",
+      "check_group": "switch",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-58–60",
+      "code": "P0510",
+      "monitor_codes": [
+        42
+      ],
+      "description": "Неисправность входа холостого хода",
+      "check_group": "switch",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "locator": "16-58–60",
+      "code": "P0617",
+      "monitor_codes": [
+        45
+      ],
+      "description": "Неисправность входа стартера",
+      "check_group": "switch",
+      "relationship": "separate_workshop_variant_not_proven_distinct_ECU",
+      "publish": false
+    },
+    {
+      "source": "S",
+      "locator": "p.2",
+      "code": "P2201",
+      "monitor_codes": [],
+      "description": "Неправдоподобный сигнал NOx перед SCR",
+      "check_group": "scr",
+      "relationship": "bulletin_scope",
+      "publish": false
+    },
+    {
+      "source": "S",
+      "locator": "p.2",
+      "code": "P229F",
+      "monitor_codes": [],
+      "description": "Неправдоподобный сигнал NOx после SCR",
+      "check_group": "scr",
+      "relationship": "bulletin_scope",
+      "publish": false
+    },
+    {
+      "source": "S",
+      "locator": "p.2",
+      "code": "P20EE",
+      "monitor_codes": [],
+      "description": "Недостаточная эффективность преобразования NOx",
+      "check_group": "scr",
+      "relationship": "bulletin_scope",
+      "publish": false
+    },
+    {
+      "source": "S",
+      "locator": "p.2",
+      "code": "P2BAE",
+      "monitor_codes": [],
+      "description": "Ошибка обратной связи дозирования DEF",
+      "check_group": "scr",
+      "relationship": "bulletin_scope",
+      "publish": false
+    }
+  ],
+  "spec_candidates": [
+    {
+      "source": "J",
+      "codes": [
+        "P0335"
+      ],
+      "locator": "16-15",
+      "component": "Основной датчик оборотов",
+      "quantity": "resistance_ohm",
+      "values": {
+        "nominal": 125.5,
+        "tolerance": 17,
+        "temperature_c": 20
+      },
+      "conditions": "Отключённый датчик, выводы 1–2; знак Ω восстановлен по контексту, требуется проверка изображения",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0340"
+      ],
+      "locator": "16-16",
+      "component": "Вспомогательный датчик оборотов",
+      "quantity": "supply_v",
+      "values": {
+        "nominal": 5,
+        "tolerance": 0.5
+      },
+      "conditions": "Зажигание ON, отключённый разъём жгута, только идентифицированные +5V/GND",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0340"
+      ],
+      "locator": "16-17",
+      "component": "Вспомогательный датчик оборотов",
+      "quantity": "signal_v",
+      "values": {
+        "min": 0,
+        "max": 5
+      },
+      "conditions": "Подключённый датчик, на холостом ходу, импульсный сигнал, только через штатный breakout",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0117",
+        "P0118"
+      ],
+      "locator": "16-18",
+      "component": "Температура ОЖ",
+      "quantity": "resistance_curve_ohm",
+      "values": [
+        {
+          "temperature_c": 20,
+          "value": 2450
+        },
+        {
+          "temperature_c": 40,
+          "value": 1150
+        },
+        {
+          "temperature_c": 60,
+          "value": 584
+        },
+        {
+          "temperature_c": 80,
+          "value": 318
+        }
+      ],
+      "conditions": "Датчик отсоединён, выводы 1–2; сопротивление по температуре, единицы восстановлены из контекста",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0182",
+        "P0183"
+      ],
+      "locator": "16-20",
+      "component": "Температура топлива",
+      "quantity": "resistance_curve_ohm",
+      "values": [
+        {
+          "temperature_c": 20,
+          "value": 2450
+        },
+        {
+          "temperature_c": 40,
+          "value": 1150
+        },
+        {
+          "temperature_c": 60,
+          "value": 584
+        },
+        {
+          "temperature_c": 80,
+          "value": 318
+        }
+      ],
+      "conditions": "Датчик отсоединён, выводы 1–2; единицы восстановлены из контекста",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0108",
+        "P0237"
+      ],
+      "locator": "16-21",
+      "component": "Датчик наддува",
+      "quantity": "supply_v",
+      "values": {
+        "nominal": 5,
+        "tolerance": 0.5
+      },
+      "conditions": "Разъём жгута отсоединён; ON; подтверждённые +5V/GND",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0108",
+        "P0237"
+      ],
+      "locator": "16-22",
+      "component": "Датчик наддува",
+      "quantity": "signal_v",
+      "values": {
+        "min": 0.2,
+        "max": 4.8
+      },
+      "conditions": "ON, датчик подключён, SIG/GND; диапазон не является нормой давления",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0628",
+        "P0629"
+      ],
+      "locator": "16-44",
+      "component": "SCV",
+      "quantity": "resistance_ohm",
+      "values": {
+        "nominal": 7.9,
+        "tolerance": 0.5,
+        "temperature_c": 20
+      },
+      "conditions": "Зажигание LOCK; снятый разъём, контакты 1–2; единицы восстановлены из контекста",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0489",
+        "P0490"
+      ],
+      "locator": "16-47",
+      "component": "EGR соленоид 1",
+      "quantity": "resistance_ohm",
+      "values": {
+        "nominal": 27.5,
+        "tolerance": 2,
+        "temperature_c": 20
+      },
+      "conditions": "LOCK, выводы 1/5 отключённого клапана; сверка рисунка обязательна",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P1402",
+        "P1403"
+      ],
+      "locator": "16-48",
+      "component": "EGR соленоид 2",
+      "quantity": "resistance_ohm",
+      "values": {
+        "nominal": 27.5,
+        "tolerance": 2,
+        "temperature_c": 20
+      },
+      "conditions": "LOCK, выводы 2/5 отключённого клапана; сверка рисунка обязательна",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0404",
+        "P1401"
+      ],
+      "locator": "16-49",
+      "component": "EGR 1/2",
+      "quantity": "command_feedback_error_percent",
+      "values": {
+        "max": 5
+      },
+      "conditions": "Только заводской инспекционный режим DX; не команда Mini",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0405",
+        "P0406"
+      ],
+      "locator": "16-50–51",
+      "component": "Датчик положения EGR 1",
+      "quantity": "supply_v",
+      "values": {
+        "nominal": 5,
+        "tolerance": 0.5
+      },
+      "conditions": "ON, отключённый разъём, подтверждённые +5V/GND",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0405",
+        "P0406"
+      ],
+      "locator": "16-51",
+      "component": "Датчик положения EGR 1",
+      "quantity": "signal_v",
+      "values": {
+        "min": 1.3,
+        "max": 4
+      },
+      "conditions": "ON, подключённый датчик; SIG/GND",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0407",
+        "P0408"
+      ],
+      "locator": "16-52–53",
+      "component": "Датчик положения EGR 2",
+      "quantity": "signal_v",
+      "values": {
+        "min": 1.3,
+        "max": 4
+      },
+      "conditions": "ON, подключённый датчик; текст ошибочно ссылается на клапан 1, HOLD до сверки рисунка",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "codes": [
+        "P0540"
+      ],
+      "locator": "16-54–55",
+      "component": "Реле подогрева",
+      "quantity": "resistance_ohm",
+      "values": {
+        "nominal": 24.8,
+        "tolerance": 0.5
+      },
+      "conditions": "Реле снято; точные выводы и единицы сверить по оригиналу",
+      "identity_status": "unresolved_hold",
+      "publish": false
+    }
+  ],
+  "japan_selection_groups": [
+    {
+      "source": "M",
+      "family": "Dutro/300",
+      "group": "2KG/2PG/2RG/2SG",
+      "years": "2017+",
+      "engine": "N04C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Dutro/300",
+      "group": "BDG/BKG/BJG",
+      "years": "through 2010",
+      "engine": "N04C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Dutro/300",
+      "group": "SDG/SJG/SKG/SQG/TDG/TKG/TSG",
+      "years": "2011–2016",
+      "engine": "N04C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Profia/700",
+      "group": "2DG/2KG/2PG/2RG",
+      "years": "2017+",
+      "engine": "A09C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Profia/700",
+      "group": "2DG/2KG/2PG/2RG",
+      "years": "2017+",
+      "engine": "E13C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Profia/700",
+      "group": "BDG/BKG",
+      "years": "through 2010",
+      "engine": "A09C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Profia/700",
+      "group": "KS/PK/ADG/BDG/BKG",
+      "years": "through 2010",
+      "engine": "E13C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Profia/700",
+      "group": "LDG/LKG/QDG/QPG/QKG",
+      "years": "2011–2016",
+      "engine": "A09C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Profia/700",
+      "group": "LDG/LKG/QDG/QPG/QKG",
+      "years": "2011–2016",
+      "engine": "E13C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Ranger/500",
+      "group": "2DG/2KG/2PG",
+      "years": "2017+",
+      "engine": "A05C",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Ranger/500",
+      "group": "ADG/BDG/BJG/BKG",
+      "years": "through 2010",
+      "engine": "J05D",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Ranger/500",
+      "group": "ADG/BDG/BJG/BKG",
+      "years": "through 2010",
+      "engine": "J07E",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Ranger/500",
+      "group": "ADG/BDG/BJG/BKG",
+      "years": "through 2010",
+      "engine": "J08E",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Ranger/500",
+      "group": "LDG/LKG/QKG/SJG/SKG/TKG/TQG",
+      "years": "2011–2016",
+      "engine": "J05D",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Ranger/500",
+      "group": "LDG/LKG/QKG/SJG/SKG/TKG/TQG",
+      "years": "2011–2016",
+      "engine": "J07E",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "family": "Ranger/500",
+      "group": "LDG/LKG/QKG/SJG/SKG/TKG/TQG",
+      "years": "2011–2016",
+      "engine": "J08E",
+      "market": "Japan",
+      "evidence": "third_party_selection_only",
+      "publish": false
+    }
+  ],
+  "manual_groups": [
+    {
+      "source": "A",
+      "manual": "S7-MFCE01H",
+      "market": "Australia",
+      "chassis": [
+        "FC7J",
+        "FD7J",
+        "FE7J",
+        "FG8J",
+        "FL8J",
+        "FM8J",
+        "GH8J",
+        "GT8J",
+        "FM1A"
+      ],
+      "engines": [
+        "J07E-TR",
+        "J07E-TP",
+        "J07E-TN",
+        "J08E-VD",
+        "J08E-VE",
+        "A09C-TU",
+        "A09C-TT",
+        "A09C-UK"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "manual": "WM-70AL22GENEH",
+      "market": "unresolved",
+      "chassis": [
+        "FH1A",
+        "FR1A",
+        "FS1A",
+        "FS1E",
+        "FY1A",
+        "FY1E",
+        "SH1E",
+        "SS1E"
+      ],
+      "engines": [
+        "E13C",
+        "A09C"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "All publish=false. No exact J08E workshop ECU/year identity, therefore measurement values held. OCR/text conversion dropped Ω; connector image verification mandatory. Do not copy pins into app.",
+    "E13C same edition as R1; count overlap as refinements; J chapter is separate source, not proven distinct ECU. No artificial model cross-product or global DTC mapping.",
+    "R1 Ranger post-2017 J08E association remains unverified; Japan source actually lists A05C. R1 no authority for J08E 2017+. Do not use as model mapping.",
+    "E13C P1427/P1428 refers to exhaust pressure; R2 J05D/J08E differential pressure is different. Monitor 27 in E13C P1472 as printed; verify source revision. Monitor codes are diagnostic monitor identifiers, not guaranteed blink patterns.",
+    "J08E SCR bulletin is VIN-limited North America. Cold-start condensation can contribute to NOx sensor failures; not diagnosis solely by DTC.",
+    "J07E/A09C/A05C source index only, no verified code tables. License, source diagrams, ECU fitment, numerical specs and CI still need approval."
+  ]
+}

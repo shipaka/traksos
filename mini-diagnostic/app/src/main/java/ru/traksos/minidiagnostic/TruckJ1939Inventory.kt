@@ -17,11 +17,13 @@ object TruckJ1939Inventory {
         var invalidClaims:Int=0,var activeReports:Int=0,var previousReports:Int=0,var incomplete:Int=0)
     fun review(input:String):AutocomRecordedResult {
         fun reject(reason:String)=AutocomRecordedResult(AutocomRecordedOutcome.REJECTED,listOf(reason))
-        val frames=when(val parsed=TruckCanCapture.parse(input)){
+        val parsed=when(val parsed=TruckCanCapture.parse(input)){
             is TruckCanCapture.Parsed.Invalid -> return reject(parsed.reason)
-            is TruckCanCapture.Parsed.Valid -> parsed.frames
+            is TruckCanCapture.Parsed.Valid -> parsed
         }
+        val frames=parsed.frames
         val nodes=sortedMapOf<Int,Node>()
+        val cannotClaimNames=mutableSetOf<List<Byte>>()
         var cannotClaim=0
         fun event(e:TruckCaptureEvent) {
             when(e) {
@@ -38,7 +40,7 @@ object TruckJ1939Inventory {
             val b=frame.payload
             if(id and 0x03FFFF00!=0x00EEFF00)continue
             val sa=id and 255
-            if(sa==254){cannotClaim++;continue}
+            if(sa==254){cannotClaim++;if(decodeName(b)!=null)cannotClaimNames.add(b.toList());continue}
             if(sa==255)continue
             val n=nodes.getOrPut(sa){Node()}
             val name=decodeName(b)
@@ -49,7 +51,7 @@ object TruckJ1939Inventory {
         var partial=cannotClaim>0
         val rows=mutableListOf<String>()
         nodes.forEach{(sa,n)->
-            val moved=n.claims.keys.any{(seen[it]?.size?:0)>1}
+            val moved=n.claims.keys.any{(seen[it]?.size?:0)>1 || it in cannotClaimNames}
             val conflict=n.claims.size>1 || moved || n.invalidClaims>0
             if(conflict || n.incomplete>0 || n.claims.isEmpty())partial=true
             rows.add("SA "+sa+" · "+when {
@@ -70,6 +72,6 @@ object TruckJ1939Inventory {
             nodes.isEmpty() -> AutocomRecordedOutcome.UNRECOGNIZED
             else -> AutocomRecordedOutcome.DECODED
         },listOf("Наблюдаемых адресов: "+nodes.size+" · Cannot Claim: "+cannotClaim,
-            "Исторические наблюдения одной шины, не список всех ЭБУ. DM не привязываются к модели по NAME; серийные поля скрыты.")+rows)
+            "Исторические наблюдения одной шины, не список всех ЭБУ. DM не привязываются к модели по NAME; серийные поля скрыты.")+(parsed.skippedStandard?.let{listOf("Импорт candump: пропущено 11-битных кадров: "+it)}?:emptyList())+rows)
     }
 }

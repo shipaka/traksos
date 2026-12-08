@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -16,42 +17,71 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generation:Long,phase:MiniSppPhase){
-    var stats by remember{mutableStateOf<AutocomJournalStats?>(null)}
-    LaunchedEffect(journal,count,generation,phase){
-        stats=withContext(Dispatchers.IO){journal.statistics()}
+    var stats by remember(journal){mutableStateOf<AutocomJournalStats?>(null)}
+    var expanded by rememberSaveable{mutableStateOf(false)}
+    var refresh by remember{mutableIntStateOf(0)}
+    var loading by remember{mutableStateOf(true)}
+    var failed by remember{mutableStateOf(false)}
+    LaunchedEffect(journal,count,generation,phase,refresh){
+        loading=true
+        failed=false
+        val result=withContext(Dispatchers.IO){runCatching{journal.statistics()}}
+        stats=result.getOrNull()
+        failed=result.isFailure
+        loading=false
     }
     val s=stats
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
             Text("Статистика Bluetooth",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-            if(s==null){
+            OutlinedButton(onClick={refresh++},enabled=!loading,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                Text("Обновить статистику")
+            }
+            if(loading){
+                MiniLoadingLine()
                 Text("Загрузка журнала…",style=MaterialTheme.typography.bodySmall)
-            }else{
+            }else if(failed){
+                Text("Не удалось прочитать статистику. Повторите обновление.",color=MaterialTheme.colorScheme.error)
+            }else if(s!=null){
+                val capacity=miniJournalCapacity(s.files,s.bytes)
                 Text("Сеансы: "+s.files+" / "+AutocomLocalJournal.MAX_SESSIONS,style=MaterialTheme.typography.bodyMedium)
-                val fraction=maxOf(s.files.toFloat()/AutocomLocalJournal.MAX_SESSIONS,
-                    s.bytes.toFloat()/AutocomLocalJournal.MAX_TOTAL_BYTES).coerceIn(0f,1f)
-                LinearProgressIndicator(progress={fraction},modifier=Modifier.fillMaxWidth())
-                Text(java.lang.String.format(java.util.Locale.ROOT,"Занято %.2f / 64 МиБ",s.bytes/1048576.0),
+                LinearProgressIndicator(progress={capacity.sessions},modifier=Modifier.fillMaxWidth().semantics{
+                    contentDescription="Заполненность по количеству сеансов"
+                })
+                Text(java.lang.String.format(java.util.Locale.ROOT,"Хранилище: %.2f / 64 МиБ",s.bytes/1048576.0),
                     style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                if(fraction>=0.9f)Text("Журнал почти заполнен. Сохраните архив перед очисткой.",color=MaterialTheme.colorScheme.error)
+                LinearProgressIndicator(progress={capacity.storage},modifier=Modifier.fillMaxWidth().semantics{
+                    contentDescription="Заполненность хранилища журнала"
+                })
+                if(capacity.nearLimit)Text(
+                    if(capacity.full)"Достигнут лимит журнала. Сохраните архив перед очисткой."
+                    else "Журнал почти заполнен. Сохраните архив перед очисткой.",
+                    color=MaterialTheme.colorScheme.error)
                 HorizontalDivider()
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                    Column(Modifier.weight(1f)){
-                        Text(s.attempts.size.toString(),style=MaterialTheme.typography.headlineSmall)
-                        Text("Попытки",style=MaterialTheme.typography.labelMedium)
-                    }
-                    Column(Modifier.weight(1f)){
-                        Text(s.connected.toString(),style=MaterialTheme.typography.headlineSmall,color=MaterialTheme.colorScheme.primary)
-                        Text("Открыт SPP",style=MaterialTheme.typography.labelMedium)
-                    }
-                    Column(Modifier.weight(1f)){
-                        Text(s.failed.toString(),style=MaterialTheme.typography.headlineSmall,color=MaterialTheme.colorScheme.error)
-                        Text("Не удалось",style=MaterialTheme.typography.labelMedium)
+                val metrics=listOf("Попытки" to s.attempts.size,"Открыт SPP" to s.connected,"Не удалось" to s.failed)
+                val columns=if(miniAdaptiveColumns()==1)1 else 3
+                metrics.chunked(columns).forEach{row->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                        row.forEach{(label,value)->
+                            Column(Modifier.weight(1f)){
+                                Text(value.toString(),style=MaterialTheme.typography.headlineSmall,
+                                    color=when(label){
+                                        "Открыт SPP"->MaterialTheme.colorScheme.primary
+                                        "Не удалось"->MaterialTheme.colorScheme.error
+                                        else->MaterialTheme.colorScheme.onSurface
+                                    })
+                                Text(label,style=MaterialTheme.typography.labelMedium)
+                            }
+                        }
                     }
                 }
                 Text("Обрывы после открытия: ${s.drops} · отменено до открытия: ${s.cancelled}",style=MaterialTheme.typography.bodySmall)
                 if(s.other>0)Text("Незавершённые / прочие: ${s.other}",style=MaterialTheme.typography.bodySmall)
                 if(s.unreadable>0)Text("Не удалось разобрать записей: ${s.unreadable}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+                TextButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(expanded)"Скрыть график подключения" else "График подключения")
+                }
+                if(expanded){
                 val times=s.attempts.mapNotNull{it.openedMs}.takeLast(20)
                 if(times.isEmpty())Text("График появится после успешного открытия SPP.",style=MaterialTheme.typography.bodySmall)
                 else{
@@ -81,6 +111,7 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                     s.attempts.lastOrNull{it.durationMs!=null}?.durationMs?.let{
                         Text("Последний завершённый канал: "+it+" мс",style=MaterialTheme.typography.bodySmall)
                     }
+                }
                 }
                 Text("Только Bluetooth-транспорт. Не подтверждает чтение ЭБУ.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }

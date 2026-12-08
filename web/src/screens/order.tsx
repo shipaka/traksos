@@ -6,13 +6,14 @@ import { DestinationCard } from './DestinationCard.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { get, post, rub, fmtTime, getToken } from '../api.ts';
 import {chatRecoveryKey,chatRecoveryDigest,readChatRecovery,writeChatRecovery,clearChatRecovery,type ChatRecovery} from '../chatRecovery.ts';
-import { SERVICES, STATUS, STEPS, STEP_NAMES, RESULTS, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
+import { SERVICES, STATUS, STEPS, STEP_NAMES, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
 import { go } from '../ui.tsx';
 import { saveOrderPrefill } from '../orderPrefill.ts';
 import { useLoad, useAction, useMe, Loading, Back, RubInput, Field, useToast, VehicleFields } from '../ui.tsx';
 import { onEvent } from '../api.ts';
 import { Search, OfferForm } from './search.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
+import { projectPerformerTracking, acceptPerformerLocationEvent, type PerformerLocationEvent } from './performerTracking.ts';
 import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
@@ -21,16 +22,18 @@ import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
+import { Cancel } from './orderCancellation.tsx';
 import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
+import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
-  const {me}=useMe();
-  // Every account and request has isolated actions, chat drafts and cached data.
-  return <OrderForSession key={(me?.id??'guest')+':'+id}
+  const {me,mode}=useMe();
+  // A role, account, token or order change discards even in-memory chat resume data.
+  return <OrderForSession key={JSON.stringify([me?.id??'guest',mode,id,getToken()])}
     id={id} initialTab={initialTab} userId={me?.id??'guest'}/>;
 }
 function OrderForSession({id,initialTab,userId}:{
@@ -38,17 +41,18 @@ function OrderForSession({id,initialTab,userId}:{
 }) {
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
-    (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'));
-  const [perfPos, setPerfPos] = useState<{ lat: number; lng: number; at: number } | null>(null);
+    (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
+  const [perfPos, setPerfPos] = useState<PerformerLocationEvent | null>(null);
+  const performerId = typeof o.data?.performer?.id==='string' && o.data?.service!=='consult'
+    && ['accepted','en_route'].includes(o.data?.status) ? o.data.performer.id : null;
   useEffect(() => {
-    setPerfPos(null); // Never display another order's last GPS position after switching the route.
+    setPerfPos(null);
+    if(!performerId)return;
     return onEvent(e => {
-      if(e.type === 'performer_location' && e.orderId === id &&
-        Number.isFinite(e.lat) && Number.isFinite(e.lng) &&
-        Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180)
-        setPerfPos({lat:e.lat,lng:e.lng,at:Date.now()});
+      if(e.type==='performer_location' && e.orderId===id)
+        setPerfPos(previous=>acceptPerformerLocationEvent(previous,e,performerId,Date.now()));
     });
-  }, [id]);
+  }, [id,performerId]);
 
   useEffect(() => {
     if (!o.data || new URLSearchParams(location.hash.split('?')[1] || '').get('chat') !== '1') return;
@@ -57,9 +61,13 @@ function OrderForSession({id,initialTab,userId}:{
   }, [id, !!o.data]); // eslint-disable-line
   const { mode } = useMe();
   const [ptab, setPtab] = useState<PerformerOrderTab>(initialTab);
-  // Keep only the panel's open/closed preference across a same-order refresh.
-  // Private data and drafts still unmount while authorization is rechecked.
-  // OrderForSession is keyed by account and order, so this cannot cross either.
+  // Preserve only local draft and history boundary in this keyed session.
+  // All server data and controls unmount during parent authorization refresh.
+  // No chat bodies or draft are persisted to storage.
+  const chatResume=useRef<ChatResume>({draft:'',oldest:null});
+  useEffect(()=>{
+    if(o.error)chatResume.current={draft:'',oldest:null};
+  },[o.error]);
   const [chatOpen, setChatOpen] = useState(() => new URLSearchParams(location.hash.split('?')[1] || '').get('chat') === '1');
   useEffect(() => { setPtab(initialTab); }, [id, initialTab]);
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
@@ -101,7 +109,7 @@ function OrderForSession({id,initialTab,userId}:{
       {(isPerformer || d.you === 'candidate') && (ptab === 'client' || ptab === 'vehicle')
         ? <ClientTab id={id} canEdit={isPerformer} historyOnly={ptab === 'vehicle'} />
         : isPerformer && ptab === 'finance' ? <Money d={d} />
-        : isPerformer && ptab === 'chat' ? <Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} />
+        : isPerformer && ptab === 'chat' ? <Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} />
         : isPerformer && ptab === 'history'
           ? <OrderTimeline events={d.events ?? []} createdAt={d.createdAt}
               acceptedAt={d.acceptedAt} arrivedAt={d.arrivedAt}
@@ -165,7 +173,7 @@ function OrderForSession({id,initialTab,userId}:{
       <OrderPhotoGallery orderId={id}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}
 
-      {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} /></section>}
+      {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} /></section>}
       </>}
 
       {d.you !== 'admin' && d.you !== 'candidate' && !(d.you === 'client' && d.status === 'no_performer') &&
@@ -236,7 +244,7 @@ function OwnerApproval({ d, onDone }: { d: any; onDone: () => void }) {
   );
 }
 
-const TOW_STEP_NAMES: Record<string, string> = { ...STEP_NAMES, accepted: 'Эвакуатор выбран', arrived: 'На месте', working: 'Погрузил', awaiting_confirmation: 'Доставил · сумма' };
+const TOW_STEP_NAMES: Record<string, string> = { ...STEP_NAMES, accepted: 'Эвакуатор выбран', arrived: 'На месте', working: 'Эвакуация', awaiting_confirmation: 'Итог · сумма' };
 const CARGO: Record<string, string> = { tractor: 'Тягач', semitrailer: 'Полуприцеп', coupling: 'Сцепка целиком', truck12: 'Грузовик до 12 т', bus: 'Автобус', special: 'Спецтехника' };
 const LOADED: Record<string, string> = { empty: 'пустой', loaded: 'гружёный', adr: 'опасный груз ADR' };
 
@@ -349,35 +357,43 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
 }
 
 function PerformerCard({p,pos,consult,to,moving}:{
-  p:any;pos:{lat:number;lng:number;at:number}|null;consult?:boolean;
+  p:any;pos:PerformerLocationEvent|null;consult?:boolean;
   to?:{lat:number;lng:number}|null;moving?:boolean;
 }){
-  const previousPoint=Number.isFinite(p.lat)&&Number.isFinite(p.lng)?{lat:p.lat,lng:p.lng}:null;
-  const at=consult?null:pos??previousPoint;
-  const lastAt=pos?.at??(p.location_at?Date.parse(p.location_at):null);
-  const ageMs=lastAt==null?null:Date.now()-lastAt;
-  const fresh=ageMs!=null && ageMs>=-30000 && ageMs<=120000;
-  // An estimate is NOT a routing ETA; it is omitted for old/missing GPS.
-  const km=fresh&&at&&to?Math.hypot((at.lat-to.lat)*111,(at.lng-to.lng)*111*Math.cos(to.lat*Math.PI/180))*1.3:null;
-  const min=km!=null?Math.max(5,Math.round(km/40*60)):null;
+  const [,refreshClock]=useState(0);
+  const synthetic=String(p.id??'').startsWith('demo-');
+  const tracking=projectPerformerTracking({
+    snapshot:moving?{lat:p.lat,lng:p.lng}:null,
+    snapshotAt:moving&&p.location_at?Date.parse(p.location_at):null,
+    live:moving?pos:null,performerId:typeof p.id==='string'?p.id:null,destination:to??null,consult:!!consult,moving:!!moving,synthetic,now:Date.now(),
+  });
+  const {point:at,at:lastAt,fresh,estimate}=tracking;
+  useEffect(()=>{
+    if(consult || lastAt==null)return;
+    const refresh=()=>refreshClock(n=>n+1);
+    const timer=window.setInterval(refresh,1000);
+    window.addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+  },[consult,lastAt]);
   return <div className="card roadside-performer-card">
     <div className="between">
       <b>{p.name??'Исполнитель'}</b>
       <span className="pill">{p.rating?`★ ${p.rating.toFixed(1)} · ${p.rating_count}`:'Новый мастер'}</span>
     </div>
     {p.car&&!consult&&<span className="note">Приедет на: {p.car.brand}{p.car.color?`, ${p.car.color}`:''}, {p.car.plate}</span>}
-    {!consult&&<div className="roadside-tracking-status">
+    {!consult&&moving&&<div className="roadside-tracking-status">
       <span aria-hidden="true">{fresh?'●':'○'}</span>
-      <b>{fresh?'GPS исполнителя обновлялся недавно':at?'Последняя GPS-точка устарела':'Ждём геолокацию исполнителя'}</b>
+      <b>{synthetic?'Демонстрационная GPS-точка':fresh?'GPS исполнителя обновлялся недавно':at?'Последняя GPS-точка не подтверждена сейчас':'Ждём геолокацию исполнителя'}</b>
       <small>{fresh?'Координаты обновляются, пока устройство передаёт их на сервер.':
         'Местоположение не подтверждено сейчас. Не используйте старую точку как текущую.'}</small>
     </div>}
-    {moving&&min!=null&&<div className="roadside-eta">
-      <b>Ориентир: около {min} мин · {String(Math.round(km!*10)/10).replace('.',',')} км</b>
+    {estimate&&<div className="roadside-eta">
+      <b>Ориентир: около {estimate.minutes} мин · {String(Math.round(estimate.km*10)/10).replace('.',',')} км</b>
       <small>Грубая оценка без учёта маршрута, трафика и ограничений для грузовиков — не обещание времени прибытия.</small>
     </div>}
-    {!consult&&<RoadsideMap point={at} kind="performer" updatedAt={lastAt}
-      synthetic={String(p.id??'').startsWith('demo-')}/>}
+    {!consult&&moving&&<RoadsideMap point={at} kind="performer" updatedAt={lastAt}
+      synthetic={synthetic}/>}
     <span className="note">Общение — через чат заявки. Личные номера скрыты.</span>
   </div>;
 }
@@ -473,9 +489,9 @@ function Money({ d }: { d: any }) {
       {proposed && <><div className="hr" /><div className="sum total"><span>Итого</span><span>{rub(m.total)}</span></div></>}
       {d.service !== 'tow' && d.estimate?.hour != null && !proposed && <span className="note">{billingRule(d.billingStep)}</span>}
       <span className="note">
-        {d.paymentMethod === 'cash' ? 'Оплата мастеру на месте. Сумму подтверждаете в приложении.' : d.paymentMethod === 'online' ? 'Оплата через TrakSOS, мастеру — после подтверждения.' : 'Оплата по счёту на компанию.'}
+        {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Оплата эвакуаторщику на месте. Сумму подтверждаете в приложении.' : 'Оплата мастеру на месте. Сумму подтверждаете в приложении.') : d.paymentMethod === 'online' ? (d.service === 'tow' ? 'Оплата через TrakSOS, исполнителю — после подтверждения.' : 'Оплата через TrakSOS, мастеру — после подтверждения.') : 'Оплата по счёту на компанию.'}
       </span>
-      {d.result && <span className="pill">{RESULTS[d.result]}{d.resultNote ? ` · ${d.resultNote}` : ''}</span>}
+      {d.result && <span className="pill">{orderResultLabel(d.service, d.result)}{d.resultNote ? ` · ${d.resultNote}` : ''}</span>}
     </div>
   );
 }
@@ -500,6 +516,7 @@ function MasterTechbaseShortcut() {
 function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   const { me } = useMe();
   const { busy, run } = useAction();
+  const isTow = d.service === 'tow';
   const [extras, setExtras] = useState<{ name: string; amount: number | null }[]>(d.bill?.extras ?? []);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
@@ -535,37 +552,37 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
         <button className="btn" disabled={busy} onClick={() => step('arrive', 'Клиент получил вашу отметку о прибытии')}>Подтвердить: я на месте</button>
       </div>}
       {d.status === 'arrived' && <div className="master-arrival-tools">
-        <button className="btn" disabled={busy} onClick={() => step('start_work', 'Работа началась')}>Начать работу</button>
+        <button className="btn" disabled={busy} onClick={() => step('start_work', isTow ? 'Эвакуация началась' : 'Работа началась')}>{isTow ? 'Начать эвакуацию' : 'Начать работу'}</button>
         {techbaseEligible && <MasterTechbaseShortcut />}
       </div>}
       {d.status === 'working' && techbaseEligible && <div className="master-working-techbase"><MasterTechbaseShortcut /></div>}
 
       {['working', 'awaiting_confirmation'].includes(d.status) && (
         <div className="card">
-          <b>{d.status === 'awaiting_confirmation' ? 'Ждём подтверждения клиента' : 'Закрыть выезд'}</b>
+          <b>{d.status === 'awaiting_confirmation' ? 'Ждём подтверждения клиента' : isTow ? 'Завершить эвакуацию' : 'Закрыть выезд'}</b>
           <BillRows b={bill} />
           
           {bill.hour != null && <span className="note">Время идёт с «Я на месте» по цене часа {rub(bill.hour)}, о которой договорились до вызова, — его не изменить. {billingRule(bill.step)}</span>}
-          <b style={{ fontSize: 14 }}>Расходники и запчасти</b>
+          <b style={{ fontSize: 14 }}>{isTow ? 'Дополнительные расходы' : 'Расходники и запчасти'}</b>
           {extras.map((x, i) => (
             <div key={i} className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
-              <input className="field" placeholder="Что: предохранители, провод, блок…" value={x.name} maxLength={60} onChange={(e) => setExtra(i, { name: e.target.value })} style={{ flex: 2 }} />
+              <input className="field" placeholder={isTow ? 'Наименование расхода' : 'Что: предохранители, провод, блок…'} value={x.name} maxLength={60} onChange={(e) => setExtra(i, { name: e.target.value })} style={{ flex: 2 }} />
               <div style={{ flex: 1 }}><RubInput value={x.amount} onChange={(v) => setExtra(i, { amount: v })} /></div>
               <button type="button" className="btn ghost small" aria-label="Убрать строку" onClick={() => setExtras(extras.filter((_, j) => j !== i))}>×</button>
             </div>
           ))}
           {extras.length < 10 && <div className="row" style={{ gap: 6 }}>
-            {['Расходники', 'Запчасть по чеку'].map((n) => <button key={n} type="button" className="pill" onClick={() => setExtras([...extras, { name: n, amount: null }])}>+ {n}</button>)}
+            {(isTow ? ['Расходники', 'Расходы по чеку'] : ['Расходники', 'Запчасть по чеку']).map((n) => <button key={n} type="button" className="pill" onClick={() => setExtras([...extras, { name: n, amount: null }])}>+ {n}</button>)}
           </div>}
           <div className="hr" />
-          <div className="sum total"><span>За работу итого</span><span>{rub(bill.total)}</span></div>
+          <div className="sum total"><span>{isTow ? 'Дополнительные расходы итого' : 'За работу итого'}</span><span>{rub(bill.total)}</span></div>
           <span className="note">Плюс выезд {rub(d.money.callOut)}{d.money.clientFee ? ' и сервисный сбор' : ''}. Клиент увидит каждую строку.</span>
           <div className="stack">
-            {Object.entries(RESULTS).map(([k, v]) => (
+            {Object.entries(orderResultOptions(d.service)).map(([k, v]) => (
               <button key={k} type="button" className="opt" aria-pressed={result === k} onClick={() => setResult(k)}><b>{v}</b></button>
             ))}
           </div>
-          <input className="field" placeholder="Что сделали — одной строкой" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
+          <input className="field" placeholder={isTow ? 'Куда доставили машину или почему не удалось' : 'Что сделали — одной строкой'} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
           <button className="btn" disabled={busy} onClick={() =>
             run(() => post(`/api/orders/${d.id}/amount`, { extras: cleanExtras, result, note: note || undefined }), 'Клиенту отправлено на подтверждение').then((r) => r && onDone())}>
             {d.status === 'awaiting_confirmation' ? 'Исправить сумму' : 'Отправить клиенту'}
@@ -638,14 +655,14 @@ function WorkInProgress({ d }: { d: any }) {
   const due = d.money.callOut + b.time + b.wait;
   return (
     <div className="card flat" style={{ alignItems: 'center', textAlign: 'center' }}>
-      <span className="label" style={{ color: 'var(--accent)' }}>Мастер на месте · время идёт</span>
+      <span className="label" style={{ color: 'var(--accent)' }} >{d.service === 'tow' ? (d.status === 'working' ? 'Эвакуация выполняется' : 'Эвакуатор на месте') : 'Мастер на месте · время идёт'}</span>
       <div className="timer">{clock}</div>
       {b.hour != null && <>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 22 }}>{rub(due)}</div>
         <span className="note">Сейчас к оплате: выезд {rub(d.money.callOut)} + {hrs(b.units, b.step)} × {rub(b.hour)}{b.wait ? ` + ожидание ${rub(b.wait)}` : ''}. Эта сумма не меняется задним числом — мастер может добавить только расходники и запчасти, отдельными строками.</span>
         <span className="note">{billingRule(d.billingStep)}</span>
       </>}
-      <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>
+      {d.service !== 'tow' && <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>}
     </div>
   );
 }
@@ -852,7 +869,7 @@ function ConfirmAmount({ d, onDone }: { d: any; onDone: () => void }) {
     <div className="card hi">
       <b>К оплате: {rub(d.money.total)}</b>
       <span className="note">Разбивка — в карточке «Сумма» выше.</span>
-      <span className="note">Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана. {d.paymentMethod === 'cash' ? 'Деньги отдайте мастеру.' : ''}</span>
+      <span className="note">{d.service === 'tow' ? 'Выезд — по согласованной цене. Если эвакуация выполнена, можно оспорить дополнительные строки расчёта.' : 'Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана.'} {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Деньги отдайте эвакуаторщику.' : 'Деньги отдайте мастеру.') : ''}</span>
       {mode === null && pmax > 0 && (
         <div className="card flat" style={{ gap: 6 }}>
           <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={usePts} onChange={(e) => setUsePts(e.target.checked)} style={{ marginTop: 3 }} />
@@ -865,23 +882,23 @@ function ConfirmAmount({ d, onDone }: { d: any; onDone: () => void }) {
         <button className="btn ghost" onClick={() => setMode('menu')}>Не согласен</button>
       </>}
       {mode === 'menu' && <div className="stack">
-        {b?.extras?.length > 0 && <button className="opt" onClick={() => setMode('extras')}><b>Не согласен с расходниками</b><small>Работа сделана, но строки за материалы и запчасти — не те. Мастер исправит их, время не пересчитывается.</small></button>}
-        <button className="opt" onClick={() => setMode('not_done')}><b>Работа не выполнена</b><small>Поломка осталась или сделано не то. Подключим поддержку — разберёмся по чату и фото.</small></button>
+        {b?.extras?.length > 0 && <button className="opt" onClick={() => setMode('extras')}><b>{d.service === 'tow' ? 'Не согласен с дополнительными расходами' : 'Не согласен с расходниками'}</b><small>{d.service === 'tow' ? 'Эвакуация выполнена, но дополнительные строки расчёта неверны. Исполнитель сможет их исправить.' : 'Работа сделана, но строки за материалы и запчасти — не те. Мастер исправит их, время не пересчитывается.'}</small></button>}
+        <button className="opt" onClick={() => setMode('not_done')}><b>{d.service === 'tow' ? 'Эвакуация не выполнена' : 'Работа не выполнена'}</b><small>{d.service === 'tow' ? 'Машина не доставлена или доставлена не туда. Подключим поддержку — разберёмся по чату и фото.' : 'Поломка осталась или сделано не то. Подключим поддержку — разберёмся по чату и фото.'}</small></button>
         <button className="opt" onClick={() => setMode('refuse')}><b>Не буду платить</b><small>Без причины</small></button>
         <button className="btn ghost small" onClick={() => setMode(null)}>Назад</button>
       </div>}
       {(mode === 'extras' || mode === 'not_done') && <>
-        <textarea className="field" placeholder={mode === 'extras' ? 'Какая строка не так и почему' : 'Что не сделано: поломка осталась, сделали не то…'} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
+        <textarea className="field" placeholder={mode === 'extras' ? 'Какая строка не так и почему' : (d.service === 'tow' ? 'Почему эвакуация не выполнена или куда доставили машину' : 'Что не сделано: поломка осталась, сделали не то…')} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
         <button className="btn bad" disabled={busy || reason.trim().length < 5} onClick={() => mode === 'extras'
-          ? send('dispute', { reason }, 'Мастер получил ваше сообщение')
-          : send('nonpayment', { kind: 'not_done', reason }, 'Поддержка подключена')}>{mode === 'extras' ? 'Отправить мастеру' : 'Позвать поддержку'}</button>
+          ? send('dispute', { reason }, d.service === 'tow' ? 'Исполнитель получил ваше сообщение' : 'Мастер получил ваше сообщение')
+          : send('nonpayment', { kind: 'not_done', reason }, 'Поддержка подключена')}>{mode === 'extras' ? (d.service === 'tow' ? 'Отправить исполнителю' : 'Отправить мастеру') : 'Позвать поддержку'}</button>
         <button className="btn ghost small" onClick={() => setMode('menu')}>Назад</button>
       </>}
       {mode === 'refuse' && <div className="banner warn col">
         <b>Вы приняли оферту при входе</b>
         <span className="note">По <a href="#/offer/client" target="_blank" rel="noreferrer">оферте</a> выезд и время работы по согласованной цене оплачиваются, если работа выполнена. Отказ платить за выполненную работу — нарушение договора: долг могут взыскать по закону, а аккаунт — заблокировать до оплаты.</span>
-        <span className="note">Если работа не сделана — выберите «Работа не выполнена» и укажите причину.</span>
-        <button className="btn" onClick={() => setMode('not_done')}>Работа не выполнена — указать причину</button>
+        <span className="note">{d.service === 'tow' ? 'Если эвакуация не выполнена — выберите «Эвакуация не выполнена» и укажите причину.' : 'Если работа не сделана — выберите «Работа не выполнена» и укажите причину.'}</span>
+        <button className="btn" onClick={() => setMode('not_done')} >{d.service === 'tow' ? 'Эвакуация не выполнена — указать причину' : 'Работа не выполнена — указать причину'}</button>
         <button className="btn good" disabled={busy} onClick={() => send('confirm', { total: d.money.total, points: spend }, 'Сумма подтверждена')}>Подтвердить {rub(d.money.total - spend)}</button>
         <button className="btn bad small" disabled={busy} onClick={() => send('nonpayment', { kind: 'refuse' }, 'Поддержка подключена')}>Всё равно отказываюсь — позвать поддержку</button>
       </div>}
@@ -1142,29 +1159,6 @@ function Retry({ id, reason, onDone }: { id: string; reason?: string; onDone: ()
   );
 }
 
-function Cancel({ id, status, consult, onDone }: { id: string; status: string; consult?: boolean; onDone: () => void }) {
-  const { busy, run } = useAction();
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const reasons = consult ? ['Разобрался сам', 'Мастер не отвечает', 'Долго ждать', 'Ошибся с заявкой'] : ['Завелась сама', 'Нашёл другого мастера', 'Долго ждать', 'Ошибся с заявкой'];
-  if (!open) return <button className="btn ghost" onClick={() => setOpen(true)}>Отменить заявку</button>;
-  return (
-    <div className="card">
-      <b>Отменить заявку?</b>
-      {!consult && <div className="stack">
-        <b>Условия отмены выезда</b>
-        <span className="note">До назначения исполнителя — 0% стоимости выезда. Принял заявку, но не выехал — 25%. Выехал, но не достиг половины маршрута — 50%. Проехал половину маршрута или прибыл — 100%.</span>
-        <span className="note">Процент применяется к согласованной стоимости выезда. Сервисный сбор и возврат предоплаты рассчитываются отдельно по условиям заявки. Если GPS не позволяет достоверно определить этап, расчёт может потребовать проверки.</span>
-        <span className="note">Это правила, а не окончательная сумма списания. Итог зависит от подтверждённого этапа на момент отмены; сведения о платеже и возврате будут доступны в заявке.</span>
-      </div>}
-      {status !== 'searching' && consult && <span className="note">Если мастер не вышел на связь — отменяйте, деньги не спишутся.</span>}
-      <div className="scroll-x">{reasons.map((r) => <button key={r} className="chip" aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>)}</div>
-      <button className="btn bad" disabled={busy || !reason} onClick={() => run(() => post(`/api/orders/${id}/cancel`, { reason }), 'Заявка отменена').then((r) => r && onDone())}>Отменить</button>
-      <button className="btn ghost" onClick={() => setOpen(false)}>Не отменять</button>
-    </div>
-  );
-}
-
 function Review({ id, you }: { id: string; you: string }) {
   const { busy, run } = useAction();
   const pricing = useLoad(() => get('/api/pricing'), []);
@@ -1242,20 +1236,23 @@ function WorksCheck({ id }: { id: string }) {
 
 // Чат -----------------------------------------------------------------------
 
-type ChatPanelProps = {id:string;status:string;open:boolean;setOpen:(open:boolean)=>void};
-function Chat({id,status,open,setOpen}:ChatPanelProps) {
+type ChatResume = {draft:string;oldest:number|null};
+type ChatPanelProps = {id:string;status:string;open:boolean;setOpen:(open:boolean)=>void;
+  resume:{current:ChatResume};authorizationSnapshot:object};
+function Chat({id,status,open,setOpen,resume,authorizationSnapshot}:ChatPanelProps) {
   const {me,mode}=useMe();
   return <AccountOrderChat key={(me?.id??'guest')+':'+mode+':'+id+':'+(getToken()??'')}
-    id={id} status={status} open={open} setOpen={setOpen}/>;
+    id={id} status={status} open={open} setOpen={setOpen} resume={resume} authorizationSnapshot={authorizationSnapshot}/>;
 }
-function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
+function AccountOrderChat({id,status,open,setOpen,resume,authorizationSnapshot}:ChatPanelProps) {
   const archived = ['completed', 'cancelled', 'no_performer'].includes(status);
   const { me } = useMe();
   const toast = useToast();
   const [msgs, setMsgs] = useState<any[]>([]);
   const [quick, setQuick] = useState<string[]>([]);
   const [people, setPeople] = useState<any[]>([]);
-  const [text, setText] = useState('');
+  const [text,setText]=useState(()=>resume.current.draft);
+  const setDraft=(draft:string)=>{resume.current.draft=draft;setText(draft);};
   const [seen, setSeen] = useState(0);
   const [serverClosed, setServerClosed] = useState(false);
   const [loading,setLoading]=useState(true);
@@ -1310,7 +1307,6 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
   const [historyTrimmed,setHistoryTrimmed]=useState(false);
   const AUTO_REFRESH_PAGE_LIMIT=10;
   const loaded=useRef<any[]>([]);
-  const targetOldest=useRef<number|null>(null);
   const scrollDistance=useRef<number|null>(null);
   const refreshRef=useRef<()=>void>(()=>{});
   const olderRef=useRef<()=>void>(()=>{});
@@ -1335,7 +1331,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
     const publish=(rows:any[],r:any,next:number|null)=>{
       if(!alive||!currentSession())return;
       loaded.current=rows;
-      targetOldest.current=rows[0]?.id??null;
+      resume.current.oldest=rows[0]?.id??null;
       cursor=next;setOlder(next);
       setMsgs(rows);
       setQuick(Array.isArray(r.quickReplies)?r.quickReplies:[]);
@@ -1357,7 +1353,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
       if(!alive||!currentSession())return;
       if(busy||followup!==null){queued=true;setLoading(true);setPeople([]);setQuick([]);return;}
       queued=false;busy=true;
-      const old=targetOldest.current;
+      const old=resume.current.oldest;
       const node=box.current;
       if(node&&node.scrollHeight-node.scrollTop-node.clientHeight>48)
         scrollDistance.current=node.scrollHeight-node.scrollTop;
@@ -1410,8 +1406,9 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
     refreshRef.current=()=>{void refresh();};
     olderRef.current=()=>{void loadEarlier();};
     const off=onEvent(e=>{
-      if(e.type==='connection_restored'||(e.type==='chat'&&String(e.message?.order_id)===String(id)))
-        void refresh();
+      // The parent handles connection_restored, rechecking order access first.
+      // Its new authorized snapshot (or remount) starts the chat refresh.
+      if(e.type==='chat'&&String(e.message?.order_id)===String(id))void refresh();
     });
     const foreground=()=>{if(document.visibilityState==='visible')void refresh();};
     window.addEventListener('online',foreground);
@@ -1420,7 +1417,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
     return ()=>{alive=false;if(followup!==null)clearTimeout(followup);off();window.removeEventListener('online',foreground);
       document.removeEventListener('visibilitychange',foreground);
       refreshRef.current=()=>{};olderRef.current=()=>{};};
-  },[id,status,retryVersion]);
+  },[id,status,retryVersion,authorizationSnapshot]);
   useEffect(()=>{
     if(loading||loadError||!open)return;
     const node=box.current;
@@ -1508,7 +1505,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
       remember(null);
       refreshRef.current();
       // An edited/new draft is never overwritten by completion of an old send.
-      if(request.kind==='text')setText(current=>current===request.body?'':current);
+      if(request.kind==='text'&&resume.current.draft===request.body)setDraft('');
     } catch (e) {
       if(!currentSession())return;
       const error=e as {code?:string;status?:number;message?:string};
@@ -1592,7 +1589,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
           <div className="scroll-x">{quick.map((q) => <button key={q} type="button"
             className="chip" disabled={sending||!!pending||!!recovery} onClick={() => {void send(q,'quick');}}>{q}</button>)}</div>
           <form className="compose" onSubmit={(e) => { e.preventDefault();void send(text); }}>
-            <input className="field" placeholder="Сообщение" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+            <input className="field" placeholder="Сообщение" value={text} onChange={(e) => setDraft(e.target.value)} maxLength={2000} />
             <button className="btn small" disabled={!text.trim()||sending||!!pending||!!recovery}>{sending?'…':'➤'}</button>
           </form>
         </>

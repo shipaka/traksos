@@ -4,7 +4,7 @@ import { usePrivateRead } from './privateRead20261124.ts';
 import { learningRole } from './platformIntro.tsx';
 
 type Example={amount:number;fee:number;total:number;partnerReceives?:number;title:string;formula:string};
-type Guide={role:string;title:string;cap:number;paragraphs:{title:string;text:string}[];examples:Example[];referralHistoryNote?:string;
+type Guide={role:string;title:string;cap:number;paragraphs:{title:string;text:string}[];examples:Example[];referralHistoryNote?:string;plannedVisitNote?:string;
   rules:{clientSharePct:number;referralDays:number;welcome:number;clientSpendCapPct:number;spendCapPct:number;performerReward:number;performerJobs:number;serviceReward:number;ttlDays:number}};
 /** Server-calculated, role-limited values: identical data powers economics and published offer annexes. */
 export function EconomicsGuide({inOffer=false}:{inOffer?:boolean}) {
@@ -12,11 +12,14 @@ export function EconomicsGuide({inOffer=false}:{inOffer?:boolean}) {
   const me=context?.me,mode=context?.mode??'client';
   const role=me?.owner_id?'driver':learningRole(mode,me?.roles??[]);
   const token=getToken();
-  const scope=JSON.stringify([me?.id??null,token,role]);
-  const q=usePrivateRead<Guide|null>(()=>me&&token
+  // The server intentionally has no courier FinanceRole. Do not query another
+  // workspace's financial terms, even for an account with multiple roles.
+  const enabled=!!me&&!!token&&mode!=='courier';
+  const scope=JSON.stringify([me?.id??null,token,mode,role]);
+  const q=usePrivateRead<Guide|null>(()=>enabled
     ?get<Guide>('/api/me/economics?role='+encodeURIComponent(role))
     :Promise.resolve(null),scope);
-  if(!me||!token)return null;
+  if(!enabled)return null;
   // Discard previous account/role data synchronously, including during reload.
   if(q.error||!q.data)return <section className="card stack" aria-label="Финансовые условия">
     <b>Комиссии, баллы и рефералы</b>
@@ -58,6 +61,7 @@ export function EconomicsGuide({inOffer=false}:{inOffer?:boolean}) {
     </div>}
     <p className="note">Для конкретной заявки расчёт может отличаться из-за скидок, баллов, индивидуального тарифа, акций и этапа отмены. Окончательная сумма и условия подтверждаются в самой заявке.</p>
     {(role==='master'||role==='tow') && <p className="note">Для выездной заявки сохраняется ставка комиссии на момент создания. При временной акции 0% комиссия и погашение её баллами равны нулю; при положительной ставке удержание не выше 5 000 ₽. Текущие примеры выше не пересчитывают старые заказы.</p>}
+    {info.plannedVisitNote && !inOffer && <p className="note">{info.plannedVisitNote}</p>}
     {info.referralHistoryNote && !inOffer && <p className="note">{info.referralHistoryNote}</p>}
     <div className="row" style={{gap:12,flexWrap:'wrap'}}>
       <a href="#/help">Энциклопедия и вопросы</a>
@@ -69,6 +73,16 @@ export function EconomicsGuide({inOffer=false}:{inOffer?:boolean}) {
 
 /** Permanent finances entry in every signed-in cabinet; no duplicated rates. */
 export function EconomicsPage() {
+  const context=useMe();
+  if(context?.mode==='courier')return <main className="stack" style={{maxWidth:960}}>
+    <Back to="help" label="К справке" />
+    <h1>Финансовые условия кабинета</h1>
+    <section className="card stack" aria-label="Условия для курьера">
+      <b>Справка о комиссиях и баллах для курьера недоступна</b>
+      <p className="note">В кабинете курьера этот раздел не применяется. Условия вашей работы уточняйте в поддержке.</p>
+      <a className="btn ghost" href="#/support/new">Написать в поддержку</a>
+    </section>
+  </main>;
   return <main className="stack" style={{maxWidth:960}}>
     <Back to="help" label="К справке" />
     <div>

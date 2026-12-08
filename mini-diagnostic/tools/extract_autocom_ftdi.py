@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline Autocom FTDI transcript extraction from a filtered USB capture.
 
-The input must be a private capture of one selected device and one session.
+Use a private capture of one session; observed USB addresses must be unique.
 Requires Wireshark/tshark with the FTDI dissector. No hardware access or replay.
 The local private output directory contains lossless dissector payload chunks
 and a separate, non-authoritative ASCII frame candidate transcript.
@@ -129,19 +129,49 @@ def extract(rows, output, raw_output=None):
             "ascii_frames_are_candidates": True,
             "complete_session_proven": False, "ecu_read_verified": False}
 
+def validate_address(bus, device):
+    if type(bus) is not int or type(device) is not int or not 0 <= bus <= 65535 or not 1 <= device <= 127:
+        raise ValueError("Invalid USB bus/device")
+    return bus, device
+
+def single_device_rows(rows, expected=None):
+    """Strip verified address columns without changing the existing payload schema."""
+    selected = expected
+    for index, line in enumerate(rows, 1):
+        if index > MAX_ROWS:
+            raise ValueError("Row limit exceeded")
+        fields = line.rstrip("\r\n").split("\t")
+        if len(fields) != 6:
+            raise ValueError("Missing or ambiguous USB address columns")
+        bus, device = fields[:2]
+        if not re.fullmatch(r"[0-9]{1,5}", bus) or not re.fullmatch(r"[0-9]{1,3}", device):
+            raise ValueError("Missing or ambiguous USB address")
+        observed = validate_address(int(bus), int(device))
+        if selected is None:
+            selected = observed
+        if observed != selected:
+            raise ValueError("Multiple or unexpected USB addresses; select one device explicitly")
+        yield "\t".join(fields[2:]) + "\n"
+
 def run(args):
     capture = Path(args.capture).resolve(strict=True)
     if not capture.is_file() or not 0 < capture.stat().st_size <= MAX_CAPTURE:
         raise ValueError("Capture must be nonempty and <= 256 MiB")
+    if (args.bus is None) != (args.device is None):
+        raise ValueError("Specify both --bus and --device, or neither")
+    expected = None if args.bus is None else validate_address(args.bus, args.device)
+    display = "(ftdi-ft.if_a_tx_payload || ftdi-ft.if_a_rx_payload)"
+    if expected is not None:
+        display = f"usb.bus_id == {expected[0]} && usb.device_address == {expected[1]} && " + display
     out = Path(args.output).resolve()
     if out.exists():
         raise ValueError("Use a new private directory")
     out.mkdir(parents=True, mode=0o700)
     tx = "ftdi-ft.if_a_tx_payload"
     rx = "ftdi-ft.if_a_rx_payload"
-    # The input must already have been filtered to a single USB device.
-    command = [args.tshark, "-n", "-r", str(capture), "-Y", f"{tx} || {rx}",
+    command = [args.tshark, "-n", "-r", str(capture), "-Y", display,
                "-T", "fields", "-E", "occurrence=a", "-E", "aggregator=,",
+               "-e", "usb.bus_id", "-e", "usb.device_address",
                "-e", "frame.number", "-e", "frame.time_relative", "-e", tx, "-e", rx]
     transcript = out / "private-transcript.jsonl"
     raw_chunks = out / "private-payload-chunks.jsonl"
@@ -150,7 +180,7 @@ def run(args):
             subprocess.run(command, check=True, stdout=rows, timeout=120)
             rows.seek(0)
             with transcript.open("x", encoding="utf-8") as output, raw_chunks.open("x", encoding="utf-8") as raw:
-                result = extract(rows, output, raw)
+                result = extract(single_device_rows(rows, expected), output, raw)
         if result["bytes"] == 0:
             raise ValueError("No FTDI channel A payload; check capture and Decode As")
         result["warning"] = "Private raw frames may contain vehicle identifiers. Do not publish. No replay or ECU compatibility inferred."
@@ -163,7 +193,9 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("capture", help="Previously filtered single-device pcapng")
+    parser.add_argument("capture", help="Private pcapng; one observed USB address required")
+    parser.add_argument("--bus", type=int)
+    parser.add_argument("--device", type=int)
     parser.add_argument("--output", required=True)
     parser.add_argument("--tshark", default="tshark")
     args = parser.parse_args()

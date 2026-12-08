@@ -1,0 +1,1925 @@
+{
+  "schema": "research-pointer-index-v1",
+  "status": "research_only_not_importable",
+  "publish": false,
+  "base": "e0451d94b2866a569f25322a8bf79d7896fd1479",
+  "sources": [
+    {
+      "id": "mx20",
+      "url": "https://www.isuzumex.com.mx/socioComercial/Manuales%2C%20Euro%20V/VL08%20D-Gr_4HK1_GExp_MEX/01_ENGINE_4HK1/1A%284HK1%29-Troubleshooting.pdf",
+      "scope": "2020 model 4HK1, Mexico OEM host; Euro V path",
+      "verification": "indexed PDF text TOC 1A-1–3 and selected passages; screenshot unavailable",
+      "rights": "not cleared"
+    },
+    {
+      "id": "sb12",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2012/SB-10044167-2374.pdf",
+      "document": "SB12-J-002A",
+      "date": "2012-03",
+      "visual": [
+        1
+      ]
+    },
+    {
+      "id": "sb14",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10055206-9225.pdf",
+      "document": "SB14-L-001",
+      "date": "2014-03",
+      "visual": [
+        1
+      ]
+    },
+    {
+      "id": "cb22",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2022/MC-10228720-0001.pdf",
+      "document": "CB22-J-003",
+      "date": "2022-12",
+      "visual": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "cb24",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005679-0001.pdf",
+      "document": "CB24-L-001",
+      "date": "2024-07",
+      "visual": [
+        1,
+        2
+      ]
+    }
+  ],
+  "counts": {
+    "toc_records": 144,
+    "bulletin_observations": 5,
+    "bulletin_documents": 4,
+    "calibration_references": 7,
+    "measurement_and_service_refs": 5,
+    "triage_cards": 27,
+    "conflict_flags": 6,
+    "visual_pdf_pages": 6
+  },
+  "records": [
+    {
+      "id": "isuzu:4hk1:mx20:P0016",
+      "code": "P0016",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-110",
+      "triage_id": "sync",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0335",
+      "code": "P0335",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-319",
+      "triage_id": "sync",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0336",
+      "code": "P0336",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-325",
+      "triage_id": "sync",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0340",
+      "code": "P0340",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-328",
+      "triage_id": "sync",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0341",
+      "code": "P0341",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-334",
+      "triage_id": "sync",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0027",
+      "code": "P0027",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-113",
+      "triage_id": "exhaust_brake",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0079",
+      "code": "P0079",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-125",
+      "triage_id": "exhaust_brake",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0080",
+      "code": "P0080",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-129",
+      "triage_id": "exhaust_brake",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P003A",
+      "code": "P003A",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-118",
+      "triage_id": "boost",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0045",
+      "code": "P0045",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-121",
+      "triage_id": "boost",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0234",
+      "code": "P0234",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-254",
+      "triage_id": "boost",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0237",
+      "code": "P0237",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-258",
+      "triage_id": "boost",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0238",
+      "code": "P0238",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-262",
+      "triage_id": "boost",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0299",
+      "code": "P0299",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-278",
+      "triage_id": "boost",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2564",
+      "code": "P2564",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-633",
+      "triage_id": "boost",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2565",
+      "code": "P2565",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-637",
+      "triage_id": "boost",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0087",
+      "code": "P0087",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-132",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0088",
+      "code": "P0088",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-139",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0089",
+      "code": "P0089",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-147",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0091",
+      "code": "P0091",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-151",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0092",
+      "code": "P0092",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-156",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0093",
+      "code": "P0093",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-159",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P1085",
+      "code": "P1085",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-489",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P1093",
+      "code": "P1093",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-496",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P1259",
+      "code": "P1259",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-506",
+      "triage_id": "fuel",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0097",
+      "code": "P0097",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-167",
+      "triage_id": "air",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0098",
+      "code": "P0098",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-170",
+      "triage_id": "air",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0101",
+      "code": "P0101",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-174",
+      "triage_id": "air",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0102",
+      "code": "P0102",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-178",
+      "triage_id": "air",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0103",
+      "code": "P0103",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-182",
+      "triage_id": "air",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0112",
+      "code": "P0112",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-186",
+      "triage_id": "air",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0113",
+      "code": "P0113",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-189",
+      "triage_id": "air",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2199",
+      "code": "P2199",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-586",
+      "triage_id": "air",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0116",
+      "code": "P0116",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-193",
+      "triage_id": "coolant",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0117",
+      "code": "P0117",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-196",
+      "triage_id": "coolant",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0118",
+      "code": "P0118",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-199",
+      "triage_id": "coolant",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0126",
+      "code": "P0126",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-204",
+      "triage_id": "coolant",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0128",
+      "code": "P0128",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-208",
+      "triage_id": "coolant",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0181",
+      "code": "P0181",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-212",
+      "triage_id": "fuel_sensor",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0182",
+      "code": "P0182",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-215",
+      "triage_id": "fuel_sensor",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0183",
+      "code": "P0183",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-218",
+      "triage_id": "fuel_sensor",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0191",
+      "code": "P0191",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-222",
+      "triage_id": "fuel_sensor",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0192",
+      "code": "P0192",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-226",
+      "triage_id": "fuel_sensor",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0193",
+      "code": "P0193",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-230",
+      "triage_id": "fuel_sensor",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0201",
+      "code": "P0201",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-235",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0202",
+      "code": "P0202",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-239",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0203",
+      "code": "P0203",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-243",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0204",
+      "code": "P0204",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-247",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0261",
+      "code": "P0261",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-266",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0264",
+      "code": "P0264",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-269",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0267",
+      "code": "P0267",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-272",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0270",
+      "code": "P0270",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-275",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P1293",
+      "code": "P1293",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-514",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2146",
+      "code": "P2146",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-568",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2147",
+      "code": "P2147",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-572",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2148",
+      "code": "P2148",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-575",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2149",
+      "code": "P2149",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-577",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2150",
+      "code": "P2150",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-581",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2151",
+      "code": "P2151",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-584",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P268A",
+      "code": "P268A",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-649",
+      "triage_id": "injector",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0219",
+      "code": "P0219",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-251",
+      "triage_id": "overspeed",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P02E2",
+      "code": "P02E2",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-283",
+      "triage_id": "throttle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P02E3",
+      "code": "P02E3",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-287",
+      "triage_id": "throttle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P02E7",
+      "code": "P02E7",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-289",
+      "triage_id": "throttle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P02E8",
+      "code": "P02E8",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-292",
+      "triage_id": "throttle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P02E9",
+      "code": "P02E9",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-296",
+      "triage_id": "throttle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P1125",
+      "code": "P1125",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-503",
+      "triage_id": "throttle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0300",
+      "code": "P0300",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-300",
+      "triage_id": "misfire",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0301",
+      "code": "P0301",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-303",
+      "triage_id": "misfire",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0302",
+      "code": "P0302",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-307",
+      "triage_id": "misfire",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0303",
+      "code": "P0303",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-311",
+      "triage_id": "misfire",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0304",
+      "code": "P0304",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-315",
+      "triage_id": "misfire",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0381",
+      "code": "P0381",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-337",
+      "triage_id": "glow",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P064C",
+      "code": "P064C",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-457",
+      "triage_id": "glow",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0671",
+      "code": "P0671",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-471",
+      "triage_id": "glow",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0672",
+      "code": "P0672",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-475",
+      "triage_id": "glow",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0673",
+      "code": "P0673",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-479",
+      "triage_id": "glow",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0674",
+      "code": "P0674",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-483",
+      "triage_id": "glow",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:U0106",
+      "code": "U0106",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-656",
+      "triage_id": "glow",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0401",
+      "code": "P0401",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-341",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0402",
+      "code": "P0402",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-345",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0403",
+      "code": "P0403",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-349",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0404",
+      "code": "P0404",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-355",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0405",
+      "code": "P0405",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-359",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0406",
+      "code": "P0406",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-363",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P040B",
+      "code": "P040B",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-368",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P040C",
+      "code": "P040C",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-371",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P040D",
+      "code": "P040D",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-374",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P041B",
+      "code": "P041B",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-379",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P041C",
+      "code": "P041C",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-382",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P041D",
+      "code": "P041D",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-385",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P042E",
+      "code": "P042E",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-393",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2457",
+      "code": "P2457",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-622",
+      "triage_id": "egr",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0420",
+      "code": "P0420",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-390",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P1471",
+      "code": "P1471",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-517",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2002",
+      "code": "P2002",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-524",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P244B",
+      "code": "P244B",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-598",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P244C",
+      "code": "P244C",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-601",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2453",
+      "code": "P2453",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-607",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2454",
+      "code": "P2454",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-613",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2455",
+      "code": "P2455",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-617",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2463",
+      "code": "P2463",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-626",
+      "triage_id": "dpd",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0500",
+      "code": "P0500",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-397",
+      "triage_id": "speed",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0506",
+      "code": "P0506",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-401",
+      "triage_id": "idle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0507",
+      "code": "P0507",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-404",
+      "triage_id": "idle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P256C",
+      "code": "P256C",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-641",
+      "triage_id": "idle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P256D",
+      "code": "P256D",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-645",
+      "triage_id": "idle",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0512",
+      "code": "P0512",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-407",
+      "triage_id": "starter",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0522",
+      "code": "P0522",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-410",
+      "triage_id": "oil",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0523",
+      "code": "P0523",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-414",
+      "triage_id": "oil",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0545",
+      "code": "P0545",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-418",
+      "triage_id": "egt",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0546",
+      "code": "P0546",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-421",
+      "triage_id": "egt",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2032",
+      "code": "P2032",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-529",
+      "triage_id": "egt",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2033",
+      "code": "P2033",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-532",
+      "triage_id": "egt",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2080",
+      "code": "P2080",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-537",
+      "triage_id": "egt",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2084",
+      "code": "P2084",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-541",
+      "triage_id": "egt",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P20E2",
+      "code": "P20E2",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-545",
+      "triage_id": "egt",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0562",
+      "code": "P0562",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-426",
+      "triage_id": "power",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0563",
+      "code": "P0563",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-428",
+      "triage_id": "power",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0642",
+      "code": "P0642",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-449",
+      "triage_id": "power",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0643",
+      "code": "P0643",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-454",
+      "triage_id": "power",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0652",
+      "code": "P0652",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-464",
+      "triage_id": "power",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0653",
+      "code": "P0653",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-468",
+      "triage_id": "power",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0687",
+      "code": "P0687",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-487",
+      "triage_id": "power",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0567",
+      "code": "P0567",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-430",
+      "triage_id": "cruise",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0568",
+      "code": "P0568",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-433",
+      "triage_id": "cruise",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0571",
+      "code": "P0571",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-436",
+      "triage_id": "cruise",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0602",
+      "code": "P0602",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-442",
+      "triage_id": "ecu",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0606",
+      "code": "P0606",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-444",
+      "triage_id": "ecu",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P062F",
+      "code": "P062F",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-447",
+      "triage_id": "ecu",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P160B",
+      "code": "P160B",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-522",
+      "triage_id": "ecu",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P0650",
+      "code": "P0650",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-460",
+      "triage_id": "mil",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2122",
+      "code": "P2122",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-549",
+      "triage_id": "pedal",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2123",
+      "code": "P2123",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-553",
+      "triage_id": "pedal",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2127",
+      "code": "P2127",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-557",
+      "triage_id": "pedal",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2128",
+      "code": "P2128",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-561",
+      "triage_id": "pedal",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2138",
+      "code": "P2138",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-565",
+      "triage_id": "pedal",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2227",
+      "code": "P2227",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-590",
+      "triage_id": "baro",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2228",
+      "code": "P2228",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-594",
+      "triage_id": "baro",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P2229",
+      "code": "P2229",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-596",
+      "triage_id": "baro",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:P254D",
+      "code": "P254D",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-629",
+      "triage_id": "pto",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:U0073",
+      "code": "U0073",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-651",
+      "triage_id": "network",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:U010C",
+      "code": "U010C",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-659",
+      "triage_id": "network",
+      "status": "toc_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:4hk1:mx20:U0294",
+      "code": "U0294",
+      "engine": "4HK1",
+      "source_id": "mx20",
+      "section": "1A-666",
+      "triage_id": "network",
+      "status": "toc_pointer_only",
+      "publish": false
+    }
+  ],
+  "cards": [
+    {
+      "id": "sync",
+      "system": "Синхронизация",
+      "first_check_ru": "Сохранить параметры прокрутки, сверить наличие оборотов и фазовой синхронизации, проверить разъёмы и маркировку датчиков. При недавнем ремонте проверить установку фаз по руководству.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "exhaust_brake",
+      "system": "Моторный тормоз",
+      "first_check_ru": "Установить вариант клапана и фактическую комплектацию, осмотреть разъёмы и жгут. Не активировать исполнительные механизмы без штатных условий.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "boost",
+      "system": "Наддув",
+      "first_check_ru": "Сохранить заданное и фактическое давление, осмотреть впуск, интеркулер и разъёмы. Сравнить BARO и MAP при остановленном моторе. Не двигать привод турбины силой.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "fuel",
+      "system": "Топливоподача",
+      "first_check_ru": "Сохранить freeze frame, историю обслуживания, заданное и измеренное давление; проверить низкую сторону по соответствующему OEM руководству. При утечке заглушить мотор. Не вскрывать рампу под давлением.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "air",
+      "system": "Воздух и температура впуска",
+      "first_check_ru": "Сопоставить холодные температуры и данные расходомера, проверить воздуховоды, фильтр, уплотнения и жгут; определить точный датчик по схеме.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "coolant",
+      "system": "Охлаждение",
+      "first_check_ru": "На холодном двигателе проверить уровень ОЖ по руководству и правдоподобие температуры. Не открывать горячую систему. Проверить термостат только после исключения ошибки измерения.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "fuel_sensor",
+      "system": "Датчики топлива",
+      "first_check_ru": "Сверить холодную температуру топлива, параметры давления и опорные цепи по схеме. Не ослаблять топливные соединения.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "injector",
+      "system": "Форсунки и драйверы",
+      "first_check_ru": "Сопоставить цилиндр и группу с точным контроллером, проверить историю замены и маркировку форсунок. Не подавать внешнее питание на драйвер, не записывать калибровки автоматически.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "overspeed",
+      "system": "Превышение оборотов",
+      "first_check_ru": "Сохранить параметры события; не воспроизводить превышение оборотов. При механическом шуме, утечке или низком давлении масла прекратить эксплуатацию.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "throttle",
+      "system": "Впускная заслонка",
+      "first_check_ru": "Проверить команду и обратную связь на неподвижной машине; осмотреть разъём. Не проворачивать заслонку принудительно.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "misfire",
+      "system": "Неравномерное сгорание",
+      "first_check_ru": "Сохранить данные неравномерности работы и коррекции, проверить доступные параметры топлива и воздуха. Не считать код достаточным основанием для замены форсунки.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "glow",
+      "system": "Подогрев",
+      "first_check_ru": "Уточнить систему накала, проверить питание модуля и разъёмы, не перемыкать силовые цепи.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "egr",
+      "system": "EGR и охладитель",
+      "first_check_ru": "Сравнить запрос и положение EGR, температурные каналы и расход воздуха. После остывания осмотреть жгут. Не отключать экологическую систему; учитывать кампании строго по VIN.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "dpd",
+      "system": "DPD/DPF",
+      "first_check_ru": "Сохранить историю регенераций, перепад давления и температуры. Проверить датчики и трубки после остывания до решения о ремонте фильтра. Не инициировать прожиг при неясной причине.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "speed",
+      "system": "Скорость",
+      "first_check_ru": "Определить реальный источник сигнала скорости и проверить ошибки сопряжённых блоков. Дорожные испытания не проводить при неисправных тормозах.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "idle",
+      "system": "Холостой ход",
+      "first_check_ru": "Проверить запрошенные и фактические обороты, состояние переключателя и дополнительные потребители; не менять настройки по одному DTC.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "starter",
+      "system": "Пуск",
+      "first_check_ru": "Сверить статус запроса запуска, питание и разрешение пуска, не обходить блокировки и не перемыкать реле.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "oil",
+      "system": "Давление масла",
+      "first_check_ru": "При предупреждении о недостаточном давлении остановить двигатель. Проверить уровень, схему датчика и фактическое давление по OEM.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "egt",
+      "system": "Температура выхлопа",
+      "first_check_ru": "На остывшем двигателе сравнить температурные каналы. Установить положение и номер датчика, проверить жгут. Не переносить таблицу сопротивления между вариантами.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "power",
+      "system": "Питание и опорные цепи",
+      "first_check_ru": "Проверить напряжение системы, аккумуляторы, массы, предохранители и общие цепи датчиков по точной схеме; не подавать питание на сигнальные контакты.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "cruise",
+      "system": "Круиз и выключатель тормоза",
+      "first_check_ru": "На обездвиженной машине сопоставить состояния переключателей. Не обходить выключатель тормоза.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "ecu",
+      "system": "ЭБУ",
+      "first_check_ru": "Сохранить идентификаторы, проверить питание и историю программирования. Не перепрошивать ЭБУ на основании одного DTC.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "mil",
+      "system": "Контрольная лампа",
+      "first_check_ru": "Проверить штатную индикацию и связь с приборной панелью. Не гасить контрольную лампу обходом цепи.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "pedal",
+      "system": "Педаль газа",
+      "first_check_ru": "Сопоставить каналы педали и общую опору на неподвижном автомобиле; без автоматической адаптации.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "baro",
+      "system": "Атмосферное давление",
+      "first_check_ru": "Сравнить абсолютное давление с местным с учётом высоты. Уточнить распиновку по точному номеру датчика.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "pto",
+      "system": "КОМ",
+      "first_check_ru": "Подтвердить комплектацию, статус штатных выключателей при обездвиженной машине; не включать оборудование дистанционно.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "network",
+      "system": "Связь контроллеров",
+      "first_check_ru": "Сохранить перечень отвечающих блоков и ошибки каждого, проверить питание и топологию. Не делать вывод о физической шине только по коду.",
+      "editorial": true,
+      "publish": false
+    }
+  ],
+  "bulletins": [
+    {
+      "id": "sb12-p0087",
+      "source_id": "sb12",
+      "code": "P0087",
+      "model_years": [
+        2011,
+        2013
+      ],
+      "scope": "N-Series NA 5.2L 4HK1",
+      "observation_ru": "В числе возможных причин — ограничение подачи топлива через фильтрующий элемент штуцера насоса. Проверять после основной диагностики, а не менять насос автоматически.",
+      "supersedes": "SB12-J-002",
+      "publish": false
+    },
+    {
+      "id": "sb14-p0087",
+      "source_id": "sb14",
+      "code": "P0087",
+      "model_years": [
+        2011,
+        2014
+      ],
+      "scope": "N-Series NA 5.2L 4HK1",
+      "observation_ru": "Производитель связывает часть отказов насоса с загрязнением топлива; предложены улучшенные комплекты фильтрации. Сверить историю обслуживания и установленный комплект.",
+      "publish": false
+    },
+    {
+      "id": "cb22-p0401",
+      "source_id": "cb22",
+      "code": "P0401",
+      "model_years": [
+        2015,
+        2015
+      ],
+      "scope": "N-Series NA 5.2L 4HK1; eligible VIN only",
+      "campaign": "V2206",
+      "observation_ru": "Калибровка могла поздно выявлять недостаточный поток EGR. Дилерская кампания не отменяет отдельную диагностику реальной неисправности.",
+      "publish": false
+    },
+    {
+      "id": "cb24-P2201",
+      "source_id": "cb24",
+      "code": "P2201",
+      "model_years": [
+        2022,
+        2024
+      ],
+      "scope": "N-Series NA 5.2L 4HK1, IE1 four-wheel disc brakes, eligible VIN only",
+      "campaign": "V2403",
+      "observation_ru": "Возможна ошибка калибровки ECM/DCU. Сначала проверить VIN, комплектацию и идентификаторы ПО; при сохранении DTC с исправленной калибровкой нужна штатная диагностика.",
+      "publish": false
+    },
+    {
+      "id": "cb24-P20EE",
+      "source_id": "cb24",
+      "code": "P20EE",
+      "model_years": [
+        2022,
+        2024
+      ],
+      "scope": "N-Series NA 5.2L 4HK1, IE1 four-wheel disc brakes, eligible VIN only",
+      "campaign": "V2403",
+      "observation_ru": "Возможна ошибка калибровки ECM/DCU. Сначала проверить VIN, комплектацию и идентификаторы ПО; при сохранении DTC с исправленной калибровкой нужна штатная диагностика.",
+      "publish": false
+    }
+  ],
+  "calibrations": [
+    {
+      "source_id": "cb22",
+      "model_year": "2015",
+      "module": "ECM",
+      "calibration": "7551827670",
+      "min_idss": "14.6.7",
+      "reference_only": true,
+      "publish": false
+    },
+    {
+      "source_id": "cb24",
+      "model_year": "2022i",
+      "module": "ECM",
+      "calibration": "55243970",
+      "reference_only": true,
+      "publish": false,
+      "min_idss": "15.5.8"
+    },
+    {
+      "source_id": "cb24",
+      "model_year": "2022i",
+      "module": "DCU",
+      "calibration": "55243971",
+      "reference_only": true,
+      "publish": false,
+      "min_idss": "15.5.8"
+    },
+    {
+      "source_id": "cb24",
+      "model_year": "2023–2024 without ADAS",
+      "module": "ECM",
+      "calibration": "55243972",
+      "reference_only": true,
+      "publish": false,
+      "min_idss": "15.5.8"
+    },
+    {
+      "source_id": "cb24",
+      "model_year": "2023–2024 without ADAS",
+      "module": "DCU",
+      "calibration": "55243974",
+      "reference_only": true,
+      "publish": false,
+      "min_idss": "15.5.8"
+    },
+    {
+      "source_id": "cb24",
+      "model_year": "2023–2024 with ADAS",
+      "module": "ECM",
+      "calibration": "55243973",
+      "reference_only": true,
+      "publish": false,
+      "min_idss": "15.5.8"
+    },
+    {
+      "source_id": "cb24",
+      "model_year": "2023–2024 with ADAS",
+      "module": "DCU",
+      "calibration": "55243974",
+      "reference_only": true,
+      "publish": false,
+      "min_idss": "15.5.8"
+    }
+  ],
+  "values": [
+    {
+      "id": "sb12-low-side",
+      "source_id": "sb12",
+      "page": 1,
+      "parameter": "pump low side pressure",
+      "value": 800,
+      "unit": "kPa",
+      "condition": "2200 rpm, specified bulletin branch only",
+      "restriction": "not rail pressure; workshop reference, not a universal threshold",
+      "publish": false
+    },
+    {
+      "id": "sb14-main",
+      "source_id": "sb14",
+      "page": 1,
+      "parameter": "main filter service interval",
+      "value": 24000,
+      "unit": "km",
+      "alternative_months": 12,
+      "publish": false
+    },
+    {
+      "id": "sb14-secondary",
+      "source_id": "sb14",
+      "page": 1,
+      "parameter": "secondary filter service interval",
+      "value": 24000,
+      "unit": "km",
+      "alternative_months": 12,
+      "publish": false
+    },
+    {
+      "id": "mx20-rail-idle",
+      "source_id": "mx20",
+      "section": "1A-160",
+      "parameter": "warm neutral idle rail pressure",
+      "min": 27,
+      "max": 33,
+      "unit": "MPa",
+      "restriction": "indexed text only; not a pressure test target",
+      "publish": false
+    },
+    {
+      "id": "mx20-thermostat",
+      "source_id": "mx20",
+      "section": "1A-194",
+      "parameter": "temperature stabilization at thermostat opening",
+      "min": 80,
+      "max": 85,
+      "unit": "°C",
+      "restriction": "indexed text only; not all Isuzu thermostats",
+      "publish": false
+    }
+  ],
+  "conflicts": [
+    {
+      "code": "P244C",
+      "reason": "2020 Mexico index links to regeneration duration, 2011 DENSO list uses deterioration. Never merge by literal alone."
+    },
+    {
+      "code": "P0420",
+      "reason": "Mexico 2020 catalyst performance title vs DENSO 2011 DPF-specific context; verify controller."
+    },
+    {
+      "code": "P0097",
+      "reason": "IAT2 in this document; earlier ECU mappings cannot be reused without confirmation."
+    },
+    {
+      "code": "P0401",
+      "reason": "2015 campaign is separate from merged 2016 V1602; does not diagnose hardware automatically."
+    },
+    {
+      "code": "P20EE",
+      "reason": "2024 V2403 distinct from merged SB18-L-002C for 2016–2019; eligibility and ADAS affect calibration."
+    },
+    {
+      "code": "P2201",
+      "reason": "North American campaign context only, absent from reviewed MX2020 TOC."
+    }
+  ],
+  "rules": [
+    {
+      "section": "1A-4",
+      "rule": "For fuel pressure and DPD faults, resolve related electrical and actuator faults first; retain codes and freeze frames."
+    },
+    {
+      "section": "1A-5",
+      "rule": "Identify network, controller and supply errors before unrelated symptoms."
+    },
+    {
+      "section": "1A-52",
+      "rule": "The P0016 running conditions include 10–16 V; this is not a blanket 24 V system specification."
+    }
+  ],
+  "limitations": [
+    "No complete DTC descriptions, exact ECU part number, Russian market fitment, licensing or production mapping. MX2020 screenshot failed; indexed text only. NA bulletin images reviewed. No firmware or reprogramming instructions/active TX. No duplicate count of merged #584 bulletins or prior R2/R3. Distinct scopes are not unique literal DTC totals."
+  ]
+}

@@ -16,8 +16,8 @@ const stubs={
   '../dict.ts': 'export const SERVICES={};',
   '../ui.tsx': [
     'export function useMe(){return {mode:window.__mode,me:{id:"staff-1"}};}',
-    'export function useLoad(){return {data:window.__view==="case"?window.__caseData:window.__supportData,',
-    ' error:null,reload:async()=>{},setData:()=>{}};}',
+    'export function useLoad(){return {data:window.__view==="case"?window.__caseData:window.__supportUnavailable?null:window.__supportData,',
+    ' error:window.__supportError||null,reload:async()=>{},setData:()=>{}};}',
     'export function useAction(){return {busy:false,run:async(fn)=>fn()};}',
     'export function Back({to,label}){return <a data-testid="staff-back" href={"#/"+to}>{label||"Назад"}</a>;}',
     'export function Loading(){return <p>Загрузка</p>;}',
@@ -88,8 +88,8 @@ try {
   assert(await page.getByText('Операция №123').count()===0,
     'Moderator must not see restricted ledger amount');
   await change('admin','support');
-  assert(await page.getByTestId('staff-back').getAttribute('href')==='#/admin',
-    'Admin support return route regressed');
+  assert(await page.getByTestId('staff-back').getAttribute('href')==='#/admin/section/support',
+    'Admin support direct-entry return must open the working queue');
   assert(await page.locator('a[href="#/admin/user/target-1"]').count()===1,
     'Admin support user-card action missing');
   assert(await page.getByText('Операция №123').count()===1,
@@ -99,6 +99,24 @@ try {
     'Client support back link changed');
   assert(await page.getByRole('button',{name:'Вопрос решён — закрыть'}).count()===1,
     'Client action incorrectly relabelled as staff');
+  // A direct-entry/reload fallback must also work before the thread is loaded
+  // or when its GET fails. Staff must never be sent to a personal ticket list.
+  for(const width of [320,1440]){
+    await page.setViewportSize({width,height:900});
+    for(const [mode,expected] of [['admin','#/admin/section/support'],['moderator','#/moderation/support'],['client','#/support']]){
+      for(const error of [null,'Synthetic unavailable thread']){
+        await page.evaluate(([mode,error])=>{
+          window.__supportUnavailable=true;window.__supportError=error;
+          window.__renderStaff(mode,'support');
+        },[mode,error]);
+        await page.getByText('Загрузка',{exact:true}).waitFor();
+        assert(await page.getByTestId('staff-back').getAttribute('href')===expected,
+          width+'px '+mode+' incorrect return during '+(error?'error':'loading'));
+        assert(await page.getByRole('button',{name:'Повторить загрузку переписки'}).count()===(error?1:0),
+          'Retry availability changed');
+      }
+    }
+  }
   assert(!errors.length,'Browser errors: '+errors.join('; '));
   console.log('PASS: real staff React pages respect moderator/admin/client navigation');
 } finally {

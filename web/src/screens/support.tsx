@@ -143,18 +143,23 @@ function SupportThreadSession({ id }: { id: string }) {
   const [text, setText] = useState('');
   const sendingRef = useRef(false);
   const closingRef = useRef(false);
+  const closedRef = useRef(false);
+  const [closedConfirmed, setClosedConfirmed] = useState(false);
+  const sessionToken = useRef(getToken());
+  const current = () => alive.current && !!sessionToken.current && getToken() === sessionToken.current;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [th.data?.messages.length]);
   // useLoad already owns the matching support event subscription. A second
   // subscription used to launch two competing GETs for each single event.
-  if (!th.data) return <main><Back to="support" /><div className="stack">
+  const staff = mode === 'admin' || mode === 'moderator';
+  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin/section/support' : 'support';
+  if (!th.data) return <main><Back to={backTo} /><div className="stack">
     <Loading error={th.error} />
     {th.error && <button type="button" className="btn ghost small"
       onClick={() => void th.reload()}>Повторить загрузку переписки</button>}
   </div></main>;
   const t = th.data;
-  const staff = mode === 'admin' || mode === 'moderator';
-  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin' : 'support';
+  const isOpen = t.status === 'open' && !closedConfirmed;
   return (
     <main>
       <Back to={backTo} />
@@ -163,8 +168,12 @@ function SupportThreadSession({ id }: { id: string }) {
           <h1>№{t.number} · {t.topic}</h1>
           <div className="sub">{fmtTime(t.createdAt)}{t.order ? ` · заявка №${t.order.number}` : ''}</div>
         </div>
-        <span className={`pill ${t.status === 'open' ? 'accent' : ''}`}>{t.status === 'open' ? 'Открыто' : 'Закрыто'}</span>
+        <span className={`pill ${isOpen ? 'accent' : ''}`}>{isOpen ? 'Открыто' : 'Закрыто'}</span>
       </div>
+      {th.error && <div role="alert" className="stack">
+        <span className="note">Не удалось обновить переписку. Показаны последние полученные сообщения.</span>
+        <button type="button" className="btn ghost small" onClick={()=>void th.reload()}>Повторить обновление переписки</button>
+      </div>}
       <div className="row">
         {t.order && <a className="btn ghost small" href={`#/order/${t.order.id}`}>Открыть заявку</a>}
         {mode === 'admin' && t.author && <a className="btn ghost small" href={`#/admin/user/${t.author.id}`}>{t.author.name ?? fmtPhone(t.author.phone)} — карточка</a>}
@@ -190,15 +199,16 @@ function SupportThreadSession({ id }: { id: string }) {
             );
           })}
         </div>
-        {t.status === 'open' && (
+        {isOpen && (
           <form className="compose" onSubmit={async (e) => {
             e.preventDefault();
-            if (sendingRef.current || closingRef.current || busy || !text.trim()) return;
+            if (sendingRef.current || closingRef.current || closedRef.current || !current() || busy || !text.trim()) return;
             sendingRef.current = true;
+            const submitted = text;
             try {
-              const posted = await run(() => post(`/api/support/${id}/messages`, { body: text }), null);
-              if (posted && alive.current) {
-                setText('');
+              const posted = await run(() => post(`/api/support/${id}/messages`, { body: submitted }), null);
+              if (posted && current()) {
+                setText(draft => draft === submitted ? '' : draft);
                 void th.reload();
               }
               // On an uncertain timeout the original draft remains visible;
@@ -211,16 +221,20 @@ function SupportThreadSession({ id }: { id: string }) {
         )}
       </div>
       {t.diagnosticCapability?.read === true && mode !== 'moderator' &&
-        <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && t.status === 'open'}/>}
-      {t.status === 'open' && <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
-        if (closingRef.current || sendingRef.current || busy) return;
+        <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && isOpen}/>}
+      {isOpen && <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
+        if (closingRef.current || sendingRef.current || closedRef.current || !current() || busy) return;
         closingRef.current = true;
         try {
           const closed = await run(() => post(`/api/support/${id}/close`), 'Обращение закрыто');
-          if (closed && alive.current) void th.reload();
+          if (closed && current()) {
+            closedRef.current = true;
+            setClosedConfirmed(true);
+            void th.reload();
+          }
         } finally { closingRef.current = false; }
       }}>{staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}</button>}
-      {t.status === 'closed' && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : 'support/new')}>Новое обращение</button>}
+      {(t.status === 'closed' || closedConfirmed) && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : 'support/new')}>Новое обращение</button>}
     </main>
   );
 }

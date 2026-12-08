@@ -81,6 +81,16 @@ test('admin registry filters the full case set before paging and includes legacy
     // orders without relying on its rank among unrelated numeric matches.
     const activeSearch=await get(searchQuery+'&scope=active');
     assert.ok(activeSearch.items.some((x:any)=>x.id===legacy.id&&x.workshop_count===1));
+    // LIKE metacharacters are literal, not wildcards or removable punctuation.
+    // These fixtures have numeric case/stage numbers and no matching plate.
+    for(const query of ['%','_','\\',String(number)+'%',String(number)+'_',String(number)+'\\']){
+      const q='q='+encodeURIComponent(query);
+      const page=await get('?limit=10&'+q);
+      assert.deepEqual(page.items,[]);
+      assert.equal(page.hasMore,false);
+      assert.equal(page.nextBefore,null);
+      assert.deepEqual(await get('?'+q),[]);
+    }
     const csv=await get('/'+legacy.id+'/export');
     assert.match(csv.csv,/СТО \(свод, не первичный документ\)/);
     const first=await get('?scope=closed&limit=100');

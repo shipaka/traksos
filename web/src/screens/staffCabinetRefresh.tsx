@@ -7,6 +7,14 @@ import {usePrivateRead} from './privateRead20261124.ts';
 // until the fresh access response arrives. Error/denial removes the subtree.
 // Authentication, live revocation, offline and visibility still hard-reset
 // the parent session, independently of this periodic pulse.
+export function StaffOfflineNotice(){
+  return <main className="stack">
+    <a href="#/menu">В меню личного аккаунта</a>
+    <h1>Рабочие данные скрыты без подключения</h1>
+    <p role="status">После восстановления сети кабинет заново проверит ваш рабочий доступ и загрузит актуальные данные.</p>
+  </main>;
+}
+
 const Refresh=createContext(0);
 export function StaffRefreshBoundary({pulse,children}:{pulse:number;children:ReactNode}){
   return <Refresh.Provider value={pulse}>{children}</Refresh.Provider>;
@@ -21,4 +29,13 @@ export function useStaffRead<T>(fetchCurrent:()=>Promise<T>,key:string,discovery
     void read.reload();
   },[pulse,read.reload]);
   return read;
+}
+
+/** Retry only the failed protected read. Session and assignment checks remain
+ * owned by the parent boundary and the server, not by this presentation. */
+export function StaffReadError({error,reload}:{error:string;reload:()=>Promise<void>}){
+  return <div className="stack">
+    <p role="alert">{error}</p>
+    <button className="btn ghost" type="button" onClick={()=>void reload()}>Повторить загрузку</button>
+  </div>;
 }

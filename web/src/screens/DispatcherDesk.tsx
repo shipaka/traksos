@@ -95,7 +95,9 @@ export function DispatcherDesk() {
     </div>
     {!liveCurrent ? <Loading error={live.error} /> : shown.length === 0 ?
       <div className="empty">{rows.length ? 'По выбранному фильтру заявок нет.' : 'Сейчас активных заявок нет.'}</div> :
-      <div className="dispatcher-table-scroll">
+      <div className="dispatcher-table-wrap">
+        <p className="note dispatcher-scroll-hint">Прокрутите таблицу вправо, чтобы увидеть состояние, время и кнопку заявки.</p>
+        <div className="dispatcher-table-scroll" role="region" aria-label="Таблица активных заявок — прокрутка по горизонтали" tabIndex={0}>
         <table className="dispatcher-table">
           <thead><tr><th>Приоритет</th><th>Заявка / обращение</th><th>Клиент → исполнитель</th><th>Состояние</th><th>В работе</th><th>Действия</th></tr></thead>
           <tbody>{shown.map(o => {
@@ -115,6 +117,7 @@ export function DispatcherDesk() {
             </tr>;
           })}</tbody>
         </table>
+        </div>
       </div>}
     <div className="dispatcher-bottom">
       <section className="card stack">

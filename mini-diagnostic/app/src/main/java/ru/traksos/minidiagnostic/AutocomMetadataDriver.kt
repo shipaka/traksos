@@ -54,7 +54,8 @@ internal object AutocomMetadataDriver {
                 val sentAt = now()
                 exchange.begin(key, sentAt)
                 if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
-                port.send(request)
+                try { port.send(request) }
+                catch (_: Exception) { return report("TX_FAILED_OR_UNCONFIRMED") }
                 record(sentAt, true, request)
                 var received = 0
                 var polls = 0
@@ -67,7 +68,9 @@ internal object AutocomMetadataDriver {
                     if (count == 0) { pause(20); continue }
                     val max = minOf(count, 65 - received)
                     if (max <= 0) return report("REPLY_LIMIT")
-                    val chunk = port.receive(max) ?: return report("EOF")
+                    val chunk = try { port.receive(max) }
+                        catch (_: Exception) { return report("RX_IO") }
+                        ?: return report("EOF")
                     if (chunk.isEmpty() || chunk.size > max) return report("INVALID_READ_SIZE")
                     received += chunk.size
                     val at = now()

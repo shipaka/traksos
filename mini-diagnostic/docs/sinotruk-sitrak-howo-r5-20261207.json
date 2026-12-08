@@ -1,0 +1,1008 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "master": 432,
+  "issue": 394,
+  "publication": false,
+  "rights": "Facts and original summaries only, no manual images. Review rights and exact installed component before import.",
+  "sources": {
+    "approval": {
+      "url": "https://xn--80aa9af6bk.xn--p1ai/PDFs/shasi3.pdf",
+      "locator": "ТС RU K-CN.MT02.00198.P3 printed pp1,5–10 visually checked, date validity blank on copy"
+    },
+    "sitrak": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-sitrak",
+      "locator": "dealer configuration listing"
+    },
+    "howo": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-howo",
+      "locator": "dealer configuration listing"
+    },
+    "howo2": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-howo/page/2",
+      "locator": "dealer configuration listing"
+    },
+    "official": {
+      "url": "https://sitrak.ru/tech/howo/",
+      "locator": "official RU model families"
+    },
+    "officialC7": {
+      "url": "https://sitrak.ru/tech/sitrak/c7h/",
+      "locator": "official RU model families"
+    },
+    "docs": {
+      "url": "https://t-tr.ru/company/docs/",
+      "locator": "manual and maintenance document index"
+    },
+    "hci": {
+      "url": "https://www.cphtc.com/en/sys-nd/1585.html",
+      "locator": "2026-10-03 service centre article; China VI, secondary source"
+    },
+    "code": {
+      "url": "https://www.cphtc.com/en/sys-nd/1584.html",
+      "locator": "2026-10-02 service centre code examples; China VI"
+    },
+    "hvac": {
+      "url": "https://sitrak-rba.ru/upload/iblock/2bf/mzfkk62ylb8vp5z2ovlg1id530l0t19k.pdf#page=56",
+      "locator": "HOWO manual printed p55/56, indexed lines 2215–2235; screenshots failed"
+    },
+    "gas": {
+      "url": "https://emteh.ru/catalog/gruzoviki_i_tyagachi/traly/sitrak_/",
+      "locator": "dealer filter CNG/LNG variants; no pairing inference"
+    },
+    "export": {
+      "url": "https://sinotruksgroup.com/welcome-to-sinotruk-howo-sitrak-group-website/",
+      "locator": "export series index; not RU fitment proof"
+    }
+  },
+  "rows": [
+    {
+      "id": "sitrak-zz3256v384me1",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC11.44-50",
+        "wheelbaseMm": 3800,
+        "axles": "6x4",
+        "gearbox": "MT+PTO",
+        "brakes": "drum",
+        "suspension": "leaf",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-zz1256v464me1",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC11.44-50",
+        "wheelbaseMm": 4600,
+        "axles": "6x4",
+        "gearbox": "MT+PTO",
+        "brakes": "drum",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-zz1256v514me1-amt",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC13.48-50",
+        "wheelbaseMm": 5100,
+        "axles": "6x4",
+        "gearbox": "AMT+PTO",
+        "retarder": true,
+        "rearSuspension": "air",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-zz1256v553me1",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC11.40-50",
+        "wheelbaseMm": 5500,
+        "axles": "6x2",
+        "gearbox": "AMT+PTO",
+        "brakes": "disc",
+        "brakeSystem": "WABCO EBS+ESC",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-zz5256v384me1",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC13.48-50",
+        "wheelbaseMm": 3800,
+        "axles": "6x4",
+        "gearbox": "ZF12TX2620",
+        "PTO": true,
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-zz5316gjbv326me",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC11.44-50",
+        "wheelbaseMm": 3200,
+        "axles": "8x4",
+        "gearbox": "HW25712XSTC",
+        "brakeSystem": "WABCO ABS 4S/4M",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-zz5256gjbv384me",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC11.40-50",
+        "wheelbaseMm": 3800,
+        "axles": "6x4",
+        "gearbox": "HW25712XSTC",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-c7h-6x6-540",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC13.54-50",
+        "wheelbaseMm": 5500,
+        "axles": "6x6",
+        "gearbox": "MT",
+        "retarder": true,
+        "wheelbaseMaximum": true,
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-c7h-8x4-480",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC13.48-50",
+        "wheelbaseMm": 3000,
+        "axles": "8x4",
+        "gearbox": "AMT+PTO",
+        "brakeSystem": "WABCO EBS+ESC+HSA",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-c7h-6x4-4600",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC13.48-50",
+        "wheelbaseMm": 4600,
+        "axles": "6x4",
+        "gearbox": "ZF16S2530 TO",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-c7h-6x4-5100",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC13.48-50",
+        "wheelbaseMm": 5100,
+        "axles": "6x4",
+        "gearbox": "ZF12TX2620TD",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-c7h-6x2-5500",
+      "brand": "SITRAK",
+      "model": "C7H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC11.40-50",
+        "wheelbaseMm": 5500,
+        "axles": "6x2",
+        "gearbox": "ZF12TX2620TD",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-c9h-zz1256v473he1",
+      "brand": "SITRAK",
+      "model": "C9H",
+      "source": "sitrak",
+      "facts": {
+        "engine": "MC13.48-50",
+        "wheelbaseMm": 4700,
+        "axles": "6x2",
+        "gearbox": "AMT+PTO",
+        "retarder": true,
+        "brakeSystem": "WABCO EBS+ESC",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1167n401ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo",
+      "facts": {
+        "engine": "MC07.28-50",
+        "wheelbaseMm": 4000,
+        "axles": "4x2",
+        "gearbox": "HW15710AL",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1167n541ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo",
+      "facts": {
+        "engine": "MC07.28-50",
+        "wheelbaseMm": 5400,
+        "axles": "4x2",
+        "gearbox": "HW15710ACL",
+        "rearSuspension": "air",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1257n584ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo",
+      "facts": {
+        "engine": "MC07.33-50",
+        "wheelbaseMm": 5800,
+        "axles": "6x4",
+        "gearbox": "HW13709XST+HW50",
+        "brakeSystem": "WABCO EBS+ESC",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1257n484ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo",
+      "facts": {
+        "engine": "MC07.33-50",
+        "wheelbaseMm": 4800,
+        "axles": "6x4",
+        "gearbox": "HW13709XST+HW50",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1257n404ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo",
+      "facts": {
+        "engine": "MC07.33-50",
+        "wheelbaseMm": 4000,
+        "axles": "6x4",
+        "gearbox": "HW13709XSTC2",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1167m401ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo",
+      "facts": {
+        "engine": "MC07.28-50",
+        "wheelbaseMm": 4000,
+        "axles": "4x2",
+        "gearbox": "HW13709XST+HW70",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz5257jsqn584ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo2",
+      "facts": {
+        "engine": "MC07.33-50",
+        "wheelbaseMm": 5600,
+        "axles": "6x4",
+        "gearbox": "HW13709XST+HW50",
+        "brakeSystem": "ABS 4S/4M",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1167m541ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo2",
+      "facts": {
+        "engine": "MC07.28-50",
+        "wheelbaseMm": 5400,
+        "axles": "4x2",
+        "gearbox": "HW15710ACL",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1167m621ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo2",
+      "facts": {
+        "engine": "MC07.28-50",
+        "wheelbaseMm": 5300,
+        "axles": "4x2",
+        "gearbox": "HW15710ACL",
+        "wheelbaseConflictWithCode": true,
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz5327v524ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo2",
+      "facts": {
+        "engine": "MC11.40-50",
+        "wheelbaseMm": 5300,
+        "axles": "6x4",
+        "gearbox": "HW25712XSTC+HW50",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1167n621ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo2",
+      "facts": {
+        "engine": "MC07.28-50",
+        "wheelbaseMm": 6200,
+        "axles": "4x2",
+        "gearbox": "HW15710A",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz1186n621ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo2",
+      "facts": {
+        "engine": "MC07.28-50",
+        "wheelbaseMm": 6200,
+        "axles": "4x2",
+        "gearbox": "HW13709XTLS",
+        "brakeSystem": "WABCO EBS+ESC",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-zz5167jsqm561ge1",
+      "brand": "HOWO",
+      "model": "T5G",
+      "source": "howo2",
+      "facts": {
+        "engine": "MC07.28-50",
+        "wheelbaseMm": 5600,
+        "axles": "4x2",
+        "gearbox": "HW13709XST+HW50",
+        "market": "RU dealer"
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-g2w",
+      "brand": "HOWO",
+      "model": "G2W",
+      "source": "official",
+      "facts": {
+        "market": "RU catalogue",
+        "configurationUnknown": true
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-gas-mt13.43-50-cng",
+      "brand": "SITRAK",
+      "model": "C7H CNG",
+      "source": "gas",
+      "facts": {
+        "market": "RU dealer filter",
+        "engineCandidate": "MT13.43-50 CNG",
+        "notDiesel": true
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-gas-mt13.43-50-lng",
+      "brand": "SITRAK",
+      "model": "C7H LNG",
+      "source": "gas",
+      "facts": {
+        "market": "RU dealer filter",
+        "engineCandidate": "MT13.43-50 LNG",
+        "notDiesel": true
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "sitrak-gas-mt13.46-50-lng",
+      "brand": "SITRAK",
+      "model": "C7H LNG",
+      "source": "gas",
+      "facts": {
+        "market": "RU dealer filter",
+        "engineCandidate": "MT13.46-50 LNG",
+        "notDiesel": true
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-export-a7",
+      "brand": "HOWO",
+      "model": "A7",
+      "source": "export",
+      "facts": {
+        "market": "export series only",
+        "ruFitmentUnverified": true
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-export-t7h",
+      "brand": "HOWO",
+      "model": "T7H",
+      "source": "export",
+      "facts": {
+        "market": "export series only",
+        "ruFitmentUnverified": true
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-export-tx",
+      "brand": "HOWO",
+      "model": "TX",
+      "source": "export",
+      "facts": {
+        "market": "export series only",
+        "ruFitmentUnverified": true
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "howo-export-t7s",
+      "brand": "HOWO",
+      "model": "T7S",
+      "source": "export",
+      "facts": {
+        "market": "export series only",
+        "ruFitmentUnverified": true
+      },
+      "status": "CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    }
+  ],
+  "engines": [
+    {
+      "id": "approval-mc11.40-50",
+      "engine": "MC11.40-50",
+      "ecuFamily": "Bosch EDC-MC",
+      "ecuLabel": "S114005B1204",
+      "cc": 10518,
+      "cylinders": 6,
+      "kw": 294,
+      "nm": 1900,
+      "pump": "CP-MC",
+      "injector": "CRIN-MC11",
+      "turbo": "HE500WG",
+      "neutralizer": "712W15101-0032/1",
+      "page": 8,
+      "source": "approval",
+      "emissions": "Euro V",
+      "scope": "T5G/C7H/C7H MAX 6x2 or 6x4",
+      "status": "DOCUMENTED_LABEL_NOT_LIVE_SIGNATURE"
+    },
+    {
+      "id": "approval-mc11.44-50",
+      "engine": "MC11.44-50",
+      "ecuFamily": "Bosch EDC-MC",
+      "ecuLabel": "S114405B1204",
+      "cc": 10518,
+      "cylinders": 6,
+      "kw": 324,
+      "nm": 2100,
+      "pump": "CP-MC",
+      "injector": "CRIN-MC11",
+      "turbo": "HE500WG",
+      "neutralizer": "712W15101-0032/1",
+      "page": 8,
+      "source": "approval",
+      "emissions": "Euro V",
+      "scope": "T5G/C7H/C7H MAX 6x2 or 6x4",
+      "status": "DOCUMENTED_LABEL_NOT_LIVE_SIGNATURE"
+    },
+    {
+      "id": "approval-mc13.48-50",
+      "engine": "MC13.48-50",
+      "ecuFamily": "Bosch EDC-MC",
+      "ecuLabel": "S134805B1304",
+      "cc": 12419,
+      "cylinders": 6,
+      "kw": 353,
+      "nm": 2300,
+      "pump": "CP-MC",
+      "injector": "CRIN-MC13",
+      "turbo": "B3G",
+      "neutralizer": "712W15101-0026/1",
+      "page": 8,
+      "source": "approval",
+      "emissions": "Euro V",
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "status": "DOCUMENTED_LABEL_NOT_LIVE_SIGNATURE",
+      "additionalScope": "6x6 page 9",
+      "additionalNeutralizer": "712W15101-0080"
+    },
+    {
+      "id": "approval-mc13.54-50",
+      "engine": "MC13.54-50",
+      "ecuFamily": "Bosch EDC-MC",
+      "ecuLabel": "S135405B1304",
+      "cc": 12419,
+      "cylinders": 6,
+      "kw": 397,
+      "nm": 2500,
+      "pump": "CP-MC",
+      "injector": "CRIN-MC13",
+      "turbo": "B3G",
+      "neutralizer": "712W15101-0026/1",
+      "page": 8,
+      "source": "approval",
+      "emissions": "Euro V",
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "status": "DOCUMENTED_LABEL_NOT_LIVE_SIGNATURE"
+    },
+    {
+      "id": "approval-mc07.31-50",
+      "engine": "MC07.31-50",
+      "ecuFamily": "Bosch EDC-MC",
+      "ecuLabel": "S073105F1112",
+      "cc": 6871,
+      "cylinders": 6,
+      "kw": 228,
+      "nm": 1230,
+      "pump": "CP3.3",
+      "injector": "CRIN-MC07",
+      "turbo": "S200G",
+      "neutralizer": "WG1034120433/1",
+      "page": 9,
+      "source": "approval",
+      "emissions": "Euro V",
+      "scope": "T5G 6x4",
+      "status": "DOCUMENTED_LABEL_NOT_LIVE_SIGNATURE"
+    },
+    {
+      "id": "approval-mc07.33-50",
+      "engine": "MC07.33-50",
+      "ecuFamily": "Bosch EDC-MC",
+      "ecuLabel": "S073305F1112",
+      "cc": 6871,
+      "cylinders": 6,
+      "kw": 240,
+      "nm": 1250,
+      "pump": "CP3.3",
+      "injector": "CRIN-MC07",
+      "turbo": "S200G",
+      "neutralizer": "WG1034120433/1",
+      "page": 9,
+      "source": "approval",
+      "emissions": "Euro V",
+      "scope": "T5G 6x4",
+      "status": "DOCUMENTED_LABEL_NOT_LIVE_SIGNATURE"
+    },
+    {
+      "id": "approval-mc07.28-50",
+      "engine": "MC07.28-50",
+      "ecuFamily": "Bosch EDC-MC",
+      "ecuLabel": "S072805F1112",
+      "cc": 6871,
+      "cylinders": 6,
+      "kw": 206,
+      "nm": 1100,
+      "pump": "CP3.3",
+      "injector": "CRIN-MC07",
+      "turbo": "S200G",
+      "neutralizer": "WG1034120433/1",
+      "page": 9,
+      "source": "approval",
+      "emissions": "Euro V",
+      "scope": "T5G 6x4",
+      "status": "DOCUMENTED_LABEL_NOT_LIVE_SIGNATURE"
+    }
+  ],
+  "gearbox": [
+    {
+      "name": "HW19710",
+      "kind": "MT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    },
+    {
+      "name": "HW19710T",
+      "kind": "MT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    },
+    {
+      "name": "HW20716ACL",
+      "kind": "AMT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    },
+    {
+      "name": "HW20716XACL",
+      "kind": "AMT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    },
+    {
+      "name": "HW20716AC",
+      "kind": "AMT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    },
+    {
+      "name": "HW25712XAC",
+      "kind": "AMT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    },
+    {
+      "name": "HW21716XSTL",
+      "kind": "MT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    },
+    {
+      "name": "ZF 16S2530 TO",
+      "kind": "MT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    },
+    {
+      "name": "ZF 16S2230 TO",
+      "kind": "MT",
+      "source": "approval",
+      "page": 10,
+      "scope": "C7H/C7H MAX 6x2 or 6x4",
+      "notAutomaticEcuFitment": true
+    }
+  ],
+  "codes": [
+    {
+      "id": "china6-hci-p20dd",
+      "scope": "MC11/MC13 China VI HCI-equipped only",
+      "code": "P20DD",
+      "spn": 524003,
+      "fmi": 1,
+      "source": "hci",
+      "summary": "Давление на входной стороне HCI ниже порога; активная регенерация блокируется.",
+      "thresholdKPa": 464,
+      "triggerCount": 3,
+      "signalVEngineStoppedApprox": 0.7,
+      "wireLabel": 213,
+      "relatedWireLabels": [
+        221,
+        201
+      ],
+      "warning": "Маркировки проводов не номера пинов; источник вторичный, нужны схема и точное исполнение, не переносить на Euro V.",
+      "status": "SECONDARY_SOURCE_CANDIDATE",
+      "publish": false
+    },
+    {
+      "id": "china6-example-p0201",
+      "scope": "MC11/MC13 China VI",
+      "code": "P0201",
+      "source": "code",
+      "summary": "Пример кода цепи форсунки цилиндра 1; точный вид дефекта требует таблицы DFC.",
+      "status": "SECONDARY_SOURCE_CANDIDATE",
+      "publish": false
+    }
+  ],
+  "hvac": [
+    {
+      "id": "howo-hvac-01",
+      "code": "01",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "салонный термодатчик",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    },
+    {
+      "id": "howo-hvac-02",
+      "code": "02",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "наружный термодатчик",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    },
+    {
+      "id": "howo-hvac-03",
+      "code": "03",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "CAN",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    },
+    {
+      "id": "howo-hvac-04",
+      "code": "04",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "защита по давлению",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    },
+    {
+      "id": "howo-hvac-05",
+      "code": "05",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "привод обдува стекла",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    },
+    {
+      "id": "howo-hvac-06",
+      "code": "06",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "привод смешивания температуры",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    },
+    {
+      "id": "howo-hvac-07",
+      "code": "07",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "термодатчик испарителя",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    },
+    {
+      "id": "howo-hvac-08",
+      "code": "08",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "двигатель клапана",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    },
+    {
+      "id": "howo-hvac-09",
+      "code": "09",
+      "format": "local display",
+      "scope": "HOWO HVAC panel documented in source; model/part unknown",
+      "source": "hvac",
+      "topic": "привод лицевого обдува",
+      "status": "HOLD_INDEXED_ONLY",
+      "publish": false
+    }
+  ],
+  "cards": [
+    {
+      "id": "triage-ecu",
+      "scope": "Euro V EDC-MC",
+      "text": "Сверить маркировку ЭБУ с сертификационной таблицей и фактическую идентификацию. Не подбирать по одному MC11/MC13.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-fuel",
+      "scope": "MC07 vs MC11/MC13",
+      "text": "Сравнить фактическое давление и запрос; проверить фильтры, низкую подачу, жгут дозатора. CP3.3 и CP-MC не смешивать. Не вскрывать трубки высокого давления.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-turbo",
+      "scope": "MC07/MC11/MC13",
+      "text": "Уточнить модель турбокомпрессора, осмотреть патрубки и разъёмы, сравнить запрос/факт давления по штатному регламенту.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-amt",
+      "scope": "SITRAK/HOWO",
+      "text": "Сверить табличку КПП и TCM; не считать механическую коробку с КОМ электронным AMT.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-brakes",
+      "scope": "WABCO ABS vs EBS",
+      "text": "При критическом предупреждении остановиться безопасно. Идентифицировать установленный блок и его номер перед проверкой датчиков; ABS 4S/4M и EBS не взаимозаменяемы.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-lift",
+      "scope": "6x2",
+      "text": "Проверить установленное управление осью и пневмоподвеской; исключить нахождение под машиной без опор.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-retarder",
+      "scope": "AMT retarder option",
+      "text": "Уточнить наличие и изготовителя ретардера; читать его ошибки отдельно.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-hci",
+      "scope": "China VI P20DD",
+      "text": "Подтвердить наличие HCI, проверить показания датчика и состояние жгута по точной схеме; не запускать принудительную регенерацию при неустранённой неисправности.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-gas",
+      "scope": "CNG/LNG",
+      "text": "Не использовать дизельные процедуры давления и впрыска. При подозрении на утечку газа прекратить эксплуатацию, обратиться к специалисту.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "triage-hvac",
+      "scope": "HOWO display codes",
+      "text": "Разделять локальные коды панели, J1939 и P-коды; дождаться визуальной проверки документа и идентификации панели.",
+      "status": "GENERAL_TRIAGE"
+    }
+  ],
+  "conflicts": [
+    "Approval scope is not automatic live ECU compatibility; copied approval has no visible validity dates.",
+    "MC13.48-50 6x6 uses a different listed neutralizer from 6x2/6x4.",
+    "Dealer ZZ1316V553HE1 lists MC13.48-50 at 400 hp; excluded pending confirmation.",
+    "Dealer HOWO ZZ1167M621GE1 wheelbase 5300 conflicts with similar 6200 designation; keep source fact with flag.",
+    "Dealer gas filters do not establish full VIN fitment.",
+    "China VI HCI code data cannot be mapped to Euro V based on engine family alone.",
+    "HVAC screenshots failed; code 00 normal excluded from fault count."
+  ],
+  "limits": "No new verified DTC count, no live routes, no guessed pinouts, no main/VPS edit. Dedup against #528/#592 and existing Weichai data."
+}

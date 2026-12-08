@@ -65,7 +65,7 @@ const stubs={
    export const readNewOrderDraft=async()=>null;
    export const clearNewOrderDraft=()=>{};`,
  '../insurancePresentation.ts':`export function insurancePresentation(){return {tone:'ok',label:'готово',next:''};}
-   export function isOpenInsuranceRequest(){return false;}`,
+   export function isOpenInsuranceRequest(status){return !['completed','cancelled','rejected'].includes(status);}`,
  '../vehicleVisual.tsx':'export function VehiclePhotoLink(){return null;}',
  '../approvedVisuals.ts':'export const APPROVED_VISUALS={workspaceTruck:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="};',
  '../approvedEmptyScene.tsx':'export function ApprovedEmptyScene(){return null;}',
@@ -79,6 +79,9 @@ const b=await build({
    import React,{useState} from 'react';
    import {createRoot} from 'react-dom/client';
    import {Home,Orders,Garage,Profile} from './web/src/screens/client.tsx';
+   import {OrderVehiclePicker} from './web/src/screens/orderVehiclePicker.tsx';
+   const trucks=[{id:'truck-00000001',brand:'Scania',model:'R440',year:2012},{id:'truck-00000002',brand:'Scania',model:'R440',year:2012},{id:'truck-00000003',brand:'DAF',model:'XF',year:2020,plate:'А123ВС77'}];
+   function Picker(){const [id,setId]=useState(trucks[0].id);return <><OrderVehiclePicker vehicles={trucks} value={id} onChange={setId}/><output aria-label="Выбранный ID">{id||'manual'}</output></>;}
    window.__clientMock={calls:[],subs:[],user:null};
    function App(){
      const [view,setView]=useState({page:'home',user:'A'});
@@ -93,7 +96,7 @@ const b=await build({
      return view.page==='home'?<Home/>:
        view.page==='orders'?<Orders as="client"/>:
        view.page==='calendar'?<Orders as="client" calendarDate="2026-12-02" calendarPeriod="day"/>:
-       view.page==='garage'?<Garage/>:<Profile/>;
+       view.page==='garage'?<Garage/>:view.page==='picker'?<Picker/>:<Profile/>;
    }
    createRoot(document.getElementById('root')).render(<App/>);
  `},
@@ -199,8 +202,28 @@ try {
  await page.getByRole('button',{name:'Повторить загрузку транспорта'}).waitFor();
  await page.getByRole('button',{name:'Повторить загрузку транспорта'}).click();
  await wait('/api/vehicles','B',2);
- await answer('/api/vehicles','B',1,[]);
- await page.getByText('Ваш автопарк пока пуст').waitFor();
+ await answer('/api/vehicles','B',1,Array.from({length:31},(_,i)=>({id:'truck-'+i,brand:i===30?'Scania':'DAF',model:i===30?'R440':'XF',year:2018,plate:i===30?'А123ВС77':'Т'+String(i).padStart(3,'0')+'ММ77'})));
+ await page.getByText('Показано машин: 31 из 31').waitFor();
+ await wait('/api/vehicle-service-requests','B',2);
+ await answer('/api/vehicle-service-requests','B',1,[{id:'active-insurance-B',kind:'insurance',status:'sent_to_partner',insurance_stage:'received',vehicle_id:'truck-30',plate:'А123ВС77'}]);
+ const activeInsurance=page.getByRole('region',{name:'Активные страховые заявки'});
+ await activeInsurance.getByRole('link',{name:/Открыть заявку и предложения/}).waitFor();
+ if(await activeInsurance.getByRole('link').getAttribute('href')!=='#/insurance/request/active-insurance-B')throw Error('Active insurance link lost from collapsed garage');
+ const search=page.getByRole('searchbox',{name:'Найти машину'});
+ const historyReads=()=>page.evaluate(()=>window.__clientMock.calls.filter(x=>x.user==='B'&&x.path.startsWith('/api/vehicles/truck-')&&x.path.endsWith('/history')).length);
+ if(await historyReads()!==0)throw Error('Closed garage cards requested all vehicle histories');
+ await page.getByRole('button',{name:'Добавить машину',exact:true}).click();
+ await page.getByRole('button',{name:'Прицепы',exact:true}).click();
+ await search.fill('а123 вс77');
+ await page.getByText('Показано машин: 1 из 31').waitFor();
+ const truck=page.getByRole('button',{name:/Scania R440.*А123ВС77/});
+ await truck.click();await wait('/api/vehicles/truck-30/history','B',1);
+ if(await historyReads()!==1)throw Error('Opening one garage card loaded unrelated vehicle history');
+ await truck.click();await search.fill('Несуществующая');
+ await page.getByText('Машины по этому запросу не найдены.').waitFor();
+ await page.getByRole('button',{name:'Сбросить поиск'}).click();
+ await page.getByText('Показано машин: 31 из 31').waitFor();
+ if(await historyReads()!==1)throw Error('Clearing garage search triggered hidden histories');
 
  // Profile password fields are ephemeral, not shared across users.
  await nav('profile','A');
@@ -240,5 +263,29 @@ try {
  await page.getByText('Тягач, полуприцеп или сцепка').waitFor();
 
  if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
- console.log('PASS client Home, Orders, Calendar, Garage, Profile account scope and offline retries');
+ // Actual production picker, controlled by the parent exactly as in NewOrder.
+ for(const [width,height] of [[320,568],[1440,900]]){
+    await page.setViewportSize({width,height});
+    await nav('picker','B');
+    const select=page.getByRole('combobox',{name:'Машина для заявки'});
+    await select.waitFor();
+    const search=page.getByRole('searchbox',{name:'Поиск машины для заявки'});
+    const opts=await select.locator('option').allTextContents();
+    if(opts[0]===opts[1]||!opts[0].includes('00000001')||!opts[1].includes('00000002'))throw Error('Indistinguishable garage trucks');
+    await search.fill('А123ВС77');
+    if(await select.inputValue()!=='truck-00000001')throw Error('Search silently changed selected truck');
+    await select.selectOption('truck-00000003');
+    if(await select.inputValue()!=='truck-00000003')throw Error('Plate search selected wrong truck');
+    await search.fill('несуществующая машина');
+    await page.getByText('Машины по этому запросу не найдены.',{exact:false}).waitFor();
+    if(await select.inputValue()!=='truck-00000003')throw Error('Empty search cleared current truck');
+    await select.selectOption('');
+    if(await select.inputValue()!=='')throw Error('Manual vehicle choice unavailable');
+    await search.fill('scania 2012');
+    await select.selectOption('truck-00000002');
+    if(await select.inputValue()!=='truck-00000002')throw Error('Duplicate truck resolved to wrong ID');
+    await nav('profile','B');
+    await select.waitFor({state:'detached'});
+ }
+ console.log('PASS client Home, Orders, Calendar, Garage, Profile account scope, vehicle picker and offline retries');
 } finally {await browser.close();}

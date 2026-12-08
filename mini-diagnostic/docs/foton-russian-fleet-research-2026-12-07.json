@@ -1,0 +1,954 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "issue": 394,
+  "master": 432,
+  "publication": false,
+  "rights": "Original paraphrased facts, source pointers, and generic triage; rights/applicability review before import. No images or manual copies.",
+  "sources": {
+    "s35pdf": {
+      "url": "https://aumark-trucks.ru/upload/iblock/613/gruj951if3y9mvbrhfg0dw712p8n0ydh.pdf#page=1",
+      "locator": "2026-07 brochure page 1 visually checked"
+    },
+    "s35": {
+      "url": "https://aumark-trucks.ru/models/light-duty-trucks/aumark-s35/",
+      "locator": "BJ1038 detailed table and header"
+    },
+    "s85": {
+      "url": "https://aumark-trucks.ru/models/light-duty-trucks/aumark-s85/",
+      "locator": "configuration and engine/transmission tables"
+    },
+    "s100": {
+      "url": "https://aumark-trucks.ru/models/light-duty-trucks/aumark-s100/",
+      "locator": "three wheelbases and engine/transmission tables"
+    },
+    "s120": {
+      "url": "https://foton-gas36.ru/sites/default/files/2024-05/aumark_s120.pdf#page=1",
+      "locator": "BJ1128V brochure page 1 visually checked"
+    },
+    "s120web": {
+      "url": "https://aumark-trucks.ru/models/light-duty-trucks/aumark-s120/",
+      "locator": "header and specifications"
+    },
+    "m12": {
+      "url": "https://aumark-trucks.ru/models/medium-duty-trucks/foton-m12/",
+      "locator": "technical specification"
+    },
+    "m18": {
+      "url": "https://aumark-trucks.ru/models/medium-duty-trucks/foton-m18/",
+      "locator": "technical specification, nine columns with six distinct wheelbases"
+    },
+    "d12": {
+      "url": "https://aumark-trucks.ru/models/medium-duty-trucks/foton-d12/",
+      "locator": "technical specification"
+    },
+    "d18": {
+      "url": "https://aumark-trucks.ru/models/medium-duty-trucks/foton-d18/",
+      "locator": "technical specification"
+    },
+    "est": {
+      "url": "https://ttmavto62.ru/wp-content/uploads/2024/10/auman.pdf",
+      "locator": "pages 1–2 visually checked; six configurations"
+    },
+    "r": {
+      "url": "https://galaxy-trucks.ru/models/foton-r/",
+      "locator": "three 1846/1849 configuration tables"
+    },
+    "galaxy": {
+      "url": "https://galaxy-trucks.ru/models/galaxy/",
+      "locator": "four 1852/1856 configurations"
+    },
+    "recall": {
+      "url": "https://galaxy-trucks.ru/news/foton-galaxy-vozvrashchaetsya-na-rynok-rosstandart-proinformiroval-o-nachale-otzyvnoy-kampanii-na-77/",
+      "locator": "22.05.2026 distributor release; 775 unregistered stock vehicles"
+    }
+  },
+  "rows": [
+    {
+      "id": "foton-s35-bj1038-202607",
+      "market": "RU",
+      "family": "Aumark S35",
+      "variant": "BJ1038 / brochure 2026-07",
+      "source": [
+        "s35pdf",
+        "s35"
+      ],
+      "facts": {
+        "engine": "ISF2.8s5148T",
+        "cc": 2780,
+        "cylinders": 4,
+        "powerKw": 103,
+        "torqueNm": 345,
+        "gearbox": "5S368",
+        "gvwKg": 3500,
+        "wheelbaseMm": 3360,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic dual-circuit; disc/disc; ABS/ESP"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-s85-3360",
+      "market": "RU",
+      "family": "Aumark S85",
+      "variant": "3360 mm",
+      "source": [
+        "s85"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "cc": 3760,
+        "cylinders": 4,
+        "powerKw": 112,
+        "torqueNm": 491,
+        "gearbox": "EcoLite 6S500",
+        "gvwKgSource": "7900–8500",
+        "wheelbaseMm": 3360,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR; EGR explicitly listed on S85 only in this extraction"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-s85-3800",
+      "market": "RU",
+      "family": "Aumark S85",
+      "variant": "3800 mm",
+      "source": [
+        "s85"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "cc": 3760,
+        "cylinders": 4,
+        "powerKw": 112,
+        "torqueNm": 491,
+        "gearbox": "EcoLite 6S500",
+        "gvwKgSource": "7900–8500",
+        "wheelbaseMm": 3800,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR; EGR explicitly listed on S85 only in this extraction"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-s100-3800",
+      "market": "RU",
+      "family": "Aumark S100",
+      "variant": "3800 mm",
+      "source": [
+        "s100"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "cc": 3760,
+        "cylinders": 4,
+        "powerKw": 112,
+        "torqueNm": 491,
+        "gearbox": "EcoLite 6S500",
+        "gvwKgSource": "10000",
+        "wheelbaseMm": 3800,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR; EGR explicitly listed on S85 only in this extraction"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-s100-4200",
+      "market": "RU",
+      "family": "Aumark S100",
+      "variant": "4200 mm",
+      "source": [
+        "s100"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "cc": 3760,
+        "cylinders": 4,
+        "powerKw": 112,
+        "torqueNm": 491,
+        "gearbox": "EcoLite 6S500",
+        "gvwKgSource": "10000",
+        "wheelbaseMm": 4200,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR; EGR explicitly listed on S85 only in this extraction"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-s100-4500",
+      "market": "RU",
+      "family": "Aumark S100",
+      "variant": "4500 mm",
+      "source": [
+        "s100"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "cc": 3760,
+        "cylinders": 4,
+        "powerKw": 112,
+        "torqueNm": 491,
+        "gearbox": "EcoLite 6S500",
+        "gvwKgSource": "10000",
+        "wheelbaseMm": 4500,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR; EGR explicitly listed on S85 only in this extraction"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-s120-4700",
+      "market": "RU",
+      "family": "Aumark S120",
+      "variant": "BJ1128V / 4700 mm",
+      "source": [
+        "s120",
+        "s120web"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5168",
+        "cc": 3760,
+        "cylinders": 4,
+        "powerKw": 122,
+        "torqueNm": 592,
+        "gearbox": "ZF 6S600",
+        "gvwKg": 11990,
+        "wheelbaseMm": 4700,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic; front disc, rear drum"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-s120-5200",
+      "market": "RU",
+      "family": "Aumark S120",
+      "variant": "BJ1128V / 5200 mm",
+      "source": [
+        "s120",
+        "s120web"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5168",
+        "cc": 3760,
+        "cylinders": 4,
+        "powerKw": 122,
+        "torqueNm": 592,
+        "gearbox": "ZF 6S600",
+        "gvwKg": 11990,
+        "wheelbaseMm": 5200,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic; front disc, rear drum"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-m12-5150",
+      "market": "RU",
+      "family": "M12",
+      "variant": "5150 mm",
+      "source": [
+        "m12"
+      ],
+      "facts": {
+        "engine": "ISF4.5S5210",
+        "cc": 4460,
+        "cylinders": 4,
+        "powerKw": 154,
+        "torqueNm": 760,
+        "gearbox": "6S1000",
+        "gvwKg": 11990,
+        "wheelbaseMm": 5150,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-d12-5150",
+      "market": "RU",
+      "family": "D12",
+      "variant": "5150 mm",
+      "source": [
+        "d12"
+      ],
+      "facts": {
+        "engine": "ISF4.5S5210",
+        "cc": 4460,
+        "cylinders": 4,
+        "powerKw": 154,
+        "torqueNm": 760,
+        "gearbox": "6S1000",
+        "gvwKg": 11990,
+        "wheelbaseMm": 5150,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-m18-3800",
+      "market": "RU",
+      "family": "M18",
+      "variant": "3800 mm",
+      "source": [
+        "m18"
+      ],
+      "facts": {
+        "engine": "ISD270 50",
+        "cc": 6700,
+        "cylinders": 6,
+        "powerKw": 192,
+        "torqueNm": 956,
+        "gearbox": "FAST 8JS118TA-B",
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC/ASR",
+        "rearSuspension": "air",
+        "wheelbaseMm": 3800
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-m18-4200",
+      "market": "RU",
+      "family": "M18",
+      "variant": "4200 mm",
+      "source": [
+        "m18"
+      ],
+      "facts": {
+        "engine": "ISD270 50",
+        "cc": 6700,
+        "cylinders": 6,
+        "powerKw": 192,
+        "torqueNm": 956,
+        "gearbox": "FAST 8JS118TA-B",
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC/ASR",
+        "rearSuspension": "air",
+        "wheelbaseMm": 4200
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-m18-4800",
+      "market": "RU",
+      "family": "M18",
+      "variant": "4800 mm",
+      "source": [
+        "m18"
+      ],
+      "facts": {
+        "engine": "ISD270 50",
+        "cc": 6700,
+        "cylinders": 6,
+        "powerKw": 192,
+        "torqueNm": 956,
+        "gearbox": "FAST 8JS118TA-B",
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC/ASR",
+        "rearSuspension": "air",
+        "wheelbaseMm": 4800
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-m18-5150",
+      "market": "RU",
+      "family": "M18",
+      "variant": "5150 mm",
+      "source": [
+        "m18"
+      ],
+      "facts": {
+        "engine": "ISD270 50",
+        "cc": 6700,
+        "cylinders": 6,
+        "powerKw": 192,
+        "torqueNm": 956,
+        "gearbox": "FAST 8JS118TA-B",
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC/ASR",
+        "rearSuspension": "air",
+        "wheelbaseMm": 5150
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-m18-5750",
+      "market": "RU",
+      "family": "M18",
+      "variant": "5750 mm",
+      "source": [
+        "m18"
+      ],
+      "facts": {
+        "engine": "ISD270 50",
+        "cc": 6700,
+        "cylinders": 6,
+        "powerKw": 192,
+        "torqueNm": 956,
+        "gearbox": "FAST 8JS118TA-B",
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC/ASR",
+        "rearSuspension": "air",
+        "wheelbaseMm": 5750
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-m18-6100",
+      "market": "RU",
+      "family": "M18",
+      "variant": "6100 mm",
+      "source": [
+        "m18"
+      ],
+      "facts": {
+        "engine": "ISD270 50",
+        "cc": 6700,
+        "cylinders": 6,
+        "powerKw": 192,
+        "torqueNm": 956,
+        "gearbox": "FAST 8JS118TA-B",
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC/ASR",
+        "rearSuspension": "air",
+        "wheelbaseMm": 6100
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-d18-spec",
+      "market": "RU",
+      "family": "D18",
+      "variant": "manufacturer listed chassis family",
+      "source": [
+        "d18"
+      ],
+      "facts": {
+        "engine": "ISD270 50",
+        "cc": 6700,
+        "cylinders": 6,
+        "powerKw": 192,
+        "torqueNm": 956,
+        "gearbox": "FAST 8JS118TA-B",
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic drum/drum; ABS/ESC/ASR",
+        "rearSuspension": "air"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-est-1841-mt",
+      "market": "RU",
+      "family": "Auman EST A",
+      "variant": "1841 MT",
+      "source": [
+        "est"
+      ],
+      "facts": {
+        "engine": "ISG12e5410",
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKw": 308,
+        "torqueNm": 2100,
+        "gearbox": "ZF 16S2230TD",
+        "gvwKg": 18000,
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "boardNominalV": 24,
+        "brakes": "pneumatic disc/disc; ABS/ASR/ESP",
+        "rearSuspension": "air"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-est-1841-amt",
+      "market": "RU",
+      "family": "Auman EST A",
+      "variant": "1841 AMT",
+      "source": [
+        "est"
+      ],
+      "facts": {
+        "engine": "ISG12e5410",
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKw": 308,
+        "torqueNm": 2100,
+        "gearbox": "ZF 12TX2420TD",
+        "gvwKg": 18000,
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "boardNominalV": 24,
+        "brakes": "pneumatic disc/disc; ABS/ASR/ESP",
+        "rearSuspension": "air"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-est-1844-mt",
+      "market": "RU",
+      "family": "Auman EST A",
+      "variant": "1844 MT",
+      "source": [
+        "est"
+      ],
+      "facts": {
+        "engine": "ISG12e5440",
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKw": 331,
+        "torqueNm": 2200,
+        "gearbox": "ZF 16S2230TD",
+        "gvwKg": 18000,
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "boardNominalV": 24,
+        "brakes": "pneumatic disc/disc; ABS/ASR/ESP",
+        "rearSuspension": "air"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-est-1844-amt",
+      "market": "RU",
+      "family": "Auman EST A",
+      "variant": "1844 AMT",
+      "source": [
+        "est"
+      ],
+      "facts": {
+        "engine": "ISG12e5440",
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKw": 331,
+        "torqueNm": 2200,
+        "gearbox": "ZF 12TX2420TD",
+        "gvwKg": 18000,
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "boardNominalV": 24,
+        "brakes": "pneumatic disc/disc; ABS/ASR/ESP",
+        "rearSuspension": "air"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-est-1846-mt",
+      "market": "RU",
+      "family": "Auman EST A",
+      "variant": "1846 MT",
+      "source": [
+        "est"
+      ],
+      "facts": {
+        "engine": "ISG12e5460",
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKw": 346,
+        "torqueNm": 2193,
+        "gearbox": "ZF 16S2230TD",
+        "gvwKg": 18000,
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "boardNominalV": 24,
+        "brakes": "pneumatic disc/disc; ABS/ASR/ESP",
+        "rearSuspension": "air"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-est-1846-amt",
+      "market": "RU",
+      "family": "Auman EST A",
+      "variant": "1846 AMT",
+      "source": [
+        "est"
+      ],
+      "facts": {
+        "engine": "ISG12e5460",
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKw": 346,
+        "torqueNm": 2193,
+        "gearbox": "ZF 12TX2420TD",
+        "gvwKg": 18000,
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "boardNominalV": 24,
+        "brakes": "pneumatic disc/disc; ABS/ASR/ESP",
+        "rearSuspension": "air"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-r-1846-high",
+      "market": "RU",
+      "family": "Foton R",
+      "variant": "1846 AMT high floor / 4189SLFKA-B2TA05",
+      "source": [
+        "r"
+      ],
+      "facts": {
+        "engine": "ISGe5-460",
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKwSource": 330,
+        "torqueNm": 2300,
+        "gearbox": "12TX2420TD",
+        "gvwKg": 18000,
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-r-1846-low",
+      "market": "RU",
+      "family": "Foton R",
+      "variant": "1846 AMT low floor",
+      "source": [
+        "r"
+      ],
+      "facts": {
+        "engine": "ISGe5-460",
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKwSource": 330,
+        "torqueNm": 2300,
+        "gearbox": "12TX2420TD",
+        "emissions": "Euro V",
+        "aftertreatment": "SCR"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-r-1849",
+      "market": "RU",
+      "family": "Foton R",
+      "variant": "1849 AMT",
+      "source": [
+        "r"
+      ],
+      "facts": {
+        "cc": 11800,
+        "cylinders": 6,
+        "powerKw": 359,
+        "torqueNm": 2300,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-galaxy-1852-standard",
+      "market": "RU",
+      "family": "Galaxy BJ4189S",
+      "variant": "1852 AMT",
+      "source": [
+        "galaxy"
+      ],
+      "facts": {
+        "engine": "X13NS5-520",
+        "cc": 12900,
+        "cylinders": 6,
+        "gearboxType": "12 AMT",
+        "gearbox": "12TX2620TD",
+        "retarderPtoOption": false,
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-galaxy-1852-retarder-pto",
+      "market": "RU",
+      "family": "Galaxy BJ4189S",
+      "variant": "1852 AMT retarder + PTO",
+      "source": [
+        "galaxy"
+      ],
+      "facts": {
+        "engine": "X13NS5-520",
+        "cc": 12900,
+        "cylinders": 6,
+        "gearboxType": "12 AMT",
+        "gearbox": "12TX2620TD",
+        "retarderPtoOption": true,
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-galaxy-1856-standard",
+      "market": "RU",
+      "family": "Galaxy BJ4189S",
+      "variant": "1856 AMT",
+      "source": [
+        "galaxy"
+      ],
+      "facts": {
+        "engine": "X13NS5-560",
+        "cc": 12900,
+        "cylinders": 6,
+        "gearboxType": "12 AMT",
+        "retarderPtoOption": false,
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "foton-galaxy-1856-retarder-pto",
+      "market": "RU",
+      "family": "Galaxy BJ4189S",
+      "variant": "1856 AMT retarder + PTO",
+      "source": [
+        "galaxy"
+      ],
+      "facts": {
+        "engine": "X13NS5-560",
+        "cc": 12900,
+        "cylinders": 6,
+        "gearboxType": "12 AMT",
+        "retarderPtoOption": true,
+        "gvwKg": 18000,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    }
+  ],
+  "conflicts": [
+    {
+      "family": "S35",
+      "source": [
+        "s35pdf",
+        "s35"
+      ],
+      "note": "2026 brochure 103 kW/345 Nm, site detailed table 110 kW/450 Nm for same engine designation; do not infer calibration; confirm label/ECU calibration."
+    },
+    {
+      "family": "S85/S100",
+      "source": [
+        "s85",
+        "s100"
+      ],
+      "note": "112 kW/152 hp in detailed table; headers/prose report 154/158 hp; no inference."
+    },
+    {
+      "family": "S120",
+      "source": [
+        "s120",
+        "s120web"
+      ],
+      "note": "122 kW/166 hp in detailed brochure vs 168 hp headline; brochure also has conflicting front axle rating; no diagnostic limits derived."
+    }
+  ],
+  "repairCards": [
+    {
+      "id": "engine-ident",
+      "scope": "All models",
+      "text": "Перед выбором DTC сверить шильдик двигателя, ESN и идентификатор ЭБУ/калибровки; название машины не подтверждает CM-платформу.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "rail-pressure",
+      "scope": "ISF / ISD / ISG / X13",
+      "text": "При недостаточном давлении сравнить заданное и фактическое давление, состояние фильтров, подачу топлива и наличие воздуха. Не разъединять трубки высокого давления; точные нормы только по ESN.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "boost",
+      "scope": "Turbo diesel",
+      "text": "Сопоставить давление наддува с заданным при разрешённом режиме, осмотреть патрубки и разъёмы при остановленном моторе. Не заменять турбину только по коду.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "scr",
+      "scope": "Euro V SCR-equipped variants",
+      "text": "Проверить идентификацию системы, качество реагента по методике изготовителя, разъёмы датчиков NOx и температуры, видимые утечки; не запускать принудительное дозирование без штатного регламента.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "egr",
+      "scope": "S85 specification",
+      "text": "Уточнить наличие EGR по комплектации; сравнить команду и обратную связь, не переносить карту EGR на все ISF3.8.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "amt",
+      "scope": "EST A AMT / Foton R / Galaxy",
+      "text": "Проверить номер КПП и ЭБУ, питание, ошибки двигателя и трансмиссии, давление воздуха по штатному прибору; калибровки сцепления только по процедуре изготовителя.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "manual",
+      "scope": "EST A MT / S/M/D mechanical",
+      "text": "Не обещать электронный TCM лишь по наличию КПП; сначала установить, есть ли отдельный блок или только датчики.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "abs",
+      "scope": "Pneumatic brakes",
+      "text": "При красном предупреждении или падении давления прекратить движение в безопасном месте; мастер читает блок тормозов, проверяет состояние жгута и датчиков по точному номеру ABS/EBS. Не подавать питание на неизвестные контакты.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "air-suspension",
+      "scope": "M18/D18/EST A",
+      "text": "Проверить фактическое исполнение системы регулирования уровня, утечки и коды установленного блока; не работать под неподпёртой пневмоподвеской.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "retarder",
+      "scope": "Galaxy option",
+      "text": "Уточнить наличие ретардера по фактической комплектации и номеру КПП; диагностировать отдельно от базовой AMT.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "power",
+      "scope": "EST A brochure only",
+      "text": "24 В — номинал бортовой сети, не напряжение любого диагностического контакта; сверить схему и предохранители до подключения.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    },
+    {
+      "id": "unknown",
+      "scope": "All models",
+      "text": "При отсутствии точной схемы сохранить код, источник, ЭБУ, версию и данные сеанса; не подставлять распиновку по похожей модели.",
+      "status": "GENERAL_TRIAGE_NOT_OEM_PROCEDURE",
+      "numericDiagnosticLimits": null,
+      "pinout": null
+    }
+  ],
+  "recall": {
+    "id": "foton-galaxy-20260522",
+    "scope": "775 незарегистрированных складских машин согласно сообщению дистрибьютора; VIN-проверка обязательна",
+    "source": "recall",
+    "checks": [
+      "боковые световозвращатели",
+      "табличка изготовителя",
+      "калибровка ручного тормоза у дилера",
+      "герметичность впускного патрубка турбокомпрессора",
+      "активация экстренного вызова"
+    ],
+    "notDtc": true,
+    "vinCheck": "https://easy.gost.ru/"
+  },
+  "limits": "No new DTC definitions; no automatic ECU assignment, live routes or pinouts. Chassis wheelbase variants are not unique diagnostic profiles. M/D model names retained separately without claiming different ECUs. Compare #528 and #592 before production import."
+}

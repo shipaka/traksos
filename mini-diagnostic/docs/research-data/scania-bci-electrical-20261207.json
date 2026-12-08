@@ -1,0 +1,1578 @@
+{
+  "schema": "research_only_not_importable",
+  "brand": "Scania",
+  "system": "BCI/bodywork electrical",
+  "scope": "UK OEM guide 2019 and listed official references; exact chassis, VIN configuration and rights must be reviewed before import",
+  "publish": false,
+  "active_commands": false,
+  "dtc_definitions": [],
+  "sources": [
+    {
+      "id": "UK19",
+      "url": "https://bodybuilder.scania.com/content/dam/bodybuilder/tbb-files/uk/quick-reference-guides/Bodybuilder_Quick_Reference_Guide_-_Electrical.pdf",
+      "edition": "2019-10-24",
+      "visualPages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "PARTS",
+      "url": "https://bodybuilder.scania.com/content/dam/bodybuilder/tbb-files/scania-parts-for-bodybuilding/Electrical_system.pdf",
+      "edition": "undated in document",
+      "visualPages": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "GEN",
+      "url": "https://bodybuilder.scania.com/trucks/en/tools-and-services/electric-configuration.html"
+    },
+    {
+      "id": "CAN",
+      "url": "https://bodybuilder.scania.com/trucks/en/tools-and-services/electric-configuration/logikscheman-foer-bict/reglering-av-motorvarvtal-med-can.html"
+    },
+    {
+      "id": "TERM",
+      "url": "https://bodybuilder.scania.com/trucks/en/help/searching-for-information/terms-and-abbreviations.html"
+    },
+    {
+      "id": "RMI",
+      "url": "https://www.scania.com/group/en/home/products-and-services/services/rmi/diagnostics.html"
+    }
+  ],
+  "facts": [
+    {
+      "id": "UK19:C494",
+      "source": "UK19",
+      "page": 1,
+      "key": "C494",
+      "ru": "Разъём консоли надстройки; переход к рамному жгуту.",
+      "publish": false
+    },
+    {
+      "id": "UK19:C486",
+      "source": "UK19",
+      "page": 1,
+      "key": "C486",
+      "ru": "7-контактный разъём за передним левым колесом; варианты 2411E/F.",
+      "publish": false
+    },
+    {
+      "id": "UK19:C487",
+      "source": "UK19",
+      "page": 1,
+      "key": "C487",
+      "ru": "7-контактный разъём за передним левым колесом; варианты 2411B/E/F.",
+      "publish": false
+    },
+    {
+      "id": "UK19:C488",
+      "source": "UK19",
+      "page": 1,
+      "key": "C488",
+      "ru": "7-контактный разъём за передним левым колесом; вариант 2411F.",
+      "publish": false
+    },
+    {
+      "id": "UK19:2411B",
+      "source": "UK19",
+      "page": 1,
+      "key": "2411B",
+      "ru": "1 разъём C487",
+      "publish": false
+    },
+    {
+      "id": "UK19:2411E",
+      "source": "UK19",
+      "page": 1,
+      "key": "2411E",
+      "ru": "2 разъёма C486/C487",
+      "publish": false
+    },
+    {
+      "id": "UK19:2411F",
+      "source": "UK19",
+      "page": 1,
+      "key": "2411F",
+      "ru": "3 разъёма C486/C487/C488",
+      "publish": false
+    },
+    {
+      "id": "UK19:3023A",
+      "source": "UK19",
+      "page": 1,
+      "key": "3023A",
+      "ru": "Удлинитель 2 м",
+      "publish": false
+    },
+    {
+      "id": "UK19:3023D",
+      "source": "UK19",
+      "page": 1,
+      "key": "3023D",
+      "ru": "Удлинитель 8 м",
+      "publish": false
+    },
+    {
+      "id": "UK19:3023C",
+      "source": "UK19",
+      "page": 1,
+      "key": "3023C",
+      "ru": "Удлинитель 12 м",
+      "publish": false
+    },
+    {
+      "id": "UK19:P9",
+      "source": "UK19",
+      "page": 2,
+      "key": "P9",
+      "ru": "Общий предел нагрузки 90 А; не номинал одного предохранителя.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P9 F7–F12",
+      "source": "UK19",
+      "page": 2,
+      "key": "P9 F7–F12",
+      "ru": "Клемма 15; суммарно до 30 А.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P9 F1–F6",
+      "source": "UK19",
+      "page": 2,
+      "key": "P9 F1–F6",
+      "ru": "Клемма 30; суммарно до 60 А.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P11",
+      "source": "UK19",
+      "page": 2,
+      "key": "P11",
+      "ru": "Силовой блок за передним левым колесом между АКБ и крылом.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P11.F",
+      "source": "UK19",
+      "page": 2,
+      "key": "P11.F",
+      "ru": "Предел точки 250 А, предохранитель надстройки определяется проектом, не установлен заводом.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P11.G",
+      "source": "UK19",
+      "page": 2,
+      "key": "P11.G",
+      "ru": "Резервная точка надстройки при наличии свободного места; индивидуальный номинал не указан.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P11.J",
+      "source": "UK19",
+      "page": 2,
+      "key": "P11.J",
+      "ru": "Резервная точка надстройки при наличии свободного места; индивидуальный номинал не указан.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P11.K",
+      "source": "UK19",
+      "page": 2,
+      "key": "P11.K",
+      "ru": "Резервная точка надстройки при наличии свободного места; индивидуальный номинал не указан.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P11.L",
+      "source": "UK19",
+      "page": 2,
+      "key": "P11.L",
+      "ru": "Резервная точка надстройки при наличии свободного места; индивидуальный номинал не указан.",
+      "publish": false
+    },
+    {
+      "id": "UK19:P11.M",
+      "source": "UK19",
+      "page": 2,
+      "key": "P11.M",
+      "ru": "Резервная точка надстройки при наличии свободного места; индивидуальный номинал не указан.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G46",
+      "source": "UK19",
+      "page": 3,
+      "key": "G46",
+      "ru": "Масса надстройки: внутренняя сторона левого лонжерона за аккумуляторным ящиком.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G47",
+      "source": "UK19",
+      "page": 3,
+      "key": "G47",
+      "ru": "Масса надстройки: внутренняя сторона левого лонжерона за задней парой колёс.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G32",
+      "source": "UK19",
+      "page": 3,
+      "key": "G32",
+      "ru": "Штатная масса аккумулятора; не предназначена для присоединения надстройки.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G70",
+      "source": "UK19",
+      "page": 3,
+      "key": "G70",
+      "ru": "Масса консоли надстройки; предел 90 А.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G1",
+      "source": "UK19",
+      "page": 3,
+      "key": "G1",
+      "ru": "За приборной панелью; предел одной колодки 6,4 А, общий пяти 32 А.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G2",
+      "source": "UK19",
+      "page": 3,
+      "key": "G2",
+      "ru": "За приборной панелью; предел одной колодки 6,4 А, общий пяти 32 А.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G3",
+      "source": "UK19",
+      "page": 3,
+      "key": "G3",
+      "ru": "За приборной панелью; предел одной колодки 6,4 А, общий пяти 32 А.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G64",
+      "source": "UK19",
+      "page": 3,
+      "key": "G64",
+      "ru": "Верхняя полка кабины; предел одной колодки 6,4 А, общий пяти 32 А.",
+      "publish": false
+    },
+    {
+      "id": "UK19:G65",
+      "source": "UK19",
+      "page": 3,
+      "key": "G65",
+      "ru": "Верхняя полка кабины; предел одной колодки 6,4 А, общий пяти 32 А.",
+      "publish": false
+    },
+    {
+      "id": "UK19:C450-1",
+      "source": "UK19",
+      "page": 4,
+      "key": "C450-1",
+      "ru": "Рамный разъём габаритов; с 2017-03-03; 7/8 сигнал +24 В, 16 масса, сечение от 0,75 мм².",
+      "publish": false
+    },
+    {
+      "id": "UK19:C450-2",
+      "source": "UK19",
+      "page": 4,
+      "key": "C450-2",
+      "ru": "Рамный разъём габаритов; с 2017-03-03; 7/8 сигнал +24 В, 16 масса, сечение от 0,75 мм².",
+      "publish": false
+    },
+    {
+      "id": "UK19:C489:13",
+      "source": "UK19",
+      "page": 4,
+      "key": "C489:13",
+      "ru": "Габариты в описанной конфигурации 7176Z + 2411 + 3023, не универсальная распиновка.",
+      "publish": false
+    },
+    {
+      "id": "UK19:7176Z",
+      "source": "UK19",
+      "page": 4,
+      "key": "7176Z",
+      "ru": "Без функции указателя поворота в боковых габаритах.",
+      "publish": false
+    },
+    {
+      "id": "UK19:1858746",
+      "source": "UK19",
+      "page": 5,
+      "key": "1858746",
+      "ru": "Y-жгут дополнительных задних фонарей; сверить нагрузку и применимость.",
+      "publish": false
+    },
+    {
+      "id": "UK19:1330A",
+      "source": "UK19",
+      "page": 6,
+      "key": "1330A",
+      "ru": "Заводские проблесковые маяки",
+      "publish": false
+    },
+    {
+      "id": "UK19:1330B",
+      "source": "UK19",
+      "page": 6,
+      "key": "1330B",
+      "ru": "Подготовка под маяки",
+      "publish": false
+    },
+    {
+      "id": "UK19:3024A",
+      "source": "UK19",
+      "page": 6,
+      "key": "3024A",
+      "ru": "Жгут функций надстройки верхней полки кабины",
+      "publish": false
+    },
+    {
+      "id": "UK19:BCI",
+      "source": "UK19",
+      "page": 7,
+      "key": "BCI",
+      "ru": "Связь шасси и надстройки, внутренняя CAN отделена от внешней; конфигурация индивидуальна.",
+      "publish": false
+    },
+    {
+      "id": "UK19:C259",
+      "source": "UK19",
+      "page": 7,
+      "key": "C259",
+      "ru": "Конфигурируемый интерфейс BCI; назначение входов не выводить по номеру контакта.",
+      "publish": false
+    },
+    {
+      "id": "UK19:C493",
+      "source": "UK19",
+      "page": 7,
+      "key": "C493",
+      "ru": "Интерфейс BCI; назначение сигналов зависит от BICT.",
+      "publish": false
+    },
+    {
+      "id": "UK19:BICT",
+      "source": "UK19",
+      "page": 7,
+      "key": "BICT",
+      "ru": "Проверить назначение физических входов/выходов, активный уровень, задержки и разрешающие условия.",
+      "publish": false
+    },
+    {
+      "id": "UK19:3966C",
+      "source": "UK19",
+      "page": 8,
+      "key": "3966C",
+      "ru": "Подготовка гидроборта",
+      "publish": false
+    },
+    {
+      "id": "UK19:S132",
+      "source": "UK19",
+      "page": 8,
+      "key": "S132",
+      "ru": "Разрешение гидроборта",
+      "publish": false
+    },
+    {
+      "id": "UK19:S152",
+      "source": "UK19",
+      "page": 8,
+      "key": "S152",
+      "ru": "Освещение кузова",
+      "publish": false
+    },
+    {
+      "id": "UK19:3888A",
+      "source": "UK19",
+      "page": 8,
+      "key": "3888A",
+      "ru": "Информация надстройки в ICL",
+      "publish": false
+    },
+    {
+      "id": "UK19:G54",
+      "source": "UK19",
+      "page": 8,
+      "key": "G54",
+      "ru": "Точка массы гидроборта в приведённой конфигурации",
+      "publish": false
+    },
+    {
+      "id": "UK19:C152",
+      "source": "UK19",
+      "page": 8,
+      "key": "C152",
+      "ru": "Разъём массы гидроборта; уточнить жгут",
+      "publish": false
+    },
+    {
+      "id": "UK19:C157",
+      "source": "UK19",
+      "page": 8,
+      "key": "C157",
+      "ru": "Разъём питания гидроборта; уточнить жгут",
+      "publish": false
+    },
+    {
+      "id": "UK19:C158",
+      "source": "UK19",
+      "page": 8,
+      "key": "C158",
+      "ru": "Разъём подготовки гидроборта; назначение контактов не дано",
+      "publish": false
+    },
+    {
+      "id": "UK19:C159",
+      "source": "UK19",
+      "page": 8,
+      "key": "C159",
+      "ru": "Разъём управления гидробортом; уточнить жгут",
+      "publish": false
+    },
+    {
+      "id": "UK19:7PIN-LIGHT",
+      "source": "UK19",
+      "page": 9,
+      "key": "7PIN-LIGHT",
+      "ru": "Световая розетка для прицепа 3,5 т без тормозного интерфейса; НЕ ISO 7638, не диагностический порт.",
+      "publish": false
+    },
+    {
+      "id": "GEN:9742A",
+      "source": "GEN",
+      "key": "9742A",
+      "ru": "Электросистема поколения 6; совместимость SWS/VCI4 по OEM.",
+      "publish": false
+    },
+    {
+      "id": "GEN:9742B",
+      "source": "GEN",
+      "key": "9742B",
+      "ru": "Киберзащищённое поколение 7; OEM указывает SWS/VCI4. Не считать Autocom подтверждённым.",
+      "publish": false
+    },
+    {
+      "id": "TERM:BCI-DATE",
+      "source": "TERM",
+      "key": "BCI-DATE",
+      "ru": "BCI в конфигурациях BWE с 17.11.2014; не переносить дату на все машины.",
+      "publish": false
+    },
+    {
+      "id": "CAN:C493:3",
+      "source": "CAN",
+      "key": "C493:3",
+      "ru": "Внешний CAN, low по тексту OEM; полная пара требует отдельной сверки.",
+      "publish": false
+    },
+    {
+      "id": "CAN:C493:4",
+      "source": "CAN",
+      "key": "C493:4",
+      "ru": "В тексте OEM повторно low; конфликт, полярность не определена, подключение запрещено по этой записи.",
+      "publish": false
+    },
+    {
+      "id": "RMI:DIAGNOSTIC-TOOLS",
+      "source": "RMI",
+      "key": "DIAGNOSTIC-TOOLS",
+      "ru": "Средства диагностики зависят от поколения и поставщика блока; отсутствие связи не доказывает неисправность ЭБУ.",
+      "publish": false
+    }
+  ],
+  "parts": [
+    {
+      "id": "PARTS:1726454",
+      "source": "PARTS",
+      "page": 1,
+      "number": "1726454",
+      "ru": "C486 ответная часть",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1726452",
+      "source": "PARTS",
+      "page": 1,
+      "number": "1726452",
+      "ru": "C487 ответная часть",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1726453",
+      "source": "PARTS",
+      "page": 1,
+      "number": "1726453",
+      "ru": "C488 ответная часть",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2170965",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2170965",
+      "ru": "C486 удлинитель 2 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2170966",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2170966",
+      "ru": "C486 удлинитель 8 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2170967",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2170967",
+      "ru": "C486 удлинитель 12 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2840491",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2840491",
+      "ru": "C487 удлинитель 2 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2840492",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2840492",
+      "ru": "C487 удлинитель 8 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2840493",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2840493",
+      "ru": "C487 удлинитель 12 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2170962",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2170962",
+      "ru": "C488 удлинитель 2 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2170963",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2170963",
+      "ru": "C488 удлинитель 8 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2170964",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2170964",
+      "ru": "C488 удлинитель 12 м",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815670",
+      "source": "PARTS",
+      "page": 1,
+      "number": "815670",
+      "ru": "Контакт 0,5–1 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815693",
+      "source": "PARTS",
+      "page": 1,
+      "number": "815693",
+      "ru": "Плоский контакт 0,5–1 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815695",
+      "source": "PARTS",
+      "page": 1,
+      "number": "815695",
+      "ru": "Плоский контакт 1–2,5 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2620016",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2620016",
+      "ru": "Наклейка предохранителей/реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2789146",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2789146",
+      "ru": "Наклейка предохранителей/реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1350847",
+      "source": "PARTS",
+      "page": 1,
+      "number": "1350847",
+      "ru": "Соединительная коробка ADR",
+      "publish": false
+    },
+    {
+      "id": "PARTS:279732",
+      "source": "PARTS",
+      "page": 1,
+      "number": "279732",
+      "ru": "Крышка коробки",
+      "publish": false
+    },
+    {
+      "id": "PARTS:279733",
+      "source": "PARTS",
+      "page": 1,
+      "number": "279733",
+      "ru": "Уплотнитель коробки",
+      "publish": false
+    },
+    {
+      "id": "PARTS:277850",
+      "source": "PARTS",
+      "page": 1,
+      "number": "277850",
+      "ru": "Уплотнение 5 мм",
+      "publish": false
+    },
+    {
+      "id": "PARTS:277849",
+      "source": "PARTS",
+      "page": 1,
+      "number": "277849",
+      "ru": "Уплотнение 6,5 мм",
+      "publish": false
+    },
+    {
+      "id": "PARTS:277848",
+      "source": "PARTS",
+      "page": 1,
+      "number": "277848",
+      "ru": "Уплотнение 14 мм",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1432393",
+      "source": "PARTS",
+      "page": 1,
+      "number": "1432393",
+      "ru": "Колодка массы 8 контактов",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2449795",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2449795",
+      "ru": "Жгут C157 питания гидроборта",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2449796",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2449796",
+      "ru": "Жгут C152 массы гидроборта",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2449797",
+      "source": "PARTS",
+      "page": 1,
+      "number": "2449797",
+      "ru": "Жгут C159 управления гидробортом",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1443343",
+      "source": "PARTS",
+      "page": 1,
+      "number": "1443343",
+      "ru": "Контакт 0,5–1 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1443344",
+      "source": "PARTS",
+      "page": 1,
+      "number": "1443344",
+      "ru": "Контакт 1,1–2,5 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:382324",
+      "source": "PARTS",
+      "page": 2,
+      "number": "382324",
+      "ru": "ATO 2 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:382325",
+      "source": "PARTS",
+      "page": 2,
+      "number": "382325",
+      "ru": "ATO 5 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:382326",
+      "source": "PARTS",
+      "page": 2,
+      "number": "382326",
+      "ru": "ATO 7.5 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:382327",
+      "source": "PARTS",
+      "page": 2,
+      "number": "382327",
+      "ru": "ATO 10 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:382328",
+      "source": "PARTS",
+      "page": 2,
+      "number": "382328",
+      "ru": "ATO 15 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:382329",
+      "source": "PARTS",
+      "page": 2,
+      "number": "382329",
+      "ru": "ATO 20 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:382330",
+      "source": "PARTS",
+      "page": 2,
+      "number": "382330",
+      "ru": "ATO 25 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:382331",
+      "source": "PARTS",
+      "page": 2,
+      "number": "382331",
+      "ru": "ATO 30 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2085459",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2085459",
+      "ru": "Держатель ATO 5 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2168059",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2168059",
+      "ru": "Держатель ATO 10 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2328692",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2328692",
+      "ru": "Держатель ATO 15 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2168060",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2168060",
+      "ru": "Держатель ATO 20 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2168061",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2168061",
+      "ru": "Держатель ATO 30 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2396116",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2396116",
+      "ru": "MEGA 40 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2396117",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2396117",
+      "ru": "MEGA 60 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2442795",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2442795",
+      "ru": "MEGA 80 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2442796",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2442796",
+      "ru": "MEGA 100 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2442797",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2442797",
+      "ru": "MEGA 125 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2442798",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2442798",
+      "ru": "MEGA 150 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2442809",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2442809",
+      "ru": "MEGA 200 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:477780",
+      "source": "PARTS",
+      "page": 2,
+      "number": "477780",
+      "ru": "MAXI 40 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:477782",
+      "source": "PARTS",
+      "page": 2,
+      "number": "477782",
+      "ru": "MAXI 60 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2667915",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2667915",
+      "ru": "Держатель MAXI 40 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2085460",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2085460",
+      "ru": "Держатель MAXI 60 А",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1493046",
+      "source": "PARTS",
+      "page": 2,
+      "number": "1493046",
+      "ru": "Микрореле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2077837",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2077837",
+      "ru": "Мини-реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2420827",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2420827",
+      "ru": "Силовое реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2085456",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2085456",
+      "ru": "Держатель микрореле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2085457",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2085457",
+      "ru": "Держатель мини-реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2085458",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2085458",
+      "ru": "Держатель силового реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2199818",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2199818",
+      "ru": "Фиксатор микрореле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2199820",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2199820",
+      "ru": "Фиксатор держателя мини-реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2379187",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2379187",
+      "ru": "Фиксатор мини-реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2199819",
+      "source": "PARTS",
+      "page": 2,
+      "number": "2199819",
+      "ru": "Фиксатор силового реле",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815658",
+      "source": "PARTS",
+      "page": 2,
+      "number": "815658",
+      "ru": "Контакт 2,8 мм, 0,5–1 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815659",
+      "source": "PARTS",
+      "page": 2,
+      "number": "815659",
+      "ru": "Контакт 2,8 мм, 1,5–2,5 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815650",
+      "source": "PARTS",
+      "page": 2,
+      "number": "815650",
+      "ru": "Контакт 6,3 мм, 0,5–1 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815651",
+      "source": "PARTS",
+      "page": 2,
+      "number": "815651",
+      "ru": "Контакт 6,3 мм, 1,4–2,5 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815652",
+      "source": "PARTS",
+      "page": 2,
+      "number": "815652",
+      "ru": "Контакт 6,3 мм, 4–6 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1536838",
+      "source": "PARTS",
+      "page": 2,
+      "number": "1536838",
+      "ru": "Контакт 9,5 мм, 4–6 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1536839",
+      "source": "PARTS",
+      "page": 2,
+      "number": "1536839",
+      "ru": "Контакт 9,5 мм, 6–10 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1302639",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1302639",
+      "ru": "Диодный блок",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2875146",
+      "source": "PARTS",
+      "page": 3,
+      "number": "2875146",
+      "ru": "Блок расширения",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2307272",
+      "source": "PARTS",
+      "page": 3,
+      "number": "2307272",
+      "ru": "Комплект блока расширения без жгута",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2329409",
+      "source": "PARTS",
+      "page": 3,
+      "number": "2329409",
+      "ru": "Инструкция комплекта",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2244575",
+      "source": "PARTS",
+      "page": 3,
+      "number": "2244575",
+      "ru": "39-контактный разъём",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1926640",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1926640",
+      "ru": "Корпус разъёма",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1446825",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1446825",
+      "ru": "Заглушка контакта",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1367260",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1367260",
+      "ru": "Уплотнение 0,5–1 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1367259",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1367259",
+      "ru": "Уплотнение 1–2,5 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1929962",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1929962",
+      "ru": "Позолоченный CAN контакт 0,5–1 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1473860",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1473860",
+      "ru": "Лужёный контакт 0,5–1 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1849469",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1849469",
+      "ru": "Лужёный контакт 1–2,5 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2204973",
+      "source": "PARTS",
+      "page": 3,
+      "number": "2204973",
+      "ru": "Терминатор 120 Ом, деталь комплекта, не норматив сопротивления всей сети",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1786157",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1786157",
+      "ru": "Разъём терминатора",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2190281",
+      "source": "PARTS",
+      "page": 3,
+      "number": "2190281",
+      "ru": "Соединительная колодка",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1783122",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1783122",
+      "ru": "Фиксатор колодки",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1781032",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1781032",
+      "ru": "Соединитель колодки",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1361119",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1361119",
+      "ru": "Контакт терминатора 0,75–1,5 мм²",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1361118",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1361118",
+      "ru": "Позолоченный контакт соединения",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1342966",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1342966",
+      "ru": "Заглушка терминатора/колодки",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1349112",
+      "source": "PARTS",
+      "page": 3,
+      "number": "1349112",
+      "ru": "Фиксатор терминатора",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1888802",
+      "source": "PARTS",
+      "page": 4,
+      "number": "1888802",
+      "ru": "Держатель предохранителя блока расширения",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1888808",
+      "source": "PARTS",
+      "page": 4,
+      "number": "1888808",
+      "ru": "Держатель предохранителя блока расширения, другой вариант",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1888806",
+      "source": "PARTS",
+      "page": 4,
+      "number": "1888806",
+      "ru": "Контакт питания блока расширения",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2660435",
+      "source": "PARTS",
+      "page": 4,
+      "number": "2660435",
+      "ru": "Пульт уровня кабины",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2794316",
+      "source": "PARTS",
+      "page": 4,
+      "number": "2794316",
+      "ru": "Пульт уровня надстройки",
+      "publish": false
+    },
+    {
+      "id": "PARTS:816143",
+      "source": "PARTS",
+      "page": 4,
+      "number": "816143",
+      "ru": "Контакт C234",
+      "publish": false
+    },
+    {
+      "id": "PARTS:815561",
+      "source": "PARTS",
+      "page": 4,
+      "number": "815561",
+      "ru": "Контакт P2",
+      "publish": false
+    },
+    {
+      "id": "PARTS:1741883",
+      "source": "PARTS",
+      "page": 4,
+      "number": "1741883",
+      "ru": "Контакт E30.B",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2095743",
+      "source": "PARTS",
+      "page": 4,
+      "number": "2095743",
+      "ru": "Корпус 4 контакта штыревой",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2095742",
+      "source": "PARTS",
+      "page": 4,
+      "number": "2095742",
+      "ru": "Корпус 4 контакта гнездовой",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2406651",
+      "source": "PARTS",
+      "page": 4,
+      "number": "2406651",
+      "ru": "Контакт позиций 1/3",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2326001",
+      "source": "PARTS",
+      "page": 4,
+      "number": "2326001",
+      "ru": "Контакт позиций 2/4",
+      "publish": false
+    },
+    {
+      "id": "PARTS:2326000",
+      "source": "PARTS",
+      "page": 4,
+      "number": "2326000",
+      "ru": "Втулка разъёма",
+      "publish": false
+    }
+  ],
+  "triage": [
+    {
+      "id": "triage:no-body-power",
+      "symptom": "Надстройка полностью не работает",
+      "refs": [
+        "UK19:P9",
+        "UK19:P11",
+        "UK19:G70"
+      ],
+      "checks": [
+        "Определить, какой контур обесточен по схеме конкретного шасси.",
+        "Сопоставить напряжение до и после штатной защиты при допустимой нагрузке; отключить питание перед разбором.",
+        "Проверить массу и контактные соединения; не повышать номинал защиты."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:key-dependent",
+      "symptom": "Работает только при включённом зажигании",
+      "refs": [
+        "UK19:P9 F7–F12",
+        "UK19:P9 F1–F6"
+      ],
+      "checks": [
+        "Проверить, соответствует ли питание проекту: цепь 15 или 30.",
+        "Не переносить питание между группами для обхода логики."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:frame-loss",
+      "symptom": "Периодически пропадает питание на раме",
+      "refs": [
+        "UK19:G46",
+        "UK19:G47",
+        "UK19:G32"
+      ],
+      "checks": [
+        "Осмотреть штатные массы на коррозию, повреждение и следы нагрева.",
+        "Сравнить падение напряжения при штатной нагрузке; не использовать G32 как замену массы надстройки."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:cab-loss",
+      "symptom": "Несколько устройств кабины перезагружаются",
+      "refs": [
+        "UK19:G70",
+        "UK19:G1",
+        "UK19:G2",
+        "UK19:G3",
+        "UK19:G64",
+        "UK19:G65"
+      ],
+      "checks": [
+        "Разделить симптомы по цепям питания и общим точкам массы.",
+        "Сопоставить события с нагрузкой; проверить колодки на перегрев, не добавлять перемычки."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:frame-harness",
+      "symptom": "Сигнал есть в кабине, отсутствует на раме",
+      "refs": [
+        "UK19:C494",
+        "UK19:C486",
+        "UK19:C487",
+        "UK19:C488"
+      ],
+      "checks": [
+        "Сверить заводской вариант 2411 и физическое наличие разъёма.",
+        "При отключённом питании проверить провод по точной схеме; исключить неверный разъём и влагу."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:lamp",
+      "symptom": "Не горят боковые габариты",
+      "refs": [
+        "UK19:C450-1",
+        "UK19:C450-2",
+        "UK19:C489:13"
+      ],
+      "checks": [
+        "Сначала проверить дату выпуска и вариант освещения.",
+        "Проверить контакт, массу и нагрузку по схеме; не считать номер контакта общим для всех поколений."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:rear-lamp",
+      "symptom": "Ошибки задних фонарей после доработки",
+      "refs": [
+        "UK19:1858746",
+        "UK19:7176Z"
+      ],
+      "checks": [
+        "Проверить соответствие фонарей и жгута конкретной комплектации.",
+        "Осмотреть добавленные ответвления; исключить перегрузку и перетирание."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:beacon",
+      "symptom": "Не включаются маяки",
+      "refs": [
+        "UK19:1330A",
+        "UK19:1330B",
+        "UK19:3024A",
+        "UK19:C494"
+      ],
+      "checks": [
+        "Проверить, установлены ли маяки или только подготовка.",
+        "Сопоставить цепи с заводским вариантом; не замыкать неизвестные выходы."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:bci-input",
+      "symptom": "BCI не видит вход надстройки",
+      "refs": [
+        "UK19:BCI",
+        "UK19:C259",
+        "UK19:BICT"
+      ],
+      "checks": [
+        "Сохранить текущие настройки и диагностические статусы.",
+        "Сверить назначение входа, полярность и разрешающие условия с проектом BICT; не подавать пробное питание."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:bci-can",
+      "symptom": "Потеря внешней связи BCI",
+      "refs": [
+        "UK19:C493",
+        "CAN:C493:3",
+        "CAN:C493:4"
+      ],
+      "checks": [
+        "Подтвердить схему и различие внутренней/внешней сети.",
+        "Не подключаться по спорной полярности; осмотр жгута и пассивная проверка только по подтверждённой схеме."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:gen7",
+      "symptom": "Нет связи сканера с Gen7",
+      "refs": [
+        "GEN:9742A",
+        "GEN:9742B",
+        "RMI:DIAGNOSTIC-TOOLS"
+      ],
+      "checks": [
+        "Сверить поколение электрической системы и штатный диагностический инструмент.",
+        "Проверить питание и кабель по заводской документации; не обходить киберзащиту и не заменять ЭБУ по отсутствию связи."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:lift",
+      "symptom": "Гидроборт не отвечает",
+      "refs": [
+        "UK19:3966C",
+        "UK19:S132",
+        "UK19:C157",
+        "UK19:C152",
+        "UK19:G54"
+      ],
+      "checks": [
+        "Исключить движение платформы, обеспечить безопасное состояние по инструкции производителя.",
+        "Сверить питание, массу и разрешающий статус без принудительного включения."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:lift-warning",
+      "symptom": "Не отображается предупреждение гидроборта",
+      "refs": [
+        "UK19:3888A",
+        "UK19:C158",
+        "UK19:C159"
+      ],
+      "checks": [
+        "Сверить комплектацию и статус парковки платформы.",
+        "Не отключать предупреждение и не эксплуатировать неисправную защиту."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:trailer-light",
+      "symptom": "Световая розетка принята за диагностическую",
+      "refs": [
+        "UK19:7PIN-LIGHT"
+      ],
+      "checks": [
+        "Идентифицировать стандарт и назначение по маркировке и документации.",
+        "Не соединять диагностический адаптер с розеткой света; отдельно проверить наличие ISO 7638."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:fuse-repeat",
+      "symptom": "Повторно перегорает предохранитель",
+      "refs": [
+        "UK19:P9",
+        "UK19:P11.F"
+      ],
+      "checks": [
+        "Отключить питание безопасным способом; локализовать ветвь по схеме.",
+        "Проверить повреждение жгута и потребителя; не ставить более мощный предохранитель."
+      ],
+      "publish": false
+    },
+    {
+      "id": "triage:expansion",
+      "symptom": "Не определяется блок расширения",
+      "refs": [
+        "UK19:BCI",
+        "UK19:C493"
+      ],
+      "checks": [
+        "Сверить номер блока, вариант монтажа, питание и конфигурацию.",
+        "Не добавлять терминатор без подтверждения топологии; 120 Ом относится к отдельной детали, а не всей сети."
+      ],
+      "publish": false
+    }
+  ],
+  "holds": [
+    "No universal wiring or fuse assignment; all facts source-scoped.",
+    "C493:3/4 source repeats low: no inferred polarity.",
+    "BCI configurable inputs; no activation procedures or probing unknown circuits.",
+    "Gen7 official tooling is not proof of Autocom support.",
+    "Parts are catalog identifiers, not confirmed vehicle fitment or replacement orders.",
+    "Current limits are aggregate engineering maxima, not fuse values.",
+    "No safety interlock bypass, no live TX, no production import.",
+    "Full cross-pack dedup and source redistribution rights not yet established."
+  ]
+}

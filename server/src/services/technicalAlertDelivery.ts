@@ -38,15 +38,18 @@ export class TechnicalAlertDelivery {
     return rows.length;
   }
 
-  async claim(channelId: string, leaseMs: number) {
+  // Recheck the current channel start bound even for previously enqueued rows.
+  // Older pending rows remain durable; this does not authorize replay or deletion.
+  async claim(channelId: string, leaseMs: number, notBeforeMs = 0) {
     requireUuid(channelId);
     if (!Number.isSafeInteger(leaseMs) || leaseMs < 1 || leaseMs > 3_600_000)
       throw new RangeError('invalid delivery lease');
+    if (!Number.isSafeInteger(notBeforeMs) || notBeforeMs < 0) throw new RangeError('invalid delivery start');
     const token = randomUUID();
     const r = await this.db.one<ClaimRow>(`WITH candidate AS (
         SELECT d.channel_id, d.series_id, d.sequence
         FROM technical_alert_delivery d JOIN technical_alert_outbox o USING (series_id, sequence)
-        WHERE d.channel_id = $1 AND d.status = 'pending'
+        WHERE d.channel_id = $1 AND d.status = 'pending' AND o.evaluated_at_ms >= $4
         ORDER BY o.created_at, d.series_id, d.sequence LIMIT 1 FOR UPDATE OF d SKIP LOCKED
       ), claimed AS (
         UPDATE technical_alert_delivery d SET status = 'sending', attempt_token = $2,
@@ -57,7 +60,7 @@ export class TechnicalAlertDelivery {
       SELECT c.channel_id, c.series_id, c.sequence, c.attempt_token, c.lease_until,
         s.metric, o.kind, o.severity, o.evaluated_at_ms
       FROM claimed c JOIN technical_alert_outbox o USING (series_id, sequence)
-      JOIN technical_alert_state s USING (series_id)`, [channelId, token, leaseMs]);
+      JOIN technical_alert_state s USING (series_id)`, [channelId, token, leaseMs, notBeforeMs]);
     return r ? { channelId: r.channel_id, seriesId: r.series_id, sequence: Number(r.sequence),
       attemptToken: r.attempt_token, leaseUntil: r.lease_until, metric: r.metric,
       kind: r.kind, severity: r.severity, atMs: Number(r.evaluated_at_ms) } : null;

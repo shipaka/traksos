@@ -26,21 +26,16 @@ internal fun miniDiagnosticAreaArt(item:MiniDiagnosticArea):String=when(item){
     MiniDiagnosticArea.PARAMETERS -> "DATA"
     MiniDiagnosticArea.REPORT -> "REPORT"
 }
+// Mode selection is a control, not a second gallery of illustrations.
 @Composable
 internal fun MiniDiagnosticAreas(selected:MiniDiagnosticArea,enabled:Boolean,onSelect:(MiniDiagnosticArea)->Unit){
     val columns=miniAdaptiveColumns()
     MiniDiagnosticArea.entries.chunked(columns).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)){
             pair.forEach{item->
-                val active=item==selected
-                val art=miniDiagnosticAreaArt(item)
-                OutlinedCard(onClick={onSelect(item)},enabled=enabled,
-                    modifier=Modifier.weight(1f).fillMaxHeight(),
-                    border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,
-                        if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
-                    MiniIllustratedTile(art,item.title,status=if(active)"Выбрано" else null,
-                        selected=active,compact=true)
-                }
+                FilterChip(selected=item==selected,onClick={onSelect(item)},enabled=enabled,
+                    modifier=Modifier.weight(1f).fillMaxHeight().heightIn(min=48.dp),
+                    label={Text(item.title,style=MaterialTheme.typography.labelLarge)})
             }
             if(columns==2&&pair.size==1)Spacer(Modifier.weight(1f))
         }
@@ -78,9 +73,10 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
         val result=withContext(Dispatchers.IO){runCatching{MiniFaultTimeline.summarize(readImportedFaults(context,vehicleKey),vehicleKey,system)}}
         loaded=result.getOrNull();failure=result.isFailure
     }
-    var filter by remember(vehicleKey){mutableStateOf<TruckSystem?>(null)}
-    var activeOnly by remember{mutableStateOf(false)}
-    var page by remember(vehicleKey,filter,activeOnly,revision){mutableIntStateOf(0)}
+    var filter by remember(vehicleKey,system){mutableStateOf<TruckSystem?>(null)}
+    var faultStatus by remember(vehicleKey,system){mutableStateOf(MiniObservedFaultStatus.ALL)}
+    var faultQuery by remember(vehicleKey,system){mutableStateOf("")}
+    var page by remember(vehicleKey,filter,faultStatus,revision,system,faultQuery){mutableIntStateOf(0)}
     Text(if(report)"Сводный отчёт" else if(system!=null)"Ошибки блока" else "Общая диагностика",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
     Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
@@ -152,7 +148,8 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
     if(system==null){
         Text("Фильтр по блокам",fontWeight=FontWeight.Bold)
         val columns=miniAdaptiveColumns()
-        listOf<TruckSystem?>(null).plus(faults.map{it.key.system}.distinct()).chunked(columns).forEach{pair->
+        val blockOptions=listOf<TruckSystem?>(null)+faults.map{it.key.system}.distinct()
+        blockOptions.chunked(columns).forEach{pair->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 pair.forEach{item->
                     FilterChip(selected=filter==item,onClick={filter=item},label={Text(item?.let{MiniOemBlockLabels.display(maker,it)}?:"Все блоки")},modifier=Modifier.weight(1f))
@@ -161,14 +158,39 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
             }
         }
     }
-    FilterChip(selected=activeOnly,onClick={activeOnly=!activeOnly},label={Text("Только активные в последнем наблюдении")})
-    val visible=faults.filter{(filter==null || it.key.system==filter)&&(!activeOnly||it.lastActive)}
-    if(visible.isEmpty())MiniEmptyState("Нет совпадений","Измените фильтр, чтобы посмотреть другие сохранённые коды.")
-    visible.drop(page*20).take(20).forEach{fault->
+    Text("Состояние при последнем чтении",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
+    val statusColumns=miniAdaptiveColumns()
+    MiniObservedFaultStatus.entries.chunked(statusColumns).forEach{row->
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            row.forEach{item->
+                FilterChip(selected=faultStatus==item,onClick={faultStatus=item},
+                    label={Text(item.title)},modifier=Modifier.weight(1f).heightIn(min=48.dp))
+            }
+            if(statusColumns==2&&row.size==1)Spacer(Modifier.weight(1f))
+        }
+    }
+    OutlinedTextField(value=faultQuery,onValueChange={faultQuery=it.take(100)},singleLine=true,
+        label={Text("Код, название или SA")},modifier=Modifier.fillMaxWidth(),
+        trailingIcon={if(faultQuery.isNotEmpty())TextButton(onClick={faultQuery=""}){Text("Сброс")}})
+    val visible=remember(faults,filter,faultStatus,faultQuery,system,maker){
+        miniFilterObservedFaults(faults,system?:filter,faultStatus,faultQuery){fault->
+            val help=MiniFaultPresentation.j1939(fault.key.spn,fault.key.fmi,fault.key.system)
+            help.code+" "+help.title+" "+help.meaning+" SA "+fault.key.source+" "+MiniOemBlockLabels.display(maker,fault.key.system)
+        }
+    }
+    val safePage=miniObservedFaultPage(page,visible.size)
+    Text("Найдено: "+visible.size+" из "+faults.size,style=MaterialTheme.typography.labelMedium,
+        color=MaterialTheme.colorScheme.onSurfaceVariant)
+    if(filter!=null||faultStatus!=MiniObservedFaultStatus.ALL||faultQuery.isNotBlank()){
+        TextButton(onClick={filter=null;faultStatus=MiniObservedFaultStatus.ALL;faultQuery="";page=0},
+            modifier=Modifier.heightIn(min=48.dp)){Text("Сбросить все фильтры")}
+    }
+    if(visible.isEmpty())MiniEmptyState("Нет совпадений","Измените фильтр. Пустая выборка не означает отсутствие неисправностей.")
+    visible.drop(safePage*20).take(20).forEach{fault->
         key(fault.key){
             val help=MiniFaultPresentation.j1939(fault.key.spn,fault.key.fmi,fault.key.system,
                 if(fault.lastActive)"Активная в последнем наблюдении" else "Сохранённая в последнем наблюдении")
-            MiniExpandedFaultCard(help,MiniOemBlockLabels.display(maker,fault.key.system),extra={
+            MiniExpandedFaultCard(help,MiniOemBlockLabels.display(maker,fault.key.system)+" · SA "+fault.key.source,extra={
                 Text("История наблюдений",fontWeight=FontWeight.Bold)
                 Text("Счётчик ЭБУ: "+(fault.ecuCount?.toString()?:"не передан")+" · чтений: "+fault.observationCount)
                 Text("Первое: "+date(fault.firstMs)+" · последнее: "+date(fault.lastMs))
@@ -177,13 +199,7 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
             })
         }
     }
-    if(visible.size>20){
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedButton(onClick={page--},enabled=page>0,modifier=Modifier.weight(1f)){Text("Назад")}
-            OutlinedButton(onClick={page++},enabled=(page+1)*20<visible.size,modifier=Modifier.weight(1f)){Text("Далее")}
-        }
-        Text("Страница "+(page+1)+" / "+((visible.size+19)/20),style=MaterialTheme.typography.bodySmall)
-    }
+    MiniReferencePager(safePage,visible.size,20){page=it}
 
 }
 @Composable

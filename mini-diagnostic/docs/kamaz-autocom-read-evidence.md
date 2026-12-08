@@ -60,3 +60,30 @@ The Android import accepts at most 512 frames and 16384 characters. For a larger
     python tools/prepare_candump.py private-can.log --bus can0 --start 0 --end 10 --output private-android-can.txt
 
 The times are illustrative decimal seconds relative to the first recorded frame on the selected interface. Choose boundaries from the actual recording. The tool retains DM1/DM2, address claims and all classic transport-control and transport-data frames. It refuses to truncate an oversized excerpt. Unsupported frame formats within the selected window are rejected. The result is a normalized Android text import, not an Autocom-native log. Keep the original recording for independent comparison; filtering and window selection do not establish completeness. No vehicle commands are sent.
+
+
+## Index the lossless payload recording
+
+The extractor writes `private-payload-chunks.jsonl`, preserving observed FTDI payload chunks including non-ASCII bytes. Keep this file private. The ASCII transcript is a candidate view, not a complete binary decoder.
+
+    python tools/review_autocom_payloads.py private-frames/private-payload-chunks.jsonl --output private-frames/payload-index.json
+
+The index groups observed adjacent chunks by direction and records packet ranges, observed gaps, byte counts, binary flags and metadata-shape candidates. It excludes payload bytes and metadata values. A matching shape does not establish a request/reply association, complete capture or compatibility. Review locally. No commands are replayed.
+
+## Compare isolated USB and Bluetooth metadata
+
+Use private excerpts from one isolated adapter session, preserving observed requests and replies, packet order and timestamps. Do not mix sessions or include vehicle traffic. Save the complete timed Bluetooth report as UTF-8 text.
+
+    python tools/compare_autocom_transports.py private-usb-meta.jsonl private-bluetooth-report.txt --output private-comparison.json
+
+The comparator checks observed device, serial and firmware reply values and formats without including those values in its output. Voltage is excluded from identity comparison. USB and Bluetooth observation limits (10 seconds and 2200 ms respectively) are implementation bounds, not measured adapter specifications. Incomplete or unexpected exchanges cannot establish a match. Matching metadata does not authenticate the device or authorize ECU commands.
+
+## Reconciliation of legacy PR #387
+
+- #540 and #545: shared CAN parser, classic candump import, offline comparison core and NAME evidence.
+- #555: recovered offline payload and transport-analysis tools. Extractor, comparator, index and corresponding tests verified byte-identical to legacy versions on main on 2026-12-06.
+- #564: bounded directed retransmission and CTS hold support, merged into the existing shared observer rather than adding a second parser.
+- #565: offline KamAZ comparison UI and local file selection; pending integration at time of writing.
+- #566: source summaries and Cannot Claim ambiguity handling; pending integration at time of writing.
+
+Do not merge the stale foundation branch wholesale. Close the legacy PR only after pending replacements pass CI and are integrated. Physical verification remains separate.

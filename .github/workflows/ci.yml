@@ -180,6 +180,7 @@ jobs:
           node e2e/public-service-routing.mjs
           node e2e/legacy-guest-deeplinks.mjs
           node e2e/api-session-race.mjs
+          node e2e/session-logout-reliability.mjs
           # Real React admin CSV import, partial-batch retry and account-change isolation (synthetic API only).
           node e2e/catalog-import-browser-20261124.mjs
           # Local, synthetic, real IndexedDB; two concurrent tabs must not roll back the index.
@@ -190,12 +191,16 @@ jobs:
           node e2e/shop-admin-photo-reliability-20261124.mjs
           # Actual DriverAir React UI: offline, A/B account boundary, delayed polls.
           node e2e/air-session-20261124.mjs
+          node e2e/air-foreground-regression.mjs
           # Real STO account, finance, search and booking React; isolated synthetic transport.
           node e2e/sto-workspace-reliability-20261124.mjs
           # Admin payout queue must reconcile uncertain writes before another action.
           node e2e/station-payout-reconcile-20261124.mjs
           # Real React+Chromium; synthetic error responses, never private production media.
           node e2e/order-photo-error-ui.mjs
+          node e2e/verification-photo-retry.mjs
+          node e2e/order-cancellation-reopen.mjs
+          node e2e/search-offer-revalidation.mjs
           # Sign-in, client registration and partner onboarding must stay above the approved public page.
           node e2e/auth-overlay.mjs
           # In-flight SMS and password responses cannot switch the user's identity.
@@ -213,6 +218,7 @@ jobs:
           # Verified production private-read hook, real customer account-switch UI and order chat.
           node e2e/client-private-read-20261124.mjs
           node e2e/client-account-switch-20261124.mjs
+          node e2e/inn-profile-input.mjs
           node e2e/client-order-chat-20261124.mjs
           node e2e/order-parts-recommendations-20261130.mjs
           node e2e/performer-request-settings.mjs e2e/shots
@@ -243,6 +249,7 @@ jobs:
           node e2e/moderator-staff-route-20261124.mjs
           node e2e/staff-cabinet-refresh-20261204.mjs
           node e2e/fleet-task-receipt-recovery-20261204.mjs
+          node e2e/garage-trailer-operation-guard.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.
@@ -257,8 +264,11 @@ jobs:
           node e2e/ecu-handoff-web-session-20261124.mjs
           node e2e/roadside-map-gps-consent-20261124.mjs
           node e2e/admin-master-switch.mjs
+          node e2e/hybrid-cabinet-switch-20261125.mjs
           node e2e/staff-security.mjs
           node e2e/cabinet-navigation-audit.mjs
+          node e2e/account-menu-pointer-20261125.mjs
+          node e2e/cabinet-menu-groups-current.mjs
           node e2e/admin-technical-overview-20261129.mjs
           node e2e/admin-navigation-ux.mjs
           node e2e/cabinet-visual-sweep.mjs

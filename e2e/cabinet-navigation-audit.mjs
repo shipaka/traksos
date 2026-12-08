@@ -68,12 +68,36 @@ try {
       if (size.actual > size.available + 3)
         throw Error(kind + ': role layout overflows at ' + width + 'px');
     }
+
+    if (kind === 'moderator_master') {
+      // The primary moderator action must open the work queue, not personal support.
+      for (const width of [320, 390, 1440]) {
+        await page.setViewportSize({width,height:width===1440?900:844});
+        const nav = page.locator(width===1440 ? '.desktop-sidebar .desktop-nav' : '.tabbar');
+        const queue = nav.getByRole('link',{name:'Очередь поддержки',exact:true});
+        if(await queue.count()!==1 || await queue.getAttribute('href')!=='#/moderation/support')
+          throw Error('Moderator: missing or misdirected primary support queue at '+width);
+        await queue.click();
+        await page.waitForURL('**/#/moderation/support');
+        await page.getByRole('button',{name:'Открытые',exact:true}).waitFor();
+        await page.getByRole('button',{name:'Закрытые',exact:true}).waitFor();
+        await page.goto(BASE+'/'+initial,{waitUntil:'domcontentloaded'});
+        await page.locator('.account-menu > summary').waitFor();
+      }
+    }
     await page.setViewportSize({width:390,height:844});
     await page.locator('.account-menu > summary').click();
     const links=await page.locator('.account-menu nav a[href^="#/"]').evaluateAll(
       els=>els.map(el=>({href:el.getAttribute('href'),text:(el.textContent??'').trim()}))
     );
     if(links.length < 6)throw Error(kind+': almost empty cabinet menu');
+    if(kind==='moderator_master'){
+      const personal=links.filter(l=>l.href==='#/support');
+      const queue=links.filter(l=>l.href==='#/moderation/support');
+      if(personal.length!==1||personal[0].text!=='Моя поддержка'||
+         queue.length!==1||queue[0].text!=='Очередь поддержки')
+        throw Error('Moderator: personal support and work queue must be distinct');
+    }
     // Every live role uses the same quick-report destination; it must carry
     // only the coarse screen label, never a user/order/vehicle identifier.
     const expectedOrigin={owner:'client_home',driver:'client_home',master:'master_workspace',
@@ -116,7 +140,7 @@ try {
     if(await menu.count()){
       await menu.click();
       // Native details summary is an accessible disclosure, not a new button.
-      const summary=page.locator('main.tr-mobile-menu-page summary[aria-label="Помощь и документы"]');
+      const summary=page.locator('main.tr-mobile-menu-page summary[aria-label="Помощь"]');
       await summary.waitFor();
       await summary.click();
       const mobileReport=page.locator('main.tr-mobile-menu-page').getByRole('link',{name:'Сообщить о проблеме',exact:true});
@@ -153,8 +177,12 @@ try {
 
     // Invite bonuses are calculated with different role-specific caps.
     // This check also guards the registration welcome gift against stale FAQ text.
-    if(links.some(link=>link.href==='#/invite')) {
-      await page.goto(BASE+'/#/invite',{waitUntil:'domcontentloaded'});
+    const inviteLinks=links.filter(link=>link.href==='#/invite');
+    if(inviteLinks.length!==1)throw Error(kind+': expected exactly one invitation menu link');
+    {
+      await page.locator('.account-menu > summary').click();
+      await page.locator('.account-menu nav a[href="#/invite"]').click();
+      await page.waitForURL('**/#/invite');
       // The approved 617 hero renders before the referral API response.
       // Wait for the REAL points and share-link form, not the static hero title.
       await page.locator('.desktop-content > main input[readonly]').waitFor({state:'visible',timeout:12000});

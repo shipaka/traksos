@@ -150,6 +150,13 @@ try{
   // Reconnect returns a newer window with a gap. Every previously loaded
   // page is re-read under the current authorization, not kept from memory.
   await emit({type:'connection_restored'});
+  await wait('/api/orders/A',2);
+  await page.getByText('№101 · Электрик').waitFor({state:'detached'});
+  if(await page.locator('.msgs .b').count()||await page.getByPlaceholder('Сообщение').count())
+    throw Error('Private chat remained while parent authorization was pending');
+  if(await page.evaluate(p=>window.__orderMock.gets.filter(x=>x.path===p).length,chatA)!==2)
+    throw Error('Reconnect fetched chat before parent authorization');
+  await settle('/api/orders/A',1,order('A',101));
   await wait(chatA,3);
   await settle(chatA,2,windowPage([msg(507,'NEW A CHAT')],'latest',true));
   await wait(earlier('A',507),1);
@@ -164,6 +171,9 @@ try{
   // A large offline backlog must not turn one event into an unbounded read.
   const rows=(start)=>Array.from({length:100},(_,i)=>msg(start+i,'HISTORY '+(start+i)));
   await emit({type:'connection_restored'});
+  await wait('/api/orders/A',3);
+  await page.getByText('№101 · Электрик').waitFor({state:'detached'});
+  await settle('/api/orders/A',2,order('A',101));
   await wait(chatA,4);
   await settle(chatA,3,windowPage(rows(1101),'latest',true));
   for(let cursor=1101;cursor>=301;cursor-=100){
@@ -202,6 +212,24 @@ try{
   await page.waitForTimeout(350);
   if(await page.evaluate(p=>window.__orderMock.gets.filter(x=>x.path===p).length,chatA)!==6)
     throw Error('Event burst triggered more than one trailing refresh');
+
+  // Parent denial must remove the local draft and cursor, even for the same order.
+  await emit({type:'connection_restored'});
+  await wait('/api/orders/A',4);
+  await settle('/api/orders/A',3,'forbidden',true);
+  await page.getByRole('button',{name:'Повторить загрузку заявки'}).waitFor();
+  if(await page.locator('.msgs .b').count()||await page.getByPlaceholder('Сообщение').count())
+    throw Error('Parent denial exposed former chat');
+  await page.getByRole('button',{name:'Повторить загрузку заявки'}).click();
+  await wait('/api/orders/A',5);
+  await settle('/api/orders/A',4,order('A',101));
+  await wait(chatA,7);
+  await settle(chatA,6,windowPage([msg(1500,'FRESH A AFTER AUTHORIZATION')],'latest',true));
+  await page.getByText('FRESH A AFTER AUTHORIZATION').waitFor();
+  await page.getByPlaceholder('Сообщение').waitFor();
+  if(await page.getByPlaceholder('Сообщение').inputValue()!=='')throw Error('Parent denial retained old draft');
+  if(await page.evaluate(()=>window.__orderMock.gets.some(x=>x.path.endsWith('cursor=1500'))))
+    throw Error('Parent denial retained old history cursor');
 
   // A different order has a blank chat and a separate GET; old A is never shown.
   await navigate('B');
@@ -339,7 +367,7 @@ try{
     await wait(path,2);
     await settle(path,1,{...order(id,number),paymentMethod:'cash',status:'cancelled',
       statusLabel:'Отменена',cancelReason:'Долго ждать',actions:[]});
-    await page.getByText('Заявка отменена',{exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Заявка отменена',exact:true}).waitFor();
     if(await open.count())throw Error('Cancellation still exposed after confirmed cancellation');
     const denied=id+'-denied';
     await navigate(denied,'U1');

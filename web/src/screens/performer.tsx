@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { get, post, put, rub, onEvent } from '../api.ts';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { api, getToken, get, post, put, rub, onEvent } from '../api.ts';
+import { createCallSnapshotSync } from '../callSnapshotSync.ts';
+import { canSharePerformerGps, createPerformerGpsSender, type GpsSenderState } from './performerGpsSender.ts';
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
 import { native } from '../native.ts';
@@ -436,77 +438,214 @@ export function scheduleSlot(s: any, now: Date, offUntil?: string | null): 'work
   return 'off';
 }
 
-/** Отправляем координаты раз в 30 секунд, пока экран открыт (в приложении — и в фоне) */
+const GpsContext=createContext<{state:GpsSenderState;demo:boolean}>({state:'off',demo:false});
+
+function gpsDemoMode(){
+  // If isolation cannot be checked, do not collect physical location.
+  try{return sessionStorage.getItem('traksos.sandboxMode')==='1'||
+    location.hash.startsWith('#/admin/test-center/');}catch{return true;}
+}
+
+/** One foreground watcher above the route-keyed workspace boundary. Navigation
+ * between authorized work screens no longer starts another GPS watcher.
+ * This is not a native Android background location service. */
+export function PerformerGpsProvider({routeSection,children}:{routeSection?:string;children:ReactNode}){
+  const {me,mode}=useMe();
+  const accountId=me?.id;
+  const demo=gpsDemoMode();
+  const enabled=canSharePerformerGps({mode,roles:me?.roles??[],kind:me?.performer?.kind,
+    lineStatus:me?.performer?.line_status,paused:me?.performer?.paused,
+    vacation:me?.performer?.extras?.vacation,routeSection,demo});
+  const [snapshot,setSnapshot]=useState<{accountId:string|undefined;state:GpsSenderState}>({accountId,state:'off'});
+  const token=getToken();
+  // Clear a revoked watcher during the commit, before a queued browser callback.
+  useLayoutEffect(()=>{
+    const show=(state:GpsSenderState)=>setSnapshot({accountId,state});
+    show('off');
+    if(!enabled||!accountId||!token||!navigator.geolocation)return;
+    let active=true;
+    let stopWatch:(()=>void)|null=null;
+    const stop=()=>{stopWatch?.();stopWatch=null;};
+    const endSession=()=>{active=false;stop();show('off');};
+    const visible=()=>document.visibilityState==='visible';
+    const allowed=()=>active&&getToken()===token&&!gpsDemoMode()&&visible();
+    const sync=()=>{
+      if(!allowed()){stop();show('off');return;}
+      if(stopWatch)return;
+      show('wait');
+      const sender=createPerformerGpsSender({
+        now:Date.now,isCurrent:allowed,notify:show,
+        send:(point,signal)=>api('POST','/api/performer/location',point,{signal}),
+      });
+      let watch:number|null=null;
+      let running=true,fixPending=false,denied=false,watchRevision=0;
+      let lastFixRequest=Date.now();
+      const fixOptions={enableHighAccuracy:false,maximumAge:0,timeout:20_000};
+      const current=()=>running&&allowed();
+      const submit=(pos:GeolocationPosition)=>{
+        if(!current())return;
+        denied=false;
+        void sender.sample({lat:pos.coords.latitude,lng:pos.coords.longitude,at:pos.timestamp});
+      };
+      const unavailable=(error?:GeolocationPositionError)=>{
+        if(!current())return;
+        if(error?.code===1)denied=true;
+        sender.unavailable();
+      };
+      const refresh=()=>{
+        sender.tick();
+        if(!current()||denied||fixPending||!sender.needsRefresh()||
+          Date.now()-lastFixRequest<30_000||typeof navigator.geolocation.getCurrentPosition!=='function')return;
+        lastFixRequest=Date.now();
+        fixPending=true;
+        const revision=watchRevision;
+        try{
+          navigator.geolocation.getCurrentPosition(pos=>{
+            fixPending=false;
+            submit(pos);
+          },error=>{
+            fixPending=false;
+            // Do not overwrite a newer successful watch callback with an
+            // older one-shot timeout. A permission denial is authoritative.
+            if(error.code===1||revision===watchRevision)unavailable(error);
+          },fixOptions);
+        }catch{
+          fixPending=false;
+          if(revision===watchRevision)unavailable();
+        }
+      };
+      const timer=window.setInterval(refresh,1000);
+      stopWatch=()=>{
+        running=false;
+        sender.stop();
+        window.clearInterval(timer);
+        if(watch!==null)navigator.geolocation.clearWatch(watch);
+      };
+      try{
+        watch=navigator.geolocation.watchPosition(
+          pos=>{watchRevision++;submit(pos);},
+          unavailable,fixOptions);
+      }catch{unavailable();}
+    };
+    window.addEventListener('traksos-auth-session-change',endSession);
+    document.addEventListener('visibilitychange',sync);
+    sync();
+    return ()=>{
+      active=false;stop();
+      window.removeEventListener('traksos-auth-session-change',endSession);
+      document.removeEventListener('visibilitychange',sync);
+    };
+  },[enabled,accountId,token]);
+  return <GpsContext.Provider value={{state:enabled&&snapshot.accountId===accountId?snapshot.state:'off',demo}}>{children}</GpsContext.Provider>;
+}
+
 export function LocationSharing() {
-  const { me } = useMe();
-  const accountId = me?.id;
-  const [state, setState] = useState<'wait' | 'ok' | 'off'>('wait');
-  let sandbox=false;
-  try {sandbox=sessionStorage.getItem('traksos.sandboxMode')==='1';}catch{/* */ }
-  const demo=sandbox||location.hash.startsWith('#/admin/test-center/');
-  useEffect(() => {
-    setState('wait');
-    // A test role must NEVER request the administrator's physical GPS location.
-    if (demo) return;
-    if (!accountId || !navigator.geolocation) { setState('off'); return; }
-    let last = 0;
-    let active = true;
-    const id = navigator.geolocation.watchPosition(
-      (pos) => {
-        // watchPosition callbacks may already be queued when React clears the
-        // old user's watcher. Never send previous-user GPS under a new token.
-        if (!active) return;
-        setState('ok');
-        if (Date.now() - last < 30_000) return;
-        last = Date.now();
-        post('/api/performer/location', { lat: pos.coords.latitude, lng: pos.coords.longitude }).catch(() => {});
-      },
-      () => { if (active) setState('off'); },
-      { enableHighAccuracy: false, maximumAge: 60_000 },
-    );
-    return () => { active = false; navigator.geolocation.clearWatch(id); };
-  }, [demo, accountId]);
-  if(demo)return <span className="note">Тестовый режим: GPS устройства отключён, заявки и координаты только вымышленные.</span>;
-  return <span className="note">{state === 'ok' ? '✓ Геолокация включена — заявки рядом приходят вам первыми' : state === 'off' ? 'Геолокация выключена — без неё подбор хуже. Разрешите доступ к местоположению.' : 'Определяю место…'}</span>;
+  const {state,demo}=useContext(GpsContext);
+  if(demo||gpsDemoMode())return <span className="note">Тестовый режим: GPS устройства отключён, заявки и координаты только вымышленные.</span>;
+  const labels:Record<GpsSenderState,string>={
+    wait:'Определяю место…',
+    sending:'Передаю свежие координаты серверу…',
+    ok:'Геолокация получена сервером. Подбор ближайших заявок зависит от доступности и настроек.',
+    off:'Геолокация недоступна или отключена. Проверьте разрешение и настройки GPS.',
+    stale:'Нет свежих координат. Ожидаю новую GPS-точку.',
+    rejected:'Сервер не подтвердил координаты. Ожидаю новую GPS-точку.',
+    network:'Координаты не переданы: нет подтверждения сервера. Проверьте связь.',
+  };
+  return <span className="note" role="status">{labels[state]}</span>;
 }
 
 // Входящий вызов на весь экран ------------------------------------------------
 
 export function IncomingCall() {
   const { me } = useMe();
+  const token=getToken();
+  if(!me?.performer||!token)return null;
+  return <IncomingCallForAccount key={JSON.stringify([me.id,me.performer.kind,token])} token={token}/>;
+}
+
+function IncomingCallForAccount({token}:{token:string}) {
   const toast = useToast();
-  const [calls, setCalls] = useState<any[]>([]);
-  const isPerformer = !!me?.performer;
+  const [calls,setCalls]=useState<any[]>([]);
+  const syncRef=useRef<ReturnType<typeof createCallSnapshotSync>|null>(null);
+  const isCurrent=()=>syncRef.current?.current()===true;
 
-  useEffect(() => {
-    if (!isPerformer) return;
-    const load = () => get('/api/performer/incoming').then((list) => setCalls(list.map(fromIncoming))).catch(() => {});
-    load();
-    const off = onEvent((e) => {
-      if (e.type === 'incoming_call' || e.type === 'auction') setCalls((c) => (c.some((x) => x.orderId === e.orderId) ? c : [...c, e]));
-      if (e.type === 'order' && e.status === 'lost') toast('Клиент выбрал другого исполнителя');
-      if (e.type === 'order' && e.status === 'accepted' && !location.hash.includes(e.orderId)) { toast('Клиент выбрал вас'); go(`order/${e.orderId}`); }
-      if (e.type === 'call_missed' || (e.type === 'order' && e.status !== 'searching')) setCalls((c) => c.filter((x) => x.orderId !== e.orderId));
-      if (e.type === 'hello') load();
+  useLayoutEffect(()=>{
+    const sync=createCallSnapshotSync(()=>getToken()===token);
+    syncRef.current=sync;
+    const remove=(orderId:string)=>{
+      sync.invalidate();
+      setCalls(c=>c.filter(x=>x.orderId!==orderId));
+    };
+    const load=async()=>{
+      if(!sync.current())return;
+      const ticket=sync.begin();
+      try{
+        const list=await get('/api/performer/incoming');
+        if(!sync.accepts(ticket)||!Array.isArray(list))return;
+        const now=Date.now();
+        const incoming=list.filter(r=>typeof r?.order_id==='string'&&
+          Number.isFinite(Date.parse(r.ring_until))&&Date.parse(r.ring_until)>now).map(fromIncoming);
+        // A priority snapshot is not the auction catalogue.
+        setCalls(c=>[...incoming,...c.filter(x=>x.type==='auction'&&!incoming.some(r=>r.orderId===x.orderId))]);
+      }catch{/* Next online/hello/visible event retries the read. */}
+    };
+    void load();
+    const off=onEvent(e=>{
+      if(!sync.current())return;
+      if((e.type==='incoming_call'||e.type==='auction')&&typeof e.orderId==='string'&&Date.parse(e.ringUntil)>Date.now()){
+        sync.invalidate();
+        setCalls(c=>c.some(x=>x.orderId===e.orderId)?c:[...c,e]);
+        void load();
+      }
+      if(e.type==='order'&&e.status==='lost')toast('Клиент выбрал другого исполнителя');
+      if(e.type==='order'&&e.status==='accepted'&&!location.hash.includes(e.orderId)){
+        toast('Клиент выбрал вас');go(`order/${e.orderId}`);
+      }
+      if(e.type==='call_missed'||(e.type==='order'&&e.status!=='searching')){
+        remove(e.orderId);
+        void load();
+      }
+      if(e.type==='hello')void load();
     });
-    const onVisible = () => document.visibilityState === 'visible' && load();
-    document.addEventListener('visibilitychange', onVisible);
-    // Ответ с экрана блокировки или из уведомления — приложение уже отправило его на сервер
-    native.onCallAction((orderId, action, handled) => {
-      setCalls((c) => c.filter((x) => x.orderId !== orderId));
-      if (handled) { if (action === 'accept') go(`order/${orderId}`); return; }
-      if (action === 'accept') post(`/api/orders/${orderId}/accept`).then(() => go(`order/${orderId}`)).catch(() => {});
-      else post(`/api/orders/${orderId}/decline`).catch(() => {});
+    const onVisible=()=>{if(document.visibilityState==='visible')void load();};
+    const onOnline=()=>{void load();};
+    const onOffline=()=>{
+      if(!sync.current())return;
+      sync.invalidate();setCalls([]);
+    };
+    const offNative=native.onCallAction((orderId,action,handled)=>{
+      if(!sync.current())return;
+      remove(orderId);
+      // Reconnect only reads; never replay a native action.
+      if(handled){if(action==='accept')go(`order/${orderId}`);return;}
+      if(action==='accept')post(`/api/orders/${orderId}/accept`).then(()=>{
+        if(sync.current())go(`order/${orderId}`);
+      }).catch(()=>{});
+      else post(`/api/orders/${orderId}/decline`).catch(()=>{});
     });
-    return () => { off(); document.removeEventListener('visibilitychange', onVisible); };
-  }, [isPerformer]);
+    document.addEventListener('visibilitychange',onVisible);
+    window.addEventListener('online',onOnline);
+    window.addEventListener('offline',onOffline);
+    return ()=>{
+      sync.dispose();
+      if(syncRef.current===sync)syncRef.current=null;
+      off();offNative();
+      document.removeEventListener('visibilitychange',onVisible);
+      window.removeEventListener('online',onOnline);
+      window.removeEventListener('offline',onOffline);
+    };
+  },[token]);
 
-  const call = calls[0];
-  if (!call) return null;
-  const close = () => setCalls((c) => c.filter((x) => x.orderId !== call.orderId));
-  return call.type === 'auction'
-    ? <AuctionCallScreen key={call.orderId} call={call} onClose={close} />
-    : <CallScreen key={call.orderId} call={call} onClose={close} />;
+  const call=calls[0];
+  if(!call||getToken()!==token)return null;
+  const close=()=>{
+    if(!isCurrent())return;
+    syncRef.current?.invalidate();
+    setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
+  };
+  return call.type==='auction'
+    ? <AuctionCallScreen key={call.orderId} call={call} onClose={close}/>
+    : <CallScreen key={call.orderId} call={call} onClose={close} isCurrent={isCurrent}/>;
 }
 
 function fromIncoming(r: any) {
@@ -514,15 +653,17 @@ function fromIncoming(r: any) {
     distanceKm: r.distance_km, brand: r.brand, callOut: r.estimate?.callOut, ringUntil: r.ring_until, description: r.description };
 }
 
-function CallScreen({ call, onClose }: { call: any; onClose: () => void }) {
+function CallScreen({ call, onClose, isCurrent }: { call: any; onClose: () => void; isCurrent:()=>boolean }) {
   const { busy, run } = useAction();
   const left = useCountdown(call.ringUntil);
   const stopRing = useRinging();
   useEffect(() => { if (left <= 0) { stopRing(); onClose(); } }, [left]); // eslint-disable-line
 
   async function answer(action: 'accept' | 'decline') {
+    if(!isCurrent())return;
     stopRing();
     const r = await run(() => post(`/api/orders/${call.orderId}/${action}`), action === 'accept' ? 'Заявка ваша' : 'Отклонено');
+    if(!isCurrent())return;
     onClose();
     if (r && action === 'accept') go(`order/${call.orderId}`);
   }

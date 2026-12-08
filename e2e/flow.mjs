@@ -175,7 +175,13 @@ try {
 }
 // Approved admin verification is a protected work section, not the retired homepage tab.
 await a.goto(BASE + '/#/admin/section/verify');
-await a.getByRole('heading', { name: 'Проверка', exact: true }).waitFor();
+try {
+  await a.getByRole('heading', { name: 'Проверка', exact: true }).waitFor();
+} catch (error) {
+  const route = new URL(a.url()).hash.split('?')[0];
+  const section = await a.locator('.admin-stage').getAttribute('aria-label').catch(() => null);
+  throw new Error('Admin verification navigation failed: ' + JSON.stringify({route, section}), {cause:error});
+}
 await a.getByText('Отправил').waitFor();
 for (let i = 0; i < n; i++) {
   await a.getByRole('button', { name: 'Принять' }).first().click();
@@ -184,12 +190,26 @@ for (let i = 0; i < n; i++) {
 await shot(a, '01c-admin-verify');
 await a.getByRole('button', { name: 'Одобрить' }).click();
 await a.getByText('Очередь пуста').waitFor();
+// Arm the response listener before opening the work screen or enabling the
+// line. The browser permission alone is not proof of server acceptance.
+const gpsReceipt=m.waitForResponse(async response=>{
+  if(new URL(response.url()).pathname!=='/api/performer/location'||
+    response.request().method()!=='POST'||!response.ok())return false;
+  const body=await response.json().catch(()=>null);
+  return body?.ok===true&&body.accepted!==false;
+},{timeout:30_000});
 await m.goto(BASE + '/#/work');
-const availabilitySwitch = m.getByRole('switch', { name: 'Принимать новые заявки' });
-await availabilitySwitch.waitFor({ timeout: 10000 });
-if (await availabilitySwitch.getAttribute('aria-checked') !== 'true') await availabilitySwitch.click();
+// The shared availability control uses the approved status picker, not the retired binary switch.
+const availabilityPicker = m.getByRole('button', { name: /^Статус ·/ });
+await availabilityPicker.waitFor({ timeout: 10000 });
+if (!/^Статус · На линии(?:\s|$)/.test(await availabilityPicker.innerText())) {
+  await availabilityPicker.click();
+  await m.getByRole('button', { name: 'На линии', exact: true }).click();
+}
+await m.getByRole('button', { name: /^Статус · На линии(?:\s|$)/ }).waitFor();
 await m.getByRole('searchbox', { name: /Поиск по своим заявкам/ }).waitFor();
-await m.getByText(/Геолокация включена/).waitFor();
+await gpsReceipt;
+await m.getByText(/Геолокация получена сервером/).waitFor();
 await assertDashboardTheme(m, 'master');
 await checkCabinetMenu(m, ['Профиль исполнителя', 'Финансы и выплаты', 'Проверка и документы', 'История заявок', 'Оферта'], { shopTab: false });
 // Mobile search is role-scoped and offers honest empty results before any jobs.

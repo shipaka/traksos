@@ -2,12 +2,13 @@ package ru.traksos.minidiagnostic
 
 // Receive-only observer of directed J1939 TP sessions (RTS/CTS/EOMA).
 // One instance per bus. This never sends CTS, requests or acknowledgements.
-// Conservative first-pass support: no retransmissions; incomplete sessions
+// Bounded identical retransmissions at completed credit windows and CTS holds; incomplete sessions
 // are reported separately and never represented as an empty fault list.
 internal class TruckJ1939Directed {
     private data class Link(val sender:Int,val receiver:Int)
     private data class Session(val pgn:Int,val size:Int,val count:Int,val maxBlock:Int,
-        val bytes:ByteArray,var next:Int=1,var credit:Int=0,var last:Long)
+        val bytes:ByteArray,var next:Int=1,var credit:Int=0,var last:Long,
+        var highest:Int=0,var blockStart:Int=1,var repeats:Int=0,var held:Boolean=false)
     private val sessions=linkedMapOf<Link,Session>()
     private var lastTime=-1L
     private fun incomplete(link:Link,s:Session,reason:String)=
@@ -45,7 +46,15 @@ internal class TruckJ1939Directed {
             val offset=(s.next-1)*7
             val n=minOf(7,s.size-offset)
             if(b.drop(n+1).any { it!=255 }) { fail(forward,"DT_PADDING");return out }
-            payload.copyInto(s.bytes,offset,1,n+1)
+            if(s.next<=s.highest){
+                if((0 until n).any{s.bytes[offset+it]!=payload[it+1]}){
+                    fail(forward,"RETRANSMIT_CONFLICT");return out
+                }
+            }else{
+                if(s.next!=s.highest+1){fail(forward,"DT_SEQUENCE_OR_CREDIT");return out}
+                payload.copyInto(s.bytes,offset,1,n+1)
+                s.highest=s.next
+            }
             s.next++;s.credit--;s.last=atMs
             return out
         }
@@ -62,15 +71,30 @@ internal class TruckJ1939Directed {
             }
             17 -> {
                 val s=sessions[reverse] ?: return out
-                if(s.pgn!=pgn || b[3]!=255 || b[4]!=255 || s.credit!=0 || b[2]!=s.next ||
-                    b[1]>s.maxBlock || b[1]>s.count-s.next+1 || s.next>s.count) {
-                    fail(reverse,"CTS_MISMATCH_OR_RETRANSMIT")
-                } else { s.credit=b[1];s.last=atMs }
+                if(s.pgn!=pgn || b[3]!=255 || b[4]!=255 || s.credit!=0){
+                    fail(reverse,"CTS_MISMATCH_OR_RETRANSMIT");return out
+                }
+                if(b[1]==0){
+                    if(s.highest==s.count || (b[2]!=255 && b[2]!=s.next)){
+                        fail(reverse,"CTS_INVALID_HOLD");return out
+                    }
+                    s.held=true;s.last=atMs
+                    return out
+                }
+                val start=b[2]
+                if(start !in s.blockStart..minOf(s.count,s.highest+1) ||
+                    b[1] !in 1..minOf(s.maxBlock,s.count-start+1)){
+                    fail(reverse,"CTS_MISMATCH_OR_RETRANSMIT");return out
+                }
+                if(start<=s.highest && ++s.repeats>2){
+                    fail(reverse,"RETRANSMIT_LIMIT");return out
+                }
+                s.blockStart=start;s.next=start;s.credit=b[1];s.held=false;s.last=atMs
             }
             19 -> {
                 val s=sessions[reverse] ?: return out
                 val size=b[1] or (b[2] shl 8)
-                if(s.pgn!=pgn || size!=s.size || b[3]!=s.count || b[4]!=255 || s.next!=s.count+1 || s.credit!=0) {
+                if(s.pgn!=pgn || size!=s.size || b[3]!=s.count || b[4]!=255 || s.next!=s.count+1 || s.highest!=s.count || s.credit!=0 || s.held) {
                     fail(reverse,"EOMA_MISMATCH")
                 } else {
                     sessions.remove(reverse)

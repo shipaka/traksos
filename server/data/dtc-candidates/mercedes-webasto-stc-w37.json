@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / WEBASTO workshop / supplier code, not Mercedes ZHE",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F00",
+      "description": "Сбой ЭБУ или заводского программирования",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F00 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F01",
+      "description": "Не удалось разжечь пламя",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F01 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F02",
+      "description": "Пламя погасло, повторный запуск безуспешен",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F02 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F03",
+      "description": "Длительное превышение напряжения питания",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F03 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F04",
+      "description": "Пламя обнаружено до начала горения",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F04 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F05",
+      "description": "Обрыв или замыкание на плюс цепи контроля пламени",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F05 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F06",
+      "description": "Обрыв или замыкание на плюс датчика температуры",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F06 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F07",
+      "description": "Обрыв или замыкание на плюс цепи дозирующего насоса",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F07 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F08",
+      "description": "Перегрузка, замыкание на массу или блокировка вентилятора",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F08 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F09",
+      "description": "Обрыв или замыкание на плюс цепи накаливания",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F09 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F10",
+      "description": "Защита от перегрева сработала",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F10 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F11",
+      "description": "Обрыв или замыкание на плюс датчика перегрева",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=27",
+      "locator": "Workshop / PDF 27 / F11 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F12",
+      "description": "Отопитель заблокирован",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=28",
+      "locator": "Workshop / PDF 28 / F12 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F14",
+      "description": "Недостаточный рост температуры при запуске; проверить установку датчика",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=28",
+      "locator": "Workshop / PDF 28 / F14 / all",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "WEBASTO",
+      "ecu": "AIR_TOP_2000_STC_D",
+      "variant": "AIR_TOP_2000_STC_D_FXX_WORKSHOP",
+      "code": "F15",
+      "description": "Обрыв или замыкание на плюс потенциометра задания",
+      "source": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf#page=28",
+      "locator": "Workshop / PDF 28 / F15 / all",
+      "evidence": "candidate"
+    }
+  ]
+}
