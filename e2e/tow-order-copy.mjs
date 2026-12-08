@@ -9,7 +9,8 @@ export async function verifyTowOrderCopy({ browser, BASE, auth, workerAuth, work
       await ctx.addInitScript(token => {
         localStorage.setItem('traksos.token',token);
         localStorage.setItem('traksos.mode','performer');
-        localStorage.setItem('traksos.cookieConsent','1');
+        // Model an already-consented session using Footer's actual storage key.
+        localStorage.setItem('traksos.cookie','1');
       },workerAuth.token);
       const page = await ctx.newPage();
       const id = workerOrder.id;
@@ -34,13 +35,9 @@ export async function verifyTowOrderCopy({ browser, BASE, auth, workerAuth, work
       });
       const open=async()=>{await page.goto(BASE+'/#/order/'+id);};
       const button=name=>page.getByRole('button',{name,exact:true});
-      const dismissCookie=async()=>{
-        const cookie=button('Понятно');
-        if(await cookie.count()===1 && await cookie.isVisible())await cookie.click();
-      };
       await open();
       await button('Начать эвакуацию').waitFor();
-      await dismissCookie();
+      assert.equal(await page.locator('.site-footer > .banner').filter({hasText:'Используем только необходимые cookie'}).count(),0,'consented performer session');
       assert.equal(await button('Начать работу').count(),0);
       await button('Начать эвакуацию').click();
       await page.getByText('Завершить эвакуацию',{exact:true}).waitFor();
@@ -62,7 +59,10 @@ export async function verifyTowOrderCopy({ browser, BASE, auth, workerAuth, work
     } finally {await ctx.close();}
     const clientCtx=await browser.newContext({viewport:{width,height},locale:'ru-RU'});
     try {
-      await clientCtx.addInitScript(token=>localStorage.setItem('traksos.token',token),auth.token);
+      await clientCtx.addInitScript(token=>{
+        localStorage.setItem('traksos.token',token);
+        localStorage.setItem('traksos.cookie','1');
+      },auth.token);
       const page=await clientCtx.newPage();
       const snapshot={...clientOrder,service:'tow',status:'working',you:'client',
         unilateralClosure:null,consultFrom:null,result:null,resultNote:null,
@@ -78,8 +78,7 @@ export async function verifyTowOrderCopy({ browser, BASE, auth, workerAuth, work
       Object.assign(snapshot,{status:'awaiting_confirmation',result:'solved',resultNote:null});
       await page.reload();
       await page.getByText('Машина доставлена',{exact:true}).waitFor();
-      const cookie=page.getByRole('button',{name:'Понятно',exact:true});
-      if(await cookie.count()===1 && await cookie.isVisible())await cookie.click();
+      assert.equal(await page.locator('.site-footer > .banner').filter({hasText:'Используем только необходимые cookie'}).count(),0,'consented client session');
       await page.getByRole('button',{name:'Не согласен',exact:true}).click();
       await page.getByRole('button',{name:/^Эвакуация не выполнена/}).click();
       await page.getByPlaceholder('Почему эвакуация не выполнена или куда доставили машину').waitFor();
