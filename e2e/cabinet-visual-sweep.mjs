@@ -99,7 +99,7 @@ try {
               const bounds=el.getBoundingClientRect();
               return {count:cards.length,lines:rects.length,
                 contained:rects.every(r=>r.left>=tile.left-1&&r.right<=tile.right+1),
-                rowFits:cards.every(a=>{const r=a.getBoundingClientRect();return r.left>=bounds.left-1&&r.right<=bounds.right+1;})};
+                rowFits:cards.every(a=>{const r=a.getBoundingClientRect();return r.left>=bounds.left-1&&r.right<=bounds.right+1&&r.width>=60&&r.height>=72;})};
             });
             if(geometry.count!==4||geometry.lines!==1||!geometry.contained||!geometry.rowFits)
               throw Error('driver '+phoneWidth+'px: consultation title or service grid broken '+JSON.stringify(geometry));
