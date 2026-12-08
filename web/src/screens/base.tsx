@@ -1112,6 +1112,7 @@ function BookFormPanel({ id }: { id: string }) {
     setTrailerId(source.data.garageTrailerId??'');
     if(source.data.service==='tow')setArrival('tow');
   }},[source.data]); // eslint-disable-line
+  useEffect(()=>{if(c.data?.closedToday)setDay(old=>old===mskDay()?'':old);},[c.data?.closedToday]);
   if (!c.data) return <main><Back to={`services/${id}`} label="Сервис" /><StationLoading error={c.error} reload={c.reload} /></main>;
   const d = c.data;
   const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || (d.staff?.[k] && d.staff[k] !== 'none'));
@@ -1170,7 +1171,7 @@ function BookFormPanel({ id }: { id: string }) {
             <input className="field" type="date" min={mskDay()} value={day} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 170 }} />
           </div>
         </Field>
-        {day===mskDay()&&d.closedToday&&<span className="note" role="alert">Сегодня сервис закрыт. Выберите другой день.</span>}
+        {(!day||day===mskDay())&&d.closedToday&&<span className="note" role="alert">Сегодня сервис закрыт. Выберите другой день.</span>}
         <Field label="Примерное время (МСК)"><input className="field" placeholder="Примерно к … (например, 14:00)" value={time} onChange={(e) => setTime(e.target.value)} aria-invalid={!validStoTime(time)} aria-describedby={!validStoTime(time)?'sto-request-time-error':undefined} />{!validStoTime(time)&&<span className="note" id="sto-request-time-error" role="alert">Укажите время от 00:00 до 23:59.</span>}</Field>
         <div className="grid2">
           <button type="button" className="seg" aria-pressed={arrival === 'self'} onClick={() => setArrival('self')}>Своим ходом</button>

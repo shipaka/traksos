@@ -253,7 +253,7 @@ export class ServiceCenters {
 
   private async mineBooking(user: AuthUser, id: string) {
     const c = await this.mustMine(user);
-    const b = await this.db.one('select * from service_bookings where id=$1 and center_id=$2', [id, c.id]);
+    const b = await this.db.one("select *, to_char(when_day, 'YYYY-MM-DD') as booking_day from service_bookings where id=$1 and center_id=$2", [id, c.id]);
     if (!b) throw notFound('Запрос не найден');
     return { c, b };
   }
@@ -343,7 +343,7 @@ export class ServiceCenters {
     const allowed = "status in ('new','clarify')";
     if (p.action === 'accept') {
       const time = checkedBookingTime(p.time?.trim() || b.when_time || null);
-      const day = msk(new Date(b.when_day));
+      const day = b.booking_day;
       if ((c.closed_days ?? []).some((d: any) => msk(new Date(d)) === day))
         throw bad('closed', 'В этот день сервис не работает. Уточните другую дату.');
       // Only enforce a clear single daily range here; free-form schedules and
