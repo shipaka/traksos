@@ -573,32 +573,76 @@ export class OrdersService {
           p.road_eta_minutes<=stage.maxRoadEtaMinutes;
       }).slice(0,free).map(p=>p.dispatch_id);
       const next = await q.query<{id:string;performer_id:string;distance_km:number|null}>(
-        "update order_dispatch set status='ringing',ring_until=$2,sent_at=$3 where id=any($1::uuid[]) and status='queued' returning id,performer_id,distance_km",
+        "update order_dispatch set status='ringing',ring_until=$2,sent_at=$3,priority_notify_pending=true where id=any($1::uuid[]) and status='queued' returning id,performer_id,distance_km",
         [ids,until,now]);
       for(const n of next) await this.event(q,orderId,null,'ringing',{performerId:n.performer_id});
       return {order,now,until,next,startAuction:!queuedOnly&&!next.length&&(ringing?.c??0)===0};
     });
     if(!claimed)return;
-    const {order,now,until,next,startAuction}=claimed;
+    const {now,next,startAuction}=claimed;
     if(startAuction)return this.auction.start(orderId);
-    const est = order.estimate;
-    for (const n of next) {
-      // Never send a known-obsolete invitation after cancellation or expiry.
-      if(!await this.db.one(
-        "select 1 from order_dispatch d join orders o on o.id=d.order_id where d.id=$1 and d.status='ringing' and d.sent_at=$2 and d.ring_until>$3 and o.status='searching' and o.auction_until is null",
-        [n.id,now,this.now()]))continue;
-      await this.notifier.notify([n.performer_id], {
-        type: 'incoming_call', orderId, number: order.number, service: order.service, sos: order.is_sos, problem: order.problem,
-        address: order.address, road: order.site?.road ?? null, zone: est.zoneName, distanceKm: n.distance_km, brand: order.brand, callOut: est.callOut,
-        ringUntil: until.toISOString(),
-      }, {
-        kind: 'call',
-        title: order.service === 'consult' ? 'Консультация по телефону' : order.is_sos ? `SOS · ${est.zoneName}` : `Заявка · ${est.zoneName}`,
-        body: `${order.brand ?? 'Грузовик'} · ${order.description ?? order.problem ?? ''} · ${order.service === 'consult' ? 'консультация' : 'выезд'} ${rub(est.callOut)}`.trim(),
-        data: { orderId, ringUntil: until.toISOString() },
-        ttlSeconds: all.dispatch.ringSeconds,
-      });
-    }
+    for(const n of next)await this.deliverPriorityCall(n.id,now);
+  }
+
+  /** Claim only a never-attempted, current invitation. The marker is
+   * consumed BEFORE transport: a crash with unknown delivery must not
+   * cause another automatic full-screen call. No external I/O in tx. */
+  private async deliverPriorityCall(id:string,sentAt:Date) {
+    const all=await this.settings.all();
+    const claimed=await this.db.tx(async q=>{
+      const pending=await q.one<{order_id:string;performer_id:string}>(
+        "select order_id,performer_id from order_dispatch where id=$1 and sent_at=$2 and status='ringing' and priority_notify_pending and ring_until>$3",
+        [id,sentAt,this.now()]);
+      if(!pending)return null;
+      if(!await this.lockEligiblePerformer(q,pending.performer_id,pending.order_id,all.fees.cashDebtLimit)){
+        // Leave the unsent marker intact: expiry must not penalize the
+        // performer for a call that was never attempted.
+        return null;
+      }
+      const n=await q.one<{order_id:string;performer_id:string;distance_km:number|null;ring_until:Date}>(
+        `update order_dispatch d set priority_notify_pending=false from orders o
+          where d.id=$1 and d.sent_at=$2 and d.status='ringing' and d.priority_notify_pending
+            and d.ring_until>$3 and o.id=d.order_id and o.status='searching' and o.auction_until is null
+          returning d.order_id,d.performer_id,d.distance_km,d.ring_until`,[id,sentAt,this.now()]);
+      if(!n)return null;
+      const order=await q.one('select * from orders where id=$1',[n.order_id]);
+      if(!order)throw new Error('Claimed invitation has no order');
+      return {n,order};
+    });
+    if(!claimed)return;
+    const {n,order}=claimed,orderId=n.order_id,until=new Date(n.ring_until),est=order.estimate;
+    if(!await this.db.one(
+      `select 1 from order_dispatch d join orders o on o.id=d.order_id
+        join users u on u.id=d.performer_id
+        where d.id=$1 and d.sent_at=$2 and d.status='ringing' and d.ring_until>$3
+          and o.status='searching' and o.auction_until is null and u.status='active' and u.deleted_at is null
+          and u.roles && array['master','tow','service']::text[]`,[id,sentAt,this.now()]))return;
+    const remainingMs=until.getTime()-this.now().getTime();
+    if(remainingMs<=0)return;
+    await this.notifier.notify([n.performer_id], {
+      type:'incoming_call', orderId, number:order.number, service:order.service, sos:order.is_sos, problem:order.problem,
+      address:order.address, road:order.site?.road??null, zone:est.zoneName, distanceKm:n.distance_km, brand:order.brand, callOut:est.callOut,
+      ringUntil:until.toISOString(),
+    },{
+      kind:'call',
+      title:order.service==='consult'?'Консультация по телефону':order.is_sos?`SOS · ${est.zoneName}`:`Заявка · ${est.zoneName}`,
+      body:`${order.brand??'Грузовик'} · ${order.description??order.problem??''} · ${order.service==='consult'?'консультация':'выезд'} ${rub(est.callOut)}`.trim(),
+      data:{orderId,ringUntil:until.toISOString()},
+      ttlSeconds:Math.max(1,Math.floor(remainingMs/1000)),
+    });
+  }
+
+  /** Recover only explicit pending markers written by this release. */
+  async flushPendingPriorityCalls(limit=50) {
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw new RangeError('Invalid delivery batch');
+    const rows=await this.db.query<{id:string;sent_at:Date}>(
+      `select d.id,d.sent_at from order_dispatch d join orders o on o.id=d.order_id
+        join users u on u.id=d.performer_id
+        where d.status='ringing' and d.priority_notify_pending and d.sent_at is not null and d.ring_until>$1
+          and o.status='searching' and o.auction_until is null and u.status='active' and u.deleted_at is null
+          and u.roles && array['master','tow','service']::text[]
+        order by d.ring_until,d.id limit $2`,[this.now(),limit]);
+    for(const row of rows)await this.deliverPriorityCall(row.id,row.sent_at);
   }
 
   /** Recover persisted queued invitations only; never restart an auction or create an order. */
@@ -629,14 +673,15 @@ export class OrdersService {
       const performerId = candidate.performer_id;
       const result = await this.db.tx(async q => {
         await q.one('select user_id from performer_profiles where user_id=$1 for update', [performerId]);
-        const rows = await q.query<{ order_id: string }>(
+        const rows = await q.query<{ order_id: string; priority_notify_pending:boolean }>(
           `update order_dispatch set status='missed', responded_at=$2
-            where performer_id=$1 and status='ringing' and ring_until < $2 returning order_id`,
+            where performer_id=$1 and status='ringing' and ring_until < $2 returning order_id,priority_notify_pending`,
           [performerId, cutoff]);
         if (!rows.length) return null;
-        const p = await q.one<{ missed_in_row: number }>(
+        const attempted=rows.filter(row=>!row.priority_notify_pending).length;
+        const p = attempted?await q.one<{ missed_in_row: number }>(
           'update performer_profiles set missed_in_row = missed_in_row + $2 where user_id=$1 returning missed_in_row',
-          [performerId, rows.length]);
+          [performerId, attempted]):null;
         let released: Awaited<ReturnType<OrdersService['release']>> | null = null;
         if (p && p.missed_in_row >= all.dispatch.missedToOffline) {
           // A stale invitation cannot take a current job or timed break offline.
@@ -662,6 +707,7 @@ export class OrdersService {
     // A consultation cannot be accepted or billed just because the owner is silent.
     await this.applyLineTimers();
     await this.resumeQueuedDispatch();
+    await this.flushPendingPriorityCalls();
     return missedCount;
   }
 
