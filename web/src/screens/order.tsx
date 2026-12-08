@@ -28,6 +28,7 @@ import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
+import { WarrantyOrderPanel } from './warrantyClaims.tsx';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
@@ -172,6 +173,8 @@ function OrderForSession({id,initialTab,userId}:{
       <EcuOrderPanel order={d} />
       <OrderPhotoGallery orderId={id}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}
+      {d.status==='completed' && d.you==='client' &&
+        <WarrantyOrderPanel key={userId+':'+id} orderId={id} repair={!isConsult&&d.service!=='tow'}/>}
 
       {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} /></section>}
       </>}
@@ -1611,7 +1614,8 @@ function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: b
       Повторить загрузку платежей
     </button>
   </section>;
-  if(!list.data?.length)return null;
+  if(list.loading)return <section className="card stack" role="status"><b>Оплата</b><span>Проверяем операции…</span></section>;
+  if(!list.data?.length)return <section className="card stack" role="status"><b>Оплата</b><span>Операций пока нет</span></section>;
   return (
     <div className="card">
       <b>Оплата</b>
@@ -1622,7 +1626,8 @@ function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: b
       </span>}
       {list.data.map((p: any) => (
         <div key={p.id} className="stack" style={{ gap: 4 }}>
-          <div className="sum"><span>{p.kind === 'call_out' ? 'Выезд' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
+          <div className="sum"><span>{p.kind === 'call_out' ? 'Выезд' : p.kind === 'consult' ? 'Консультация' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
+          {p.refund_under_review===true && <span className="note" role="status">Запрос на возврат проверяется; это ещё не подтверждённый возврат.</span>}
           {p.refunded_amount > 0 && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Возвращено</span><span>{rub(p.refunded_amount)}</span></div>}
           {p.status === 'pending' && p.confirmation_url && !admin && !noPerformer && <a className="btn small" href={p.confirmation_url}>Оплатить {rub(p.total)}</a>}
           {admin && <RefundForm pay={p} onDone={list.reload} />}
