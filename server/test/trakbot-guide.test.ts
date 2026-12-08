@@ -9,6 +9,10 @@ test('navigation is whitelisted, role-aware and never launches an action', () =>
   const master = resolveGuideDestination('Где мои заявки?', ['master']);
   assert.equal(master?.destination.path, '/work/jobs');
   assert.equal(resolveGuideDestination('открой магазин', ['insurer']), null);
+  assert.equal(resolveGuideDestination('Где мои рабочие заявки?', ['insurer'])?.destination.path, '/insurance/requests');
+  assert.equal(resolveGuideDestination('Где мои рабочие заявки?', ['service'])?.destination.path, '/base');
+  assert.match(resolveGuideDestination('Где найти запчасти?', ['client'])?.text ?? '', /только после открытия магазина/);
+  assert.equal(resolveGuideDestination('Где найти техническую базу?', ['admin'])?.destination.path, '/tech/codes');
   assert.equal(resolveGuideDestination('где справочник ошибок', ['client']), null);
   assert.equal(resolveGuideDestination('покажи ошибку P0087', ['client']), null);
   assert.equal(resolveGuideDestination('как поменять пароль?', ['client'])?.destination.path, '/profile');
@@ -65,4 +69,13 @@ test('history deletion is user-scoped, explicit and cannot remove another conver
   assert.equal(history.messages.length, 0);
   const someoneElse = ok(await t.api('GET', '/api/trakbot/messages', undefined, stranger.token));
   assert.equal(someoneElse.messages.length, 2);
+});
+
+test('unverified service guidance does not send STO into field master documents', async () => {
+  const sto = await t.login('+79997779003', 'service');
+  const master = await t.login('+79997779004', 'master');
+  await t.db.query("update performer_profiles set verification='pending' where user_id=any($1::uuid[])", [[sto.id, master.id]]);
+  const ask = async (token: string) => ok(await t.api('POST','/api/trakbot/answer',{message:'Где найти техническую базу?'},token));
+  assert.equal((await ask(sto.token)).message.action_path, '/support');
+  assert.equal((await ask(master.token)).message.action_path, '/work/docs');
 });

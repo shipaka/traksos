@@ -1505,8 +1505,16 @@ export class OrdersService {
     pageOptions?: {view:'active'|'history'; page:number; number:number|null}) {
     // The former creator must not receive the old fleet's address, location or
     // financial archive merely because created_by still references their UUID.
-    const where = scope === 'performer' ? 'o.performer_id = $1'
-      : `(o.client_id=$1 or (o.created_by=$1 and ${this.liveDriverLink('o','$1')}))`;
+    const clientScope = (alias: string) =>
+      `(${alias}.client_id=$1 or (${alias}.created_by=$1 and ${this.liveDriverLink(alias,'$1')}))`;
+    const where = scope === 'performer' ? 'o.performer_id = $1' : clientScope('o');
+    // Keep every visible current order, including owner approval, independently
+    // of the archive budget. Apply the same live driver scope to the archive.
+    const allClientActive = scope === 'client' && !status;
+    const terminal = "('completed','cancelled','no_performer')";
+    const clientHistoryWindow = allClientActive ? `and (o.status not in ${terminal} or o.id in (
+      select h.id from orders h where ${clientScope('h')} and h.status in ${terminal}
+      order by h.created_at desc, h.id desc limit 100))` : '';
     // The performer workdesk must not lose an assigned job when newer history
     // fills the archive. Keep the existing 100-row history budget separately
     // from active assigned stages, in the same SQL snapshot and owner scope.
@@ -1519,7 +1527,7 @@ export class OrdersService {
     const performerHistoryWindow = includeAllActive ? `and (o.status in ${activeStages} or o.id in (
       select h.id from orders h where h.performer_id=$1 and h.status not in ${activeStages}
       order by h.created_at desc, h.id desc limit 100))` : '';
-    const listLimit = pageOptions ? 'limit 31 offset $3' : includeAllActive ? '' : 'limit 100';
+    const listLimit = pageOptions ? 'limit 31 offset $3' : (includeAllActive||allClientActive) ? '' : 'limit 100';
     const items = await this.db.query<any>(
       `select o.id, o.number, o.status, o.service, o.is_sos, o.problem, o.description, o.address, o.lat, o.lng, o.brand, o.estimate, o.work_amount, o.call_out_amount,
               o.client_fee_pct, o.discount_amount, o.payment_method,
@@ -1541,7 +1549,7 @@ export class OrdersService {
               (select coalesce(company_name, name) from users where id=o.client_id) as client_name
          from orders o left join vehicles v on v.id=o.vehicle_id
          left join users perf on perf.id=o.performer_id
-         left join order_unilateral_closures uc on uc.order_id=o.id where ${where} ${status ? 'and o.status = $2' : ''}  ${performerHistoryWindow} ${pageFilter} order by o.created_at desc, o.id desc ${listLimit}`,
+         left join order_unilateral_closures uc on uc.order_id=o.id where ${where} ${status ? 'and o.status = $2' : ''} ${clientHistoryWindow} ${performerHistoryWindow} ${pageFilter} order by o.created_at desc, o.id desc ${listLimit}`,
       pageOptions ? [user.id,pageOptions.number,(pageOptions.page-1)*30] : status ? [user.id, status] : [user.id],
     );
     // The archive and the order detail must use the same final price formula.

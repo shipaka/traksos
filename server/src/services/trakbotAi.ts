@@ -15,6 +15,21 @@ export interface GroundingRecord {
   source_url: string;
   review_state: string;
 }
+/** Public, server-authored provenance. Never echo arbitrary source metadata into chat. */
+export function dtcProvenance(row: Pick<GroundingRecord, 'source_url'|'review_state'>): string {
+  const source = row.source_url === 'TrakSOS pilot editorial'
+    ? 'редакционная карточка TrakSOS'
+    : row.source_url === 'https://github.com/foerbsnavi/OBDex'
+      ? 'OBDex (открытый справочник CC0)'
+      : 'источник не указан в публичном списке';
+  const review = row.review_state === 'pilot'
+    ? 'пилотная карточка, не заводская проверка'
+    : row.review_state === 'external_reviewed'
+      ? 'отмечено проверенным во внешнем источнике, не заводская проверка'
+      : 'значение не перепроверено';
+  return 'Источник: ' + source + '. Статус: ' + review + '.';
+}
+
 const RULES = [
   'Ты TrakBot — спокойный напарник по диагностике грузовых автомобилей. Общайся естественно, дружелюбно, на "ты".',
   'НЕ продавай и НЕ рекламируй услуги. Не предлагай оплату, подписку или скидку. Не изображай живого мастера.',
@@ -35,7 +50,7 @@ function stripIdentifiers(s: string): string {
 export function canUseGroundedAi(consent: boolean, rows: GroundingRecord[], codes: string[], context: VehicleContext): boolean {
   if (!consent || !codes.length || codes.length > 5 || codes.length !== rows.length) return false;
   if (/^(EBS|ABS|ECAS)$/i.test((context.ecu ?? '').trim())) return false;
-  return rows.every((r) => r.review_state !== 'unverified' && !!r.title_en &&
+  return rows.every((r) => (r.review_state === 'pilot' || r.review_state === 'external_reviewed') && !!r.title_en &&
     codes.includes(r.code) && (r.detail_ru || r.detail_en));
 }
 
@@ -50,18 +65,19 @@ export async function groundedAiAnswer(
   const grounding = rows.map((r) => ({
     code: r.code, meaning: r.title_ru || r.title_en,
     description: r.detail_ru || r.detail_en,
-    review: r.review_state, source: r.source_url,
+    review: r.review_state, provenance: dtcProvenance(r),
   }));
   const input = [
     'Контекст ТС (со слов пользователя): ' + stripIdentifiers([context.make, context.model, context.year, context.ecu].filter(Boolean).join(', ')),
     'Предыдущие вопросы: ' + prior.slice(0, 4).reverse().map(stripIdentifiers).join(' | '),
     'Новый вопрос: ' + stripIdentifiers(message),
-    'Подтверждённые справочные записи (не диагноз!): ' + JSON.stringify(grounding),
+    'Справочные записи с указанным уровнем проверки (не диагноз!): ' + JSON.stringify(grounding),
   ].join('\n');
   const answer = await requestGeneratedText(RULES, input, 550, 12_000, settings);
   if (!answer) return null;
   if (/купите|оформите подписку|гарантирую|обязательно замените|точно неисправен/i.test(answer)) return null;
-  return answer + '\n\nЭто справочная версия, не итоговая проверка автомобиля.';
+  return answer + '\n\nЭто справочная версия, не итоговая проверка автомобиля.\n\n' +
+    rows.map(row => row.code + ' — ' + dtcProvenance(row)).join('\n');
 }
 
 
