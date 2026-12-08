@@ -65,7 +65,7 @@ const stubs={
    export const readNewOrderDraft=async()=>null;
    export const clearNewOrderDraft=()=>{};`,
  '../insurancePresentation.ts':`export function insurancePresentation(){return {tone:'ok',label:'готово',next:''};}
-   export function isOpenInsuranceRequest(){return false;}`,
+   export function isOpenInsuranceRequest(status){return !['completed','cancelled','rejected'].includes(status);}`,
  '../vehicleVisual.tsx':'export function VehiclePhotoLink(){return null;}',
  '../approvedVisuals.ts':'export const APPROVED_VISUALS={workspaceTruck:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="};',
  '../approvedEmptyScene.tsx':'export function ApprovedEmptyScene(){return null;}',
@@ -204,6 +204,11 @@ try {
  await wait('/api/vehicles','B',2);
  await answer('/api/vehicles','B',1,Array.from({length:31},(_,i)=>({id:'truck-'+i,brand:i===30?'Scania':'DAF',model:i===30?'R440':'XF',year:2018,plate:i===30?'А123ВС77':'Т'+String(i).padStart(3,'0')+'ММ77'})));
  await page.getByText('Показано машин: 31 из 31').waitFor();
+ await wait('/api/vehicle-service-requests','B',2);
+ await answer('/api/vehicle-service-requests','B',1,[{id:'active-insurance-B',kind:'insurance',status:'sent_to_partner',insurance_stage:'received',vehicle_id:'truck-30',plate:'А123ВС77'}]);
+ const activeInsurance=page.getByRole('region',{name:'Активные страховые заявки'});
+ await activeInsurance.getByRole('link',{name:/Открыть заявку и предложения/}).waitFor();
+ if(await activeInsurance.getByRole('link').getAttribute('href')!=='#/insurance/request/active-insurance-B')throw Error('Active insurance link lost from collapsed garage');
  const search=page.getByRole('searchbox',{name:'Найти машину'});
  const historyReads=()=>page.evaluate(()=>window.__clientMock.calls.filter(x=>x.user==='B'&&x.path.startsWith('/api/vehicles/truck-')&&x.path.endsWith('/history')).length);
  if(await historyReads()!==0)throw Error('Closed garage cards requested all vehicle histories');

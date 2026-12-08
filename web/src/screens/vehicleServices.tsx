@@ -79,11 +79,11 @@ function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string
 }
 
 /** История страхования и техосмотра доступна прямо в карточке машины. */
-export function VehicleServiceHistory(props: { id: string; isDriver: boolean; refreshVersion: number }) {
+export function VehicleServiceHistory(props: { id: string; isDriver: boolean; refreshVersion: number; hideActivePreview?:boolean }) {
   const {me}=useMe();
   return <ScopedVehicleServiceHistory key={JSON.stringify([me?.id??null,props.id,props.isDriver])} {...props}/>;
 }
-function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isDriver:boolean;refreshVersion:number}){
+function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePreview=false}:{id:string;isDriver:boolean;refreshVersion:number;hideActivePreview?:boolean}){
   const { me } = useMe();
   const [open, setOpen] = useState(false);
   const identity=(me?.id??'')+':'+id;
@@ -215,7 +215,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
       </button>
       {writeMessage&&<p role={needsCheck?'alert':'status'}>{writeMessage}</p>}
       {needsCheck&&<button type="button" className="btn ghost small" disabled={busy} onClick={reloadHistory}>Проверить историю перед повтором</button>}
-      {!open&&activeInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
+      {!open&&!hideActivePreview&&activeInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
         {activeInsurance.slice(0,2).map(r=>{
           const state=insurancePresentation(r.insurance_stage,r.status);
           return <article className={'insurance-garage-live tone-'+state.tone} key={r.id}>
