@@ -599,7 +599,7 @@ export function Login({ driver, entry, serviceContext }: {
         </div>
         <section className="public-demo-map" id="public-map" aria-label="Как выглядит карта помощи">
           <div className="public-section-head"><span className="public-section-kicker">ЗОНА ОБСЛУЖИВАНИЯ</span><h2>Карта помощи</h2></div>
-          <button type="button" className="public-map-partners" ref={partnerMapTrigger} aria-haspopup="dialog"
+          <button type="button" className="public-map-partners" ref={partnerMapTrigger} aria-haspopup="dialog" aria-expanded={showMobilePartnerMap}
             onClick={() => { restorePartnerMapFocus.current = true; setPartnerMapOpen(true); }}>
             Открыть карту партнёров
           </button>
