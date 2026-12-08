@@ -18,6 +18,10 @@ after(() => t.close());
 
 test('поддержка: обращение по заявке и без, ответы, закрытие; чужое не видно; уведомления', async () => {
   const o = ok(await t.api('POST', '/api/orders', { service: 'electric', zoneId: 'spb' }, client.token)).order;
+  const context='/api/support/order-context/'+o.id;
+  assert.deepEqual(ok(await t.api('GET',context,undefined,client.token)),{id:o.id,number:o.number});
+  assert.equal((await t.api('GET',context,undefined,stranger.token)).status,403);
+  assert.equal((await t.api('GET','/api/support/order-context/00000000-0000-0000-0000-000000000001',undefined,client.token)).status,404);
   const th = ok(await t.api('POST', '/api/support', { topic: 'Мастер не приехал', text: 'Жду уже час, позвоните 8 921 000-00-00', orderId: o.id }, client.token));
   assert.equal(th.order.id, o.id);
   assert.ok(!th.messages[0].body.includes('000-00-00'), 'номер в обращении скрыт');

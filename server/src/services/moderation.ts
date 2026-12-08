@@ -133,16 +133,25 @@ export class ModerationService {
       decision: c.decision, decisionName: c.decision ? DECISIONS[c.kind]?.[c.decision] : null, decisionNote: c.decision_note, decidedAt: c.decided_at, createdAt: c.created_at };
   }
 
-  async queue(status: 'open' | 'resolved', kind?: string) {
+  async queue(status: 'open' | 'resolved', kind?: string, page?:number) {
+    const limit=page===undefined?200:50;
+    const params:unknown[]=kind?[status,kind]:[status];
+    const totalParams=[...params];
+    params.push(limit,(Math.max(1,page??1)-1)*limit);
+    const limitIndex=params.length-1,offsetIndex=params.length;
     const rows = await this.db.query(
       `select c.*, a.name as opened_name, a.phone as opened_phone, t.name as target_name, m.name as decided_name, o.number as order_number
          from mod_cases c left join users a on a.id=c.opened_by left join users t on t.id=c.target_id
          left join users m on m.id=c.decided_by left join orders o on o.id=c.order_id
         where c.status=$1 ${kind ? 'and c.kind=$2' : ''}
-        order by ${status === 'open' ? 'c.priority, c.created_at' : 'c.decided_at desc'} limit 200`, kind ? [status, kind] : [status]);
+        order by ${status === 'open' ? 'c.priority, c.created_at' : 'c.decided_at desc'}, c.id limit $${limitIndex} offset $${offsetIndex}`, params);
     const counts = await this.db.query<{ kind: string; n: number }>(`select kind, count(*)::int as n from mod_cases where status='open' group by kind`);
+    const totals=await this.db.one<{total:number;urgent:number}>(
+      `select count(*)::int as total,count(*) filter(where priority=1)::int as urgent from mod_cases where status=$1 ${kind?'and kind=$2':''}`,totalParams);
+    const total=Number(totals?.total??0);
     return {
       counts: Object.fromEntries(counts.map((c) => [c.kind, c.n])),
+      total,urgent:status==='open'?Number(totals?.urgent??0):null,hasMore:(page??1)*limit<total,
       items: rows.map((c: any) => ({ ...this.short(c), openedBy: c.opened_name || c.opened_phone, target: c.target_name, decidedBy: c.decided_name, orderId: c.order_id, orderNumber: c.order_number, bookingId: c.booking_id })),
     };
   }
@@ -156,13 +165,14 @@ export class ModerationService {
               cl.name as client_name, pf.name as performer_name
          from orders o left join users cl on cl.id=o.client_id left join users pf on pf.id=o.performer_id where o.id=$1`, [c.order_id]) : null;
     const chat = c.order_id ? await this.db.query(
-      `select m.body, m.kind, m.created_at, u.name as sender from chat_messages m left join users u on u.id=m.sender_id where m.order_id=$1 order by m.created_at limit 200`, [c.order_id]) : [];
+      `select m.body, m.kind, m.created_at, u.name as sender from chat_messages m left join users u on u.id=m.sender_id where m.order_id=$1 order by m.created_at,m.id limit 200`, [c.order_id]) : [];
+    const chatCount=c.order_id?await this.db.one<{n:number}>('select count(*)::int as n from chat_messages where order_id=$1',[c.order_id]):null;
     const review = c.review_id ? await this.db.one('select stars, tags, text, created_at, disputed, hidden from reviews where id=$1', [c.review_id]) : null;
     const booking = c.booking_id ? await this.db.one(
-      `select b.number, b.need, b.works, b.amount, b.discount, b.status, s.name as center from service_bookings b join service_centers s on s.id=b.center_id where b.id=$1`, [c.booking_id]) : null;
+      `select b.id, b.number, b.need, b.works, b.amount, b.discount, b.status, s.name as center from service_bookings b join service_centers s on s.id=b.center_id where b.id=$1`, [c.booking_id]) : null;
     const target = c.target_id ? await this.db.one('select id, name, phone, status, rating::float as rating from users where id=$1', [c.target_id]) : null;
     const log = await this.db.query(`select action, data, created_at from audit_log where target=$1 order by created_at`, [id]);
-    return { ...this.short(c), decisions: DECISIONS[c.kind], order, chat, review, booking, target, log, ticketId: c.ticket_id };
+    return { ...this.short(c), decisions: DECISIONS[c.kind], order, chat, chatTotal:Math.max(chat.length,Number(chatCount?.n??0)), review, booking, target, log, ticketId: c.ticket_id };
   }
 
   async decide(actor: AuthUser, id: string, decision: string, note?: string) {

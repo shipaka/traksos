@@ -429,6 +429,30 @@ try{
   await finish('GET',thread,11,'resolve',deliveryTicket);
   await page.getByText(/доставка №721/).waitFor();
   assert(await page.getByRole('link',{name:'Вернуться к доставке'}).count()===0,'Staff offered courier-only route');
+  // A stale repair order must be validated before any linked submission.
+  const lostOrder='12345678-1234-4234-8234-123456789077';
+  const contextPath='/api/support/order-context/'+lostOrder;
+  await page.evaluate(id=>{
+    location.hash='#/support/new?order='+id;
+    window.__setSupportMe({id:'owner-stale',roles:['client']});
+    window.__setSupportMode('client');window.__setSupportView('new');
+  },lostOrder);
+  await wait('GET',contextPath,1);
+  await wait('GET','/api/support/topics',7);
+  await finish('GET','/api/support/topics',6,'resolve',['Другое']);
+  await page.getByRole('button',{name:'Другое',exact:true}).click();
+  await reportText.fill('Старая ссылка, нужна помощь');
+  assert(await send.isDisabled(),'Unverified order context enabled submission');
+  await finish('GET',contextPath,0,'reject','not found');
+  await page.getByText('Не удалось подтвердить доступ к заявке.',{exact:false}).waitFor();
+  await page.getByRole('button',{name:'Продолжить без привязки к заявке'}).click();
+  assert(await reportText.inputValue()==='Старая ссылка, нужна помощь','Unlinked fallback lost draft');
+  assert(await counts('POST','/api/support')===3,'Fallback automatically submitted a ticket');
+  await send.click();
+  await wait('POST','/api/support',4);
+  const fallbackPost=await page.evaluate(()=>window.__supportMock.calls.filter(x=>x.method==='POST'&&x.path==='/api/support').at(-1).body);
+  assert(!('orderId' in fallbackPost)&&fallbackPost.text==='Старая ссылка, нужна помощь','Stale order leaked into general support ticket');
+  await finish('POST','/api/support',3,'resolve',{id:'12345678-1234-4234-8234-123456789078'});
   assert(errors.length===0,'React runtime errors: '+errors.join('; '));
   console.log('PASS: support thread, drafts, status filter, notifications and double POST scoped to account');
 } finally {await browser.close();}

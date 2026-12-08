@@ -683,6 +683,8 @@ export function createApp(d: Deps) {
     });
   }
   r.get('/api/support/topics', false, () => TOPICS);
+  r.get('/api/support/order-context/:id', true, (c:AuthedCtx)=>
+    support.orderContext(c.user,parse(z.string().uuid(),c.params.id)));
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
     topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(), deliveryId: z.string().uuid().optional(),
@@ -1241,7 +1243,10 @@ export function createApp(d: Deps) {
   r.post('/api/reviews/:id/contest', true, (c: AuthedCtx) => moderation.contestReview(c.user, c.params.id, parse(z.object({ text: z.string().min(5).max(1000) }), c.body).text));
   r.get('/api/me/reviews', true, (c: AuthedCtx) => reviews.about(c.user.id));
   r.get('/api/my-cases', true, (c: AuthedCtx) => moderation.mine(c.user));
-  r.get('/api/mod/cases', staff, (c: AuthedCtx) => moderation.queue(c.query.get('status') === 'resolved' ? 'resolved' : 'open', c.query.get('kind') ?? undefined));
+  r.get('/api/mod/cases', staff, (c: AuthedCtx) => {
+    const page=c.query.has('page')?parse(z.coerce.number().int().min(1).max(1000000),c.query.get('page')):undefined;
+    return moderation.queue(c.query.get('status') === 'resolved' ? 'resolved' : 'open', c.query.get('kind') ?? undefined,page);
+  });
   r.get('/api/mod/cases/:id', staff, (c: AuthedCtx) => moderation.caseView(c.params.id));
   r.post('/api/mod/cases/:id/decide', staff, (c: AuthedCtx) => {
     const b = parse(z.object({ decision: z.string().max(20), note: z.string().max(1000).optional() }), c.body);

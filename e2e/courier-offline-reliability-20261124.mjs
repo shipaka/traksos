@@ -170,6 +170,16 @@ try{
     throw Error('Former courier address exposed during account switch');
   await respond('/api/courier/jobs/E',1,'forbidden',true);
   await page.getByText('Не удалось обновить назначенную доставку').waitFor();
+  await page.getByRole('button',{name:'Повторить загрузку'}).click();
+  await pending('/api/courier/jobs/E',3);
+  await page.evaluate(()=>{
+    const request=window.__courierMock.pending.filter(x=>x.path==='/api/courier/jobs/E')[2];
+    request.reject(Object.assign(Error('not found'),{status:404}));
+  });
+  await page.getByText('Доставка больше недоступна').waitFor();
+  await page.getByRole('link',{name:'Открыть мои доставки'}).waitFor();
+  if(await page.getByRole('button',{name:'Повторить загрузку'}).count())
+    throw Error('Permanent unavailable delivery offered a misleading retry');
   // Page and account changes must never let a late old page become current.
   await change('jobs','E','courier-two');
   const history=qp('history',1),second=qp('history',2);
