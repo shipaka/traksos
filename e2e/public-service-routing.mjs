@@ -396,7 +396,8 @@ try {
         if(calls===1)return route.fulfill({status:503,json:{error:'unavailable'}});
         if(calls===2)return route.continue(); // Real empty local PostgreSQL.
         return route.fulfill({json:{source:'verified_stationary_opt_in',
-          points:[{id:'map-fixture',kind:'service',name:'Тестовая станция',lat:60,lng:93}]}});
+          points:[{id:'map-fixture',kind:'service',name:'Тестовая станция',lat:60,lng:93},
+             {id:'map-west-fixture',kind:'service',name:'Западная тестовая СТО',lat:59.93,lng:30.3}]}});
       });
       await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
       const trigger=page.getByRole('button',{name:'Открыть карту партнёров'});
@@ -436,6 +437,26 @@ try {
       tilesUnavailable=false;
       await trigger.tap();
       await dialog.locator('.tr-network-tiles img:visible').first().waitFor();
+      const directory=dialog.getByRole('button',{name:'Показать партнёров (2)',exact:true});
+      await directory.tap();
+      const list=dialog.getByRole('group',{name:'Список подтверждённых СТО'});
+      const search=list.getByRole('searchbox',{name:'Поиск по названию'});
+      await search.waitFor();
+      await search.fill('несуществующая');
+      await list.getByText('СТО с таким названием не найдены.').waitFor();
+      await search.fill('западная');
+      await list.getByText('Найдено: 1',{exact:true}).waitFor();
+      await page.keyboard.press('Escape');
+      await list.waitFor({state:'detached'});
+      check(await directory.evaluate(el=>document.activeElement===el),'Partner list Escape did not restore focus');
+      await directory.tap();
+      await list.getByRole('button',{name:'Западная тестовая СТО',exact:true}).tap();
+      await dialog.getByRole('group',{name:'Список подтверждённых СТО'}).waitFor({state:'detached'});
+      await dialog.getByText('Западная тестовая СТО',{exact:true}).waitFor();
+      const west=dialog.getByRole('button',{name:'СТО Западная тестовая СТО',exact:true});
+      check(await west.isVisible(),'Chosen western partner did not move into viewport');
+      await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
+      await dialog.getByRole('button',{name:'Показать Россию'}).tap();
       await dialog.getByRole('button',{name:'СТО Тестовая станция'}).tap();
       await dialog.getByText('Проверенная стационарная СТО · партнёр сети',{exact:true}).waitFor();
       await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
