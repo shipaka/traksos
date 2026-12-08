@@ -980,3 +980,33 @@ html.traksos-reduced-motion .app.role-performer .and19-workspace *{
    opacity:.67;cursor:wait;
  }
 }
+
+/* Native API 29 can ship WebView 74: do not depend on :has() to separate
+ * the availability control from the role caption. Both belong in normal flow.
+ * Keep the full rating/review count, even when the metrics need another line. */
+@media(max-width:899px){
+ html.traksos-native .app.role-performer .and19-performer .and19-line{
+   display:flex;flex-direction:column;align-items:stretch;gap:6px;
+ }
+ html.traksos-native .app.role-performer .and19-performer .and19-line .and19-role-caption{
+   flex:0 0 auto;min-width:0;max-width:100%;
+ }
+ html.traksos-native .app.role-performer .and19-performer .and19-line .performer-mobile-availability{
+   flex:0 0 auto;width:100%;min-width:0;max-width:100%;position:relative;
+ }
+ html.traksos-native .app.role-performer .and19-performer .and19-metrics>a>span{
+   flex:1 1 auto;min-width:0;max-width:100%;
+ }
+ html.traksos-native .app.role-performer .and19-performer .and19-metrics strong{
+   white-space:normal;word-wrap:break-word;overflow-wrap:break-word;
+   overflow-wrap:anywhere;line-height:1.25;
+ }
+}
+@media(max-width:380px){
+ html.traksos-native .app.role-performer .and19-performer .and19-metrics>a{
+   flex-direction:column;align-items:flex-start;gap:4px;
+ }
+ html.traksos-native .app.role-performer .and19-performer .and19-metrics>a>span{
+   width:100%;
+ }
+}
