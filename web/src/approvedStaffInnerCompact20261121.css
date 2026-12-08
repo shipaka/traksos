@@ -75,3 +75,72 @@ html.traksos-browser .app.role-admin
  > main .tr-registry-intro h3 {
   display:none!important;
 }
+
+/* Direct support queue on short browser viewports: keep the canonical title,
+   navigation links and live controls, not two stacked decorative headers.
+   Native 618 screens and the other 617 sections are unchanged. */
+@media(max-height:700px){
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]){
+   gap:8px!important;padding-top:6px!important;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content > .tr-inner-hero[data-route="admin/section/support"]{
+   display:block!important;min-height:0!important;height:auto!important;
+   padding:9px 14px!important;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] .tr-inner-hero-copy{
+   display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] .tr-inner-crumbs{
+   flex-basis:100%;margin:0!important;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] :is(.tr-inner-hero-art,.tr-inner-overline){
+   display:none!important;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] h1{
+   margin:0!important;font-size:clamp(19px,2.1vw,25px)!important;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] p{
+   flex-basis:100%;order:1;font-size:11px;line-height:1.35;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] .tr-inner-back{
+   margin:0!important;padding:5px 8px;min-height:32px;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"])
+ > main .admin-stage > .admin-stage-head{
+   display:none!important;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"])
+ > main.admin-workspace{
+   padding-top:0!important;margin-top:0!important;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"])
+ > main .admin-nav-toggle{
+   min-height:44px;padding:5px 12px;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"])
+ > main .admin-shell{
+   gap:8px;
+ }
+}
+@media(max-height:400px) and (max-width:950px){
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] p{
+   display:none!important;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]) > .tr-inner-rail{
+   padding-bottom:0!important;
+ }
+}
