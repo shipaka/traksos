@@ -204,6 +204,11 @@ try{
     {id:'invoice-one',status:'invoiced',statusName:'Счёт выставлен',vehicle:{brand:'INVOICE-CI'},client:{name:'Клиент CI'}},
     {id:'dispute-one',status:'disputed',statusName:'Спор по работам',vehicle:{brand:'DISPUTE-CI'},client:{name:'Клиент CI'}}
   ];
+  deliveryFixture.groups.done=Array.from({length:105},(_,i)=>({
+    id:'history-'+(i+1),number:8000+i+1,status:'closed',statusName:'Закрыто',
+    vehicle:{brand:'Scania',plate:'HIST-'+(i+1)},client:{name:'Клиент CI'},
+    needName:'Электрика',createdAt:'2026-11-24T00:00:00Z'
+  }));
   await answer(await baseIndex(5),deliveryFixture);
   await page.getByRole('heading',{name:'Рембаза «СТО B»'}).waitFor();
   await page.getByRole('button',{name:'Выдача и расчёт · 3',exact:true}).click();
@@ -217,6 +222,26 @@ try{
   await states.getByRole('button',{name:'Спор по работам · 1',exact:true}).click();
   await selectedRow('dispute-one').waitFor();
   assert(await selectedRow('invoice-one').count()===0&&await selectedRow('ready-one').count()===0,'Dispute filter mixed states');
+  await page.getByRole('button',{name:'История',exact:true}).click();
+  await page.getByText(/обновлённые за последние 30 дней/).waitFor();
+  const recentRows=page.locator('a.list-item[href^="#/base/car/history-"]');
+  await page.getByText('Найдено: 105 из 105 · страница 1 из 6',{exact:true}).waitFor();
+  assert(await recentRows.count()===20,'Recent history must render only one page');
+  await page.getByRole('button',{name:'Следующая страница истории'}).click();
+  await selectedRow('history-21').waitFor();
+  assert(await recentRows.count()===20&&await selectedRow('history-1').count()===0,'Second history page mixed rows');
+  const recentSearch=page.getByRole('searchbox',{name:'Поиск по недавней истории'});
+  await recentSearch.fill('hist-105');
+  await page.getByText('Найдено: 1 из 105 · страница 1 из 1',{exact:true}).waitFor();
+  await selectedRow('history-105').waitFor();
+  assert(await recentRows.count()===1,'Search ignored a record beyond the initial page');
+  await recentSearch.fill('nonexistent-booking');
+  await page.getByText('По этому запросу в недавней истории ничего не найдено.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Сбросить поиск'}).click();
+  await page.getByText('Найдено: 105 из 105 · страница 1 из 6',{exact:true}).waitFor();
+  assert(await recentRows.count()===20,'Clear did not reset the history page');
+  await page.getByRole('button',{name:'Выдача и расчёт · 3',exact:true}).click();
+  await selectedRow('dispute-one').waitFor();
   await page.screenshot({path:'e2e/shots/sto-reliability/sto-cabinet-390.png',fullPage:true});
   await page.setViewportSize({width:1440,height:900});
   await page.screenshot({path:'e2e/shots/sto-reliability/sto-cabinet-1440.png',fullPage:true});
