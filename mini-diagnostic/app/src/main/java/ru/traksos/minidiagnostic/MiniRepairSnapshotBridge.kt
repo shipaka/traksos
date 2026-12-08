@@ -34,7 +34,7 @@ internal object MiniRepairSnapshotBridge {
         }?.let{help->
             // Keep source links as provenance, not fetch commands. Omit malformed
             // optional links; the original row.source remains independently validated.
-            help.copy(materials=help.materials.filter{validHttps(it.url)}.distinctBy{it.url})
+            help.copy(materials=help.materials.filter{validHttps(it.url)}.distinctBy{it.url}.take(16))
         }
     }
     private fun validHttps(s:String):Boolean=runCatching{
