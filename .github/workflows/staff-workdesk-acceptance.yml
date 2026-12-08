@@ -1,0 +1,82 @@
+name: Staff and workdesk disposable browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'e2e/staff-workspace-ux-20261208.mjs'
+      - 'e2e/workdesk-priorities-20261208.mjs'
+      - 'web/src/screens/*StaffPilot.tsx'
+      - 'web/src/screens/staffCabinetRefresh.tsx'
+      - 'web/src/screens/workdeskPriorities.css'
+      - '.github/workflows/staff-workdesk-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      TRAKSOS_RUN_DISPOSABLE_SCENARIO: 'true'
+      SMS_PROVIDER: log
+      PUSH_PROVIDER: log
+      PAYMENT_PROVIDER: mock
+      TRAKBOT_LLM_ENABLED: 'false'
+      TOCHKA_INVOICE_ENABLED: 'false'
+      NODE_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Staff pilot off then on in disposable database
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          psql -h 127.0.0.1 -U postgres -c 'create database traksos_staff_sandbox'
+          export DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_staff_sandbox
+          export BASE_URL=http://127.0.0.1:38124 PORT=38124 ADMIN_PHONES=+79990000001
+          export SANDBOX_INSTANCE=false
+          export APP_SECRET="$(openssl rand -hex 32)"
+          pid=''
+          stop_server() { if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; }
+          trap stop_server EXIT
+          for enabled in false true; do
+            export TRAKSOS_FLEET_STAFF_PILOT="$enabled" TRAKSOS_PLATFORM_STAFF_PILOT="$enabled"
+            node --import tsx server/src/main.ts > "/tmp/staff-$enabled.log" 2>&1 &
+            pid=$!
+            bash scripts/ci-wait-health.sh "$pid" "/tmp/staff-$enabled.log" 120 38124
+            node e2e/staff-workspace-ux-20261208.mjs
+            stop_server
+            pid=''
+          done
+      - name: Workdesk priority scenarios on separate sandbox database
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          psql -h 127.0.0.1 -U postgres -c 'create database traksos_workdesk_sandbox'
+          export DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_workdesk_sandbox
+          export SANDBOX_INSTANCE=true PORT=38125 SANDBOX_BROWSER_BASE_URL=http://127.0.0.1:38125
+          export ADMIN_PHONES=+79000000001 MODERATOR_PHONES=+79000000005
+          export APP_SECRET="$(openssl rand -hex 32)" SANDBOX_SHARED_SECRET="$(openssl rand -hex 32)"
+          node --import tsx server/src/seedSandbox.ts
+          node --import tsx server/src/main.ts > /tmp/workdesk.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          bash scripts/ci-wait-health.sh "$pid" /tmp/workdesk.log 120 38125
+          curl --fail --silent http://127.0.0.1:38125/api/health | jq -e '.sandbox == true and .db == true'
+          node --import tsx e2e/workdesk-priorities-20261208.mjs
