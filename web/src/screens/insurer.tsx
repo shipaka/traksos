@@ -5,6 +5,7 @@ import { useAction, useMe, useRoute } from '../ui.tsx';
 import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
 import {ServiceQueueSearch} from './serviceQueueSearch.tsx';
+import {insuranceReturnScope,rememberInsuranceReturn,takeInsuranceReturn,type InsuranceListRoute} from '../insuranceListReturn.ts';
 
 const labels: Record<string, string> = {
   sent_to_partner: 'Ждёт оформления', completed: 'Полис оформлен', rejected: 'Отказ',
@@ -67,10 +68,17 @@ export function InsurerChats() {
   const {me,mode}=useMe();
   const allowed=!!me?.roles.includes('insurer');
   const identity=(me?.id??'signed-out')+':'+mode+':insurer-chats';
+  const returnScope=insuranceReturnScope(me?.id,mode);
   const [selection,setSelection]=useState({identity:'',page:1,search:'',view:'all' as 'all'|'active'|'history'});
-  const selected=selection.identity===identity?selection:{identity,page:1,search:'',view:'all' as const};
+  useEffect(()=>{
+    const saved=takeInsuranceReturn(returnScope,'#/insurance/chats');
+    const view=saved?.filter==='active'||saved?.filter==='history'?saved.filter:'all';
+    setSelection({identity,page:saved?.page??1,search:saved?.search??'',view});
+  },[identity,returnScope]);
+  const ready=selection.identity===identity;
+  const selected=ready?selection:{identity,page:1,search:'',view:'all' as const};
   const url=queuePath('/api/insurer/requests',selected.view,selected.page,selected.search);
-  const q=usePartnerResource<ServiceQueuePage<any>>(url,identity+':'+url,allowed,true);
+  const q=usePartnerResource<ServiceQueuePage<any>>(url,identity+':'+url,allowed&&ready,true);
   const data=readQueueForPath<any>(q.data,url);
   const chats=data?.items??null;
   const count=data?(selected.view==='all'?data.active+data.history:selected.view==='active'?data.active:data.history):0;
@@ -78,7 +86,7 @@ export function InsurerChats() {
   return <main className="and19-chats and19-workspace and20-insurer-chats">
     <h1>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
-    {allowed&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" value={selected.search}
+    {allowed&&ready&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" value={selected.search}
       onSearch={search=>setSelection({...selected,search,page:1})}/>
     <div className="row" role="group" aria-label="Фильтр чатов">
       {([['all','Все'],['active','Активные'],['history','История']] as const).map(([view,label])=>
@@ -97,7 +105,8 @@ export function InsurerChats() {
       : allowed?'Загружаем назначенные дела…':'Страховые дела доступны назначенному страховому партнёру.'}</div>}
     {chats?.length===0&&<div className="and19-panel">{!selected.search&&selected.view==='all'&&count===0?'Назначенных страховых дел пока нет.':'По выбранным условиям дел нет.'}</div>}
     {chats?.map(r=><a className="and19-row-link" key={r.id}
-      href={'#/insurance/request/'+encodeURIComponent(r.id)}>
+      href={'#/insurance/request/'+encodeURIComponent(r.id)}
+      onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:'#/insurance/chats',caseId:r.id,filter:selected.view,search:selected.search,page:selected.page})}>
       <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
         <small>{insurancePresentation(r.insurance_stage,r.status,'partner').label}</small>
       </span>
@@ -119,6 +128,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const canInspect=!!me?.roles.some(role=>role==='insurer'||role==='inspection_operator');
   const identity=me?.id??'signed-out';
   const accessScope=identity+':'+mode+':'+(inspectionOnly?'inspection':'insurance');
+  const returnScope=insuranceReturnScope(me?.id,mode);
+  const listRoute:InsuranceListRoute=route[1]==='requests'?'#/insurance/requests':'#/insurance';
   const [draftScope,setDraftScope]=useState('');
   const currentDraft=draftScope===accessScope;
   const identityRef=useRef(accessScope);
@@ -165,9 +176,12 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     // switched insurer/inspection workspace. Reset all case-specific input.
     setDraftScope(accessScope);setCheckedSteps({});setNotes({});
     setInspectionNotes({});setExpires({});setActionError('');
-    setSearch('');setPage(1);setInspectionView('active');setInspectionPage(1);setInspectionSearch('');
+    const saved=inspectionOnly?null:takeInsuranceReturn(returnScope,listRoute);
+    setSearch(saved?.search??'');setPage(saved?.page??1);setInspectionView('active');setInspectionPage(1);setInspectionSearch('');
     setWorkspace(inspectionOnly?'inspection':'insurance');
-    setFilter(route[1]==='requests'?'all':'action');
+    const restoredFilter=saved?.filter;
+    setFilter(restoredFilter==='all'||restoredFilter==='active'||restoredFilter==='closed'||restoredFilter==='action'
+      ?restoredFilter:route[1]==='requests'?'all':'action');
   },[accessScope]);
   async function update(id: string, status: 'completed' | 'rejected') {
     const startedAs=accessScope;
@@ -312,7 +326,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             <small>{label}</small><strong>{value??'—'}</strong>
           </div>)}
         </div>
-        {insurerPriority&&<a className="and20-insurer-focus" href={'#/insurance/request/'+encodeURIComponent(insurerPriority.id)}>
+        {insurerPriority&&<a className="and20-insurer-focus" href={'#/insurance/request/'+encodeURIComponent(insurerPriority.id)}
+          onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:listRoute,caseId:insurerPriority.id,filter,search,page})}>
           <span className="and20-card-heading">Заявка · {insurerPriority.brand||'Грузовой автомобиль'} {insurerPriority.model||''}</span>
           <span className="and20-state">{insurancePresentation(insurerPriority.insurance_stage,insurerPriority.status,'partner').label}</span>
           <span className="and20-small-text">{insurancePresentation(insurerPriority.insurance_stage,insurerPriority.status,'partner').next}</span>
@@ -409,8 +424,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           {([['action','Требуют действий'],['active','В работе'],['all','Все'],['closed','Закрытые']] as const).map(([key,title])=>
             <button key={key} type="button" className="chip" aria-pressed={filter===key} onClick={()=>{setFilter(key);setPage(1);}}>{title}</button>)}
         </div>
-        <ServiceQueueSearch key={accessScope+':insurance-search'} label="Найти автомобиль" placeholder="Марка, модель или госномер"
-          value={currentDraft?search:''} onSearch={value=>{setSearch(value);setPage(1);}}/>
+        {currentDraft&&<ServiceQueueSearch key={accessScope+':insurance-search'} label="Найти автомобиль" placeholder="Марка, модель или госномер"
+          value={search} onSearch={value=>{setSearch(value);setPage(1);}}/>}
       </div>}
       {!rows ? <div className="empty" role={requests.error?'alert':'status'}>{requests.error
         ? <>Не удалось загрузить страховые дела: {requests.error}
@@ -457,7 +472,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
                 {r.insurance_stage && <div className="insurance-agent-preview">
                   <b>Следующий шаг: {state.next}</b>
                   <p className="note">{state.detail} ФИО, сведения о грузовике, предложения и переписка открываются в рабочем деле.</p>
-                  <a className="btn" href={`#/insurance/request/${r.id}`}>Открыть страховую заявку и чат →</a>
+                  <a className="btn" href={'#/insurance/request/'+encodeURIComponent(r.id)}
+                    onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:listRoute,caseId:r.id,filter,search,page})}>Открыть страховую заявку и чат →</a>
                 </div>}
                 {r.staff_note && <span className="note">Последний ответ: {r.staff_note}</span>}
                 {r.policy_expires_on && <span className="note">Срок полиса: {String(r.policy_expires_on).slice(0, 10)}</span>}
