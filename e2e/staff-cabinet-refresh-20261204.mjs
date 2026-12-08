@@ -46,6 +46,34 @@ window.__mount('fleet');
 `,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'staff-synthetic',setup(b){b.onResolve({filter:/^\.\.\/api\.ts$/},()=>({path:'api',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:api,loader:'js'}));}}]});
 const browser=await chromium.launch();
 const assert=(x,m)=>{if(!x)throw Error(m);};
+async function verifyOfflineBoundary(page,privateField,discovery,accessStatus){
+  const before=await page.evaluate(()=>window.__calls.length);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
+    window.dispatchEvent(new Event('offline'));
+  });
+  const notice=page.getByRole('heading',{name:'Рабочие данные скрыты без подключения'});
+  await notice.waitFor();
+  assert(await privateField.count()===0,'Protected staff data remained mounted offline');
+  await page.evaluate(()=>window.__tick());
+  assert(await page.evaluate(()=>window.__calls.length)===before,'Staff data requested while offline');
+  await page.evaluate(()=>{
+    window.__hold=true;
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+    window.dispatchEvent(new Event('online'));
+  });
+  await page.getByText(accessStatus,{exact:true}).waitFor();
+  await page.waitForFunction(path=>window.__pending.length>0&&window.__calls.at(-1)===path,discovery);
+  assert(await privateField.count()===0,'Private staff data exposed before reconnect access check');
+  await page.evaluate(()=>{
+    window.__hold=false;
+    for(const done of window.__pending.splice(0))done();
+  });
+  await privateField.waitFor();
+  assert(await privateField.inputValue()==='','Stale private draft survived offline boundary');
+  assert(await notice.count()===0,'Offline notice survived reconnect');
+}
+
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -58,6 +86,7 @@ try{
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await input.waitFor();
  assert(await input.inputValue()==='79990000001','Fleet draft lost on routine refresh');
+ await verifyOfflineBoundary(page,input,'/api/fleet/staff','Проверяем назначения…');
  await page.evaluate(()=>{window.__mode='accountant';window.__event('fleet_staff');});
  await page.getByText('Счёт № PAGE-ONE').waitFor();
  await page.getByRole('button',{name:'Следующая страница'}).click();
@@ -78,6 +107,7 @@ try{
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await employee.waitFor();
  assert(await employee.inputValue()==='79990000002','Platform draft lost on routine refresh');
+ await verifyOfflineBoundary(page,employee,'/api/platform-staff/cabinet','Проверяем доступ…');
  await page.evaluate(()=>{window.__mode='revoked';window.__event('platform_staff_cabinet');});
  await page.getByText('Нет действующих назначений.').waitFor();
  assert(await employee.count()===0,'Revocation kept platform draft');

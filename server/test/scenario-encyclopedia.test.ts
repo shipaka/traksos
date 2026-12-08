@@ -394,3 +394,16 @@ test('client active order course preserves approval, current assignment and arch
   assert.match(item.steps[1].why,/не означает принятие или оплату/);
   assert.match(item.steps[2].why,/действующего назначения/);
 });
+
+test('support queue course prioritizes the nearest first-response deadline for staff only',()=>{
+  const course=allowedScenario('admin','admin-escalation');
+  assert.ok(course);
+  assert.ok(allowedScenario('moderator','admin-escalation'));
+  assert.equal(allowedScenario('owner','admin-escalation'),null);
+  const step=course.steps.find(s=>s.situation.includes('много новых обращений'));
+  assert.ok(step);
+  assert.match(step.why,/по ближайшему сроку до ограничения в 200 записей/);
+  assert.match(step.why,/даже если просрочка ещё не отмечена/);
+  assert.equal(step.choices[0].recommended,true);
+  assert.match(step.choices[0].feedback,/не меняет правила эскалации/);
+});

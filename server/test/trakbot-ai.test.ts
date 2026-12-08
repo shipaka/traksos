@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canUseGroundedAi, neutralConversationEligible } from '../src/services/trakbotAi.ts';
+import { canUseGroundedAi, neutralConversationEligible, dtcProvenance } from '../src/services/trakbotAi.ts';
 import { composeTrakBotReply } from '../src/services/trakbot.ts';
 
 const p0087 = {
@@ -43,6 +43,7 @@ test('external AI only when each code is grounded and user consented', () => {
   assert.equal(canUseGroundedAi(true, [row], ['P0087'], { ecu: 'EBS' }), false);
   assert.equal(canUseGroundedAi(true, [row], ['P0087'], { ecu: 'EDC' }), true);
   assert.equal(canUseGroundedAi(true, [{...row, review_state:'unverified'}], ['P0087'], {}), false);
+  assert.equal(canUseGroundedAi(true, [{...row, review_state:'future_unknown'}], ['P0087'], {}), false);
   assert.equal(canUseGroundedAi(true, [row], ['P0087','P0299'], {}), false);
 });
 
@@ -90,4 +91,21 @@ test('greeting with truck symptoms is not eligible for ungrounded conversational
   for (const text of ['Привет, мотор троит', 'Как дела с EBS?', 'Привет, SPN 123 FMI 5', 'Привет, P0087', 'Привет, стартер щёлкает']) {
     assert.equal(neutralConversationEligible(text), false, text);
   }
+});
+
+test('DTC reply labels provenance, uncertainty and applicability without leaking arbitrary source strings', () => {
+  const pilot = {...p0087, source_url:'TrakSOS pilot editorial'};
+  const external = {...p0087, code:'P0299', source_url:'https://github.com/foerbsnavi/OBDex', review_state:'external_reviewed'};
+  const pending = {...p0087, code:'P0300', source_url:'https://private.example/path?token=SECRET', review_state:'unverified'};
+  const reply=composeTrakBotReply('P0087 P0299 P0300 P3FFF',[pilot,external,pending]);
+  assert.match(reply,/редакционная карточка TrakSOS/);
+  assert.match(reply,/пилотная карточка, не заводская проверка/);
+  assert.match(reply,/OBDex/);
+  assert.match(reply,/проверенным во внешнем источнике/);
+  assert.match(reply,/значение не перепроверено/);
+  assert.match(reply,/По P3FFF проверенной расшифровки пока нет/);
+  assert.doesNotMatch(reply,/SECRET|private\.example/);
+  assert.match(dtcProvenance({...pending,review_state:'unknown'}),/значение не перепроверено/);
+  assert.match(composeTrakBotReply('SPN 100 FMI 1',[pilot]),/пока не поддерживается/);
+  assert.doesNotMatch(composeTrakBotReply('EBS P0087',[pilot]),/редакционная карточка/);
 });
