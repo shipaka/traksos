@@ -366,8 +366,10 @@ try{
        await link.click();
        await page.waitForURL(url=>url.hash===href);
        await page.locator('main').first().waitFor({state:'visible'});
-       if(width>=1440 && !await nav.locator('a.active[href="'+href+'"]').count())
-         throw Error(c.id+' '+width+': selected work link not highlighted '+href);
+       // Hash navigation precedes React's route commit. Wait for the real
+       // selected class rather than sampling the previous screen immediately.
+       if(width>=1440)
+         await nav.locator('a.active[href="'+href+'"]').waitFor({state:'visible',timeout:12000});
        if(await page.getByText('Не удалось открыть раздел',{exact:true}).count())
          throw Error(c.id+' '+width+': work route crashed '+href);
        await assertClean(c.id+' '+width+' '+href);
