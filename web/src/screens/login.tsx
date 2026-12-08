@@ -6,6 +6,7 @@ import { post, setToken, connectWs, ApiError } from '../api.ts';
 import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
 import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, type GuestAction } from '../guestCatalog.ts';
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
+import { GuestAuthSupport } from './guestInfo.tsx';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
 
 const HERO_SLIDES = [
@@ -471,12 +472,19 @@ export function Login({ driver, entry, serviceContext }: {
   // Native Android keeps the separately approved full-screen auth experience.
   const showOverlay = !native.isApp && !!intent;
 
+  const guestSosLink = (
+    <a className="public-guest-sos" href="#/explore/sos">
+      <span className="public-guest-sos-badge" aria-hidden="true">SOS</span>
+      <span>Помощь на дороге</span>
+    </a>
+  );
+
   const mobileLanding = (
     <main className="public-home public-landing" id="public-home"
       inert={showOverlay || showMobilePartnerMap || undefined} aria-hidden={showOverlay || showMobilePartnerMap || undefined}>
       <div className="public-landing-head">
         <span className="public-landing-region">◉ TrakSOS — вся Россия</span>
-
+        {guestSosLink}
       </div>
 
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
@@ -632,7 +640,10 @@ export function Login({ driver, entry, serviceContext }: {
     <main className="public-home public-landing tr-native-welcome" id="public-home"
       aria-label="Главная приложения TrakSOS">
       <section className="tr-native-welcome-stage" aria-labelledby="tr-native-welcome-title">
-        <span className="tr-native-welcome-kicker">TRAKSOS · ПОМОЩЬ ГРУЗОВИКАМ</span>
+        <div className="tr-native-welcome-top">
+          <span className="tr-native-welcome-kicker">TRAKSOS · ПОМОЩЬ ГРУЗОВИКАМ</span>
+          {guestSosLink}
+        </div>
         <div className="tr-native-welcome-photo">
           <img src="/tracksos-approved-hero-owner-20261119-retouched.webp"
             alt="Фирменный грузовик TrakSOS на дороге" loading="eager" decoding="async"/>
@@ -685,7 +696,9 @@ export function Login({ driver, entry, serviceContext }: {
         {serviceContext && GUEST_SERVICE_NAMES[serviceContext] &&
           <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[serviceContext]}</span>}
         <h1 id="tr-auth-title">{title}</h1>
-        <div className="sub">{sub}</div>
+        <div className="sub">{serviceContext === 'sos' && intent === 'login'
+          ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
+          : sub}</div>
       </div>
 
       {appealToken ? (
@@ -796,6 +809,7 @@ export function Login({ driver, entry, serviceContext }: {
           <button type="button" className="btn ghost" onClick={otherAuthNumber}>Другой номер</button>
         </form>
       )}
+      {showOverlay && !appealToken && (intent === 'login' || intent === 'reset') && <GuestAuthSupport />}
       </section>
       {!showOverlay && <aside className={'auth-desktop-showcase partner-showcase partner-art-'+partnerShowcaseKey}
         aria-label="Иллюстрация выбранного направления партнёрства TrakSOS">

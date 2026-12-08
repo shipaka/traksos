@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { get, patch, fmtTime, onEvent } from '../api.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
-import { insurancePresentation, insuranceQueueGroup } from '../insurancePresentation.ts';
+import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
 import {ServiceQueueSearch} from './serviceQueueSearch.tsx';
 
@@ -239,9 +239,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       <a href="#/inspections" className="and20-return">← К техосмотрам</a>
       <section className="and20-role-header">
         <span className="and20-kicker">TRAKSOS · ТЕХОСМОТР</span>
-        <h1>Техосмотр №{item.number||item.id}</h1>
-        <span className="and20-state">{item.status==='completed'?'Завершён':
-          item.status==='rejected'?'Отказ':'Назначен оператору'}</span>
+        <h1 title={String(item.id)}>Техосмотр №{partnerCaseDisplayNumber(item)}</h1>
+        <span className="and20-state">{inspectionStatusLabel(item.status)}</span>
       </section>
       <section className="card and20-inspection-vehicle">
         <strong>{[item.brand,item.model,item.year].filter(Boolean).join(' ') || 'Транспортное средство'}</strong>
@@ -351,7 +350,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           inspectionRows.map(r=><article className="card stack" key={r.id}>
             <b>{r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
             {inspectionOnly&&<a className="btn" href={'#/inspections/'+encodeURIComponent(r.id)}>Открыть техосмотр и этапы →</a>}
-            <span className="pill">{r.status==='completed'?'Завершён':r.status==='rejected'?'Отклонён':'В обработке'}</span>
+            <span className="pill">{inspectionStatusLabel(r.status)}</span>
             {r.comment&&<p>{r.comment}</p>}{r.staff_note&&<p className="note">{r.staff_note}</p>}
             {r.status==='sent_to_partner'&&<>
               <label className="stack"><span className="label">Комментарий или причина отказа</span>

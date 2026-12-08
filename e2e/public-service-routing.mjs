@@ -28,6 +28,34 @@ async function guestAuth(page,key,selector,landing) {
 }
 
 try {
+  for(const [width,height] of [[320,568],[390,844]]) {
+    const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,locale:'ru-RU'});
+    try {
+      const page=await ctx.newPage();
+      const writes=[];
+      page.on('request',req=>{
+        if(new URL(req.url()).pathname.startsWith('/api/') && !['GET','HEAD'].includes(req.method())) writes.push(req.url());
+      });
+      await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
+      const sos=page.locator('.public-guest-sos');
+      await sos.waitFor();
+      check(await sos.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.height>=44 && r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth &&
+          el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      }),width+'px guest SOS is hidden or covered on the first screen');
+      await sos.tap();
+      await page.waitForURL('**/#/explore/sos');
+      const modal=page.getByRole('dialog',{name:'Вход по номеру телефона'});
+      await modal.getByText('После входа выберите выездного мастера, эвакуатор или СТО.',{exact:false}).waitFor();
+      await modal.getByRole('button',{name:'Закрыть окно'}).click();
+      await sos.waitFor();
+      await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')===null);
+      check(writes.length===0,'Opening and closing guest SOS unexpectedly wrote to the API');
+      console.log(width+'px guest SOS is visible and tappable, explains sign-in, and closes without sending a request');
+    } finally {await ctx.close();}
+  }
+
   for(const [width,height] of [[390,844],[1440,900]]) {
     const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU'});
     const page=await ctx.newPage();
@@ -72,6 +100,8 @@ try {
       check(await page.locator('.trakbot-dock-panel').count()===0,
         'TrakBot did not close');
 
+      await guestAuth(page,'sos','.owner20-alert',landing);
+      await page.getByText('После входа выберите выездного мастера, эвакуатор или СТО.',{exact:false}).waitFor();
       for(const key of ['van','tow','sto','consult']){
         await guestAuth(page,key,'.owner20-quick>a[href="'+target(key)+'"]',landing);
       }
