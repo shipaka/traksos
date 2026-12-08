@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {StaffRefreshBoundary,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffOfflineNotice,useStaffRead} from './staffCabinetRefresh.tsx';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -48,7 +48,8 @@ function Session({token}:{token:string}){
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
-  if(invalid||hidden||getToken()!==token)return null;
+  if(invalid||getToken()!==token)return null;
+  if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice/>:null;
   return <StaffRefreshBoundary pulse={pulse}><Desk key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Desk({token}:{token:string}){
