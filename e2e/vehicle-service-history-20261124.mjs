@@ -242,16 +242,22 @@ try{
   await cancel.evaluate(node=>{node.click();node.click();});
   await pending('POST',cancelPath,1);
   assert(await page.evaluate(p=>window.__vehicleMock.calls.filter(x=>x.method==='POST'&&x.path===p).length,cancelPath)===1,'Duplicate cancellation');
-  await settle('POST',cancelPath,0,'reject','connection lost');
-  await page.getByText('Отмена не подтверждена.',{exact:false}).waitFor();
-  assert(await cancel.isDisabled(),'Uncertain cancellation allows repeat');
-  await page.getByRole('button',{name:'Проверить историю перед повтором'}).click();
+  // This read starts BEFORE the cancellation outcome is uncertain; even
+  // if it completes later it cannot justify unlocking another mutation.
+  await page.evaluate(()=>window.__emitVehicleEvent({type:'connection_restored'}));
   await pending('GET',e,3);
+  await settle('POST',cancelPath,0,'reject','connection lost');
+  await settle('GET',e,2,'resolve',[history('case-E','submitted','received','CASE-E')]);
+  await page.getByText('Отмена не подтверждена.',{exact:false}).waitFor();
+  await cancel.waitFor();
+  assert(await cancel.isDisabled(),'Pre-failure snapshot unlocked uncertain cancellation');
+  await page.getByRole('button',{name:'Проверить историю перед повтором'}).click();
+  await pending('GET',e,4);
   await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
   await page.getByText('Сессия изменилась. История услуг скрыта.').waitFor();
-  await settle('GET',e,2,'resolve',[history('late-E','submitted','received','LATE-E')]);
+  await settle('GET',e,3,'resolve',[history('late-E','submitted','received','LATE-E')]);
   await burst();
-  assert(await reads()===3,'Ended session issued another private read');
+  assert(await reads()===4,'Ended session issued another private read');
   assert(await page.getByText('LATE-E',{exact:false}).count()===0,'Late history repopulated ended session');
   assert(jsErrors.length===0,'Real React runtime errors: '+jsErrors.join('; '));
   console.log('PASS: private vehicle service history isolated; retry, renewal and form reset work');
