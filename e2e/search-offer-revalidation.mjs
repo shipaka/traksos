@@ -23,7 +23,18 @@ const browser=await chromium.launch();
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.setContent('<!doctype html><html><body><div id="root"></div></body></html>');
+ // A synthetic intercepted origin provides genuine localStorage, unlike about:blank.
+ await page.route('http://search-fixture.test/**',route=>route.fulfill({
+   status:200,contentType:'text/html',body:'<!doctype html><html><body><div id="root"></div></body></html>'
+ }));
+ await page.goto('http://search-fixture.test/');
+ await page.evaluate(()=>{
+   const native=window.setInterval.bind(window);
+   window.setInterval=(callback,delay,...args)=>{
+     if(delay===10_000){window.tickSearch=()=>callback(...args);return native(()=>{},1_000_000);}
+     return native(callback,delay,...args);
+   };
+ });
  await page.addScriptTag({content:bundle.outputFiles[0].text});
  const offer={id:'offer-one',name:'Тестовый мастер',price:500000,diffPct:0,eta_minutes:20};
  const choose=page.getByRole('button',{name:'Выбрать за 5000 ₽'});
@@ -35,6 +46,9 @@ try{
  // Ordinary refresh retains visible cards, but cannot select stale availability.
  await event('order');await reads(2);
  await page.getByText('Проверяем актуальность откликов…').waitFor();
+ // Slow request spans multiple polling ticks; do not starve its result.
+ await page.evaluate(()=>{window.tickSearch();window.tickSearch();window.tickSearch();});
+ assert.equal(await page.evaluate(()=>window.fixture.reads.length),2);
  assert.equal(await choose.isDisabled(),true);
  await choose.evaluate(el=>el.click());
  assert.equal(await page.evaluate(()=>window.fixture.writes.length),0);
@@ -47,6 +61,10 @@ try{
  assert.equal(await choose.count(),0);
  await page.getByRole('button',{name:'Повторить',exact:true}).click();
  await reads(4);await resolve(3,[offer]);await choose.waitFor();
+ // Once the pending read settles, periodic refresh is active again.
+ await page.evaluate(()=>window.tickSearch());
+ await reads(5);await resolve(4,[offer]);
+ await page.waitForFunction(()=>!document.querySelector('.offer button')?.disabled);
  // Two rapid clicks cannot launch two write callbacks.
  await choose.evaluate(el=>{el.click();el.click();});
  await page.waitForFunction(()=>window.fixture.writes.length===1);
@@ -54,9 +72,9 @@ try{
  // Change the account/order while the write is pending; old success cannot
  // notify the new workspace or trigger its parent reload.
  await page.evaluate(()=>{localStorage.setItem('traksos.prio','cheap');window.changeOrder('synthetic-B','consult','session-B');});
- await reads(5);
- assert.equal(await page.evaluate(()=>window.fixture.reads[4].path),'/api/orders/synthetic-B/offers?sort=recommended');
- await resolve(4,[]);
+ await reads(6);
+ assert.equal(await page.evaluate(()=>window.fixture.reads[5].path),'/api/orders/synthetic-B/offers?sort=recommended');
+ await resolve(5,[]);
  await choose.waitFor({state:'detached'});
  await page.evaluate(()=>window.fixture.writes[0].resolve({ok:true}));
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
