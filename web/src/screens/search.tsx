@@ -89,7 +89,12 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
     });
     window.addEventListener('online', recover);
     document.addEventListener('visibilitychange', visible);
-    const interval = window.setInterval(() => load(), 10_000);
+    // A slow GET can take up to 12 seconds. The 10-second timer must not
+    // continually invalidate a still-pending read. Explicit order and
+    // reconnect events still supersede obsolete availability immediately.
+    const interval = window.setInterval(() => {
+      if (!requestPending.current) load();
+    }, 10_000);
     return () => {
       active = false;
       generation++;
