@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {StaffReadError,StaffRefreshBoundary,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
 const root='/api/fleet/staff';
@@ -52,11 +52,11 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
   return <Session key={accountId+':'+token} token={token}/>;
 }
 function Session({token}:{token:string}){
-  const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'),[offline,setOffline]=useState(!navigator.onLine);
+  const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1);
     const invalidate=()=>setInvalid(true);
-    const visibility=()=>{setHidden(document.visibilityState==='hidden');setOffline(!navigator.onLine);reset();};
+    const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='fleet_staff')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
@@ -64,8 +64,8 @@ function Session({token}:{token:string}){
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
-  if(invalid||hidden||getToken()!==token)return null;
-  if(offline)return <div className="tr-staff-workspace stack"><StaffWorkspaceHeader title="Рабочее пространство автопарка"/><p role="status">Рабочие данные скрыты без подключения.</p><p className="note">После восстановления сети кабинет заново проверит ваш рабочий доступ и загрузит актуальные данные.</p></div>;
+  if(invalid||getToken()!==token)return null;
+  if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice title="Рабочее пространство автопарка"/>:null;
   return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Workspace({token}:{token:string}){
@@ -83,7 +83,7 @@ function Workspace({token}:{token:string}){
   return <div className="tr-staff-workspace stack">
     <StaffWorkspaceHeader title="Рабочее пространство автопарка" reload={read.reload} checking={read.loading}/>
     {read.loading&&<p role="status">Проверяем назначения…</p>}
-    {read.error?<StaffReadError message={read.error} reload={read.reload}/>:!read.data?.enabled?(!read.loading&&<p className="empty">Рабочие пространства пока недоступны.</p>):
+    {read.error?<StaffReadError error={read.error} reload={read.reload}/>:!read.data?.enabled?(!read.loading&&<p className="empty">Рабочие пространства пока недоступны.</p>):
     <div hidden={read.loading} style={read.loading?{display:'none'}:undefined}>
       {!visible(read.data)&&<p className="empty">Нет действующих назначений. Попросите владельца автопарка пригласить ваш личный аккаунт.</p>}
       {read.data.invitations.map(i=><section className="card stack" key={i.id}>
@@ -113,7 +113,7 @@ function Owner({context,token}:{context:Context;token:string}){
   };
   return <section className="card stack"><h2>{context.name} · Сотрудники</h2>
     {read.loading&&<p role="status">Загружаем сотрудников…</p>}
-    {read.error?<StaffReadError message={read.error} reload={read.reload}/>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
+    {read.error?<StaffReadError error={read.error} reload={read.reload}/>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
       <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role});}}>
         <label>Телефон существующего личного аккаунта<input className="field" type="tel" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
         <label>Рабочее назначение<select className="field" value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
@@ -149,7 +149,7 @@ function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:bool
   const read=useStaffRead(()=>get<{vehicles:(Vehicle&{scopeId:string})[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
   return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
     {read.loading&&<p role="status">Загружаем технику…</p>}
-    {read.error?<StaffReadError message={read.error} reload={read.reload}/>:
+    {read.error?<StaffReadError error={read.error} reload={read.reload}/>:
       read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
         {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId}><b>{caption(v)}</b>
           <span className="note">Назначение · {v.scopeId.slice(-8)}</span>
@@ -236,7 +236,7 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
   const read=useStaffRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
   return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3>
     <p className="note">Только документы, явно привязанные к этой компании. Статус документа и статус оплаты показываются отдельно. Редактирование и движение денег недоступны.</p>
-    {read.loading?<p role="status">Загружаем счета…</p>:read.error?<StaffReadError message={read.error} reload={read.reload}/>:
+    {read.loading?<p role="status">Загружаем счета…</p>:read.error?<StaffReadError error={read.error} reload={read.reload}/>:
       read.data&&<>{!read.data.invoices.length&&<p className="empty">Нет счетов с подтверждённой привязкой к этому автопарку.</p>}
         {read.data.invoices.map(i=><article className="card stack" key={i.id}>
           <div className="row"><b>Счёт № {i.invoiceNumber}</b><b>{money(i.amountKopecks)}</b></div>

@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {StaffReadError,StaffRefreshBoundary,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -37,10 +37,10 @@ export function PlatformStaffPilot({accountId}:{accountId:string}){
   return <Session key={accountId+':'+token} token={token}/>;
 }
 function Session({token}:{token:string}){
-  const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'),[offline,setOffline]=useState(!navigator.onLine);
+  const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
-    const visibility=()=>{setHidden(document.visibilityState==='hidden');setOffline(!navigator.onLine);reset();};
+    const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='platform_staff_cabinet')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
@@ -48,8 +48,8 @@ function Session({token}:{token:string}){
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
-  if(invalid||hidden||getToken()!==token)return null;
-  if(offline)return <div className="tr-staff-workspace stack"><StaffWorkspaceHeader title="Рабочее пространство TrakSOS"/><p role="status">Рабочие данные скрыты без подключения.</p><p className="note">После восстановления сети кабинет заново проверит ваш рабочий доступ и загрузит актуальные данные.</p></div>;
+  if(invalid||getToken()!==token)return null;
+  if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice title="Рабочее пространство TrakSOS"/>:null;
   return <StaffRefreshBoundary pulse={pulse}><Desk key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Desk({token}:{token:string}){
@@ -67,7 +67,7 @@ function Desk({token}:{token:string}){
   return <div className="tr-staff-workspace stack">
     <StaffWorkspaceHeader title="Рабочее пространство TrakSOS" reload={access.reload} checking={access.loading}/>
     {access.loading&&<p role="status">Проверяем доступ…</p>}
-    {access.error?<StaffReadError message={access.error} reload={access.reload}/>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
+    {access.error?<StaffReadError error={access.error} reload={access.reload}/>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
       {access.data.canManage&&<Manage run={run} busy={busy}/>}
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
@@ -90,7 +90,7 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||!phone.trim()}>Пригласить сотрудника</button>
     </form>
-    {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<StaffReadError message={data.error} reload={data.reload}/>:data.data&&<>
+    {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<StaffReadError error={data.error} reload={data.reload}/>:data.data&&<>
       {!data.data.items.length&&<p>Нет назначений.</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
         <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>
@@ -107,7 +107,7 @@ function rub(v:string|null|undefined){
 function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
   const report=useStaffRead(()=>get<Report>(root+'/'+a.id+'/report/'+a.role),a.id+':'+a.role);
   return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
-    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError message={report.error} reload={report.reload}/>:report.data&&<>
+    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={report.reload}/>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
       {a.role==='accountant'?<><h3>Сводка существующих проводок</h3>
         {report.data.data.entries==='0'?<p className="empty">За указанный месяц в реестре нет проводок.</p>:<>

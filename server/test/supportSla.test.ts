@@ -87,3 +87,33 @@ test('support SLA: moderator-first, 60:00 escalation once, late and timely human
     await t.close();
   }
 });
+
+test('support queue: oldest unanswered tickets remain visible under more than 200 newer requests', { timeout: 60000 }, async () => {
+  const t = await setup();
+  try {
+    const admin = await t.login('+79990000001');
+    const moderator = await t.login('+79995554446');
+    const client = await t.login('+79995554447');
+    await t.db.query("update users set roles=ARRAY['moderator']::text[] where id=$1", [moderator.id]);
+    const old = ok(await t.api('POST', '/api/support', {topic:'Другое',text:'Старое обращение без ответа'},client.token));
+    const earlier = ok(await t.api('POST', '/api/support', {topic:'Другое',text:'Ещё более ранний срок'},client.token));
+    const answered = ok(await t.api('POST', '/api/support', {topic:'Другое',text:'На обращение уже ответили'},client.token));
+    ok(await t.api('POST', `/api/support/${answered.id}/messages`, {body:'Ответ сотрудника'},moderator.token));
+    await t.db.query("update support_tickets set sla_deadline_at='2026-12-01T10:00:00Z', sla_overdue_at='2026-12-01T10:00:00Z', updated_at='2026-12-01T09:00:00Z' where id=$1",[old.id]);
+    await t.db.query("update support_tickets set sla_deadline_at='2026-12-01T09:30:00Z', updated_at='2026-12-01T08:30:00Z' where id=$1",[earlier.id]);
+    await t.db.query("update support_tickets set sla_deadline_at='2026-12-01T08:00:00Z' where id=$1",[answered.id]);
+    await t.db.query(`with inserted as (
+      insert into support_tickets(user_id,topic,sla_deadline_at,updated_at)
+      select $1,'Другое','2026-12-01T12:00:00Z'::timestamptz,'2026-12-01T11:00:00Z'::timestamptz
+      from generate_series(1,205) returning id
+    ) insert into support_messages(ticket_id,sender_id,body) select id,$1,'Новое обращение' from inserted`, [client.id]);
+    for (const actor of [admin,moderator]) {
+      const queue=ok(await t.api('GET','/api/admin/support?status=open',undefined,actor.token));
+      assert.equal(queue.length,200,'legacy queue size is unchanged');
+      assert.deepEqual(queue.slice(0,2).map((row:any)=>row.id),[earlier.id,old.id]);
+      assert.ok(queue[1].sla_overdue_at);
+      assert.ok(!queue.some((row:any)=>row.id===answered.id),'answered ticket must not jump the first-response queue');
+    }
+    assert.equal((await t.api('GET','/api/admin/support?status=open',undefined,client.token)).status,403);
+  } finally { await t.close(); }
+});
