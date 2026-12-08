@@ -60,6 +60,13 @@ const ADMIN_GROUPS: { name: string; items: AdminNavItem[] }[] = [
   ] },
 ];
 const ADMIN_SECTIONS: AdminSection[] = ADMIN_GROUPS.flatMap(group => group.items.map(item => item.id));
+// Search vocabulary is not a new navigation entry or permission.
+const ADMIN_SEARCH_ALIASES: Partial<Record<AdminSection,string>> = {
+  vehicleServices: 'осаго каско техосмотр технический осмотр страховой полис',
+  access: 'выдать права выдача прав назначить роль назначение ролей предоставление доступа',
+};
+const normalizeAdminSearch=(value:string)=>value.toLocaleLowerCase('ru-RU').replace(/ё/g,'е').trim().replace(/\s+/g,' ');
+
 
 export function Admin({ initialSection }: { initialSection?: string }) {
   const [tab, setTab] = useState<AdminSection>(() =>
@@ -67,9 +74,9 @@ export function Admin({ initialSection }: { initialSection?: string }) {
   const [navOpen, setNavOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const selected = ADMIN_GROUPS.flatMap(group => group.items).find(item => item.id === tab)!;
-  const search = filter.trim().toLocaleLowerCase('ru-RU');
+  const search = normalizeAdminSearch(filter);
   const groups = ADMIN_GROUPS.map(group => ({...group, items: group.items.filter(item =>
-    !search || (item.name + ' ' + item.description).toLocaleLowerCase('ru-RU').includes(search))
+    !search || normalizeAdminSearch(item.name + ' ' + item.description + ' ' + (ADMIN_SEARCH_ALIASES[item.id] ?? '')).includes(search))
   })).filter(group => group.items.length > 0);
   const navigate = (id: AdminSection) => {
     // Route changes already remount Admin with a fresh initialSection in main.tsx.
