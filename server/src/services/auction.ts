@@ -119,17 +119,19 @@ export class AuctionService {
     for (const [i,r] of eligible.entries()) {
       // The performer lock in enlist precedes this order lock. Recheck
       // the exact wave so a cancelled or retried order gets no late rows.
+      const sentAt=this.now();
+      const notifyUntil=new Date(Math.min(until.getTime(),sentAt.getTime()+all.dispatch.ringSeconds*1000));
       const ok=await this.orders.enlist(r.user_id,
         `with live_order as (
           select id from orders where id=$1 and status='searching'
             and sos_dispatch_stage=$8 and auction_until=$5
             and (not auto_pick or auction_until >= $9) for update
         )
-        insert into order_dispatch(order_id,performer_id,rank,distance_km,status,ring_until,sent_at,road_eta_minutes)
-        select id,$2,$3,$4,'bidding',$5,$6,$7 from live_order
-        on conflict(order_id,performer_id) ${stage?"do nothing":"do update set status='bidding',ring_until=excluded.ring_until,sent_at=excluded.sent_at where order_dispatch.status in ('queued','cancelled')"}
+        insert into order_dispatch(order_id,performer_id,rank,distance_km,status,ring_until,sent_at,road_eta_minutes,auction_notify_until)
+        select id,$2,$3,$4,'bidding',$5,$6,$7,$10 from live_order
+        on conflict(order_id,performer_id) ${stage?"do nothing":"do update set status='bidding',ring_until=excluded.ring_until,sent_at=excluded.sent_at,auction_notify_until=excluded.auction_notify_until,priority_notify_pending=false where order_dispatch.status in ('queued','cancelled')"}
         returning id`,
-        [orderId,r.user_id,100+i,r.distanceKm,until,this.now(),r.roadEtaMinutes,stageIndex,this.now()],true);
+        [orderId,r.user_id,100+i,r.distanceKm,until,sentAt,r.roadEtaMinutes,stageIndex,sentAt,notifyUntil],true);
       if(ok)invited.push(r);
     }
     const current=await this.db.tx(async q=>{
@@ -144,27 +146,71 @@ export class AuctionService {
     this.notifier.live(await this.orders.customerRecipientsForOrder(orderId),{type:'order',orderId,status:'searching',auction:true});
     if(!invited.length)return stage?undefined:this.finishEmpty(order,all.dispatch);
 
-    const lim = this.limits(order, all.dispatch);
-    const ring = new Date(Math.min(until.getTime(),this.now().getTime()+all.dispatch.ringSeconds*1000)).toISOString();
-    for (const r of invited) {
-      // The customer may cancel while routes/push payloads are prepared.
-      // Never send a new call for an already-cancelled or finished request.
-      if (!(await this.db.one(
-        "select 1 from orders o join order_dispatch d on d.order_id=o.id where o.id=$1 and o.status='searching' and o.sos_dispatch_stage=$2 and o.auction_until=$3 and d.performer_id=$4 and d.status='bidding' and d.ring_until=$3 and o.auction_until >= $5",
-        [orderId,stageIndex,until,r.user_id,this.now()]))) continue;
-      await this.notifier.notify([r.user_id], {
-        type: 'auction', orderId, number: order.number, service: order.service, sos: order.is_sos, problem: order.problem,
-        description: order.description, address: order.address, road: order.site?.road ?? null, destination: order.destination, cargo: order.cargo,
-        zone: order.estimate.zoneName, brand: order.brand, distanceKm: r.distanceKm,
-        usual: lim.usual, floor: lim.floor, ceil: lim.ceil, until: until.toISOString(), ringUntil: ring,
-      }, {
-        kind: 'call',
-        title: order.service === 'consult' ? 'Консультация по телефону' : `${order.is_sos ? 'SOS · ' : ''}${order.service === 'tow' ? 'Эвакуатор' : 'Заявка'} · ${order.estimate.zoneName}`,
-        body: `${order.brand ?? 'Грузовик'} · ${order.description ?? order.problem ?? ''} · ${order.service === 'consult' ? 'консультация' : 'обычная цена'} ${rub(lim.usual)}`.trim(),
-        data: { orderId, ringUntil: ring, auction: 'true', price: String(lim.usual) },
-        ttlSeconds: all.dispatch.ringSeconds,
-      });
-    }
+    await this.flushPendingAuctionCalls(100,orderId);
+  }
+
+  /** Consume the durable marker before transport. Unknown outcomes are not
+   * retried; the original short ring deadline never moves on recovery. */
+  private async deliverAuctionCall(id:string,sentAt:Date) {
+    const all=await this.settings.all();
+    const claimed=await this.db.tx(async q=>{
+      const pending=await q.one<{order_id:string;performer_id:string}>(
+        "select order_id,performer_id from order_dispatch where id=$1 and sent_at=$2 and status='bidding' and auction_notify_until>$3",
+        [id,sentAt,this.now()]);
+      if(!pending)return null;
+      if(!await this.orders.lockEligiblePerformer(q,pending.performer_id,pending.order_id,all.fees.cashDebtLimit))return null;
+      if(await this.orders.busyWith(q,pending.performer_id,null)||await this.orders.hasUpcomingReservation(q,pending.performer_id))return null;
+      const n=await q.one<{order_id:string;performer_id:string;distance_km:number|null;ring_until:Date;auction_notify_until:Date}>(
+        `select d.order_id,d.performer_id,d.distance_km,d.ring_until,d.auction_notify_until
+          from order_dispatch d join orders o on o.id=d.order_id
+          where d.id=$1 and d.sent_at=$2 and d.status='bidding' and d.auction_notify_until>$3
+            and o.status='searching' and o.auction_until=d.ring_until and o.auction_until>$3
+            and not exists(select 1 from bids b where b.order_id=d.order_id and b.performer_id=d.performer_id and b.status='active')
+          for update of d`,[id,sentAt,this.now()]);
+      if(!n)return null;
+      await q.query("update order_dispatch set auction_notify_until=null where id=$1",[id]);
+      const order=await q.one('select * from orders where id=$1',[n.order_id]);
+      if(!order)throw Error('Claimed invitation has no order');
+      return {order,n};
+    });
+    if(!claimed)return;
+    const {order,n}=claimed,orderId=n.order_id,until=new Date(n.ring_until),ring=new Date(n.auction_notify_until).toISOString();
+    if(!await this.db.one(
+      `select 1 from order_dispatch d join orders o on o.id=d.order_id join users u on u.id=d.performer_id
+        where d.id=$1 and d.sent_at=$2 and d.status='bidding' and d.ring_until=$3
+          and o.status='searching' and o.auction_until=$3 and o.auction_until>$4
+          and u.status='active' and u.deleted_at is null and u.roles && array['master','tow','service']::text[]
+          and not exists(select 1 from bids b where b.order_id=d.order_id and b.performer_id=d.performer_id and b.status='active')`,
+      [id,sentAt,until,this.now()]))return;
+    const remainingMs=new Date(ring).getTime()-this.now().getTime();
+    if(remainingMs<=0)return;
+    const lim=this.limits(order,all.dispatch);
+    await this.notifier.notify([n.performer_id], {
+      type:'auction', orderId, number:order.number, service:order.service, sos:order.is_sos, problem:order.problem,
+      description:order.description, address:order.address, road:order.site?.road??null, destination:order.destination, cargo:order.cargo,
+      zone:order.estimate.zoneName, brand:order.brand, distanceKm:n.distance_km,
+      usual:lim.usual, floor:lim.floor, ceil:lim.ceil, until:until.toISOString(), ringUntil:ring,
+    },{
+      kind:'call',
+      title:order.service==='consult'?'Консультация по телефону':`${order.is_sos?'SOS · ':''}${order.service==='tow'?'Эвакуатор':'Заявка'} · ${order.estimate.zoneName}`,
+      body:`${order.brand??'Грузовик'} · ${order.description??order.problem??''} · ${order.service==='consult'?'консультация':'обычная цена'} ${rub(lim.usual)}`.trim(),
+      data:{orderId,ringUntil:ring,auction:'true',price:String(lim.usual)},
+      ttlSeconds:Math.max(1,Math.floor(remainingMs/1000)),
+    });
+  }
+
+  /** Existing or attempted invitations have no pending deadline. */
+  async flushPendingAuctionCalls(limit=50,orderId?:string) {
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw new RangeError('Invalid auction delivery batch');
+    const rows=await this.db.query<{id:string;sent_at:Date}>(
+      `select d.id,d.sent_at from order_dispatch d join orders o on o.id=d.order_id join users u on u.id=d.performer_id
+        where d.status='bidding' and d.sent_at is not null and d.auction_notify_until>$1
+          and o.status='searching' and o.auction_until=d.ring_until and o.auction_until>$1
+          and u.status='active' and u.deleted_at is null and u.roles && array['master','tow','service']::text[]
+          and ($3::uuid is null or d.order_id=$3)
+          and not exists(select 1 from bids b where b.order_id=d.order_id and b.performer_id=d.performer_id and b.status='active')
+        order by d.auction_notify_until,d.id limit $2`,[this.now(),limit,orderId??null]);
+    for(const row of rows)await this.deliverAuctionCall(row.id,row.sent_at);
   }
 
   /** Отклик исполнителя: price не указана — по обычной цене. Можно поменять, пока клиент не выбрал. */
@@ -386,6 +432,7 @@ export class AuctionService {
   /** Время вышло: SOS с откликами — назначаем лучшего; без откликов — «никто не взял» */
   async tick() {
     await this.resumeExpandedWaves();
+    await this.flushPendingAuctionCalls();
     const all = await this.settings.all();
     const due = await this.db.query(
       `select o.* from orders o where o.status='searching' and o.auction_until < $1
