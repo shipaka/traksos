@@ -184,7 +184,7 @@ function SupportThreadSession({ id }: { id: string }) {
       {staff && <div className="stack" style={{gap:4}}>
         <span className="note">Ответственный: {t.assignee?.name || (t.assignee?.id ? 'Сотрудник поддержки' : 'Не назначен')}</span>
         {t.firstStaffReplyAt ? <span className="note">Первый ответ: {fmtTime(t.firstStaffReplyAt)}</span> : isOpen && t.slaDeadlineAt ? <span className="note">Срок первого ответа: {fmtTime(t.slaDeadlineAt)}{t.slaOverdueAt ? ' · просрочен' : ''}</span> : null}
-      </div>
+      </div>}
       {th.error && <div role="alert" className="stack">
         <span className="note">Не удалось обновить переписку. Показаны последние полученные сообщения.</span>
         <button type="button" className="btn ghost small" onClick={()=>void th.reload()}>Повторить обновление переписки</button>
