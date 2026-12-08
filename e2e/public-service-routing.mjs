@@ -371,6 +371,9 @@ try {
       await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
       const trigger=page.getByRole('button',{name:'Открыть карту партнёров'});
       await trigger.waitFor();
+      const originalMapUrl=page.url();
+      const mapToggle=page.locator('.public-map-partners');
+      check(await trigger.getAttribute('aria-expanded')==='false','Closed map trigger must announce collapsed');
       check(calls===0,'The map feed was requested before opening the dialog');
       check(await page.getByText('Значки условные:',{exact:false}).isVisible(),
         'Demo map was no longer marked as an illustration');
@@ -379,6 +382,8 @@ try {
       const dialog=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
       const close=dialog.getByRole('button',{name:'Закрыть карту'});
       await dialog.getByText('Данные сети временно недоступны.',{exact:false}).waitFor();
+      check(await mapToggle.getAttribute('aria-expanded')==='true','Open map trigger must announce expanded');
+      check(page.url()===originalMapUrl,'Opening map changed the guest route');
       check(await dialog.locator('.tr-network-marker').count()===0,'Error state has fictitious map points');
       await dialog.getByRole('button',{name:'Повторить загрузку'}).tap();
       await dialog.getByText('Пока нет СТО, разрешивших показывать проверенное местоположение',{exact:false}).waitFor();
@@ -396,6 +401,8 @@ try {
       await close.tap();
       await dialog.waitFor({state:'hidden'});
       check(await trigger.evaluate(el=>document.activeElement===el),'Mobile map trigger did not regain focus');
+      check(await trigger.getAttribute('aria-expanded')==='false','Closing map did not reset expanded state');
+      check(page.url()===originalMapUrl,'Closing map changed the guest route');
       tilesUnavailable=false;
       await trigger.tap();
       await dialog.locator('.tr-network-tiles img:visible').first().waitFor();
@@ -403,9 +410,11 @@ try {
       await dialog.getByText('Проверенная стационарная СТО · партнёр сети',{exact:true}).waitFor();
       await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
       await dialog.getByRole('button',{name:'Приблизить карту'}).tap();
-      await close.tap();
+      await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
-      check(await trigger.evaluate(el=>document.activeElement===el),'Map failed to restore focus on second close');
+      check(await trigger.evaluate(el=>document.activeElement===el),'Escape did not restore trigger focus');
+      check(await trigger.getAttribute('aria-expanded')==='false','Escape did not reset expanded state');
+      check(page.url()===originalMapUrl,'Escape changed the guest route');
       check(errors.length===0,'Mobile partner map raised JS errors: '+errors.join('; '));
       console.log(width+'px verified partner map: tap, retry, real empty response, fixture pin, zoom and close');
     } finally {await ctx.close();}
