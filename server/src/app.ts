@@ -685,8 +685,17 @@ export function createApp(d: Deps) {
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
-    topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(),
+    topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(), deliveryId: z.string().uuid().optional(),
   }), c.body)));
+  r.get('/api/support/page', true, (c: AuthedCtx) => {
+    const p=parse(z.object({status:z.enum(['open','closed']).default('open'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),
+      q:z.string().regex(/^\d{0,10}$/).default(''),
+      overdue:z.enum(['0','1']).default('0')}),
+      {status:c.query.get('status')??undefined,page:c.query.get('page')??undefined,
+       q:c.query.get('q')??undefined,overdue:c.query.get('overdue')??undefined});
+    return support.page(c.user,false,p.status,p.page,p.q,p.overdue==='1');
+  });
   r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id, d.supportDiagnosticsEnabled === true));
   r.post('/api/support/:id/messages', true, (c: AuthedCtx) => support.post(c.user, c.params.id, parse(z.object({ body: z.string().min(1).max(2000) }), c.body).body));
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
@@ -764,6 +773,15 @@ export function createApp(d: Deps) {
     }),c.body)));
 
   r.get('/api/admin/support', staff, (c: AuthedCtx) => support.queue(c.query.get('status') === 'closed' ? 'closed' : 'open'));
+  r.get('/api/admin/support/page', staff, (c: AuthedCtx) => {
+    const p=parse(z.object({status:z.enum(['open','closed']).default('open'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),
+      q:z.string().regex(/^\d{0,10}$/).default(''),
+      overdue:z.enum(['0','1']).default('0')}),
+      {status:c.query.get('status')??undefined,page:c.query.get('page')??undefined,
+       q:c.query.get('q')??undefined,overdue:c.query.get('overdue')??undefined});
+    return support.page(c.user,true,p.status,p.page,p.q,p.overdue==='1');
+  });
   r.get('/api/me/referral', true, (c: AuthedCtx) => {
     const invitedPage = parse(z.coerce.number().int().min(0).max(100000), c.query.get('invitedPage') ?? '0');
     return referral.mine(c.user, invitedPage);
@@ -1161,6 +1179,13 @@ export function createApp(d: Deps) {
     return result;
   });
   r.get('/api/courier/jobs', ['courier'], (c:AuthedCtx) => deliveries.list(c.user));
+  r.get('/api/courier/jobs/page', ['courier'], (c:AuthedCtx) => {
+    const b=parse(z.object({view:z.enum(['active','history']).default('active'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),
+      q:z.string().regex(/^\d{0,10}$/).default('')}),
+      {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return deliveries.page(c.user,b.view,b.page,b.q);
+  });
   r.get('/api/courier/jobs/:id', ['courier'], (c:AuthedCtx) => deliveries.one(c.user,c.params.id));
   r.post('/api/courier/jobs/:id/stage', ['courier'], (c:AuthedCtx) =>
     deliveries.progress(c.user,c.params.id,parse(z.object({
@@ -1563,6 +1588,17 @@ export function createApp(d: Deps) {
 
   r.get('/api/my-performers', true, (c: AuthedCtx) => orders.myPerformers(c.user));
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
+  r.get('/api/performer/orders/page', performerRoles, (c: AuthedCtx) => {
+    const view = c.query.get('view') ?? 'active';
+    const page = c.query.get('page') ?? '1';
+    const q = c.query.get('q') ?? '';
+    if ((view !== 'active' && view !== 'history') || !/^[1-9][0-9]{0,5}$/.test(page) ||
+        (q !== '' && !/^[0-9]{1,10}$/.test(q)) ||
+        ['view','page','q'].some(k=>c.query.getAll(k).length>1) ||
+        [...c.query.keys()].some(k=>!['view','page','q'].includes(k)))
+      throw bad('bad_order_page', 'Некорректные параметры списка заявок');
+    return orders.performerOrderPage(c.user,view,Number(page),q===''?null:Number(q));
+  });
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
   const orderPartsRecommendations = d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg'

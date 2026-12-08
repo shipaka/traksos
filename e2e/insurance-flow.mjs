@@ -249,6 +249,59 @@ try{
   await inboxPage.locator('.approved-pc-case').getByText('Получена новая заявка',{exact:true}).waitFor();
   await inboxPage.getByRole('tab',{name:/^Требуют действий/}).waitFor();
   await inboxPage.screenshot({path:OUT+'/insurer-desktop-incoming.png',fullPage:true});
+  // Search context belongs to the active partner session, not the detail URL.
+  for(const width of [1440,390]){
+    await inboxPage.setViewportSize({width,height:width===1440?900:844});
+    await inboxPage.goto(BASE+'/#/insurance/requests');
+    const search=inboxPage.getByRole('searchbox',{name:'Найти автомобиль'});
+    const filter=inboxPage.getByRole('button',{name:'Требуют действий',exact:true});
+    await filter.click();
+    // The previous viewport deliberately leaves the same restored search.
+    // Clear it and wait for an applied unfiltered view before demanding a new
+    // GET for the same query. An unchanged search correctly does not refetch.
+    if(await search.inputValue()){
+      await inboxPage.getByRole('button',{name:'Сбросить поиск'}).click();
+      await inboxPage.getByText(/^Показано заявок:/).filter({hasNotText:'по поиску'}).waitFor();
+    }
+    await search.fill(incoming.request.plate);
+    const filteredRead=inboxPage.waitForResponse(response=>{
+      const url=new URL(response.url());
+      return response.ok()&&url.pathname==='/api/insurer/requests/page'&&url.searchParams.get('q')===incoming.request.plate.trim()&&url.searchParams.get('group')==='action';
+    });
+    await inboxPage.getByRole('button',{name:'Найти',exact:true}).click();
+    const filteredBody=await (await filteredRead).json();
+    assert(filteredBody.items.some(row=>row.id===requestId),'Applied search did not return the fixture insurance case');
+    await inboxPage.getByText(/Показано заявок: .* по поиску/).waitFor();
+    const card=inboxPage.locator('.insurer-case-card').filter({has:inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]')});
+    if(await card.getAttribute('open')===null)await card.locator('summary').click();
+    await card.getByRole('link',{name:/Открыть страховую заявку и чат/}).click();
+    await inboxPage.waitForURL('**/#/insurance/request/'+requestId);
+    await inboxPage.getByRole('link',{name:/К списку страховых заявок/}).click();
+    await inboxPage.waitForURL('**/#/insurance/requests');
+    await search.waitFor();
+    assert(await search.inputValue()===incoming.request.plate,'Search context lost on return at '+width);
+    assert(await filter.getAttribute('aria-pressed')==='true','List filter lost on return at '+width);
+    await inboxPage.getByText(/Показано заявок: .* по поиску/).waitFor();
+    if(await card.getAttribute('open')===null)await card.locator('summary').click();
+    await card.getByRole('link',{name:/Открыть страховую заявку и чат/}).click();
+    await inboxPage.waitForURL('**/#/insurance/request/'+requestId);
+    await inboxPage.goBack();
+    await inboxPage.waitForURL('**/#/insurance/requests');
+    await search.waitFor();
+    assert(await search.inputValue()===incoming.request.plate,'Browser Back lost search at '+width);
+    assert(await filter.getAttribute('aria-pressed')==='true','Browser Back lost filter at '+width);
+  }
+  await inboxPage.setViewportSize({width:1440,height:900});
+  await inboxPage.goto(BASE+'/#/insurance/chats');
+  const chatSearch=inboxPage.getByRole('searchbox',{name:'Найти страховое дело'});
+  await chatSearch.fill(incoming.request.plate);
+  await inboxPage.getByRole('button',{name:'Найти',exact:true}).click();
+  await inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]').click();
+  await inboxPage.getByRole('link',{name:/К списку чатов/}).click();
+  await inboxPage.waitForURL('**/#/insurance/chats');
+  await chatSearch.waitFor();
+  assert(await chatSearch.inputValue()===incoming.request.plate,'Chat search context lost on return');
+  await inboxPage.goto(BASE+'/#/insurance');
   await inboxPage.getByRole('tab',{name:/^В работе/}).click();
   await inboxPage.getByText('Нет заявок в работе.',{exact:true}).waitFor();
   await api('POST','/api/insurance/requests/'+requestId+'/accept',{},partner.token);

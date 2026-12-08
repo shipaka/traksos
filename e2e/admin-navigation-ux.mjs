@@ -73,6 +73,16 @@ try {
       if(await navigation.locator('.admin-nav-item').count()!==1 || !await navigation.getByRole('button',{name:label,exact:true}).isVisible())
         throw Error(width+'px: incorrect admin section alias '+query);
     }
+    // Exact abbreviations and everyday work vocabulary should rank the intended route first.
+    for(const [query,label] of [['ТО','Страхование и ТО'],['страховка','Страхование и ТО'],['права выдать','Регистрация и доступы'],['ошибки','Журнал ошибок'],['тикеты','Обращения'],['диспетчер','Распределение']]){
+      await search.fill(query);
+      const first=navigation.locator('.admin-nav-item').first();
+      if(await first.getAttribute('aria-label')!==label)
+        throw Error(width+'px: incorrect top-ranked admin section '+query);
+    }
+    await search.fill('ТО');
+    if(await navigation.locator('.admin-nav-item').count()!==1)
+      throw Error(width+'px: short abbreviation must not match unrelated word fragments');
     await search.fill('несуществующий раздел 123');
     if(await navigation.locator('.admin-nav-item').count()!==0 || !await navigation.getByText('Ничего не найдено. Попробуйте другое слово.',{exact:true}).isVisible())
       throw Error(width+'px: unknown query should show no results');
@@ -255,6 +265,40 @@ try {
     await page.screenshot({path:'e2e/shots/admin-ux/orders-empty-'+width+'.png',fullPage:true});
     await checkLayout('deep link');
     await context.close();
+  }
+  // Direct support deep links must expose the real queue without a preliminary
+  // manual scroll, even when the approved visual chrome has little vertical space.
+  for(const [width,height] of [[1024,600],[320,568],[568,320]]){
+    const context=await browser.newContext({viewport:{width,height},locale:'ru-RU'});
+    try{
+      const page=await context.newPage();
+      await page.addInitScript(value=>{
+        localStorage.setItem('traksos.token',value);
+        localStorage.setItem('traksos.mode','admin');
+      },token);
+      await page.goto(BASE+'/#/admin/section/support',{waitUntil:'domcontentloaded'});
+      await page.locator('.tr-inner-hero h1').getByText('Обращения',{exact:true}).waitFor();
+      const stage=page.getByRole('region',{name:'Рабочий раздел: Обращения'});
+      const open=stage.getByRole('button',{name:'Открытые',exact:true});
+      const closed=stage.getByRole('button',{name:'Закрытые',exact:true});
+      await open.waitFor();
+      await closed.waitFor();
+      await page.evaluate(()=>document.fonts.ready);
+      await page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'||a.effect?.getTiming().iterations===Infinity));
+      const geometry=await open.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return {top:r.top,bottom:r.bottom,viewport:innerHeight,
+          clickable:!!hit&&(hit===el||el.contains(hit)),hit:hit?{tag:hit.tagName,classes:String(hit.className),text:hit.textContent?.trim().slice(0,100)}:null,scrollY:scrollY,
+          pageWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
+      });
+      if(geometry.top<0||geometry.bottom>geometry.viewport||!geometry.clickable||geometry.scrollY>2||geometry.pageWidth>geometry.viewportWidth+3)
+        throw Error(width+'x'+height+': direct support queue not accessible on first screen '+JSON.stringify(geometry));
+      const nav=page.getByRole('navigation',{name:'Разделы администрации'});
+      if(width<=950)await page.getByRole('button',{name:/Разделы управления/}).click();
+      await nav.getByRole('button',{name:'Настройки',exact:true}).waitFor();
+      await page.screenshot({path:'e2e/shots/admin-ux/support-direct-'+width+'x'+height+'.png',fullPage:true});
+    }finally{await context.close();}
   }
   console.log('Admin: all '+sections.length+' sections, search, real deep links, responsive layout and screenshots OK');
 }finally{await browser.close();}

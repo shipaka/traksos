@@ -91,3 +91,28 @@ test('TrakBot expert lookup treats wildcard punctuation literally and restricts 
     assert.equal((await lookup('P0087',client.token)).status,403);
   }finally{await t.close();}
 });
+
+test('TrakBot consultation action survives history reload and stays customer-scoped',async()=>{
+  const t=await setup();
+  try{
+    const client=await t.login(phone(4405),'client');
+    const other=await t.login(phone(4406),'client');
+    const admin=await t.login('+79990000001');
+    const ask=async(token:string,message:string)=>ok(await t.api('POST','/api/trakbot/answer',{message,allowAiProcessing:false},token));
+    const reply=await ask(client.token,'Scania, SPN 100 FMI 1');
+    assert.equal(reply.handoffSuggested,true);
+    assert.equal(reply.message.action_path,'/new/consult');
+    assert.equal(reply.message.action_label,'Связаться с мастером');
+    assert.equal(reply.chargeAllowed,false);
+    const history=ok(await t.api('GET','/api/trakbot/messages',undefined,client.token)).messages;
+    assert.equal(history.find((x:any)=>x.id===reply.message.id)?.action_path,'/new/consult');
+    assert.equal(history.find((x:any)=>x.id===reply.message.id)?.action_label,'Связаться с мастером');
+    const known=await ask(client.token,'Привет');
+    assert.notEqual(known.message.action_path,'/new/consult');
+    const expert=await ask(admin.token,'Scania, SPN 100 FMI 1');
+    assert.notEqual(expert.message.action_path,'/new/consult');
+    assert.ok(!ok(await t.api('GET','/api/trakbot/messages',undefined,other.token)).messages.some((x:any)=>x.id===reply.message.id));
+    ok(await t.api('DELETE','/api/trakbot/messages',undefined,client.token));
+    assert.deepEqual(ok(await t.api('GET','/api/trakbot/messages',undefined,client.token)).messages,[]);
+  }finally{await t.close();}
+});

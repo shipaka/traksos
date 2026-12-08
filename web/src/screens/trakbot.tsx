@@ -5,7 +5,7 @@ import { BOT_REACTIONS, botReactionFor, TrakBotMascot, TrakBotReactionGallery } 
 
 interface BotMessage { id: string; role: 'user'|'bot'; body: string; created_at: string; action_path?: string|null; action_label?: string|null; }
 const allowedRoutes = new Set(['/orders','/work/jobs','/base','/profile','/shop','/garage',
-  '/fleet','/economics','/tech/codes','/work/docs','/insurance/request/new','/support','/help','/rules',
+  '/fleet','/economics','/insurance/request/new','/support','/help','/rules',
   '/help/case/refuses-to-pay','/help/case/no-show','/help/case/bill-changed']);
 const advice = 'TrakBot даёт справочные рекомендации, не диагноз. Он может ошибаться: проверяй важное с мастером. При проблемах с тормозами, рулевым или подвеской не продолжай движение.';
 interface BotHistory { messages: BotMessage[]; freePilot: true; aiAvailable?: boolean; aiTransport?: 'api'|'local'; }
@@ -16,8 +16,8 @@ interface CodeRecord {
 const initialGreeting = 'Здорово! Что с машиной? Напиши код ошибки или просто расскажи, что происходит. По порядку разберёмся.';
 
 /** Only real bot messages receive the technician character; other chats stay untouched. */
-function BotBubble({ message, newest = false, onNavigate }: {
-  message: BotMessage; newest?: boolean; onNavigate?: () => void;
+function BotBubble({ message, newest = false, onNavigate, canConsult = false, canUseTech = false, canUseFieldDocs = false, canUseInsurance = false }: {
+  message: BotMessage; newest?: boolean; onNavigate?: () => void; canConsult?: boolean; canUseTech?: boolean; canUseFieldDocs?: boolean; canUseInsurance?: boolean;
 }) {
   const reaction = botReactionFor(message.body);
   const label = BOT_REACTIONS.find((entry) => entry.id === reaction)?.label || 'Помогу разобраться';
@@ -29,7 +29,11 @@ function BotBubble({ message, newest = false, onNavigate }: {
           <span className="trakbot-bot-state">{label}</span>
         </div>
         <span className="b">{message.body}</span>
-        {message.action_path && allowedRoutes.has(message.action_path) &&
+        {message.action_path && (allowedRoutes.has(message.action_path) ||
+          (message.action_path === '/new/consult' && canConsult) ||
+          (message.action_path === '/tech/codes' && canUseTech) ||
+          (message.action_path === '/work/docs' && canUseFieldDocs) ||
+          (message.action_path === '/insurance/requests' && canUseInsurance)) &&
           <a className="btn ghost small trakbot-direction" href={'#' + message.action_path} onClick={onNavigate}>
             {message.action_label || 'Открыть раздел'}
           </a>}
@@ -61,7 +65,6 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const [aiAvailable, setAiAvailable] = useState(false);
   const [aiTransport, setAiTransport] = useState<'api'|'local'>('api');
   const [aiConsent, setAiConsent] = useState(false);
-  const [handoff, setHandoff] = useState(false);
   const [working, setWorking] = useState(false);
   const [justAnsweredId, setJustAnsweredId] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
@@ -94,6 +97,9 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const end = useRef<HTMLDivElement>(null);
   const msgBox = useRef<HTMLDivElement>(null);
   const isTech = !!me?.roles.some((role) => ['master','service','admin','moderator'].includes(role));
+  const canUseFieldDocs = !!me?.roles.some(role => role === 'master' || role === 'tow');
+  const canUseInsurance = !!me?.roles.includes('insurer');
+  const canConsult = !isTech && !!me?.roles.some(role => role === 'client' || role === 'driver');
   const canUseTech = !!me?.roles.some((role) => ['admin','moderator'].includes(role)) ||
     (isTech && me?.performer?.verification === 'approved');
   useEffect(() => {
@@ -133,7 +139,6 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       setMessages((old) => [...old, result.userMessage, result.message]);
       setJustAnsweredId(result.message.id);
       setText('');
-      setHandoff(!!result.handoffSuggested);
     } catch (e: any) {
       // POST may have committed before a network timeout. Never auto-repeat.
       setError((e.message || 'Ошибка связи') + ' Проверь историю перед ручной повторной отправкой.');
@@ -158,7 +163,6 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       await del('/api/trakbot/messages');
       setMessages([]);
       setJustAnsweredId(null);
-      setHandoff(false);
       setText('');
     } catch (e: any) {
       setError(e.message || 'Не получилось очистить историю. Попробуй ещё раз.');
@@ -201,7 +205,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
         {historyLoading && <div className="note" role="status">Загружаю личную переписку…</div>}
         {historyLoaded && !messages.length && <BotBubble message={{ id: 'initial', role: 'bot', body: initialGreeting, created_at: '' }} onNavigate={onNavigate} />}
         {historyLoaded && messages.map((message) => message.role === 'bot'
-          ? <BotBubble key={message.id} message={message} newest={message.id === justAnsweredId} onNavigate={onNavigate} />
+          ? <BotBubble key={message.id} message={message} newest={message.id === justAnsweredId} onNavigate={onNavigate} canConsult={canConsult} canUseTech={canUseTech} canUseFieldDocs={canUseFieldDocs} canUseInsurance={canUseInsurance} />
           : <div key={message.id} className="msg me trakbot-message--user">
             <span className="b" style={{ whiteSpace: 'pre-wrap' }}>{message.body}</span>
           </div>)}
@@ -218,9 +222,6 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
           onClick={() => setHistoryAttempt((n) => n + 1)}>Повторить загрузку переписки</button>
       </div>}
       {error && <div role="alert" className="note" style={{ color: 'var(--danger, #b42318)' }}>{error}</div>}
-      {compact && handoff && <div className="trakbot-compact-handoff" role="note">
-        Нет проверенной расшифровки. {!isTech && <a href="#/new/consult" onClick={onNavigate}>Связаться с мастером</a>}
-      </div>}
       <form className="compose" onSubmit={(event) => { event.preventDefault(); void send(); onComposerSubmit?.(); }}>
         <input className="field" maxLength={700} disabled={!historyLoaded || working} value={text} onChange={(e) => setText(e.target.value)} placeholder="Например: Iveco, ошибка P0087..." aria-label="Сообщение TrakBot" />
         {speechAvailable && <button type="button" className="btn ghost small" aria-label={listening ? 'Остановить запись голоса' : 'Надиктовать вопрос'} title="Надиктовать вопрос — ответ придёт текстом" onClick={startDictation}>{listening ? 'Стоп' : '🎙'}</button>}
@@ -236,11 +237,6 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       : <span className="note">Сейчас это бесплатный помощник, без автоплатежей. Платные консультации — отдельно, только после явного согласия. Голосовой ввод включается отдельно после проверки устройства и приватности.</span>}
     {!compact && !!messages.length && <button type="button" className="btn ghost small" disabled={working}
       aria-label="Очистить историю TrakBot" onClick={() => void clearConversation()}>Очистить мою переписку</button>}
-    {!compact && handoff && <div className="card flat">
-      <b>Здесь достоверной расшифровки не нашлось.</b>
-      <span className="note">Не буду придумывать. Можно уточнить исходные данные или перейти к человеку — только если захочешь.</span>
-      {!isTech && <a className="btn ghost" href="#/new/consult" onClick={onNavigate}>Связаться с мастером</a>}
-    </div>}
     {!compact && canUseTech && <a href="#/tech/codes" className="btn ghost" onClick={onNavigate}>Технический справочник кодов для специалистов</a>}
   </Frame>;
 }

@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {authedImage,fmtTime,get,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,Loading} from '../ui.tsx';
+import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
 import { INSURANCE_STAGES, insurancePresentation, insuranceStepIndex } from '../insurancePresentation.ts';
 
 const VEHICLE_FIELDS=[
@@ -253,7 +254,7 @@ function InsuranceStageTimeline({ stage, activeIndex }: { stage: string; activeI
 }
 
 export function InsuranceThread({requestId}:{requestId:string}){
-  const {me}=useMe();const {busy,run}=useAction();
+  const {me,mode}=useMe();const {busy,run}=useAction();
   const source=useLoad(()=>get<CaseData>('/api/insurance/requests/'+requestId),
     [requestId],e=>e.type==='vehicle_service'&&e.requestId===requestId);
   const [message,setMessage]=useState('');
@@ -286,9 +287,10 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const isStaffViewer=!!d&&!d.isClient&&!d.isPartner;
   const isClosed=['cancelled','rejected'].includes(r?.status??'');
   const canSendMessage=!!d&&(d.isClient||d.isPartner)&&!isClosed;
+  const partnerReturn=insuranceReturnRoute(insuranceReturnScope(me?.id,mode),requestId);
   const backHref=isStaffViewer?(me?.roles.includes('admin')?'#/admin/section/vehicleServices':'#/moderation')
-    :isAgent?'#/insurance':'#/garage';
-  const backLabel=isStaffViewer?'К страховым обращениям':isAgent?'К списку страховых заявок':'Мой гараж';
+    :isAgent?partnerReturn:'#/garage';
+  const backLabel=isStaffViewer?'К страховым обращениям':isAgent?(partnerReturn==='#/insurance/chats'?'К списку чатов':'К списку страховых заявок'):'Мой гараж';
   const status=insurancePresentation(stage,r?.status,isAgent?'partner':'client');
   const activeIndex=insuranceStepIndex(stage);
   const notify=()=>source.reload();

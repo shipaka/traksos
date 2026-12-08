@@ -1,3 +1,4 @@
+import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -790,10 +791,9 @@ function NewOrderForAccount({service}:{service:string}) {
 
       <Step n={1} id="f-car" title="Машина" req done={need.car} missing={tried && !need.car}>
         {vehicles.data?.length ? (
-          <select className="field" value={vehicleId} onChange={(e) => {setVehicleId(e.target.value);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');}}>
-            {vehicles.data.map((v: any) => <option key={v.id} value={v.id}>{v.brand} {v.model ?? ''} {v.year ?? ''} {v.plate ?? ''}</option>)}
-            <option value="">Другая машина</option>
-          </select>
+          <OrderVehiclePicker vehicles={vehicles.data} value={vehicleId} onChange={id => {
+            setVehicleId(id);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');
+          }} />
         ) : null}
         {(() => { const v = vehicles.data?.find((x: any) => x.id === vehicleId); const h = v ? seriesHint(v.brand, v.year) : seriesHint(car.brand, car.year); return h ? <span className="note" style={{ color: 'var(--accent)' }}>{h}</span> : null; })()}
         {!vehicleId && <VehicleFields value={car} onChange={setCar} />}
@@ -1025,13 +1025,19 @@ export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'cli
   return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'} ctab={clientTab}/>;
 }
 function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:string;ctab:ClientOrdersTab}) {
-  const list=usePrivateRead<any[]>(()=>get(`/api/orders?as=${as}`),
-    'orders:'+userId+':'+as,e=>e.type==='order');
+  const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
+  const list=usePrivateRead<any[]>(()=>as==='client'||tab==='cars'?get(`/api/orders?as=${as}`):Promise.resolve([]),
+    'orders:'+userId+':'+as+(as==='performer'?':'+tab:''),e=>e.type==='order');
   const bookings=usePrivateRead<any[]>(()=>as==='client'?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as,e=>e.type==='booking');
-  const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><PerformerBlacklist /></main>;
-  if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} />{list.data ? <JobsByCar orders={list.data} /> : <Loading error={list.error} />}</main>;
+  if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} />
+    <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
+    {list.data ? <JobsByCar orders={list.data} /> : <Loading error={list.error} />}</main>;
+  if (as === 'performer' && tab === 'list') return <main className="performer-orders-page"><h1>История</h1>
+    <HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
+    <PerformerOrderPages userId={userId}/>
+  </main>;
   const live = (o: any) => !['completed', 'cancelled', 'no_performer'].includes(o.status);
   const shown = as === 'performer' ? list.data : (list.data ?? []).filter((o: any) => ctab === 'now' ? live(o) : !live(o));
   const activeBookings = (bookings.data ?? []).filter(isOpenBooking);
@@ -1124,6 +1130,51 @@ function MyPerformers({ black }: { black: boolean }) {
   );
 }
 
+function PerformerOrderPages({userId}:{userId:string}) {
+  const [view,setView]=useState<'active'|'history'>('active');
+  const [page,setPage]=useState(1);
+  const [input,setInput]=useState('');
+  const [query,setQuery]=useState('');
+  const valid=input.trim()===''||(/^[0-9]{1,10}$/.test(input.trim())&&Number(input.trim())>0&&Number(input.trim())<=2147483647);
+  const params=new URLSearchParams({view,page:String(page),q:query});
+  const path='/api/performer/orders/page?'+params;
+  const list=usePrivateRead<{items:any[];page:number;pageSize:number;hasNext:boolean}>(async()=>{
+    const result=await get(path);
+    if(!result||!Array.isArray(result.items)||result.page!==page||result.pageSize!==30||
+      result.items.length>30||typeof result.hasNext!=='boolean')throw new Error('Некорректный ответ списка заявок');
+    return result;
+  },'performer-orders:'+userId+':'+path,e=>e.type==='order'||e.type==='reconnect');
+  return <section className="stack" aria-label="Заявки исполнителя">
+    <div className="grid2" role="group" aria-label="Раздел заявок">
+      {(['active','history'] as const).map(v=><button type="button" className="seg" key={v}
+        aria-pressed={view===v} onClick={()=>{setView(v);setPage(1);}}>{v==='active'?'Активные':'История'}</button>)}
+    </div>
+    <form className="stack" onSubmit={e=>{e.preventDefault();if(valid){setQuery(input.trim());setPage(1);}}}>
+      <label className="stack" style={{gap:4}}><span className="label">Поиск по номеру в выбранном разделе</span>
+        <input inputMode="numeric" value={input} onChange={e=>setInput(e.target.value)} placeholder="Номер заявки" maxLength={10} aria-invalid={!valid}/>
+      </label>
+      {!valid&&<span className="err">Введите корректный номер заявки.</span>}
+      <div className="row" style={{flexWrap:'wrap'}}>
+        <button type="submit" className="btn small" disabled={!valid}>Найти</button>
+        {(input!==''||query!=='')&&<button type="button" className="btn ghost small" onClick={()=>{setInput('');setQuery('');setPage(1);}}>Сбросить</button>}
+      </div>
+    </form>
+    {list.error?<div className="card stack" role="alert"><b>Не удалось загрузить заявки</b>
+      <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>Повторить загрузку заявок</button></div>
+      :!list.data?<Loading/>:list.data.items.length===0?<div className="empty">{query?'В этом разделе заявка с таким номером не найдена.':view==='active'?'Активных заявок сейчас нет.':'На этой странице нет завершённых заявок.'}</div>
+      :<div className="rows">{list.data.items.map(o=><a key={o.id} href={`#/order/${o.id}`} className="list-item">
+        <div className="stack" style={{gap:2}}><b>№{o.number} · {SERVICES[o.service]?.name??o.service}{o.is_sos?' · SOS':''}</b>
+          <span className="note">{fmtTime(o.created_at)} · {o.address??o.estimate?.zoneName}</span></div>
+        <span className={`pill ${STATUS[o.status]?.tone??''}`}>{o.unilateral_status==='disputed'?'Разбирательство':o.unilateral_status==='pending_client'?'На подтверждении':STATUS[o.status]?.name??o.status}</span>
+      </a>)}</div>}
+    <div className="row" style={{flexWrap:'wrap',alignItems:'center'}}>
+      <button type="button" className="btn ghost small" disabled={page===1||list.loading} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
+      <span className="note" aria-live="polite">Страница {page}</span>
+      <button type="button" className="btn ghost small" disabled={!list.data?.hasNext||list.loading||page>=100000} onClick={()=>setPage(p=>p+1)}>Далее</button>
+    </div>
+  </section>;
+}
+
 function HistoryTabs({ tab, setTab }: { tab: string; setTab: (t: any) => void }) {
   return (
     <div className="grid3" role="tablist">
@@ -1174,6 +1225,25 @@ function GarageForAccount({focusVehicleId,userId}:{
   const [driverPhone, setDriverPhone] = useState('+7 ');
   const isDriver = !!me?.owner_id;
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
+  const [vehicleQuery, setVehicleQuery] = useState('');
+  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusVehicleId ?? null);
+  useEffect(() => {
+    if (focusVehicleId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
+  }, [focusVehicleId]);
+  const trucks = list.data ?? [];
+  // One account-scoped summary preserves active insurance visibility without
+  // mounting each vehicle's private service history in a large garage.
+  const multipleTrucks=trucks.length>1;
+  const garageServices=usePrivateRead<any[]>(()=>multipleTrucks?get('/api/vehicle-service-requests'):Promise.resolve([]),
+    'garage-active-services:'+userId+':'+multipleTrucks+':'+serviceHistoryVersion,
+    e=>e.type==='vehicle_service'||e.type==='connection_restored');
+  const garageInsurance=(garageServices.data??[]).filter(r=>r.kind==='insurance'&&isOpenInsuranceRequest(r.status));
+  const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
+  const query = normalized(vehicleQuery);
+  const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  };
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible' && navigator.onLine) setServiceHistoryVersion(v => v + 1); };
     document.addEventListener('visibilitychange', refresh);
@@ -1195,12 +1265,38 @@ function GarageForAccount({focusVehicleId,userId}:{
         <h1>Мой гараж</h1>
         <div className="sub">Машина сохраняется один раз и выбирается одним нажатием во всех заявках.</div>
       </div>
+      {multipleTrucks&&garageServices.error&&<section className="card stack" role="alert">
+        <b>Не удалось загрузить активные страховые заявки</b>
+        <button type="button" className="btn ghost small" onClick={()=>void garageServices.reload()}>Повторить загрузку страховых заявок</button>
+      </section>}
+      {multipleTrucks&&garageInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
+        {garageInsurance.map(r=>{
+          const state=insurancePresentation(r.insurance_stage,r.status);
+          const vehicle=trucks.find(v=>v.id===r.vehicle_id);
+          return <article className={'insurance-garage-live tone-'+state.tone} key={r.id}>
+            <span className="insurance-step-title">{[r.brand??vehicle?.brand,r.model??vehicle?.model,r.plate??vehicle?.plate].filter(Boolean).join(' · ')||'Активная страховка'}</span>
+            <strong>{state.label}</strong><p>{state.next}</p>
+            {r.insurance_stage?<a className="btn small" href={'#/insurance/request/'+encodeURIComponent(r.id)}>Открыть заявку и предложения →</a>
+              :vehicle?<button className="btn ghost small" type="button" onClick={()=>{setVehicleQuery('');setExpandedVehicleId(vehicle.id);}}>Открыть машину</button>:null}
+          </article>;
+        })}
+      </section>}
+      {list.data && trucks.length > 0 && <section className="card flat stack" aria-label="Поиск транспорта">
+        <label className="stack" style={{gap:4}}><span className="label">Найти машину</span>
+          <input className="field" type="search" value={vehicleQuery} onChange={e=>setVehicleQuery(e.target.value)} placeholder="Марка, модель, год или госномер" />
+        </label>
+        <div className="row" style={{flexWrap:'wrap',gap:8}}>
+          {!isDriver && <button type="button" className="btn ghost small" onClick={()=>scrollToSection('garage-add-form')}>Добавить машину</button>}
+          {(isDriver || me?.roles.includes('client')) && <button type="button" className="btn ghost small" onClick={()=>scrollToSection('garage-trailers-section')}>Прицепы</button>}
+          {vehicleQuery && <button type="button" className="btn ghost small" onClick={()=>setVehicleQuery('')}>Сбросить поиск</button>}
+        </div>
+        <span className="note" role="status">Показано машин: {visibleTrucks.length} из {trucks.length}</span>
+      </section>}
       {!isDriver && (
         <button className="linkrow" onClick={() => go('fleet')}>
           <span><b>Мой парк</b><small>водители и лимиты, QR-наклейки, подтверждение заказов, ЭДО</small></span><span aria-hidden="true">›</span>
         </button>
       )}
-      {(isDriver || me?.roles.includes("client")) && <GarageTrailers trucks={list.data??[]} readOnly={isDriver||!!me?.roles.includes("driver")} />}
       {list.data?.length===0 && <section className="tr-approved-garage-compact" aria-label="Транспорт пока не добавлен" role="status">
         <span className="tr-approved-garage-compact-symbol" aria-hidden="true">▤</span>
         <div className="tr-approved-garage-compact-copy">
@@ -1216,8 +1312,15 @@ function GarageForAccount({focusVehicleId,userId}:{
       {!list.data ? <div className="stack"><Loading error={list.error} />
         {list.error&&<button type="button" className="btn ghost small"
           onClick={()=>{void list.reload();}}>Повторить загрузку транспорта</button>}</div>
-        : list.data.map((v: any) => (
-        <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
+        : visibleTrucks.map((v: any) => {
+        const expanded = trucks.length === 1 || expandedVehicleId === v.id;
+        return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
+          {trucks.length > 1 && <button type="button" className="linkrow" aria-expanded={expanded}
+            onClick={()=>{setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
+            <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
+            <span>{expanded?'Свернуть':'Открыть'}</span>
+          </button>}
+          {expanded && <>
           <VehiclePhotoLink brand={v.brand} model={v.model} year={v.year} plate={v.plate} href={`#/garage/${v.id}`}/>
           <div className="between"><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><span className="pill">{v.plate ?? 'без номера'}</span></div>
           {v.trailer_plate && <span className="note">Прицеп {v.trailer_plate}</span>}
@@ -1229,7 +1332,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           </div>
           <VehicleExtendedDetails vehicle={v} isDriver={isDriver} onSaved={()=>list.reload()} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
-          <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} />
+          <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
           <a className="btn ghost small" href={'#/mini-diagnostic/'+encodeURIComponent(v.id)}>Мои диагностики этой машины</a>
 
@@ -1251,8 +1354,11 @@ function GarageForAccount({focusVehicleId,userId}:{
               <button className="btn bad small" onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
             </div>
           ))}
-        </div>
-      ))}
+          </>}
+        </div>;
+      })}
+      {list.data && trucks.length > 0 && visibleTrucks.length === 0 && <p className="note" role="status">Машины по этому запросу не найдены.</p>}
+      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} /></div>}
 
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
@@ -1727,7 +1833,7 @@ function JobsByCar({ orders }: { orders: any[] }) {
           </div>
         );
       })}
-      <span className="note">Нажмите машину — откроются все ваши работы по ней.</span>
+      <span className="note">Нажмите машину — откроются работы по ней из этой сводки.</span>
     </div>
   );
 }

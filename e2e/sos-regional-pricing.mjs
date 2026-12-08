@@ -134,10 +134,20 @@ try{
       assert.equal(await payment.getByText(/Выезд оплачивается сейчас/).count(),0,'no misleading payment promise');
       assert.match(await page.locator('.callbar').innerText(),/безналичный способ оплаты/);
       if(name==='mobile'){
-        // The first-use cookie notice is intentionally fixed above the tabbar.
-        // Acknowledge it through the real UI before measuring the normal order action.
+        // A first visit must permit both actions without requiring dismissal
+        // of a notice about necessary cookies before the customer can request help.
         const notice=page.locator('.site-footer > .banner').filter({hasText:'Используем только необходимые cookie'});
+        const orderAction=page.locator('.callbar-in button');
         await notice.waitFor({state:'visible'});
+        for(const [width,height] of [[320,568],[390,844],[640,320]]){
+          await page.setViewportSize({width,height});
+          assert.equal(await notice.evaluate(el=>getComputedStyle(el).position),'static',
+            'notice must be inline on an order form');
+          await orderAction.click({trial:true,timeout:5000});
+          await notice.getByRole('button',{name:'Понятно',exact:true}).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          await notice.getByRole('button',{name:'Понятно',exact:true}).click({trial:true,timeout:5000});
+          assert.equal(await notice.count(),1,'trial action must leave notice visible');
+        }
         await notice.getByRole('button',{name:'Понятно',exact:true}).click();
         await notice.waitFor({state:'detached'});
         await page.setViewportSize({width:640,height:320});
