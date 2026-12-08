@@ -453,7 +453,7 @@ function App() {
       ? <PerformerOrderWindow id={b} initialTab={(['order','client','finance','chat','history','vehicle'].includes(route[2] ?? '') ? route[2] as 'order'|'client'|'finance'|'chat'|'history'|'vehicle' : 'order')} />
       : <Order id={b} />; break;
     case 'ecu-handoff': screen = <EcuHandoffPage id={b??''} />; break;
-    case 'orders': screen = isCustomer ? <Orders as="client" calendarDate={b==='calendar' ? (route[2]??'') : undefined} calendarPeriod={route[3]==='day'?'day':'week'} /> : <main><div className="empty">Нет доступа к клиентским заявкам</div></main>; break;
+    case 'orders': screen = isCustomer ? <Orders as="client" clientTab={b==='history'?'hist':b==='masters'?'my':b==='blacklist'?'black':'now'} calendarDate={b==='calendar' ? (route[2]??'') : undefined} calendarPeriod={route[3]==='day'?'day':'week'} /> : <main><div className="empty">Нет доступа к клиентским заявкам</div></main>; break;
     case 'garage': screen = isCustomer ? <Garage focusVehicleId={b} /> : <main><div className="empty">Нет доступа к гаражу</div></main>; break;
     case 'profile': screen = <Profile />; break;
     case 'mini-diagnostic': screen = <MiniCabinet key={me.id+':'+(b??'')} initialVehicleId={b??''} />; break;
@@ -706,7 +706,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
          ['/admin/mini-research', 'Mini Diagnostic — журнал исследований'],
          ['/pricing-lab', 'Калькулятор прибыльности · проект'],
          ['/profile', 'Аккаунт']]
-    : [['/air', 'Эфир водителей'], ['/orders', 'История заявок'], ['/garage', 'Мой гараж'],
+    : [['/air', 'Эфир водителей'], ['/orders/history', 'История заявок'], ['/garage', 'Мой гараж'],
        ...(!me?.owner_id && !me?.roles.includes('driver') ? [['/fleet', 'Мой автопарк']] as [string,string][] : []),
        ...(fleetStaffLink ? [['/fleet-staff', 'Рабочее пространство автопарка']] as [string,string][] : []),
        ...(platformStaffLink ? [['/platform-staff','Рабочий кабинет TrakSOS']] as [string,string][] : []),
