@@ -183,6 +183,31 @@ export class ShopCourierDeliveries {
           d.updated_at desc limit 100`,[courier.id]);
     return rows.map(d=>this.view(d));
   }
+  /** Separate paged queue; legacy clients keep the existing array endpoint. */
+  async page(courier:AuthUser,view:'active'|'history',page:number,number:string){
+    await this.requireCourier(this.db,courier);
+    const size=30;
+    // Count and rows share a single PostgreSQL snapshot and identical scope.
+    // Never aggregate the private nonce/code fields into the page payload.
+    const result=await this.db.one<{total:number;rows:any[]}>(`
+      with scoped as (
+        select d.id,d.shop_order_id,d.status,d.updated_at,d.created_at,
+               d.code_verified_at,d.received_at,d.code_attempts,
+               o.number as order_number,o.items,o.address,o.vehicle_snapshot
+        from shop_courier_deliveries d join shop_orders o on o.id=d.shop_order_id
+        where d.courier_id=$1
+          and exists(select 1 from users u where u.id=$1 and u.status='active'
+            and u.deleted_at is null and 'courier'=any(u.roles))
+          and (d.status in ('received','cancelled'))=($2::text='history')
+          and ($3::text='' or o.number::text=$3)
+      ), page_rows as (
+        select * from scoped order by updated_at desc,id desc limit $4 offset $5
+      )
+      select (select count(*)::int from scoped) as total,
+        coalesce(jsonb_agg(to_jsonb(p) order by p.updated_at desc,p.id desc),'[]'::jsonb) as rows
+      from page_rows p`,[courier.id,view,number,size,(page-1)*size]);
+    return {view,page,pageSize:size,total:result?.total??0,items:(result?.rows??[]).map(d=>this.view(d))};
+  }
   async one(courier:AuthUser,id:string){
     const d=await this.db.one<any>(
       `select d.*,o.number as order_number,o.items,o.address,o.vehicle_snapshot
