@@ -57,3 +57,17 @@ test('monitor status never converts absent or incomplete evidence into global he
     {state:'sandbox_pilot',inFlight:false,last:{...last,observedAtMs:null}}])
     assert.throws(()=>parsed(bad));
 });
+
+test('filtered incident totals are exact when present and never inferred for old servers',()=>{
+  const filters={...initialIncidentFilters,limit:1};
+  assert.equal(parseIncidentList(list,filters).matchingCount,null);
+  assert.equal(parseIncidentList({...list,matchingCount:1},filters).matchingCount,1);
+  assert.equal(parseIncidentList({...list,matchingCount:5,truncated:true},filters).matchingCount,5);
+  assert.equal(parseIncidentList({...list,items:[],matchingCount:0},filters).matchingCount,0);
+  for(const data of [{...list,matchingCount:0},{...list,matchingCount:2},
+    {...list,matchingCount:1,truncated:true},{...list,matchingCount:-1},
+    {...list,matchingCount:'1'},{...list,matchingCount:1.5},
+    {...list,items:[],truncated:true},{...list,matchingCount:Number.MAX_SAFE_INTEGER+1}]){
+    assert.throws(()=>parseIncidentList(data,filters));
+  }
+});
