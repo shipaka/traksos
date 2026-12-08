@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {StaffRefreshBoundary,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffOfflineNotice,useStaffRead} from './staffCabinetRefresh.tsx';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
 const root='/api/fleet/staff';
@@ -64,7 +64,8 @@ function Session({token}:{token:string}){
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
-  if(invalid||hidden||getToken()!==token)return null;
+  if(invalid||getToken()!==token)return null;
+  if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice/>:null;
   return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Workspace({token}:{token:string}){
