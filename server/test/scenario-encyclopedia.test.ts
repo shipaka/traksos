@@ -367,3 +367,14 @@ test('dispatch recovery course requires confirmed state and no duplicate order',
   assert.match(course.steps[1].choices[0].feedback,/проверяется на сервере/);
   assert.match(course.steps[2].why,/не отменяет принятую работу/);
 });
+
+test('client active order course preserves approval, current assignment and archive boundary',()=>{
+  const id='client-active-order-archive';
+  for(const role of ['owner','driver'] as const)assert.ok(allowedScenario(role,id));
+  for(const role of ['master','tow','service','admin'] as const)assert.equal(allowedScenario(role,id),null);
+  const item=allowedScenario('driver',id);
+  assert.ok(item);
+  assert.match(item.steps[0].why,/не зависят от лимита истории/);
+  assert.match(item.steps[1].why,/не означает принятие или оплату/);
+  assert.match(item.steps[2].why,/действующего назначения/);
+});
