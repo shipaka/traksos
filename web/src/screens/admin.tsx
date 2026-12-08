@@ -61,10 +61,42 @@ const ADMIN_GROUPS: { name: string; items: AdminNavItem[] }[] = [
 const ADMIN_SECTIONS: AdminSection[] = ADMIN_GROUPS.flatMap(group => group.items.map(item => item.id));
 // Search vocabulary is not a new navigation entry or permission.
 const ADMIN_SEARCH_ALIASES: Partial<Record<AdminSection,string>> = {
-  vehicleServices: 'осаго каско техосмотр технический осмотр страховой полис',
+  vehicleServices: 'осаго каско техосмотр технический осмотр страховой полис страховка страховки',
   access: 'выдать права выдача прав назначить роль назначение ролей предоставление доступа',
+  diagnostics: 'ошибки сбой сбои журнал ошибок',
+  support: 'тикет тикеты обращения поддержка',
+  dispatch: 'диспетчер диспетчеризация распределение вызовов',
 };
 const normalizeAdminSearch=(value:string)=>value.toLocaleLowerCase('ru-RU').replace(/ё/g,'е').trim().replace(/\s+/g,' ');
+const adminSearchWords=(value:string)=>normalizeAdminSearch(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+function adminSearchRank(item:AdminNavItem, query:string):number {
+  const name=normalizeAdminSearch(item.name);
+  const description=normalizeAdminSearch(item.description);
+  const aliases=normalizeAdminSearch(ADMIN_SEARCH_ALIASES[item.id]??'');
+  const words=adminSearchWords(query);
+  if(!words.length)return 0;
+  if(name===query)return 1000;
+  const nameWords=adminSearchWords(name), aliasWords=adminSearchWords(aliases), descriptionWords=adminSearchWords(description);
+  let score=0;
+  for(const word of words){
+    if(nameWords.includes(word))score+=100;
+    else if(aliasWords.includes(word))score+=80;
+    else if(descriptionWords.includes(word))score+=60;
+    else if(word.length>=3&&name.includes(word))score+=30;
+    else if(word.length>=3&&aliases.includes(word))score+=20;
+    else if(word.length>=3&&description.includes(word))score+=10;
+    else return 0;
+  }
+  return score/words.length;
+}
+function filterAdminGroups(query:string){
+  if(!query)return ADMIN_GROUPS;
+  return ADMIN_GROUPS.map(group=>{
+    const ranked=group.items.map(item=>({item,score:adminSearchRank(item,query)}))
+      .filter(entry=>entry.score>0).sort((a,b)=>b.score-a.score);
+    return {name:group.name,items:ranked.map(entry=>entry.item),score:ranked[0]?.score??0};
+  }).filter(group=>group.score>0).sort((a,b)=>b.score-a.score);
+}
 
 
 // The browser history carries only an opaque marker; typed filters stay in
@@ -138,9 +170,7 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
   },[account,restored]);
   const selected = ADMIN_GROUPS.flatMap(group => group.items).find(item => item.id === tab)!;
   const search = normalizeAdminSearch(filter);
-  const groups = ADMIN_GROUPS.map(group => ({...group, items: group.items.filter(item =>
-    !search || normalizeAdminSearch(item.name + ' ' + item.description + ' ' + (ADMIN_SEARCH_ALIASES[item.id] ?? '')).includes(search))
-  })).filter(group => group.items.length > 0);
+  const groups = filterAdminGroups(search);
   const navigate = (id: AdminSection) => {
     // Route changes already remount Admin with a fresh initialSection in main.tsx.
     // Do not render a temporary tab before changing the hash: fast input would be
