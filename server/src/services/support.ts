@@ -303,6 +303,41 @@ export class SupportService {
         where t.status=$1 order by waiting desc nulls last, t.updated_at desc limit 200`, [status]);
   }
 
+  /** Paged read model. Legacy array routes keep their installed-client contract.
+   * Count, SLA classification and rows come from the same statement snapshot. */
+  async page(user: AuthUser, staff: boolean, status: 'open' | 'closed', page: number, number: string, overdueOnly: boolean) {
+    if (staff && !isStaff(user)) throw forbidden('Недоступная очередь');
+    const size = 30;
+    const now = this.now();
+    const ordering = 'first_pending desc, priority_deadline asc nulls last, waiting desc nulls last, updated_at desc, id desc';
+    const result = await this.db.one<{ total: number; rows: any[] }>(`
+      with scoped as (
+        select t.id,t.number,t.topic,t.status,t.order_id,o.number as order_number,t.delivery_id,t.delivery_number,
+          t.created_at,t.updated_at,t.sla_deadline_at,t.first_staff_reply_at,t.sla_overdue_at,
+          ${staff ? 'u.id as user_id,u.name,u.phone,a.name as assignee_name,' : ''}
+          (select body from support_messages m where m.ticket_id=t.id order by m.id desc limit 1) as last,
+          (select not from_staff from support_messages m where m.ticket_id=t.id and m.sender_id is not null order by m.id desc limit 1) as waiting,
+          (t.status='open' and t.first_staff_reply_at is null) as first_pending,
+          case when t.status='open' and t.first_staff_reply_at is null then t.sla_deadline_at end as priority_deadline,
+          (t.status='open' and t.first_staff_reply_at is null and t.sla_deadline_at is not null and t.sla_deadline_at<=$5) as overdue
+        from support_tickets t left join orders o on o.id=t.order_id
+        ${staff ? 'join users u on u.id=t.user_id left join users a on a.id=t.assignee_id' : ''}
+        where t.status=$2 and ($3::text='' or t.number::text=$3 or o.number::text=$3 or t.delivery_number::text=$3)
+          and exists(select 1 from users actor where actor.id=$1 and actor.status='active'
+            and actor.deleted_at is null and actor.delete_requested_at is null
+            ${staff ? "and actor.admin_preview_until is null and actor.roles && '{admin,moderator}'::text[]" : ''})
+          ${staff ? '' : 'and t.user_id=$1'}
+      ), filtered as (
+        select * from scoped where not $4::boolean or overdue
+      ), page_rows as (
+        select * from filtered order by ${ordering} limit $6 offset $7
+      )
+      select (select count(*)::int from filtered) as total,
+        coalesce(jsonb_agg(to_jsonb(p) order by ${ordering}),'[]'::jsonb) as rows from page_rows p
+    `,[user.id,status,number,overdueOnly,now,size,(page-1)*size]);
+    return {status,page,pageSize:size,total:result?.total??0,items:result?.rows??[],serverNow:now.toISOString()};
+  }
+
   async thread(user: AuthUser, ticketId: string, diagnosticsEnabled = false) {
     const t = await this.mustSee(user, ticketId);
     const messages = await this.db.query(
