@@ -300,7 +300,10 @@ export class AuctionService {
       if(!await this.orders.lockEligiblePerformer(q,pre.performer_id,orderId,all.fees.cashDebtLimit)){
         // Commit withdrawal rather than throwing inside this transaction.
         // Do not change an already chosen/lost bid or another order.
-        await q.query("update bids set status='withdrawn',updated_at=now() where id=$1 and order_id=$2 and status='active'",[offerId,orderId]);
+        const current=await q.one("select id from orders where id=$1 and status='searching' for update",[orderId]);
+        if(!current)throw conflict('too_late','Исполнитель уже выбран или поиск завершён');
+        const withdrawn=await q.one("update bids set status='withdrawn',updated_at=now() where id=$1 and order_id=$2 and status='active' returning id",[offerId,orderId]);
+        if(!withdrawn)throw conflict('offer_gone','Этот отклик уже недоступен');
         return {eligible:false as const};
       }
       if (await this.orders.hasUpcomingReservation(q, pre.performer_id))
