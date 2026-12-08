@@ -1174,7 +1174,7 @@ function Cancel({ id, status, consult, onDone }: { id: string; status: string; c
       {status !== 'searching' && consult && <span className="note">Если мастер не вышел на связь — отменяйте, деньги не спишутся.</span>}
       <div className="scroll-x">{reasons.map((r) => <button key={r} className="chip" aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>)}</div>
       <button className="btn bad" disabled={busy || !reason} onClick={() => run(() => post(`/api/orders/${id}/cancel`, { reason }), 'Заявка отменена').then((r) => r && onDone())}>Отменить</button>
-      <button className="btn ghost" onClick={() => setOpen(false)}>Не отменять</button>
+      <button className="btn ghost" onClick={() => { setReason(''); setOpen(false); }}>Не отменять</button>
     </div>
   );
 }
