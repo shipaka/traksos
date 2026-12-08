@@ -95,7 +95,7 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
   return <main className="tr-training-page tr-training-practice">
     <a className="note" href={'#/training/' + role}>← Назад к обучению</a>
     <section className="tr-training-hero"><span className="label">TRAKSOS · ТРЕНИРОВКА</span>
-      <h1>{scene.title}</h1><p>{scene.introduction}</p></section>
+      <h1>Быстрый учебный пример: {scene.title}</h1><p>{scene.introduction}</p></section>
     <div className="banner" role="status"><b>ТЕСТОВЫЙ РЕЖИМ</b><span>Никаких заявок, уведомлений клиентам, платежей и изменений аккаунта. Все действия существуют только на этой странице.</span></div>
     <section className="tr-training-workspace">
       <div className="tr-training-progress"><div className="tr-training-progress-label"><strong>Учебный сценарий</strong><span>{progress} из {scene.steps.length} выполнено</span></div>
@@ -108,8 +108,8 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
         : <div className="tr-training-lesson"><span className="label">ШАГ {current+1}</span><h2>{step.title}</h2>
           <p className="tr-training-purpose">{step.explanation}</p>
           {step.warning && <p className="tr-training-caution">{step.warning}</p>}
-          <div className="tr-training-instruction"><strong>Результат после действия</strong><p>{step.result}</p></div>
-          <button className="btn" type="button" onClick={advance}>{step.action}</button>
+          <div className="tr-training-instruction"><strong>Ожидаемый результат (ещё не выполнено)</strong><p>{step.result}</p></div>
+          <div className="row"><button className="btn ghost" type="button" disabled={current===0} onClick={()=>setCurrent(n=>Math.max(0,n-1))}>Предыдущий шаг</button><button className="btn" type="button" onClick={advance}>{step.action}</button></div>
         </div>}
       <nav className="tr-training-step-links" aria-label="Маршрут практики">
         {scene.steps.map((s,i)=><span key={s.title} className={i===current&&!done?'active':''}>{i+1}. {s.title}</span>)}

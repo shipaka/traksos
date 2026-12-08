@@ -28,7 +28,7 @@ function tourSteps(mode: string, role: string): TourStep[] {
   return start;
 }
 function rectOf(selector: string) {
-  const el = document.querySelector(selector) as HTMLElement | null;
+  const el = [...document.querySelectorAll<HTMLElement>(selector)].find(node=>{const b=node.getBoundingClientRect();return b.width>0&&b.height>0&&b.right>0&&b.bottom>0&&b.left<innerWidth&&b.top<innerHeight;});
   const r = el?.getBoundingClientRect();
   if (!r || r.width <= 0 || r.height <= 0 || r.right <= 0 ||
       r.left >= window.innerWidth || r.bottom <= 0 || r.top >= window.innerHeight)
@@ -49,6 +49,9 @@ export function RoleTour({ page }: { page:string }) {
   const [rect,setRect] = useState<ReturnType<typeof rectOf>>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
   const bubbleRef=useRef<HTMLElement>(null);
+  const origin=useRef<HTMLElement|null>(null);
+  const restoreFocus=()=>requestAnimationFrame(()=>{const target=origin.current;if(target?.isConnected&&target.getClientRects().length)target.focus();else{const fallback=document.querySelector<HTMLElement>('main h1, header.top a, header.top button');if(fallback){if(!fallback.matches('a,button,input,[tabindex]'))fallback.tabIndex=-1;fallback.focus();}}});
+  const close=()=>{setOpen(false);restoreFocus();};
   const identity=(me?.id??'guest')+':'+mode+':'+role;
   const previousIdentity=useRef(identity);
   const steps = useMemo(()=>tourSteps(mode,role),[mode,role]);
@@ -62,7 +65,7 @@ export function RoleTour({ page }: { page:string }) {
     }
   },[identity]);
   useEffect(()=>{
-    const start=()=>{if(me){setI(0);setRect(null);setOpen(true);}};
+    const start=()=>{if(me){origin.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setI(0);setRect(null);setOpen(true);}};
     window.addEventListener('traksos-tour-start',start);
     return()=>window.removeEventListener('traksos-tour-start',start);
   },[me?.id]);
@@ -79,7 +82,9 @@ export function RoleTour({ page }: { page:string }) {
   },[page,me?.id]);
   useEffect(()=>{
     if(!open)return;
-    const update=()=>setRect(rectOf(steps[safeIndex].selector) ?? rectOf('header.top'));
+    const update=()=>setRect(rectOf(steps[safeIndex].selector));
+    const target=[...document.querySelectorAll<HTMLElement>(steps[safeIndex].selector)].find(node=>node.getClientRects().length);
+    if(target&&!rectOf(steps[safeIndex].selector))target.scrollIntoView({block:'center',inline:'nearest'});
     update();
     window.addEventListener('resize',update);window.addEventListener('scroll',update,true);
     nextButton.current?.focus();
@@ -91,7 +96,7 @@ export function RoleTour({ page }: { page:string }) {
   useEffect(()=>{
     if(!open||!me)return;
     const onKey=(e:KeyboardEvent)=>{
-      if(e.key==='Escape'){e.preventDefault();setOpen(false);return;}
+      if(e.key==='Escape'){e.preventDefault();close();return;}
       if(e.key!=='Tab')return;
       const controls=Array.from(bubbleRef.current?.querySelectorAll<HTMLButtonElement>(
         'button:not(:disabled)')??[]);
@@ -117,14 +122,13 @@ export function RoleTour({ page }: { page:string }) {
   const left=box?Math.max(12,Math.min(window.innerWidth-width-12,box.x)):12;
   const idealTop=box?box.y+box.height+12:100;
   const top=idealTop+228>window.innerHeight&&box?Math.max(12,box.y-234):Math.max(12,Math.min(idealTop,window.innerHeight-240));
-  const close=()=>setOpen(false);
   return <div className="tr-tour" role="dialog" aria-modal="true" aria-label="Короткая экскурсия по кабинету"
     onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();close();}}}>
     <div className="tr-tour-cover" />
     {box&&<div className="tr-tour-spot" aria-hidden="true" style={{left:box.x,top:box.y,width:box.width,height:box.height}} />}
-    <section ref={bubbleRef} className="tr-tour-bubble" style={{left,top,width}}>
+    <section ref={bubbleRef} className="tr-tour-bubble" style={{left,top,width,maxHeight:Math.max(80,window.innerHeight-top-12)}}>
       <span className="label">TRAKSOS · ШАГ {safeIndex+1} ИЗ {steps.length}</span>
-      <h2>{step.title}</h2><p>{step.description}</p>
+      <h2>{step.title}</h2><p>{step.description}</p>{!box&&<p className="note">Элемент не виден на этом экране. Можно перейти к следующему шагу.</p>}
       <div className="tr-tour-actions">
         <button type="button" className="btn ghost" onClick={close}>Закрыть</button>
         <div className="row">
