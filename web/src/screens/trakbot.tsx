@@ -5,7 +5,7 @@ import { BOT_REACTIONS, botReactionFor, TrakBotMascot, TrakBotReactionGallery } 
 
 interface BotMessage { id: string; role: 'user'|'bot'; body: string; created_at: string; action_path?: string|null; action_label?: string|null; }
 const allowedRoutes = new Set(['/orders','/work/jobs','/base','/profile','/shop','/garage',
-  '/fleet','/economics','/tech/codes','/work/docs','/insurance/request/new','/support','/help','/rules',
+  '/fleet','/economics','/tech/codes','/work/docs','/insurance/request/new','/insurance/requests','/support','/help','/rules',
   '/help/case/refuses-to-pay','/help/case/no-show','/help/case/bill-changed']);
 const advice = 'TrakBot даёт справочные рекомендации, не диагноз. Он может ошибаться: проверяй важное с мастером. При проблемах с тормозами, рулевым или подвеской не продолжай движение.';
 interface BotHistory { messages: BotMessage[]; freePilot: true; aiAvailable?: boolean; aiTransport?: 'api'|'local'; }
@@ -19,6 +19,12 @@ const initialGreeting = 'Здорово! Что с машиной? Напиши 
 function BotBubble({ message, newest = false, onNavigate }: {
   message: BotMessage; newest?: boolean; onNavigate?: () => void;
 }) {
+  const {me}=useMe();
+  const roles=me?.roles??[];
+  const routeAllowed=message.action_path==='/work/docs'
+    ? roles.some(role=>role==='master'||role==='tow')
+    : message.action_path==='/insurance/requests'
+      ? roles.includes('insurer') : true;
   const reaction = botReactionFor(message.body);
   const label = BOT_REACTIONS.find((entry) => entry.id === reaction)?.label || 'Помогу разобраться';
   return <div className={'msg trakbot-message--bot' + (newest ? ' trakbot-message--new' : '')}>
@@ -29,7 +35,7 @@ function BotBubble({ message, newest = false, onNavigate }: {
           <span className="trakbot-bot-state">{label}</span>
         </div>
         <span className="b">{message.body}</span>
-        {message.action_path && allowedRoutes.has(message.action_path) &&
+        {message.action_path && routeAllowed && allowedRoutes.has(message.action_path) &&
           <a className="btn ghost small trakbot-direction" href={'#' + message.action_path} onClick={onNavigate}>
             {message.action_label || 'Открыть раздел'}
           </a>}
