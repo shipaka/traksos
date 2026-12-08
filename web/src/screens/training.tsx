@@ -12,7 +12,7 @@ const lessons: Record<Role, Lesson[]> = {
     { title: 'Ваш рабочий стол', purpose: 'Здесь только ближайшие действия и активные заявки.', steps: 'Главная → выберите помощь. В Android история, документы и настройки доступны через нижнее «Меню»; на ПК — через меню кабинета.', path: 'Главная', href: '#/' },
     { title: 'Добавьте машину', purpose: 'Одна карточка автомобиля связывает ремонты, заявки и страховки.', steps: 'Мой гараж → автомобиль → марка, модель, год; VIN можно добавить позже.', path: 'Мой гараж', href: '#/garage' },
     { title: 'Помощь в дороге', purpose: 'SOS ведёт к мастеру, эвакуатору или СТО.', steps: 'Выберите услугу, транспорт, место и проблему. Перед подтверждением проверьте исполнителя и всю цену.', path: 'SOS', href: '#/sos', caution: 'Отправка заявки — настоящее действие. В обучении заявку не создаём.' },
-    { title: 'Водители и ограничения', purpose: 'Водитель видит только свою машину; управление бюджетом остаётся у владельца.', steps: 'Мой автопарк → настройте QR-доступ, права и лимиты. Дорогостоящий заказ требует вашего решения.', path: 'Мой автопарк', href: '#/fleet' },
+    { title: 'Если управляете автопарком', purpose: 'Этот шаг нужен только при работе с водителями. Частный клиент может его пропустить.', steps: 'Если у вас есть парк, откройте «Мой автопарк» → настройте QR-доступ, права и лимиты. Дорогостоящий заказ водителя требует вашего решения согласно условиям.', path: 'Мой автопарк', href: '#/fleet' },
     { title: 'Счёт и продолжение', purpose: 'Каждый следующий этап ремонта — отдельная согласованная услуга.', steps: 'В заявке сверяйте цену, работу и материалы. При предложении эвакуации или СТО отдельно соглашайтесь на новый этап.', path: 'Заявки', href: '#/orders', caution: 'Продолжение не разрешает исполнителю списывать деньги без вашего согласия.' },
     { title: 'Деньги, споры, правила', purpose: 'Все суммы, комиссии, отмена и спор должны быть понятны до оплаты.', steps: 'Откройте финальную сумму и оферту. Если услуга выполнена неправильно — сообщите из заявки или в поддержку.', path: 'Условия', href: '#/offer/client' },
   ],
@@ -92,7 +92,7 @@ const lessons: Record<Role, Lesson[]> = {
 };
 
 const names: Record<Role, string> = {
-  owner: 'Владелец автопарка', driver: 'Водитель', master: 'Выездной мастер',
+  owner: 'Клиент / владелец транспорта', driver: 'Водитель', master: 'Выездной мастер',
   tow: 'Эвакуаторщик', consultant: 'Технический консультант', service: 'СТО',
   insurer: 'Страховой партнёр', inspection: 'Техосмотр', courier: 'Курьер запчастей', moderator: 'Модератор', admin: 'Администратор',
 };
@@ -165,12 +165,12 @@ export function Training({ chapter }: { chapter?: string }) {
     </nav>}
     <section className="tr-training-workspace" aria-label={'Обучение: ' + names[role]}>
       <div className="tr-training-progress">
-        <div className="tr-training-progress-label"><strong>{names[role]}</strong><span>Шаг {index + 1} из {items.length}</span></div>
-        <div className="tr-training-track" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={completed ? items.length : index + 1} aria-label="Прогресс обучения">
-          <span style={{ width: ((completed ? items.length : index + 1) / items.length) * 100 + '%' }} />
+        <div className="tr-training-progress-label"><strong>{names[role]}</strong><span>Просмотр: шаг {index + 1} из {items.length}</span></div>
+        <div className="tr-training-track" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={index + 1} aria-label="Позиция просмотра уроков">
+          <span style={{ width: ((index + 1) / items.length) * 100 + '%' }} />
         </div>
       </div>
-      {completed && <div className="banner good" role="status">Обучение пройдено. Можно снова открыть любой шаг.</div>}
+      {completed && <div className="banner good" role="status">Обзор ранее отмечен завершённым. Это не проверка знаний; сейчас можно просмотреть любой шаг.</div>}
       <div className="tr-training-lesson" key={role + index}>
         <span className="label">ШАГ {index + 1}</span>
         <h2>{lesson.title}</h2>
@@ -182,7 +182,7 @@ export function Training({ chapter }: { chapter?: string }) {
       </div>
       <div className="tr-training-controls">
         <button type="button" className="btn ghost" disabled={index === 0} onClick={() => setIndex(v => Math.max(0, v - 1))}>Назад</button>
-        <button type="button" className="btn" onClick={next}>{index === items.length - 1 ? 'Завершить обучение' : 'Понятно, дальше'}</button>
+        <button type="button" className="btn" onClick={next}>{index === items.length - 1 ? 'Отметить обзор завершённым' : 'Понятно, дальше'}</button>
       </div>
       <nav className="tr-training-step-links" aria-label="Все шаги">
         {items.map((item, i) => <button type="button" key={item.title} className={i === index ? 'active' : ''} aria-current={i === index ? 'step' : undefined} onClick={() => setIndex(i)}>{i + 1}. {item.title}</button>)}
@@ -192,14 +192,15 @@ export function Training({ chapter }: { chapter?: string }) {
       <p>Подсветим основные разделы прямо на работающем экране. Никаких кнопок за вас не нажмём.</p>
       <button type="button" className="btn ghost" onClick={() => { try { sessionStorage.setItem('traksos.tour.pending','1'); } catch {} location.hash='#/'; }}>Быстрый обзор кнопок</button>
     </section>
-    <section className="tr-training-hero tr-training-practice-entry"><h2>Попробовать на примере</h2>
+    <section className="tr-training-hero tr-training-practice-entry"><h2>Короткий учебный сценарий</h2>
       <p>Учебная заявка с кнопками и безопасными действиями. Всё выполняется внутри тренажёра, без реальных денег и уведомлений.</p>
-      <a className="btn" href={'#/practice/' + role}>Запустить тренировку</a>
+      <a className="btn" href={'#/practice/' + role}>Запустить короткий сценарий</a>
+      <a className="btn ghost" href="#/learn">Интерактивная практика с выбором действий</a>
     </section>
     <section className="tr-training-reference">
       <h2>Деньги и правила</h2><p>{amountNote}</p>
       <p>Стоимость работы, сбор площадки, возможная скидка и итог должны быть показаны отдельно. Новый этап ремонта требует отдельного согласия клиента.</p>
-      <div className="row"><a href="#/rules">Правила площадки</a><a href={'#/offer/' + (['master','tow','consultant','service'].includes(role) ? 'performer' : 'client')}>Действующая оферта</a><a href="#/support/new">Написать в поддержку</a></div>
+      <div className="row"><a href="#/rules">Правила площадки</a>{!['admin','moderator','courier'].includes(role)&&<a href={'#/offer/' + (role==='insurer'?'insurer':role==='inspection'?'inspection':['master','tow','consultant','service'].includes(role) ? 'performer' : 'client')}>Действующая оферта</a>}<a href="#/support/new">Написать в поддержку</a></div>
     </section>
   </main>;
 }
