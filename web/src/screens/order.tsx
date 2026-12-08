@@ -43,6 +43,31 @@ function OrderForSession({id,initialTab,userId}:{
     'order:'+userId+':'+id,
     (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
   const [perfPos, setPerfPos] = useState<PerformerLocationEvent | null>(null);
+  const [online,setOnline]=useState(()=>navigator.onLine);
+  const [departure,setDeparture]=useState<'idle'|'sending'|'uncertain'|'checked'>('idle');
+  const departureLock=useRef(false);
+  const toast=useToast();
+  const [retriedSearch,setRetriedSearch]=useState(false);
+  useEffect(()=>{
+    const sync=()=>{setOnline(navigator.onLine);if(navigator.onLine&&departure==='uncertain')void o.reload();};
+    window.addEventListener('online',sync);window.addEventListener('offline',sync);
+    return ()=>{window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};
+  },[departure,o.reload]);
+  useEffect(()=>{if(o.data&&o.data.status!=='accepted')setDeparture('idle');},[o.data?.status]);
+  const depart=async()=>{
+    if(departureLock.current||!navigator.onLine||!o.data||o.data.you!=='performer'||o.data.status!=='accepted'||departure==='uncertain')return;
+    departureLock.current=true;setDeparture('sending');
+    try{
+      await post('/api/orders/'+encodeURIComponent(id)+'/step',{action:'depart'});
+      setDeparture('uncertain');toast('Проверяем сохранённую отметку выезда');
+    }catch{setDeparture('uncertain');toast('Ответ не подтверждён. Проверяем, сохранилась ли отметка.');}
+    finally{departureLock.current=false;if(navigator.onLine)void o.reload();}
+  };
+  const verifyDeparture=async()=>{
+    if(departureLock.current||!navigator.onLine)return;
+    departureLock.current=true;
+    try{await o.reload();setDeparture('checked');}finally{departureLock.current=false;}
+  };
   const performerId = typeof o.data?.performer?.id==='string' && o.data?.service!=='consult'
     && ['accepted','en_route'].includes(o.data?.status) ? o.data.performer.id : null;
   useEffect(() => {
@@ -72,6 +97,7 @@ function OrderForSession({id,initialTab,userId}:{
   useEffect(() => { setPtab(initialTab); }, [id, initialTab]);
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
   if (!o.data) return <main className="stack"><Back to={backTo} />
+    {departure==='uncertain'&&<p role="status">Проверяем, сохранилась ли отметка выезда. Не повторяйте её без проверки.</p>}
     <Loading error={o.error}/>{o.error&&<button type="button" className="btn ghost small"
       onClick={()=>{void o.reload();}}>Повторить загрузку заявки</button>}</main>;
   const d = o.data;
@@ -91,6 +117,19 @@ function OrderForSession({id,initialTab,userId}:{
           {d.statusLabel || STATUS[d.status]?.name}</span>
       </div>
 
+      {d.you==='client'&&!done&&!['searching','no_performer','awaiting_owner'].includes(d.status)&&
+        <button className="btn ghost small" type="button" onClick={()=>{setChatOpen(true);requestAnimationFrame(()=>document.getElementById('order-chat')?.scrollIntoView({block:'start'}));}}>Связаться по заявке</button>}
+      {isPerformer&&!isConsult&&!done&&['accepted','en_route','arrived','working'].includes(d.status)&&
+        <div className="stack" aria-label="Ближайшее действие по заявке">
+          {d.status==='accepted'&&<>
+            {!online?<p role="status">Нет связи. Отметка выезда не отправлена{departure==='uncertain'?' повторно':''}. Когда появится связь, проверьте статус.</p>:
+              departure==='uncertain'?<><p role="status">Проверяем, сохранилась ли отметка выезда. Не отправляйте её повторно без проверки.</p><button className="btn ghost" type="button" onClick={()=>void verifyDeparture()}>Проверить статус</button></>:
+              <button className="btn" type="button" disabled={departure==='sending'} onClick={()=>void depart()}>{departure==='sending'?'Отправляем…':departure==='checked'?'Повторить отметку выезда':'Выехал'}</button>}
+          </>}
+          {d.status!=='accepted'&&<button type="button" className="btn ghost small" onClick={()=>{setPtab('order');requestAnimationFrame(()=>document.getElementById('order-performer-actions')?.scrollIntoView({block:'start'}));}}>К следующему этапу</button>}
+          <button type="button" className="btn ghost small" onClick={()=>{setPtab('chat');setChatOpen(true);}}>Связаться по заявке</button>
+        </div>}
+      {d.status==='no_performer'&&d.you==='client'&&<Retry id={id} reason={d.absenceReason} retried={retriedSearch} onDone={()=>{setRetriedSearch(true);void o.reload();}}/>}
       {mode==='client' && d.you==='client' && !isConsult && d.roadConnectivityAvailable===true &&
         <RoadConnectivityEntry accountId={userId} orderId={id} sharingAvailable={d.roadConnectivitySharingAvailable===true}/>}
       {mode==='performer' && isPerformer && !isConsult && d.roadConnectivitySharingAvailable===true &&
@@ -121,10 +160,10 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
       {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
-      {isPerformer && (isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />)}
+      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />}</section>}
       {isConsult && !isPerformer && d.you !== 'candidate' && <ConsultClient d={d} />}
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
-      {d.status === 'no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} onDone={o.reload} />}
+
 
       {d.performer && !isPerformer && <PerformerCard p={d.performer} pos={perfPos} consult={isConsult} to={d.lat != null ? { lat: d.lat, lng: d.lng } : null} moving={['accepted', 'en_route'].includes(d.status)} />}
       {isPerformer && <ClientCard d={d} />}
@@ -172,6 +211,7 @@ function OrderForSession({id,initialTab,userId}:{
       <EcuOrderPanel order={d} />
       <OrderPhotoGallery orderId={id}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}
+      {d.status==='completed'&&d.you==='client'&&<WorksCheck id={id}/>}
 
       {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} /></section>}
       </>}
@@ -200,6 +240,7 @@ function OrderForSession({id,initialTab,userId}:{
               ? 'статус «в пути»; прохождение половины маршрута по GPS не подтверждено'
               : 'текущий статус заявки; GPS-подтверждения нет'}.</span>}
           <span className="note">Расчётный возврат — не подтверждение банковского возврата.</span>
+        </div>}
         {d.cancellationPayment && <div className="stack">
           <b>Состояние оплаты и возврата</b>
           <div className="between"><span>Платёж</span><b>{({
@@ -219,7 +260,7 @@ function OrderForSession({id,initialTab,userId}:{
             <div className="between"><span>Не удержано из резерва</span><b>{rub(d.cancellationPayment.refundedAmount)}</b></div>}
           <span className="note">Если средства были только зарезервированы, не удержанная сумма освобождается банком. Срок доступности зависит от банка.</span>
         </div>}
-        </div>}
+        {!d.cancellationPayment&&d.you!=='performer'&&d.paymentMethod!=='cash'&&<p className="note">Состояние резерва или возврата пока не подтверждено.</p>}
       </div>}
     </main>
   );
@@ -452,6 +493,9 @@ function BillRows({ b }: { b: any }) {
 
 function Money({ d }: { d: any }) {
   const m = d.money;
+  if(d.status==='cancelled')return <section className="card stack" aria-label="Расчёт отменённой заявки"><b>Заявка отменена</b>
+    <p className="note">{d.cancelBreakdown?'Подтверждённый расчёт отмены и фактическое состояние платежа приведены в отдельном блоке.':'Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.'}</p>
+    </section>;
   const proposed = ['awaiting_confirmation', 'completed'].includes(d.status) || m.work > 0;
   if (d.you === 'performer') return (
     <div className="card" aria-label="Финансовый расчёт исполнителя">
@@ -541,7 +585,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   return (
     <div className="stack">
       {d.consultFrom?.hint && <HintCheck d={d} onDone={onDone} />}
-      {d.status === 'accepted' && <button className="btn" disabled={busy} onClick={() => step('depart', 'Клиент видит, что вы выехали')}>Выехал</button>}
+
       {['accepted', 'en_route'].includes(d.status) && <LateButtons d={d} onDone={onDone} />}
       {['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <SiteFlags d={d} onDone={onDone} />}
       {d.service !== 'tow' && ['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <RecommendService order={d} onDone={onDone} />}
@@ -1111,7 +1155,7 @@ function ConsultHintCard({ from, title }: { from: any; title?: string }) {
   );
 }
 
-function Retry({ id, reason, onDone }: { id: string; reason?: string; onDone: () => void }) {
+function Retry({ id, reason, retried, onDone }: { id: string; reason?: string; retried:boolean; onDone: () => void }) {
   const { busy, run } = useAction();
   const messages: Record<string, [string, string]> = {
     not_connected: [
@@ -1141,10 +1185,11 @@ function Retry({ id, reason, onDone }: { id: string; reason?: string; onDone: ()
       <div className="traksos-no-performer-copy">
         <span className="traksos-no-performer-eyebrow">TrakSOS · поиск завершён</span>
         <h2>{heading}</h2>
+        {retried&&<p role="status">Проверили ещё раз: {heading.toLowerCase()}. Можно выбрать другой вариант помощи.</p>}
         <p>{description}</p>
         <div className="traksos-no-performer-actions">
           <button type="button" className="btn" disabled={busy}
-            onClick={() => run(() => post(`/api/orders/${id}/retry`)).then((r) => r && onDone())}>
+            onClick={() => run(() => post(`/api/orders/${id}/retry`),null).then((r) => r && onDone())}>
             Искать ещё раз
           </button>
           <a className="btn ghost" href="#/sos">Другая помощь</a>
@@ -1194,14 +1239,15 @@ function Review({ id, you }: { id: string; you: string }) {
     <div className="card">
       <b>{you === 'performer' ? 'Как прошло с клиентом?' : 'Как отработал мастер?'}</b>
       <div className="stars">
-        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars >= n} onClick={() => setStars(n)}>★</button>)}
+        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars === n} onClick={() => setStars(n)}>{stars>=n?'★':'☆'}</button>)}
       </div>
+      {stars>0&&<span className="note" role="status">Выбрано: {stars} из 5</span>}
       <div className="row">{all.map((t) => (
         <button key={t} className="chip" aria-pressed={tags.includes(t)} onClick={() => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}>{t}</button>
       ))}</div>
       <textarea className="field" placeholder="Пара слов · по желанию" value={text} onChange={(e) => setText(e.target.value)} />
       {rv.data && <div className="banner col"><span className="note">Вес вашего отзыва — <b>{w(rv.data.weight)}</b>: он зависит от вашего рейтинга{rv.data.myRating ? ` (★ ${rv.data.myRating.toFixed(1)})` : ''}: чем выше ваш рейтинг, тем больше весит отзыв. Пока у вас меньше трёх оценок, вес небольшой — так защищаемся от накруток.</span></div>}
-      {you !== 'performer' && <WorksCheck id={id} />}
+
       <button className="btn" disabled={busy || !stars} onClick={async () => {
         const r = await run(() => post(`/api/orders/${id}/review`, { stars, tags, text: text || undefined }), 'Спасибо за отзыв');
         if (r) setSent(true);
@@ -1223,7 +1269,7 @@ function WorksCheck({ id }: { id: string }) {
       <b>Что не так с работами?</b>
       <textarea className="field" placeholder="Например: сделали ещё ремонт проводки, его нет в итоге мастера" value={text} onChange={(e) => setText(e.target.value)} />
       <div className="grid2">
-        <button className="btn ghost small" onClick={() => setOpen(false)}>Отмена</button>
+        <button className="btn ghost small" onClick={() => {setText('');setOpen(false);}}>Отмена</button>
         <button className="btn small" disabled={busy || text.trim().length < 5} onClick={async () => {
           const r = await run(() => post('/api/support', { topic: 'Спор о работах', text, orderId: id }), 'Спор открыт');
           if (r) setSent(r.id);
@@ -1517,7 +1563,18 @@ function AccountOrderChat({id,status,open,setOpen,resume,authorizationSnapshot}:
         remember(null);
         setSendError(error.message??'Сервер отклонил отправку.');
       }else{
-        setSendError('Не получили подтверждение отправки. Повторите именно эту отправку — новое сообщение не будет создано дважды.');
+        setSendError('Не получили подтверждение отправки. Проверяем её статус.');
+        // A matching body in the history is not proof: confirm the exact
+        // server-side idempotency key before unlocking the composer.
+        try{
+          const result=await get(`/api/orders/${id}/messages/request/${request.requestId}`);
+          if(!currentSession())return;
+          if(result?.state==='committed'&&Number.isSafeInteger(result.messageId)&&result.messageId>0&&result.kind===request.kind){
+            clearRecovered(request.requestId);remember(null);setSendError('');
+            setRecoveryStatus('Предыдущая отправка подтверждена сервером.');
+            if(request.kind==='text'&&resume.current.draft===request.body)setDraft('');
+          }else setSendError('Сервер пока не подтвердил отправку. Повторите именно эту отправку — новое сообщение не будет создано дважды.');
+        }catch{if(currentSession())setSendError('Не удалось проверить отправку. Повторите именно эту отправку, когда появится связь.');}
       }
       refreshRef.current();
       toast(error.message??'Ошибка отправки');
