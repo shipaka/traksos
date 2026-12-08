@@ -79,6 +79,9 @@ const b=await build({
    import React,{useState} from 'react';
    import {createRoot} from 'react-dom/client';
    import {Home,Orders,Garage,Profile} from './web/src/screens/client.tsx';
+   import {OrderVehiclePicker} from './web/src/screens/orderVehiclePicker.tsx';
+   const trucks=[{id:'truck-00000001',brand:'Scania',model:'R440',year:2012},{id:'truck-00000002',brand:'Scania',model:'R440',year:2012},{id:'truck-00000003',brand:'DAF',model:'XF',year:2020,plate:'А123ВС77'}];
+   function Picker(){const [id,setId]=useState(trucks[0].id);return <><OrderVehiclePicker vehicles={trucks} value={id} onChange={setId}/><output aria-label="Выбранный ID">{id||'manual'}</output></>;}
    window.__clientMock={calls:[],subs:[],user:null};
    function App(){
      const [view,setView]=useState({page:'home',user:'A'});
@@ -93,7 +96,7 @@ const b=await build({
      return view.page==='home'?<Home/>:
        view.page==='orders'?<Orders as="client"/>:
        view.page==='calendar'?<Orders as="client" calendarDate="2026-12-02" calendarPeriod="day"/>:
-       view.page==='garage'?<Garage/>:<Profile/>;
+       view.page==='garage'?<Garage/>:view.page==='picker'?<Picker/>:<Profile/>;
    }
    createRoot(document.getElementById('root')).render(<App/>);
  `},
@@ -255,5 +258,29 @@ try {
  await page.getByText('Тягач, полуприцеп или сцепка').waitFor();
 
  if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
- console.log('PASS client Home, Orders, Calendar, Garage, Profile account scope and offline retries');
+ // Actual production picker, controlled by the parent exactly as in NewOrder.
+ for(const [width,height] of [[320,568],[1440,900]]){
+    await page.setViewportSize({width,height});
+    await nav('picker','B');
+    const select=page.getByRole('combobox',{name:'Машина для заявки'});
+    await select.waitFor();
+    const search=page.getByRole('searchbox',{name:'Поиск машины для заявки'});
+    const opts=await select.locator('option').allTextContents();
+    if(opts[0]===opts[1]||!opts[0].includes('00000001')||!opts[1].includes('00000002'))throw Error('Indistinguishable garage trucks');
+    await search.fill('А123ВС77');
+    if(await select.inputValue()!=='truck-00000001')throw Error('Search silently changed selected truck');
+    await select.selectOption('truck-00000003');
+    if(await select.inputValue()!=='truck-00000003')throw Error('Plate search selected wrong truck');
+    await search.fill('несуществующая машина');
+    await page.getByText('Машины по этому запросу не найдены.',{exact:false}).waitFor();
+    if(await select.inputValue()!=='truck-00000003')throw Error('Empty search cleared current truck');
+    await select.selectOption('');
+    if(await select.inputValue()!=='')throw Error('Manual vehicle choice unavailable');
+    await search.fill('scania 2012');
+    await select.selectOption('truck-00000002');
+    if(await select.inputValue()!=='truck-00000002')throw Error('Duplicate truck resolved to wrong ID');
+    await nav('profile','B');
+    await select.waitFor({state:'detached'});
+ }
+ console.log('PASS client Home, Orders, Calendar, Garage, Profile account scope, vehicle picker and offline retries');
 } finally {await browser.close();}
