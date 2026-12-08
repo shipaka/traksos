@@ -477,6 +477,60 @@ try {
     } finally {await ctx.close();}
   }
 
+  // A real public-map click must keep the station through isolated login,
+  // then recheck its opt-in before opening the normal authenticated detail.
+  const mapStationId='11111111-2222-4333-8444-555555555555';
+  const mapContext=await browser.newContext({viewport:{width:390,height:844},locale:'ru-RU'});
+  try{
+    const page=await mapContext.newPage();
+    let authenticated=false, published=true, detailReads=0, publicReads=0;
+    const mutations=[];
+    await page.route('https://tile.openstreetmap.org/**',r=>r.abort());
+    await page.route('**/api/**',async route=>{
+      const path=new URL(route.request().url()).pathname;
+      const method=route.request().method();
+      const user={id:'ci-map-client',name:'Тест',phone:'+79996669900',roles:['client'],owner_id:null,performer:null};
+      if(path==='/api/auth/login'&&method==='POST'){
+        authenticated=true;return route.fulfill({json:{token:'CI-MAP-LOGIN',user}});
+      }
+      if(!['GET','HEAD'].includes(method)){mutations.push(path);return route.fulfill({status:400,json:{error:'unexpected_write'}});}
+      if(path==='/api/me')return route.fulfill(authenticated?{json:user}:{status:401,json:{error:'unauthorized'}});
+      if(path==='/api/public/partner-map'){
+        publicReads++;
+        return route.fulfill({json:{source:'verified_stationary_opt_in',points:published?
+          [{id:mapStationId,kind:'service',name:'СТО для проверки перехода',lat:60,lng:93}]:[]}});
+      }
+      if(path==='/api/services/'+mapStationId){
+        detailReads++;
+        return route.fulfill({json:{id:mapStationId,name:'СТО для проверки перехода',address:'Тестовый адрес',
+          hours:'',accepts:[],reviews:[],rating:null,paused:false,lat:60,lng:93}});
+      }
+      return route.fulfill({json:{}});
+    });
+    await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
+    await page.getByRole('button',{name:'Открыть карту партнёров'}).click();
+    const dialog=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+    await dialog.getByRole('button',{name:'Показать партнёров (1)'}).click();
+    await dialog.getByRole('button',{name:'СТО для проверки перехода',exact:true}).click();
+    await dialog.getByRole('link',{name:'Войти для выбора сервиса'}).click();
+    const auth=page.getByRole('dialog',{name:'Вход по номеру телефона'});
+    await auth.getByText('После входа проверим доступность выбранной СТО',{exact:false}).waitFor();
+    await page.waitForFunction(id=>sessionStorage.getItem('traksos.pendingCatalogChoice')==='sto/map-'+id,mapStationId);
+    await auth.locator('input[type=tel]').fill('+79996669900');
+    await auth.locator('input[type=password]').fill('TestPassword123');
+    await auth.getByRole('button',{name:'Войти',exact:true}).click();
+    await page.waitForFunction(id=>location.hash==='#/services/'+id+'/public-map',mapStationId);
+    await page.getByRole('heading',{name:'СТО для проверки перехода'}).waitFor();
+    check(publicReads>=2&&detailReads>0,'Selected station was not rechecked after login');
+    check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingCatalogChoice'))===null,'Station hint was not consumed');
+    const before=detailReads;
+    published=false;
+    await page.reload();
+    await page.getByText('Выбранная СТО больше не доступна на публичной карте',{exact:true}).waitFor();
+    check(detailReads===before,'Revoked public station selection opened private detail');
+    check(!mutations.some(p=>p.includes('/book')||p.includes('/orders')||p.includes('/payments')),'Public map handoff created a booking or payment');
+  }finally{await mapContext.close();}
+
   // Signed-in customers following a public service bookmark should open the
   // existing working section immediately, not silently fall back to the desk.
   const signedInContext=await browser.newContext({viewport:{width:390,height:844},locale:'ru-RU'});
