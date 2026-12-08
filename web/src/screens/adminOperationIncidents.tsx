@@ -65,7 +65,7 @@ function IncidentSession({token}:{token:string}){
     </div>
     <button type="button" className="btn ghost" onClick={()=>void load()} disabled={busy}>{busy&&!selected?'Загрузка…':'Обновить список инцидентов'}</button>
     {error&&<div className="banner warn" role="alert">{error}</div>}
-    {list&&<p className="note" role="status">В выборке: {list.items.length}. {list.truncated?'Есть ещё записи; уточните фильтры.':'Лимит не превышен.'} Запрос: {time(fetchedAt)}.</p>}
+    {list&&<p className="note" role="status">Показано: {list.items.length}. Всего зарегистрированных инцидентов по выбранным фильтрам: {list.matchingCount===null?'Не определено':list.matchingCount}. {list.truncated?'Есть ещё записи; уточните фильтры.':'Лимит не превышен.'} Запрос: {time(fetchedAt)}.</p>}
     {list&&<div className="card stack">
       <b>Контроль сроков операций</b>
       <span className="note">Состояние только ответившего процесса на момент запроса, не всей платформы.</span>
