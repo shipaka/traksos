@@ -198,7 +198,9 @@ jobs:
           node e2e/station-payout-reconcile-20261124.mjs
           # Real React+Chromium; synthetic error responses, never private production media.
           node e2e/order-photo-error-ui.mjs
+          node e2e/verification-photo-retry.mjs
           node e2e/order-cancellation-reopen.mjs
+          node e2e/search-offer-revalidation.mjs
           # Sign-in, client registration and partner onboarding must stay above the approved public page.
           node e2e/auth-overlay.mjs
           # In-flight SMS and password responses cannot switch the user's identity.
@@ -247,6 +249,7 @@ jobs:
           node e2e/moderator-staff-route-20261124.mjs
           node e2e/staff-cabinet-refresh-20261204.mjs
           node e2e/fleet-task-receipt-recovery-20261204.mjs
+          node e2e/garage-trailer-operation-guard.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.

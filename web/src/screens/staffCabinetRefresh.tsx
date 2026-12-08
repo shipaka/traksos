@@ -30,3 +30,12 @@ export function useStaffRead<T>(fetchCurrent:()=>Promise<T>,key:string,discovery
   },[pulse,read.reload]);
   return read;
 }
+
+/** Retry only the failed protected read. Session and assignment checks remain
+ * owned by the parent boundary and the server, not by this presentation. */
+export function StaffReadError({error,reload}:{error:string;reload:()=>Promise<void>}){
+  return <div className="stack">
+    <p role="alert">{error}</p>
+    <button className="btn ghost" type="button" onClick={()=>void reload()}>Повторить загрузку</button>
+  </div>;
+}

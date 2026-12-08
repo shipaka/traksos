@@ -11,6 +11,7 @@ type OperationRow={
   started_at:Date;deadline_at:Date;updated_at:Date;outcome:string;disposition:string;
   retries_completed:number;retry_not_before:Date|null;
 };
+type CountedOperationRow=OperationRow & {matching_count:string};
 type EventRow={event_id:string;occurred_at:Date;event_kind:string;reason_code:string};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const columns=`o.correlation_id,o.component,o.operation_kind,o.started_at,o.deadline_at,
@@ -50,13 +51,18 @@ export class IncidentAdminRead {
        (opts.correlationId!==undefined&&!uuid.test(opts.correlationId)))throw bad('incident_invalid_filter');
     return this.db.tx(async q=>{
       await requireAdmin(q,actor);
-      const rows=await q.query<OperationRow>(`select ${columns} from incident_operations o
+      // Window count and page are evaluated in the same SQL statement/snapshot.
+      // The count covers only the selected registered-operation filters.
+      const rows=await q.query<CountedOperationRow>(`select ${columns},(count(*) over())::text as matching_count from incident_operations o
         where ${opts.scope==='open'?open:incident}
           and ($1::text is null or o.component=$1)
           and ($2::uuid is null or o.correlation_id=$2)
         order by o.updated_at desc,o.correlation_id desc limit $3`,
         [opts.component??null,opts.correlationId??null,limit+1]);
-      return {scope:opts.scope,items:rows.slice(0,limit).map(project),
+      const matchingCount=rows.length===0?0:Number(rows[0]!.matching_count);
+      if(!Number.isSafeInteger(matchingCount)||matchingCount<rows.length||
+        rows.length!==Math.min(matchingCount,limit+1))throw Error('incident_invalid_count');
+      return {scope:opts.scope,items:rows.slice(0,limit).map(project),matchingCount,
         truncated:rows.length>limit,coverage:'registered_operations_only' as const};
     });
   }

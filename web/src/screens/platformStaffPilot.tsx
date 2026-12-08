@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {StaffRefreshBoundary,StaffOfflineNotice,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,useStaffRead} from './staffCabinetRefresh.tsx';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -68,7 +68,7 @@ function Desk({token}:{token:string}){
     <p className="note">Внутренние назначения владельца платформы. Отдельная регистрация и права администратора не предоставляются.</p>
     <button className="btn ghost" onClick={()=>void access.reload()}>Обновить доступ</button>
     {access.loading&&<p role="status">Проверяем доступ…</p>}
-    {access.error?<p role="alert">{access.error}</p>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
+    {access.error?<StaffReadError error={access.error} reload={access.reload}/>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
       {access.data.canManage&&<Manage run={run} busy={busy}/>}
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
@@ -91,7 +91,7 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||!phone.trim()}>Пригласить сотрудника</button>
     </form>
-    {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<p role="alert">{data.error}</p>:data.data&&<>
+    {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<StaffReadError error={data.error} reload={data.reload}/>:data.data&&<>
       {!data.data.items.length&&<p>Нет назначений.</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
         <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>
@@ -108,7 +108,7 @@ function rub(v:string|null|undefined){
 function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
   const report=useStaffRead(()=>get<Report>(root+'/'+a.id+'/report/'+a.role),a.id+':'+a.role);
   return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
-    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<p role="alert">{report.error}</p>:report.data&&<>
+    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={report.reload}/>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
       {a.role==='accountant'?<><h3>Сводка существующих проводок</h3>
         <div className="card"><small>Проводки</small><h2>{report.data.data.entries}</h2></div>

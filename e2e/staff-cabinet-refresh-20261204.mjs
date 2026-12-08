@@ -25,14 +25,18 @@ window.__mode='owner';
 window.__hold=false;
 window.__pending=[];
 window.__calls=[];
+window.__failPath=null;
 const context=(role)=>({organizationId:'org-ci',membershipId:'member-'+role,name:'CI fleet',role});
 window.__get=path=>{
  window.__calls.push(path);
+ if(path===window.__failPath)return Promise.reject(Error('Временная ошибка HTTP 503'));
  let value;
  if(path==='/api/fleet/staff')value={enabled:true,contexts:window.__mode==='revoked'?[]:[context(window.__mode)],invitations:[]};
  else if(path.endsWith('/manage'))value=path.startsWith('/api/fleet')?{employees:[],vehicles:[],grants:[],pending:[]}:{items:[]};
  else if(path.includes('/accounting/invoices'))value=path.includes('?after=')?{invoices:[{id:'second',invoiceNumber:'PAGE-TWO',amountKopecks:'150',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:null}:{invoices:[{id:'first',invoiceNumber:'PAGE-ONE',amountKopecks:'100',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:'second'};
- else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode!=='revoked',assignments:[]};
+ else if(path.endsWith('/vehicles'))value={vehicles:[],nextCursor:null};
+ else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode==='owner',assignments:window.__mode.startsWith('platform_')?[{id:'assignment',role:window.__mode.slice(9),state:'active',expiresAt:'2026-12-31'}]:[]};
+ else if(path.includes('/assignment/report/'))value={role:path.split('/').at(-1),period:null,data:{entries:'1',orders:'12',activePromotions:'2'}};
  else throw Error('unexpected '+path);
  if(window.__hold&&(path==='/api/fleet/staff'||path==='/api/platform-staff/cabinet'))return new Promise(resolve=>window.__pending.push(()=>resolve(value)));
  return Promise.resolve(value);
@@ -107,6 +111,33 @@ try{
  await page.evaluate(()=>{window.__mode='revoked';window.__event('platform_staff_cabinet');});
  await page.getByText('Нет действующих назначений.').waitFor();
  assert(await employee.count()===0,'Revocation kept platform draft');
+
+ // QA regression: a transient protected-data failure is distinct from
+ // access discovery. Retry the failed endpoint without refreshing the page.
+ for(const [kind,mode,path,label] of [
+   ['fleet','accountant','/api/fleet/staff/organizations/org-ci/accounting/invoices','Счёт № PAGE-ONE'],
+   ['fleet','mechanic','/api/fleet/staff/organizations/org-ci/vehicles','Техника ещё не назначена.'],
+   ['platform','platform_accountant','/api/platform-staff/cabinet/assignment/report/accountant','Сводка существующих проводок'],
+   ['platform','platform_analyst','/api/platform-staff/cabinet/assignment/report/analyst','Общая активность'],
+   ['platform','platform_advertiser','/api/platform-staff/cabinet/assignment/report/advertiser','Акции платформы']
+ ]){
+   await page.evaluate(({kind,mode,path})=>{
+     window.__mode=mode;window.__failPath=path;window.__mount(kind);
+     window.__event(kind==='fleet'?'fleet_staff':'platform_staff_cabinet');
+   },{kind,mode,path});
+   await page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).waitFor();
+   assert(!await page.getByText(label,{exact:true}).count(),mode+': stale protected data survived error');
+   const discovery=kind==='fleet'?'/api/fleet/staff':'/api/platform-staff/cabinet';
+   const before=await page.evaluate(({path,discovery})=>{
+     window.__failPath=null;
+     return [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length];
+   },{path,discovery});
+   await page.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+   await page.getByText(label,{exact:true}).waitFor();
+   const after=await page.evaluate(({path,discovery})=>
+     [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length],{path,discovery});
+   assert(after[0]===before[0]+1&&after[1]===before[1],mode+': retry did not target failed read only');
+ }
  assert(errors.length===0,'React errors: '+errors.join('; '));
  console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data');
 }finally{await browser.close();}

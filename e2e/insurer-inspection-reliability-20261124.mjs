@@ -31,6 +31,8 @@ const bundle=await build({
     import {createRoot} from 'react-dom/client';
     import {C} from './web/src/ui.tsx';
     import {InsurerCabinet,InsurerChats} from './web/src/screens/insurer.tsx';
+    import {inspectionStatusLabel,partnerCaseDisplayNumber} from './web/src/insurancePresentation.ts';
+    window.__caseLabels={inspectionStatusLabel,partnerCaseDisplayNumber};
     window.__partnerMock={calls:[],pending:[],subscribers:[]};
     function App(){
       const [me,setMe]=useState({id:'insurer-A',roles:['insurer']});
@@ -72,6 +74,15 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.setContent('<!doctype html><html lang="ru"><body><div id="root"></div></body></html>');
   await page.addScriptTag({content:bundle.outputFiles[0].text});
+  const labels=await page.evaluate(()=>{
+    const {inspectionStatusLabel,partnerCaseDisplayNumber}=window.__caseLabels;
+    const id='12345678-1234-4321-8765-123456789abc';
+    return {statuses:['sent_to_partner','completed','rejected','cancelled','future_status'].map(inspectionStatusLabel),
+      compact:partnerCaseDisplayNumber({id}),published:partnerCaseDisplayNumber({id,number:'TO-2026-7'}),
+      legacy:partnerCaseDisplayNumber({id:'same-case'})};
+  });
+  assertion(JSON.stringify(labels.statuses)===JSON.stringify(['В обработке','Завершён','Отклонён','Отменён','Статус не определён']), 'Unexpected inspection status labels');
+  assertion(labels.compact==='12345678…9abc'&&labels.published==='TO-2026-7'&&labels.legacy==='same-case','Wrong compact case reference');
   const Q='/api/insurer/requests',C=Q+'/page?view=all&page=1&q=',P=Q+'/page?view=active&page=1&q=&group=action',V='/api/insurer/inspections/page?view=active&page=1&q=',D='/api/insurer/inspections/same-case',F='/api/insurer/finance';
   const n=(path,method='GET')=>page.evaluate(({path,method})=>
     window.__partnerMock.pending.filter(x=>x.path===path&&x.method===method).length,{path,method});
@@ -198,6 +209,15 @@ try{
   assertion(await page.getByText('INSPECT-B').count()===0,'Previous detail visible during route switch');
   await finish(nextDetail,0,'reject','Назначенный техосмотр не найден');
   await page.getByText(/Не удалось загрузить техосмотр/).waitFor();
+  const uuid='12345678-1234-4321-8765-123456789abc';
+  const uuidPath='/api/insurer/inspections/'+uuid;
+  await page.evaluate(id=>window.__partnerSetRoute(['inspections',id]),uuid);
+  await wait(uuidPath,1);
+  await finish(uuidPath,0,'resolve',visit(uuid,'UUID-PLATE'));
+  const compactHeading=page.getByRole('heading',{name:'Техосмотр №12345678…9abc'});
+  await compactHeading.waitFor();
+  assertion(await compactHeading.getAttribute('title')===uuid,'Full ID is not available on the compact reference');
+  await page.locator('.and20-state').getByText('В обработке',{exact:true}).waitFor();
   const beforeList=await n(V);
   await page.evaluate(()=>window.__partnerSetRoute(['inspections']));
   await wait(V,beforeList+1);

@@ -87,6 +87,11 @@ try{
   // The bounded feed stays at 21 rows. A new tail must still follow the end.
   await tick();
   await waitCount(2);
+  // Repeated ticks and redundant online notification must not replace a pending read.
+  await tick();
+  await tick();
+  await connectivity(true);
+  assert.equal(await count(),2,'Slow pending poll was superseded by another read');
   await answer(1,snapshot('tail-b','Новый хвост '+('длинная строка '.repeat(70))));
   await log.getByText(/^Новый хвост/).waitFor();
   assert.equal(await log.locator('.card.flat').count(),21);
@@ -141,6 +146,16 @@ try{
   await composer.waitFor();
   await log.getByText('После восстановления связи',{exact:true}).waitFor();
   await waitBottom();
+  // A failed/expired request releases the slot; the next tick can recover.
+  await tick();
+  await waitCount(8);
+  await page.evaluate(()=>window.__airTest.requests[7].reject(new Error('Response deadline exceeded')));
+  await page.getByRole('alert').getByText('Response deadline exceeded').waitFor();
+  await tick();
+  await waitCount(9);
+  await answer(8,snapshot('recovered','Эфир восстановлен'));
+  await log.getByText('Эфир восстановлен',{exact:true}).waitFor();
+  await composer.waitFor();
   assert.deepEqual(errors,[]);
   console.log('PASS Air: bounded tail, reading position, foreground generation, offline/reconnect, same-tail rehydration');
 }finally{await browser.close();}
