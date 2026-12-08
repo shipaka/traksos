@@ -137,6 +137,14 @@ try{
       await retry.click();await success;
       await retry.waitFor({state:'detached'});
       if(role==='accountant'&&space==='platform')await p.getByText('За указанный месяц в реестре нет проводок.').waitFor();
+      if(space==='platform'){
+        await p.route(path,route=>route.fulfill({status:200,json:{role,period:null}}));
+        await p.getByRole('button',{name:'Обновить отчёт',exact:true}).click();
+        await p.getByText('Сервер вернул неполный отчёт. Повторите загрузку.').waitFor();
+        await p.unroute(path);
+        await p.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+        await p.getByText(/Отчёт сформирован:/).waitFor();
+      }
       await p.context().setOffline(true);
       await p.getByText('Рабочие данные скрыты без подключения.').waitFor();
       assert.equal(await p.getByRole('heading',{name:detail,exact:true}).count(),0);
