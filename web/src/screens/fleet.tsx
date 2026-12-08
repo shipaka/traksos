@@ -1,6 +1,6 @@
 // «Мой парк» владельца и вход водителя по QR-наклейке в кабине.
 import { useEffect, useState } from 'react';
-import { get, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
+import { get, post, put, patch, rub, fmtTime, API_URL, ApiError } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { qrSvg } from '../qr.ts';
@@ -8,6 +8,7 @@ import { Login } from './login.tsx';
 import { VehicleModelPhoto, vehicleReferencePhoto } from '../vehicleVisual.tsx';
 import { FleetMaintenanceDatesPanel, FleetMaintenanceReminderPanel } from './fleetMaintenancePanel.tsx';
 import { InsuranceReminderSettings } from './insuranceReminderSettings.tsx';
+import { usePrivateRead } from './privateRead20261124.ts';
 
 const ALLOW: [string, string, string][] = [
   ['repair', 'Вызов мастера', 'электрик, пневматика, автономка, шиномонтаж'],
@@ -216,6 +217,8 @@ function FleetVehicleDetails({ car }: { car:any }) {
 
 function Sticker({ car }: { car: any }) {
   const url = stickerUrl(car.qrCode);
+  const [copyState,setCopyState]=useState('');
+  useEffect(()=>setCopyState(''),[url]);
   const svg = qrSvg(url);
   function print() {
     const w = window.open('', '_blank');
@@ -233,8 +236,10 @@ function Sticker({ car }: { car: any }) {
       <span className="note" style={{ textAlign: 'center' }}>Водитель сканирует наклейку: с аккаунтом входит по паролю, без аккаунта регистрируется и подтверждает номер по SMS один раз. Затем нажимает «Я водитель этой машины», чтобы получить доступ. Предыдущий водитель теряет доступ.</span>
       <div className="grid2" style={{ width: '100%' }}>
         <button className="btn ghost small" onClick={print}>Распечатать</button>
-        <button className="btn ghost small" onClick={() => { navigator.clipboard?.writeText(url).catch(() => {}); }}>Скопировать ссылку</button>
+        <button className="btn ghost small" onClick={async()=>{try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(url);setCopyState('Ссылка скопирована');}catch{setCopyState('Буфер обмена недоступен. Скопируйте ссылку вручную.');}}}>Скопировать ссылку</button>
       </div>
+      {copyState&&<p role="status">{copyState}</p>}
+      {copyState.startsWith('Буфер')&&<input className="field" aria-label="Ссылка на QR-наклейку" readOnly value={url} onFocus={e=>e.target.select()}/>}
     </div>
   );
 }
@@ -242,10 +247,21 @@ function Sticker({ car }: { car: any }) {
 /** QR-страница: пароль для существующего аккаунта или SMS при регистрации; привязка — только после явного подтверждения. */
 export function QrJoin({ code }: { code: string }) {
   const { me, reload } = useMe();
-  const info = useLoad(() => get(`/api/qr/${code}`), [code]);
+  const info = usePrivateRead<any>(async()=>{
+    try{return await get(`/api/qr/${code}`);}catch(e){
+      if(e instanceof ApiError&&e.status===404)return {invalid:true};
+      throw e;
+    }
+  },'qr:'+code);
+  const driver=!!me&&(!!me.owner_id||me.roles.includes('driver'));
+  const currentVehicles=usePrivateRead<any[]>(()=>driver?get('/api/vehicles'):Promise.resolve([]),'qr-current:'+String(me?.id??'guest')+':'+String(me?.owner_id??''),e=>e.type==='fleet'||e.type==='connection_restored');
   const { busy, run } = useAction();
-  useEffect(() => { try { sessionStorage.setItem('traksos.qr', code); } catch { /* */ } }, [code]);
-  if (!info.data) return <main><Loading error={info.error} /></main>;
+  useEffect(() => { try {
+    if(info.data?.invalid){if(sessionStorage.getItem('traksos.qr')===code)sessionStorage.removeItem('traksos.qr');}
+    else if(info.data)sessionStorage.setItem('traksos.qr',code);
+  } catch { /* */ } }, [code,info.data]);
+  if (!info.data) return <main className="stack"><Loading error={info.error} />{info.error&&<button className="btn ghost" onClick={()=>void info.reload()}>Повторить проверку наклейки</button>}<a href="#/">На рабочий стол</a></main>;
+  if(info.data.invalid)return <main className="stack"><h1>Наклейка не действует</h1><p>Попросите владельца новую наклейку и отсканируйте её камерой телефона.</p><a className="btn" href="#/">На рабочий стол</a></main>;
   const v = info.data;
   const join = async () => {
     const r = await run(() => post(`/api/qr/${code}/join`), 'Готово — вы водитель этой машины');
@@ -267,7 +283,10 @@ export function QrJoin({ code }: { code: string }) {
         <div className="card">
           <b>Вы вошли как {me.name ?? me.phone}</b>
           <span className="note">Прежний водитель этой машины потеряет доступ. Все ваши заказы и чаты по ней видит владелец.</span>
-          <button className="btn" disabled={busy} onClick={join}>Я водитель этой машины</button>
+          {driver&&<div className="stack">
+            {currentVehicles.data?.length?<p>Текущее назначение: {currentVehicles.data.map(c=>[c.brand,c.model,c.plate].filter(Boolean).join(' ')).join(', ')}. Новое: {[v.brand,v.model,v.plate].filter(Boolean).join(' ')}. При смене машины прежнее назначение и доступ к связанным заявкам будут закрыты.</p>:currentVehicles.loading?<p role="status">Проверяем текущее назначение…</p>:currentVehicles.error?<><p role="alert">Не удалось проверить текущее назначение.</p><button className="btn ghost small" onClick={()=>void currentVehicles.reload()}>Повторить проверку</button></>:<p>Сейчас машина не назначена.</p>}
+          </div>}
+          <button className="btn" disabled={busy||(driver&&!currentVehicles.data)} onClick={join}>Я водитель этой машины</button>
         </div>
       ) : <Login driver />}
     </main>

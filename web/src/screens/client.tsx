@@ -1217,12 +1217,12 @@ function GarageForAccount({focusVehicleId,userId}:{
   focusVehicleId?:string;userId:string;
 }) {
   const {me}=useMe();
-  const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId);
+  const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId,e=>e.type==='fleet'||e.type==='connection_restored');
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
   const [driverFor, setDriverFor] = useState<string | null>(null);
   const [driverPhone, setDriverPhone] = useState('+7 ');
-  const isDriver = !!me?.owner_id;
+  const isDriver = !!me?.owner_id || !!me?.roles.includes('driver');
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
   const [vehicleQuery, setVehicleQuery] = useState('');
   const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusVehicleId ?? null);
@@ -1230,12 +1230,14 @@ function GarageForAccount({focusVehicleId,userId}:{
     if (focusVehicleId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
   }, [focusVehicleId]);
   const trucks = list.data ?? [];
+  const [hadAssignment,setHadAssignment]=useState(false);
+  useEffect(()=>{if(isDriver&&list.data?.length)setHadAssignment(true);},[isDriver,list.data]);
   // One account-scoped summary preserves active insurance visibility without
   // mounting each vehicle's private service history in a large garage.
   const multipleTrucks=trucks.length>1;
   const garageServices=usePrivateRead<any[]>(()=>multipleTrucks?get('/api/vehicle-service-requests'):Promise.resolve([]),
     'garage-active-services:'+userId+':'+multipleTrucks+':'+serviceHistoryVersion,
-    e=>e.type==='vehicle_service'||e.type==='connection_restored');
+    e=>e.type==='vehicle_service'||e.type==='fleet'||e.type==='connection_restored');
   const garageInsurance=(garageServices.data??[]).filter(r=>r.kind==='insurance'&&isOpenInsuranceRequest(r.status));
   const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
   const query = normalized(vehicleQuery);
@@ -1244,7 +1246,7 @@ function GarageForAccount({focusVehicleId,userId}:{
     document.getElementById(id)?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   };
   useEffect(() => {
-    const refresh = () => { if (document.visibilityState === 'visible' && navigator.onLine) setServiceHistoryVersion(v => v + 1); };
+    const refresh = () => { if (document.visibilityState === 'visible' && navigator.onLine) {setServiceHistoryVersion(v => v + 1);void list.reload();} };
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('online', refresh);
     return () => { document.removeEventListener('visibilitychange', refresh); window.removeEventListener('online', refresh); };
@@ -1264,6 +1266,8 @@ function GarageForAccount({focusVehicleId,userId}:{
         <h1>Мой гараж</h1>
         <div className="sub">Машина сохраняется один раз и выбирается одним нажатием во всех заявках.</div>
       </div>
+      {focusVehicleId&&list.data&&!trucks.some(v=>v.id===focusVehicleId)&&<section className="card stack" role="status"><b>Машина недоступна или не найдена</b><p>Выберите другую доступную машину из списка.</p><a className="btn ghost small" href="#/garage">К списку транспорта</a></section>}
+      {isDriver&&hadAssignment&&list.data?.length===0&&<p className="banner warn" role="status">Назначение изменилось или доступ к прежней машине закрыт. Карточка больше недоступна.</p>}
       {multipleTrucks&&garageServices.error&&<section className="card stack" role="alert">
         <b>Не удалось загрузить активные страховые заявки</b>
         <button type="button" className="btn ghost small" onClick={()=>void garageServices.reload()}>Повторить загрузку страховых заявок</button>
@@ -1299,8 +1303,8 @@ function GarageForAccount({focusVehicleId,userId}:{
       {list.data?.length===0 && <section className="tr-approved-garage-compact" aria-label="Транспорт пока не добавлен" role="status">
         <span className="tr-approved-garage-compact-symbol" aria-hidden="true">▤</span>
         <div className="tr-approved-garage-compact-copy">
-          <strong>{isDriver?'Транспорт ещё не назначен':'Ваш автопарк пока пуст'}</strong>
-          <p>{isDriver?'Когда владелец закрепит за вами машину, она появится здесь.':'Добавьте первый грузовик или прицеп — здесь появятся его карточка, документы и история.'}</p>
+          <strong>{isDriver?'Машина не назначена':'Ваш автопарк пока пуст'}</strong>
+          <p>{isDriver?'Свяжитесь с владельцем автопарка или отсканируйте новую QR-наклейку в кабине. После назначения машина появится здесь.':'Добавьте первый грузовик или прицеп — здесь появятся его карточка, документы и история.'}</p>
         </div>
         {!isDriver && <button type="button" className="tr-approved-garage-compact-link" onClick={() =>
           document.getElementById('garage-add-form')?.scrollIntoView({
@@ -1329,6 +1333,7 @@ function GarageForAccount({focusVehicleId,userId}:{
             <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Подобрать запчасти для этой машины</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
+          <p className="note">Для техосмотра откройте «Страхование / техосмотр» и выберите услугу для этой машины.</p>
           <VehicleExtendedDetails vehicle={v} isDriver={isDriver} onSaved={()=>list.reload()} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
           <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
@@ -1349,7 +1354,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           ) : (
             <div className="row">
               <button className="btn ghost small" onClick={() => setDriverFor(v.id)}>{v.driver_id ? 'Сменить водителя' : 'Назначить водителя'}</button>
-              {v.driver_id && <button className="btn ghost small" onClick={async () => { if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: null }), 'Доступ водителя закрыт')) list.reload(); }}>Убрать водителя</button>}
+              {v.driver_id && <button className="btn ghost small" disabled={busy} onClick={async () => { if(!window.confirm('Снять текущего водителя с машины '+[v.brand,v.model,v.plate].filter(Boolean).join(' ')+'? Его доступ к машине и связанным заявкам будет закрыт.'))return; if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: null }), 'Доступ водителя закрыт')) list.reload(); }}>Убрать водителя</button>}
               <button className="btn bad small" onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
             </div>
           ))}
@@ -1357,7 +1362,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         </div>;
       })}
       {list.data && trucks.length > 0 && visibleTrucks.length === 0 && <p className="note" role="status">Машины по этому запросу не найдены.</p>}
-      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} /></div>}
+      {list.data&&(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} /></div>}
 
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
