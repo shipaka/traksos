@@ -35,6 +35,9 @@ try{
  await settle('GET',a,0,dates('1','2030-01-01'));await settle('GET',r,0,{leadDays:[30,7]});
  await date.waitFor();await reminder.waitFor();
  assert.equal(await date.inputValue(),'2030-01-01');
+ // A keyboard/programmatic form submit must not bypass the disabled button.
+ await date.evaluate(node=>node.form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ await tick();assert.equal(await count('PUT',a),0,'Unchanged date generated an unnecessary revision');
  const saveSettings=page.getByRole('button',{name:'Сохранить настройки'});
  assert.equal(await saveSettings.isDisabled(),true);
  await reminder.fill('7,30,7');assert.equal(await saveSettings.isDisabled(),true);
