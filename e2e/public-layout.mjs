@@ -218,6 +218,27 @@ async function run(width, height, mobile, nativePreview = false) {
       await verifyMobileBrowserHome(page,suffix,width,mobile);
     }
     await page.screenshot({ path: OUT + '/home-' + suffix + '.png', fullPage: true });
+    if (mobile && width <= 430 && !nativePreview) {
+      // The urgent entry must fit even the reported short 320px handset.
+      if (width === 320) await page.setViewportSize({ width, height: 568 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const sos = page.locator('.public-guest-sos');
+      await sos.waitFor({ state: 'visible' });
+      const hit = await sos.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        const target = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return r.height >= 44 && r.top >= 0 && r.bottom <= window.innerHeight &&
+          r.left >= 0 && r.right <= document.documentElement.clientWidth &&
+          !!target && el.contains(target);
+      });
+      check(hit, suffix + ': SOS is not fully tappable on the first screen');
+      await sos.click();
+      await page.waitForURL('**/#/explore/sos');
+      await page.getByText('Вы выбрали: Помощь SOS', { exact: true }).waitFor();
+      await page.getByText('Войдите в клиентский аккаунт, чтобы оформить заявку SOS и отслеживать её статус. Если аккаунта нет, зарегистрируйтесь.', { exact: true }).waitFor();
+      if (width === 320) await page.setViewportSize({ width, height });
+      await page.evaluate(() => sessionStorage.removeItem('traksos.pendingLandingAction'));
+    }
 
     await page.goto(BASE + '/#/register');
     await page.getByRole('heading', { name: /Регистрация в TrakSOS/ }).waitFor();
