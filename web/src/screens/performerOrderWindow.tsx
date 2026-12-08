@@ -40,7 +40,7 @@ export function PerformerOrderWindow({id,initialTab='order'}:{id:string;initialT
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 899px)').matches);
   const closeOrder=()=>{
     const source=origin?.orderId===id&&origin.token===getToken()?origin:null;
-    go(source?.path??'work');
+    if(source)go(source.path);else go('work');
     if(source)restoreWorkPosition(source.path,id,source.scroll);
   };
   useEffect(() => {

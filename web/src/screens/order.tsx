@@ -177,7 +177,7 @@ function OrderForSession({id,initialTab,userId}:{
           {d.status!=='accepted'&&<button type="button" className="btn ghost small" onClick={()=>{setPtab('order');requestAnimationFrame(()=>document.getElementById('order-performer-actions')?.scrollIntoView({block:'start'}));}}>К следующему этапу</button>}
           <button type="button" className="btn ghost small" onClick={()=>{setPtab('chat');setChatOpen(true);}}>Связаться по заявке</button>
         </div>}
-      {d.status==='no_performer'&&d.you==='client'&&<Retry id={id} reason={d.absenceReason} retried={retriedSearch} onDone={()=>{setRetriedSearch(true);void o.reload();}}/>}
+      {d.status==='no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} retried={retriedSearch} onDone={()=>{setRetriedSearch(true);void o.reload();}}/>}
       {mode==='client' && d.you==='client' && !isConsult && d.roadConnectivityAvailable===true &&
         <RoadConnectivityEntry accountId={userId} orderId={id} sharingAvailable={d.roadConnectivitySharingAvailable===true}/>}
       {mode==='performer' && isPerformer && !isConsult && d.roadConnectivitySharingAvailable===true &&
