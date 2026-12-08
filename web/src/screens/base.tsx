@@ -658,6 +658,12 @@ function BaseSetupPanel() {
       <div className="base-setup-intro">
         <h1>Карточка сервиса</h1>
         <div className="sub">Один раз отметьте, что принимаете, кто у вас есть и условия. Цены не нужны: итог зависит от осмотра.</div>
+        {!first&&<div role="status" className="stack">
+          <span className={`pill ${cab.data.center.verification==='approved'?'good':cab.data.center.verification==='rejected'?'bad':'warn'}`}>
+            {cab.error?'Не удалось подтвердить актуальный статус проверки':cab.data.center.verification==='approved'?'СТО проверена':cab.data.center.verification==='rejected'?'Проверка СТО не пройдена':'СТО ожидает проверки'}
+          </span>
+          <small className="note">Проверка СТО для работы не заменяет проверку адреса и согласие на публикацию точки на карте.</small>
+        </div>}
       </div>
       <div className="card">
         <Field label="Название"><input className="field" value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Например, Шушары-Трак" /></Field>

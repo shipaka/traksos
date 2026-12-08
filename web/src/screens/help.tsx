@@ -6,6 +6,7 @@ import { usePrices } from './client.tsx';
 import { learningRole, courses } from './platformIntro.tsx';
 import { EconomicsGuide } from './economicsGuide.tsx';
 import { ScenarioEncyclopedia } from './scenarioEncyclopedia.tsx';
+import { scenariosForRole } from './scenarioLibrary.ts';
 
 type Item = [string, string];
 
@@ -117,6 +118,7 @@ export function Help() {
     : isDriver ? [['Водителю', driver], ['Как всё устроено', client]]
     : [['Как всё устроено', client], ['Владельцу парка', owner]];
   const match = (it: Item) => !q.trim() || (it[0] + ' ' + it[1]).toLowerCase().includes(q.trim().toLowerCase());
+  const noMatches=!!q.trim()&&!sections.some(([,items])=>items.some(match))&&(!me||!scenariosForRole(role,q).length);
   return (
     <main>
       <Back to="" label="Назад" />
@@ -127,11 +129,15 @@ export function Help() {
         <div className="row"><a className="btn" href="#/training">Обучение по шагам</a><a className="btn ghost" href="#/practice">Попробовать в тренажёре</a></div>
       </div>
       {me && <a className="btn" href="#/learn">Пройти знакомство с TrakSOS · по шагам</a>}
-      <input className="field" type="search" placeholder="Поиск по справке и ситуациям" value={q} onChange={(e) => setQ(e.target.value)} />
-      {me && <EconomicsGuide />}
-      {me && <details className="card" open={!!q.trim()}><summary><b>История приглашений и баллов</b></summary><p className="note">В разделе «Кого пригласили» показан общий счётчик и до 100 записей на странице. Новые регистрации могут сдвигать страницы. История баллов показывает последние 50 операций. Количество и роли приглашённых не гарантируют начисление.</p><a href="#/invite">Открыть мои приглашения</a></details>}
-      {me && <details className="card" open={!!q.trim()}><summary><b>Сообщить о проблеме · техническая поддержка и повтор отправки</b></summary><p className="note">В меню помощи откройте «Сообщить о проблеме» и опишите, что не работает. Открытие формы не отправляет обращение. Если доступна безопасная повторная отправка и ответ не подтверждён, нажмите «Повторить отправку» в той же форме без изменения текста. После перезагрузки сначала проверьте список обращений; не повторяйте оплату или заказ из-за неизвестного результата. Технические сведения в открытом обращении прикрепляются только при наличии разрешения, после ручного просмотра и явного согласия. Не отправляйте пароли, SMS-коды и платёжные реквизиты. Обычная поддержка доступна без вложения.</p><a href="#/support">Мои обращения</a></details>}
-      {me?.roles.includes('courier') && <details className="card" open={!!q.trim()}><summary><b>Проблема с доставкой</b></summary><p className="note">Откройте поддержку из карточки назначенной активной доставки. Сервер проверит актуальную роль и назначение. Номер доставки сохраняется отдельно от заявки на ремонт. Если доступ отозван, обновите список рейсов. Не отправляйте код вручения, пароль, адрес и реквизиты получателя в сообщении. Обращение не меняет статус доставки и сроки ответа.</p></details>}
+      <div className="stack">
+        <input className="field" type="search" aria-label="Поиск по справке и ситуациям" placeholder="Поиск по справке и ситуациям" value={q} onChange={(e) => setQ(e.target.value)} />
+        {noMatches&&<p role="status" className="note">В вопросах и ситуациях совпадений нет. Попробуйте другое слово; отдельные справочники доступны ниже.</p>}
+        {!!q.trim()&&<button className="btn ghost small" type="button" onClick={()=>setQ('')}>Очистить поиск</button>}
+      </div>
+      {me && <details className="card"><summary><b>Комиссии, баллы и рефералы</b></summary><EconomicsGuide /></details>}
+      {me && <details className="card"><summary><b>История приглашений и баллов</b></summary><p className="note">В разделе «Кого пригласили» показан общий счётчик и до 100 записей на странице. Новые регистрации могут сдвигать страницы. История баллов показывает последние 50 операций. Количество и роли приглашённых не гарантируют начисление.</p><a href="#/invite">Открыть мои приглашения</a></details>}
+      {me && <details className="card"><summary><b>Сообщить о проблеме · техническая поддержка и повтор отправки</b></summary><p className="note">В меню помощи откройте «Сообщить о проблеме» и опишите, что не работает. Открытие формы не отправляет обращение. Если доступна безопасная повторная отправка и ответ не подтверждён, нажмите «Повторить отправку» в той же форме без изменения текста. После перезагрузки сначала проверьте список обращений; не повторяйте оплату или заказ из-за неизвестного результата. Технические сведения в открытом обращении прикрепляются только при наличии разрешения, после ручного просмотра и явного согласия. Не отправляйте пароли, SMS-коды и платёжные реквизиты. Обычная поддержка доступна без вложения.</p><a href="#/support">Мои обращения</a></details>}
+      {me?.roles.includes('courier') && <details className="card"><summary><b>Проблема с доставкой</b></summary><p className="note">Откройте поддержку из карточки назначенной активной доставки. Сервер проверит актуальную роль и назначение. Номер доставки сохраняется отдельно от заявки на ремонт. Если доступ отозван, обновите список рейсов. Не отправляйте код вручения, пароль, адрес и реквизиты получателя в сообщении. Обращение не меняет статус доставки и сроки ответа.</p></details>}
       {me && <ScenarioEncyclopedia query={q} />}
       {sections.map(([title, items]) => {
         const shown = items.filter(match);

@@ -14,7 +14,7 @@ const apiStub=`
     });
   }
   export function put(path,body){ window.__courierMock.posts.push({path,body});return Promise.resolve({ok:true});}
-  export function post(path,body){ window.__courierMock.posts.push({path,body});return Promise.resolve({ok:true});}
+  export function post(path,body){ window.__courierMock.posts.push({path,body});if(window.__courierMock.rejectCode&&path.endsWith('/verify'))return Promise.reject(new ApiError('Неверный код'));return Promise.resolve({ok:true});}
 `;
 const stubs={
   '../api.ts':apiStub, './api.ts':apiStub,
@@ -141,7 +141,9 @@ try{
     if(await page.getByRole('link',{name:'Открыть навигацию к получателю'}).count())
       throw Error('Closed delivery still offers navigation at '+width);
     await page.getByText('Тестовый адрес C').waitFor();
-    await page.getByRole('link',{name:'Связаться с поддержкой по доставке'}).waitFor();
+    const support=page.getByRole('link',{name:'Связаться с поддержкой по доставке'});
+    await support.waitFor();
+    if(await support.getAttribute('href')!=='#/support/new?delivery=C')throw Error('Closed delivery loses support context');
   }
   await change('delivery','cancelled');
   await pending('/api/courier/jobs/cancelled',1);
@@ -194,6 +196,17 @@ try{
   await respond(second,0,response('history',2,105,[makeJob('stale',777,'received')]));
   await page.getByText('Найдено: 1 · страница 1 из 1',{exact:true}).waitFor();
   if(await page.getByText('Доставка №777',{exact:true}).count())throw Error('Late page replaced search');
+  await page.getByRole('link',{name:'Открыть доставку'}).click();
+  await change('delivery','old','courier-two');
+  await pending('/api/courier/jobs/old',1);
+  await respond('/api/courier/jobs/old',0,makeJob('old',42,'received'));
+  await page.getByRole('link',{name:'К моим доставкам'}).click();
+  await change('jobs','E','courier-two');
+  await pending(search,2);
+  await respond(search,1,response('history',1,1,[makeJob('old',42,'received')]));
+  await page.getByText('Доставка №42',{exact:true}).waitFor();
+  if(await page.getByRole('searchbox',{name:'Номер заказа'}).inputValue()!=='42')throw Error('History search not restored');
+  await page.waitForFunction(()=>document.activeElement?.id==='courier-job-old');
   await change('jobs','E','courier-three');
   await pending(active,4);
   if(await page.getByText('Доставка №42',{exact:true}).count())throw Error('Previous courier history visible');
@@ -222,8 +235,21 @@ try{
     throw Error('Failed dashboard read exposes stale totals');
   if(await page.getByText('Тестовый адрес preview-0',{exact:true}).count())
     throw Error('Failed dashboard read exposes former courier address');
-  if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
   if((await page.evaluate(()=>window.__courierMock.posts.length))!==0)
     throw Error('Read-only test unexpectedly wrote delivery status or code');
+  await change('delivery','attempt','courier-four');
+  await pending('/api/courier/jobs/attempt',1);
+  await respond('/api/courier/jobs/attempt',0,{...makeJob('attempt',600),codeAttemptsRemaining:1});
+  await page.evaluate(()=>{window.__courierMock.rejectCode=true;});
+  await code.fill('123456');
+  await page.getByRole('button',{name:'Проверить код вручения'}).click();
+  await pending('/api/courier/jobs/attempt',2);
+  if(!await code.isDisabled())throw Error('Code editable while attempts refresh');
+  await respond('/api/courier/jobs/attempt',1,{...makeJob('attempt',600),codeAttemptsRemaining:0});
+  await page.getByText('Попытки исчерпаны.',{exact:false}).waitFor();
+  if(!await code.isDisabled()||!await page.getByRole('button',{name:'Проверить код вручения'}).isDisabled())throw Error('Exhausted code remains actionable');
+  if(await page.getByRole('link',{name:'Связаться с поддержкой по доставке'}).getAttribute('href')!=='#/support/new?delivery=attempt')throw Error('Missing delivery context');
+  if((await page.evaluate(()=>window.__courierMock.posts.length))!==1)throw Error('Unexpected duplicate verify');
+  if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
   console.log('PASS courier offline recovery, stale GET isolation, input reset and privacy');
 }finally{await browser.close();}

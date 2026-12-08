@@ -53,6 +53,7 @@ const bundle=await build({
           return {data,error:null,reload:async()=>setData(await fn())};
         }
         export const useAction=()=>({busy:false,run:fn=>fn()});
+        export const useToast=()=>message=>{(window.__supportFixtureToasts??=[]).push(message);};
         export const Loading=()=> <span>Загрузка</span>;
         export const Back=()=> <a href="#/support">Назад</a>;
         export const go=()=>{};
