@@ -85,7 +85,7 @@ function CourierJobLink({job,focus=false}:{job:CourierJob;focus?:boolean}){
     </div>
     <div className="courier-trip-content">
       <span className="courier-trip-illustration"><CourierParcelGlyph/></span>
-      <div><b>{itemCount} ед. · {job.items.length} позиций</b>
+      <div><b>{itemCount} ед. · Позиций: {job.items.length}</b>
         <small>{job.items.map(i=>i.name).slice(0,2).join(', ')||'Содержимое в карточке заказа'}</small></div>
     </div>
     <div className="courier-trip-address"><b>⌖</b><span>{job.deliveryAddress||'Адрес в заявке ещё не указан'}</span></div>
@@ -147,7 +147,7 @@ function CourierDeliveryForJob({id}:{id:string}){
   const [code,setCode]=useState('');
   const job=d.error?null:d.data;
   const next=job&&NEXT[job.status];
-  const nav=job&&directions(job.deliveryAddress);
+  const nav=job&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
   const advance=async(status:CourierStatus)=>{
     if(!job)return;
     const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/stage',{status}),
@@ -200,7 +200,9 @@ function CourierDeliveryForJob({id}:{id:string}){
       {job.status==='received'&&<section className="courier-trip courier-waiting">
         <strong>Вручение подтверждено покупателем</strong>
         <p>Доставка закрыта. Подтверждение сохранено в истории заказа.</p>
+        {job.receivedAt&&Number.isFinite(Date.parse(job.receivedAt))&&<p>Получено: {new Date(job.receivedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})} МСК</p>}
       </section>}
+      {job.status==='cancelled'&&<section className="courier-trip courier-waiting"><strong>Доставка отменена</strong><p>Дальнейшие действия по доставке недоступны.</p></section>}
       <a href="#/support" className="courier-support">Связаться с поддержкой по доставке</a>
     </>}
   </main>;
