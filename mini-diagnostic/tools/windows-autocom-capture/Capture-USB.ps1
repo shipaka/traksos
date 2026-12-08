@@ -25,8 +25,15 @@ try {
     if (-not [int]::TryParse($choice,[ref]$index) -or $index -lt 1 -or $index -gt $interfaces.Count) { exit 1 }
     Write-Host 'Stationary vehicle, parking brake, ignition per OEM. Read faults in ONE ECU only.'
     Write-Host 'No clearing, coding or actuator tests. Capture may contain private data.'
+    # Documents can be redirected into a cloud synchronization folder.
+    $local = [Environment]::GetFolderPath('LocalApplicationData')
+    if ([string]::IsNullOrWhiteSpace($local) -or -not (Test-Path -LiteralPath $local -PathType Container)) {
+        throw 'Local application data folder is unavailable. Capture cancelled.'
+    }
+    $root = Join-Path $local 'TrakSOS\Captures'
+    Write-Host "Capture storage: $root"
+    Write-Host 'Cancel if this location is backed up or synchronized without permission.'
     if ((Read-Host 'Type READ to start a 180-second capture') -cne 'READ') { exit 1 }
-    $root = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'TrakSOS-Captures'
     $folder = Join-Path $root ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,8))
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
     $partial = Join-Path $folder 'session.partial.pcapng'
