@@ -25,6 +25,8 @@ const api=`
  export function fmtTime(v){return String(v??'');}
  export function fmtPhone(v){return String(v??'');}
  export function setToken(){}
+ export function getToken(){return window.__draftSession?.token??null;}
+ export function getSessionEpoch(){return window.__draftSession?.epoch??0;}
  export function disconnectWs(){}
 `;
 const ui=`
@@ -52,7 +54,7 @@ const dict=`
  export function seriesHint(){return '';}
 `;
 const stubs={
- '../api.ts':api,'../dict.ts':dict,'../ui.tsx':ui,
+ '../api.ts':api,'./api.ts':api,'../dict.ts':dict,'../ui.tsx':ui,
  './base.tsx':`export function BookingRows(){return null;}
    export function BookingList(){return null;}
    export function isOpenBooking(){return false;}
@@ -80,6 +82,8 @@ const b=await build({
    import {createRoot} from 'react-dom/client';
    import {Home,Orders,Garage,Profile} from './web/src/screens/client.tsx';
    import {OrderVehiclePicker} from './web/src/screens/orderVehiclePicker.tsx';
+   import * as encryptedDraft from './web/src/orderDraft.ts';
+   window.__draftTest=encryptedDraft;
    const trucks=[{id:'truck-00000001',brand:'Scania',model:'R440',year:2012},{id:'truck-00000002',brand:'Scania',model:'R440',year:2012},{id:'truck-00000003',brand:'DAF',model:'XF',year:2020,plate:'А123ВС77'}];
    function Picker(){const [id,setId]=useState(trucks[0].id);return <><OrderVehiclePicker vehicles={trucks} value={id} onChange={setId}/><output aria-label="Выбранный ID">{id||'manual'}</output></>;}
    window.__clientMock={calls:[],subs:[],user:null};
@@ -124,6 +128,30 @@ try {
  }));
  await page.goto('https://traksos-client.test/');
  await page.addScriptTag({content:js.text});
+ const draftResult=await page.evaluate(async()=>{
+   const {saveNewOrderDraft,readNewOrderDraft,clearNewOrderDraft}=window.__draftTest;
+   window.__draftSession={token:'synthetic-draft-token-A',epoch:1};
+   const payload={service:'electric',regionId:'spb',zoneId:'spb',tier:'eco',night:false,group:false,verifiedOnly:true,plannedDate:'2026-12-08',vehicleId:'',car:{brand:'DAF',model:'XF',year:'2020'},description:'PRIVATE-DRAFT-TEST',address:'Synthetic address',destination:'',cargo:'tractor',loaded:'empty',driverOnSite:true,method:'online',site:{when:'today',time:'13:15'},roadside:false,roadName:'',roadKm:'',roadDirection:'',roadSide:'unknown'};
+   const key='traksos.savedOrderDraft.v1';
+   await saveNewOrderDraft('A',payload);
+   const saved=await readNewOrderDraft('A','electric');
+   if(!saved?.data.verifiedOnly||saved.data.plannedDate!==payload.plannedDate)throw Error('Missing local draft fields');
+   if(localStorage.getItem(key).includes(payload.description))throw Error('Draft stored in plaintext');
+   let blocked=false;
+   try{await saveNewOrderDraft('A',{...payload,service:'air'});}catch{blocked=true;}
+   if(!blocked||!(await readNewOrderDraft('A','electric')))throw Error('Unconfirmed service replacement lost draft');
+   await clearNewOrderDraft('A','air');
+   if(!(await readNewOrderDraft('A','electric')))throw Error('Other service removed existing draft');
+   await saveNewOrderDraft('A',{...payload,service:'air'},true);
+   if(await readNewOrderDraft('A','electric')||!(await readNewOrderDraft('A','air')))throw Error('Explicit service replacement failed');
+   window.__draftSession={token:'synthetic-draft-token-B',epoch:2};
+   if(await readNewOrderDraft('B','air'))throw Error('Foreign draft decrypted');
+   window.__draftSession={token:'synthetic-draft-token-A',epoch:3};
+   await clearNewOrderDraft('A','air');
+   if(localStorage.getItem(key)!==null)throw Error('Explicit local removal failed');
+   return true;
+ });
+ if(!draftResult)throw Error('Encrypted draft checks not completed');
  const wait=(path,user,n)=>page.waitForFunction(([p,u,n])=>
    window.__clientMock.calls.filter(x=>x.path===p&&x.user===u).length>=n,[path,user,n]);
  const answer=(path,user,n,result,fail=false)=>page.evaluate(([p,u,n,result,fail])=>{
