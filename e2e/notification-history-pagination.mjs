@@ -91,11 +91,21 @@ try{
    for(const type of ['announcement','support','order_status','announcement'])
      window.mock.listeners.forEach(fn=>fn({type}));
  });
+ // The pending page read must survive multiple debounce windows.
+ await page.waitForTimeout(350);
+ await page.evaluate(()=>window.mock.listeners.forEach(fn=>fn({type:'support'})));
+ await page.waitForTimeout(350);
+ assert.equal(await page.evaluate(path=>window.mock.gets.filter(x=>x.path===path).length,endpoint),2);
+ await settle('gets',endpoint,1,{unread:0,items:[notice(100,'Промежуточный ответ')],nextBefore:null});
  await wait('gets',endpoint,3);
+ const intermediate=button(/Уведомление: Промежуточный ответ/);
+ await intermediate.waitFor();
+ assert.equal(await intermediate.isDisabled(),true,'Refreshing snapshot permitted stale action');
+ await page.getByRole('status').getByText('Обновляем уведомления…').waitFor();
  assert.equal(await page.evaluate(path=>window.mock.gets.filter(x=>x.path===path).length,endpoint),3);
  await settle('gets',endpoint,2,{unread:1,items:[notice(104,'Свежий ответ')],nextBefore:null});
  await button(/Уведомление: Свежий ответ/).waitFor();
- await settle('gets',endpoint,1,{unread:0,items:[notice(100,'Устаревший ответ')],nextBefore:null});
+ assert.equal(await intermediate.count(),0);
  await page.evaluate(()=>window.mock.listeners.forEach(fn=>fn({type:'connection_restored'})));
  await wait('gets',endpoint,4);
  await page.evaluate(()=>window.switchAccount('b'));
@@ -104,7 +114,7 @@ try{
  await button(/Уведомление: Другой аккаунт/).waitFor();
  await settle('gets',endpoint,3,{unread:1,items:[notice(105,'Чужой ответ')],nextBefore:null});
  assert.equal(await button(/Уведомление: Чужой ответ/).count(),0);
- assert.equal(await button(/Уведомление: Устаревший ответ/).count(),0);
+ assert.equal(await button(/Уведомление: Промежуточный ответ/).count(),0);
  assert.equal(await page.getByText('Другой аккаунт',{exact:true}).count(),1);
  assert.deepEqual(errors,[]);
  console.log('notification history pagination: PASS');
