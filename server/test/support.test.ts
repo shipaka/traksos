@@ -110,3 +110,62 @@ test('поддержка доставки: отдельная ссылка, пр
   await t.db.query("update users set roles=array['client']::text[] where id=$1",[otherCourier.id]);
   assert.equal((await t.api('POST','/api/support',payload,otherCourier.token)).status,404);
 });
+
+
+test('support pages: overdue first reply survives 200+ newer tickets, full archive and own scope', {timeout:60000},async()=>{
+  const customer=await t.login('+79997770006');
+  const moderator=await t.login('+79997770007');
+  await t.db.query("update users set roles=array['moderator']::text[] where id=$1",[moderator.id]);
+  const now=t.clock.now();
+  const old=await t.db.one<{id:string;number:number}>(`
+    insert into support_tickets(user_id,topic,created_at,updated_at,sla_deadline_at)
+    values ($1,'Учебная просрочка',$2::timestamptz-interval '2 hours',
+      $2::timestamptz-interval '2 hours',$2::timestamptz-interval '1 hour')
+    returning id,number`,[customer.id,now]);
+  await t.db.query(`
+    insert into support_tickets(user_id,topic,created_at,updated_at,sla_deadline_at)
+    select $1,'Учебное новое обращение',$2::timestamptz,$2::timestamptz,$2::timestamptz+interval '1 hour'
+    from generate_series(1,205)`,[customer.id,now]);
+  const oldClosed=await t.db.one<{id:string;number:number}>(`
+    insert into support_tickets(user_id,topic,status,created_at,updated_at,closed_at)
+    values ($1,'Учебное старое закрытое','closed',$2::timestamptz-interval '90 days',
+      $2::timestamptz-interval '90 days',$2::timestamptz-interval '90 days')
+    returning id,number`,[customer.id,now]);
+  await t.db.query(`
+    insert into support_tickets(user_id,topic,status,created_at,updated_at,closed_at)
+    select $1,'Учебное закрытое','closed',$2::timestamptz,$2::timestamptz,$2::timestamptz
+    from generate_series(1,205)`,[customer.id,now]);
+  const staffPage='/api/admin/support/page';
+  const personal='/api/support/page';
+  for(const actor of [admin,moderator]){
+    const first=ok(await t.api('GET',staffPage+'?status=open',undefined,actor.token));
+    assert.ok(first.total>=206);
+    assert.equal(first.items.length,30);
+    assert.equal(first.items[0].id,old!.id);
+    assert.equal(first.items[0].overdue,true,'overdue before escalation worker runs');
+    const due=ok(await t.api('GET',staffPage+'?status=open&overdue=1',undefined,actor.token));
+    assert.ok(due.items.some((x:any)=>x.id===old!.id));
+    const search=ok(await t.api('GET',staffPage+'?status=closed&q='+oldClosed!.number,undefined,actor.token));
+    assert.ok(search.items.some((x:any)=>x.id===oldClosed!.id));
+  }
+  const first=ok(await t.api('GET',personal+'?status=open',undefined,customer.token));
+  assert.equal(first.total,206);
+  assert.equal(first.items[0].id,old!.id);
+  assert.ok(!('phone' in first.items[0])&&!('user_id' in first.items[0]));
+  const last=ok(await t.api('GET',personal+'?status=closed&page=7',undefined,customer.token));
+  assert.equal(last.total,206);
+  assert.equal(last.items.length,26);
+  assert.ok(last.items.some((x:any)=>x.id===oldClosed!.id));
+  const privateSearch=ok(await t.api('GET',personal+'?status=open&q='+old!.number,undefined,stranger.token));
+  assert.equal(privateSearch.total,0);
+  assert.equal((await t.api('GET',staffPage,undefined,customer.token)).status,403);
+  assert.equal((await t.api('GET',personal+'?page=0',undefined,customer.token)).status,400);
+  assert.equal((await t.api('GET',personal+'?q=abc',undefined,customer.token)).status,400);
+  // A reply ends current overdue status without erasing any historical breach.
+  await t.db.query('update support_tickets set first_staff_reply_at=$2,sla_overdue_at=$2 where id=$1',[old!.id,now]);
+  const resolved=ok(await t.api('GET',personal+'?status=open&overdue=1',undefined,customer.token));
+  assert.equal(resolved.total,0);
+  const oldAfterReply=ok(await t.api('GET',personal+'?status=open&q='+old!.number,undefined,customer.token));
+  assert.equal(oldAfterReply.items[0].overdue,false);
+  assert.ok(oldAfterReply.items[0].sla_overdue_at);
+});
