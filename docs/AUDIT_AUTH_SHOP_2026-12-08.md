@@ -15,3 +15,6 @@ Base: b31913c5e7bc4e12dd1066a50e1bf5c8eca4eeff
 - SHOP-05: history identifies authorized vehicle; direct return to truck or trailer card via existing garage route, with card scroll and archive visibility only for an authorized owner. Do not expose private details across account switches.
 
 Browser regression extensions: e2e/auth-overlay.mjs (intercept synthetic SMS endpoints, including mixed-version provider error; no live SMS), e2e/auth-session-transition-hardening-20261124.mjs (canonical recovery route, stale response cancellation unchanged) and e2e/shop-client-session-reliability-20261124.mjs (actual React, synthetic API). Not executed at coding time; exact-head CI and actual APK/production acceptance remain separate. No live orders, payments, production deployment or new auth policy.
+
+## SHOP-01 supplement (pending CI)
+Adds a minimal public boolean availability endpoint, conservative unknown state, role navigation and garage status, and a guest browser regression. This supplement is stacked on PR #833 exact head; do not merge or trigger a duplicate full check while that candidate is running. Reconcile with current main and obtain fresh required checks before merge. No permission changes or live actions.

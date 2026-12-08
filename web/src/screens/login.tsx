@@ -7,6 +7,7 @@ import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
 import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, guestMapStationChoice, type GuestAction } from '../guestCatalog.ts';
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
 import { GuestAuthSupport } from './guestInfo.tsx';
+import { useShopAvailability, shopAvailabilityText } from '../shopAvailability.ts';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
 
 const HERO_SLIDES = [
@@ -120,6 +121,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
+  const shopAvailable=useShopAvailability((!intent && (!desktopPublic || native.isApp)) || serviceContext==='parts');
   const [partnerMapOpen, setPartnerMapOpen] = useState(false);
   const partnerMapTrigger = useRef<HTMLButtonElement>(null);
   const restorePartnerMapFocus = useRef(false);
@@ -595,7 +597,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
               <a href={href} className={'public-service-tile public-service-' + id}
                 key={id}>
                 <span className="public-service-icon" aria-hidden="true"><PublicTileIcon id={id}/></span>
-                <b>{title}</b><small>{hint}</small><span className="public-service-arrow">Далее <span aria-hidden="true">›</span></span>
+                <b>{title}</b><small>{title==='Запчасти' ? shopAvailabilityText(shopAvailable) : hint}</small><span className="public-service-arrow">Далее <span aria-hidden="true">›</span></span>
               </a>
             ))}
           </div>
@@ -638,7 +640,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         </button>
         <div className="public-track-extras-grid">
           <a href="#/explore/parts" className="public-track-extra public-track-parts" onClick={() => rememberGuestService('parts')}>
-            <b>Запчасти</b><small>Доступность каталога проверим после входа</small><span aria-hidden="true">›</span>
+            <b>Запчасти</b><small>{shopAvailabilityText(shopAvailable)}</small><span aria-hidden="true">›</span>
           </a>
           <a href="#/explore/inspection" className="public-track-extra public-track-inspection" onClick={() => rememberGuestService('inspection')}>
             <b>Техосмотр</b><small>Информация и доступные варианты</small><span aria-hidden="true">›</span>
@@ -718,7 +720,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           {PUBLIC_HOME_TILES.map(({id,title,href}) => (
             <a key={id} href={href} className={'public-service-tile tr-native-welcome-service-'+id}>
               <span className="public-service-icon" aria-hidden="true"><PublicTileIcon id={id}/></span>
-              <strong>{title}</strong><span aria-hidden="true">›</span>
+              <strong>{title}{title==='Запчасти' && <small className="note" style={{display:'block'}}>{shopAvailabilityText(shopAvailable)}</small>}</strong><span aria-hidden="true">›</span>
             </a>
           ))}
         </nav>
@@ -754,6 +756,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         <h1 id="tr-auth-title">{title}</h1>
         <div className="sub">{serviceContext === 'sos' && intent === 'login'
           ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
+          : serviceContext==='parts' && intent==='login' ? shopAvailabilityText(shopAvailable)
           : serviceContext==='sto' && guestMapStationChoice(mapStationId)
             ? 'После входа проверим доступность выбранной СТО и откроем её карточку. Запись автоматически не создаётся.'
             : sub}</div>

@@ -14,9 +14,11 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/api/public/shop-availability', route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({enabled:false})}));
     await page.goto(BASE + '/#/');
     const landing = page.locator(width >= 900 ? '.owner20-home' : '.public-home');
     await landing.waitFor();
+    await landing.getByText('Магазин закрыт · история покупок доступна после входа',{exact:true}).first().waitFor();
     const entry = page.locator(width >= 900 ? '.owner20-signin' : '.guest-header-actions a[href="#/login"]');
     await entry.click();
     await page.waitForURL('**/#/login');
