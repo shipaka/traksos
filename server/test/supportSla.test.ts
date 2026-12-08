@@ -115,5 +115,20 @@ test('support queue: oldest unanswered tickets remain visible under more than 20
       assert.ok(!queue.some((row:any)=>row.id===answered.id),'answered ticket must not jump the first-response queue');
     }
     assert.equal((await t.api('GET','/api/admin/support?status=open',undefined,client.token)).status,403);
+    const assigned = ok(await t.api('GET','/api/admin/support/page?assignment=mine',undefined,moderator.token));
+    assert.ok(assigned.items.some((row:any)=>row.id===answered.id),'Assigned response is visible in my queue');
+    assert.ok(assigned.items.every((row:any)=>row.id!==old.id),'Unassigned ticket is not mine');
+    const unassigned = ok(await t.api('GET','/api/admin/support/page?assignment=unassigned',undefined,admin.token));
+    assert.ok(unassigned.total>=205,'Assignment filter is applied before pagination');
+    assert.ok(unassigned.items.every((row:any)=>row.id!==answered.id),'Assigned ticket is excluded from unassigned queue');
+    await t.db.query('update users set name=$2 where id=$1',[moderator.id,'Support Filter Test']);
+    const byName = ok(await t.api('GET','/api/admin/support/page?assigneeName=filter%20test',undefined,admin.token));
+    assert.ok(byName.items.some((row:any)=>row.id===answered.id),'Case-insensitive name search includes assigned ticket');
+    assert.equal((await t.api('GET','/api/admin/support/page?assignment=mine',undefined,client.token)).status,403);
+    const staffThread=ok(await t.api('GET','/api/support/'+answered.id,undefined,admin.token));
+    assert.equal(staffThread.assignee?.id,moderator.id,'Staff sees responsible employee');
+    const clientThread=ok(await t.api('GET','/api/support/'+answered.id,undefined,client.token));
+    assert.equal(Object.hasOwn(clientThread,'assignee'),false,'Client is not given employee identity');
+
   } finally { await t.close(); }
 });
