@@ -342,7 +342,8 @@ await shot(m, '11-master-balance');
 // Админ в браузере
 await a.goto(BASE + '/#/admin/section/dispatch');
 await a.getByRole('heading', { name: 'Распределение', exact: true }).waitFor();
-await a.getByText('Настройки распределения и торгов', { exact: true }).click();
+await a.getByRole('button', { name: 'Настройки распределения и торгов', exact: true }).click();
+if (!await a.locator('#dispatch-settings').evaluate(el=>el.open)) throw Error('Dispatcher settings shortcut did not open settings');
 await a.getByText('Сначала заявки нам').waitFor();
 await assertDashboardTheme(a, 'admin');
 await checkCabinetMenu(a, ['Все заявки', 'Деньги и выплаты', 'Настройки площадки', 'Модерация — очередь'], { shopTab: false });
