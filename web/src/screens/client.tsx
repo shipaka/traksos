@@ -2,7 +2,7 @@ import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { get, getToken, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import { get, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingRows, BookingList, isOpenBooking } from './base.tsx';
@@ -485,7 +485,7 @@ function SelfOrderWarning({ me }: { me: any }) {
 // Новая заявка --------------------------------------------------------------
 
 // One-shot same-session specialist handoff. No GPS or payment consent carried.
-let specialistHandoff:{token:ReturnType<typeof getToken>;userId:string;source:string;address:string;description:string;target:string;until:number}|null=null;
+let specialistHandoff:{epoch:number;userId:string;source:string;address:string;description:string;target:string;until:number}|null=null;
 
 export function NewOrder({service}:{service:string}) {
   const {me}=useMe();
@@ -534,9 +534,10 @@ function NewOrderForAccount({service}:{service:string}) {
   const availableTrailers=(trailers.data?.items??[]).filter(t=>!t.archived_at&&(!me?.owner_id||!vehicleId||t.truck_id===vehicleId));
   const [car, setCar] = useState<VehicleValue>({ brand: '', model: '', year: '' });
   const [handoff]=useState(()=>{
-    const h=specialistHandoff;specialistHandoff=null;
-    return h&&h.until>Date.now()&&h.token===getToken()&&h.userId===me?.id&&h.source===fromConsult&&h.target===service?h:null;
+    const h=specialistHandoff;
+    return h&&h.until>Date.now()&&h.epoch===getSessionEpoch()&&h.userId===me?.id&&h.source===fromConsult&&h.target===service?h:null;
   });
+  useEffect(()=>{if(handoff&&specialistHandoff===handoff)specialistHandoff=null;},[handoff]);
   const [description, setDescription] = useState(handoff?.description??(sym ? sym.name : ''));
   const [prefill] = useState(() => readOrderPrefill(me?.id));
   useEffect(() => { clearOrderPrefill(); }, []);
@@ -584,7 +585,7 @@ function NewOrderForAccount({service}:{service:string}) {
   useEffect(() => {
     const c = consult.data;
     if (!c) return;
-    if (c.description && !description) setDescription(c.description);
+    if (c.description && !description && !handoff) setDescription(c.description);
     setGarageTrailerId(c.garageTrailerId??'');
     if (c.vehicleId) setVehicleId(c.vehicleId);
     else { setVehicleId(''); setCar({ brand: c.brand??'', model: c.model ?? '', year: c.year ? String(c.year) : '' }); }
@@ -640,7 +641,7 @@ function NewOrderForAccount({service}:{service:string}) {
       service, isSos: !!sos, problem: sos?.id, description: description || undefined, address: address || undefined,
       lat: geo?.lat, lng: geo?.lng, regionId: regionId || undefined, zoneId: zoneId || 'phone',
       tier: service === 'tow' ? undefined : tier, vehicleId: vehicleId || undefined, garageTrailerId:garageTrailerId||undefined,
-      ...carBody(vehicleId, car), groupTrip: groupAllowed && group, night: night ?? undefined, paymentMethod: method,
+      ...carBody(vehicleId,fromConsult&&consult.data?{brand:consult.data.brand??'',model:consult.data.model??'',year:consult.data.year?String(consult.data.year):''}:car), groupTrip: groupAllowed && group, night: night ?? undefined, paymentMethod: method,
       ...(isTow ? { destination: destination || undefined, cargo, loaded, driverOnSite } : {}),
       fromConsult: fromConsult || undefined,
       continueFrom: continueFrom || undefined,
@@ -785,7 +786,7 @@ function NewOrderForAccount({service}:{service:string}) {
       {!isTow && !sos && (
         <div className="scroll-x" role="tablist" aria-label="Какой мастер нужен">
           {(['electric', 'air', 'autonomy', 'tyre', 'diag'] as const).map((k) => (
-            <button key={k} type="button" className="chip" role="tab" aria-pressed={service === k} onClick={() => { if (k !== service) {if(fromConsult&&me?.id)specialistHandoff={token:getToken(),userId:me.id,source:fromConsult,address,description,target:k,until:Date.now()+10000};go(`new/${k}${location.hash.includes('?') ? '?' + location.hash.split('?')[1] : ''}`);} }}>{SERVICES[k].name}</button>
+            <button key={k} type="button" className="chip" role="tab" aria-pressed={service === k} onClick={() => { if (k !== service) {if(fromConsult&&me?.id){const h={epoch:getSessionEpoch(),userId:me.id,source:fromConsult,address,description,target:k,until:Date.now()+10000};specialistHandoff=h;window.setTimeout(()=>{if(specialistHandoff===h)specialistHandoff=null;},10000);}go(`new/${k}${location.hash.includes('?') ? '?' + location.hash.split('?')[1] : ''}`);} }}>{SERVICES[k].name}</button>
           ))}
         </div>
       )}
