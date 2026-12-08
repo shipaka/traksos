@@ -176,6 +176,10 @@ export function Appeal() {
 
 /** Отзывы обо мне — с «Оспорить отзыв» */
 export function MyReviews() {
+  const {me}=useMe();
+  return <MyReviewsSession key={me?.id??'guest'}/>;
+}
+function MyReviewsSession() {
   const l = useLoad(() => get('/api/me/reviews'), []);
   const { busy, run } = useAction();
   const [open, setOpen] = useState<string | null>(null);
@@ -184,7 +188,7 @@ export function MyReviews() {
     <main>
       <Back to="profile" label="Назад" />
       <div><h1>Отзывы обо мне</h1><div className="sub">Вес отзыва зависит от рейтинга автора. Оспоренный отзыв не идёт в рейтинг, пока модератор не решит.</div></div>
-      {!l.data ? <Loading error={l.error} /> : !l.data.length ? <div className="empty">Отзывов пока нет</div> : l.data.map((r: any) => (
+      {l.error ? <div className="stack" role="alert"><span>Не удалось загрузить отзывы.</span><button type="button" className="btn ghost small" onClick={()=>void l.reload()}>Повторить загрузку отзывов</button></div> : !l.data ? <Loading /> : !l.data.length ? <div className="empty">Отзывов пока нет</div> : l.data.map((r: any) => (
         <div key={r.id} className="card">
           <div className="between"><b>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</b><span className="note">{fmtTime(r.created_at)}</span></div>
           {r.text && <span>«{r.text}»</span>}
@@ -195,10 +199,10 @@ export function MyReviews() {
               <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Почему отзыв несправедлив" />
               <div className="grid2">
                 <button className="btn small" disabled={busy || text.trim().length < 5} onClick={async () => { if (await run(() => post(`/api/reviews/${r.id}/contest`, { text }), 'Отправлено модератору')) { setOpen(null); setText(''); l.reload(); } }}>Оспорить</button>
-                <button className="btn ghost small" onClick={() => setOpen(null)}>Отмена</button>
+                <button className="btn ghost small" disabled={busy} onClick={() => {setOpen(null);setText('');}}>Отмена</button>
               </div>
             </div>
-          ) : <button className="btn ghost small" onClick={() => setOpen(r.id)}>Оспорить отзыв</button>)}
+          ) : <button className="btn ghost small" disabled={busy} onClick={() => {setText('');setOpen(r.id);}}>Оспорить отзыв</button>)}
         </div>
       ))}
     </main>
