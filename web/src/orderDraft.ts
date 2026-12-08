@@ -55,11 +55,15 @@ export async function clearNewOrderDraft(userId?:string,service?:string) {
       localStorage.removeItem(STORAGE_KEY);
   } catch { /* storage unavailable */ }
 }
-export async function saveNewOrderDraft(userId:string,data:NewOrderDraft,replaceOther=false):Promise<SavedNewOrderDraft> {
+export async function saveNewOrderDraft(userId:string,data:NewOrderDraft,replaceOther:boolean|(()=>boolean)=false):Promise<SavedNewOrderDraft|null> {
   const token=getToken(),epoch=getSessionEpoch();
   const before=localStorage.getItem(STORAGE_KEY);
-  const previous=await readNewOrderDraft(userId);
-  if(previous&&previous.data.service!==data.service&&!replaceOther)throw Error('На устройстве есть черновик другой услуги. Сначала подтвердите его замену.');
+  const previous=await readNewOrderDraft(userId,undefined,false);
+  if(!token||getToken()!==token||getSessionEpoch()!==epoch||localStorage.getItem(STORAGE_KEY)!==before)throw Error('Черновик или сеанс изменился. Повторите сохранение.');
+  if(previous&&previous.data.service!==data.service){
+    if(typeof replaceOther==='function'){if(!replaceOther())return null;}
+    else if(!replaceOther)throw Error('На устройстве есть черновик другой услуги. Сначала подтвердите его замену.');
+  }
   const savedAt=Date.now();
   const nonce=crypto.getRandomValues(new Uint8Array(12));
   const payload=encoder.encode(JSON.stringify({userId,data,savedAt}));
@@ -72,7 +76,7 @@ export async function saveNewOrderDraft(userId:string,data:NewOrderDraft,replace
   }catch{throw Error('Не удалось сохранить на устройстве: возможно, заполнена память браузера')}
   return {data,savedAt};
 }
-export async function readNewOrderDraft(userId:string,service?:string):Promise<SavedNewOrderDraft|null> {
+export async function readNewOrderDraft(userId:string,service?:string,purgeExpired=true):Promise<SavedNewOrderDraft|null> {
   let envelope:any;
   const token=getToken(),epoch=getSessionEpoch();
   try {
@@ -81,6 +85,7 @@ export async function readNewOrderDraft(userId:string,service?:string):Promise<S
     envelope=JSON.parse(value);
     if(envelope?.version!==1 || !Number.isFinite(envelope.savedAt) ||
        envelope.savedAt>Date.now()+60_000 || Date.now()-envelope.savedAt>MAX_AGE){
+      if(purgeExpired&&localStorage.getItem(STORAGE_KEY)===value)localStorage.removeItem(STORAGE_KEY);
       return null;
     }
     const nonce=hexToBytes(envelope.nonce);
