@@ -71,6 +71,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -c 'create database traksos_workdesk_sandbox'
           export DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_workdesk_sandbox
           export SANDBOX_INSTANCE=true PORT=38125 SANDBOX_BROWSER_BASE_URL=http://127.0.0.1:38125
+          export TRAKSOS_SANDBOX_MOCK_CHECKOUT=true PUBLIC_URL=http://127.0.0.1:38125
           export ADMIN_PHONES=+79000000001 MODERATOR_PHONES=+79000000005
           export APP_SECRET="$(openssl rand -hex 32)" SANDBOX_SHARED_SECRET="$(openssl rand -hex 32)"
           node --import tsx server/src/seedSandbox.ts
