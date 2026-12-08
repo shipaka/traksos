@@ -8,6 +8,7 @@ const uiStub=`
   import {onEvent} from './web/src/api.ts';
   export const TestContext=createContext({me:null,mode:'client'});
   export const useMe=()=>useContext(TestContext);
+  export const useToast=()=>message=>window.__supportMock.toasts.push(message);
   export const go=path=>{location.hash='#/'+path;};
   export const Back=({to})=><a href={'#/'+to}>Назад</a>;
   export const Loading=({error})=><div role="status">{error||'Загружаю…'}</div>;
@@ -56,7 +57,7 @@ const bundle=await build({
       import {createRoot} from 'react-dom/client';
       import {TestContext} from './web/src/ui.tsx';
       import {SupportThread,SupportQueue,SupportList,SupportNew,Notifications,useUnread} from './web/src/screens/support.tsx';
-      window.__supportMock={calls:[],pending:[],listeners:[],token:'account-A'};
+      window.__supportMock={calls:[],pending:[],listeners:[],toasts:[],token:'account-A'};
       function Badge(){const count=useUnread();return <output aria-label="Непрочитанные">{count}</output>;}
       function App(){
         const [me,setMe]=useState({id:'account-A',roles:['client']});
