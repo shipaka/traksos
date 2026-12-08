@@ -24,6 +24,48 @@ type ModelRecord = VehiclePhoto & {
 const DIR='/vehicles/models/';
 const records: ReadonlyArray<ModelRecord> = [
   {
+    brand:"scania",modelPattern:/^r440(?:a4x2)?$/,yearMin:2009,yearMax:2013,yearRequired:true,
+    generation:"Scania R440 (2009–2013)",src:DIR+"scania-r440-2010.webp",
+    description:"Scania R440 (2009–2013) (фото модели, не конкретной машины)",
+    author:"Alf van Beem",license:"CC0 1.0",
+    sourcePage:"https://commons.wikimedia.org/wiki/File:SCANIA_R_440_A_4X2,_De_Koeijer.JPG",
+  },
+  {
+    brand:"daf",modelPattern:/^xf106(?:[0-9]{3})?$/,yearMin:2018,yearMax:2020,yearRequired:true,
+    generation:"DAF XF106 (2018–2020)",src:DIR+"daf-xf106-2018.webp",
+    description:"DAF XF106 (2018–2020) (фото модели, не конкретной машины)",
+    author:"Lav Ulv",license:"CC BY 2.0",
+    sourcePage:"https://commons.wikimedia.org/wiki/File:DAF_XF_Euro6_460_4X2_(XF_106).jpg",
+  },
+  {
+    brand:"mercedes-benz",modelPattern:/^(?:actrosmp3|actros1841mp3|actrosmp31841)$/,yearMin:2008,yearMax:2013,yearRequired:true,
+    generation:"Mercedes-Benz Actros MP3 (2008–2013)",src:DIR+"mercedes-actros-mp3.webp",
+    description:"Mercedes-Benz Actros MP3 (2008–2013) (фото модели, не конкретной машины)",
+    author:"NotrucksNolife",license:"CC BY 2.0",
+    sourcePage:"https://commons.wikimedia.org/wiki/File:Sertrans_Mercedes-Benz_Actros.jpg",
+  },
+  {
+    brand:"man",modelPattern:/^tgs18360(?:4x2(?:bls(?:eev)?)?)?$/,yearMin:2008,yearMax:2016,yearRequired:true,
+    generation:"MAN TGS 18.360 (2008–2016; первое поколение)",src:DIR+"man-tgs-18360.webp",
+    description:"MAN TGS 18.360 (2008–2016; первое поколение) (фото модели, не конкретной машины)",
+    author:"Alf van Beem",license:"CC0 1.0",
+    sourcePage:"https://commons.wikimedia.org/wiki/File:MAN_TGS_18.360_4X2_BLS_EEV,_Compaxo.JPG",
+  },
+  {
+    brand:"kamaz",modelPattern:/^(?:54901|54901к5|54901k5)$/,yearMin:2022,yearMax:2026,yearRequired:true,
+    generation:"КАМАЗ-54901 К5 (2022–2026)",src:DIR+"kamaz-54901-k5.webp",
+    description:"КАМАЗ-54901 К5 (2022–2026) (фото модели, не конкретной машины)",
+    author:"Artem Svetlov",license:"CC BY 4.0",
+    sourcePage:"https://commons.wikimedia.org/wiki/File:Auto_KAMAZ-54901_Roshal_Fridricha_Engelsa_Street_18_803%D0%9E%D0%9C797_2024-10_1729357345.tif",
+  },
+  {
+    brand:"renault",modelPattern:/^(?:magnum440|magnum440etech|magnumetech440|magnummack440)$/,yearMin:2001,yearMax:2004,yearRequired:true,
+    generation:"Renault Magnum 440 E-Tech (2001–2004)",src:DIR+"renault-magnum-440-etech.webp",
+    description:"Renault Magnum 440 E-Tech (2001–2004) (фото модели, не конкретной машины)",
+    author:"Joost J. Bakker",license:"CC BY 2.0",
+    sourcePage:"https://commons.wikimedia.org/wiki/File:Renault_Magnum_Mack_440.jpg",
+  },
+  {
     brand:'renault',modelPattern:/^premium(?:\w*)$/,yearMin:2006,yearMax:2013,yearRequired:false,
     generation:'Premium (2006–2013)',src:DIR+'renault-premium-2006.webp',
     description:'Renault Premium (модель 2010 года; фото модели, не конкретной машины)',
@@ -78,6 +120,7 @@ export function canonicalVehicleBrand(brand:string|null|undefined):string {
   if(['ман'].includes(k))return 'man';
   if(['даф'].includes(k))return 'daf';
   if(['вольво'].includes(k))return 'volvo';
+  if(k==='камаз')return 'kamaz';
   return k;
 }
 export function vehicleReferencePhoto(

@@ -35,6 +35,8 @@ function AirRoom() {
   useEffect(()=>{
     let live=true;
     let latestRequest=0;
+    let pending=false;
+    const invalidateRead=()=>{++latestRequest;pending=false;};
     const generation=snapshotGeneration.current;
     const current=()=>live && generation===snapshotGeneration.current;
     // On explicit refresh or after a POST, never keep displaying an old
@@ -43,8 +45,9 @@ function AirRoom() {
     setLoading(true);
     setError('');
     const load=async()=>{
-      if(!current() || inFlight.current || document.visibilityState!=='visible' || !navigator.onLine)return;
+      if(!current() || pending || inFlight.current || document.visibilityState!=='visible' || !navigator.onLine)return;
       const request=++latestRequest;
+      pending=true;
       setLoading(true);
       try {
         const result=await get<Air>('/api/air/messages');
@@ -55,11 +58,12 @@ function AirRoom() {
           setError(e?.message||'Не удалось открыть эфир');
         }
       } finally {
-        if(current() && request===latestRequest) setLoading(false);
+        if(current() && request===latestRequest) {pending=false;setLoading(false);}
       }
     };
-    // Two overlapping polls can finish out of order on mobile networks:
-    // only the newest response is allowed to replace the visible snapshot.
+    // Do not supersede a healthy pending read on every timer tick: on a
+    // slow network that can prevent any response from ever being displayed.
+    // Visibility/offline invalidation still allows an immediate fresh read.
     const timer=setInterval(()=>{
       if(document.visibilityState==='visible' && navigator.onLine) void load();
     },12000);
@@ -67,7 +71,7 @@ function AirRoom() {
     const visibility=()=>{
       if(!current())return;
       // A response started before suspension must not restore an old snapshot.
-      ++latestRequest;
+      invalidateRead();
       if(document.visibilityState==='visible') {
         if(navigator.onLine) void load();
         else offline();
@@ -77,7 +81,7 @@ function AirRoom() {
     };
     const offline=()=>{
       if(!current())return;
-      ++latestRequest;
+      invalidateRead();
       setAir(null);setLoading(false);
       setError('Нет связи с сервером. Проверь интернет и повтори загрузку.');
     };

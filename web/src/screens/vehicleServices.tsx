@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, patch, fmtTime, onEvent } from '../api.ts';
-import { useAction, useMe } from '../ui.tsx';
+import { useMe } from '../ui.tsx';
 import { insurancePresentation } from '../insurancePresentation.ts';
 
 const validFutureDate=(value:string):boolean=>{
@@ -79,13 +79,19 @@ function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string
 }
 
 /** История страхования и техосмотра доступна прямо в карточке машины. */
-export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: string; isDriver: boolean; refreshVersion: number }) {
+export function VehicleServiceHistory(props: { id: string; isDriver: boolean; refreshVersion: number }) {
+  const {me}=useMe();
+  return <ScopedVehicleServiceHistory key={JSON.stringify([me?.id??null,props.id,props.isDriver])} {...props}/>;
+}
+function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isDriver:boolean;refreshVersion:number}){
   const { me } = useMe();
   const [open, setOpen] = useState(false);
   const identity=(me?.id??'')+':'+id;
   const identityRef=useRef(identity);
   identityRef.current=identity;
   const serialRef=useRef(0);
+  const alive=useRef(false),ended=useRef(false),pending=useRef(false),trailing=useRef(false);
+  const [sessionEnded,setSessionEnded]=useState(false);
   const [reloadVersion,setReloadVersion]=useState(0);
   const [history,setHistory]=useState<{
     identity:string;items:any[]|null;error:string;loading:boolean;
@@ -93,28 +99,80 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
   const [renewing,setRenewing]=useState<string|null>(null);
   const [expiry,setExpiry]=useState('');
   const [savingError,setSavingError]=useState('');
-  const { busy, run } = useAction();
-  const reloadHistory=()=>setReloadVersion(version=>version+1);
+  const [writeMessage,setWriteMessage]=useState('');
+  const [busy,setBusy]=useState(false),[needsCheck,setNeedsCheck]=useState(false);
+  const writePending=useRef(false),checkRequired=useRef(false);
+  const reloadHistory=()=>{
+    if(!alive.current||ended.current)return;
+    pending.current=true;
+    setHistory({identity,items:null,error:'',loading:true});
+    setReloadVersion(version=>version+1);
+  };
+  // No shared toast: even a successful response belongs to its original
+  // account and vehicle. A rejected transport is not proof of no mutation.
+  const runWrite=async(fn:()=>Promise<unknown>,success:string,failure:string,onConfirmed?:()=>void)=>{
+    if(!alive.current||ended.current||pending.current||writePending.current||checkRequired.current)return;
+    writePending.current=true;setBusy(true);setWriteMessage('');
+    try{
+      await fn();
+      if(!alive.current||ended.current)return;
+      onConfirmed?.();setWriteMessage(success);reloadHistory();
+    }catch{
+      if(!alive.current||ended.current)return;
+      checkRequired.current=true;setNeedsCheck(true);setWriteMessage(failure);
+    }finally{
+      writePending.current=false;
+      if(alive.current&&!ended.current)setBusy(false);
+    }
+  };
+  useLayoutEffect(()=>{
+    alive.current=true;
+    const invalidate=()=>{
+      ended.current=true;serialRef.current++;pending.current=false;trailing.current=false;
+      setHistory({identity,items:null,error:'',loading:false});
+      setOpen(false);setRenewing(null);setExpiry('');setSavingError('');setWriteMessage('');setBusy(false);setNeedsCheck(false);setSessionEnded(true);
+    };
+    window.addEventListener('traksos-auth-session-change',invalidate);
+    return ()=>{alive.current=false;serialRef.current++;pending.current=false;trailing.current=false;
+      window.removeEventListener('traksos-auth-session-change',invalidate);};
+  },[identity]);
   useEffect(()=>{
-    // Every GET belongs to exactly one account and vehicle; old requests
-    // can never publish old plates or histories into the next workspace.
+    if(ended.current)return;
     const serial=++serialRef.current;
     const requestedBy=identity;
+    // A read already in flight when a mutation becomes uncertain cannot
+    // establish its outcome. Only a read started after that failure may
+    // release the retry fence.
+    const startedAfterUncertainWrite=checkRequired.current;
+    pending.current=true;trailing.current=false;
     setHistory({identity,items:null,error:'',loading:true});
+    const current=()=>alive.current&&!ended.current&&serial===serialRef.current&&identityRef.current===requestedBy;
+    const publish=(items:any[]|null,error:string)=>{
+      if(!current())return;
+      pending.current=false;
+      if(trailing.current){
+        // Finish the in-flight GET instead of starving it with every event.
+        // Do not publish a potentially obsolete intermediate snapshot.
+        trailing.current=false;reloadHistory();return;
+      }
+      if(items!==null&&checkRequired.current&&startedAfterUncertainWrite){
+        checkRequired.current=false;setNeedsCheck(false);
+        setWriteMessage('История обновлена. Проверьте текущий результат перед повтором.');
+      }
+      setHistory({identity:requestedBy,items,error,loading:false});
+    };
     get<any[]>(`/api/vehicles/${id}/service-history`).then(result=>{
-      if(serial!==serialRef.current||identityRef.current!==requestedBy)return;
       if(!Array.isArray(result))throw new Error('Некорректный ответ истории');
-      setHistory({identity:requestedBy,items:result,error:'',loading:false});
-    }).catch(e=>{
-      if(serial!==serialRef.current||identityRef.current!==requestedBy)return;
-      setHistory({identity:requestedBy,items:null,
-        error:e instanceof Error?e.message:'Не удалось получить историю',loading:false});
-    });
-    return ()=>{serialRef.current++;};
+      publish(result,'');
+    }).catch(e=>publish(null,e instanceof Error?e.message:'Не удалось получить историю'));
+    return ()=>{serialRef.current++;pending.current=false;trailing.current=false;};
   },[identity,refreshVersion,reloadVersion,id]);
   useEffect(()=>onEvent(event=>{
-    if(event.type==='connection_restored'||(event.type==='vehicle_service'&&event.vehicleId===id))
-      reloadHistory();
+    if(!alive.current||ended.current)return;
+    if(event.type==='connection_restored'||(event.type==='vehicle_service'&&event.vehicleId===id)){
+      if(pending.current)trailing.current=true;
+      else reloadHistory();
+    }
   }),[id]);
   useEffect(()=>{
     setOpen(false);setRenewing(null);setExpiry('');setSavingError('');
@@ -123,6 +181,7 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
   const items=current&&!current.error?current.items:null;
   const activeInsurance=(items??[]).filter(r=>r.kind==='insurance'&&
     !['completed','cancelled','rejected'].includes(r.status));
+  if(sessionEnded)return <p role="status">Сессия изменилась. История услуг скрыта.</p>;
   if (!items) return <div className="stack" role="status">
     {current?.error ? <div className="banner warn" role="alert">
       Не удалось загрузить историю услуг: {current.error}
@@ -154,6 +213,8 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
             : 'Заявки, статусы и сроки полисов'}</small></span>
         <span aria-hidden="true">{open ? '˄' : '˅'}</span>
       </button>
+      {writeMessage&&<p role={needsCheck?'alert':'status'}>{writeMessage}</p>}
+      {needsCheck&&<button type="button" className="btn ghost small" disabled={busy} onClick={reloadHistory}>Проверить историю перед повтором</button>}
       {!open&&activeInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
         {activeInsurance.slice(0,2).map(r=>{
           const state=insurancePresentation(r.insurance_stage,r.status);
@@ -195,11 +256,11 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
             {r.kind === 'insurance' && r.insurance_stage && <a className="btn ghost small"
               href={`#/insurance/request/${r.id}`}>Открыть страховую переписку и предложения →</a>}
             {['submitted', 'in_review', 'need_documents'].includes(r.status) && (!isDriver || r.requested_by === me?.id) && (
-              <button type="button" className="btn ghost small" disabled={busy}
-                onClick={async () => {
+              <button type="button" className="btn ghost small" disabled={busy||needsCheck}
+                onClick={() => {
+                  if(writePending.current||pending.current||checkRequired.current||ended.current)return;
                   if (!window.confirm('Отменить заявку? После отмены её нельзя будет возобновить.')) return;
-                  const result = await run(() => post(`/api/vehicle-service-requests/${r.id}/cancel`), 'Заявка отменена');
-                  if (result && identityRef.current === identity) reloadHistory();
+                  void runWrite(()=>post(`/api/vehicle-service-requests/${r.id}/cancel`),'Отмена принята. История обновляется.','Отмена не подтверждена. Проверьте историю заявки перед повторной отправкой.');
                 }}>
                 Отменить заявку
               </button>
@@ -224,7 +285,7 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
                 {renewing === r.id ? (
                   <div className="stack">
                     <label>Новая дата окончания полиса
-                      <input type="date" value={expiry} min={new Date(Date.now()+86400000).toISOString().slice(0, 10)}
+                      <input type="date" value={expiry} disabled={busy||needsCheck} min={new Date(Date.now()+86400000).toISOString().slice(0, 10)}
                         aria-invalid={!!expiry&&!validFutureDate(expiry)||undefined}
                         onChange={(e) => {setExpiry(e.target.value);setSavingError('');}} />
                     </label>
@@ -232,18 +293,17 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
                       <p className="note" role="alert">Новая дата должна быть корректной и позже сегодняшнего дня.</p>}
                     {savingError&&<div className="banner warn" role="alert">{savingError}</div>}
                     <div className="row">
-                      <button className="btn small" disabled={busy||!validFutureDate(expiry)} onClick={async () => {
-                        const result=await run(()=>patch(`/api/vehicle-service-requests/${r.id}/renewal`,
-                          {expiresOn:expiry}),'Срок полиса обновлён');
-                        if(identityRef.current!==identity)return;
-                        if(result){setRenewing(null);setSavingError('');reloadHistory();}
-                        else setSavingError('Срок не подтверждён. Проверьте историю заявки перед повторной отправкой.');
+                      <button className="btn small" disabled={busy||needsCheck||!validFutureDate(expiry)} onClick={() => {
+                        if(!validFutureDate(expiry))return;
+                        void runWrite(()=>patch(`/api/vehicle-service-requests/${r.id}/renewal`,{expiresOn:expiry}),
+                          'Изменение срока принято. История обновляется.','Срок не подтверждён. Проверьте историю заявки перед повторной отправкой.',
+                          ()=>{setRenewing(null);setSavingError('');});
                       }}>Сохранить срок</button>
                       <button className="btn ghost small" disabled={busy}
                         onClick={()=>{setRenewing(null);setSavingError('');}}>Отмена</button>
                     </div>
                   </div>
-                ) : <button className="btn ghost small" onClick={() => { setExpiry(r.policy_expires_on?.slice(0, 10) ?? '');setSavingError('');setRenewing(r.id); }}>Указать новый срок полиса</button>}
+                ) : <button className="btn ghost small" disabled={busy||needsCheck} onClick={() => { setExpiry(r.policy_expires_on?.slice(0, 10) ?? '');setSavingError('');setRenewing(r.id); }}>Указать новый срок полиса</button>}
               </div>
             )}
           </div>

@@ -68,12 +68,36 @@ try {
       if (size.actual > size.available + 3)
         throw Error(kind + ': role layout overflows at ' + width + 'px');
     }
+
+    if (kind === 'moderator_master') {
+      // The primary moderator action must open the work queue, not personal support.
+      for (const width of [320, 390, 1440]) {
+        await page.setViewportSize({width,height:width===1440?900:844});
+        const nav = page.locator(width===1440 ? '.desktop-sidebar .desktop-nav' : '.tabbar');
+        const queue = nav.getByRole('link',{name:'Очередь поддержки',exact:true});
+        if(await queue.count()!==1 || await queue.getAttribute('href')!=='#/moderation/support')
+          throw Error('Moderator: missing or misdirected primary support queue at '+width);
+        await queue.click();
+        await page.waitForURL('**/#/moderation/support');
+        await page.getByRole('button',{name:'Открытые',exact:true}).waitFor();
+        await page.getByRole('button',{name:'Закрытые',exact:true}).waitFor();
+        await page.goto(BASE+'/'+initial,{waitUntil:'domcontentloaded'});
+        await page.locator('.account-menu > summary').waitFor();
+      }
+    }
     await page.setViewportSize({width:390,height:844});
     await page.locator('.account-menu > summary').click();
     const links=await page.locator('.account-menu nav a[href^="#/"]').evaluateAll(
       els=>els.map(el=>({href:el.getAttribute('href'),text:(el.textContent??'').trim()}))
     );
     if(links.length < 6)throw Error(kind+': almost empty cabinet menu');
+    if(kind==='moderator_master'){
+      const personal=links.filter(l=>l.href==='#/support');
+      const queue=links.filter(l=>l.href==='#/moderation/support');
+      if(personal.length!==1||personal[0].text!=='Моя поддержка'||
+         queue.length!==1||queue[0].text!=='Очередь поддержки')
+        throw Error('Moderator: personal support and work queue must be distinct');
+    }
     // Every live role uses the same quick-report destination; it must carry
     // only the coarse screen label, never a user/order/vehicle identifier.
     const expectedOrigin={owner:'client_home',driver:'client_home',master:'master_workspace',
