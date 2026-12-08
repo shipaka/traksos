@@ -39,6 +39,7 @@ const TONE: Record<string, string> = {
 const POP: Record<string, string> = { top: 'Обращаются чаще всех', often: 'Обращаются часто', rare: 'Обращаются реже', new: 'Новый на TrakSOS' };
 
 const query = () => new URLSearchParams(location.hash.split('?')[1] ?? '');
+const validStoTime = (time: string) => !time.trim() || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time.trim());
 const mskDay = (shift = 0) => new Date(Date.now() + 3 * 3600_000 + shift * 86400_000).toISOString().slice(0, 10);
 const fmtDay = (d?: string | null) => {
   const day = typeof d === 'string' ? d.slice(0, 10) : '';
@@ -407,9 +408,9 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       )}
       {mode === 'accept' && (
         <div className="stack">
-          <Field label="Во сколько ждёте" hint="Клиенту придут адрес и маршрут."><input className="field" placeholder="например, 15:00" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+          <Field label="Во сколько ждёте (МСК)" hint="Клиенту придут адрес и маршрут."><input className="field" placeholder="например, 15:00" value={time} onChange={(e) => setTime(e.target.value)} aria-invalid={!validStoTime(time)} aria-describedby={!validStoTime(time)?'sto-accept-time-error':undefined} />{!validStoTime(time)&&<span id="sto-accept-time-error" className="note" role="alert">Укажите время от 00:00 до 23:59.</span>}</Field>
           <div className="grid2">
-            <button className="btn" disabled={busy} onClick={() => respond({ action: 'accept', time: time || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
+            <button className="btn" disabled={busy || !validStoTime(time)} onClick={() => respond({ action: 'accept', time: time.trim() || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
             <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
           </div>
         </div>
@@ -1115,7 +1116,7 @@ function BookFormPanel({ id }: { id: string }) {
   const d = c.data;
   const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || (d.staff?.[k] && d.staff[k] !== 'none'));
   async function send() {
-    if (submitting.current||!trailerValid||((caseOrderId||from)&&!source.data)) return;
+    if (submitting.current||!day||(day===mskDay()&&d.closedToday)||!validStoTime(time)||!trailerValid||((caseOrderId||from)&&!source.data)) return;
     submitting.current = true;
     try {
       const result = await run(() => post(`/api/services/${id}/book`, {
@@ -1169,7 +1170,8 @@ function BookFormPanel({ id }: { id: string }) {
             <input className="field" type="date" min={mskDay()} value={day} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 170 }} />
           </div>
         </Field>
-        <Field label="Примерное время"><input className="field" placeholder="Примерно к … (например, 14:00)" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+        {day===mskDay()&&d.closedToday&&<span className="note" role="alert">Сегодня сервис закрыт. Выберите другой день.</span>}
+        <Field label="Примерное время (МСК)"><input className="field" placeholder="Примерно к … (например, 14:00)" value={time} onChange={(e) => setTime(e.target.value)} aria-invalid={!validStoTime(time)} aria-describedby={!validStoTime(time)?'sto-request-time-error':undefined} />{!validStoTime(time)&&<span className="note" id="sto-request-time-error" role="alert">Укажите время от 00:00 до 23:59.</span>}</Field>
         <div className="grid2">
           <button type="button" className="seg" aria-pressed={arrival === 'self'} onClick={() => setArrival('self')}>Своим ходом</button>
           <button type="button" className="seg" aria-pressed={arrival === 'tow'} onClick={() => setArrival('tow')}>На эвакуаторе</button>
@@ -1185,7 +1187,7 @@ function BookFormPanel({ id }: { id: string }) {
           Повторить загрузку заявки
         </button>
       </div>}
-      <button className="btn" disabled={busy || !need || !day || !!cars.error || !trailerValid || (!!(caseOrderId||from) && !source.data)} onClick={send}>Отправить запрос</button>
+      <button className="btn" disabled={busy || !need || !day || (day===mskDay()&&d.closedToday) || !validStoTime(time) || !!cars.error || !trailerValid || (!!(caseOrderId||from) && !source.data)} onClick={send}>Отправить запрос</button>
       <span className="note">Сервис подтвердит готовность или уточнит детали — придёт уведомление.</span>
     </main>
   );
@@ -1228,7 +1230,7 @@ function BookingPagePanel({ id }: { id: string }) {
       <div className="card hi">
         <div className="between"><b>№{d.number} · {d.needName}</b><span className={`pill ${TONE[d.status]}`}>{d.statusName}</span></div>
         {d.trailer&&<p className="note">Прицеп: {carName(d.trailer)} · {d.trailer.plate||'без номера'}</p>}
-        <span className="note">{carName(d.vehicle)} · {d.vehicle?.plate ?? ''} · {fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime}` : ''} · {d.arrival === 'tow' ? 'на эвакуаторе' : 'своим ходом'}</span>
+        <span className="note">{carName(d.vehicle)} · {d.vehicle?.plate ?? ''} · {fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime} МСК` : ''} · {d.arrival === 'tow' ? 'на эвакуаторе' : 'своим ходом'}</span>
         {at >= 0 && !['declined', 'cancelled'].includes(d.status) && (
           <ol className="tl">
             {['Запрос отправлен', 'Сервис ждёт вас', 'Машина в сервисе', 'Ремонт', 'Готова', 'Работы подтверждены'].map((n, i) => (
@@ -1245,7 +1247,7 @@ function BookingPagePanel({ id }: { id: string }) {
           <button className="btn" disabled={busy || answer.trim().length < 2} onClick={async () => { if (await act('answer', { text: answer }, 'Ответ отправлен')) setAnswer(''); }}>Ответить</button>
         </div>
       )}
-      {d.status === 'expected' && d.center && <span className="note">Сервис ждёт вас. Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>}
+      {d.status === 'expected' && d.center && <div className="card stack"><span className="note">Сервис ждёт вас. Нужен другой час? Уточните перенос через поддержку, указав номер записи №{d.number}. До подтверждения действует прежняя запись.</span><a className="btn ghost small" href="#/support">Связаться с поддержкой</a></div>}
       {d.stoNightAgreementEnabled===true&&<StoNightAgreementPanel bookingId={id} party="customer" status={d.status}/>}
       {d.notes.length > 0 && (
         <div className="card">

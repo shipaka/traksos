@@ -48,6 +48,9 @@ test('карточка сервиса: виден клиентам только 
 });
 
 test('запись → уточнить → готовы принять → ремонт → готова → счёт → сверка и отзыв → история машины', async () => {
+  for (const time of ['25:61','24:00','12:60','около обеда']) {
+    assert.equal((await t.api('POST', `/api/services/${centerId}/book`, { vehicleId, need: 'electric', day: today(), time, arrival: 'self' }, client.token)).status, 400);
+  }
   const b = ok(await t.api('POST', `/api/services/${centerId}/book`, { vehicleId, need: 'electric', day: today(), time: '14:00', arrival: 'self', comment: 'Не горит свет прицепа' }, client.token));
   assert.equal(b.status, 'new');
   assert.equal(b.vehicle.plate, 'А482КМ178');
@@ -60,6 +63,11 @@ test('запись → уточнить → готовы принять → ре
   assert.equal(mine[0].clarifyQ, 'Нужно подробнее о поломке');
   assert.equal(ok(await t.api('POST', `/api/bookings/${b.id}/answer`, { text: 'Габариты слева, после мойки' }, client.token)).status, 'new');
 
+  ok(await t.api('PUT', '/api/base', { hours: '08:00–21:00' }, base.token));
+  for (const time of ['25:61','03:00','21:00']) {
+    assert.equal((await t.api('POST', `/api/base/bookings/${b.id}/respond`, { action: 'accept', time }, base.token)).status, 400);
+  }
+  assert.equal(ok(await t.api('GET', `/api/bookings/${b.id}`, undefined, client.token)).status, 'new');
   ok(await t.api('POST', `/api/base/bookings/${b.id}/respond`, { action: 'accept', time: '15:00' }, base.token));
   assert.equal((await t.api('POST', `/api/base/bookings/${b.id}/ready`, { works: ['Электрика'] }, base.token)).status, 409, 'готова — только после приезда');
   ok(await t.api('POST', `/api/base/bookings/${b.id}/status`, { status: 'arrived' }, base.token));
