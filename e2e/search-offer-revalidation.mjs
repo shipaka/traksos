@@ -11,7 +11,7 @@ const bundle=await build({
  stdin:{sourcefile:'search-guard-fixture.tsx',resolveDir:process.cwd(),loader:'tsx',contents:
    "import {useState} from 'react';import {createRoot} from 'react-dom/client';import {Search} from './web/src/screens/search.tsx';"+
    "window.fixture={token:'session-A',reads:[],writes:[],toasts:[],done:0};"+
-   "function App(){const [d,setD]=useState({id:'synthetic-A',service:'electric'});window.changeOrder=(id,service,token)=>{window.fixture.token=token;setD({id,service})};return <Search d={{...d,search:{candidates:2}}} onChosen={()=>window.fixture.done++}/>;}"+
+   "function App(){const [d,setD]=useState({id:'synthetic-A',service:'electric'});window.changeOrder=(id,service,token)=>{window.fixture.token=token;setD({id,service})};return <Search d={{...d,search:{candidates:2},autoPick:true,auctionUntil:new Date(Date.now()+600000).toISOString()}} onChosen={()=>window.fixture.done++}/>;}"+
    "createRoot(document.getElementById('root')).render(<App/>);"},
  bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
  plugins:[{name:'synthetic-search',setup(b){
@@ -79,6 +79,35 @@ try{
  await page.evaluate(()=>window.fixture.writes[0].resolve({ok:true}));
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  assert.deepEqual(await page.evaluate(()=>({done:window.fixture.done,toasts:window.fixture.toasts})),{done:0,toasts:[]});
+ // The offers API, not the stale parent card, owns the deadline.
+ const nextSnapshot=async (data)=>{
+   const count=await page.evaluate(()=>window.fixture.reads.length);
+   await page.evaluate(()=>window.tickSearch());
+   await reads(count+1);
+   await page.evaluate(({count,data})=>window.fixture.reads[count].resolve(data),{count,data});
+   await choose.waitFor();
+   await page.waitForFunction(()=>!document.querySelector('.offer button')?.disabled);
+ };
+ await nextSnapshot({offers:[offer],autoPick:true,until:new Date(Date.now()+120000).toISOString()});
+ const countdown=page.getByText(/Выберите сами — или через \d+:\d{2} назначим лучшего/);
+ await countdown.waitFor();
+ const match=(await countdown.textContent()).match(/через (\d+):(\d{2})/);
+ const seconds=Number(match[1])*60+Number(match[2]);
+ assert.ok(seconds>=115&&seconds<=120,'Countdown must use the current offers deadline');
+ await nextSnapshot({offers:[offer],autoPick:true,until:new Date(Date.now()-1000).toISOString()});
+ await page.getByText('Время автоматического выбора истекло — ожидаем подтверждения сервера.').waitFor();
+ assert.equal(await page.locator('.search-card .progress').count(),0);
+ assert.equal(await page.evaluate(()=>window.fixture.writes.length),1,'Expired timer must not select an offer locally');
+ for(const snapshot of [
+   {offers:[offer],autoPick:true,until:null},
+   {offers:[offer],autoPick:true,until:'invalid'},
+   {offers:[offer],autoPick:false,until:new Date(Date.now()+120000).toISOString()}
+ ]){
+   await nextSnapshot(snapshot);
+   await page.getByText('Выберите исполнителя — остальным сообщим сами').waitFor();
+   assert.equal(await countdown.count(),0);
+   assert.equal(await page.locator('.search-card .progress').count(),0);
+ }
  assert.deepEqual(errors,[]);
- console.log('PASS Search: stale offer guard, recovery, explicit retry, single choose and session fence');
+ console.log('PASS Search: stale offers, recovery, retry, single choose, session fence and authoritative deadline');
 }finally{await browser.close();}
