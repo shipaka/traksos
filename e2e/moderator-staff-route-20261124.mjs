@@ -19,6 +19,7 @@ const stubs={
     'export function useLoad(){return {data:window.__view==="case"?window.__caseData:window.__supportUnavailable?null:window.__supportData,',
     ' error:window.__supportError||null,reload:async()=>{},setData:()=>{}};}',
     'export function useAction(){return {busy:false,run:async(fn)=>fn()};}',
+    'export function useToast(){return message=>{(window.__staffToasts??=[]).push(message);};}',
     'export function Back({to,label}){return <a data-testid="staff-back" href={"#/"+to}>{label||"Назад"}</a>;}',
     'export function Loading(){return <p>Загрузка</p>;}',
     'export function go(path){window.__lastGo=path;}'
