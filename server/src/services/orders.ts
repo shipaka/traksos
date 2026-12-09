@@ -1514,7 +1514,7 @@ export class OrdersService {
     const terminal = "('completed','cancelled','no_performer')";
     const clientHistoryWindow = allClientActive ? `and (o.status not in ${terminal} or o.id in (
       select h.id from orders h where ${clientScope('h')} and h.status in ${terminal}
-      order by h.created_at desc, h.id desc limit 100))` : '';
+      order by coalesce(h.completed_at,h.cancelled_at,h.created_at) desc, h.id desc limit 100))` : '';
     // The performer workdesk must not lose an assigned job when newer history
     // fills the archive. Keep the existing 100-row history budget separately
     // from active assigned stages, in the same SQL snapshot and owner scope.
@@ -1531,7 +1531,7 @@ export class OrdersService {
     const items = await this.db.query<any>(
       `select o.id, o.number, o.status, o.service, o.is_sos, o.problem, o.description, o.address, o.lat, o.lng, o.brand, o.estimate, o.work_amount, o.call_out_amount,
               o.client_fee_pct, o.discount_amount, o.payment_method,
-              o.created_at, o.accepted_at, o.en_route_at, o.arrived_at, o.completed_at, o.consult_of,
+              o.created_at, o.accepted_at, o.en_route_at, o.arrived_at, o.completed_at, o.cancelled_at, o.consult_of,
               o.performer_id, o.commission_pct_override, o.points_commission,
               o.case_root_id, o.continuation_of, o.result, o.result_note, o.vehicle_id,
               uc.status as unilateral_status,

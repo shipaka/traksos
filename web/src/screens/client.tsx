@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
-import { BookingRows, BookingList, isOpenBooking } from './base.tsx';
+import { BookingList, isOpenBooking } from './base.tsx';
 import { DriverRules } from './fleet.tsx';
 import { VehicleServiceApplication, VehicleServiceHistory } from './vehicleServices.tsx';
 import { native } from '../native.ts';
@@ -21,6 +21,7 @@ import { ApprovedOrderTruck } from '../approvedOrderTruck.tsx';
 import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
+import { archiveTab, archiveEnd, archiveMatches } from './clientArchiveView.ts';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 
 // Главная: «Что случилось?» и услуги — как в демо --------------------------
@@ -1076,7 +1077,17 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
     'orders:'+userId+':'+as+(as==='performer'?':'+tab:''),e=>e.type==='order');
   const bookings=usePrivateRead<any[]>(()=>as==='client'?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as,e=>e.type==='booking');
-  const [ctab, setCtab] = useState<'now' | 'my' | 'hist' | 'black'>('now');
+  const [ctab, setCtab] = useState<'now'|'my'|'hist'|'black'>(()=>as==='client'?archiveTab(location.hash):'now');
+  useEffect(()=>{
+    if(as!=='client')return;
+    const sync=()=>setCtab(archiveTab(location.hash));
+    window.addEventListener('hashchange',sync);
+    return ()=>window.removeEventListener('hashchange',sync);
+  },[as]);
+  const chooseClientTab=(next:'now'|'my'|'hist'|'black')=>{
+    setCtab(next);
+    window.history.replaceState(window.history.state,'',next==='now'?'#/orders':'#/orders?tab='+next);
+  };
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><PerformerBlacklist /></main>;
   if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} />
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
@@ -1096,7 +1107,7 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
       {as === 'client' && (
         <div className="scroll-x" role="tablist">
           {([['now', `Сейчас${list.data ? ` · ${list.data.filter(live).length}` : ''}`], ['my', 'Мои мастера'], ['hist', 'История'], ['black', 'Чёрный список']] as const).map(([k, n]) => (
-            <button key={k} className="chip" role="tab" aria-pressed={ctab === k} onClick={() => setCtab(k)}>{n}</button>
+            <button key={k} className="chip" role="tab" aria-pressed={ctab === k} onClick={() => chooseClientTab(k)}>{n}</button>
           ))}
           <button type="button" className="chip" role="tab" aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
         </div>
@@ -1108,7 +1119,7 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
         </button>
       </section>}
       {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
-      {as === 'client' && ctab === 'hist' && list.data && <TaskArchive orders={list.data.filter((o: any) => !live(o))} />}
+      {as === 'client' && ctab === 'hist' && list.data && <TaskArchive orders={list.data.filter((o: any) => !live(o))} bookings={(bookings.data??[]).filter((x:any)=>!isOpenBooking(x))} loading={bookings.loading} error={bookings.error} reload={()=>{void bookings.reload();}} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :
       as === 'client' && ctab === 'hist' ? null : !list.data ? <Loading error={list.error} /> : !shown!.length ?
         showingNow && (!bookings.data || activeBookings.length > 0)
@@ -1809,9 +1820,9 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
 }
 
 /** Архив задач: одна поломка — одна задача. Консультация, выезды по ней и ремонт в сервисе по совету мастера — вместе. */
-function TaskArchive({ orders }: { orders: any[] }) {
-  const b = useLoad(() => get('/api/bookings'), []);
-  const bookings = ((b.data ?? []) as any[]).filter((x) => !isOpenBooking(x));
+function TaskArchive({orders,bookings,loading,error,reload}:{orders:any[];bookings:any[];loading:boolean;error?:string|null;reload:()=>void}) {
+  const [search,setSearch]=useState('');
+  const [state,setState]=useState('all');
   const root = (o: any) => o.consult_of ?? o.id;
   const groups = new Map<string, { orders: any[]; bookings: any[] }>();
   for (const o of [...orders].sort((x, y) => +new Date(x.created_at) - +new Date(y.created_at))) {
@@ -1824,31 +1835,48 @@ function TaskArchive({ orders }: { orders: any[] }) {
     const o = bk.fromOrderId && orders.find((x) => x.id === bk.fromOrderId);
     if (o && groups.has(root(o))) groups.get(root(o))!.bookings.push(bk); else loose.push(bk);
   }
-  const list = [...groups.values()].sort((x, y) => +new Date(y.orders[y.orders.length - 1].created_at) - +new Date(x.orders[x.orders.length - 1].created_at));
-  if (!list.length && !loose.length) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
+  const groupEnd=(g:{orders:any[];bookings:any[]})=>Math.max(...g.orders.map(archiveEnd),...g.bookings.map(archiveEnd));
+  const filtered=[...groups.values(),...loose.map(bk=>({orders:[] as any[],bookings:[bk]}))]
+    .filter(g=>[...g.orders,...g.bookings].some(x=>archiveMatches(x,search,state)))
+    .sort((x,y)=>groupEnd(y)-groupEnd(x));
   const sum = (o: any) => o.status === 'completed' ? (o.call_out_amount ?? 0) + (o.work_amount ?? 0) : 0;
   return (
     <div className="stack">
       <span className="note">Одна поломка — одна задача: консультация, выезды, эвакуатор и сервис по ней собраны вместе.</span>
-      {list.map((g) => {
+      <label className="stack">Найти в недавней истории
+        <input className="field" placeholder="Номер, машина, дата" value={search} onChange={e=>setSearch(e.target.value)}/>
+      </label>
+      <label className="stack">Статус
+        <select className="field" value={state} onChange={e=>setState(e.target.value)}>
+          <option value="all">Все</option><option value="completed">Завершено</option><option value="cancelled">Отменено</option><option value="other">Другие исходы</option>
+        </select>
+      </label>
+      {loading&&<Loading/>}{error&&<div role="alert" className="stack"><span>Не удалось загрузить историю СТО: {error}</span><button className="btn ghost small" onClick={reload}>Повторить загрузку СТО</button></div>}
+      {!filtered.length&&!loading&&!error&&<div className="empty">{search||state!=='all'?'По фильтру в загруженной истории ничего нет':'В загруженной истории пока нет завершённых задач.'}</div>}
+      <span className="note">Поиск по загруженной истории, не по всем старым заявкам. Сортировка по завершению, если дата известна.</span>
+      {filtered.map((g) => {
+        if(!g.orders.length){
+          const x=g.bookings[0];
+          return <div key={x.id} className="stack"><BookingList rows={[x]}/><span className="note">Создана: {fmtTime(x.createdAt)}{x.closedAt?' · Завершена: '+fmtTime(x.closedAt):x.lastChangedAt?' · Обновлена: '+fmtTime(x.lastChangedAt):''}</span></div>;
+        }
         const first = g.orders[0];
         const total = g.orders.reduce((a, o) => a + sum(o), 0) + g.bookings.reduce((a, x) => a + (x.status === 'closed' ? x.toPay ?? 0 : 0), 0);
         const steps = g.orders.length + g.bookings.length;
         const title = first.problem ? (SYMPTOMS.find((p) => p.id === first.problem)?.name ?? first.description) : first.description || SERVICES[first.service]?.name;
         if (steps === 1) return (
           <a key={first.id} href={`#/order/${first.id}`} className="list-item">
-            <div className="stack" style={{ gap: 2 }}><b>{title || `№${first.number}`}</b><span className="note">№{first.number} · {SERVICES[first.service]?.name} · {fmtTime(first.created_at)}{total ? ` · ${rub(total)}` : ''}</span></div>
+            <div className="stack" style={{ gap: 2 }}><b>{title || `№${first.number}`}</b><span className="note">№{first.number} · {SERVICES[first.service]?.name} · Создана: {fmtTime(first.created_at)}{first.completed_at||first.cancelled_at?' · Завершена: '+fmtTime(first.completed_at??first.cancelled_at):''}{total ? ` · ${rub(total)}` : ''}</span></div>
             <span className={`pill ${STATUS[first.status]?.tone}`}>{STATUS[first.status]?.name}</span>
           </a>
         );
         return (
           <div key={first.id} className="card">
             <div className="between"><b>{title || 'Задача'}</b>{total > 0 && <span className="pill">{rub(total)}</span>}</div>
-            <span className="note">{fmtTime(first.created_at)} · {steps} шага</span>
+            <span className="note">Создана: {fmtTime(first.created_at)} · {steps} шага</span>
             <ol className="tl">
               {g.orders.map((o) => (
                 <li key={o.id}><i className={o.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${o.id}`}><b>{SERVICES[o.service]?.name ?? o.service}</b></a>
-                  <small>№{o.number} · {STATUS[o.status]?.name}{sum(o) ? ` · ${rub(sum(o))}` : ''}</small></li>
+                  <small>№{o.number} · {STATUS[o.status]?.name}{o.completed_at||o.cancelled_at?' · '+fmtTime(o.completed_at??o.cancelled_at):''}{sum(o) ? ` · ${rub(sum(o))}` : ''}</small></li>
               ))}
               {g.bookings.map((x) => (
                 <li key={x.id}><i className={x.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${x.id}`}><b>Ремонт на рембазе «{x.center.name}»</b></a>
@@ -1858,7 +1886,7 @@ function TaskArchive({ orders }: { orders: any[] }) {
           </div>
         );
       })}
-      {loose.length > 0 && <BookingRows live={false} />}
+      
     </div>
   );
 }
