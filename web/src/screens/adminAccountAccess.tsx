@@ -172,7 +172,7 @@ export function AdminAccountAccess() {
         <label><input type="radio" name="insurer-registration-mode" checked={insurerMode==='invite'} onChange={()=>setInsurerMode('invite')}/> Приглашение для закреплённого номера</label>
         <label><input type="radio" name="insurer-registration-mode" checked={insurerMode==='sms'} onChange={()=>setInsurerMode('sms')}/> Обычная регистрация через SMS (не закреплённый номер)</label>
       </fieldset>}
-      {registrationUncertain&&<div className="stack"><a href="#/admin/section/access" className="note">Сверьте аккаунт в реестре участников перед повтором.</a><button type="button" className="btn ghost" disabled={busy} onClick={()=>{if(window.confirm('Вы проверили реестр и действующие приглашения?')){setRegistrationUncertain(false);setError('');}}}>Я сверил результат</button></div>}
+      {registrationUncertain&&<div className="stack"><a href="#/admin/section/registry" className="note">Сверьте аккаунт в реестре участников перед повтором.</a><button type="button" className="btn ghost" disabled={busy} onClick={()=>{if(window.confirm('Вы проверили реестр и действующие приглашения?')){setRegistrationUncertain(false);setError('');}}}>Я сверил результат</button></div>}
       {manualMode&&!created&&<button className="btn" type="button" disabled={busy||!currentDraft||registrationUncertain||!!roleError||!normalized||reason.trim().length<10}
         onClick={createAccount}>Создать учётную запись</button>}
       {soleInsurer&&insurerMode==='invite'&&<div className="card stack">

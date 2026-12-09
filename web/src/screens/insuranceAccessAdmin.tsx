@@ -15,21 +15,22 @@ export function InsuranceAccessAdmin() {
   const state=useAdminScopedResource<InsuranceAccess>('/api/admin/insurance-access',scope,admin);
   const {busy,run}=useAction();
   const [toggleError,setToggleError]=useState(''),[checking,setChecking]=useState(false),[needsRead,setNeedsRead]=useState(false),[notice,setNotice]=useState('');
+  const [checked,setChecked]=useState<{scope:string;value:InsuranceAccess}|null>(null);
   const lock=useRef(false),request=useRef(0);
-  useEffect(()=>{request.current++;lock.current=false;setToggleError('');setChecking(false);setNeedsRead(false);setNotice('');return ()=>{request.current++;};},[scope,admin]);
+  useEffect(()=>{request.current++;lock.current=false;setToggleError('');setChecking(false);setNeedsRead(false);setNotice('');setChecked(null);return ()=>{request.current++;};},[scope,admin]);
   async function verify(expected?:boolean){
     if(!admin||lock.current)return;
     const n=++request.current,startedAs=scope;lock.current=true;setChecking(true);setNotice('');
     try{const x=await get<unknown>('/api/admin/insurance-access');if(request.current!==n||latestScope.current!==startedAs)return;
       if(!validInsuranceAccess(x))throw Error();
+      setChecked({scope:startedAs,value:x});
       if(expected!==undefined&&x.registrationOpen!==expected){setToggleError('Ответ записи и актуальная настройка различаются. Сверьте допуск перед новым изменением.');setNeedsRead(true);}
       else{setNeedsRead(false);setToggleError('');setNotice(expected===undefined?'Действующий допуск сверён.':'Изменение подтверждено повторным чтением.');}
-      state.reload();
     }catch{if(request.current===n&&latestScope.current===startedAs){setNeedsRead(true);setToggleError('Не удалось сверить допуск. Повторите только чтение.');}}
     finally{if(request.current===n&&latestScope.current===startedAs){lock.current=false;setChecking(false);}}
   }
 
-  const value=state.data;
+  const value=checked?.scope===scope?checked.value:state.data;
   const valid=validInsuranceAccess(value);
   if(!admin)return <section className="card stack">
     <b>Страховые партнёры</b><p role="alert">Управление допуском страховых агентов доступно только администратору.</p>
