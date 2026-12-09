@@ -200,6 +200,28 @@ try {
         !near(art.coverage.x,986)||!near(art.coverage.y,96))
        throw Error('1536x864 approved 617.png geometry regressed: '+JSON.stringify(art));
    }
+   // #432 HOME-02/03/04/05: validate map crop, independent labels and real click hit-testing on short PCs.
+   const mapGeometry=await page.locator('.owner20-map-shape').evaluate(el=>{
+     const source=el.querySelector('.owner20-map-source'),tag=el.querySelector('.owner20-map-demo-tag'),label=el.querySelector('.owner20-map-expand-label');
+     const s=source.getBoundingClientRect(),t=tag.getBoundingClientRect(),l=label.getBoundingClientRect(),r=el.getBoundingClientRect();
+     const overlap=t.left<l.right&&t.right>l.left&&t.top<l.bottom&&t.bottom>l.top;
+     return {ratio:s.width/s.height,contained:s.left>=r.left-1&&s.right<=r.right+1,overlap};
+   });
+   if(!mapGeometry.contained||Math.abs(mapGeometry.ratio-332/165)>.03||mapGeometry.overlap)
+     throw Error(width+': HOME map geometry '+JSON.stringify(mapGeometry));
+   if(!await page.locator('.owner20-feature-inspection .owner20-feature-cta').getByText(/Войти для записи/).count())
+     throw Error(width+': inspection entry must explain sign-in');
+   if([900,1024,1280].includes(width)){
+     const prior=page.viewportSize();
+     await page.setViewportSize({width,height:width===1024?600:width===900?700:720});
+     const hit=await page.locator('.owner20-feature-inspection').evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       const x=Math.min(innerWidth-2,r.right-8),y=Math.min(innerHeight-2,r.bottom-8);
+       return {inViewport:y>=r.top&&y<r.bottom,hit:el.contains(document.elementFromPoint(x,y)),dock:getComputedStyle(document.querySelector('.trakbot-dock')).position};
+     });
+     if(hit.dock!=='relative'||(hit.inViewport&&!hit.hit))throw Error(width+': dock obscures inspection '+JSON.stringify(hit));
+     await page.setViewportSize(prior);
+   }
    await page.screenshot({path:'e2e/shots/owner20-pc/home-'+width+'.png',fullPage:true,animations:'disabled'});
    // The approved 617 compact Russia graphic remains intact. The owner has
    // separately approved a real ~70% partner-network modal. Test actual

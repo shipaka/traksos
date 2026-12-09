@@ -83,6 +83,7 @@ function DocumentsAccount({scope,token,reloadMe}:{scope:string;token:string;relo
 }
 
 function DocRow({r,token,busy,upload}:{r:any;token:string;busy:boolean;upload:(kind:string,f:File)=>Promise<void>}) {
+  const picker=useRef<HTMLInputElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [photoState, setPhotoState] = useState<'idle'|'loading'|'ready'|'error'>('idle');
   const [attempt, setAttempt] = useState(0);
@@ -132,16 +133,19 @@ function DocRow({r,token,busy,upload}:{r:any;token:string;busy:boolean;upload:(k
       </div>}
       {src && photoState === 'ready' && <img src={src} alt={r.name} onError={()=>setPhotoState('error')} style={{ width: '100%', maxHeight: 220, objectFit: 'contain', borderRadius: 12 }} />}
       {status !== 'approved' && (
-        <label className="btn ghost" style={{ cursor: 'pointer' }}>
-          {busy ? 'Загружаю…' : r.doc ? 'Переснять' : 'Снять'}
-          <input type="file" accept="image/*" capture={r.camera} hidden disabled={busy} onChange={(e) => {
+        <>
+          <button type="button" className="btn ghost" disabled={busy} aria-label={(r.doc?'Переснять: ':'Снять: ')+r.name}
+            onClick={()=>{if(!busy&&getToken()===token)picker.current?.click();}}>
+            {busy ? 'Загружаю…' : r.doc ? 'Переснять' : 'Снять'}
+          </button>
+          <input ref={picker} type="file" accept="image/*" capture={r.camera} hidden disabled={busy} onChange={(e) => {
             const file = e.currentTarget.files?.[0];
             // Selecting the same photo after a failed upload must trigger change again.
             // Clear only the input value; the captured File remains valid for compression.
             e.currentTarget.value = '';
             if(file)void upload(r.kind,file);
           }} />
-        </label>
+        </>
       )}
     </div>
   );

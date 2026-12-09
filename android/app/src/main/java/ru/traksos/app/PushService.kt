@@ -3,6 +3,8 @@ package ru.traksos.app
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.Uri
+import java.util.UUID
 import androidx.core.app.NotificationCompat
 import ru.rustore.sdk.pushclient.messaging.model.RemoteMessage
 import ru.rustore.sdk.pushclient.messaging.service.RuStoreMessagingService
@@ -30,13 +32,20 @@ class PushService : RuStoreMessagingService() {
     }
 
     private fun showNormal(data: Map<String, String>) {
-        val orderId = data["orderId"]
+        val path = NormalPushRoute.destination(data)
+        // Each received normal notification has its own identity. An unrelated
+        // support/delivery event must not replace another notification or its tap.
+        // No provider event ID is required; duplicate deliveries are not deduped.
+        val notificationKey = UUID.randomUUID().toString()
         val open = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            if (orderId != null) putExtra(MainActivity.EXTRA_PATH, "order/$orderId")
+            putExtra(MainActivity.EXTRA_PATH, path)
+            // PendingIntent equality ignores extras, so use a unique data URI
+            // containing no account, order or message data.
+            this.data = Uri.parse("traksos-notification://open/$notificationKey")
         }
-        val pi = PendingIntent.getActivity(this, (orderId ?: "main").hashCode(), open,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val pi = PendingIntent.getActivity(this, 0, open,
+            PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(this, TrakSosApp.CHANNEL_GENERAL)
             .setSmallIcon(R.drawable.ic_notify)
             .setColor(getColor(R.color.accent))
@@ -46,6 +55,6 @@ class PushService : RuStoreMessagingService() {
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()
-        getSystemService(NotificationManager::class.java).notify((orderId ?: "x").hashCode(), n)
+        getSystemService(NotificationManager::class.java).notify("normal:$notificationKey", 0, n)
     }
 }

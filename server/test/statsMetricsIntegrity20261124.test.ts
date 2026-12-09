@@ -84,12 +84,20 @@ test('admin live orders prioritize SOS and show newest working orders first',
       const id=created.order.id as string;
       ids.push(id);
       await t.db.query(`update orders set status='searching',is_sos=$2,
-        created_at=now()-$3::int*interval '1 minute' where id=$1`,
+        created_at=now()-$3::int*interval '1 minute',dispatch_started_at=now() where id=$1`,
         [id,i===1,[120,10,5][i]]);
     }
     const list=ok(await t.api('GET','/api/admin/live',undefined,admin.token));
     assert.deepEqual(list.slice(0,3).map((x:any)=>x.id),[ids[1],ids[2],ids[0]],
-      'highest priority first; newer orders before older within that priority');
+      'SOS and newer orders first when none needs attention');
+    await t.db.query("update orders set dispatch_started_at=now()-interval '2 hours' where id=$1",[ids[0]]);
+    const priority=ok(await t.api('GET','/api/admin/live',undefined,admin.token));
+    assert.equal(priority[0].id,ids[0],'known overdue stage outranks ordinary SOS before limit');
+    assert.ok(priority[0].active_total>=3);
+    assert.ok(priority[0].dispatch_started_at);
+    await t.db.query('update orders set case_root_id=$1 where id=$2',[ids[0],ids[2]]);
+    const linked=ok(await t.api('GET','/api/admin/live',undefined,admin.token));
+    assert.equal(linked.find((o:any)=>o.id===ids[2]).case_root_id,ids[0]);
   }finally{await t.close();}
 });
 

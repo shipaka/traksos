@@ -26,3 +26,26 @@ test('uses bound parameters and only approved current revisions appear',async()=
   assert.equal(result.records[0].code,'001');
   assert.deepEqual(calls[0][1],['driver','001']);
 });
+
+test('validates explicit vehicle year and variant without widening code-only lookup',()=>{
+  for(const q of ['code=001&year=2023','kind=truck&make=A&model=B&year=9999','kind=truck&make=A&model=B&year=2023&year=2024'])
+    assert.throws(()=>parseDtcSearch(new URLSearchParams(q),['driver']),{status:400});
+  assert.deepEqual(parseDtcSearch(new URLSearchParams('kind=truck&make=A&model=B&year=2023&generation=G&variant=V'),['driver']).scope.vehicle,
+    {kind:'truck',make:'A',model:'B',year:2023,generation:'G',variant:'V'});
+});
+
+test('year and ECU variant must match one published association, not two different rows',async()=>{
+  const associations:DtcContent['applicability']=[
+    {id:'old',vehicle_kind:'truck',vehicle_make:'TEST',vehicle_model:'T1',generation:'G1',year_from:2018,year_to:2022,component_variant:'A',system_name:'EBS',evidence_url:'https://example.invalid/old'},
+    {id:'new',vehicle_kind:'truck',vehicle_make:'TEST',vehicle_model:'T1',generation:'G2',year_from:2023,year_to:2026,component_variant:'B',system_name:'ECAS',evidence_url:'https://example.invalid/new'},
+  ];
+  const content={...d,applicability:associations};
+  const rows=associations.map(a=>({...content,...a,applicability_id:a.id,content_sha256:dtcRevision(content),audience:'driver',permission_basis:'test'}));
+  const db={query:async()=>rows} as unknown as Queryable;
+  const query=(extra:string)=>new URLSearchParams('kind=truck&make=TEST&model=T1&year=2023&'+extra);
+  assert.equal((await searchTechBaseDtc(db,['driver'],query('variant=A'))).total,0);
+  const match=await searchTechBaseDtc(db,['driver'],query('generation=G2&variant=B'));
+  assert.equal(match.total,1);
+  assert.equal(match.groups[0].system,'ECAS');
+  assert.equal(match.records[0].revision,dtcRevision(content));
+});
