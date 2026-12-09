@@ -88,7 +88,8 @@
       "description": "Недостоверная температура выпуска после DPR, датчик 5",
       "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10153283-9999.pdf",
       "locator": "4-1268–1269",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -99,7 +100,8 @@
       "description": "Контроль эффективности SCR: признаки отсутствующего катализатора; возможны и другие причины",
       "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10156477-0001.pdf",
       "locator": "4-1360–1361",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -110,7 +112,8 @@
       "description": "Первый канал педали акселератора: сигнал выше диапазона",
       "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10145230-9999.pdf",
       "locator": "PDF p.3, J08E page",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -121,7 +124,8 @@
       "description": "Нарушение работы горного тормоза; возможно заедание заслонки",
       "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10159331-0001.pdf",
       "locator": "4-90",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -132,7 +136,8 @@
       "description": "Недостаточная тепловая эффективность окислительного катализатора ATC",
       "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10159331-0001.pdf",
       "locator": "4-486",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -143,7 +148,8 @@
       "description": "Нарушение штатного процесса ручной регенерации DPR",
       "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10159331-0001.pdf",
       "locator": "4-1228",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -154,7 +160,8 @@
       "description": "Избыточное накопленное количество дополнительного впрыска топлива",
       "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10159331-0001.pdf",
       "locator": "4-1290",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     }
   ],
   "measurement_observations": [
