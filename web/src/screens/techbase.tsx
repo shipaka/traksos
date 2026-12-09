@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
+import {catalogYearGroup,type TechScope} from './techBaseSearchPresentation20261209.ts';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
@@ -58,6 +59,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         // verified manufacturer catalog.
         if(!data || !Array.isArray(data.documents) || !Array.isArray(data.audiences))
           throw new Error('invalid_techbase');
+        if(!data.audiences.includes(audience)){setError('Этот раздел ТехБазы недоступен для текущей роли.');return;}
         setPayload(data);
       }})
       .catch(() => { if(active) setError('Не удалось получить каталог. Проверьте подключение и права доступа.'); });
@@ -122,11 +124,19 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
   const docs=matchingScope.filter(d=>!system||d.system===system);
-  const groups = [...new Set(docs.map(d=>d.system))].sort().map(name => ({name,entries:docs.filter(d=>d.system===name)}));
+  const knownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='confirmed');
+  const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
+  const groups = [...new Set(knownDocs.map(d=>d.system))].sort().map(name => ({name,entries:knownDocs.filter(d=>d.system===name)}));
+  if(unknownDocs.length)groups.push({name:'Год применимости не подтверждён',entries:unknownDocs});
   const clearVehicle=()=>{setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
   const resetFilters=()=>{clearVehicle();setKind('all');setDocumentType('');setQuery('');};
   const dtcKind=kind==='component'?'component':kind==='trailer'?'trailer':'truck';
   const canSeeMaster = !!payload?.audiences.includes('master');
+  const updateCodeScope=(scope:TechScope)=>{setVehicleId('');setKind(scope.kind);setMake(scope.make);setModel(scope.model);setYear(scope.year);setSystem('');};
+  const codeOptions=(nextKind:TechScope['kind'],nextMake:string)=>{
+    const matching=(payload?.documents??[]).filter(d=>d.kind===nextKind);
+    return {makes:[...new Set(matching.map(d=>d.vehicleMake||d.componentMake||'').filter(Boolean))].sort(),models:[...new Set(matching.filter(d=>!nextMake||makeKey(d.vehicleMake||d.componentMake||'')===makeKey(nextMake)).flatMap(d=>d.models))].sort()};
+  };
 
   return <main className="techbase-page">
     <section className="techbase-hero">
@@ -159,7 +169,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </label>}
       <div className="grid2">
         <label className="stack"><b>Раздел техники</b>
-          <select className="field" value={kind} onChange={e=>{const next=e.target.value as typeof kind;setKind(next);setSystem('');if((chosen&&next!=='truck')||next==='component'||kind==='component')clearVehicle();}}>
+          <select className="field" value={kind} onChange={e=>{const next=e.target.value as typeof kind;setKind(next);setSystem('');if(next!==kind&&next!=='all'&&(kind!=='all'||chosen&&next!=='truck'))clearVehicle();}}>
             {Object.entries(KIND_LABELS).map(([v,n])=><option key={v} value={v}>{n}</option>)}
           </select>
         </label>
@@ -213,6 +223,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     {!payload && !error && <div className="card" role="status">Загружаем каталог производителя…</div>}
     {payload && <div className="stack">
       <div className="between"><h2>Материалы</h2><span className="pill">{docs.length} найдено</span></div>
+      {selectedYear&&unknownDocs.length>0&&<p className="note">По указанному году: {knownDocs.length} с указанным диапазоном · {unknownDocs.length} с неполным или неизвестным диапазоном. Применимость последних нужно проверить отдельно.</p>}
       {docs.length===0 && <div className="card stack">
         <p>Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.</p>
         {system&&<button type="button" className="btn ghost small" onClick={()=>setSystem('')}>Снять фильтр системы</button>}
@@ -236,9 +247,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     </div>}
     </div>
     <div hidden={view!=='codes'}>
-      {payload?.audiences.includes(audience) ? <TechBaseDtc key={JSON.stringify([me?.id,audience,vehicleId,dtcKind,canonicalMake,selectedModel,selectedYear])}
-        audience={audience} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind} /> :
-        <p role="status">{error?'Каталог недоступен. Повторите загрузку в разделе «Материалы».':'Проверяем доступ к ТехБазе…'}</p>}
+      {payload?.audiences.includes(audience) ? <TechBaseDtc key={JSON.stringify([me?.id,audience])}
+        audience={audience} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
+        scope={{kind:dtcKind,make:selectedMake,model:selectedModel,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :
+        error?<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>Повторить загрузку каталога</button></div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
     </div>
     <div className="techbase-footer-note">В этом разделе пока представлены справочные материалы и ссылки на источники, в том числе сторонние. TrakSOS не хранит копии без разрешения и не подтверждает применимость автоматически. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>
   </main>;
