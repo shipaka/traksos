@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { prepareEditorialPacket } from '../src/domain/sharedDtcEditorial.ts';
+const read=(p:string)=>readFileSync(new URL('../data/'+p,import.meta.url),'utf8');
+const packageNames=['allison-3000-4000-gen4.json','allison-3000-4000-gen5-6.json','isuzu-n-4hk1-denso-2011.json','isuzu-n-series-4hk1-na.json','iveco-eurocargo-edc7-sw33-r3.json'];
+const packages=new Map(packageNames.map(n=>[n,read('dtc-candidates/'+n)]));
+const prep=(n:string)=>prepareEditorialPacket(JSON.parse(read('dtc-editorial/'+n)),packages);
+test('109 editorial cards bind to distinct existing canonical identities, without creating new codes',()=>{
+  const allison=prep('allison-3000-4000-cards.json');
+  const isuzu=prep('isuzu-4hk1-cards.json');
+  const iveco=prep('iveco-eurocargo-edc7-cards.json');
+  const all=[...allison,...isuzu,...iveco];
+  assert.deepEqual([allison.length,isuzu.length,iveco.length],[16,33,60]);
+  assert.equal(new Set(all.map(x=>x.canonicalId)).size,109);
+  assert.equal(new Set(all.map(x=>x.candidateId)).size,109);
+  assert.ok(all.every(x=>!x.publicationReady&&x.rightsConfirmationRequired&&x.publicationAudience==='master'));
+  assert.ok(iveco.every(x=>x.reviewDraft.editorial.ru.scope.includes('мигающий код')));
+  assert.ok(iveco.every(x=>x.reviewDraft.editorial.ru.meaning.includes('Вид электрического или механического отказа отдельно не установлен')));
+  assert.ok(iveco.every(x=>x.reviewDraft.editorial.ru.measurements===null&&x.reviewDraft.editorial.ru.wiring===null));
+  assert.equal(isuzu.filter(x=>x.reviewDraft.editorial.ru.scope.includes('североамериканская')).length,9);
+  assert.equal(isuzu.filter(x=>x.reviewDraft.editorial.ru.meaning.includes('Самостоятельная точная расшифровка')).length,5);
+  assert.ok(isuzu.find(x=>JSON.parse(x.canonicalId)[3]==='P0264')?.reviewDraft.titleRu.includes('4'));
+});
