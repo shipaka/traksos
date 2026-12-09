@@ -24,6 +24,8 @@ const api=`
  export function rub(v){return Math.round((v??0)/100)+' ₽';}
  export function fmtTime(v){return String(v??'');}
  export function fmtPhone(v){return String(v??'');}
+ // Synthetic session identity changes with the selected account; no real token or write.
+ export function getToken(){return window.__clientMock.user?.id ?? null;}
  export function setToken(){}
  export function disconnectWs(){}
 `;
