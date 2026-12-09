@@ -41,6 +41,8 @@ export function OrderPhotoCapture({orderId,reviewOnly=false}:{
   orderId:string;reviewOnly?:boolean;
 }){
   const [busy,setBusy]=useState(false);
+  const [recovery,setRecovery]=useState<{dataUrl:string;checked:boolean}|null>(null);
+  const [uploadError,setUploadError]=useState('');
   const input=useRef<HTMLInputElement>(null);
   const toast=useToast();
   const pending=useRef<{token:string}|null>(null);
@@ -50,6 +52,7 @@ export function OrderPhotoCapture({orderId,reviewOnly=false}:{
     const invalidate=()=>{
       pending.current=null;
       setBusy(false);
+      setRecovery(null);setUploadError('');
       if(input.current)input.current.value='';
     };
     invalidate();
@@ -61,24 +64,46 @@ export function OrderPhotoCapture({orderId,reviewOnly=false}:{
       window.removeEventListener('traksos-auth-expired',invalidate);
     };
   },[orderId,reviewOnly]);
-  const upload=async(file?:File)=>{
-    if(!file || pending.current || reviewOnly)return;
+  const upload=async(file?:File,exactData?:string)=>{
+    if((!file&&!exactData) || pending.current || reviewOnly)return;
     const uploadToken=getToken();
     if(!uploadToken){toast('Войдите в аккаунт перед отправкой фото');return;}
     const request={token:uploadToken};
     pending.current=request;
     const current=()=>pending.current===request && getToken()===request.token;
-    setBusy(true);
+    setBusy(true);setUploadError('');
+    let dataUrl=exactData;
     try{
-      const dataUrl=await safeJpeg(file);
+      if(!dataUrl&&file)dataUrl=await safeJpeg(file);
+      if(!dataUrl)return;
       // A delayed JPEG must never be sent after changing order/account or
       // closing the capture. The check is immediately before POST dispatch.
       if(!current())return;
       await post('/api/orders/'+encodeURIComponent(orderId)+'/photos',{dataUrl});
       if(!current())return;
       window.dispatchEvent(new CustomEvent('traksos-photo-added',{detail:{orderId}}));
+      setRecovery(null);
       toast('Фото прикреплено к заявке');
-    }catch(e){if(current())toast(e instanceof Error?e.message:'Не удалось загрузить фото')}
+    }catch(e){
+      if(current()){
+        setUploadError(dataUrl?'Отправка не подтверждена. Проверяем список фотографий; не выбирайте снимок повторно.':e instanceof Error?e.message:'Не удалось подготовить фото');
+        if(dataUrl){
+          const exact=dataUrl;
+          setRecovery({dataUrl:exact,checked:false});
+          try{
+            const rows=await get('/api/orders/'+encodeURIComponent(orderId)+'/photos');
+            if(!Array.isArray(rows))throw new Error('Некорректный список');
+            if(current()){
+              setRecovery({dataUrl:exact,checked:true});
+              setUploadError('Список проверен, но по метаданным нельзя точно определить отправленный снимок. Можно повторить тот же файл без дубля.');
+              window.dispatchEvent(new CustomEvent('traksos-photo-added',{detail:{orderId}}));
+            }
+          }catch{
+            if(current())setUploadError('Не удалось проверить фотографии. Проверьте соединение и повторите проверку.');
+          }
+        }
+      }
+    }
     finally{
       // A stale request cannot unlock a newer upload or clear its file.
       if(pending.current===request){
@@ -94,13 +119,35 @@ export function OrderPhotoCapture({orderId,reviewOnly=false}:{
     aria-label="Фото заявки — только демонстрация, загрузка недоступна">
     <NavGlyph glyph="camera"/><span>Фото</span>
   </span>;
-  return <label className={'and19-photo-capture'+(busy?' is-busy':'')}
+  const checkRecovery=async()=>{
+    if(!recovery||pending.current)return;
+    const token=getToken();if(!token)return;
+    const request={token};pending.current=request;setBusy(true);
+    const current=()=>pending.current===request&&getToken()===token;
+    try{
+      const rows=await get('/api/orders/'+encodeURIComponent(orderId)+'/photos');
+      if(!Array.isArray(rows))throw new Error('Некорректный список');
+      if(current()){
+        setRecovery({...recovery,checked:true});
+        setUploadError('Список проверен. Точный результат неизвестен; повтор того же файла защищён от дубля.');
+        window.dispatchEvent(new CustomEvent('traksos-photo-added',{detail:{orderId}}));
+      }
+    }catch{if(current()){setRecovery({...recovery,checked:false});setUploadError('Не удалось проверить фотографии. Повторите проверку после восстановления связи.');}}
+    finally{if(pending.current===request){pending.current=null;setBusy(false);}}
+  };
+  return <><label className={'and19-photo-capture'+(busy?' is-busy':'')}
     aria-label="Прикрепить реальное фото к текущей заявке">
     <NavGlyph glyph="camera"/><span>{busy?'Загрузка…':'Фото'}</span>
     <input ref={input} type="file" accept="image/jpeg,image/png,image/webp"
-      capture="environment" disabled={busy}
+      capture="environment" disabled={busy||!!recovery}
       onChange={event=>{void upload(event.currentTarget.files?.[0]);}}/>
-  </label>;
+  </label>
+  {uploadError&&<span role="status" className="note">{uploadError}</span>}
+  {recovery&&<div className="stack">
+    <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void checkRecovery()}>Проверить фотографии</button>
+    <button type="button" className="btn ghost small" disabled={busy||!recovery.checked} onClick={()=>void upload(undefined,recovery.dataUrl)}>Повторить тот же снимок</button>
+    <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setRecovery(null);setUploadError('Снимок удалён только из локального черновика. Проверьте галерею заявки.')}}>Отказаться от повтора</button>
+  </div>}</>;
 }
 
 function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
@@ -204,7 +251,8 @@ export function OrderPhotoGallery({orderId}:{orderId:string}){
     <button type="button" className="btn secondary" disabled={retrying}
       onClick={()=>{void retry()}}>{retrying?'Проверяем…':'Повторить загрузку'}</button>
   </section>;
-  if(!files.data?.length)return null;
+  if(!files.data)return <section className="tr-order-photo-gallery" aria-label="Фотографии ремонта" role="status"><h2>Фотографии ремонта</h2><p className="note">Загружаем фотографии заявки…</p></section>;
+  if(!files.data.length)return <section className="tr-order-photo-gallery" aria-label="Фотографии ремонта"><h2>Фотографии ремонта</h2><p className="note">В заявке пока нет фотографий.</p></section>;
   return <section className="tr-order-photo-gallery" aria-label="Реальные фотографии по заявке">
     <div className="between"><h2>Фотографии ремонта</h2>
       <span className="note">{files.data.length} шт.</span></div>

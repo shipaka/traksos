@@ -133,7 +133,7 @@ function ScopedFleet() {
         </button>
         {expandedCar===c.id&&<FleetVehicleDetails key={`${me?.id}:${c.id}`} car={c}/>}
         <div className="fleet-mobile-actions">
-          <button className="btn ghost small" type="button"
+          <button className="btn ghost small" type="button" aria-expanded={qrFor===c.id} aria-controls={'fleet-qr-'+c.id}
             onClick={()=>setQrFor(qrFor===c.id?null:c.id)}>{qrFor===c.id?'Скрыть QR':'QR-наклейка'}</button>
           <button className="btn ghost small" type="button" disabled={busy} onClick={async()=>{
             if(!confirm('Выпустить новую наклейку? Старая перестанет пускать, текущий водитель потеряет доступ.'))return;
@@ -142,7 +142,7 @@ function ScopedFleet() {
             if(r)f.setData(r);
           }}>Новая наклейка</button>
         </div>
-        {qrFor===c.id&&<Sticker car={c}/>}
+        <div id={'fleet-qr-'+c.id} hidden={qrFor!==c.id}>{qrFor===c.id&&<Sticker car={c}/>}</div>
       </article>)}
     </section>
     <details className="fleet-mobile-settings">
