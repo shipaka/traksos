@@ -8,7 +8,7 @@ import { formFrom, observationFrom, makeWrite, sheetRoot, localDateTime, outcome
   type MutationResult, type PhotoMeta } from './fleetDefectSheetModel.ts';
 
 const message=(e:unknown)=>e instanceof Error?e.message:'Не удалось выполнить операцию';
-const date=(v:string)=>new Date(v).toLocaleString('ru-RU');
+import { defectSheetDate as date, defectMileageError, defectDraftChanged, defectReceiptMatches } from './fleetDefectSheetPresentation20261209.ts';
 const authEvents=['traksos-auth-external-change','traksos-auth-expired'];
 const newId=()=>globalThis.crypto.randomUUID();
 
@@ -33,6 +33,7 @@ function ScopedPanel({vehicleId}:{vehicleId:string}){
 }
 function Workspace({vehicleId,token}:{vehicleId:string;token:string}){
   const [after,setAfter]=useState<string|null>(null);
+  const [previousPages,setPreviousPages]=useState<(string|null)[]>([]);
   const [selected,setSelected]=useState<string|null>(null);
   const [creating,setCreating]=useState(false);
   const sheets=usePrivateRead(()=>transport.list(vehicleId,after),vehicleId+':'+(after??'first'));
@@ -49,14 +50,15 @@ function Workspace({vehicleId,token}:{vehicleId:string;token:string}){
           {date(s.observed_at)} · {statusLabels[s.status]} · редакция {s.revision}
         </button>)}
         {!selected&&!creating&&<div className="row">
-          {after&&<button type="button" className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
+          {after&&<button type="button" className="btn ghost" onClick={()=>{setAfter(null);setPreviousPages([])}}>К первой странице</button>}
+          {previousPages.length>0&&<button type="button" className="btn ghost" onClick={()=>{setAfter(previousPages[previousPages.length-1]);setPreviousPages(p=>p.slice(0,-1))}}>Предыдущая страница</button>}
           {sheets.data.nextAfter&&<button type="button" className="btn ghost"
-            onClick={()=>setAfter(sheets.data!.nextAfter)}>Следующая страница</button>}
+            onClick={()=>{setPreviousPages(p=>[...p,after]);setAfter(sheets.data!.nextAfter)}}>Следующая страница</button>}
           <button type="button" className="btn" onClick={()=>setCreating(true)}>Новый осмотр</button>
         </div>}
       </>}
     {creating&&<Editor key="new" vehicleId={vehicleId} token={token} close={()=>setCreating(false)}
-      saved={r=>{setCreating(false);setSelected(r.sheetId);setAfter(null);void sheets.reload()}}/>}
+      saved={r=>{setCreating(false);setSelected(r.sheetId);setAfter(null);setPreviousPages([]);void sheets.reload()}}/>}
     {selected&&<Sheet key={selected} vehicleId={vehicleId} sheetId={selected} token={token}
       close={()=>setSelected(null)} changed={()=>void sheets.reload()}/>}
   </section>;
@@ -78,6 +80,8 @@ function Sheet({vehicleId,sheetId,token,close,changed}:{
       <div role="alert"><p>{history.error}</p><button className="btn ghost" type="button"
         onClick={()=>void history.reload()}>Повторить</button></div>:
       history.data&&<>
+        {history.data.items.length===0&&<p>{before===null?'История осмотра не получена.':'Более ранних редакций нет на этой странице.'}</p>}
+        {before===null&&!current&&<div role="alert" className="stack"><p>Последняя редакция не получена. Изменения и подтверждение недоступны до сверки.</p><button type="button" className="btn ghost" onClick={()=>void history.reload()}>Перечитать актуальную редакцию</button></div>}
         {history.data.items.map(item=><details key={item.revision} className="card stack" open={item===current}>
           <summary>Редакция {item.revision} · {statusLabels[item.status]} · {date(item.changedAt)}</summary>
           <RevisionView vehicleId={vehicleId} item={item} token={token}/>
@@ -100,20 +104,21 @@ function RevisionView({vehicleId,item,token}:{vehicleId:string;item:Revision;tok
   return <div className="stack">
     <p>{outcomeLabels[o.outcome]} · {date(o.observedAt)}</p>
     <p>Пробег: {o.odometerKm===undefined?'Не указан':o.odometerKm.toLocaleString('ru-RU')+' км'}</p>
-    <p className="note">Автор осмотра: {item.observedBy} · Автор редакции: {item.changedBy}</p>
+    <p className="note">Автор осмотра: имя недоступно · Автор редакции: имя недоступно</p>
     {o.note&&<p>{o.note}</p>}
     {o.defects.map(d=><article key={d.id} className="card stack">
       <b>{d.component}</b><p>{d.description}</p>
       {d.recommendedWork&&<p>Рекомендации: {d.recommendedWork}</p>}
       {d.photoIds.map(id=><PrivatePhoto key={id} vehicleId={vehicleId} sheetId={item.sheetId} photoId={id} token={token}/>)}
     </article>)}
-    {item.confirmation&&<p>Подтверждение: {item.confirmation.by} · {date(item.confirmation.at)} · {item.confirmation.note}</p>}
+    {item.confirmation&&<p>Подтверждение: имя автора недоступно · {date(item.confirmation.at)} · {item.confirmation.note}</p>}
   </div>;
 }
 function PrivatePhoto({vehicleId,sheetId,photoId,token}:{
   vehicleId:string;sheetId:string;photoId:string;token:string;
 }){
   const [show,setShow]=useState(false),[src,setSrc]=useState(''),[error,setError]=useState('');
+  const [attempt,setAttempt]=useState(0);
   useEffect(()=>{
     setSrc('');setError('');
     if(!show||getToken()!==token)return;
@@ -123,11 +128,12 @@ function PrivatePhoto({vehicleId,sheetId,photoId,token}:{
       url=result;setSrc(result);
     }).catch(e=>{if(!abort.signal.aborted&&getToken()===token)setError(message(e))});
     return()=>{abort.abort();if(url)URL.revokeObjectURL(url)};
-  },[show,vehicleId,sheetId,photoId,token]);
+  },[show,vehicleId,sheetId,photoId,token,attempt]);
   return <div className="stack">
     <button className="btn ghost small" type="button" onClick={()=>setShow(!show)}>{show?'Скрыть фото':'Открыть фото'}</button>
-    {show&&(src?<img src={src} alt="Фото дефекта" style={{width:'100%',maxWidth:420,height:'auto'}}/>:
-      <p role={error?'alert':'status'}>{error||'Загружаем фото…'}</p>)}
+    {show&&(error?<div className="stack"><p role="alert">{error}</p><button type="button" className="btn ghost small" onClick={()=>{setError('');setSrc('');setAttempt(v=>v+1)}}>Повторить загрузку фото</button></div>:
+      src?<img src={src} alt="Фото дефекта" onError={()=>setError('Фото не удалось открыть.')} style={{width:'100%',maxWidth:420,height:'auto'}}/>:
+      <p role="status">Загружаем фото…</p>)}
   </div>;
 }
 function Editor({vehicleId,token,previous,confirmationOnly=false,close,saved}:{
@@ -135,10 +141,14 @@ function Editor({vehicleId,token,previous,confirmationOnly=false,close,saved}:{
 }){
   const [form,setForm]=useState<FormObservation>(()=>previous?formFrom(previous.observation):
     {observedLocal:localDateTime(new Date().toISOString()),odometer:'',outcome:'incomplete',defects:[],note:''});
+  const initialForm=useRef(form);
   const [note,setNote]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const mileageError=defectMileageError(form.odometer);
   const [pending,setPending]=useState<WriteRequest|null>(null);
   const [photos,setPhotos]=useState<PhotoMeta[]>([]);
   const [photoError,setPhotoError]=useState('');
+  const photoReadSequence=useRef(0);
+  const [photoReading,setPhotoReading]=useState(false);
   const [conflicted,setConflicted]=useState(false);
   const active=useRef(true),lock=useRef(false);
   useLayoutEffect(()=>{active.current=true;return()=>{active.current=false}},[]);
@@ -147,12 +157,15 @@ function Editor({vehicleId,token,previous,confirmationOnly=false,close,saved}:{
   const root=sheetRoot(vehicleId)+(previous?'/'+encodeURIComponent(previous.sheetId):'');
   async function loadPhotos(){
     if(!canUpload||!previous||!live())return;
+    const sequence=++photoReadSequence.current;
+    setPhotoReading(true);
     try{
       const data=await transport.photos(vehicleId,previous.sheetId);
-      if(!live())return;
+      if(!live()||sequence!==photoReadSequence.current)return;
       if(data.latestRevision!==previous.revision){setPhotos([]);setConflicted(true);setError('Редакция изменилась. Закройте форму и обновите историю.');return}
       setPhotos(data.items);setPhotoError('');
-    }catch(e){if(live()){setPhotos([]);setPhotoError(message(e))}}
+    }catch(e){if(live()&&sequence===photoReadSequence.current){setPhotos([]);setPhotoError(message(e))}}
+    finally{if(live()&&sequence===photoReadSequence.current)setPhotoReading(false)}
   }
   useEffect(()=>{void loadPhotos()},[]);
   async function send(request:WriteRequest){
@@ -161,6 +174,10 @@ function Editor({vehicleId,token,previous,confirmationOnly=false,close,saved}:{
     try{
       const result:MutationResult=await transport.write(request);
       if(!live())return;
+      if(!defectReceiptMatches(result,vehicleId,previous,confirmationOnly)){
+        setError('Сервер не подтвердил ожидаемую редакцию ведомости. Повторите только тот же запрос для безопасной сверки.');
+        return;
+      }
       setPending(null);saved(result.item);
     }catch(e){
       if(!live())return;
@@ -173,7 +190,7 @@ function Editor({vehicleId,token,previous,confirmationOnly=false,close,saved}:{
     }finally{lock.current=false;if(live())setBusy(false)}
   }
   function submit(){
-    if(lock.current||pending||conflicted||!live())return;
+    if(lock.current||pending||conflicted||!live()||(!confirmationOnly&&mileageError))return;
     try{
       const fields=confirmationOnly?{expectedRevision:previous!.revision,note:note.trim()}:
         {observation:observationFrom(form),...(previous?{expectedRevision:previous.revision}:{})};
@@ -202,15 +219,28 @@ function Editor({vehicleId,token,previous,confirmationOnly=false,close,saved}:{
   return <form className="card stack" onSubmit={e=>{e.preventDefault();submit()}}>
     <h3>{confirmationOnly?'Подтверждение осмотра':previous?'Новая редакция':'Новый осмотр'}</h3>
     <fieldset disabled={disabled} className="stack" style={{border:0,padding:0,minWidth:0}}>
-      {confirmationOnly?<Field label="Основание подтверждения">
+      {confirmationOnly&&previous?<><div className="card stack">
+        <b>Подтверждаемая редакция {previous.revision}</b>
+        <span>{outcomeLabels[previous.observation.outcome]} · {date(previous.observation.observedAt)}</span>
+        <span>Пробег: {previous.observation.odometerKm===undefined?'Не указан':previous.observation.odometerKm.toLocaleString('ru-RU')+' км'} · Дефектов: {previous.observation.defects.length}</span>
+        {previous.observation.defects.map(d=><span key={d.id}>{d.component}: {d.description}</span>)}
+        <span className="note">Подтверждение фиксирует результаты осмотра, а не пригодность транспорта к эксплуатации.</span>
+      </div><Field label="Основание подтверждения">
         <textarea className="field" maxLength={2000} required value={note} onChange={e=>setNote(e.target.value)}/>
-      </Field>:<>
+      </Field></>:<>
         <Field label="Дата и время (местное время)"><input className="field" type="datetime-local" required
           value={form.observedLocal} onChange={e=>setForm({...form,observedLocal:e.target.value})}/></Field>
         <Field label="Пробег, км (если известен)"><input className="field" inputMode="numeric" value={form.odometer}
-          onChange={e=>setForm({...form,odometer:e.target.value})}/></Field>
+          aria-invalid={!!mileageError} aria-describedby={mileageError?'defect-mileage-error':undefined}
+          onChange={e=>setForm({...form,odometer:e.target.value})}/>{mileageError&&<span id="defect-mileage-error" role="alert" className="note">{mileageError}</span>}</Field>
         <Field label="Результат осмотра"><select className="field" value={form.outcome}
-          onChange={e=>setForm({...form,outcome:e.target.value as Outcome})}>
+          onChange={e=>{const outcome=e.target.value as Outcome;
+            if(outcome==='no_defects_observed'&&form.defects.length){
+              if(!window.confirm('Убрать все перечисленные дефекты из новой редакции? Предыдущие сохранённые редакции останутся без изменений.'))return;
+              setForm({...form,outcome,defects:[]});return;
+            }
+            setForm({...form,outcome});
+          }}>
           {Object.entries(outcomeLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}
         </select></Field>
         {form.defects.map(d=><article className="card stack" key={d.id}>
@@ -244,15 +274,15 @@ function Editor({vehicleId,token,previous,confirmationOnly=false,close,saved}:{
             {id:newId(),component:'',description:'',photoIds:[]}]}))}>Добавить дефект</button>}
         <Field label="Примечание"><textarea className="field" maxLength={2000} value={form.note}
           onChange={e=>setForm({...form,note:e.target.value})}/></Field>
-        {!canUpload&&<p className="note">Новые фото можно загрузить после сохранения черновика.</p>}
+        {!canUpload&&<p className="note">{previous?.status==='confirmed'?'Сначала сохраните следующую черновую редакцию, затем откройте её для добавления фото. Подтверждённая редакция не изменится.':'Новые фото можно загрузить после сохранения черновика.'}</p>}
       </>}
     </fieldset>
-    {photoError&&<p role="alert">{photoError}</p>}
+    {photoError&&<div className="stack"><p role="alert">{photoError}</p>{canUpload&&!conflicted&&<button type="button" className="btn ghost" disabled={busy||photoReading||!!pending} onClick={()=>void loadPhotos()}>Повторить загрузку списка фото</button>}</div>}
     {error&&<p role="alert">{error}</p>}
     {pending&&<p role="status">Результат отправки не подтверждён. Повтор использует тот же запрос.</p>}
     {pending&&!busy&&<button type="button" className="btn" onClick={()=>void send(pending)}>Повторить тот же запрос</button>}
-    {!pending&&<button type="submit" className="btn" disabled={disabled}>{busy?'Сохраняем…':confirmationOnly?'Подтвердить':'Сохранить черновик'}</button>}
-    <button type="button" className="btn ghost" disabled={busy||!!pending} onClick={close}>Закрыть без сохранения</button>
+    {!pending&&<button type="submit" className="btn" disabled={disabled||(!confirmationOnly&&!!mileageError)}>{busy?'Сохраняем…':confirmationOnly?'Подтвердить':'Сохранить черновик'}</button>}
+    <button type="button" className="btn ghost" disabled={busy||!!pending} onClick={()=>{if(!defectDraftChanged(initialForm.current,form,note,confirmationOnly)||window.confirm('Отбросить несохранённые изменения?'))close()}}>Закрыть без сохранения</button>
     {pending&&!busy&&<p className="note">Не создавайте новый осмотр, пока результат прежнего запроса не выяснен.</p>}
   </form>;
 }
