@@ -22,26 +22,59 @@ const ALLOW: [string, string, string][] = [
 const esc = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
 const stickerUrl = (code: string) => `${API_URL || location.origin}/#/qr/${code}`;
 
+// Limits are stored as integer kopecks, but the draft retains decimal input.
+function parseFleetLimit(raw:string,max:number):number|null {
+  if(raw.trim()==='')return null;
+  const normalized=raw.trim().replace(',','.');
+  if(!/^\d+(?:\.\d{1,2})?$/.test(normalized))throw Error('Введите рубли, не более двух знаков после запятой.');
+  const cents=Math.round(Number(normalized)*100);
+  if(!Number.isSafeInteger(cents)||cents<0||cents>max)throw Error('Допустимо от 0 до '+(max/100).toLocaleString('ru-RU')+' ₽.');
+  return cents;
+}
 export function Fleet() {
+  const {me}=useMe();
+  return <ScopedFleet key={me?.id??'signed-out'}/>;
+}
+function ScopedFleet() {
   const f = useLoad(() => get('/api/fleet'), [], (e) => e.type === 'order' || e.type === 'fleet');
   const { me, reload } = useMe();
   const { busy, run } = useAction();
   const [s, setS] = useState<any>(null);
+  const [baseline,setBaseline]=useState<any>(null);
+  const [limits,setLimits]=useState({perOrder:'',perMonth:''});
+  const [settingsMessage,setSettingsMessage]=useState('');
+  const [pdfMessage,setPdfMessage]=useState('');
   const [edo, setEdo] = useState({ edoOperator: '', edoId: '' });
   const [qrFor, setQrFor] = useState<string | null>(null);
   const [expandedCar, setExpandedCar] = useState<string | null>(null);
   useEffect(() => {
     if (!f.data || s) return;
-    setS(f.data.settings);
+    setS(f.data.settings);setBaseline(f.data.settings);
+    setLimits({perOrder:f.data.settings.perOrder==null?'':String(f.data.settings.perOrder/100),perMonth:f.data.settings.perMonth==null?'':String(f.data.settings.perMonth/100)});
     setEdo({ edoOperator: f.data.company.edoOperator ?? '', edoId: f.data.company.edoId ?? '' });
   }, [f.data]); // eslint-disable-line
   if (me?.owner_id) return <main><div className="empty">Парком управляет владелец машины.</div></main>;
-  if (!f.data || !s) return <main><Back to="garage" label="Гараж" /><Loading error={f.error} /></main>;
+  if (!f.data || !s) return <main><Back to="garage" label="Гараж" /><Loading error={f.error} />{f.error&&<button type="button" className="btn ghost" onClick={f.reload}>Повторить загрузку автопарка</button>}</main>;
   const d = f.data;
   const decide = async (id: string, approve: boolean) => { if (await run(() => post(`/api/orders/${id}/owner-decision`, { approve }), approve ? 'Подтверждено — ищем исполнителя' : 'Отклонено — водитель увидит в чате')) f.reload(); };
+  const parseLimit=(key:'perOrder'|'perMonth')=>{
+    try{return {value:parseFleetLimit(limits[key],key==='perOrder'?100_000_000:1_000_000_000),error:''};}
+    catch(e){return {value:null,error:(e as Error).message};}
+  };
+  const perOrder=parseLimit('perOrder'),perMonth=parseLimit('perMonth');
   async function save() {
-    const r = await run(() => put('/api/fleet', { mode: s.mode, perOrder: s.perOrder ?? null, perMonth: s.perMonth ?? null, allow: s.allow, edoPdfOnly: d.company.pdfOnly }), 'Сохранено');
-    if (r) f.setData(r);
+    if(!baseline||busy||perOrder.error||perMonth.error)return;
+    const body:Record<string,unknown>={};
+    if(s.mode!==baseline.mode)body.mode=s.mode;
+    if(perOrder.value!==(baseline.perOrder??null))body.perOrder=perOrder.value;
+    if(perMonth.value!==(baseline.perMonth??null))body.perMonth=perMonth.value;
+    const changedAllow=Object.fromEntries(ALLOW.filter(([k])=>s.allow[k]!==baseline.allow[k]).map(([k])=>[k,s.allow[k]]));
+    if(Object.keys(changedAllow).length)body.allow=changedAllow;
+    if(!Object.keys(body).length){setSettingsMessage('Нет изменённых параметров.');return;}
+    setSettingsMessage('');
+    const r = await run(() => put('/api/fleet',body), 'Сохранено');
+    if(r){f.setData(r);setS(r.settings);setBaseline(r.settings);setLimits({perOrder:r.settings.perOrder==null?'':String(r.settings.perOrder/100),perMonth:r.settings.perMonth==null?'':String(r.settings.perMonth/100)});setSettingsMessage('Изменённые параметры сохранены.');}
+    else setSettingsMessage('Сохранение не подтверждено. Черновик оставлен; сверяйте текущие данные перед повтором.');
   }
 
   // One approved fleet-management component for PC, Android and mobile web.
@@ -118,22 +151,23 @@ export function Fleet() {
         <strong>Кто подтверждает заявки</strong>
         <div className="fleet-mobile-actions">
           <button type="button" className="seg" aria-pressed={s.mode!=='approve'}
-            onClick={()=>setS({...s,mode:'limit'})}>Сам до лимита</button>
+            disabled={busy} onClick={()=>setS({...s,mode:'limit'})}>Сам до лимита</button>
           <button type="button" className="seg" aria-pressed={s.mode==='approve'}
-            onClick={()=>setS({...s,mode:'approve'})}>Всё через меня</button>
+            disabled={busy} onClick={()=>setS({...s,mode:'approve'})}>Всё через меня</button>
         </div>
         {s.mode!=='approve'?<div className="fleet-mobile-fields">
-          <Field label="На заказ"><RubInput value={s.perOrder??null} onChange={v=>setS({...s,perOrder:v})} placeholder="без лимита"/></Field>
-          <Field label="В месяц"><RubInput value={s.perMonth??null} onChange={v=>setS({...s,perMonth:v})} placeholder="без лимита"/></Field>
+          <Field label="На заказ, ₽" hint="До 1 000 000 ₽; пусто — без лимита."><input className="field" inputMode="decimal" disabled={busy} aria-invalid={!!perOrder.error} value={limits.perOrder} onChange={e=>setLimits(v=>({...v,perOrder:e.target.value}))} placeholder="без лимита"/>{perOrder.error&&<span role="alert">{perOrder.error}</span>}</Field>
+          <Field label="В месяц, ₽" hint="До 10 000 000 ₽; пусто — без лимита."><input className="field" inputMode="decimal" disabled={busy} aria-invalid={!!perMonth.error} value={limits.perMonth} onChange={e=>setLimits(v=>({...v,perMonth:e.target.value}))} placeholder="без лимита"/>{perMonth.error&&<span role="alert">{perMonth.error}</span>}</Field>
         </div>:<p>Заявки водителей поступают вам на подтверждение.</p>}
         <strong>Доступные услуги</strong>
         {ALLOW.map(([k,n,h])=><label className="fleet-mobile-permission" key={k}>
-          <input type="checkbox" checked={k==='insurance'||k==='inspection'?s.allow[k]===true:s.allow[k]!==false}
+          <input type="checkbox" disabled={busy} checked={k==='insurance'||k==='inspection'?s.allow[k]===true:s.allow[k]!==false}
             onChange={e=>setS({...s,allow:{...s.allow,[k]:e.target.checked}})}/>
           <span><strong>{n}</strong><small>{h}</small></span>
         </label>)}
         <p>Срочный SOS доступен водителю независимо от ограничений.</p>
-        <button className="btn" disabled={busy} onClick={save}>Сохранить настройки</button>
+        <button className="btn" disabled={busy||!!perOrder.error||!!perMonth.error} onClick={save}>Сохранить настройки</button>
+        {settingsMessage&&<p role="status">{settingsMessage}</p>}
       </div>
     </details>
     <details className="fleet-mobile-settings">
@@ -148,18 +182,26 @@ export function Fleet() {
       <summary>Документы и ЭДО <span aria-hidden="true">⌄</span></summary>
       <div className="fleet-mobile-settings-body">
         <div className="fleet-mobile-fields">
-          <Field label="Оператор"><input className="field" placeholder="СБИС, Диадок…"
+          <Field label="Оператор ЭДО" hint="Не более 50 символов"><input className="field" maxLength={50} placeholder="СБИС, Диадок…"
             value={edo.edoOperator} onChange={e=>setEdo({...edo,edoOperator:e.target.value})}/></Field>
-          <Field label="ID участника"><input className="field" placeholder="ID участника"
+          <Field label="ID участника" hint="Не более 100 символов"><input className="field" maxLength={100} placeholder="ID участника"
             value={edo.edoId} onChange={e=>setEdo({...edo,edoId:e.target.value})}/></Field>
         </div>
         <label className="fleet-mobile-permission">
-          <input type="checkbox" checked={d.company.pdfOnly} onChange={async e=>{
+          <input type="checkbox" disabled={busy} checked={d.company.pdfOnly} onChange={async e=>{
+            setPdfMessage('');
             const r=await run(()=>put('/api/fleet',{edoPdfOnly:e.target.checked}),'Сохранено');
-            if(r)f.setData(r);
+            if(r){f.setData(r);setPdfMessage('Настройка PDF сохранена.');}
+            else setPdfMessage('Изменение не подтверждено. Показано прежнее значение; проверьте его на сервере.');
           }}/><span><strong>Получать документы только в PDF</strong></span>
         </label>
-        <button className="btn ghost" disabled={busy} onClick={async()=>{
+        {pdfMessage&&<p role="status">{pdfMessage}</p>}
+        <button type="button" className="btn ghost small" disabled={busy} onClick={async()=>{
+          const current=await run(()=>get('/api/fleet'));
+          if(current){f.setData(current);setPdfMessage('Показана актуальная настройка PDF с сервера.');}
+          else setPdfMessage('Не удалось сверить настройку PDF. Попробуйте снова.');
+        }}>Проверить настройку PDF</button>
+        <button className="btn ghost" disabled={busy||edo.edoOperator.length>50||edo.edoId.length>100} onClick={async()=>{
           if(await run(()=>patch('/api/me',{edoOperator:edo.edoOperator||null,edoId:edo.edoId||null}),
             'ЭДО сохранено'))reload();
         }}>Сохранить ЭДО</button>
@@ -220,9 +262,11 @@ function FleetVehicleDetails({ car }: { car:any }) {
 function Sticker({ car }: { car: any }) {
   const url = stickerUrl(car.qrCode);
   const svg = qrSvg(url);
+  const [message,setMessage]=useState('');
   function print() {
+    setMessage('');
     const w = window.open('', '_blank');
-    if (!w) return;
+    if (!w){setMessage('Окно печати недоступно. Сохраните QR-код или откройте эту страницу в браузере для печати.');return;}
     w.document.write(`<!doctype html><meta charset="utf-8"><title>Наклейка TrakSOS</title><body style="font-family:sans-serif;text-align:center;padding:24px">
       <div style="max-width:320px;margin:auto;border:2px solid #000;border-radius:16px;padding:16px">
       <h2 style="margin:0 0 4px">TrakSOS — помощь на дороге</h2><div>${esc(car.brand)} ${esc(car.model)} · ${esc(car.plate)}</div>
@@ -236,8 +280,11 @@ function Sticker({ car }: { car: any }) {
       <span className="note" style={{ textAlign: 'center' }}>Водитель сканирует наклейку: с аккаунтом входит по паролю, без аккаунта регистрируется и подтверждает номер по SMS один раз. Затем нажимает «Я водитель этой машины», чтобы получить доступ. Предыдущий водитель теряет доступ.</span>
       <div className="grid2" style={{ width: '100%' }}>
         <button className="btn ghost small" onClick={print}>Распечатать</button>
-        <button className="btn ghost small" onClick={() => { navigator.clipboard?.writeText(url).catch(() => {}); }}>Скопировать ссылку</button>
+        <button className="btn ghost small" onClick={async () => {try{if(!navigator.clipboard)throw Error('clipboard');await navigator.clipboard.writeText(url);setMessage('Ссылка скопирована.');}catch{setMessage('Не удалось скопировать. Выделите ссылку вручную ниже.');}}}>Скопировать ссылку</button>
       </div>
+      {message&&<p role="status">{message}</p>}
+      <a className="btn ghost small" download="TrakSOS-QR.svg" href={'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}>Сохранить QR-код</a>
+      <Field label="Ссылка для водителя"><input className="field" readOnly value={url} onFocus={e=>e.target.select()}/></Field>
     </div>
   );
 }

@@ -1850,6 +1850,10 @@ export function createApp(d: Deps) {
   r.get('/api/admin/settings', ['admin'], () => settings.all());
   r.put('/api/admin/settings/:key', ['admin'], (c: AuthedCtx) => {
     if (!(c.params.key in defaultSettings)) throw notFound('Нет такой настройки');
+    if(c.params.key==='dispatch'&&c.body?.ringSeconds!==undefined&&(!Number.isSafeInteger(c.body.ringSeconds)||c.body.ringSeconds<1))
+      throw bad('invalid_ring_seconds','Длительность дозвона должна быть целым числом не менее 1 секунды');
+    if(c.params.key==='legal'&&c.body?.email!==undefined&&(typeof c.body.email!=='string'||(c.body.email!==''&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.body.email))))
+      throw bad('invalid_legal_email','Укажите корректный e-mail или оставьте поле пустым');
     if (c.params.key === 'dispatch' && c.body?.sosProgressive !== undefined) {
       const policy=parse(z.object({
         enabled:z.boolean(),
