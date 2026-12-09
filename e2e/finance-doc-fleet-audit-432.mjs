@@ -4,7 +4,8 @@ import {chromium} from 'playwright';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const stubs={
- '../api.ts':`export const getToken=()=>window.token;
+ '../api.ts':`export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
+ export const getToken=()=>window.token;
  export const get=()=>{throw Error('unexpected GET')};export const post=()=>{window.writes++;throw Error('unexpected POST')};`,
  './staffCabinetRefresh.tsx':`export const useStaffRead=()=>({data:{scopeId:'scope-A',items:[],nextCursor:null},loading:false,error:null,reload:async()=>{}});`,
  './fleetTaskReceiptStore.ts':`export const fleetTaskReceiptSlot=async()=> 'synthetic-slot';export const fleetTaskReceiptStore=async()=>null;`
@@ -23,7 +24,20 @@ try{
  await page.setContent('<div id="root"></div>');await page.addScriptTag({content:bundle.outputFiles[0].text});
  const show=page.getByRole('button',{name:'Рабочие задания',exact:true});
  const title=page.getByLabel('Название задания'),description=page.getByLabel('Что необходимо сделать');
- await show.click();await title.fill('Проверить прицеп');await description.fill('Учебный черновик');
+ await show.click();
+ await title.fill('   ');
+ await page.getByText('Название не может состоять только из пробелов.',{exact:true}).waitFor();
+ assert.equal(await title.getAttribute('aria-invalid'),'true');
+ assert.equal(await page.getByRole('button',{name:'Назначить задание',exact:true}).isEnabled(),false);
+ await title.fill('Проверить прицеп');await description.fill('Учебный черновик');
+ const due=page.getByLabel('Срок (необязательно)');
+ await due.fill('2020-01-01');
+ await page.getByText('Срок уже прошёл по МСК. Для назначения потребуется подтверждение.',{exact:true}).waitFor();
+ page.once('dialog',dialog=>dialog.dismiss());
+ await page.getByRole('button',{name:'Назначить задание',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.writes),0);
+ assert.equal(await title.inputValue(),'Проверить прицеп');
+ await due.fill('');
  await page.getByRole('button',{name:'Скрыть задания'}).click();assert.equal(await title.isVisible(),false);
  await show.click();assert.equal(await title.inputValue(),'Проверить прицеп');assert.equal(await description.inputValue(),'Учебный черновик');
  await page.evaluate(()=>window.switchActor('B'));await show.click();await title.waitFor();
