@@ -62,6 +62,10 @@ function ForSession({token}:{token:string}){
   const [form,setForm]=useState<Form>(emptyForm);
   const [query,setQuery]=useState('');
   const [quantityError,setQuantityError]=useState(false);
+  const [nameConflict,setNameConflict]=useState(false);
+  const [revisionConflict,setRevisionConflict]=useState<string|null>(null);
+  const [refreshNeeded,setRefreshNeeded]=useState(false);
+  const nameInput=useRef<HTMLInputElement>(null);
   const [archiveCursors,setArchiveCursors]=useState<(string|undefined)[]>([undefined]);
   const [archiveRetry,setArchiveRetry]=useState<{after:string|undefined;cursors:(string|undefined)[]}|null>(null);
   const [historyRetry,setHistoryRetry]=useState<{id:string;title:string;source:'active'|'archive';next?:number}|null>(null);
@@ -82,12 +86,12 @@ function ForSession({token}:{token:string}){
   const valid=()=>active.current&&getToken()===token;
   function begin(){if(running.current||!valid())return false;running.current=true;setBusy(true);setError('');setNotice('');return true;}
   function end(){running.current=false;if(valid())setBusy(false);}
-  function reset(){setForm(emptyForm());setEdit(null);setConfirm(null);setQuantityError(false);}
+  function reset(){setForm(emptyForm());setEdit(null);setConfirm(null);setQuantityError(false);setNameConflict(false);setRevisionConflict(null);}
   const dirty=()=>{const initial=edit?formOf(edit):emptyForm();return Object.keys(initial).some(k=>form[k as keyof Form]!==initial[k as keyof Form]);};
   const canDiscard=()=>!dirty()||window.confirm('Сбросить несохранённые изменения шаблона?');
   function restore(id:string|null){if(id)requestAnimationFrame(()=>document.getElementById(id)?.focus());}
   function cancelEdit(){if(!canDiscard())return;reset();restore(editOrigin.current);}
-  function openEdit(r:Revision){if(!canDiscard())return;editOrigin.current='template-edit-'+r.templateId;focusForm.current=true;setEdit(r);setForm(formOf(r));setQuantityError(false);setConfirm(null);}
+  function openEdit(r:Revision){if(!canDiscard())return;editOrigin.current='template-edit-'+r.templateId;focusForm.current=true;setEdit(r);setForm(formOf(r));setQuantityError(false);setNameConflict(false);setRevisionConflict(null);setConfirm(null);}
   function openArchiveConfirm(r:Revision){archiveOrigin.current='template-archive-'+r.templateId;focusConfirm.current=true;setConfirm(r);}
   async function loadRows(){const data=list(await get<unknown>(path));if(valid())setRows(data);}
   async function load(){
@@ -95,6 +99,15 @@ function ForSession({token}:{token:string}){
     try{await loadRows();if(valid()){reset();setHistory(null);setHistoryRetry(null);}}
     catch{if(valid()){setRows(null);setArchivePage(null);setHistory(null);reset();setError('Не удалось загрузить шаблоны. Повторите запрос.');}}
     finally{end();}
+  }
+  async function refreshListOnly(){
+    if(pending||running.current||!valid())return;
+    running.current=true;setBusy(true);setError('');
+    try{await loadRows();if(valid())setRefreshNeeded(false);}
+    catch(e){if(valid()){
+      if(e instanceof ApiError&&[401,403].includes(e.status)){setRows(null);setArchivePage(null);setHistory(null);setHistoryRetry(null);setArchiveRetry(null);reset();setRefreshNeeded(false);}
+      else{setRefreshNeeded(true);setError('Список не обновился. Повторите только чтение.');}
+    }}finally{end();}
   }
   async function loadArchive(after?:string,cursors:(string|undefined)[]=[undefined]){
     if(pending||!begin())return;
@@ -144,10 +157,23 @@ function ForSession({token}:{token:string}){
       if(!valid())return;
       setPending(null);reset();setHistory(null);setHistoryRetry(null);setArchiveRetry(null);setRows(null);setArchivePage(null);
       setNotice(m.kind==='archive'?'Шаблон в архиве.':'Шаблон сохранён.');
-      try{await loadRows();}catch{if(valid())setError('Изменение подтверждено, но список не обновился. Загрузите его снова.');}
+      try{await loadRows();if(valid())setRefreshNeeded(false);}catch(e){if(valid()){
+        setRefreshNeeded(!(e instanceof ApiError&&[401,403].includes(e.status)));
+        setError('Изменение подтверждено, но список не обновился. Повторите только чтение.');
+      }}
     }catch(e){
       if(!valid())return;
-      if(e instanceof ApiError&&[400,403,404,409].includes(e.status)&&e.code!=='session_changed'){
+      if(e instanceof ApiError&&e.status===409&&e.code==='template_duplicate_name'&&m.kind!=='archive'){
+        setPending(null);setNameConflict(true);setError('Такое название уже есть. Исправьте его.');requestAnimationFrame(()=>nameInput.current?.focus());
+      }else if(e instanceof ApiError&&e.status===409&&e.code==='template_revision_conflict'&&m.kind==='edit'){
+        setPending(null);setRevisionConflict(m.id);setRows(null);
+        setError('Версия шаблона изменилась. Сравните актуальную версию со своим черновиком.');
+        try{await loadRows();if(valid())setRefreshNeeded(false);}
+        catch(readError){if(valid()){
+          if(readError instanceof ApiError&&[401,403].includes(readError.status)){setRows(null);setArchivePage(null);setHistory(null);setHistoryRetry(null);setArchiveRetry(null);reset();setRefreshNeeded(false);}
+          else{setRefreshNeeded(true);setError('Не удалось получить актуальную версию. Черновик сохранён на экране; повторите чтение.');}
+        }}
+      }else if(e instanceof ApiError&&[400,403,404,409].includes(e.status)&&e.code!=='session_changed'){
         setPending(null);setRows(null);setArchivePage(null);setHistory(null);setArchiveRetry(null);setHistoryRetry(null);reset();
         setError('Изменение отклонено. Обновите список перед новой попыткой.');
       }else setError('Ответ не подтверждён. Повторите именно этот запрос, не создавая новый шаблон.');
@@ -155,6 +181,7 @@ function ForSession({token}:{token:string}){
   }
   const disabled=busy||!!pending;
   function save(){
+    if(revisionConflict||nameConflict)return;
     if(!edit&&(rows===null||rows.length>=100))return;
     if(!templateQuantityValid(form.quantity)){setQuantityError(true);quantityInput.current?.focus();return;}
     try{const d=draft(form);if(edit&&sameTemplateDraft(edit,d)){setNotice('Изменений нет. Новая версия не создана.');return;}void send(edit?{kind:'edit',id:edit.templateId,expectedRevision:edit.revision,draft:d}:{kind:'create',id:newId(),draft:d});}
@@ -170,14 +197,15 @@ function ForSession({token}:{token:string}){
       {busy&&<span role="status">Обработка…</span>}
       {error&&<span role="alert">{error}</span>}
       {notice&&<span role="status">{notice}</span>}
+      {refreshNeeded&&<button type="button" className="btn ghost" disabled={disabled} onClick={()=>void refreshListOnly()}>Повторить загрузку списка</button>}
       {pending&&<button type="button" className="btn" disabled={busy} onClick={()=>void send(pending)}>Повторить тот же запрос</button>}
     </div>
-    {rows!==null&&<>
-      {rows.length===0&&<div className="card note">Активных шаблонов нет.</div>}
-      <span className="note">Активных шаблонов: {rows.length} из 100. {rows.length>=100?'Для создания нового архивируйте ненужный шаблон. Редактирование доступно.':''}</span>
+    {(rows!==null||revisionConflict!==null)&&<>
+      {rows?.length===0&&<div className="card note">Активных шаблонов нет.</div>}
+      {rows&&<span className="note">Активных шаблонов: {rows.length} из 100. {rows.length>=100?'Для создания нового архивируйте ненужный шаблон. Редактирование доступно.':''}</span>}
       <label>Поиск по названию или единице<input className="field" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-      {rows.length>0&&!rows.some(r=>templateMatches(r,query))&&<p className="note">Совпадений нет.</p>}
-      {rows.filter(r=>templateMatches(r,query)).map(r=><div className="card" key={r.templateId}>
+      {rows&&rows.length>0&&!rows.some(r=>templateMatches(r,query))&&<p className="note">Совпадений нет.</p>}
+      {(rows??[]).filter(r=>templateMatches(r,query)).map(r=><div className="card" key={r.templateId}>
         <b>{r.title}</b><span className="note">{caption(r)} · версия {r.revision} · {templateTime(r.createdAt)}</span>
         <button type="button" className="btn" disabled={disabled} id={'template-edit-'+r.templateId} onClick={()=>openEdit(r)}>Редактировать {r.title}</button>
         <button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(r.templateId,r.title,'active')}>История {r.title}</button>
@@ -188,11 +216,21 @@ function ForSession({token}:{token:string}){
         <button type="button" className="btn" disabled={disabled} onClick={()=>{setConfirm(null);restore(archiveOrigin.current);}}>Отмена</button></div>}
       <form className="card stack" onSubmit={e=>{e.preventDefault();if(!disabled)save();}}>
         <b ref={formHeading} tabIndex={-1}>{edit?'Редактирование: '+edit.title:'Новый шаблон'}</b>
-        <label>Название<input value={form.title} maxLength={80} disabled={disabled} onChange={e=>setForm({...form,title:e.target.value})}/></label>
+        {revisionConflict&&<div className="card stack" role="status">
+          <b>Конфликт версий · черновик не отправлен повторно</b>
+          <span>Ваш черновик: версия {edit?.revision}, поля ниже.</span>
+          {rows?.find(r=>r.templateId===revisionConflict)?(()=>{
+            const latest=rows.find(r=>r.templateId===revisionConflict)!;
+            return <><b>Актуальная версия {latest.revision}: {latest.title}</b><span>{caption(latest)}</span>
+              <button type="button" className="btn ghost" disabled={disabled} onClick={()=>{setEdit(latest);setRevisionConflict(null);setError('');setNotice('Черновик сохранён для ручной правки. Сравните поля и отдельно нажмите «Сохранить шаблон».');}}>Использовать эту версию как основу черновика</button></>;
+          })():<span>{rows===null?'Актуальная версия ещё не получена.':'Шаблон больше не активен. Перезапись недоступна.'}</span>}
+        </div>}
+        <label>Название<input ref={nameInput} aria-invalid={nameConflict} aria-describedby={nameConflict?'template-name-conflict':undefined} value={form.title} maxLength={80} disabled={disabled} onChange={e=>{setNameConflict(false);setForm({...form,title:e.target.value});}}/></label>
+        {nameConflict&&<span id="template-name-conflict" role="alert">Такое название уже есть. Выберите другое.</span>}
         <label>Единица измерения<input value={form.unit} maxLength={24} disabled={disabled} onChange={e=>setForm({...form,unit:e.target.value})}/></label>
         <label>Количество<input ref={quantityInput} aria-invalid={quantityError} aria-describedby="template-quantity-hint" inputMode="decimal" value={form.quantity} maxLength={18} disabled={disabled} onChange={e=>{setQuantityError(false);setForm({...form,quantity:e.target.value});}}/></label><span id="template-quantity-hint" className={quantityError?'err':'note'}>Количество: от 0,001 до 1000, не более трёх знаков после запятой.</span>
         <label>Справочная цена за единицу, ₽ (необязательно)<input inputMode="decimal" value={form.price} maxLength={18} disabled={disabled} onChange={e=>setForm({...form,price:e.target.value})}/></label>
-        <button type="submit" className="btn" disabled={disabled||(!edit&&rows.length>=100)}>Сохранить шаблон</button>
+        <button type="submit" className="btn" disabled={disabled||!!revisionConflict||nameConflict||(!edit&&(rows===null||rows.length>=100))}>Сохранить шаблон</button>
         {edit&&<button type="button" className="btn" disabled={disabled} onClick={cancelEdit}>Отменить редактирование</button>}
       </form>
     </>}
