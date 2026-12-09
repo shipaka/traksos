@@ -160,6 +160,11 @@ test('calendar training separates pending proposals, reservations and actual ava
     assert.match(text,/блокирует отправку и оплату/);
     assert.match(text,/неистёкший подтверждённый резерв/);
     assert.match(text,/пустой календарь не гарантирует/);
+    const refreshed=item.steps.find(s=>s.situation.includes('календарь пуст'));
+    assert.ok(refreshed);
+    const correct=refreshed.choices.find(c=>c.recommended);
+    assert.ok(correct);
+    assert.match(correct.feedback,/Принятие заявки и подтверждение времени — разные события/);
     assert.equal(item.link,'/help','course must not link a performer to a customer-only calendar');
   }
   for(const role of ['insurer','service','inspection','courier','moderator','admin'] as const)
