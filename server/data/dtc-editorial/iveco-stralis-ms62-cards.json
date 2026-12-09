@@ -1,0 +1,1424 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "0B",
+      "expectedDescription": "Сигнал скорости автомобиля (блинк-код 1-1; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Сигнал скорости автомобиля",
+      "titleEn": "Vehicle speed signal",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 0B / блинк-код 1-1; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 0B (1-1) относится к позиции «Сигнал скорости автомобиля». Один код не подтверждает неисправность детали.",
+          "checks": "Сопоставить доступные данные скорости панели и EDC на безопасном стенде или по сохранённому кадру; определить источник сигнала по схеме комплектации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 0B / blink 1-1 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 0B (1-1) as Vehicle speed signal. A code alone does not establish a failed component.",
+          "checks": "Compare available cluster and EDC speed data using a safe workshop setup or saved snapshot; identify the signal source from the configuration diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "0C",
+      "expectedDescription": "Переключатель режимов момента / КОМ (блинк-код 1-2; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Переключатель режимов момента / КОМ",
+      "titleEn": "Torque mode / PTO selector",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 0C / блинк-код 1-2; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 0C (1-2) относится к позиции «Переключатель режимов момента / КОМ». Один код не подтверждает неисправность детали.",
+          "checks": "Сравнить штатное положение переключателя с доступным статусом входа на неподвижной машине; не включать КОМ для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 0C / blink 1-2 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 0C (1-2) as Torque mode / PTO selector. A code alone does not establish a failed component.",
+          "checks": "Compare normal selector position with available input status while stationary; do not engage PTO for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "0D",
+      "expectedDescription": "Команды круиз-контроля / КОМ (блинк-код 1-3; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Команды круиз-контроля / КОМ",
+      "titleEn": "Cruise control / PTO commands",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 0D / блинк-код 1-3; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 0D (1-3) относится к позиции «Команды круиз-контроля / КОМ». Один код не подтверждает неисправность детали.",
+          "checks": "Сверить сохранённые статусы команд круиза и КОМ; проверить разъёмы органов управления по схеме, без активации КОМ.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 0D / blink 1-3 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 0D (1-3) as Cruise control / PTO commands. A code alone does not establish a failed component.",
+          "checks": "Compare recorded cruise and PTO command states; inspect control connectors using the diagram without activating PTO.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "0E",
+      "expectedDescription": "Датчик педали акселератора или выключатель холостого хода (блинк-код 1-4; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Датчик педали акселератора или выключатель холостого хода",
+      "titleEn": "Accelerator pedal sensor or idle switch",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 0E / блинк-код 1-4; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 0E (1-4) относится к позиции «Датчик педали акселератора или выключатель холостого хода». Один код не подтверждает неисправность детали.",
+          "checks": "Сопоставить доступные значения педали и признака холостого хода на неподвижной машине с выключенным двигателем; не перемыкать входы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 0E / blink 1-4 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 0E (1-4) as Accelerator pedal sensor or idle switch. A code alone does not establish a failed component.",
+          "checks": "Compare available pedal and idle-switch data with the vehicle stationary and engine off; do not bridge inputs.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "0F",
+      "expectedDescription": "Выключатель сцепления (блинк-код 1-5; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Выключатель сцепления",
+      "titleEn": "Clutch switch",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 0F / блинк-код 1-5; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 0F (1-5) относится к позиции «Выключатель сцепления». Один код не подтверждает неисправность детали.",
+          "checks": "На неподвижной машине с выключенным двигателем сопоставить штатное положение педали со статусом выключателя; проверить механическое крепление.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 0F / blink 1-5 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 0F (1-5) as Clutch switch. A code alone does not establish a failed component.",
+          "checks": "With the vehicle stationary and engine off, compare normal pedal position with switch status; inspect mounting.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "10",
+      "expectedDescription": "Несогласованные сигналы рабочего тормоза (блинк-код 1-6; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Несогласованные сигналы рабочего тормоза",
+      "titleEn": "Service brake signal disagreement",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 10 / блинк-код 1-6; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 10 (1-6) относится к позиции «Несогласованные сигналы рабочего тормоза». Один код не подтверждает неисправность детали.",
+          "checks": "При неисправности тормозов не продолжать движение. Сравнить сохранённые состояния тормозных входов и ошибки EBS; не шунтировать выключатели.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 10 / blink 1-6 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 10 (1-6) as Service brake signal disagreement. A code alone does not establish a failed component.",
+          "checks": "Do not drive with a brake malfunction. Compare recorded brake input states and EBS faults; do not bypass switches.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "11",
+      "expectedDescription": "Несогласованность акселератора и тормоза (блинк-код 1-7; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Несогласованность акселератора и тормоза",
+      "titleEn": "Accelerator and brake signal disagreement",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 11 / блинк-код 1-7; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 11 (1-7) относится к позиции «Несогласованность акселератора и тормоза». Один код не подтверждает неисправность детали.",
+          "checks": "Сравнить сохранённые состояния педали газа и тормоза в одном кадре; при нарушении управления прекратить эксплуатацию, не отключать защитные входы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 11 / blink 1-7 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 11 (1-7) as Accelerator and brake signal disagreement. A code alone does not establish a failed component.",
+          "checks": "Compare recorded accelerator and brake states from the same snapshot; stop operation if control is impaired; do not disable safety inputs.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "15",
+      "expectedDescription": "Датчик температуры охлаждающей жидкости (блинк-код 2-1; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Датчик температуры охлаждающей жидкости",
+      "titleEn": "Coolant temperature sensor",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 15 / блинк-код 2-1; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 15 (2-1) относится к позиции «Датчик температуры охлаждающей жидкости». Один код не подтверждает неисправность детали.",
+          "checks": "После полного охлаждения сопоставить температуру ОЖ с окружающей и другими доступными температурами; не открывать горячую систему охлаждения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 15 / blink 2-1 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 15 (2-1) as Coolant temperature sensor. A code alone does not establish a failed component.",
+          "checks": "After full cooldown, compare coolant temperature with ambient and other available temperatures; do not open a hot cooling system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "16",
+      "expectedDescription": "Датчик температуры воздуха (блинк-код 2-2; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Датчик температуры воздуха",
+      "titleEn": "Air temperature sensor",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 16 / блинк-код 2-2; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 16 (2-2) относится к позиции «Датчик температуры воздуха». Один код не подтверждает неисправность детали.",
+          "checks": "После температурной стабилизации сопоставить показание воздуха с окружающей температурой; проверить разъём по схеме конкретного датчика.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 16 / blink 2-2 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 16 (2-2) as Air temperature sensor. A code alone does not establish a failed component.",
+          "checks": "After thermal stabilization, compare the air reading with ambient temperature; inspect the connector using the exact sensor diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "17",
+      "expectedDescription": "Датчик температуры топлива (блинк-код 2-3; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Датчик температуры топлива",
+      "titleEn": "Fuel temperature sensor",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 17 / блинк-код 2-3; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 17 (2-3) относится к позиции «Датчик температуры топлива». Один код не подтверждает неисправность детали.",
+          "checks": "Сравнить сохранённую температуру топлива с условиями работы и динамикой прогрева; визуально проверить жгут без вскрытия топливной системы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 17 / blink 2-3 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 17 (2-3) as Fuel temperature sensor. A code alone does not establish a failed component.",
+          "checks": "Compare recorded fuel temperature with operating conditions and warm-up trend; visually inspect harness without opening the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "18",
+      "expectedDescription": "Датчик давления наддува (блинк-код 2-4; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Датчик давления наддува",
+      "titleEn": "Boost pressure sensor",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 18 / блинк-код 2-4; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 18 (2-4) относится к позиции «Датчик давления наддува». Один код не подтверждает неисправность детали.",
+          "checks": "При выключенном двигателе сравнить доступное давление наддува с атмосферным с учётом абсолютных или относительных единиц; не задавать произвольный допуск.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 18 / blink 2-4 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 18 (2-4) as Boost pressure sensor. A code alone does not establish a failed component.",
+          "checks": "With engine off, compare available boost pressure with atmospheric pressure, accounting for absolute or gauge units; do not assume a tolerance.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "19",
+      "expectedDescription": "Барометрический датчик (блинк-код 2-5; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Барометрический датчик",
+      "titleEn": "Barometric pressure sensor",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 19 / блинк-код 2-5; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 19 (2-5) относится к позиции «Барометрический датчик». Один код не подтверждает неисправность детали.",
+          "checks": "Сопоставить показание барометрического датчика с местным атмосферным давлением на высоте машины, а не приведённым к уровню моря; проверить единицы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 19 / blink 2-5 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 19 (2-5) as Barometric pressure sensor. A code alone does not establish a failed component.",
+          "checks": "Compare barometric reading with local station pressure at vehicle elevation, not sea-level-adjusted pressure; verify units.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "1A",
+      "expectedDescription": "Управление моторным тормозом: переключатель (блинк-код 2-6; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Управление моторным тормозом: переключатель",
+      "titleEn": "Engine brake control switch",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 1A / блинк-код 2-6; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 1A (2-6) относится к позиции «Управление моторным тормозом: переключатель». Один код не подтверждает неисправность детали.",
+          "checks": "Сравнить сохранённое состояние переключателя моторного тормоза с положением органа управления; не запускать исполнительный тест.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 1A / blink 2-6 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 1A (2-6) as Engine brake control switch. A code alone does not establish a failed component.",
+          "checks": "Compare recorded engine-brake switch state with control position; do not run actuator tests.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "23",
+      "expectedDescription": "Напряжение аккумуляторов вне допуска (блинк-код 3-5; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Напряжение аккумуляторов вне допуска",
+      "titleEn": "Battery voltage outside tolerance",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 23 / блинк-код 3-5; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 23 (3-5) относится к позиции «Напряжение аккумуляторов вне допуска». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить кадр напряжения EDC и сопутствующие ошибки питания; осмотреть клеммы и точки массы по документации. Точные пределы взять из документации блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 23 / blink 3-5 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 23 (3-5) as Battery voltage outside tolerance. A code alone does not establish a failed component.",
+          "checks": "Save EDC voltage snapshot and related supply faults; inspect battery terminals and grounds using documentation. Obtain exact limits from ECU documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "29",
+      "expectedDescription": "Датчик привода VGT (блинк-код 4-1; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Датчик привода VGT",
+      "titleEn": "VGT actuator sensor",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 29 / блинк-код 4-1; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 29 (4-1) относится к позиции «Датчик привода VGT». Один код не подтверждает неисправность детали.",
+          "checks": "Сравнить сохранённое заданное и фактическое положение VGT, если оба доступны; после охлаждения осмотреть жгут, не двигать привод принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 29 / blink 4-1 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 29 (4-1) as VGT actuator sensor. A code alone does not establish a failed component.",
+          "checks": "Compare recorded requested and actual VGT positions if both available; after cooldown inspect harness; do not force actuator movement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "2A",
+      "expectedDescription": "Датчик частоты вращения турбокомпрессора (блинк-код 4-2; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Датчик частоты вращения турбокомпрессора",
+      "titleEn": "Turbocharger speed sensor",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 2A / блинк-код 4-2; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 2A (4-2) относится к позиции «Датчик частоты вращения турбокомпрессора». Один код не подтверждает неисправность детали.",
+          "checks": "Сравнить сохранённый сигнал частоты турбины с другими параметрами наддува; после охлаждения осмотреть разъём, не приближаться к вращающимся деталям.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 2A / blink 4-2 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 2A (4-2) as Turbocharger speed sensor. A code alone does not establish a failed component.",
+          "checks": "Compare recorded turbo speed with other boost parameters; after cooldown inspect connector; keep clear of rotating parts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "2B",
+      "expectedDescription": "Превышение частоты вращения турбокомпрессора (блинк-код 4-3; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Превышение частоты вращения турбокомпрессора",
+      "titleEn": "Turbocharger overspeed",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 2B / блинк-код 4-3; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 2B (4-3) относится к позиции «Превышение частоты вращения турбокомпрессора». Один код не подтверждает неисправность детали.",
+          "checks": "При признаках превышения оборотов турбины остановить эксплуатацию; сохранить кадр оборотов и наддува, не воспроизводить неисправность нагрузкой.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 2B / blink 4-3 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 2B (4-3) as Turbocharger overspeed. A code alone does not establish a failed component.",
+          "checks": "Stop operation if turbo overspeed is indicated; save speed and boost snapshot; do not reproduce the fault under load.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "2C",
+      "expectedDescription": "Отклонение регулирования VGT (блинк-код 4-4; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Отклонение регулирования VGT",
+      "titleEn": "VGT regulation deviation",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 2C / блинк-код 4-4; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 2C (4-4) относится к позиции «Отклонение регулирования VGT». Один код не подтверждает неисправность детали.",
+          "checks": "Сравнить сохранённые запрос и обратную связь VGT с ошибками наддува; проверять герметичность и механику по штатной процедуре, без принудительного управления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 2C / blink 4-4 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 2C (4-4) as VGT regulation deviation. A code alone does not establish a failed component.",
+          "checks": "Compare recorded VGT request and feedback with boost faults; use approved leak and mechanical checks, without forced actuation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "2D",
+      "expectedDescription": "Силовой выход управления VGT (блинк-код 4-5; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Силовой выход управления VGT",
+      "titleEn": "VGT control power output",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 2D / блинк-код 4-5; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 2D (4-5) относится к позиции «Силовой выход управления VGT». Один код не подтверждает неисправность детали.",
+          "checks": "При выключенном питании осмотреть жгут силового выхода по точной схеме; не подавать внешнее напряжение на выход ЭБУ или привод.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 2D / blink 4-5 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 2D (4-5) as VGT control power output. A code alone does not establish a failed component.",
+          "checks": "With power isolated inspect output wiring using the exact diagram; do not apply external voltage to ECU output or actuator.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "2E",
+      "expectedDescription": "Силовой выход моторного тормоза (блинк-код 4-6; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Силовой выход моторного тормоза",
+      "titleEn": "Engine brake power output",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 2E / блинк-код 4-6; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 2E (4-6) относится к позиции «Силовой выход моторного тормоза». Один код не подтверждает неисправность детали.",
+          "checks": "Проверить связанные ошибки моторного тормоза и состояние разъёма при выключенном питании; не подавать питание на клапан или выход ЭБУ.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 2E / blink 4-6 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 2E (4-6) as Engine brake power output. A code alone does not establish a failed component.",
+          "checks": "Check related engine-brake faults and connector condition with power isolated; do not energize valve or ECU output externally.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "2F",
+      "expectedDescription": "Недостаточная подача воздуха к управляющему клапану (блинк-код 4-7; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Недостаточная подача воздуха к управляющему клапану",
+      "titleEn": "Insufficient air supply to control valve",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 2F / блинк-код 4-7; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 2F (4-7) относится к позиции «Недостаточная подача воздуха к управляющему клапану». Один код не подтверждает неисправность детали.",
+          "checks": "Сверить сохранённые сообщения о пневмопитании и состояние видимых магистралей; не разъединять линии под давлением, не обходить клапан.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 2F / blink 4-7 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 2F (4-7) as Insufficient air supply to control valve. A code alone does not establish a failed component.",
+          "checks": "Compare recorded air-supply messages and visible line condition; do not disconnect pressurized lines or bypass the valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "33",
+      "expectedDescription": "Форсунка цилиндра 1 или её цепь (блинк-код 5-1; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Форсунка цилиндра 1 или её цепь",
+      "titleEn": "Cylinder 1 injector or its circuit",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 33 / блинк-код 5-1; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 33 (5-1) относится к позиции «Форсунка цилиндра 1 или её цепь». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить сопутствующие ошибки и доступные данные цилиндра 1; на остановленном обесточенном двигателе осмотреть соответствующий жгут по заводской схеме. Не подавать внешнее напряжение на форсунку и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 33 / blink 5-1 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 33 (5-1) as Cylinder 1 injector or its circuit. A code alone does not establish a failed component.",
+          "checks": "Save associated faults and available cylinder 1 data; with engine stopped and power isolated inspect corresponding harness per manufacturer diagram. Do not energize injector externally or open fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "34",
+      "expectedDescription": "Форсунка цилиндра 2 или её цепь (блинк-код 5-2; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Форсунка цилиндра 2 или её цепь",
+      "titleEn": "Cylinder 2 injector or its circuit",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 34 / блинк-код 5-2; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 34 (5-2) относится к позиции «Форсунка цилиндра 2 или её цепь». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить сопутствующие ошибки и доступные данные цилиндра 2; на остановленном обесточенном двигателе осмотреть соответствующий жгут по заводской схеме. Не подавать внешнее напряжение на форсунку и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 34 / blink 5-2 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 34 (5-2) as Cylinder 2 injector or its circuit. A code alone does not establish a failed component.",
+          "checks": "Save associated faults and available cylinder 2 data; with engine stopped and power isolated inspect corresponding harness per manufacturer diagram. Do not energize injector externally or open fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "35",
+      "expectedDescription": "Форсунка цилиндра 3 или её цепь (блинк-код 5-3; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Форсунка цилиндра 3 или её цепь",
+      "titleEn": "Cylinder 3 injector or its circuit",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 35 / блинк-код 5-3; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 35 (5-3) относится к позиции «Форсунка цилиндра 3 или её цепь». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить сопутствующие ошибки и доступные данные цилиндра 3; на остановленном обесточенном двигателе осмотреть соответствующий жгут по заводской схеме. Не подавать внешнее напряжение на форсунку и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 35 / blink 5-3 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 35 (5-3) as Cylinder 3 injector or its circuit. A code alone does not establish a failed component.",
+          "checks": "Save associated faults and available cylinder 3 data; with engine stopped and power isolated inspect corresponding harness per manufacturer diagram. Do not energize injector externally or open fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "36",
+      "expectedDescription": "Форсунка цилиндра 4 или её цепь (блинк-код 5-4; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Форсунка цилиндра 4 или её цепь",
+      "titleEn": "Cylinder 4 injector or its circuit",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 36 / блинк-код 5-4; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 36 (5-4) относится к позиции «Форсунка цилиндра 4 или её цепь». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить сопутствующие ошибки и доступные данные цилиндра 4; на остановленном обесточенном двигателе осмотреть соответствующий жгут по заводской схеме. Не подавать внешнее напряжение на форсунку и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 36 / blink 5-4 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 36 (5-4) as Cylinder 4 injector or its circuit. A code alone does not establish a failed component.",
+          "checks": "Save associated faults and available cylinder 4 data; with engine stopped and power isolated inspect corresponding harness per manufacturer diagram. Do not energize injector externally or open fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "37",
+      "expectedDescription": "Форсунка цилиндра 5 или её цепь (блинк-код 5-5; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Форсунка цилиндра 5 или её цепь",
+      "titleEn": "Cylinder 5 injector or its circuit",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 37 / блинк-код 5-5; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 37 (5-5) относится к позиции «Форсунка цилиндра 5 или её цепь». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить сопутствующие ошибки и доступные данные цилиндра 5; на остановленном обесточенном двигателе осмотреть соответствующий жгут по заводской схеме. Не подавать внешнее напряжение на форсунку и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 37 / blink 5-5 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 37 (5-5) as Cylinder 5 injector or its circuit. A code alone does not establish a failed component.",
+          "checks": "Save associated faults and available cylinder 5 data; with engine stopped and power isolated inspect corresponding harness per manufacturer diagram. Do not energize injector externally or open fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "38",
+      "expectedDescription": "Форсунка цилиндра 6 или её цепь (блинк-код 5-6; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Форсунка цилиндра 6 или её цепь",
+      "titleEn": "Cylinder 6 injector or its circuit",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 38 / блинк-код 5-6; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 38 (5-6) относится к позиции «Форсунка цилиндра 6 или её цепь». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить сопутствующие ошибки и доступные данные цилиндра 6; на остановленном обесточенном двигателе осмотреть соответствующий жгут по заводской схеме. Не подавать внешнее напряжение на форсунку и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 38 / blink 5-6 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 38 (5-6) as Cylinder 6 injector or its circuit. A code alone does not establish a failed component.",
+          "checks": "Save associated faults and available cylinder 6 data; with engine stopped and power isolated inspect corresponding harness per manufacturer diagram. Do not energize injector externally or open fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "3D",
+      "expectedDescription": "Отсутствует сигнал датчика маховика (блинк-код 6-1; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Отсутствует сигнал датчика маховика",
+      "titleEn": "Flywheel sensor signal absent",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 3D / блинк-код 6-1; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 3D (6-1) относится к позиции «Отсутствует сигнал датчика маховика». Один код не подтверждает неисправность детали.",
+          "checks": "Сопоставить сохранённый сигнал оборотов и синхронизации, проверить жгут и крепление датчика на остановленном двигателе; не задавать зазор без спецификации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 3D / blink 6-1 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 3D (6-1) as Flywheel sensor signal absent. A code alone does not establish a failed component.",
+          "checks": "Compare recorded speed and synchronization signals, inspect harness and sensor mounting with engine stopped; do not assume a clearance.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "3E",
+      "expectedDescription": "Отсутствует сигнал датчика распредвала (блинк-код 6-2; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Отсутствует сигнал датчика распредвала",
+      "titleEn": "Camshaft sensor signal absent",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 3E / блинк-код 6-2; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 3E (6-2) относится к позиции «Отсутствует сигнал датчика распредвала». Один код не подтверждает неисправность детали.",
+          "checks": "Сравнить сохранённые признаки синхронизации коленвала и распредвала; осмотреть жгут на остановленном двигателе, не менять фазы по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 3E / blink 6-2 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 3E (6-2) as Camshaft sensor signal absent. A code alone does not establish a failed component.",
+          "checks": "Compare recorded crank/cam synchronization flags; inspect harness with engine stopped; do not alter timing based on one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "48",
+      "expectedDescription": "Аппаратная неисправность CAN (блинк-код 7-2; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Аппаратная неисправность CAN",
+      "titleEn": "CAN hardware fault",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 48 / блинк-код 7-2; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 48 (7-2) относится к позиции «Аппаратная неисправность CAN». Один код не подтверждает неисправность детали.",
+          "checks": "Сопоставить ошибки связи других ЭБУ и питания; по точной топологии осмотреть разъёмы сети, не подавать напряжение на CAN.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 48 / blink 7-2 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 48 (7-2) as CAN hardware fault. A code alone does not establish a failed component.",
+          "checks": "Compare communication and power faults from other ECUs; inspect network connectors using exact topology; do not apply voltage to CAN.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "49",
+      "expectedDescription": "Нет корректного обмена TSC1 от Eurotronic (блинк-код 7-3; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Нет корректного обмена TSC1 от Eurotronic",
+      "titleEn": "Incorrect TSC1 exchange from Eurotronic",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 49 / блинк-код 7-3; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 49 (7-3) относится к позиции «Нет корректного обмена TSC1 от Eurotronic». Один код не подтверждает неисправность детали.",
+          "checks": "Сверить журнал Eurotronic и EDC по одному времени; проверить наличие сообщений и состояние питания блока коробки. Не подменять TSC1 тестовой командой.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 49 / blink 7-3 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 49 (7-3) as Incorrect TSC1 exchange from Eurotronic. A code alone does not establish a failed component.",
+          "checks": "Correlate Eurotronic and EDC logs by time; check message availability and transmission ECU supply. Do not inject a test TSC1 command.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "4A",
+      "expectedDescription": "Нарушение обмена TSC1 с EBS (блинк-код 7-4; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Нарушение обмена TSC1 с EBS",
+      "titleEn": "TSC1 exchange with EBS disrupted",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 4A / блинк-код 7-4; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 4A (7-4) относится к позиции «Нарушение обмена TSC1 с EBS». Один код не подтверждает неисправность детали.",
+          "checks": "Сверить журнал EBS и EDC по одному времени; при тормозной неисправности не эксплуатировать машину, не отправлять управляющие сообщения TSC1.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 4A / blink 7-4 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 4A (7-4) as TSC1 exchange with EBS disrupted. A code alone does not establish a failed component.",
+          "checks": "Correlate EBS and EDC logs by time; do not operate with brake malfunction or transmit TSC1 control messages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "4B",
+      "expectedDescription": "Нарушение обмена с Intarder (блинк-код 7-5; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Нарушение обмена с Intarder",
+      "titleEn": "Communication with Intarder disrupted",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 4B / блинк-код 7-5; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 4B (7-5) относится к позиции «Нарушение обмена с Intarder». Один код не подтверждает неисправность детали.",
+          "checks": "Сопоставить сохранённые ошибки Intarder и EDC, подтвердить наличие ретардера по комплектации; не проводить активный тест торможения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 4B / blink 7-5 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 4B (7-5) as Communication with Intarder disrupted. A code alone does not establish a failed component.",
+          "checks": "Compare stored Intarder and EDC faults, confirm retarder fitment; do not run an active braking test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "4C",
+      "expectedDescription": "Аппаратная ошибка CAN (блинк-код 7-6; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Аппаратная ошибка CAN",
+      "titleEn": "CAN hardware error",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 4C / блинк-код 7-6; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 4C (7-6) относится к позиции «Аппаратная ошибка CAN». Один код не подтверждает неисправность детали.",
+          "checks": "Сопоставить 4C с 48/4D в одном журнале и ошибками питания, не считать коды взаимозаменяемыми. Осмотреть сеть по схеме.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 4C / blink 7-6 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 4C (7-6) as CAN hardware error. A code alone does not establish a failed component.",
+          "checks": "Correlate 4C with 48/4D in one log and supply faults; do not treat codes as interchangeable. Inspect network per diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "4D",
+      "expectedDescription": "Аппаратная ошибка CAN (блинк-код 7-7; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Аппаратная ошибка CAN",
+      "titleEn": "CAN hardware error",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 4D / блинк-код 7-7; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 4D (7-7) относится к позиции «Аппаратная ошибка CAN». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить отдельный код 4D и связанные ошибки сети; не выводить тип обрыва или короткого замыкания только по номеру.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 4D / blink 7-7 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 4D (7-7) as CAN hardware error. A code alone does not establish a failed component.",
+          "checks": "Preserve separate code 4D and associated network faults; do not infer open or short circuit from number alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "4E",
+      "expectedDescription": "Сообщение BC2EDC отсутствует / нарушено (MUX) (блинк-код 7-8; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Сообщение BC2EDC отсутствует / нарушено (MUX)",
+      "titleEn": "BC2EDC message absent or disrupted (MUX)",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 4E / блинк-код 7-8; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 4E (7-8) относится к позиции «Сообщение BC2EDC отсутствует / нарушено (MUX)». Один код не подтверждает неисправность детали.",
+          "checks": "Сверить доступность Body Computer и ошибки MUX/EDC по времени; проверить питание и разъёмы BC по схеме конкретного автомобиля.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 4E / blink 7-8 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 4E (7-8) as BC2EDC message absent or disrupted (MUX). A code alone does not establish a failed component.",
+          "checks": "Correlate Body Computer availability and MUX/EDC faults by time; inspect BC supply and connectors using vehicle-specific diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "4F",
+      "expectedDescription": "Истекло время ожидания TSC1_PE от КОМ (блинк-код 7-9; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Истекло время ожидания TSC1_PE от КОМ",
+      "titleEn": "TSC1_PE from PTO timed out",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 4F / блинк-код 7-9; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 4F (7-9) относится к позиции «Истекло время ожидания TSC1_PE от КОМ». Один код не подтверждает неисправность детали.",
+          "checks": "Подтвердить наличие КОМ и её блока, сопоставить сохранённый статус TSC1_PE и ошибки связи; не активировать КОМ и не имитировать сообщение.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 4F / blink 7-9 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 4F (7-9) as TSC1_PE from PTO timed out. A code alone does not establish a failed component.",
+          "checks": "Confirm PTO and its controller are fitted, compare recorded TSC1_PE status and communication faults; do not engage PTO or simulate message.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "5B",
+      "expectedDescription": "Внутренняя ошибка ЭБУ (блинк-код 9-1; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Внутренняя ошибка ЭБУ",
+      "titleEn": "Internal ECU error",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 5B / блинк-код 9-1; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 5B (9-1) относится к позиции «Внутренняя ошибка ЭБУ». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить идентификатор ЭБУ, версию ПО, ошибки питания и полный журнал; проверить стабильность питания по документации до вывода о неисправности блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 5B / blink 9-1 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 5B (9-1) as Internal ECU error. A code alone does not establish a failed component.",
+          "checks": "Save ECU identification, software version, supply faults and complete log; check supply stability per documentation before condemning ECU.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "5C",
+      "expectedDescription": "Ошибка памяти EEPROM (блинк-код 9-2; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Ошибка памяти EEPROM",
+      "titleEn": "EEPROM error",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 5C / блинк-код 9-2; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 5C (9-2) относится к позиции «Ошибка памяти EEPROM». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить идентификатор и журнал питания; не стирать EEPROM, не перепрошивать и не заменять ЭБУ по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 5C / blink 9-2 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 5C (9-2) as EEPROM error. A code alone does not establish a failed component.",
+          "checks": "Save identification and supply log; do not erase EEPROM, flash or replace ECU based on one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "5D",
+      "expectedDescription": "Ошибка иммобилайзера (при наличии) (блинк-код 9-3; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Ошибка иммобилайзера (при наличии)",
+      "titleEn": "Immobilizer error (if equipped)",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 5D / блинк-код 9-3; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 5D (9-3) относится к позиции «Ошибка иммобилайзера (при наличии)». Один код не подтверждает неисправность детали.",
+          "checks": "Подтвердить наличие штатного иммобилайзера и проверить доступные ошибки авторизации; использовать штатные процедуры, не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 5D / blink 9-3 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 5D (9-3) as Immobilizer error (if equipped). A code alone does not establish a failed component.",
+          "checks": "Confirm factory immobilizer fitment and inspect available authorization faults; use approved procedures, do not bypass security.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "5E",
+      "expectedDescription": "Главное реле питания EDC (блинк-код 9-4; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Главное реле питания EDC",
+      "titleEn": "EDC main power relay",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 5E / блинк-код 9-4; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 5E (9-4) относится к позиции «Главное реле питания EDC». Один код не подтверждает неисправность детали.",
+          "checks": "По точной схеме определить главное реле EDC, проверить разъём, предохранитель и сохранённые ошибки питания; не перемыкать контакты реле.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 5E / blink 9-4 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 5E (9-4) as EDC main power relay. A code alone does not establish a failed component.",
+          "checks": "Identify EDC main relay using exact diagram, inspect connector, fuse and stored supply faults; do not bridge relay contacts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "5F",
+      "expectedDescription": "Внутренний сбой самопроверки ЭБУ (блинк-код 9-5; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Внутренний сбой самопроверки ЭБУ",
+      "titleEn": "Internal ECU self-test failure",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 5F / блинк-код 9-5; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 5F (9-5) относится к позиции «Внутренний сбой самопроверки ЭБУ». Один код не подтверждает неисправность детали.",
+          "checks": "Сохранить последовательность ошибок самопроверки, версию ПО и кадр питания; не выполнять сброс или программирование без штатного регламента.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 5F / blink 9-5 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 5F (9-5) as Internal ECU self-test failure. A code alone does not establish a failed component.",
+          "checks": "Save self-test fault sequence, software version and supply snapshot; do not reset or program without approved procedure.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-stralis-2008-ms62-r2.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC MS6.2",
+      "variant": "New Stralis Multiplex 2008 / P142v63 / SI 14 / dashboard HEX",
+      "code": "60",
+      "expectedDescription": "Неоднократное прерывание самопроверки EDC (блинк-код 9-6; HEX из SI 14).",
+      "sourceUrl": "https://pdfcoffee.com/si-14-2008-03-17-lista-de-falhas-stralis-edc-ms-62-pdf-free.html",
+      "titleRu": "Неоднократное прерывание самопроверки EDC",
+      "titleEn": "Repeated EDC self-test interruption",
+      "editorial": {
+        "sourceLocator": "SI 14 pp.2–4; verify installed ECU and software; not SAE SPN",
+        "ru": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 от 17.03.2008. Только отображаемый OEM HEX 60 / блинк-код 9-6; не SPN/FMI и не UDS. Проверить идентификатор установленного ЭБУ.",
+          "meaning": "В исходном списке SI 14 код 60 (9-6) относится к позиции «Неоднократное прерывание самопроверки EDC». Один код не подтверждает неисправность детали.",
+          "checks": "Сопоставить повторные прерывания самопроверки с выключением питания и сохранёнными сбоями; не создавать искусственные обрывы питания для воспроизведения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — индекс групп кодов; не схема подключения."
+        },
+        "en": {
+          "scope": "New Stralis Multiplex 2008, EDC MS6.2 P142v63, SI 14 dated 2008-03-17. OEM dashboard HEX 60 / blink 9-6 only; not SPN/FMI or UDS. Confirm installed ECU identity.",
+          "meaning": "The SI 14 candidate list identifies 60 (9-6) as Repeated EDC self-test interruption. A code alone does not establish a failed component.",
+          "checks": "Correlate repeated self-test interruptions with power shutdown and stored faults; do not deliberately interrupt power to reproduce.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-stralis-ms62.svg — code-group index, not a wiring diagram."
+        }
+      }
+    }
+  ]
+}
