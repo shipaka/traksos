@@ -20,6 +20,14 @@ function saveProgress(userId:string,role:CourseRole,id:string):void {
     window.dispatchEvent(new Event('traksos-scenario-progress'));
   } catch {/* disabled storage — the course remains available */}
 }
+// Only a scoped scenario ID and position, never an answer or text.
+function positionKey(userId:string,role:CourseRole,id:string){return 'traksos.scenario.position.v1.'+JSON.stringify([userId,role,id]);}
+function readPosition(key:string,steps:number):number|null{
+  try{const raw=sessionStorage.getItem(key);if(raw===null)return null;const n=Number(raw);return Number.isInteger(n)&&n>=0&&n<steps?n:null;}catch{return null;}
+}
+function writePosition(key:string,index:number|null){
+  try{if(index===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,String(index));}catch{/* training works without storage */}
+}
 function sortedChoiceIndexes(scenario:Scenario,stage:number):number[] {
   // Deterministic reshuffling means the recommended answer is NOT always first.
   // A learner sees stable ordering when returning to a previous step.
@@ -83,7 +91,7 @@ export function ScenarioEncyclopedia({query=''}:{query?:string}) {
         <p>{s.summary}</p>
         <span className="scenario-course-bottom">
           <small>{s.steps.length} учебных решения</small>
-          <strong>{done.includes(s.id)?'Повторить':'Пройти сценарий'} →</strong>
+          <strong>{done.includes(s.id)?'Посмотреть итог / повторить':'Пройти сценарий'} →</strong>
         </span>
       </a>)}
     </div>
@@ -107,9 +115,11 @@ export function ScenarioLesson({id}:{id:string}) {
 function ScenarioLessonContent({scenario,role,userId}:{
   scenario:Scenario;role:CourseRole;userId:string;
 }) {
-  const [index,setIndex]=useState(0);
+  const key=positionKey(userId,role,scenario.id);
+  const [initialPosition]=useState(()=>readPosition(key,scenario.steps.length));
+  const [index,setIndex]=useState(initialPosition??0);
   const [selected,setSelected]=useState<number|null>(null);
-  const [finished,setFinished]=useState(false);
+  const [finished,setFinished]=useState(()=>initialPosition===null&&loadProgress(userId,role).includes(scenario.id));
   const [helpOpen,setHelpOpen]=useState(true);
   const questionRef=useRef<HTMLHeadingElement>(null);
   const firstAnswerRef=useRef<HTMLButtonElement>(null);
@@ -125,13 +135,15 @@ function ScenarioLessonContent({scenario,role,userId}:{
   const stage=scenario.steps[index];
   const response=selected===null?null:chooseScenarioOption(scenario,index,selected);
   const options=sortedChoiceIndexes(scenario,index);
-  const restart=()=>{nextFocus.current='question';setIndex(0);setSelected(null);setFinished(false);};
+  const restart=()=>{writePosition(key,0);nextFocus.current='question';setIndex(0);setSelected(null);setFinished(false);};
   const goNext=()=>{
     if(!response?.recommended)return;
     if(response.finished){
       saveProgress(userId,role,scenario.id);
+      writePosition(key,null);
       nextFocus.current='result';setFinished(true);
     }else{
+      writePosition(key,response.nextStage);
       nextFocus.current='question';setIndex(response.nextStage);
       setSelected(null);
     }
@@ -160,6 +172,7 @@ function ScenarioLessonContent({scenario,role,userId}:{
     </section>:<>
       <div className="between" style={{gap:12,flexWrap:'wrap'}}>
         <b>Решение {index+1} из {scenario.steps.length}</b>
+        {initialPosition!==null&&initialPosition>0&&index===initialPosition&&<span className="note">Продолжаем с сохранённого шага. Ответ нужно выбрать заново.</span>}
         <span className="note">В конце увидите итог и сможете повторить курс</span>
       </div>
       <div className="training-demo-progress" role="progressbar" aria-label="Прогресс ситуационного курса"
