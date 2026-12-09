@@ -18,6 +18,7 @@ const specs:readonly Spec[]=[
  {file:research('truck-r4'),section:'manual_index',category:'manual',research:true},
  {file:research('truck-r9'),section:'regional_manual_groups',category:'manual',research:true}
 ];
+const researchSchemas=new Map([[research('n04ctf-electrical-r5'),'traksos-research-hino-electrical-r5'],[research('truck-r4'),'traksos-research-hino-r4'],[research('truck-r9'),'traksos-research-hino-r9']]);
 const chassisFile='mini-diagnostic/docs/hino-russian-chassis-source-audit-2026-12-07.md';
 export const HINO_EQUIPMENT_FILES=Object.freeze([...new Set([...specs.map(s=>s.file),chassisFile])]);
 function object(v:unknown):Row{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid Hino equipment row');return v as Row;}
@@ -70,7 +71,7 @@ function parseChassis(raw:string):EquipmentReference[]{
 }
 export function buildHinoEquipmentReferences(files:ReadonlyMap<string,string>):EquipmentReference[]{
  const docs=new Map<string,Row>();
- for(const file of HINO_EQUIPMENT_FILES){const raw=files.get(file);if(raw===undefined)throw Error('Missing Hino equipment source: '+file);if(file!==chassisFile){const d=object(JSON.parse(raw));if(d.schema!==1)throw Error('Unexpected equipment schema');docs.set(file,d);}}
+ for(const file of HINO_EQUIPMENT_FILES){const raw=files.get(file);if(raw===undefined)throw Error('Missing Hino equipment source: '+file);if(file!==chassisFile){const d=object(JSON.parse(raw));if(d.schema!==(researchSchemas.get(file)??1))throw Error('Unexpected equipment schema');docs.set(file,d);}}
  const out:EquipmentReference[]=[];
  for(const spec of specs){
   const doc=docs.get(spec.file)!;if(spec.research&&doc.status!=='research_only_not_importable')throw Error('Unexpected research status');
@@ -89,8 +90,9 @@ export function buildHinoEquipmentReferences(files:ReadonlyMap<string,string>):E
     sourceUrl=url(row.source??doc.source);
     locator=row.locator===undefined?null:txt(row.locator,'locator');
     if(!locator&&spec.category!=='bulletin')throw Error('Missing equipment locator');
+    if(typeof doc.variant==='string')context=txt(doc.variant,'source context');
    }
-   const scopeValue=row.variant??row.scope??doc.variant;
+   const scopeValue=[row.variant,row.scope,doc.variant].find(v=>typeof v==='string'&&v.trim());
    const scope=typeof scopeValue==='string'&&scopeValue.trim()?txt(scopeValue,'scope'):null;
    out.push(make(spec.file,spec.section,i,spec.category,row,sourceUrl,locator,context,scope));
   }
