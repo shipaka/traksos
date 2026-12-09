@@ -29,6 +29,10 @@ const uiStub=`
   }
 `;
 const apiStub=`
+  export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
+  export const getToken=()=>window.__adminStub.token;
+  export const getSessionEpoch=()=>window.__adminStub.epoch;
+  window.__AdminApiError=ApiError;
   function make(method,path,body){
     const m=window.__adminStub;
     m.calls.push({method,path,body});
@@ -51,14 +55,14 @@ const bundle=await build({
     import {AdminSettings} from './web/src/screens/adminSettings.tsx';
     import {AdminAccountAccess} from './web/src/screens/adminAccountAccess.tsx';
     import {parseAdminSetting} from './web/src/adminSettingsValidation20261124.ts';
-    window.__adminStub={calls:[],pending:[]};
+    window.__adminStub={calls:[],pending:[],token:'synthetic-admin-A',epoch:0};
     window.__settingsParse=parseAdminSetting;
     window.confirm=()=>true;
     function App(){
       const [me,setMe]=useState({id:'admin-A',roles:['admin']});
       const [view,setView]=useState('settings');
       const [target,setTarget]=useState('client-X');
-      window.__setAdminUser=setMe;
+      window.__setAdminUser=next=>{window.__adminStub.epoch++;window.__adminStub.token=next?.roles?.includes('admin')?'synthetic-'+next.id:null;setMe(next);};
       window.__setAdminView=setView;
       window.__setAdminTarget=setTarget;
       return <C.Provider value={{me}}>
@@ -99,7 +103,7 @@ try {
   const settle=(method,path,index,kind,payload)=>page.evaluate(({method,path,index,kind,payload})=>{
     const item=window.__adminStub.pending.filter(x=>x.method===method&&x.path===path)[index];
     if(!item)throw Error('No synthetic '+method+path+' #'+index);
-    item[kind](kind==='reject'?new Error(payload):payload);
+    item[kind](kind==='reject'?(typeof payload==='object'&&payload!==null?new window.__AdminApiError(payload.status,payload.code,payload.message):new Error(payload)):payload);
   },{method,path,index,kind,payload});
   const parse=(kind,value)=>page.evaluate(({kind,value})=>window.__settingsParse(kind,value),{kind,value});
   for(const [kind,value,expected] of [
@@ -170,21 +174,44 @@ try {
   await page.evaluate(()=>window.__setAdminView('access'));
   const reports='/api/admin/developer-reports';
   await wait('GET',reports,1);
-  await settle('GET',reports,0,'resolve',[{
+  const reportB={
     id:'report-B',user_id:null,phone:null,category:'roles',
     details:'SYNTHETIC PRIVATE REPORT B',status:'open',created_at:'2026-01-01',
     user_name:null,delivery_configured:false,delivery_sent_at:null,
     delivery_attempts:0,delivery_next_at:null,delivery_last_error:null,
-  }]);
+  };
+  await settle('GET',reports,0,'resolve',[reportB]);
   await page.getByText('SYNTHETIC PRIVATE REPORT B').waitFor();
-  await page.evaluate(()=>window.__setAdminUser({id:'admin-C',roles:['admin']}));
+  const refreshReports=page.getByRole('button',{name:'Обновить очередь',exact:true});
+  await refreshReports.click();
   await wait('GET',reports,2);
+  await settle('GET',reports,1,'reject',{status:503,code:'unavailable',message:'synthetic outage'});
+  await page.getByText('SYNTHETIC PRIVATE REPORT B').waitFor();
+  await page.getByText(/показан предыдущий снимок/).waitFor();
+  assert(!await page.getByRole('button',{name:'Отметить решённым'}).isEnabled(),'Stale report can be resolved');
+  assert(!await page.getByRole('button',{name:'Скопировать для разработчика'}).isEnabled(),'Stale report can be copied');
+  await refreshReports.click();
+  await wait('GET',reports,3);
+  await settle('GET',reports,2,'reject',{status:403,code:'forbidden',message:'synthetic access denied'});
+  await page.getByRole('alert').filter({hasText:'Не удалось загрузить обращения'}).waitFor();
+  assert(await page.getByText('SYNTHETIC PRIVATE REPORT B').count()===0,'Report survived permission denial');
+  await page.getByRole('button',{name:'Повторить загрузку обращений'}).click();
+  await wait('GET',reports,4);
+  await settle('GET',reports,3,'resolve',[reportB]);
+  await page.getByText('SYNTHETIC PRIVATE REPORT B').waitFor();
+  await refreshReports.click();
+  await wait('GET',reports,5);
+  await page.evaluate(()=>window.__setAdminUser({id:'admin-C',roles:['admin']}));
+  await wait('GET',reports,6);
   assert(await page.getByText('SYNTHETIC PRIVATE REPORT B').count()===0,
     'Prior admin developer report leaked');
-  await settle('GET',reports,1,'reject','offline reports');
+  await settle('GET',reports,4,'resolve',[reportB]);
+  await settle('GET',reports,5,'reject','offline reports');
+  await page.getByRole('alert').filter({hasText:'Не удалось загрузить обращения'}).waitFor();
+  assert(await page.getByText('SYNTHETIC PRIVATE REPORT B').count()===0,'Late former-session response leaked');
   await page.getByRole('button',{name:'Повторить загрузку обращений'}).click();
-  await wait('GET',reports,3);
-  await settle('GET',reports,2,'resolve',[]);
+  await wait('GET',reports,7);
+  await settle('GET',reports,6,'resolve',[]);
   await page.getByText('Очередь пуста').waitFor();
 
   const personal='/api/admin/users/client-X';
