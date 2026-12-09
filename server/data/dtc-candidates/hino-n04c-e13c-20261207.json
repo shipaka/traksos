@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "origin": "TrakSOS editorial: Denso 00400058E and 00400061E, short factual Russian component labels; source-specific candidate observations, not approved for publication",
+  "origin": "Denso 00400058E and 00400061E; factual RU labels; source-specific candidates, not approved for publication.",
   "records": [
     {
       "protocol": "OEM",
