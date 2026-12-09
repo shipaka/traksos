@@ -106,6 +106,21 @@ export class WarrantyClaimsService {
     return this.view(user,result.id);
   }
 
+  /** Exact order lookup avoids hiding an older claim behind the 100-item list.
+   * Check the same current driver/participant boundary as filing and viewing. */
+  async forOrder(user: AuthUser, orderId: string) {
+    const o=await this.db.one<any>('select * from orders where id=$1',[orderId]);
+    if(!o)throw notFound('Заказ не найден');
+    const customer=o.client_id===user.id ||
+      (o.created_by===user.id && await this.activeClaimant(this.db,
+        {...o,filed_by:o.created_by,order_id:o.id},user.id));
+    if(!customer && o.performer_id!==user.id && !isStaff(user))throw forbidden();
+    const c=await this.db.one<any>('select * from warranty_claims where order_id=$1',[orderId]);
+    if(c && !await this.canSee(user,c))throw forbidden();
+    return {claim:c?{id:c.id,number:c.number,status:c.status}:null,
+      canFile:!c && customer && o.status==='completed' && !!o.performer_id};
+  }
+
   async mine(user: AuthUser) {
     const rows=await this.db.query<any>(
       `select c.id,c.number,c.order_id,c.case_root_id,c.requested_remedy,c.status,

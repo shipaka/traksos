@@ -52,7 +52,7 @@ const bundle=await build({
     });
     window.__ctSet=(patch)=>{if(patch.token)window.__ctMock.token=patch.token;setState(prev=>({...prev,...patch}));};
     return <C.Provider value={{me:state.me,mode:state.mode}}>
-      <header className="top">TrakSOS test header</header>
+      <header className="top">TrakSOS test header <button type="button" onClick={()=>window.dispatchEvent(new Event("traksos-tour-start"))}>Запустить экскурсию</button></header>
       <nav className="account-menu"><summary>Меню</summary></nav>
       <ContextHelp page={state.page}/>
       <OrderContinuations order={state.order}/>
@@ -168,7 +168,7 @@ try{
    order:{id:'order-4',you:'client',service:'electric',status:'accepted'}});
  await wait('GET','/api/orders/order-4/continuations',1);
  await finish('GET','/api/orders/order-4/continuations',0,true,[]);
- await page.evaluate(()=>window.dispatchEvent(new Event('traksos-tour-start')));
+ await page.getByRole('button',{name:'Запустить экскурсию'}).click();
  const modal=page.getByRole('dialog',{name:'Короткая экскурсия по кабинету'});
  await modal.waitFor();
  const box=modal.locator('.tr-tour-spot');
@@ -178,6 +178,7 @@ try{
  }
  await page.keyboard.press('Escape');
  await modal.waitFor({state:'detached'});
+ await page.waitForFunction(()=>document.activeElement?.textContent==='Запустить экскурсию');
  await page.evaluate(()=>window.dispatchEvent(new Event('traksos-tour-start')));
  await modal.waitFor();
  await change({me:{id:'admin-D',roles:['admin'],owner_id:null},mode:'admin'});

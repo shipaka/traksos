@@ -6,7 +6,20 @@ type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
 type Assignment={id:string;role:Role;state:'invited'|'active'|'ended'|'expired';expiresAt:string;name?:string};
 type Discovery={enabled:boolean;canManage:boolean;assignments:Assignment[]};
-type Report={role:Role;period:{from:string;to:string}|null;data:Record<string,string|null>;attribution?:string};
+type Report={role:Role;period:{from:string;to:string}|null;data:Record<string,string|null>;attribution?:string;calculatedAt?:string};
+function checkedReport(value:unknown,role:Role):Report{
+  if(!value||typeof value!=='object')throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
+  const r=value as Partial<Report>;
+  if(r.role!==role||!r.data||typeof r.data!=='object'||Array.isArray(r.data)||
+    (role!=='advertiser'&&(!r.period||typeof r.period.from!=='string'||typeof r.period.to!=='string'))||
+    Object.values(r.data).some(v=>v!==null&&typeof v!=='string'))
+    throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
+  const keys=role==='accountant'?['entries','platformNet','clientPayments','refunds']:
+    role==='analyst'?['orders','completedOrders','unfulfilledOrders','otherOrders']:
+    ['activePromotions','scheduledPromotions','endedPromotions','disabledPromotions'];
+  if(keys.some(k=>!Object.hasOwn(r.data!,k)))throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
+  return r as Report;
+}
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
 const show=(x:Discovery|null)=>!!x?.enabled&&(x.canManage||x.assignments.length>0);
 export function usePlatformStaffLink(accountId:string|null){
@@ -105,7 +118,7 @@ function rub(v:string|null|undefined){
   return (n<0n?'−':'')+(a/100n).toLocaleString('ru-RU')+','+(a%100n).toString().padStart(2,'0')+' ₽';
 }
 function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
-  const report=useStaffRead(()=>get<Report>(root+'/'+a.id+'/report/'+a.role),a.id+':'+a.role);
+  const report=useStaffRead(async()=>checkedReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role),a.id+':'+a.role);
   return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
     {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={report.reload}/>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
@@ -122,6 +135,7 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
         <div className="card"><small>Платёжные проводки клиентов</small><h2>{report.data.data.clientPaymentEntries??'Недоступно'}</h2></div>
         <div className="card"><small>Проводки возврата клиентам</small><h2>{report.data.data.clientRefundEntries??'Недоступно'}</h2></div>
         </>}
+        <p className="note">Источник: агрегаты существующего реестра проводок. Сверка с банковской выпиской и выгрузка отдельных проводок не входят в этот кабинет. Доступен только предыдущий закрытый месяц UTC.</p>
         <p className="note">Это проводки, не банковский остаток и не налоговый отчёт. Количество проводок не равно числу отдельных банковских операций. Платежи и изменение реквизитов недоступны.</p>
       </>:a.role==='analyst'?<><h3>Общая активность</h3>{report.data.data.orders==null?<p className="empty">Итог скрыт: выборка слишком мала для безопасного показа. Это не означает, что заявок не было.</p>:<div className="card"><small>Заявки за закрытый месяц</small><h2>{report.data.data.orders}</h2></div>}
         {report.data.data.orders!=null&&<><h3>Текущие результаты заявок этого периода</h3>
@@ -141,6 +155,8 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
         <p className="note">Рекламная атрибуция, расходы и конверсия не подключены. Эта сводка не показывает результаты рекламы.</p>
       </>}
     </>}
+    {report.data&&<p className="note" role="status">{report.data.calculatedAt&&Number.isFinite(Date.parse(report.data.calculatedAt))?'Отчёт сформирован: '+new Date(report.data.calculatedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК':'Время формирования отчёта не передано сервером.'}</p>}
+    <button type="button" className="btn ghost" disabled={report.loading} onClick={()=>void report.reload()}>Обновить отчёт</button>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить своё рабочее назначение? Для возвращения потребуется новое приглашение. Обычный выход в меню сохраняет назначение.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }

@@ -109,7 +109,11 @@ try{
   await pending('/api/courier/jobs/A',1);
   await respond('/api/courier/jobs/A',0,makeJob('A',111));
   await page.getByText('Тестовый адрес A').waitFor();
-  await page.getByRole('link',{name:'Открыть навигацию к получателю'}).waitFor();
+  const route=page.getByRole('link',{name:'Открыть навигацию к получателю'});
+  await route.waitFor();
+  if(!new URL(await route.getAttribute('href')).searchParams.has('rtext'))throw Error('Delivery navigation is only address search');
+  if(!new URL(await page.getByRole('link',{name:'Показать адрес',exact:true}).getAttribute('href')).searchParams.has('text'))throw Error('Separate address search missing');
+  await page.getByRole('button',{name:'Скопировать адрес',exact:true}).waitFor();
   const code=page.getByRole('textbox',{name:'Шестизначный код вручения'});
   await code.fill('123456');
   await change('delivery','B');

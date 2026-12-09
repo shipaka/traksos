@@ -28,6 +28,7 @@ import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
+import { WarrantyOrderPanel } from './warrantyClaims.tsx';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
@@ -43,6 +44,35 @@ function OrderForSession({id,initialTab,userId}:{
     'order:'+userId+':'+id,
     (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
   const [perfPos, setPerfPos] = useState<PerformerLocationEvent | null>(null);
+  const [online,setOnline]=useState(()=>navigator.onLine);
+  const [departure,setDeparture]=useState<'idle'|'sending'|'uncertain'|'checked'>('idle');
+  const departureLock=useRef(false);
+  const departureSession=useRef(getToken());
+  const departureMounted=useRef(false);
+  useEffect(()=>{departureMounted.current=true;return()=>{departureMounted.current=false;};},[]);
+  const isCurrentDeparture=()=>departureMounted.current&&getToken()===departureSession.current;
+  const toast=useToast();
+  const [retriedSearch,setRetriedSearch]=useState(false);
+  useEffect(()=>{
+    const sync=()=>{setOnline(navigator.onLine);if(navigator.onLine&&departure==='uncertain')void o.reload();};
+    window.addEventListener('online',sync);window.addEventListener('offline',sync);
+    return ()=>{window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};
+  },[departure,o.reload]);
+  useEffect(()=>{if(o.data&&o.data.status!=='accepted')setDeparture('idle');},[o.data?.status]);
+  const depart=async()=>{
+    if(!isCurrentDeparture()||departureLock.current||!navigator.onLine||!o.data||o.data.you!=='performer'||o.data.status!=='accepted'||departure==='uncertain'||['pending_client','disputed'].includes(o.data.unilateralClosure?.status))return;
+    departureLock.current=true;setDeparture('sending');
+    try{
+      await post('/api/orders/'+encodeURIComponent(id)+'/step',{action:'depart'});
+      if(isCurrentDeparture()){setDeparture('uncertain');toast('Проверяем сохранённую отметку выезда');}
+    }catch{if(isCurrentDeparture()){setDeparture('uncertain');toast('Ответ не подтверждён. Проверяем, сохранилась ли отметка.');}}
+    finally{departureLock.current=false;if(isCurrentDeparture()&&navigator.onLine)void o.reload();}
+  };
+  const verifyDeparture=async()=>{
+    if(!isCurrentDeparture()||departureLock.current||!navigator.onLine)return;
+    departureLock.current=true;
+    try{await o.reload();if(isCurrentDeparture())setDeparture('checked');}finally{departureLock.current=false;}
+  };
   const performerId = typeof o.data?.performer?.id==='string' && o.data?.service!=='consult'
     && ['accepted','en_route'].includes(o.data?.status) ? o.data.performer.id : null;
   useEffect(() => {
@@ -72,6 +102,7 @@ function OrderForSession({id,initialTab,userId}:{
   useEffect(() => { setPtab(initialTab); }, [id, initialTab]);
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
   if (!o.data) return <main className="stack"><Back to={backTo} />
+    {departure==='uncertain'&&<p role="status">Проверяем, сохранилась ли отметка выезда. Не повторяйте её без проверки.</p>}
     <Loading error={o.error}/>{o.error&&<button type="button" className="btn ghost small"
       onClick={()=>{void o.reload();}}>Повторить загрузку заявки</button>}</main>;
   const d = o.data;
@@ -91,6 +122,63 @@ function OrderForSession({id,initialTab,userId}:{
           {d.statusLabel || STATUS[d.status]?.name}</span>
       </div>
 
+      {d.status === 'cancelled' && <section className="card stack" aria-label="Расчёт отменённой заявки">
+        <b>Заявка отменена</b>
+        {!d.cancelBreakdown&&<span className="note">Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.</span>}
+        <span className="note">{d.cancelReason}</span>
+        {d.cancelBreakdown && <div className="stack">
+          <b>Расчёт отмены</b>
+          <div className="between"><span>Этап</span><b>{({
+            searching: 'До назначения', accepted: 'Принята, до выезда',
+            en_route_first_half: 'Первая половина маршрута',
+            en_route_second_half: 'Вторая половина маршрута',
+            arrived: 'На месте', performer_fault: 'По вине исполнителя',
+          } as Record<string, string>)[d.cancelBreakdown.stage] ?? 'По условиям заявки'}</b></div>
+          <div className="between"><span>Удержание</span><b>{Math.round(Number(d.cancelBreakdown.share) * 100)}%</b></div>
+          <div className="between"><span>Исполнителю за выезд</span><b>{rub(d.cancelBreakdown.toPerformer)}</b></div>
+          <div className="between"><span>Сервисный сбор удержан</span><b>{rub(d.cancelBreakdown.platformKeeps)}</b></div>
+          <div className="between"><span>Расчётный возврат</span><b>{rub(d.cancelBreakdown.refund)}</b></div>
+          {d.cancelBreakdown.stageEvidence && <span className="note">Основание этапа: {d.cancelBreakdown.stageEvidence.source === 'performer_arrival_action'
+            ? 'исполнитель самостоятельно отметил прибытие; GPS-подтверждения нет'
+            : d.cancelBreakdown.stageEvidence.source === 'status_only'
+              ? 'статус «в пути»; прохождение половины маршрута по GPS не подтверждено'
+              : 'текущий статус заявки; GPS-подтверждения нет'}.</span>}
+          <span className="note">Расчётный возврат — не подтверждение банковского возврата.</span>
+        </div>}
+        {d.cancellationPayment && <div className="stack">
+          <b>Состояние оплаты и возврата</b>
+          <div className="between"><span>Платёж</span><b>{({
+            created: 'Создаётся', pending: 'Ожидает подтверждения',
+            held: 'Средства зарезервированы', captured: 'Оплачен',
+            cancelled: 'Отменён банком', refunded: 'Возвращён',
+            partially_refunded: 'Частично удержан',
+          } as Record<string, string>)[d.cancellationPayment.paymentStatus] ?? 'Проверяется'}</b></div>
+          {d.cancellationPayment.operationStatus && <div className="between"><span>Банковская операция</span><b>{({
+            prepared: 'Подготовлена', sending: 'В обработке',
+            needs_review: 'Нужна проверка администратором',
+            settled: 'Подтверждена банком',
+          } as Record<string, string>)[d.cancellationPayment.operationStatus] ?? 'Проверяется'}</b></div>}
+          {d.cancellationPayment.operationStatus === 'settled' && d.cancellationPayment.operationAction === 'capture' &&
+            <div className="between"><span>Фактически удержано</span><b>{rub(d.cancellationPayment.amountToCapture)}</b></div>}
+          {d.cancellationPayment.operationStatus === 'settled' && d.cancellationPayment.refundedAmount > 0 &&
+            <div className="between"><span>Не удержано из резерва</span><b>{rub(d.cancellationPayment.refundedAmount)}</b></div>}
+          <span className="note">Если средства были только зарезервированы, не удержанная сумма освобождается банком. Срок доступности зависит от банка.</span>
+        </div>}
+        {!d.cancellationPayment&&d.you!=='performer'&&d.paymentMethod!=='cash'&&<p className="note">Состояние резерва или возврата пока не подтверждено.</p>}
+      </section>}
+      {d.you==='client'&&!done&&!['searching','no_performer','awaiting_owner'].includes(d.status)&&
+        <button className="btn ghost small" type="button" onClick={()=>{setChatOpen(true);requestAnimationFrame(()=>document.getElementById('order-chat')?.scrollIntoView({block:'start'}));}}>Связаться по заявке</button>}
+      {isPerformer&&!isConsult&&!done&&!['pending_client','disputed'].includes(d.unilateralClosure?.status)&&['accepted','en_route','arrived','working'].includes(d.status)&&
+        <div className="stack" aria-label="Ближайшее действие по заявке">
+          {d.status==='accepted'&&<>
+            {!online?<p role="status">Нет связи. Отметка выезда не отправлена{departure==='uncertain'?' повторно':''}. Когда появится связь, проверьте статус.</p>:
+              departure==='uncertain'?<><p role="status">Не удалось подтвердить отметку выезда. Проверьте статус перед повтором.</p><button className="btn ghost" type="button" onClick={()=>void verifyDeparture()}>Проверить статус</button></>:
+              <button className="btn" type="button" disabled={departure==='sending'} onClick={()=>void depart()}>{departure==='sending'?'Отправляем…':departure==='checked'?'Повторить отметку выезда':'Выехал'}</button>}
+          </>}
+          {d.status!=='accepted'&&<button type="button" className="btn ghost small" onClick={()=>{setPtab('order');requestAnimationFrame(()=>document.getElementById('order-performer-actions')?.scrollIntoView({block:'start'}));}}>К следующему этапу</button>}
+          <button type="button" className="btn ghost small" onClick={()=>{setPtab('chat');setChatOpen(true);}}>Связаться по заявке</button>
+        </div>}
+      {d.status==='no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} retried={retriedSearch} onDone={()=>{setRetriedSearch(true);void o.reload();}}/>}
       {mode==='client' && d.you==='client' && !isConsult && d.roadConnectivityAvailable===true &&
         <RoadConnectivityEntry accountId={userId} orderId={id} sharingAvailable={d.roadConnectivitySharingAvailable===true}/>}
       {mode==='performer' && isPerformer && !isConsult && d.roadConnectivitySharingAvailable===true &&
@@ -121,12 +209,12 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
       {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
-      {isPerformer && (isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />)}
+      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />}</section>}
       {isConsult && !isPerformer && d.you !== 'candidate' && <ConsultClient d={d} />}
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
-      {d.status === 'no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} onDone={o.reload} />}
 
-      {d.performer && !isPerformer && <PerformerCard p={d.performer} pos={perfPos} consult={isConsult} to={d.lat != null ? { lat: d.lat, lng: d.lng } : null} moving={['accepted', 'en_route'].includes(d.status)} />}
+
+      {d.performer && !isPerformer && <PerformerCard p={d.performer} pos={perfPos} consult={isConsult} to={d.lat != null ? { lat: d.lat, lng: d.lng } : null} moving={['accepted', 'en_route'].includes(d.status)} lateMinutes={d.lateMinutes} />}
       {isPerformer && <ClientCard d={d} />}
       {d.service === 'tow' && !isPerformer && d.you !== 'candidate' && d.destination && <TowInfo d={d} />}
 
@@ -172,6 +260,9 @@ function OrderForSession({id,initialTab,userId}:{
       <EcuOrderPanel order={d} />
       <OrderPhotoGallery orderId={id}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}
+      {d.status==='completed'&&d.you==='client'&&<WorksCheck id={id}/>}
+      {d.status==='completed' && d.you==='client' &&
+        <WarrantyOrderPanel key={userId+':'+id} orderId={id} repair={!isConsult&&d.service!=='tow'}/>}
 
       {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} /></section>}
       </>}
@@ -179,48 +270,6 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you !== 'admin' && d.you !== 'candidate' && !(d.you === 'client' && d.status === 'no_performer') &&
         <a className="btn ghost" href={`#/support/new?order=${d.id}`}>Позвать поддержку</a>}
       {!done && d.status !== 'searching' && d.actions.includes('cancel') && !isPerformer && !(isConsult && d.status === 'awaiting_confirmation') && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
-      {d.status === 'cancelled' && <div className="card stack">
-        <b>Заявка отменена</b>
-        <span className="note">{d.cancelReason}</span>
-        {d.cancelBreakdown && <div className="stack">
-          <b>Расчёт отмены</b>
-          <div className="between"><span>Этап</span><b>{({
-            searching: 'До назначения', accepted: 'Принята, до выезда',
-            en_route_first_half: 'Первая половина маршрута',
-            en_route_second_half: 'Вторая половина маршрута',
-            arrived: 'На месте', performer_fault: 'По вине исполнителя',
-          } as Record<string, string>)[d.cancelBreakdown.stage] ?? 'По условиям заявки'}</b></div>
-          <div className="between"><span>Удержание</span><b>{Math.round(Number(d.cancelBreakdown.share) * 100)}%</b></div>
-          <div className="between"><span>Исполнителю за выезд</span><b>{rub(d.cancelBreakdown.toPerformer)}</b></div>
-          <div className="between"><span>Сервисный сбор удержан</span><b>{rub(d.cancelBreakdown.platformKeeps)}</b></div>
-          <div className="between"><span>Расчётный возврат</span><b>{rub(d.cancelBreakdown.refund)}</b></div>
-          {d.cancelBreakdown.stageEvidence && <span className="note">Основание этапа: {d.cancelBreakdown.stageEvidence.source === 'performer_arrival_action'
-            ? 'исполнитель самостоятельно отметил прибытие; GPS-подтверждения нет'
-            : d.cancelBreakdown.stageEvidence.source === 'status_only'
-              ? 'статус «в пути»; прохождение половины маршрута по GPS не подтверждено'
-              : 'текущий статус заявки; GPS-подтверждения нет'}.</span>}
-          <span className="note">Расчётный возврат — не подтверждение банковского возврата.</span>
-        {d.cancellationPayment && <div className="stack">
-          <b>Состояние оплаты и возврата</b>
-          <div className="between"><span>Платёж</span><b>{({
-            created: 'Создаётся', pending: 'Ожидает подтверждения',
-            held: 'Средства зарезервированы', captured: 'Оплачен',
-            cancelled: 'Отменён банком', refunded: 'Возвращён',
-            partially_refunded: 'Частично удержан',
-          } as Record<string, string>)[d.cancellationPayment.paymentStatus] ?? 'Проверяется'}</b></div>
-          {d.cancellationPayment.operationStatus && <div className="between"><span>Банковская операция</span><b>{({
-            prepared: 'Подготовлена', sending: 'В обработке',
-            needs_review: 'Нужна проверка администратором',
-            settled: 'Подтверждена банком',
-          } as Record<string, string>)[d.cancellationPayment.operationStatus] ?? 'Проверяется'}</b></div>}
-          {d.cancellationPayment.operationStatus === 'settled' && d.cancellationPayment.operationAction === 'capture' &&
-            <div className="between"><span>Фактически удержано</span><b>{rub(d.cancellationPayment.amountToCapture)}</b></div>}
-          {d.cancellationPayment.operationStatus === 'settled' && d.cancellationPayment.refundedAmount > 0 &&
-            <div className="between"><span>Не удержано из резерва</span><b>{rub(d.cancellationPayment.refundedAmount)}</b></div>}
-          <span className="note">Если средства были только зарезервированы, не удержанная сумма освобождается банком. Срок доступности зависит от банка.</span>
-        </div>}
-        </div>}
-      </div>}
     </main>
   );
 }
@@ -356,9 +405,9 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
   </section>;
 }
 
-function PerformerCard({p,pos,consult,to,moving}:{
+function PerformerCard({p,pos,consult,to,moving,lateMinutes}:{
   p:any;pos:PerformerLocationEvent|null;consult?:boolean;
-  to?:{lat:number;lng:number}|null;moving?:boolean;
+  to?:{lat:number;lng:number}|null;moving?:boolean;lateMinutes?:number;
 }){
   const [,refreshClock]=useState(0);
   const synthetic=String(p.id??'').startsWith('demo-');
@@ -389,9 +438,10 @@ function PerformerCard({p,pos,consult,to,moving}:{
         'Местоположение не подтверждено сейчас. Не используйте старую точку как текущую.'}</small>
     </div>}
     {estimate&&<div className="roadside-eta">
-      <b>Ориентир: около {estimate.minutes} мин · {String(Math.round(estimate.km*10)/10).replace('.',',')} км</b>
+      <b>{estimate.km<=0.1?'Исполнитель рядом по GPS · ждём отметку прибытия':<>Ориентир: около {estimate.minutes} мин · {String(Math.round(estimate.km*10)/10).replace('.',',')} км</>}</b>
       <small>Грубая оценка без учёта маршрута, трафика и ограничений для грузовиков — не обещание времени прибытия.</small>
     </div>}
+    {!consult&&moving&&Number.isFinite(lateMinutes)&&Number(lateMinutes)>0&&<div className="banner warn" role="status">Исполнитель сообщил о задержке: +{lateMinutes} мин. Это отдельное сообщение, не пересчитанный GPS-маршрут.</div>}
     {!consult&&moving&&<RoadsideMap point={at} kind="performer" updatedAt={lastAt}
       synthetic={synthetic}/>}
     <span className="note">Общение — через чат заявки. Личные номера скрыты.</span>
@@ -445,13 +495,14 @@ function liveBill(d: any, now: number, extras: { name: string; amount: number }[
 function BillRows({ b }: { b: any }) {
   return <>
     {b.units > 0 && <div className="sum"><span>Работа · {hrs(b.units, b.step)} × {rub(b.hour)}<small className="note" style={{ display: 'block' }}>по таймеру {dur(b.minutes)}</small></span><span>{rub(b.time)}</span></div>}
-    {b.wait > 0 && <div className="sum"><span>Ожидание запчасти · {b.waitMinutes} мин</span><span>{rub(b.wait)}</span></div>}
+    {b.waitMinutes > 0 && <div className="sum"><span>Ожидание запчасти · {b.waitMinutes} мин{b.waitRate==null?' · ставка не задана':''}</span><span>{rub(b.wait)}</span></div>}
     {(b.extras ?? []).map((x: any, i: number) => <div key={i} className="sum"><span>{x.name}</span><span>{rub(x.amount)}</span></div>)}
   </>;
 }
 
 function Money({ d }: { d: any }) {
   const m = d.money;
+  if(d.status==='cancelled')return null;
   const proposed = ['awaiting_confirmation', 'completed'].includes(d.status) || m.work > 0;
   if (d.you === 'performer') return (
     <div className="card" aria-label="Финансовый расчёт исполнителя">
@@ -541,7 +592,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   return (
     <div className="stack">
       {d.consultFrom?.hint && <HintCheck d={d} onDone={onDone} />}
-      {d.status === 'accepted' && <button className="btn" disabled={busy} onClick={() => step('depart', 'Клиент видит, что вы выехали')}>Выехал</button>}
+
       {['accepted', 'en_route'].includes(d.status) && <LateButtons d={d} onDone={onDone} />}
       {['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <SiteFlags d={d} onDone={onDone} />}
       {d.service !== 'tow' && ['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <RecommendService order={d} onDone={onDone} />}
@@ -649,17 +700,19 @@ function WorkInProgress({ d }: { d: any }) {
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const start = d.arrivedAt ?? d.workStartedAt;
   if (!start) return null;
-  const sec = Math.max(0, Math.floor((now - new Date(start).getTime()) / 1000));
+  const waiting=!!d.waitStartedAt&&d.service!=='tow';
+  const sec = Math.max(0, Math.floor((now - new Date(waiting?d.waitStartedAt:start).getTime()) / 1000));
   const clock = `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   const b = liveBill(d, now, []);
   const due = d.money.callOut + b.time + b.wait;
   return (
     <div className="card flat" style={{ alignItems: 'center', textAlign: 'center' }}>
-      <span className="label" style={{ color: 'var(--accent)' }} >{d.service === 'tow' ? (d.status === 'working' ? 'Эвакуация выполняется' : 'Эвакуатор на месте') : 'Мастер на месте · время идёт'}</span>
-      <div className="timer">{clock}</div>
+      <span className="label" style={{ color: 'var(--accent)' }} >{d.service === 'tow' ? (d.status === 'working' ? 'Эвакуация выполняется' : 'Эвакуатор на месте') : waiting?'Ожидание запчасти · работа на паузе':'Мастер на месте · время идёт'}</span>
+      <div className="timer">{waiting||!b.waitMinutes?clock:dur(b.minutes)}</div>
+      {(waiting||b.waitMinutes>0)&&<span className="note">Работа по предварительному расчёту: {dur(b.minutes)} · ожидание для расчёта: {b.waitMinutes} мин{waiting?' (текущий таймер показывает ожидание)':''}.</span>}
       {b.hour != null && <>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 22 }}>{rub(due)}</div>
-        <span className="note">Сейчас к оплате: выезд {rub(d.money.callOut)} + {hrs(b.units, b.step)} × {rub(b.hour)}{b.wait ? ` + ожидание ${rub(b.wait)}` : ''}. Эта сумма не меняется задним числом — мастер может добавить только расходники и запчасти, отдельными строками.</span>
+        <span className="note">{waiting?'Предварительный расчёт':'Сейчас к оплате'}: выезд {rub(d.money.callOut)} + работа {hrs(b.units, b.step)} × {rub(b.hour)}{b.waitMinutes>0 ? ` + ожидание ${rub(b.wait)}` : ''}. Расходники и запчасти добавляются отдельными строками; итог подтверждается отдельно.</span>
         <span className="note">{billingRule(d.billingStep)}</span>
       </>}
       {d.service !== 'tow' && <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>}
@@ -674,12 +727,14 @@ function PartPicker({ d, onDone, performer }: { d: any; onDone: () => void; perf
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (!d.waitStartedAt) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [d.waitStartedAt]);
   const set = (mode: string, text: string) => run(() => post(`/api/orders/${d.id}/part`, { mode }), text).then((r) => { if (r) onDone(); return r; });
-  const waitMin = d.waitStartedAt ? Math.floor((now - new Date(d.waitStartedAt).getTime()) / 60000) : 0;
+  const waitSec=d.waitStartedAt?Math.max(0,Math.floor((now-new Date(d.waitStartedAt).getTime())/1000)):0;
+  const waitMin=d.waitStartedAt?Math.max(1,Math.round(waitSec/60)):0;
   const rate = d.waitRate;
   if (d.waitStartedAt) return (
     <div className="banner warn col">
-      <b>Ожидание запчасти · {waitMin} мин{d.waitMinutes ? ` (до этого ${d.waitMinutes} мин)` : ''}</b>
-      <span className="note">Таймер на «ожидании»{rate ? ` — ${rub(rate)}/ч, дешевле часа работы` : ''}. Привезли не ту деталь — ожидание продолжается.</span>
+      <b>Ожидание запчасти · {Math.floor(waitSec/60)} мин {waitSec%60} с</b>
+      <span className="note">Для предварительного расчёта: {waitMin} мин текущего ожидания{d.waitMinutes ? ` + ${d.waitMinutes} мин ранее` : ''}. Минуты округляются до ближайшей целой, минимум одна минута.</span>
+      <span className="note">{rate!=null?`Ставка ожидания: ${rub(rate)}/ч.`:'Ставка ожидания не задана; в текущей предварительной разбивке доплата за ожидание не рассчитана. Уточните итог перед подтверждением.'} Привезли не ту деталь — ожидание продолжается.</span>
       <button className="btn small" disabled={busy} onClick={() => set('resume', 'Работа продолжается')}>Запчасть на месте — продолжаем</button>
     </div>
   );
@@ -687,8 +742,8 @@ function PartPicker({ d, onDone, performer }: { d: any; onDone: () => void; perf
     <details className="card">
       <summary><b>Нужна запчасть, которой нет у мастера?</b></summary>
       <div className="stack" style={{ marginTop: 8 }}>
-        <button className="opt" disabled={busy} onClick={() => set('wait', 'Таймер переключён на ожидание')}><b>Мастер ждёт</b><small>Таймер переключится на «ожидание» по ставке мастера{rate ? ` ${rub(rate)}/ч` : ''}. Дорогу за запчастью оплачивает тот, кто уехал.</small></button>
-        <button className="opt" aria-pressed={d.partMode === 'return'} disabled={busy} onClick={() => set('return', 'Мастер вернётся с запчастью')}><b>Уедет и вернётся</b><small>Мастер закроет текущую работу и вернётся, когда деталь будет на месте. Возвращение — новый выезд по его прайсу.</small></button>
+        <button className="opt" disabled={busy} onClick={() => set('wait', 'Таймер переключён на ожидание')}><b>Мастер ждёт</b><small>Таймер переключится на ожидание. {rate!=null?`Ставка: ${rub(rate)}/ч.`:'Ставка ожидания не задана — уточните условия перед подтверждением.'} Дорогу за запчастью оплачивает тот, кто уехал.</small></button>
+        <button className="opt" aria-pressed={d.partMode === 'return'} disabled={busy} onClick={() => set('return', 'План возвращения сохранён')}><b>Уедет и вернётся</b><small>Сохранить план возврата. Эта кнопка не закрывает текущую работу и не создаёт новый выезд: завершите работу и согласуйте следующий выезд отдельно.</small></button>
         <button className="opt" aria-pressed={d.partMode === 'tow'} disabled={busy} onClick={async () => { if (await set('tow', 'Мастер закроет работу с диагнозом') && !performer) { saveOrderPrefill(me?.id, { address: d.address ?? '' }); go('new/tow'); } }}><b>Эвакуатор</b><small>Мастер закроет работу с диагнозом — его увидит сервис. Эвакуатор — с этого же места.</small></button>
       </div>
     </details>
@@ -1111,7 +1166,7 @@ function ConsultHintCard({ from, title }: { from: any; title?: string }) {
   );
 }
 
-function Retry({ id, reason, onDone }: { id: string; reason?: string; onDone: () => void }) {
+function Retry({ id, reason, retried, onDone }: { id: string; reason?: string; retried:boolean; onDone: () => void }) {
   const { busy, run } = useAction();
   const messages: Record<string, [string, string]> = {
     not_connected: [
@@ -1141,10 +1196,11 @@ function Retry({ id, reason, onDone }: { id: string; reason?: string; onDone: ()
       <div className="traksos-no-performer-copy">
         <span className="traksos-no-performer-eyebrow">TrakSOS · поиск завершён</span>
         <h2>{heading}</h2>
+        {retried&&<p role="status">Проверили ещё раз: {heading.toLowerCase()}. Можно выбрать другой вариант помощи.</p>}
         <p>{description}</p>
         <div className="traksos-no-performer-actions">
           <button type="button" className="btn" disabled={busy}
-            onClick={() => run(() => post(`/api/orders/${id}/retry`)).then((r) => r && onDone())}>
+            onClick={() => run(() => post(`/api/orders/${id}/retry`),null).then((r) => r && onDone())}>
             Искать ещё раз
           </button>
           <a className="btn ghost" href="#/sos">Другая помощь</a>
@@ -1194,14 +1250,15 @@ function Review({ id, you }: { id: string; you: string }) {
     <div className="card">
       <b>{you === 'performer' ? 'Как прошло с клиентом?' : 'Как отработал мастер?'}</b>
       <div className="stars">
-        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars >= n} onClick={() => setStars(n)}>★</button>)}
+        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars === n} onClick={() => setStars(n)}>{stars>=n?'★':'☆'}</button>)}
       </div>
+      {stars>0&&<span className="note" role="status">Выбрано: {stars} из 5</span>}
       <div className="row">{all.map((t) => (
         <button key={t} className="chip" aria-pressed={tags.includes(t)} onClick={() => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}>{t}</button>
       ))}</div>
       <textarea className="field" placeholder="Пара слов · по желанию" value={text} onChange={(e) => setText(e.target.value)} />
       {rv.data && <div className="banner col"><span className="note">Вес вашего отзыва — <b>{w(rv.data.weight)}</b>: он зависит от вашего рейтинга{rv.data.myRating ? ` (★ ${rv.data.myRating.toFixed(1)})` : ''}: чем выше ваш рейтинг, тем больше весит отзыв. Пока у вас меньше трёх оценок, вес небольшой — так защищаемся от накруток.</span></div>}
-      {you !== 'performer' && <WorksCheck id={id} />}
+
       <button className="btn" disabled={busy || !stars} onClick={async () => {
         const r = await run(() => post(`/api/orders/${id}/review`, { stars, tags, text: text || undefined }), 'Спасибо за отзыв');
         if (r) setSent(true);
@@ -1223,7 +1280,7 @@ function WorksCheck({ id }: { id: string }) {
       <b>Что не так с работами?</b>
       <textarea className="field" placeholder="Например: сделали ещё ремонт проводки, его нет в итоге мастера" value={text} onChange={(e) => setText(e.target.value)} />
       <div className="grid2">
-        <button className="btn ghost small" onClick={() => setOpen(false)}>Отмена</button>
+        <button className="btn ghost small" onClick={() => {setText('');setOpen(false);}}>Отмена</button>
         <button className="btn small" disabled={busy || text.trim().length < 5} onClick={async () => {
           const r = await run(() => post('/api/support', { topic: 'Спор о работах', text, orderId: id }), 'Спор открыт');
           if (r) setSent(r.id);
@@ -1517,7 +1574,20 @@ function AccountOrderChat({id,status,open,setOpen,resume,authorizationSnapshot}:
         remember(null);
         setSendError(error.message??'Сервер отклонил отправку.');
       }else{
-        setSendError('Не получили подтверждение отправки. Повторите именно эту отправку — новое сообщение не будет создано дважды.');
+        setSendError('Не получили подтверждение отправки. Проверяем её статус.');
+        // A matching body in the history is not proof: confirm the exact
+        // server-side idempotency key before unlocking the composer.
+        try{
+          const result=await get(`/api/orders/${id}/messages/request/${request.requestId}`);
+          if(!currentSession())return;
+          if(result?.state==='committed'&&Number.isSafeInteger(result.messageId)&&result.messageId>0&&result.kind===request.kind){
+            clearRecovered(request.requestId);remember(null);setSendError('');
+            setRecoveryStatus('Предыдущая отправка подтверждена сервером.');
+            if(request.kind==='text'&&resume.current.draft===request.body)setDraft('');
+            refreshRef.current();
+            return;
+          }else setSendError('Сервер пока не подтвердил отправку. Повторите именно эту отправку — новое сообщение не будет создано дважды.');
+        }catch{if(currentSession())setSendError('Не удалось проверить отправку. Повторите именно эту отправку, когда появится связь.');}
       }
       refreshRef.current();
       toast(error.message??'Ошибка отправки');
@@ -1611,7 +1681,8 @@ function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: b
       Повторить загрузку платежей
     </button>
   </section>;
-  if(!list.data?.length)return null;
+  if(list.loading)return <section className="card stack" role="status"><b>Оплата</b><span>Проверяем операции…</span></section>;
+  if(!list.data?.length)return <section className="card stack" role="status"><b>Оплата</b><span>Операций пока нет</span></section>;
   return (
     <div className="card">
       <b>Оплата</b>
@@ -1622,7 +1693,8 @@ function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: b
       </span>}
       {list.data.map((p: any) => (
         <div key={p.id} className="stack" style={{ gap: 4 }}>
-          <div className="sum"><span>{p.kind === 'call_out' ? 'Выезд' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
+          <div className="sum"><span>{p.kind === 'call_out' ? 'Выезд' : p.kind === 'consult' ? 'Консультация' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
+          {p.refund_under_review===true && <span className="note" role="status">Запрос на возврат проверяется; это ещё не подтверждённый возврат.</span>}
           {p.refunded_amount > 0 && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Возвращено</span><span>{rub(p.refunded_amount)}</span></div>}
           {p.status === 'pending' && p.confirmation_url && !admin && !noPerformer && <a className="btn small" href={p.confirmation_url}>Оплатить {rub(p.total)}</a>}
           {admin && <RefundForm pay={p} onDone={list.reload} />}

@@ -4,6 +4,7 @@ export type LiveOrderEvent = { type: string; at: string };
 export type LiveOrder = {
   id: string; number: number; service: string; status: string; is_sos: boolean;
   created_at: string; accepted_at?: string | null; arrived_at?: string | null;
+  dispatch_started_at?:string|null; owner_approval_at?:string|null; active_total?:number;
   case_root_id?: string | null; address?: string | null; zone?: string | null;
   client_name?: string | null; performer_name?: string | null; events: LiveOrderEvent[];
 };
@@ -21,16 +22,15 @@ export function latestEventAt(o: LiveOrder, types?: readonly string[]): string |
   return matching.length ? new Date(Math.max(...matching)).toISOString() : null;
 }
 
-// The live endpoint returns the FIVE most recent events but does not return
-// accepted_at/arrived_at. No stage anchor => no claim of a delayed stage:
-// the case can still be investigated manually in its full immutable journal.
+// Use authoritative stage timestamps; never infer search time from creation
+// when a request may have been awaiting owner approval.
 export function attention(o: LiveOrder, now: number): string | null {
   const last = latestEventAt(o);
-  const searchSince = latestEventAt(o, ['dispatch_started', 'retry', 'performer_dropped']);
-  if (o.status === 'searching' &&
-      ageMinutes(searchSince ?? o.created_at, now) >= (o.is_sos ? 3 : 10))
+  const searchSince = o.dispatch_started_at ?? latestEventAt(o, ['dispatch_started', 'retry', 'performer_dropped']);
+  if (o.status === 'searching' && searchSince &&
+      ageMinutes(searchSince, now) >= (o.is_sos ? 3 : 10))
     return 'Долго ищем исполнителя';
-  const approval = latestEventAt(o, ['owner_approval_requested']);
+  const approval = o.owner_approval_at ?? latestEventAt(o, ['owner_approval_requested']);
   if (o.status === 'awaiting_owner' && approval && ageMinutes(approval, now) >= 10)
     return 'Ожидается решение владельца';
   const accepted = o.accepted_at ?? latestEventAt(o, ['accepted']);

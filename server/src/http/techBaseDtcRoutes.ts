@@ -1,6 +1,6 @@
 import type { Queryable } from '../db/index.ts';
 import { techBaseAudience } from '../domain/techbase.ts';
-import { readPublishedDtc, type DtcSearchScope } from '../domain/sharedDtcCatalog.ts';
+import { readPublishedDtc, matchesDtcSearchAssociation, type DtcSearchScope } from '../domain/sharedDtcCatalog.ts';
 import { bad, forbidden, type Router, type AuthedCtx } from './router.ts';
 import { groupDtc, type DtcGroup } from '../domain/sharedDtcGroups.ts';
 function value(q:URLSearchParams,k:string,max:number):string {
@@ -15,12 +15,14 @@ export function parseDtcSearch(q:URLSearchParams,roles:string[]) {
   if(audience!=='driver'&&audience!=='master')throw bad('audience','Неизвестный раздел ТехБазы');
   if(!techBaseAudience(roles).includes(audience))throw forbidden();
   const code=value(q,'code',120),kind=value(q,'kind',12),make=value(q,'make',120),model=value(q,'model',120);
+  const year=value(q,'year',4),generation=value(q,'generation',120),variant=value(q,'variant',120);
+  if(year&&(!/^\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100))throw bad('validation','Неверный год');
   const scope:DtcSearchScope={audience};
   if(code)scope.code=code;
-  if(kind||make||model){
+  if(kind||make||model||year||generation||variant){
     if((kind!=='truck'&&kind!=='trailer'&&kind!=='component')||!make||!model)
       throw bad('validation','Укажите тип техники, марку и модель');
-    scope.vehicle={kind,make,model};
+    scope.vehicle={kind,make,model,...(year?{year:Number(year)}:{}),...(generation?{generation}:{}),...(variant?{variant}:{})};
   }
   if(!scope.code&&!scope.vehicle)throw bad('validation','Введите код ошибки или выберите модель');
   const p=value(q,'page',6)||'1',page=Number(p);
@@ -33,9 +35,7 @@ export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchP
   const rows=await readPublishedDtc(db,roles,scope);
   const matches=rows.filter(r=>r.audience===scope.audience &&
     (!scope.code||r.code.toUpperCase()===scope.code.toUpperCase()) &&
-    (!scope.vehicle||r.applicability.some(a=>a.vehicle_kind===scope.vehicle!.kind &&
-      a.vehicle_make.toLowerCase()===scope.vehicle!.make.toLowerCase() &&
-      a.vehicle_model.toLowerCase()===scope.vehicle!.model.toLowerCase())));
+    (!scope.vehicle||r.applicability.some(a=>matchesDtcSearchAssociation(a,scope.vehicle!))));
   const catalog=groupDtc(matches,scope.vehicle);
   const selected=group?catalog.find(g=>g.group.id===group):undefined;
   const filtered=group?(selected?.records??[]):matches;

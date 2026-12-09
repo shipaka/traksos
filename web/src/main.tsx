@@ -89,6 +89,7 @@ import { PerformerHub, ScheduleSection, AboutSection, PhoneSection, CarsSection,
 import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
 import { Consult, Home, Sos, NewOrder, Orders, Garage, Profile, logout } from './screens/client.tsx';
 import { Order } from './screens/order.tsx';
+import { WarrantyClaimPage } from './screens/warrantyClaims.tsx';
 import { EcuHandoffPage } from './screens/ecuHandoffs.tsx';
 import { Work, IncomingCall, PerformerGpsProvider } from './screens/performer.tsx';
 import { AndroidMasterChats, useMobileWorkspace } from './screens/androidWorkspaces.tsx';
@@ -465,6 +466,7 @@ function App() {
       ? <PerformerOrderWindow id={b} initialTab={(['order','client','finance','chat','history','vehicle'].includes(route[2] ?? '') ? route[2] as 'order'|'client'|'finance'|'chat'|'history'|'vehicle' : 'order')} />
       : <Order id={b} />; break;
     case 'ecu-handoff': screen = <EcuHandoffPage id={b??''} />; break;
+    case 'warranty': screen = <WarrantyClaimPage key={me.id+':'+(b??'')} id={b??''}/>; break;
     case 'orders': screen = isCustomer ? <Orders as="client" clientTab={b==='history'?'hist':b==='masters'?'my':b==='blacklist'?'black':'now'} calendarDate={b==='calendar' ? (route[2]??'') : undefined} calendarPeriod={route[3]==='day'?'day':'week'} /> : <main><div className="empty">Нет доступа к клиентским заявкам</div></main>; break;
     case 'garage': screen = isCustomer ? <Garage focusVehicleId={b} /> : <main><div className="empty">Нет доступа к гаражу</div></main>; break;
     case 'profile': screen = <Profile />; break;

@@ -108,6 +108,9 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
   const [expanded,setExpanded]=useState(false);
   const [failed,setFailed]=useState(false);
   const [attempt,setAttempt]=useState(0);
+  const trigger=useRef<HTMLButtonElement>(null);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const dismiss=()=>setExpanded(false);
   // The file belongs to the current authenticated workspace only. A logout
   // or login in another tab must release any previously loaded private pixels.
   useEffect(()=>{
@@ -119,12 +122,20 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
       window.removeEventListener('traksos-auth-expired',reset);
     };
   },[]);
-  useEffect(()=>{
-    if(!expanded)return;
-    const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setExpanded(false)};
-    document.addEventListener('keydown',close);
-    return ()=>document.removeEventListener('keydown',close);
-  },[expanded]);
+  useLayoutEffect(()=>{
+    if(!expanded||!src||!dialog.current)return;
+    const node=dialog.current;
+    node.showModal();
+    node.querySelector('button')?.focus();
+    // Same cancelable native Back contract as the Android audit branch.
+    const back=(event:Event)=>{event.preventDefault();setExpanded(false);};
+    window.addEventListener('traksos-native-back',back);
+    return ()=>{
+      window.removeEventListener('traksos-native-back',back);
+      if(node.open)node.close();
+      if(trigger.current?.isConnected&&getToken())trigger.current.focus({preventScroll:true});
+    };
+  },[expanded,src]);
   useEffect(()=>{
     setSrc('');
     setFailed(false);
@@ -149,7 +160,7 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
   },[orderId,photo.id,attempt]);
   const person=photo.uploader_name||'исполнителя';
   return <>
-    <button className="tr-order-photo" type="button" disabled={!src&&!failed}
+    <button ref={trigger} className="tr-order-photo" type="button" disabled={!src&&!failed}
       onClick={()=>{if(failed){setAttempt(value=>value+1);return;}setExpanded(true)}}
       aria-label={failed
         ? 'Повторить загрузку фото ремонта от '+person
@@ -158,13 +169,16 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
         <span className="tr-order-photo-loading">{failed?'Фото недоступно · Повторить':'Загружаем фото'}</span>}
       <small>{photo.uploader_name||'Исполнитель'} · {new Date(photo.created_at).toLocaleDateString('ru-RU')}</small>
     </button>
-    {expanded&&src&&<div className="tr-order-photo-backdrop" onClick={()=>setExpanded(false)}>
-      <div className="tr-order-photo-modal" role="dialog" aria-modal="true"
-        aria-label="Фото ремонта" onClick={e=>e.stopPropagation()}>
-        <button autoFocus type="button" onClick={()=>setExpanded(false)}>Закрыть фото</button>
+    {expanded&&src&&<dialog ref={dialog} className="tr-order-photo-backdrop" aria-label="Фото ремонта"
+      onCancel={e=>{e.preventDefault();dismiss();}}
+      onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();}
+        else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();dialog.current?.querySelector('button')?.focus();}}}
+      onClick={e=>{if(e.target===e.currentTarget)dismiss();}}>
+      <div className="tr-order-photo-modal">
+        <button type="button" onClick={dismiss}>Закрыть фото</button>
         <img src={src} alt="Фотография ремонта, прикреплённая к заявке"/>
       </div>
-    </div>}
+    </dialog>}
   </>;
 }
 

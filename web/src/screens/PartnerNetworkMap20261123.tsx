@@ -72,12 +72,15 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const [partnerQuery,setPartnerQuery]=useState('');
   const partnerListTrigger=useRef<HTMLButtonElement|null>(null);
   const partnerListSearch=useRef<HTMLInputElement|null>(null);
+  const selectedFromList=useRef<string|null>(null);
+  const listResultFocus=useRef<string|null>(null);
+  const normalize=(value:string)=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[-‐‑‒–—−\s]+/g,' ').trim();
   const filteredPartners=useMemo(()=>{
-    const q=partnerQuery.trim().toLocaleLowerCase('ru');
-    return points.filter(p=>p.name.toLocaleLowerCase('ru').includes(q))
+    const q=normalize(partnerQuery);
+    return points.filter(p=>normalize(p.name).includes(q))
       .sort((a,b)=>a.name.localeCompare(b.name,'ru')||a.id.localeCompare(b.id));
   },[points,partnerQuery]);
-  useLayoutEffect(()=>{if(partnerListOpen)partnerListSearch.current?.focus();},[partnerListOpen]);
+  useLayoutEffect(()=>{if(partnerListOpen){const id=listResultFocus.current;listResultFocus.current=null;const target=id?[...document.querySelectorAll<HTMLButtonElement>('[data-partner-list-id]')].find(el=>el.dataset.partnerListId===id):null;(target??partnerListSearch.current)?.focus();}},[partnerListOpen]);
   const [expandedCluster,setExpandedCluster]=useState<Cluster|null>(null);
   const clusterTrigger=useRef<HTMLButtonElement|null>(null);
   const selectedTrigger=useRef<HTMLButtonElement|null>(null);
@@ -117,6 +120,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     restoreMarkerFocus(partnerListTrigger.current);
   }
   function selectListedPartner(p:PartnerPoint){
+    selectedFromList.current=p.id;
     selectedTrigger.current=partnerListTrigger.current;
     setPartnerListOpen(false);
     setExpandedCluster(null);
@@ -125,6 +129,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   }
   function dismissSelected(){
     setSelected(null);
+    if(selectedFromList.current&&state==='ready'&&points.length){listResultFocus.current=selectedFromList.current;selectedFromList.current=null;setPartnerListOpen(true);return;}
+    selectedFromList.current=null;
     restoreMarkerFocus(selectedTrigger.current);
   }
 
@@ -193,6 +199,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             const fresh=safe.find(p=>p.id===old.id);
             if(!fresh){
               revokedPanelFocus.current=true; // consent was withdrawn
+              selectedFromList.current=null;
               return null;
             }
             return samePartner(old,fresh)?old:fresh;
@@ -210,6 +217,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           setState('ready');
         }).catch(()=>{
           if(controller.signal.aborted)return;
+          if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
+          selectedFromList.current=null;
           setState('error');
           setPoints([]);
           setSelected(null);
@@ -266,6 +275,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     });
   }
   function zoom(delta:number){
+    selectedFromList.current=null;
     setPartnerListOpen(false);
     setSelected(null);
     setExpandedCluster(null);
@@ -338,13 +348,13 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         <div className="tr-network-zoom" aria-label="Масштаб карты">
           <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
           <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
-          <button type="button" aria-label="Показать Россию" onClick={()=>{setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
+          <button type="button" aria-label="Показать Россию" onClick={()=>{selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
         </div>
         {state==='ready'&&points.length>0&&<button type="button" className="tr-network-list-trigger"
           ref={partnerListTrigger} hidden={!!selected||!!expandedCluster}
           aria-expanded={partnerListOpen} aria-controls={partnerListOpen?'tr-network-partner-directory':undefined}
           onClick={()=>{if(partnerListOpen){dismissPartnerList();return;}
-            setPartnerQuery('');setPartnerListOpen(true);}}>
+            setPartnerListOpen(true);}}>
           Показать партнёров ({points.length})
         </button>}
         {partnerListOpen&&state==='ready'&&points.length>0&&
@@ -359,7 +369,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             </label>
             <span className="tr-network-list-count" aria-live="polite">Найдено: {filteredPartners.length}</span>
             <div className="tr-network-cluster-options">
-              {filteredPartners.map(p=><button type="button" key={p.id}
+              {filteredPartners.map(p=><button type="button" key={p.id} data-partner-list-id={p.id}
                 onClick={()=>selectListedPartner(p)}>{p.name}</button>)}
               {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
             </div>
@@ -373,6 +383,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           title={cluster.members.length>1
             ?'Проверенных СТО: '+cluster.members.length:cluster.members[0].name}
           onClick={event=>{
+            selectedFromList.current=null;
             setPartnerListOpen(false);
             if(cluster.members.length>1){
               if(mustExpandCluster(cluster.members,view.zoom,MAX_ZOOM)){
@@ -416,17 +427,17 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           <span>{state==='loading'?'Получаем подтверждённые точки партнёров…'
             :'Данные сети временно недоступны. Не подставляем демонстрационные точки.'}</span>
           {state==='error'&&<button type="button" className="tr-network-retry"
-            onClick={()=>setRetryCount(n=>n+1)}>Повторить загрузку</button>}
+            onClick={()=>{closeRef.current?.focus();setRetryCount(n=>n+1);}}>Повторить загрузку</button>}
         </div>}
         {state==='ready'&&points.length===0&&<div className="tr-network-notice" role="status">
           Пока нет СТО, разрешивших показывать проверенное местоположение на публичной карте.
           Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.
         </div>}
         <div className="tr-network-attribution">
-          {state==='ready'&&points.length>0&&tileFailure!=='none'&&
+          {state==='ready'&&tileFailure!=='none'&&
             <div className="tr-network-tile-status" role="status">
               {tileFailure==='unavailable'?'Подложка карты не загрузилась.':'Часть подложки карты не загрузилась.'}
-              {' Список СТО доступен.'}
+              {points.length>0?' Список СТО доступен.':''}
             </div>}
           Карта © OpenStreetMap contributors ·
           <span>жёлтые точки: подтверждённые СТО, не текущий GPS мастеров</span></div>

@@ -1,0 +1,1094 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P000F",
+      "expectedDescription": "Недостаточное давление в топливной рампе.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Недостаточное давление в топливной рампе",
+      "titleEn": "Insufficient fuel rail pressure",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Недостаточное давление в топливной рампе.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Insufficient fuel rail pressure.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0016",
+      "expectedDescription": "Несогласованность положения коленвала и впускного распредвала.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Несогласованность положения коленвала и впускного распредвала",
+      "titleEn": "Crankshaft/intake camshaft position correlation",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Несогласованность положения коленвала и впускного распредвала.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске; проверить разъёмы и сигналы ДПКВ/ДПРВ по руководству. Механические фазы проверяет специалист.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Crankshaft/intake camshaft position correlation.",
+          "location": null,
+          "checks": "Compare cranking speed and synchronization status; inspect crank/cam connectors and signals using the correct manual. Mechanical timing requires a specialist.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P003A",
+      "expectedDescription": "Превышен допустимый диапазон перемещения механизма VGT.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Превышен допустимый диапазон перемещения механизма VGT",
+      "titleEn": "VGT travel outside permitted range",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Превышен допустимый диапазон перемещения механизма VGT.",
+          "location": null,
+          "checks": "Сравнить заданное и фактическое положение VGT, связанные коды и состояние разъёма; не регулировать привод и не подавать внешнее питание без точной процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: VGT travel outside permitted range.",
+          "location": null,
+          "checks": "Compare commanded and actual VGT position, related codes and connector condition; do not adjust or externally power the actuator without the exact procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0045",
+      "expectedDescription": "VGT: нарушение электропривода, позиционирования или повышенное питание.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "VGT: нарушение электропривода, позиционирования или повышенное питание",
+      "titleEn": "VGT actuator, position or high supply fault",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: VGT: нарушение электропривода, позиционирования или повышенное питание.",
+          "location": null,
+          "checks": "Сравнить заданное и фактическое положение VGT, связанные коды и состояние разъёма; не регулировать привод и не подавать внешнее питание без точной процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: VGT actuator, position or high supply fault.",
+          "location": null,
+          "checks": "Compare commanded and actual VGT position, related codes and connector condition; do not adjust or externally power the actuator without the exact procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0046",
+      "expectedDescription": "Некорректная реакция контроллера VGT.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Некорректная реакция контроллера VGT",
+      "titleEn": "Incorrect VGT controller response",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Некорректная реакция контроллера VGT.",
+          "location": null,
+          "checks": "Сравнить заданное и фактическое положение VGT, связанные коды и состояние разъёма; не регулировать привод и не подавать внешнее питание без точной процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Incorrect VGT controller response.",
+          "location": null,
+          "checks": "Compare commanded and actual VGT position, related codes and connector condition; do not adjust or externally power the actuator without the exact procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P006E",
+      "expectedDescription": "Пониженное питание модуля VGT.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Пониженное питание модуля VGT",
+      "titleEn": "VGT module supply low",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Пониженное питание модуля VGT.",
+          "location": null,
+          "checks": "Проверить связанные коды питания и связь с VGT; сверить питание и массу по схеме установленного модуля.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: VGT module supply low.",
+          "location": null,
+          "checks": "Check related supply and communication codes; verify supply and ground using the installed module diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0087",
+      "expectedDescription": "Недостаточное давление топлива при увеличении подачи.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Недостаточное давление топлива при увеличении подачи",
+      "titleEn": "Insufficient fuel pressure with increased demand",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Недостаточное давление топлива при увеличении подачи.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Insufficient fuel pressure with increased demand.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0088",
+      "expectedDescription": "Избыточное давление топлива либо нарушение регулирования.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Избыточное давление топлива либо нарушение регулирования",
+      "titleEn": "Excessive fuel pressure or regulation fault",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Избыточное давление топлива либо нарушение регулирования.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Excessive fuel pressure or regulation fault.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0089",
+      "expectedDescription": "Давление топлива выше верхнего предела.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Давление топлива выше верхнего предела",
+      "titleEn": "Fuel pressure above upper limit",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Давление топлива выше верхнего предела.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Fuel pressure above upper limit.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0093",
+      "expectedDescription": "Падение давления топлива на холостом ходу либо при отсечке подачи на замедлении.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Падение давления топлива на холостом ходу либо при отсечке подачи на замедлении",
+      "titleEn": "Fuel pressure drop at idle or deceleration fuel cut",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Падение давления топлива на холостом ходу либо при отсечке подачи на замедлении.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Fuel pressure drop at idle or deceleration fuel cut.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0171",
+      "expectedDescription": "Недостаточная подача топлива форсунками.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Недостаточная подача топлива форсунками",
+      "titleEn": "Insufficient injector fuel delivery",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Недостаточная подача топлива форсунками.",
+          "location": null,
+          "checks": "Сохранить данные коррекции и давления топлива, проверить условия возникновения; не заменять форсунки по одному коду и не вскрывать рампу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Insufficient injector fuel delivery.",
+          "location": null,
+          "checks": "Record correction and rail-pressure data and fault conditions; do not replace injectors based on a single code or open the rail.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0172",
+      "expectedDescription": "Избыточная подача топлива форсунками.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Избыточная подача топлива форсунками",
+      "titleEn": "Excessive injector fuel delivery",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Избыточная подача топлива форсунками.",
+          "location": null,
+          "checks": "Сохранить данные коррекции и давления топлива, проверить условия возникновения; не заменять форсунки по одному коду и не вскрывать рампу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Excessive injector fuel delivery.",
+          "location": null,
+          "checks": "Record correction and rail-pressure data and fault conditions; do not replace injectors based on a single code or open the rail.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P018B",
+      "expectedDescription": "Недостоверность сигнала дополнительного датчика давления рампы.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Недостоверность сигнала дополнительного датчика давления рампы",
+      "titleEn": "Secondary rail pressure sensor signal implausible",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Недостоверность сигнала дополнительного датчика давления рампы.",
+          "location": null,
+          "checks": "Сравнить показания основного и дополнительного датчиков, если оба предусмотрены; проверить разъём и цепь по точной схеме, без вскрытия рампы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Secondary rail pressure sensor signal implausible.",
+          "location": null,
+          "checks": "Compare primary and secondary sensor readings if both are fitted; check connectors and circuit using the exact diagram without opening the rail.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0191",
+      "expectedDescription": "Недостоверность сигнала основного датчика давления рампы.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Недостоверность сигнала основного датчика давления рампы",
+      "titleEn": "Primary rail pressure sensor signal implausible",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Недостоверность сигнала основного датчика давления рампы.",
+          "location": null,
+          "checks": "Сравнить показания основного и дополнительного датчиков, если оба предусмотрены; проверить разъём и цепь по точной схеме, без вскрытия рампы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Primary rail pressure sensor signal implausible.",
+          "location": null,
+          "checks": "Compare primary and secondary sensor readings if both are fitted; check connectors and circuit using the exact diagram without opening the rail.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0202",
+      "expectedDescription": "Обрыв цепи форсунки цилиндра 2.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Обрыв цепи форсунки цилиндра 2",
+      "titleEn": "Cylinder 2 injector circuit open",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Обрыв цепи форсунки цилиндра 2.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Cylinder 2 injector circuit open.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0203",
+      "expectedDescription": "Обрыв цепи форсунки цилиндра 3.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Обрыв цепи форсунки цилиндра 3",
+      "titleEn": "Cylinder 3 injector circuit open",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Обрыв цепи форсунки цилиндра 3.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Cylinder 3 injector circuit open.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0264",
+      "expectedDescription": "Короткое замыкание цепи форсунки цилиндра 4.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Короткое замыкание цепи форсунки цилиндра 4",
+      "titleEn": "Cylinder 4 injector circuit short, per this edition",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Короткое замыкание цепи форсунки цилиндра 4.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Cylinder 4 injector circuit short, per this edition.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0267",
+      "expectedDescription": "Короткое замыкание цепи форсунки цилиндра 2.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Короткое замыкание цепи форсунки цилиндра 2",
+      "titleEn": "Cylinder 2 injector circuit short",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Короткое замыкание цепи форсунки цилиндра 2.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Cylinder 2 injector circuit short.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0270",
+      "expectedDescription": "Короткое замыкание цепи форсунки цилиндра 3.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Короткое замыкание цепи форсунки цилиндра 3",
+      "titleEn": "Cylinder 3 injector circuit short",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Короткое замыкание цепи форсунки цилиндра 3.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Cylinder 3 injector circuit short.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0299",
+      "expectedDescription": "Недостаточный наддув.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Недостаточный наддув",
+      "titleEn": "Insufficient boost",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Недостаточный наддув.",
+          "location": null,
+          "checks": "Сравнить заданный и фактический наддув; осмотреть воздуховоды на утечки и проверить связанные коды датчиков и VGT.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Insufficient boost.",
+          "location": null,
+          "checks": "Compare commanded and actual boost; inspect air ducts for leaks and check related sensor and VGT codes.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P244B",
+      "expectedDescription": "Избыточное накопление частиц в DPF.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Избыточное накопление частиц в DPF",
+      "titleEn": "Excess particulate accumulation in DPF",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-26; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Избыточное накопление частиц в DPF.",
+          "location": null,
+          "checks": "Сохранить данные перепада давления, температур и истории регенерации. Проверить датчики и трубки по руководству. Не запускать принудительную регенерацию только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Excess particulate accumulation in DPF.",
+          "location": null,
+          "checks": "Record differential pressure, temperatures and regeneration history. Check sensors and tubes using the manual. Do not initiate forced regeneration solely based on the code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P2463",
+      "expectedDescription": "Чрезмерное накопление сажи в DPF за поездку.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Чрезмерное накопление сажи в DPF за поездку",
+      "titleEn": "Excess soot accumulation in DPF during trip",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-26; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Чрезмерное накопление сажи в DPF за поездку.",
+          "location": null,
+          "checks": "Сохранить данные перепада давления, температур и истории регенерации. Проверить датчики и трубки по руководству. Не запускать принудительную регенерацию только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Excess soot accumulation in DPF during trip.",
+          "location": null,
+          "checks": "Record differential pressure, temperatures and regeneration history. Check sensors and tubes using the manual. Do not initiate forced regeneration solely based on the code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "U010C",
+      "expectedDescription": "Нарушена связь с блоком VGT.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Нарушена связь с блоком VGT",
+      "titleEn": "Lost communication with VGT module",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-26; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Нарушена связь с блоком VGT.",
+          "location": null,
+          "checks": "Сохранить отчёт всех доступных блоков; подтвердить наличие указанного модуля, проверить его питание и сеть по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: Lost communication with VGT module.",
+          "location": null,
+          "checks": "Save a report of available controllers; confirm the specified module is fitted and check its power and network using the wiring diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-4hk1-denso-2011.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "U010E",
+      "expectedDescription": "Истёк срок ожидания сообщения системы DeNOx.",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "titleRu": "Истёк срок ожидания сообщения системы DeNOx",
+      "titleEn": "DeNOx system message timeout",
+      "editorial": {
+        "sourceLocator": "Denso 50000057E, section 8.1, p.1-26; public mirror, variant verification required",
+        "ru": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, ноябрь 2011. Сверить установленный ЭБУ; не переносить на другие рынки и поколения.",
+          "meaning": "Расшифровка именно по накопленной редакции Denso: Истёк срок ожидания сообщения системы DeNOx.",
+          "location": null,
+          "checks": "Сохранить отчёт всех доступных блоков; подтвердить наличие указанного модуля, проверить его питание и сеть по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Isuzu N-Series 4HK1, Denso 50000057E, November 2011. Confirm installed ECU; do not extend to other markets or generations.",
+          "meaning": "Meaning in the existing Denso edition: DeNOx system message timeout.",
+          "location": null,
+          "checks": "Save a report of available controllers; confirm the specified module is fitted and check its power and network using the wiring diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ECM REFERENCE",
+      "variant": "N-SERIES NA 2016 MY 4HK1 / V1602",
+      "code": "P0401",
+      "expectedDescription": "2016 MY, 4HK1: бюллетень V1602 фиксирует ошибку калибровки контроля EGR. Проверить применимость кампании по VIN и версию ECM; не менять клапан только по коду.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10183884-9999.pdf",
+      "titleRu": "Контроль EGR: бюллетень V1602",
+      "titleEn": "EGR monitoring: bulletin V1602",
+      "editorial": {
+        "sourceLocator": "CB16-J-001, p.1–2",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2016 MY 4HK1 / V1602. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "В накопленной записи для 2016 MY описана ошибка калибровки контроля EGR, не доказанный отказ клапана.",
+          "location": null,
+          "checks": "Сверить VIN, применимость кампании и версию ECM; не менять клапан только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2016 MY 4HK1 / V1602. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "The existing 2016 MY record describes an EGR monitoring calibration issue, not proof of valve failure.",
+          "location": null,
+          "checks": "Check VIN, campaign eligibility and ECM version; do not replace the valve solely because of the code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ECM REFERENCE",
+      "variant": "N-SERIES NA 2011-2018 MY 4HK1 / SB18-N-001A",
+      "code": "U0106",
+      "expectedDescription": "2011–2018 MY: потеря связи с GPCM. Проверить влагу и повреждения в разъёмах E-64/E-65 и жгуте свечей накаливания по руководству.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10162991-9999.pdf",
+      "titleRu": "Потеря связи с GPCM",
+      "titleEn": "Lost communication with glow plug control module",
+      "editorial": {
+        "sourceLocator": "SB18-N-001A, p.1–2",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2011-2018 MY 4HK1 / SB18-N-001A. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "В накопленной записи для 2011–2018 MY указана потеря связи с GPCM.",
+          "location": null,
+          "checks": "Проверить питание GPCM и состояние жгута свечей по руководству. В записи SB18-N-001A указаны разъёмы E-64/E-65; подтвердить комплектацию перед проверкой.",
+          "measurements": null,
+          "wiring": "В накопленной записи упомянуты E-64/E-65; пины и номиналы не подтверждены.",
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2011-2018 MY 4HK1 / SB18-N-001A. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "Existing 2011–2018 MY record concerns loss of GPCM communication.",
+          "location": null,
+          "checks": "Check GPCM power and glow plug harness using the manual. Existing SB18-N-001A record mentions E-64/E-65; confirm the configuration before inspection.",
+          "measurements": null,
+          "wiring": "Existing record mentions E-64/E-65; pins and nominal readings are unconfirmed.",
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ECM REFERENCE",
+      "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
+      "code": "P20C9",
+      "expectedDescription": "2011 MY, 4HK1 SCR: сопутствующий код ECM при P2201, P2206 или P2207 в DEFCM. Сначала исследовать исходные коды DCU; это не отдельное подтверждение отказа ECM.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf",
+      "titleRu": "Сопутствующий код ECM при ошибках DEFCM",
+      "titleEn": "ECM companion code for DEFCM faults",
+      "editorial": {
+        "sourceLocator": "CB14-L-001, p.2",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "В записи V1403 для 2011 MY SCR этот код связан с P2201/P2206/P2207 в DEFCM.",
+          "location": null,
+          "checks": "Прочитать исходные коды DCU; не считать сопутствующий код доказательством отказа ECM.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "Existing V1403 record for 2011 MY SCR associates this ECM code with P2201/P2206/P2207 in DEFCM.",
+          "location": null,
+          "checks": "Read the originating DCU codes; do not treat the companion code as proof of ECM failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "DCU REFERENCE",
+      "variant": "N-SERIES NA 2016-2019 MY 4HK1 / SB18-L-002C",
+      "code": "P20EE",
+      "expectedDescription": "2016–2019 MY, 4HK1: снижена эффективность нейтрализации NOx. При отсутствии дефекта после штатной диагностики проверить калибровку DCU по SB18-L-002C; программирование только по процедуре изготовителя.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001117-0001.pdf",
+      "titleRu": "Сниженная эффективность нейтрализации NOx",
+      "titleEn": "Reduced NOx conversion efficiency",
+      "editorial": {
+        "sourceLocator": "SB18-L-002C, p.1",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2016-2019 MY 4HK1 / SB18-L-002C. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "В записи SB18-L-002C указана проверка калибровки DCU для 2016–2019 MY после штатной диагностики.",
+          "location": null,
+          "checks": "Проверить систему SCR по заводской карте; при отсутствии дефекта сверить калибровку DCU. Программирование только по штатной процедуре.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2016-2019 MY 4HK1 / SB18-L-002C. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "Existing SB18-L-002C record specifies checking DCU calibration for 2016–2019 MY after standard diagnosis.",
+          "location": null,
+          "checks": "Diagnose SCR using the manufacturer procedure; if no defect is found, check DCU calibration. Programming requires the authorized procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "DCU REFERENCE",
+      "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
+      "code": "P2201",
+      "expectedDescription": "2011 MY, 4HK1 SCR: код упомянут в бюллетене V1403 при возможном внутреннем отказе датчика NOx №1. Проверить по заводской карте DTC; сам код не доказывает неисправность датчика. При этом ECM может записать P20C9.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf",
+      "titleRu": "Код P2201 в бюллетене V1403",
+      "titleEn": "Code P2201 in bulletin V1403",
+      "editorial": {
+        "sourceLocator": "CB14-L-001, p.1–2",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "Код упомянут в накопленной записи для 2011 MY SCR в связи с возможным внутренним отказом NOx №1. Самостоятельная точная расшифровка в этой записи отсутствует.",
+          "location": null,
+          "checks": "Прочитать DCU и ECM, проверить заводскую карту именно этого кода. Не заменять датчик по одному упоминанию бюллетеня.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "Existing 2011 MY SCR record mentions this code in connection with possible internal failure of NOx sensor 1. This record does not establish an independent exact definition.",
+          "location": null,
+          "checks": "Read DCU and ECM and consult the exact manufacturer fault chart. Do not replace the sensor based solely on a bulletin mention.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "DCU REFERENCE",
+      "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
+      "code": "P2206",
+      "expectedDescription": "2011 MY, 4HK1 SCR: код упомянут в бюллетене V1403 при возможном внутреннем отказе датчика NOx №1. Проверить по заводской карте DTC; сам код не доказывает неисправность датчика. При этом ECM может записать P20C9.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf",
+      "titleRu": "Код P2206 в бюллетене V1403",
+      "titleEn": "Code P2206 in bulletin V1403",
+      "editorial": {
+        "sourceLocator": "CB14-L-001, p.1–2",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "Код упомянут в накопленной записи для 2011 MY SCR в связи с возможным внутренним отказом NOx №1. Самостоятельная точная расшифровка в этой записи отсутствует.",
+          "location": null,
+          "checks": "Прочитать DCU и ECM, проверить заводскую карту именно этого кода. Не заменять датчик по одному упоминанию бюллетеня.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "Existing 2011 MY SCR record mentions this code in connection with possible internal failure of NOx sensor 1. This record does not establish an independent exact definition.",
+          "location": null,
+          "checks": "Read DCU and ECM and consult the exact manufacturer fault chart. Do not replace the sensor based solely on a bulletin mention.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "DCU REFERENCE",
+      "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
+      "code": "P2207",
+      "expectedDescription": "2011 MY, 4HK1 SCR: код упомянут в бюллетене V1403 при возможном внутреннем отказе датчика NOx №1. Проверить по заводской карте DTC; сам код не доказывает неисправность датчика. При этом ECM может записать P20C9.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf",
+      "titleRu": "Код P2207 в бюллетене V1403",
+      "titleEn": "Code P2207 in bulletin V1403",
+      "editorial": {
+        "sourceLocator": "CB14-L-001, p.1–2",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "Код упомянут в накопленной записи для 2011 MY SCR в связи с возможным внутренним отказом NOx №1. Самостоятельная точная расшифровка в этой записи отсутствует.",
+          "location": null,
+          "checks": "Прочитать DCU и ECM, проверить заводскую карту именно этого кода. Не заменять датчик по одному упоминанию бюллетеня.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "Existing 2011 MY SCR record mentions this code in connection with possible internal failure of NOx sensor 1. This record does not establish an independent exact definition.",
+          "location": null,
+          "checks": "Read DCU and ECM and consult the exact manufacturer fault chart. Do not replace the sensor based solely on a bulletin mention.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "DCU REFERENCE",
+      "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
+      "code": "P1490",
+      "expectedDescription": "2011 MY, 4HK1 SCR: код упомянут в бюллетене V1403 при возможном внутреннем отказе датчика NOx №1. Проверить по заводской карте DTC; сам код не доказывает неисправность датчика.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf",
+      "titleRu": "Код P1490 в бюллетене V1403",
+      "titleEn": "Code P1490 in bulletin V1403",
+      "editorial": {
+        "sourceLocator": "CB14-L-001, p.1–2",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "Код упомянут в накопленной записи для 2011 MY SCR в связи с возможным внутренним отказом NOx №1. Самостоятельная точная расшифровка в этой записи отсутствует.",
+          "location": null,
+          "checks": "Прочитать DCU и ECM, проверить заводскую карту именно этого кода. Не заменять датчик по одному упоминанию бюллетеня.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "Existing 2011 MY SCR record mentions this code in connection with possible internal failure of NOx sensor 1. This record does not establish an independent exact definition.",
+          "location": null,
+          "checks": "Read DCU and ECM and consult the exact manufacturer fault chart. Do not replace the sensor based solely on a bulletin mention.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "isuzu-n-series-4hk1-na.json",
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "DCU REFERENCE",
+      "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
+      "code": "P2000",
+      "expectedDescription": "2011 MY, 4HK1 SCR: код упомянут в бюллетене V1403 при возможном внутреннем отказе датчика NOx №1. Проверить по заводской карте DTC; сам код не доказывает неисправность датчика.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf",
+      "titleRu": "Код P2000 в бюллетене V1403",
+      "titleEn": "Code P2000 in bulletin V1403",
+      "editorial": {
+        "sourceLocator": "CB14-L-001, p.1–2",
+        "ru": {
+          "scope": "Только североамериканская область бюллетеня: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Проверить VIN, комплектацию и применимость; не считать российскую машину автоматически подходящей.",
+          "meaning": "Код упомянут в накопленной записи для 2011 MY SCR в связи с возможным внутренним отказом NOx №1. Самостоятельная точная расшифровка в этой записи отсутствует.",
+          "location": null,
+          "checks": "Прочитать DCU и ECM, проверить заводскую карту именно этого кода. Не заменять датчик по одному упоминанию бюллетеня.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "North American bulletin scope only: N-SERIES NA 2011 MY 4HK1 SCR / V1403. Verify VIN, configuration and eligibility; no automatic applicability to other markets.",
+          "meaning": "Existing 2011 MY SCR record mentions this code in connection with possible internal failure of NOx sensor 1. This record does not establish an independent exact definition.",
+          "location": null,
+          "checks": "Read DCU and ECM and consult the exact manufacturer fault chart. Do not replace the sensor based solely on a bulletin mention.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 // «Мой парк» владельца и вход водителя по QR-наклейке в кабине.
 import { useEffect, useState } from 'react';
 import { get, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
-import { SERVICES } from '../dict.ts';
+import { SERVICES, STATUS } from '../dict.ts';
+import { usePrivateRead } from './privateRead20261124.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { qrSvg } from '../qr.ts';
 import { Login } from './login.tsx';
@@ -174,8 +175,10 @@ export function Fleet() {
 // client's garage. No invented repairs, prices or fictional model photos.
 function FleetVehicleDetails({ car }: { car:any }) {
   const [tab,setTab]=useState<'spec'|'history'|'parts'>('spec');
-  const history=useLoad(()=>get(`/api/vehicles/${car.id}/history`),[car.id],
-    e=>e.type==='order'||e.type==='fleet');
+  const {me}=useMe();
+  const history=usePrivateRead<{items:any[]}>(()=>get(`/api/vehicles/${car.id}/history`),
+    'fleet-repair-history:'+me?.id+':'+car.id,e=>e.type==='order'||e.type==='fleet'||e.type==='connection_restored');
+  const bookingStatuses:Record<string,string>={new:'Новая заявка',clarify:'Нужно уточнение',expected:'Ожидается машина',arrived:'Машина приехала',diagnostics:'Диагностика',in_work:'В работе',waiting_part:'Ждём запчасть',agreeing:'Согласуем с клиентом',closed:'Закрыта',requested:'Запрошена',submitted:'Передана',pending:'Ожидает подтверждения',confirmed:'Подтверждена',accepted:'Принята',in_progress:'Машина в СТО',ready:'Работы завершены',invoiced:'Счёт выставлен',disputed:'Спор по счёту',declined:'Отклонена',cancelled:'Отменена',completed:'Завершена'};
   const tabs: Array<['spec'|'history'|'parts',string]>=[
     ['spec','Характеристики'],['history','История ремонтов'],['parts','Запчасти'],
   ];
@@ -196,11 +199,11 @@ function FleetVehicleDetails({ car }: { car:any }) {
       <FleetMaintenanceDatesPanel vehicleId={car.id}/>
     </div>}
     {tab==='history'&&<div className="fleet-repair-history stack">
-      {!history.data?<Loading error={history.error}/>:history.data.items.length===0
+      {!history.data?<div className="stack"><Loading error={history.error}/>{history.error&&<button type="button" className="btn ghost small" onClick={()=>void history.reload()}>Повторить загрузку истории ремонтов</button>}</div>:history.data.items.length===0
         ?<div className="empty">По этой машине пока нет обращений.</div>
         :history.data.items.map((o:any)=><a key={o.id} className="fleet-history-entry" href={o.kind==='service'?`#/booking/${o.id}`:`#/order/${o.id}`}>
           <span className="fleet-history-date">{fmtTime(o.created_at)}</span>
-          <b>{o.kind==='service'?'Ремонт на СТО':SERVICES[o.service]?.name||'Помощь на дороге'} · {o.status}</b>
+          <b>{o.kind==='service'?'Ремонт на СТО':SERVICES[o.service]?.name||'Помощь на дороге'} · {(o.kind==='service'?bookingStatuses[o.status]:STATUS[o.status]?.name)??'Статус уточняется'}</b>
           {o.description&&<span>{o.description}</span>}
           {o.result_note&&<small>Комментарий мастера: {o.result_note}</small>}
           <small>Открыть запись →</small>

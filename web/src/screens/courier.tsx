@@ -1,3 +1,5 @@
+import {AddressNavigation} from './AddressNavigation.tsx';
+import {addressMapLinks} from './destinationPoint.ts';
 /* Real courier role: approved 20 Nov twin Android screens. Never fake stops,
  * codes, locations, contact numbers, payments or customer receipt.
  */
@@ -26,7 +28,7 @@ const NEXT:Partial<Record<CourierStatus,{status:CourierStatus;label:string}>>={
   en_route:{status:'arrived',label:'Я на месте'}
 };
 function directions(address:string|null){
-  return address?.trim()?'https://yandex.ru/maps/?text='+encodeURIComponent(address.trim()):null;
+  return addressMapLinks(address)?.routeUrl??null;
 }
 /** Carton with visible folded flaps and sealing tape, not the old empty ▣
  * glyph. One consistent small vector for the approved courier workspace. */
@@ -177,8 +179,7 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
               <p>Новые доставки появятся здесь после назначения диспетчером. Нет выдуманных маршрутов без назначенной доставки.</p></section>}
       {current&&section==='home'&&directions(current.deliveryAddress)&&
         <div className="courier-main-actions">
-          <a className="courier-navigation" href={directions(current.deliveryAddress)!}
-            target="_blank" rel="noopener noreferrer">Навигация</a>
+          <AddressNavigation address={current.deliveryAddress} className="courier-navigation"/>
         </div>}
     </>}
   </main>;
@@ -223,8 +224,7 @@ function CourierDeliveryForJob({id}:{id:string}){
       </section>
       {next&&<button className="courier-primary courier-wide" type="button" disabled={busy}
         onClick={()=>advance(next.status)}>{next.label}</button>}
-      {nav&&<a className="courier-navigation" href={nav} target="_blank" rel="noopener noreferrer">
-        Открыть навигацию к получателю</a>}
+      {nav&&<AddressNavigation address={job.deliveryAddress} className="courier-navigation"/>}
       {job.status==='arrived'&&<section className="courier-trip courier-code">
         <strong className="courier-section-title">Код вручения</strong>
         <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { destinationActions } from '../../web/src/screens/destinationPoint.ts';
+import { destinationActions,addressMapLinks,externalNavigationProps } from '../../web/src/screens/destinationPoint.ts';
+import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm} from '../../web/src/screens/orderLocationInput.ts';
 
 test('valid numeric and decimal coordinates produce stable destination links', () => {
   const d = destinationActions({lat:' 59.9386 ',lng:'30.3141',name:'КПП 2',address:'  Промзона  '});
@@ -34,4 +35,29 @@ test('labels cannot become navigation URL parameters', () => {
   const d = destinationActions({lat:59,lng:30,address:'&rtt=unknown',name:'https://example.invalid'});
   assert.equal(d?.mapsUrl,'https://yandex.ru/maps/?rtext=~59,30&rtt=auto');
   assert.equal(d?.geoUrl,'geo:59,30?q=59,30');
+});
+
+test('approximate and malformed GPS fixes cannot be passed as precise positions',()=>{
+  const precise=readOrderGps({latitude:59.9,longitude:30.3,accuracy:25});
+  assert.ok(precise);assert.equal(requiresPointConfirmation(precise),false);
+  const coarse=readOrderGps({latitude:59.9,longitude:30.3,accuracy:4000});
+  assert.ok(coarse);assert.equal(requiresPointConfirmation(coarse),true);
+  assert.equal(readOrderGps({latitude:91,longitude:30,accuracy:10}),null);
+  assert.equal(readOrderGps({latitude:59,longitude:30,accuracy:NaN}),null);
+  assert.equal(sameOrderAddress('Адрес  1','Адрес 1 '),true);
+  assert.equal(sameOrderAddress('Адрес 1','Адрес 2'),false);
+});
+test('road kilometer accepts bounded optional decimal values',()=>{
+  for(const value of ['', '0','87,5','15000','15000.0'])assert.equal(validRoadKm(value),true,value);
+  for(const value of ['15001','-1','1.25','NaN','1e2'])assert.equal(validRoadKm(value),false,value);
+});
+test('address search is distinct from route and native navigation never requests a popup',()=>{
+  const links=addressMapLinks('  КПП & склад  ');
+  assert.ok(links);
+  assert.equal(new URL(links.searchUrl).searchParams.get('text'),'КПП & склад');
+  assert.equal(new URL(links.routeUrl).searchParams.get('rtext'),'~КПП & склад');
+  assert.equal(new URL(links.routeUrl).searchParams.get('rtt'),'auto');
+  assert.equal(addressMapLinks(' '),null);
+  assert.deepEqual(externalNavigationProps(true),{});
+  assert.deepEqual(externalNavigationProps(false),{target:'_blank',rel:'noopener noreferrer'});
 });

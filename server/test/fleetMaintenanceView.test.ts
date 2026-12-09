@@ -14,6 +14,10 @@ test('calendar input preserves civil dates and never invents deadlines',()=>{
     {kind:'maintenance',dueOn:null,expectedRevisionId:'9007199254740993'});
   assert.throws(()=>maintenanceDateEdit('inspection','2028-02-29',current));
   assert.throws(()=>maintenanceDateEdit('maintenance','2027-02-29',current));
+  assert.throws(()=>maintenanceDateEdit('maintenance','1899-12-31',current));
+  assert.throws(()=>maintenanceDateEdit('maintenance','9999-12-25',current));
+  assert.equal(maintenanceDateEdit('maintenance','1900-01-01',current).dueOn,'1900-01-01');
+  assert.equal(maintenanceDateEdit('maintenance','9999-12-24',current).dueOn,'9999-12-24');
 });
 
 test('date response rejects duplicates, unconfirmed dates and unsafe revisions',()=>{

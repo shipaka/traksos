@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canonicalCandidateKey,reviewCandidate } from '../src/domain/sharedDtcReview.ts';
 import type { Db,Queryable } from '../src/db/index.ts';
-const c={id:'a'.repeat(64),protocol:'OEM',make:'TEST',ecu:'ABS',variant:'A',code:'001',description:'Synthetic',source_url:'https://example.invalid',review_state:'pending'};
+const c={id:'a'.repeat(64),protocol:'OEM',make:'TEST',ecu:'ABS',variant:'A',code:'001',description:'Synthetic',source_url:'https://example.invalid',source_locator:'synthetic test row',review_state:'pending'};
 const input={candidateId:c.id,reviewer:'test',reason:'synthetic review',decision:'accepted' as const,titleEn:'Test',titleRu:'Тест',sourceLicense:'test'};
 function fixture(collision=false){
   const writes:string[]=[];

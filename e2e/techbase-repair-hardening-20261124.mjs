@@ -116,24 +116,55 @@ try{
   await page.getByRole('button',{name:'Повторить загрузку каталога'}).click();
   await page.getByRole('button',{name:'Повторить загрузку гаража'}).click();
   await pending('GET',catalog,2);await pending('GET',garage,2);
-  await settle('GET',catalog,1,'resolve',{audiences:['driver','master'],documents:[{...doc('Документ владельца A','Scania'),source:'SyntheticLocalManufacturerReferenceWithVeryLongUnbrokenIdentifier01234567890123456789012345678901234567890123456789'}]});
+  await settle('GET',catalog,1,'resolve',{audiences:['driver','master'],documents:[{...doc('Документ владельца A','Scania'),source:'SyntheticLocalManufacturerReferenceWithVeryLongUnbrokenIdentifier01234567890123456789012345678901234567890123456789'},{...doc('Renault 2022+','Renault'),models:['T'],modelYearFrom:2022,source:'Вторичный справочник'},{...doc('Carrier отдельно',''),kind:'component',vehicleMake:null,componentMake:'Carrier',system:'Рефрижератор',source:'Публичная копия руководства'}]});
   await settle('GET',garage,1,'resolve',[{id:'vehicle-A',brand:'Scania',model:'R450',year:2021,plate:'А111АА'}]);
+  ensure(await page.locator('.techbase-system[open]').count()===0,'Long catalog should initially be collapsed');
+  await page.locator('.techbase-system summary').filter({hasText:'Электрика'}).click();
   await page.getByRole('heading',{name:'Документ владельца A'}).waitFor();
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     const report=await page.locator('.techbase-page').evaluate(el=>{
       const root=el.getBoundingClientRect();
-      const targets=[...el.querySelectorAll('.techbase-hero-actions a,.techbase-filter .field,.techbase-document .btn')].map(node=>{
+      const targets=[...el.querySelectorAll('.techbase-hero-actions a,.techbase-section-nav button,.techbase-filter .field,.techbase-document .btn')].filter(node=>node.getClientRects().length>0).map(node=>{
         const r=node.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height};
       });
-      const doc=el.querySelector('.techbase-document');
+      const doc=[...el.querySelectorAll('.techbase-document')].find(node=>node.getClientRects().length>0);
       return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,rootLeft:root.left,rootRight:root.right,targets,docWidth:doc.clientWidth,docScroll:doc.scrollWidth};
     });
     ensure(report.targets.length>=6&&report.scroll<=report.width+1&&report.docScroll<=report.docWidth+1&&report.targets.every(t=>t.height>=44&&t.left>=report.rootLeft-1&&t.right<=report.rootRight+1), 'TechBase compact controls overflow or too small '+width+' '+JSON.stringify(report));
   }
+  await page.getByRole('button',{name:'По модели',exact:true}).click();
+  await page.getByLabel('Марка техники',{exact:true}).fill('Скания');
+  await page.getByRole('heading',{name:'Документ владельца A'}).waitFor();
+  ensure(await page.getByRole('heading',{name:'Carrier отдельно'}).count()===0,'Independent aggregate shown as selected vehicle');
+  await page.getByLabel('Марка техники',{exact:true}).fill('Renault');
+  await page.getByRole('region',{name:'Поиск технических материалов'}).getByLabel('Модель',{exact:true}).fill('T');
+  await page.getByRole('region',{name:'Поиск технических материалов'}).getByLabel('Год выпуска',{exact:true}).fill('2020');
+  await page.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
+  await page.getByRole('region',{name:'Поиск технических материалов'}).getByLabel('Год выпуска',{exact:true}).fill('2023');
+  await page.getByRole('heading',{name:'Renault 2022+'}).waitFor();
+  await page.getByRole('link',{name:/Открыть сторонний справочник/}).waitFor();
+  await page.getByRole('button',{name:'Отдельные агрегаты',exact:true}).click();
+  await page.getByRole('heading',{name:'Carrier отдельно'}).waitFor();
+  await page.getByRole('link',{name:/Открыть стороннюю копию/}).waitFor();
+  await page.getByRole('button',{name:'Сбросить фильтры',exact:true}).click();
   await page.getByRole('option',{name:/А111АА/}).waitFor({state:'attached'});
   await page.getByRole('combobox',{name:'Машина из моего гаража'}).selectOption('vehicle-A');
   ensure(await page.getByRole('combobox',{name:'Машина из моего гаража'}).inputValue()==='vehicle-A','Garage vehicle A cannot be selected');
+
+  // WEB-01/02/04/05/06/07/11: visible navigation, independent aggregate scope,
+  // aliases, explicit year and a query snapshot rather than stale code cards.
+  await page.getByRole('button',{name:'Коды',exact:true}).click();
+  ensure(await page.getByRole('textbox',{name:'Год выпуска'}).inputValue()==='2021','Garage year not carried into code search');
+  await page.getByRole('textbox',{name:'Код ошибки'}).fill('P0087');
+  await page.getByRole('button',{name:'Найти расшифровку'}).click();
+  const dtc='/api/techbase/dtc?audience=driver&code=P0087&kind=truck&make=Scania&model=R450&year=2021&page=1';
+  await pending('GET',dtc,1);
+  await settle('GET',dtc,0,'resolve',{records:[],total:0,page:1,unfilteredTotal:0,groups:[],hasMore:false});
+  await page.getByText('Найдено: 0').waitFor();
+  await page.getByRole('textbox',{name:'Код ошибки'}).fill('P0101');
+  ensure(await page.getByText('Найдено: 0').count()===0,'Old result presented for edited code');
+  await page.getByRole('button',{name:'Материалы',exact:true}).click();
 
   // A signed-in account change must clear old owner plates and old catalog
   // while the new authenticated reads are pending or have failed.

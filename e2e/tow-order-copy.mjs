@@ -82,6 +82,14 @@ export async function verifyTowOrderCopy({ browser, BASE, auth, workerAuth, work
       await page.getByRole('button',{name:'Не согласен',exact:true}).click();
       await page.getByRole('button',{name:/^Эвакуация не выполнена/}).click();
       await page.getByPlaceholder('Почему эвакуация не выполнена или куда доставили машину').waitFor();
+      Object.assign(snapshot,{service:'electric',status:'working',result:null,resultNote:null,partMode:'wait',
+        waitStartedAt:new Date(Date.now()-5000).toISOString(),waitMinutes:0,waitRate:null,
+        estimate:{...snapshot.estimate,hour:600000}});
+      await page.reload();
+      await page.getByText('Ожидание запчасти · работа на паузе',{exact:true}).waitFor();
+      assert.equal(await page.getByText('Мастер на месте · время идёт',{exact:true}).count(),0);
+      await page.getByText(/Ставка ожидания не задана; в текущей предварительной разбивке/).waitFor();
+      await page.getByText(/Минуты округляются до ближайшей целой/).waitFor();
     } finally {await clientCtx.close();}
   }
   console.log('PASS: towing and repair wording, unchanged step/amount payload, client disagreement on 320/390/1440.');
