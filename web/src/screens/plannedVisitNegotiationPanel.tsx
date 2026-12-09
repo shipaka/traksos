@@ -34,10 +34,12 @@ function CandidateForm({userId,intentId,startsAt,endsAt,onSent,onClose}:{userId:
     }
     const exact=pending.current;lock.current=true;setBusy(true);setError('');
     try{
-      const receipt=checkInvitation(await post(root,exact),exact);
+      checkInvitation(await post(root,exact),exact);
       if(alive.current){pending.current=null;onSent();}
     }catch(e){if(alive.current){
-      if(e&&typeof e==='object'&&'status' in e&&e.status===409){
+      if(e instanceof Error&&e.name==='InvitationAlreadyResolved'){
+        setConflict(true);setError(e.message);
+      }else if(e&&typeof e==='object'&&'status' in e&&e.status===409){
         setConflict(true);setError('Запрос отклонён из-за изменения состояния. Проверьте переговоры перед новым выбором.');
       }else setError(e instanceof Error?e.message:'Результат не подтверждён');
     }}

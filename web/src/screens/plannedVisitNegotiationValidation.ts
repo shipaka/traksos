@@ -55,7 +55,10 @@ export function checkAction(value:unknown,expected:{id:string;intentId:string;pe
 export function checkInvitation(value:unknown,expected:{intentId:string;performerId:string}):Receipt {
   const row=checkNegotiation(value);
   if(row.intentId!==expected.intentId||row.performerId!==expected.performerId) return invalid();
-  if(row.status!=='proposed')throw Error(row.status==='cancelled'?'Переговоры уже отменены. Проверьте список переговоров.':'Мастер уже ответил. Проверьте список переговоров.');
+  if(row.status!=='proposed'){
+    const error=Error(row.status==='cancelled'?'Переговоры уже отменены. Проверьте список переговоров.':'Мастер уже ответил. Проверьте список переговоров.');
+    error.name='InvitationAlreadyResolved';throw error;
+  }
   return row;
 }
 export function selectionIssue(start:string,end:string,now=Date.now()):string|null {
