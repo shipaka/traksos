@@ -24,6 +24,7 @@ const api=`
  export function rub(v){return Math.round((v??0)/100)+' ₽';}
  export function fmtTime(v){return String(v??'');}
  export function fmtPhone(v){return String(v??'');}
+ export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
  export function setToken(){}
  export function disconnectWs(){}
 `;
