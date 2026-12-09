@@ -1,0 +1,1259 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41905 FMI 04",
+      "expectedDescription": "Датчик солнечной нагрузки: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Датчик солнечной нагрузки: признак замыкания на массу",
+      "titleEn": "Solar load sensor: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Датчик солнечной нагрузки: признак замыкания на массу. Компонент 41905 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Название относится к входу отдельного датчика CLC. Сигнал не подтверждает физическую температуру или солнечную нагрузку; для FMI 05 справочник допускает две электрические причины.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Solar load sensor: ground-short indication. The component code 41905 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This names a specific CLC sensor input. The signal does not establish actual temperature or solar load; this family uses FMI 05 for two possible electrical conditions.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41905 FMI 05",
+      "expectedDescription": "Датчик солнечной нагрузки: Обрыв либо КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Датчик солнечной нагрузки: возможны обрыв или замыкание на питание",
+      "titleEn": "Solar load sensor: possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Датчик солнечной нагрузки: возможны обрыв или замыкание на питание. Компонент 41905 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Название относится к входу отдельного датчика CLC. Сигнал не подтверждает физическую температуру или солнечную нагрузку; для FMI 05 справочник допускает две электрические причины.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Solar load sensor: possible open circuit or short to supply. The component code 41905 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This names a specific CLC sensor input. The signal does not establish actual temperature or solar load; this family uses FMI 05 for two possible electrical conditions.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41906 FMI 04",
+      "expectedDescription": "Датчик температуры салона: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Датчик температуры воздуха в салоне: признак замыкания на массу",
+      "titleEn": "Cabin air temperature sensor: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Датчик температуры воздуха в салоне: признак замыкания на массу. Компонент 41906 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Название относится к входу отдельного датчика CLC. Сигнал не подтверждает физическую температуру или солнечную нагрузку; для FMI 05 справочник допускает две электрические причины.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Cabin air temperature sensor: ground-short indication. The component code 41906 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This names a specific CLC sensor input. The signal does not establish actual temperature or solar load; this family uses FMI 05 for two possible electrical conditions.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41906 FMI 05",
+      "expectedDescription": "Датчик температуры салона: Обрыв либо КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Датчик температуры воздуха в салоне: возможны обрыв или замыкание на питание",
+      "titleEn": "Cabin air temperature sensor: possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Датчик температуры воздуха в салоне: возможны обрыв или замыкание на питание. Компонент 41906 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Название относится к входу отдельного датчика CLC. Сигнал не подтверждает физическую температуру или солнечную нагрузку; для FMI 05 справочник допускает две электрические причины.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Cabin air temperature sensor: possible open circuit or short to supply. The component code 41906 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This names a specific CLC sensor input. The signal does not establish actual temperature or solar load; this family uses FMI 05 for two possible electrical conditions.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41907 FMI 04",
+      "expectedDescription": "Датчик температуры испарителя: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Датчик температуры испарителя: признак замыкания на массу",
+      "titleEn": "Evaporator temperature sensor: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Датчик температуры испарителя: признак замыкания на массу. Компонент 41907 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Название относится к входу отдельного датчика CLC. Сигнал не подтверждает физическую температуру или солнечную нагрузку; для FMI 05 справочник допускает две электрические причины.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Evaporator temperature sensor: ground-short indication. The component code 41907 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This names a specific CLC sensor input. The signal does not establish actual temperature or solar load; this family uses FMI 05 for two possible electrical conditions.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41907 FMI 05",
+      "expectedDescription": "Датчик температуры испарителя: Обрыв либо КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Датчик температуры испарителя: возможны обрыв или замыкание на питание",
+      "titleEn": "Evaporator temperature sensor: possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Датчик температуры испарителя: возможны обрыв или замыкание на питание. Компонент 41907 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Название относится к входу отдельного датчика CLC. Сигнал не подтверждает физическую температуру или солнечную нагрузку; для FMI 05 справочник допускает две электрические причины.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Evaporator temperature sensor: possible open circuit or short to supply. The component code 41907 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This names a specific CLC sensor input. The signal does not establish actual temperature or solar load; this family uses FMI 05 for two possible electrical conditions.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41908 FMI 04",
+      "expectedDescription": "Датчик температуры теплообменника: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Датчик температуры теплообменника отопителя: признак замыкания на массу",
+      "titleEn": "Heater heat exchanger temperature sensor: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Датчик температуры теплообменника отопителя: признак замыкания на массу. Компонент 41908 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Название относится к входу отдельного датчика CLC. Сигнал не подтверждает физическую температуру или солнечную нагрузку; для FMI 05 справочник допускает две электрические причины.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Heater heat exchanger temperature sensor: ground-short indication. The component code 41908 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This names a specific CLC sensor input. The signal does not establish actual temperature or solar load; this family uses FMI 05 for two possible electrical conditions.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41908 FMI 05",
+      "expectedDescription": "Датчик температуры теплообменника: Обрыв либо КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Датчик температуры теплообменника отопителя: возможны обрыв или замыкание на питание",
+      "titleEn": "Heater heat exchanger temperature sensor: possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Датчик температуры теплообменника отопителя: возможны обрыв или замыкание на питание. Компонент 41908 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Название относится к входу отдельного датчика CLC. Сигнал не подтверждает физическую температуру или солнечную нагрузку; для FMI 05 справочник допускает две электрические причины.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Heater heat exchanger temperature sensor: possible open circuit or short to supply. The component code 41908 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This names a specific CLC sensor input. The signal does not establish actual temperature or solar load; this family uses FMI 05 for two possible electrical conditions.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41901 FMI 04",
+      "expectedDescription": "Обратная связь заслонки обдува ног: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Обратная связь заслонки обдува ног: признак замыкания на массу",
+      "titleEn": "Footwell flap position feedback: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Обратная связь заслонки обдува ног: признак замыкания на массу. Компонент 41901 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это электрический канал обратной связи, не питание двигателя заслонки и не диагноз заклинивания. Для того же направления код мотора указан отдельно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Footwell flap position feedback: ground-short indication. The component code 41901 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is a feedback input, not motor power or a jam diagnosis. The same flap has a separate motor code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41901 FMI 05",
+      "expectedDescription": "Обратная связь заслонки обдува ног: Обрыв либо КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Обратная связь заслонки обдува ног: возможны обрыв или замыкание на питание",
+      "titleEn": "Footwell flap position feedback: possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Обратная связь заслонки обдува ног: возможны обрыв или замыкание на питание. Компонент 41901 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Это электрический канал обратной связи, не питание двигателя заслонки и не диагноз заклинивания. Для того же направления код мотора указан отдельно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Footwell flap position feedback: possible open circuit or short to supply. The component code 41901 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This is a feedback input, not motor power or a jam diagnosis. The same flap has a separate motor code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41902 FMI 04",
+      "expectedDescription": "Обратная связь заслонки обдува стекла: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Обратная связь заслонки обдува стекла: признак замыкания на массу",
+      "titleEn": "Defrost flap position feedback: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Обратная связь заслонки обдува стекла: признак замыкания на массу. Компонент 41902 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это электрический канал обратной связи, не питание двигателя заслонки и не диагноз заклинивания. Для того же направления код мотора указан отдельно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Defrost flap position feedback: ground-short indication. The component code 41902 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is a feedback input, not motor power or a jam diagnosis. The same flap has a separate motor code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41902 FMI 05",
+      "expectedDescription": "Обратная связь заслонки обдува стекла: Обрыв либо КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Обратная связь заслонки обдува стекла: возможны обрыв или замыкание на питание",
+      "titleEn": "Defrost flap position feedback: possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Обратная связь заслонки обдува стекла: возможны обрыв или замыкание на питание. Компонент 41902 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Это электрический канал обратной связи, не питание двигателя заслонки и не диагноз заклинивания. Для того же направления код мотора указан отдельно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Defrost flap position feedback: possible open circuit or short to supply. The component code 41902 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This is a feedback input, not motor power or a jam diagnosis. The same flap has a separate motor code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41903 FMI 04",
+      "expectedDescription": "Обратная связь заслонки распределения воздуха: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Обратная связь заслонки двухуровневой подачи: признак замыкания на массу",
+      "titleEn": "Bi-level flap position feedback: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Обратная связь заслонки двухуровневой подачи: признак замыкания на массу. Компонент 41903 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это электрический канал обратной связи, не питание двигателя заслонки и не диагноз заклинивания. Для того же направления код мотора указан отдельно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Bi-level flap position feedback: ground-short indication. The component code 41903 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is a feedback input, not motor power or a jam diagnosis. The same flap has a separate motor code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41903 FMI 05",
+      "expectedDescription": "Обратная связь заслонки распределения воздуха: Обрыв либо КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Обратная связь заслонки двухуровневой подачи: возможны обрыв или замыкание на питание",
+      "titleEn": "Bi-level flap position feedback: possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Обратная связь заслонки двухуровневой подачи: возможны обрыв или замыкание на питание. Компонент 41903 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Это электрический канал обратной связи, не питание двигателя заслонки и не диагноз заклинивания. Для того же направления код мотора указан отдельно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Bi-level flap position feedback: possible open circuit or short to supply. The component code 41903 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This is a feedback input, not motor power or a jam diagnosis. The same flap has a separate motor code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41904 FMI 04",
+      "expectedDescription": "Обратная связь заслонки рециркуляции: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Обратная связь заслонки рециркуляции: признак замыкания на массу",
+      "titleEn": "Recirculation flap position feedback: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Обратная связь заслонки рециркуляции: признак замыкания на массу. Компонент 41904 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это электрический канал обратной связи, не питание двигателя заслонки и не диагноз заклинивания. Для того же направления код мотора указан отдельно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Recirculation flap position feedback: ground-short indication. The component code 41904 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is a feedback input, not motor power or a jam diagnosis. The same flap has a separate motor code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41904 FMI 05",
+      "expectedDescription": "Обратная связь заслонки рециркуляции: Обрыв либо КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Обратная связь заслонки рециркуляции: возможны обрыв или замыкание на питание",
+      "titleEn": "Recirculation flap position feedback: possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Обратная связь заслонки рециркуляции: возможны обрыв или замыкание на питание. Компонент 41904 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Это электрический канал обратной связи, не питание двигателя заслонки и не диагноз заклинивания. Для того же направления код мотора указан отдельно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Recirculation flap position feedback: possible open circuit or short to supply. The component code 41904 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This is a feedback input, not motor power or a jam diagnosis. The same flap has a separate motor code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41914 FMI 07",
+      "expectedDescription": "Вентилятор датчика температуры салона: Недостоверная обратная связь двигателя",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Недостоверная обратная связь вентилятора датчика",
+      "titleEn": "Sensor fan feedback implausible",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Недостоверная обратная связь вентилятора датчика. Компонент 41914 записан в HEX; FMI 07 — десятичное значение.",
+          "checks": "Отличать обратную связь 41914 от электрической цепи 4190F и от вентилятора отопителя 41915.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Sensor fan feedback implausible. The component code 41914 is hexadecimal, FMI 07 is decimal.",
+          "checks": "Separate 41914 feedback from 4190F electrical monitoring and 41915 cabin blower control.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4190E FMI 03",
+      "expectedDescription": "Клапан отопления: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Клапан отопления: признак замыкания на питание",
+      "titleEn": "Heater valve: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Клапан отопления: признак замыкания на питание. Компонент 4190E записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "Группа относится к исполнительному механизму отопления. FMI 07 сообщает об отсутствии ожидаемого движения, не подтверждает механическое заклинивание или течь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Heater valve: short-to-supply indication. The component code 4190E is hexadecimal, FMI 03 is decimal.",
+          "checks": "This group concerns the heating actuator. FMI 07 reports lack of expected movement, not a confirmed mechanical jam or leak.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4190E FMI 04",
+      "expectedDescription": "Клапан отопления: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Клапан отопления: признак замыкания на массу",
+      "titleEn": "Heater valve: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Клапан отопления: признак замыкания на массу. Компонент 4190E записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Группа относится к исполнительному механизму отопления. FMI 07 сообщает об отсутствии ожидаемого движения, не подтверждает механическое заклинивание или течь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Heater valve: ground-short indication. The component code 4190E is hexadecimal, FMI 04 is decimal.",
+          "checks": "This group concerns the heating actuator. FMI 07 reports lack of expected movement, not a confirmed mechanical jam or leak.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4190E FMI 07",
+      "expectedDescription": "Клапан отопления: Исполнительный механизм не перемещается",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Клапан отопления: нет ожидаемого движения",
+      "titleEn": "Heater valve: expected movement absent",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Клапан отопления: нет ожидаемого движения. Компонент 4190E записан в HEX; FMI 07 — десятичное значение.",
+          "checks": "Группа относится к исполнительному механизму отопления. FMI 07 сообщает об отсутствии ожидаемого движения, не подтверждает механическое заклинивание или течь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Heater valve: expected movement absent. The component code 4190E is hexadecimal, FMI 07 is decimal.",
+          "checks": "This group concerns the heating actuator. FMI 07 reports lack of expected movement, not a confirmed mechanical jam or leak.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41910 FMI 03",
+      "expectedDescription": "Привод заслонки обдува ног: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Привод заслонки обдува ног: признак замыкания на питание",
+      "titleEn": "Footwell flap motor: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки обдува ног: признак замыкания на питание. Компонент 41910 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Footwell flap motor: short-to-supply indication. The component code 41910 is hexadecimal, FMI 03 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41910 FMI 04",
+      "expectedDescription": "Привод заслонки обдува ног: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Привод заслонки обдува ног: признак замыкания на массу",
+      "titleEn": "Footwell flap motor: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки обдува ног: признак замыкания на массу. Компонент 41910 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Footwell flap motor: ground-short indication. The component code 41910 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41910 FMI 07",
+      "expectedDescription": "Привод заслонки обдува ног: Заслонка не движется",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Привод заслонки обдува ног: нет ожидаемого движения",
+      "titleEn": "Footwell flap motor: expected movement absent",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки обдува ног: нет ожидаемого движения. Компонент 41910 записан в HEX; FMI 07 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Footwell flap motor: expected movement absent. The component code 41910 is hexadecimal, FMI 07 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41911 FMI 03",
+      "expectedDescription": "Привод заслонки обдува стекла: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки обдува стекла: признак замыкания на питание",
+      "titleEn": "Defrost flap motor: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки обдува стекла: признак замыкания на питание. Компонент 41911 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Defrost flap motor: short-to-supply indication. The component code 41911 is hexadecimal, FMI 03 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41911 FMI 04",
+      "expectedDescription": "Привод заслонки обдува стекла: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки обдува стекла: признак замыкания на массу",
+      "titleEn": "Defrost flap motor: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки обдува стекла: признак замыкания на массу. Компонент 41911 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Defrost flap motor: ground-short indication. The component code 41911 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41911 FMI 07",
+      "expectedDescription": "Привод заслонки обдува стекла: Заслонка не движется",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки обдува стекла: нет ожидаемого движения",
+      "titleEn": "Defrost flap motor: expected movement absent",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки обдува стекла: нет ожидаемого движения. Компонент 41911 записан в HEX; FMI 07 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Defrost flap motor: expected movement absent. The component code 41911 is hexadecimal, FMI 07 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41912 FMI 03",
+      "expectedDescription": "Привод заслонки распределения воздуха: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки двухуровневой подачи: признак замыкания на питание",
+      "titleEn": "Bi-level flap motor: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки двухуровневой подачи: признак замыкания на питание. Компонент 41912 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Bi-level flap motor: short-to-supply indication. The component code 41912 is hexadecimal, FMI 03 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41912 FMI 04",
+      "expectedDescription": "Привод заслонки распределения воздуха: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки двухуровневой подачи: признак замыкания на массу",
+      "titleEn": "Bi-level flap motor: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки двухуровневой подачи: признак замыкания на массу. Компонент 41912 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Bi-level flap motor: ground-short indication. The component code 41912 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41912 FMI 07",
+      "expectedDescription": "Привод заслонки распределения воздуха: Заслонка не движется",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки двухуровневой подачи: нет ожидаемого движения",
+      "titleEn": "Bi-level flap motor: expected movement absent",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки двухуровневой подачи: нет ожидаемого движения. Компонент 41912 записан в HEX; FMI 07 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Bi-level flap motor: expected movement absent. The component code 41912 is hexadecimal, FMI 07 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41913 FMI 03",
+      "expectedDescription": "Привод заслонки рециркуляции: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки рециркуляции: признак замыкания на питание",
+      "titleEn": "Recirculation flap motor: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки рециркуляции: признак замыкания на питание. Компонент 41913 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Recirculation flap motor: short-to-supply indication. The component code 41913 is hexadecimal, FMI 03 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41913 FMI 04",
+      "expectedDescription": "Привод заслонки рециркуляции: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки рециркуляции: признак замыкания на массу",
+      "titleEn": "Recirculation flap motor: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки рециркуляции: признак замыкания на массу. Компонент 41913 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Recirculation flap motor: ground-short indication. The component code 41913 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41913 FMI 07",
+      "expectedDescription": "Привод заслонки рециркуляции: Заслонка не движется",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Привод заслонки рециркуляции: нет ожидаемого движения",
+      "titleEn": "Recirculation flap motor: expected movement absent",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Привод заслонки рециркуляции: нет ожидаемого движения. Компонент 41913 записан в HEX; FMI 07 — десятичное значение.",
+          "checks": "Это канал привода, не его вход положения. Отсутствие движения в FMI 07 не определяет, виноваты ли мотор, механика или обратная связь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — раздельные коды сигнала и мотора заслонки."
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Recirculation flap motor: expected movement absent. The component code 41913 is hexadecimal, FMI 07 is decimal.",
+          "checks": "This is the motor entry, not its position input. Lack of motion in FMI 07 does not identify a failed motor, mechanical issue or feedback problem.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-clc-flap-feedback.svg — separate flap feedback and motor entries."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4190D FMI 04",
+      "expectedDescription": "Реле муфты компрессора кондиционера: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Выход реле муфты компрессора: признак замыкания на массу",
+      "titleEn": "Compressor clutch relay output: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Выход реле муфты компрессора: признак замыкания на массу. Компонент 4190D записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Это электрическая диагностика выхода реле; она не подтверждает отказ компрессора или давление хладагента.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Compressor clutch relay output: ground-short indication. The component code 4190D is hexadecimal, FMI 04 is decimal.",
+          "checks": "This is electrical monitoring of the relay output; it does not establish compressor failure or refrigerant pressure.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4190F FMI 04",
+      "expectedDescription": "Вентилятор датчика: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Электрическая цепь вентилятора датчика: признак замыкания на массу",
+      "titleEn": "Sensor fan circuit: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Электрическая цепь вентилятора датчика: признак замыкания на массу. Компонент 4190F записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Не переносить на главный вентилятор отопителя. 41914 отдельно описывает обратную связь вентилятора датчика.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Sensor fan circuit: ground-short indication. The component code 4190F is hexadecimal, FMI 04 is decimal.",
+          "checks": "Do not transfer this entry to the cabin blower. Sensor fan feedback is listed separately under 41914.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41915 FMI 03",
+      "expectedDescription": "Управление напряжением вентилятора отопителя: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Управляющее напряжение вентилятора отопителя: признак замыкания на питание",
+      "titleEn": "Cabin blower control voltage: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Управляющее напряжение вентилятора отопителя: признак замыкания на питание. Компонент 41915 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "Контролируется управляющая цепь вентилятора, а не датчик температуры и не обратная связь его малого вентилятора.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Cabin blower control voltage: short-to-supply indication. The component code 41915 is hexadecimal, FMI 03 is decimal.",
+          "checks": "This monitors the cabin blower control line, not a temperature sensor or its own small fan feedback.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41915 FMI 04",
+      "expectedDescription": "Управление напряжением вентилятора отопителя: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Управляющее напряжение вентилятора отопителя: признак замыкания на массу",
+      "titleEn": "Cabin blower control voltage: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Управляющее напряжение вентилятора отопителя: признак замыкания на массу. Компонент 41915 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Контролируется управляющая цепь вентилятора, а не датчик температуры и не обратная связь его малого вентилятора.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "Cabin blower control voltage: ground-short indication. The component code 41915 is hexadecimal, FMI 04 is decimal.",
+          "checks": "This monitors the cabin blower control line, not a temperature sensor or its own small fan feedback.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41916 FMI 25",
+      "expectedDescription": "Приём сообщений BCB: Ошибка доступа при приёме",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Сбой доступа к приёму данных BCB",
+      "titleEn": "BCB receive access fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Сбой доступа к приёму данных BCB. Компонент 41916 записан в HEX; FMI 25 — десятичное значение. В HEX-колонке FMI это 19.",
+          "checks": "RX означает приём на стороне CLC. Не подменять кодом передачи 41917 или общим кодом сети, прочитанным из IBC3.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "BCB receive access fault. The component code 41916 is hexadecimal, FMI 25 is decimal. The hexadecimal FMI column shows 19.",
+          "checks": "RX identifies reception at CLC. Do not substitute transmit code 41917 or a general bus code read from IBC3.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "CLC",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41917 FMI 02",
+      "expectedDescription": "Передача сообщений BCB: Ошибка доступа при передаче",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Сбой доступа к передаче данных BCB",
+      "titleEn": "BCB transmit access fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · блок климатической установки CLC · ET-TN-440-24v32, стр. 4–5. Подтвердить комплектацию блока; год/VIN и конкретный салон по таблице не установлены.",
+          "meaning": "Сбой доступа к передаче данных BCB. Компонент 41917 записан в HEX; FMI 02 — десятичное значение.",
+          "checks": "TX означает передачу на стороне CLC. Код не локализует провод или конкретный чужой модуль.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · CLC climate controller · ET-TN-440-24v32, pp. 4–5. Confirm the controller build; model year, VIN and exact cab installation are unverified.",
+          "meaning": "BCB transmit access fault. The component code 41917 is hexadecimal, FMI 02 is decimal.",
+          "checks": "TX identifies transmission at CLC. The code does not locate a wire or name another failed module.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
