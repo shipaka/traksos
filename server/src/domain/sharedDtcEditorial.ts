@@ -1,8 +1,7 @@
 // Author-entered editorial text for the existing canonical DTC, not a second catalog.
 import { inspectIntake } from './sharedDtcIntake.ts';
 const sections=['scope','meaning','location','checks','measurements','wiring','illustrations'] as const;
-type Section=typeof sections[number];
-type Language=Record<Section,string|null>;
+type Language={scope:string;meaning:string;checks:string;location:string|null;measurements:string|null;wiring:string|null;illustrations:string|null};
 export interface EditorialContent { sourceLocator:string; ru:Language; en:Language }
 function obj(v:unknown):Record<string,unknown>{
   if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid editorial object');
@@ -17,14 +16,15 @@ function text(v:unknown,max:number):string{
 }
 function lang(value:unknown):Language{
   const v=obj(value);exact(v,sections);
-  const out={} as Language;
-  for(const key of sections){
-    if(v[key]===null){
-      if(key==='scope'||key==='meaning'||key==='checks')throw Error('Required editorial section: '+key);
-      out[key]=null;
-    }else out[key]=text(v[key],2000);
+  function required(key:'scope'|'meaning'|'checks'){
+    if(v[key]===null)throw Error('Required editorial section: '+key);
+    return text(v[key],2000);
   }
-  return out;
+  function optional(key:'location'|'measurements'|'wiring'|'illustrations'){
+    return v[key]===null?null:text(v[key],2000);
+  }
+  return {scope:required('scope'),meaning:required('meaning'),checks:required('checks'),
+    location:optional('location'),measurements:optional('measurements'),wiring:optional('wiring'),illustrations:optional('illustrations')};
 }
 export function normalizeEditorial(value:unknown):EditorialContent{
   const v=obj(value);exact(v,['sourceLocator','ru','en']);
