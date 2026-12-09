@@ -5,6 +5,7 @@ import type {Negotiation} from './plannedVisitNegotiationValidation.ts';
 import type {Shared} from './plannedVisitScopeValidation.ts';
 import {checkPrice,checkPriceProposal,checkPriceReview,type Buffers,type Price} from './plannedVisitPriceValidation.ts';
 import {checkReadiness,readinessMessage} from './plannedVisitCheckoutValidation.ts';
+import {plannedPriceStillFuture,plannedMinuteError} from './plannedLeasePresentation20261209.ts';
 const root='/api/planned-visits/negotiations';
 const rub=(v:number)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'}).format(v/100);
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -39,7 +40,8 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
   const expired=Date.parse(row.startsAt)<=Date.now();
   async function send(action:Action){
-    if(lock.current||disabled||expired||!navigator.onLine)return;
+    if(lock.current||disabled||!navigator.onLine)return;
+    if(!plannedPriceStillFuture(row.startsAt,action.kind==='propose'?action.buffers:undefined,Date.now())){setError('Начало интервала или время выезда уже наступило. Обновите согласование и предложите новое время.');void read.reload();return;}
     lock.current=true;setBusy(true);setError('');setPending(action);
     try{
       if(action.kind==='propose'){
@@ -72,7 +74,8 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
       {empty.hour!==null&&<p>Почасовая ставка по профилю или тарифу: {rub(empty.hour)}</p>}
       <label className="stack">Цена выезда, ₽<input className="field" inputMode="decimal" value={amount} disabled={blocked} onChange={e=>setAmount(e.currentTarget.value)}/></label>
       <label className="stack">Сборы, минут (не менее {empty.minPrep})<input className="field" inputMode="numeric" value={prep} disabled={blocked} onChange={e=>setPrep(e.currentTarget.value)}/></label>
-      <label className="stack">Дорога до машины, минут<input className="field" inputMode="numeric" value={travel} disabled={blocked} onChange={e=>setTravel(e.currentTarget.value)}/></label>
+      <label className="stack">Дорога до машины, минут<input className="field" inputMode="numeric" aria-invalid={!!plannedMinuteError(travel)} aria-describedby="planned-travel-hint" value={travel} disabled={blocked} onChange={e=>setTravel(e.currentTarget.value)}/></label>
+      <span id="planned-travel-hint" className={plannedMinuteError(travel)?'err':'note'}>{plannedMinuteError(travel)||'Дорога — не менее 1 минуты.'}</span>
       <label className="stack">Запас после работ, минут<input className="field" inputMode="numeric" value={after} disabled={blocked} onChange={e=>setAfter(e.currentTarget.value)}/></label>
       <p className="note">Укажите реальные ожидаемые затраты времени. Внешние работы и маршрут системой не подтверждены. Весь интервал — не более 48 часов, включая буферы.</p>
       <button className="btn" type="button" disabled={blocked||!valid} onClick={()=>void send({kind:'propose',callOut,buffers})}>Предложить цену и интервал</button>
