@@ -241,9 +241,9 @@ async function checkInvariants(step: number) {
   assert.deepEqual(await q(`select order_id, sum(amount)::int s from ledger_entries where order_id is not null group by order_id having sum(amount) <> 0`), [],
     `проводки не сходятся ${at}`);
 
-  // 10. SOS не висит после истечения торгов, если есть отклики
-  assert.deepEqual(await q(`select o.id from orders o where o.status='searching' and o.auto_pick and o.auction_until < $1
-      and exists (select 1 from bids b where b.order_id=o.id and b.status='active')`, [t.clock.now()]), [], `SOS с откликами не назначен вовремя ${at}`);
+  // 10. Таймер ни разу не выбрал исполнителя за клиента SOS.
+  assert.deepEqual(await q(`select e.order_id from order_events e join orders o on o.id=e.order_id
+      where o.is_sos and e.type='offer_autopicked'`, []), [], `SOS автоматически назначен ${at}`);
 
   // 11. Завершённая заявка — с подтверждённой суммой
   assert.deepEqual(await q(`select id from orders where status='completed' and amount_confirmed_at is null`), [], `завершена без подтверждения суммы ${at}`);
