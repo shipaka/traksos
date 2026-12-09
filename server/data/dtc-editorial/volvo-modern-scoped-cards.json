@@ -3219,7 +3219,7 @@
           "scope": "Volvo ACM, вторичная таблица; поколение, ревизия, применимость к FH4 и права не подтверждены.",
           "meaning": "Питание датчиков: ток ниже порога Точный архивный код: P06E718.",
           "location": null,
-          "checks": "Сохранить полный отчёт, активность и условия возникновения. Не заменять компонент по одному коду. Проверить общий канал питания, разъёмы и жгут по схеме, исключить повреждение или перегрузку. Не подавать внешнее напряжение на выход ЭБУ. Низкий ток не доказывает сгоревшую лампу; проверить соединения и совместимость нагрузки.",
+          "checks": "Сохранить полный отчёт, активность и условия возникновения. Не заменять компонент по одному коду. Проверить общий канал питания, разъёмы и жгут по схеме, исключить повреждение или перегрузку. Не подавать внешнее напряжение на выход ЭБУ. Низкий ток в цепи питания датчиков не доказывает отказ отдельного датчика; сопоставить питание, соединения и связанные коды.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/volvo-modern-acm.svg — функциональные группы, не расположение компонентов и не распиновка."
@@ -3228,7 +3228,7 @@
           "scope": "Volvo ACM secondary table; generation, revision, FH4 applicability and rights unconfirmed.",
           "meaning": "Sensor supply: current below threshold Exact archived code: P06E718.",
           "location": null,
-          "checks": "Save complete report, active status and event conditions. Do not replace a component solely from a DTC. Check common supply channel, connectors and harness against diagram; assess damage or overload. Do not apply external voltage to ECU output. Low current does not prove lamp failure; inspect connections and load compatibility.",
+          "checks": "Save complete report, active status and event conditions. Do not replace a component solely from a DTC. Check common supply channel, connectors and harness against diagram; assess damage or overload. Do not apply external voltage to ECU output. Low sensor supply current does not establish individual sensor failure; correlate supply, connections and related codes.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/volvo-modern-acm.svg — functional groups, not physical component layout or wiring."
