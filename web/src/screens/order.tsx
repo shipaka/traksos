@@ -18,6 +18,7 @@ import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
+import {stageEvidence,clientConfirmed,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
@@ -166,7 +167,9 @@ function OrderForSession({id,initialTab,userId}:{
         </div>}
         {!d.cancellationPayment&&d.you!=='performer'&&d.paymentMethod!=='cash'&&<p className="note">Состояние резерва или возврата пока не подтверждено.</p>}
       </section>}
-      {d.you==='client'&&!done&&!['searching','no_performer','awaiting_owner'].includes(d.status)&&
+      {d.you==='client'&&d.status==='awaiting_owner'&&<p role="status" className="banner warn">Ждём решения владельца. Поиск ещё не запущен.</p>}
+      {d.you==='admin'&&d.status==='awaiting_confirmation'&&<a className="btn ghost small" href="#order-admin-resolution" onClick={e=>{e.preventDefault();document.getElementById('order-admin-resolution')?.scrollIntoView({block:'start'});}}>К разбору заявки</a>}
+      {d.you==='client'&&!!d.performer&&!done&&!['searching','no_performer','awaiting_owner'].includes(d.status)&&
         <button className="btn ghost small" type="button" onClick={()=>{setChatOpen(true);requestAnimationFrame(()=>document.getElementById('order-chat')?.scrollIntoView({block:'start'}));}}>Связаться по заявке</button>}
       {isPerformer&&!isConsult&&!done&&!['pending_client','disputed'].includes(d.unilateralClosure?.status)&&['accepted','en_route','arrived','working'].includes(d.status)&&
         <div className="stack" aria-label="Ближайшее действие по заявке">
@@ -237,7 +240,8 @@ function OrderForSession({id,initialTab,userId}:{
         && d.service!=='tow' && !isConsult && ['arrived','working','awaiting_confirmation'].includes(d.status) &&
         <OrderPartsRecommendationPanel enabled={true} accountId={userId} role={isPerformer?'master':'client'}
           orderId={id} vehicleId={d.vehicleId}/>}
-      {!isPerformer && d.status === 'awaiting_confirmation' && (
+      {d.you==='admin'&&d.status==='awaiting_confirmation'&&<p className="note" role="status">Итог передан на согласование. Администратор не подтверждает работу от имени клиента; решение площадки оформляется отдельно.</p>}
+      {d.you==='client' && d.status === 'awaiting_confirmation' && (
         d.unilateralClosure
           ? <EmergencyClientResponse d={d} onDone={o.reload} />
           : isConsult ? <ConsultConfirm d={d} onDone={o.reload} /> : <ConfirmAmount d={d} onDone={o.reload} />
@@ -337,26 +341,14 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
   const sequence = STEPS;
   const current = sequence.indexOf(status);
   const finished = status === 'completed';
-  const active = finished ? sequence.length - 1 : Math.max(0, current);
-  // Percentage measures workflow stages only, not work performed, time or distance.
-  const progress = finished ? 100 : current < 0 ? 0 : Math.round(active / Math.max(1, sequence.length - 1) * 100);
+  // Progress measures only stages with recorded evidence, not work, time or distance.
+  const evidence=stageEvidence(events);
+  const confirmedCount=sequence.filter(step=>evidence.has(step)).length;
+  const progress=Math.round(confirmedCount/Math.max(1,sequence.length)*100);
   const stopped = status === 'cancelled' || status === 'no_performer';
   const awaitingOwner = status === 'awaiting_owner';
   const showProgress = !stopped && !awaitingOwner;
-  const stageEvent: Record<string, string[]> = { accepted: ['accepted'], en_route: ['depart'], arrived: ['arrive'], working: ['start_work'], awaiting_confirmation: ['amount_proposed'], completed: ['amount_confirmed', 'completed', 'confirm'] };
-  // Keep repeated dispatch attempts separate; creation is not evidence of dispatch.
-  // Prefer the latest dispatch attempt by server timestamp, not array ordering.
-  const orderedEvents = [...events].filter(e => e && typeof e.created_at === 'string' && !Number.isNaN(Date.parse(e.created_at)))
-    .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
-  const lastRetry = orderedEvents.reduce((index, e, i) => e.type === 'retry' ? i : index, -1);
-  const cycle = lastRetry >= 0 ? orderedEvents.slice(lastRetry) : orderedEvents;
-  const stageTime = (step: string) => {
-    const eventTypes = step === 'searching' ? ['dispatch_started', 'retry'] : (stageEvent[step] ?? []);
-    const matches = cycle.filter(e => eventTypes.includes(e.type));
-    const at = matches[matches.length - 1]?.created_at;
-    if (!at) return null;
-    return new Intl.DateTimeFormat('ru-RU', {hour:'2-digit', minute:'2-digit', second:'2-digit'}).format(new Date(at));
-  };
+  const stageTime=(step:string)=>{const at=evidence.get(step);return at?stageDateLabel(at):null;};
   const heading = unilateralStatus==='pending_client' ? 'Работа сдана · ожидаем ответ клиента'
     : unilateralStatus==='disputed' ? 'Работа сдана · разбирательство'
     : finished ? 'Заявка выполнена' : status === 'cancelled' ? 'Заявка отменена' : status === 'no_performer' ? 'Исполнитель не найден'
@@ -373,28 +365,27 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
     <header className="cinematic-status-header">
       <div><span className="cinematic-status-eyebrow">TRAKSOS · LIVE STATUS</span>
         <h2>{heading}</h2>
-        <p>{finished ? 'Все этапы завершены' : status === 'cancelled' ? 'Дальнейшее выполнение остановлено'
+        <p>{finished ? 'Заявка закрыта; отмечены только этапы с серверными событиями' : status === 'cancelled' ? 'Дальнейшее выполнение остановлено'
           : 'Этапы обновляются по мере действий участников заявки'}</p>
       </div>
-      <span className="cinematic-status-counter" aria-label={showProgress ? `Пройдено этапов: ${finished ? sequence.length : Math.max(0, current)} из ${sequence.length}` : awaitingOwner ? "Ожидается решение владельца" : "Выполнение остановлено"}>{showProgress ? <>{progress}<small>%</small></> : "—"}</span>
+      <span className="cinematic-status-counter" aria-label={showProgress ? `Подтверждено событиями: ${confirmedCount} из ${sequence.length} этапов` : awaitingOwner ? "Ожидается решение владельца" : "Выполнение остановлено"}>{showProgress ? <>{progress}<small>%</small></> : "—"}</span>
     </header>
-    {showProgress && <div className="cinematic-status-meter" role="progressbar" aria-label="Положение в последовательности этапов заявки"
+    {showProgress && <div className="cinematic-status-meter" role="progressbar" aria-label="Доля этапов с серверными событиями"
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
       <span style={{width:`${progress}%`}}/>
     </div>}
     <ol className="cinematic-status-steps">
       {sequence.map((step, index) => {
-        // Cancelled/expired orders retain only milestones proven by their event log.
-        const eventTypes = step === 'searching' ? ['dispatch_started', 'retry'] : (stageEvent[step] ?? []);
-        const recorded = eventTypes.some(type => cycle.some(e => e.type === type));
-        const done = finished || (stopped ? recorded : !awaitingOwner && current >= 0 && index < current);
-        const now = !finished && !stopped && !awaitingOwner && current === index;
+        const recorded=evidence.has(step);
+        const done=recorded;
+        const now=!finished&&!stopped&&!awaitingOwner&&unilateralStatus!=='disputed'&&current===index;
         const recordedTime = stageTime(step);
         return <li key={step} className={done ? 'is-done' : now ? 'is-current' : 'is-next'}
           aria-current={now ? 'step' : undefined}>
           <span className="cinematic-status-node" aria-hidden="true">{done ? '✓' : String(index + 1).padStart(2, '0')}</span>
           <span className="cinematic-status-step-label">{names[step] ?? step}</span>
           {recordedTime && <small className="cinematic-status-stage-time">{recordedTime}</small>}
+          {finished&&!recorded&&<small>Нет отдельной отметки</small>}
           {now && <span className="cinematic-status-live"><i/>Сейчас</span>}
         </li>;
       })}
@@ -504,6 +495,7 @@ function Money({ d }: { d: any }) {
   const m = d.money;
   if(d.status==='cancelled')return null;
   const proposed = ['awaiting_confirmation', 'completed'].includes(d.status) || m.work > 0;
+  const confirmed=clientConfirmed(d.status,d.events??[]);
   if (d.you === 'performer') return (
     <div className="card" aria-label="Финансовый расчёт исполнителя">
       <b>Ваш расчёт по заявке</b>
@@ -512,12 +504,12 @@ function Money({ d }: { d: any }) {
         <div className="sum"><span>Комиссия TrakSOS ({m.commissionPct ?? 5}%, внутри цены)</span><span>−{rub(m.commission ?? 0)}</span></div>
         {!!m.pointsCommission && <div className="sum"><span>Часть комиссии оплачена баллами</span><span>+{rub(m.pointsCommission)}</span></div>}
         <div className="hr" />
-        <div className="sum total"><span>Вам к выплате</span><span>{rub(m.payout ?? m.amount)}</span></div>
+        <div className="sum total"><span>{confirmed?'Расчётная выплата':'Предварительная выплата'}</span><span>{rub(m.payout ?? m.amount)}</span></div>
       </>}
       {!proposed && <span className="note">Комиссия удерживается из стоимости вашей услуги. Окончательный расчёт появится после выполнения работ.</span>}
       {d.paymentMethod === 'cash' && proposed && m.cashToCollect != null && <>
-        <div className="sum"><span>К приёму наличными от клиента</span><b>{rub(m.cashToCollect)}</b></div>
-        <span className="note">Это полная сумма, которую нужно принять по подтверждённому расчёту. Клиентская разбивка вам не показывается. Общее обязательство перед TrakSOS отражается в разделе «Финансы».</span>
+        <div className="sum"><span>{confirmed?'Согласованная сумма наличными':'Предложено наличными — не подтверждено'}</span><b>{rub(m.cashToCollect)}</b></div>
+        <span className="note">{confirmed?'Согласование суммы не подтверждает получение денег.':'Не принимайте оплату по этой сумме до подтверждения расчёта.'} Клиентская разбивка вам не показывается. Обязательство перед TrakSOS отражается в разделе «Финансы».</span>
       </>}
       {d.paymentMethod === 'cash' && !proposed && <span className="note">После согласования работ здесь появится точная сумма наличных к приёму. Не принимайте оплату по предварительной оценке.</span>}
     </div>
@@ -531,13 +523,13 @@ function Money({ d }: { d: any }) {
   );
   return (
     <div className="card">
-      <b>{proposed ? 'Сумма' : 'Цена'}</b>
+      <b>{proposed ? (confirmed?'Согласованная сумма':'Предложенная сумма') : 'Цена'}</b>
       <div className="sum"><span>Выезд{d.groupTrip ? ' (совместный)' : ''}{d.night ? ' · ночь' : ''}</span><span>{rub(m.callOut)}</span></div>
       {proposed ? (d.bill ? <BillRows b={d.bill} /> : <div className="sum"><span>Работа</span><span>{rub(m.work)}</span></div>)
         : d.estimate?.hour != null && <div className="sum"><span>Час работы</span><span>{rub(d.estimate.hour)}</span></div>}
       {proposed && m.clientFee > 0 && <div className="sum"><span>Сервисный сбор<small className="note" style={{ display: 'block' }}>{d.you === 'performer' ? '' : 'на рекламу, поддержку и развитие платформы'}</small></span><span>{rub(m.clientFee)}</span></div>}
       {m.discount > 0 && d.you !== 'performer' && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Скидка{d.discountReason ? ` · ${d.discountReason}` : ''}</span><span>−{rub(m.discount)}</span></div>}
-      {proposed && <><div className="hr" /><div className="sum total"><span>Итого</span><span>{rub(m.total)}</span></div></>}
+      {proposed && <><div className="hr" /><div className="sum total"><span>{confirmed?'Итого согласовано':'Итого предложено'}</span><span>{rub(m.total)}</span></div></>}
       {d.service !== 'tow' && d.estimate?.hour != null && !proposed && <span className="note">{billingRule(d.billingStep)}</span>}
       <span className="note">
         {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Оплата эвакуаторщику на месте. Сумму подтверждаете в приложении.' : 'Оплата мастеру на месте. Сумму подтверждаете в приложении.') : d.paymentMethod === 'online' ? (d.service === 'tow' ? 'Оплата через TrakSOS, исполнителю — после подтверждения.' : 'Оплата через TrakSOS, мастеру — после подтверждения.') : 'Оплата по счёту на компанию.'}
@@ -646,7 +638,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
       {['accepted', 'en_route'].includes(d.status) && (showDrop ? (
         <div className="card">
           <b>Не сможете приехать?</b>
-          <span className="note">Заявка уйдёт другим мастерам. Частые отказы снижают рейтинг.</span>
+          <span className="note">Заявка уйдёт другим исполнителям. Частые отказы снижают рейтинг.</span>
           <input className="field" placeholder="Причина" value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
           <button className="btn bad" disabled={busy || dropReason.length < 2} onClick={() =>
             run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
@@ -912,7 +904,9 @@ function ClientTab({ id, canEdit, historyOnly = false }: { id: string; canEdit: 
 function ConfirmAmount({ d, onDone }: { d: any; onDone: () => void }) {
   const { busy, run } = useAction();
   const [mode, setMode] = useState<null | 'menu' | 'extras' | 'not_done' | 'refuse'>(null);
-  const [reason, setReason] = useState('');
+  const [reasons,setReasons]=useState({extras:'',not_done:''});
+  const reason=mode==='extras'||mode==='not_done'?reasons[mode]:'';
+  const setReason=(value:string)=>{if(mode==='extras'||mode==='not_done')setReasons(previous=>({...previous,[mode]:value}));};
   const b = d.bill;
   // Баллы — по желанию: галочка и сколько списать (не больше половины сбора и остатка)
   const pmax: number = d.points?.max ?? 0;
@@ -922,9 +916,9 @@ function ConfirmAmount({ d, onDone }: { d: any; onDone: () => void }) {
   const send = (path: string, body: any, ok: string) => run(() => post(`/api/orders/${d.id}/${path}`, body), ok).then((r) => r && onDone());
   return (
     <div className="card hi">
-      <b>К оплате: {rub(d.money.total)}</b>
+      <b>Предложено к согласованию: {rub(d.money.total)}</b>
       <span className="note">Разбивка — в карточке «Сумма» выше.</span>
-      <span className="note">{d.service === 'tow' ? 'Выезд — по согласованной цене. Если эвакуация выполнена, можно оспорить дополнительные строки расчёта.' : 'Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана.'} {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Деньги отдайте эвакуаторщику.' : 'Деньги отдайте мастеру.') : ''}</span>
+      <span className="note">{d.service === 'tow' ? 'Выезд — по согласованной цене. Если эвакуация выполнена, можно оспорить дополнительные строки расчёта.' : 'Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана.'} {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'После подтверждения суммы оплатите эвакуаторщику.' : 'После подтверждения суммы оплатите мастеру.') : ''}</span>
       {mode === null && pmax > 0 && (
         <div className="card flat" style={{ gap: 6 }}>
           <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={usePts} onChange={(e) => setUsePts(e.target.checked)} style={{ marginTop: 3 }} />
@@ -1713,12 +1707,16 @@ function AdminPanel({ d, onDone }: { d: any; onDone: () => void }) {
   const { busy, run } = useAction();
   const [mode, setMode] = useState<'none' | 'discount' | 'complete' | 'cancel'>('none');
   const [amount, setAmount] = useState<number | null>(null);
-  const [stage, setStage] = useState('searching');
+  const [stage, setStage] = useState('');
   const [reason, setReason] = useState('');
+  const dispute=d.unilateralClosure?.status==='disputed'||(d.events??[]).some((e:any)=>e.type==='amount_disputed');
+  const hasPerformer=!!d.performer&&!['searching','no_performer','awaiting_owner'].includes(d.status);
+  const changeMode=(next:typeof mode)=>{setMode(next);setReason('');setAmount(null);setStage('');};
+  const reasonOK=validAdminReason(reason);
   const closed = ['completed', 'cancelled'].includes(d.status);
-  const act = (fn: () => Promise<unknown>, text: string) => run(fn, text).then((r) => { if (r) { setMode('none'); setReason(''); onDone(); } });
+  const act = (fn: () => Promise<unknown>, text: string) => run(fn, text).then((r) => { if (r) { changeMode('none'); onDone(); } });
   return (
-    <div className="card" style={{ borderColor: 'var(--accent)' }}>
+    <div id="order-admin-resolution" className="card" style={{ borderColor: 'var(--accent)' }}>
       <b>Администратор</b>
       <div className="row">
         {d.client && <a className="btn ghost small" href={`#/admin/user/${d.client.id}`}>Клиент: {d.client.company_name ?? d.client.name ?? 'карточка'}</a>}
@@ -1726,37 +1724,39 @@ function AdminPanel({ d, onDone }: { d: any; onDone: () => void }) {
       </div>
       {!closed && (
         <div className="scroll-x">
-          {([['discount', 'Скидка'], ['complete', 'Закрыть спор'], ['cancel', 'Отменить']] as const).map(([k, n]) => (
-            <button key={k} className="chip" aria-pressed={mode === k} onClick={() => setMode(mode === k ? 'none' : k)}>{n}</button>
+          {([['discount', 'Скидка'], ['complete', dispute?'Разрешить спор':'Исключительное завершение'], ['cancel', 'Отменить']] as const).filter(([k])=>k==='cancel'||hasPerformer).map(([k, n]) => (
+            <button key={k} className="chip" aria-pressed={mode === k} disabled={busy} onClick={() => changeMode(mode === k ? 'none' : k)}>{n}</button>
           ))}
         </div>
       )}
       {closed && <span className="note">Заявка закрыта. Деньги можно вернуть в блоке «Оплата» ниже, исполнителю — начислить или списать в его карточке.</span>}
-      {mode === 'discount' && (
+      {mode === 'discount' && hasPerformer && (
         <>
           <span className="note">Скидку оплачивает площадка — исполнитель получит полностью. Клиент увидит её в сумме.</span>
           <RubInput value={amount} onChange={setAmount} placeholder="Скидка, ₽" />
           <input className="field" placeholder="Причина — клиент её увидит" value={reason} onChange={(e) => setReason(e.target.value)} />
-          <button className="btn" disabled={busy || amount == null || reason.length < 3} onClick={() =>
-            act(() => post(`/api/admin/orders/${d.id}/discount`, { amount, reason }), 'Скидка применена')}>Дать скидку {rub(amount ?? 0)}</button>
+          <button className="btn" disabled={busy || amount == null || !reasonOK} onClick={() =>
+            act(() => post(`/api/admin/orders/${d.id}/discount`, { amount, reason:reason.trim() }), 'Скидка применена')}>Дать скидку {rub(amount ?? 0)}</button>
         </>
       )}
-      {mode === 'complete' && (
+      {mode === 'complete' && hasPerformer && (
         <>
-          <span className="note">Спор решён: фиксируем сумму работы (без выезда {rub(d.money.callOut)}) и закрываем заявку — как будто клиент подтвердил.</span>
+          <span className="note">Решение площадки: фиксируем сумму работы (без выезда {rub(d.money.callOut)}) и закрываем заявку. Это не подтверждение клиента и не доказательство оплаты.</span>
           <RubInput value={amount} onChange={setAmount} placeholder="Сумма работы, ₽" />
           <input className="field" placeholder="Как решили — увидят обе стороны" value={reason} onChange={(e) => setReason(e.target.value)} />
-          <button className="btn" disabled={busy || amount == null || reason.length < 3 || !d.performer} onClick={() =>
-            act(() => post(`/api/admin/orders/${d.id}/resolve`, { action: 'complete', workAmount: amount, reason }), 'Заявка закрыта')}>Закрыть заявку</button>
+          <button className="btn" disabled={busy || amount == null || !reasonOK || !d.performer} onClick={() =>
+            act(() => post(`/api/admin/orders/${d.id}/resolve`, { action: 'complete', workAmount: amount, reason:reason.trim() }), 'Заявка закрыта')}>Закрыть заявку</button>
         </>
       )}
+      {mode!=='none'&&<p className="note">Причина: минимум 3 непробельных символа. Пояснение относится только к выбранному действию.</p>}
       {mode === 'cancel' && (
         <>
-          <span className="note">Сколько выезда положено исполнителю — по шкале отмены. Остальное клиенту вернётся само (при оплате на сайте).</span>
+          <span className="note">Выберите фактический этап отмены явно. Текущий статус: {d.statusLabel||STATUS[d.status]?.name||d.status}. Процент — правило расчёта, а не подтверждение возврата. Фактический результат проверяется в платежах.</span>
           <div className="row">{STAGES.map(([k, n]) => <button key={k} className="chip" aria-pressed={stage === k} onClick={() => setStage(k)}>{n}</button>)}</div>
           <input className="field" placeholder="Причина — увидят обе стороны" value={reason} onChange={(e) => setReason(e.target.value)} />
-          <button className="btn bad" disabled={busy || reason.length < 3} onClick={() =>
-            act(() => post(`/api/admin/orders/${d.id}/resolve`, { action: 'cancel', stage, reason }), 'Заявка отменена')}>Отменить заявку</button>
+          {!stage&&<p role="status" className="note">Выберите этап отмены; денежный исход не выбран автоматически.</p>}
+          <button className="btn bad" disabled={busy || !stage || !reasonOK} onClick={() =>
+            act(() => post(`/api/admin/orders/${d.id}/resolve`, { action: 'cancel', stage, reason:reason.trim() }), 'Заявка отменена')}>Отменить заявку</button>
         </>
       )}
     </div>
