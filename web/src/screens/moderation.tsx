@@ -1,31 +1,47 @@
 // Модератор: очередь споров, обжалований и отзывов, решения, журнал. Пользователь: оспорить нарушение, отзывы обо мне.
-import { useState } from 'react';
-import { get, post, rub, fmtTime } from '../api.ts';
+import { useEffect, useRef, useState } from 'react';
+import { get, post, rub, fmtTime, getSessionEpoch, getToken, ApiError } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Back } from '../ui.tsx';
+import {usePrivateRead} from './privateRead20261124.ts';
+import {matchesCaseState,freezeAppeal,appealEvidence,reviewEvidence,type CaseMutation,type AppealAttempt} from './moderationRecovery20261209.ts';
+const refreshEvent=(e:any)=>e.type==='mod_case'||e.type==='connection_restored';
+const sessionKey=(id:string|undefined,mode:string)=>JSON.stringify([id??'guest',mode,getSessionEpoch(),getToken()]);
+function useWriteFence(){
+  const epoch=useRef(getSessionEpoch()),token=useRef(getToken()),alive=useRef(true),lock=useRef(false);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+  return {lock,current:()=>alive.current&&epoch.current===getSessionEpoch()&&token.current===getToken()};
+}
+function uncertainWrite(error:unknown){return !(error instanceof ApiError)||error.status===0||error.status>=500||error.status===429||error.status===409;}
 
 const KINDS: [string, string][] = [['dispute', 'Споры'], ['appeal', 'Обжалования'], ['review', 'Отзывы и отметки']];
 const PRI: Record<number, [string, string]> = { 1: ['Срочно', 'bad'], 2: ['Обычно', 'warn'], 3: ['Не горит', ''] };
 
 export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}={}) {
+  const {me,mode}=useMe();
+  return <ModQueueSession key={sessionKey(me?.id,mode)} initialKind={initialKind}/>;
+}
+function ModQueueSession({initialKind}:{initialKind:string}){
   const [kind, setKind] = useState<string>(initialKind);
   const log = kind === 'log';
-  const q = useLoad(() => get(`/api/mod/cases?${log ? 'status=resolved' : `kind=${kind}`}`), [kind], (e) => e.type === 'mod_case');
+  const read=usePrivateRead(async()=>({value:await get<any>(`/api/mod/cases?${log ? 'status=resolved' : `kind=${kind}`}`),at:Date.now()}),kind,refreshEvent);
+  const q={...read,data:read.data?.value??null};
   const counts = q.data?.counts ?? {};
   const total = Object.values(counts as Record<string, number>).reduce((a, b) => a + b, 0);
   const urgent = log ? null : (q.data?.items ?? []).filter((c: any) => c.priority === 1).length;
   return (
     <div className="stack">
       <div className="grid2">
-        <div className="card tile"><span className="label">В очереди</span><span className="tile-value">{total}</span></div>
-        <div className="card tile"><span className="label">Срочно</span><span className="tile-value" style={{ color: urgent ? 'var(--bad)' : undefined }}>{urgent ?? '—'}</span><span className="note">в этой вкладке</span></div>
+        <div className="card tile"><span className="label">{log?'Решений показано':'Открытых дел во всей очереди'}</span><span className="tile-value">{q.data?(log?q.data.items.length:total):'—'}</span></div>
+        {!log&&<div className="card tile"><span className="label">Срочно</span><span className="tile-value" style={{ color: urgent ? 'var(--bad)' : undefined }}>{q.data?urgent:'—'}</span><span className="note">в показанной части вкладки</span></div>}
       </div>
-      <span className="note">Срочные — сверху. Проверка исполнителей и подозрительное — в соседних разделах кабинета.</span>
+      <span className="note">{log?'Журнал решений: сначала последние решения.':'Срочные — сверху. Проверка исполнителей и подозрительное — в соседних разделах кабинета.'}</span>
       <div className="scroll-x" role="group" aria-label="Типы обращений">
         {KINDS.map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{n}{counts[k] ? ` · ${counts[k]}` : ''}</button>)}
         <button type="button" className="chip" aria-pressed={log} onClick={() => setKind('log')}>Журнал решений</button>
       </div>
-      {!q.data ? <Loading error={q.error} /> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
+      <p role="status" className="note">{q.loading?'Проверяем актуальную очередь…':read.data?'Подтверждённый снимок: '+fmtTime(new Date(read.data.at).toISOString()):'Актуальная очередь недоступна'}</p>
+      {!q.data ? <div className="stack"><Loading error={q.error}/>{q.error&&<button type="button" className="btn ghost small" onClick={()=>void q.reload()}>Повторить загрузку очереди</button>}</div> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
         <div className="rows">
           {q.data.items.map((c: any) => (
             <a key={c.id} href={`#/admin/case/${c.id}`} className="list-item">
@@ -43,17 +59,55 @@ export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}=
 }
 
 export function ModCase({ id }: { id: string }) {
-  const { mode } = useMe();
+  const {mode,me}=useMe();
+  return <ModCaseForSession key={sessionKey(me?.id,mode)+':'+id} id={id} mode={mode}/>;
+}
+function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const backTo = mode === 'moderator' ? 'moderation/cases' : 'admin';
-  const c = useLoad(() => get(`/api/mod/cases/${id}`), [id]);
-  const { busy, run } = useAction();
-  const [note, setNote] = useState('');
-  const d = c.data;
-  if (!d) return <main><Back to={backTo} label="Очередь" /><Loading error={c.error} /></main>;
-  const act = async (path: string, body: any, okText: string) => { const r = await run(() => post(`/api/mod/cases/${id}/${path}`, body), okText); if (r) c.setData(r); return r; };
+  const c=usePrivateRead<any>(()=>get('/api/mod/cases/'+encodeURIComponent(id)),id,refreshEvent);
+  const {busy:chatBusy,run}=useAction();
+  const fence=useWriteFence();
+  const [note,setNote]=useState(''),[selected,setSelected]=useState<string|null>(null);
+  const [pending,setPending]=useState<CaseMutation|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
+  const [verified,setVerified]=useState(false);
+  const d=c.data?.id===id?c.data:null;
+  const busy=sending||chatBusy||!!pending||c.loading;
+  useEffect(()=>{
+    if(!pending||sending||c.loading||!d)return;
+    if(matchesCaseState(id,d,pending)){
+      setMessage('Актуальное состояние дела совпадает с запрошенным действием. Проверьте журнал, если требуется подтвердить автора.');
+      if(pending.kind==='decide'){setSelected(null);setNote('');}
+      setPending(null);setVerified(false);
+    }else{setVerified(true);setMessage('Актуальное состояние отличается от отправленного действия. Проверьте дело и журнал; автоматического повтора нет.');}
+  },[pending,sending,c.loading,d,id]);
+  async function mutate(mutation:CaseMutation){
+    if(fence.lock.current||!fence.current()||pending||!d||c.loading||navigator.onLine===false)return;
+    fence.lock.current=true;setSending(true);setPending(mutation);setVerified(false);setMessage('');
+    const body=mutation.kind==='decide'?{decision:mutation.decision,note:mutation.note||undefined}:mutation.kind==='priority'?{priority:mutation.priority}:{};
+    try{
+      const reply=await post('/api/mod/cases/'+encodeURIComponent(id)+'/'+mutation.kind,body);
+      if(!fence.current())return;
+      if(matchesCaseState(id,reply,mutation)){
+        setMessage(mutation.kind==='decide'?'Решение сохранено. Уведомления добавлены в кабинеты; внешняя доставка не подтверждена.':'Действие подтверждено сервером.');
+        if(mutation.kind==='decide'){setSelected(null);setNote('');}
+        setPending(null);
+      }else setMessage('Ответ не подтверждает отправленное действие. Проверяем дело.');
+    }catch(error){if(fence.current()){
+      setMessage(uncertainWrite(error)?'Результат действия неизвестен. Проверяем дело, не повторяем запись.':'Запрос не подтверждён сервером. Проверьте дело перед дальнейшими действиями.');
+    }}finally{
+      if(fence.current()){await c.reload();if(fence.current())setSending(false);}
+      fence.lock.current=false;
+    }
+  }
+  const recovery=<>{message&&<p role="status">{message}</p>}{pending&&!sending&&<div className="card stack">
+    <b>Требуется сверка действия</b><button type="button" className="btn ghost small" disabled={c.loading} onClick={()=>void c.reload()}>Проверить дело без повтора</button>
+    {verified&&d&&<button type="button" className="btn ghost small" onClick={()=>{if(window.confirm('Вы проверили актуальное дело и журнал? Это не подтверждает результат исходного запроса.')){setPending(null);setVerified(false);setMessage('Исходное действие не подтверждено. Новое решение потребует отдельного подтверждения.');}}}>Снять блокировку после проверки</button>}
+  </div>}</>;
+  if(!d)return <main><Back to={backTo} label="Очередь"/>{recovery}<Loading error={c.error}/>{c.error&&!pending&&<button type="button" className="btn ghost small" onClick={()=>void c.reload()}>Повторить загрузку случая</button>}</main>;
   return (
     <main>
       <Back to={backTo} label="Очередь" />
+      {recovery}
       <div>
         <h1>{d.kindName} №{d.number}</h1>
         <div className="sub">{d.title} · {fmtTime(d.createdAt)}</div>
@@ -61,7 +115,7 @@ export function ModCase({ id }: { id: string }) {
       {d.text && <div className="card"><span className="label">Что пишут</span><span style={{ whiteSpace: 'pre-wrap' }}>{d.text}</span></div>}
       {d.status === 'open' && (
         <div className="scroll-x">
-          {[1, 2, 3].map((p) => <button key={p} className="chip" aria-pressed={d.priority === p} disabled={busy} onClick={() => act('priority', { priority: p }, `Приоритет: ${PRI[p][0]}`)}>{PRI[p][0]}</button>)}
+          {[1, 2, 3].map((p) => <button key={p} className="chip" aria-pressed={d.priority === p} disabled={busy} onClick={()=>void mutate({kind:'priority',priority:p})}>{PRI[p][0]}</button>)}
         </div>
       )}
       {d.order && (
@@ -83,7 +137,7 @@ export function ModCase({ id }: { id: string }) {
               </div>
             </details>
           )}
-          <button className="btn ghost small" disabled={busy} onClick={async () => { const r = await act('enter-chat', {}, 'Вы в чате — это записано в журнал'); if (r) go(`order/${r.orderId}`); }}>Войти в чат заявки</button>
+          <button className="btn ghost small" disabled={busy} onClick={async () => { const r=await run(()=>post('/api/mod/cases/'+encodeURIComponent(id)+'/enter-chat',{}),'Вы в чате — это записано в журнал');if(r&&fence.current())go('order/'+r.orderId); }}>Войти в чат заявки</button>
         </div>
       )}
       {d.booking && (
@@ -114,12 +168,13 @@ export function ModCase({ id }: { id: string }) {
       {d.status === 'open' ? (
         <div className="card hi">
           <b>Решение</b>
-          <textarea className="field" placeholder="Коротко — стороны увидят" value={note} onChange={(e) => setNote(e.target.value)} />
+          <textarea className="field" placeholder="Коротко — стороны увидят" value={note} disabled={busy||selected!==null} onChange={(e)=>setNote(e.target.value)}/>
           <div className="stack">
             {Object.entries(d.decisions as Record<string, string>).map(([k, n]) => (
-              <button key={k} className="opt" disabled={busy} onClick={() => act('decide', { decision: k, note: note || undefined }, `Решение: ${n}. Стороны получили уведомление`)}><b>{n}</b></button>
+              <button key={k} className="opt" disabled={busy||selected!==null} onClick={()=>setSelected(k)}><b>{n}</b></button>
             ))}
           </div>
+          {selected!==null&&Object.prototype.hasOwnProperty.call(d.decisions,selected)&&<div className="card stack"><b>Проверьте решение: {d.decisions[selected]}</b><span style={{whiteSpace:'pre-wrap'}}>{note.trim()||'Без пояснения'}</span><button type="button" className="btn" disabled={busy} onClick={()=>void mutate({kind:'decide',decision:selected,note:note.trim()})}>Подтвердить и сохранить решение</button><button type="button" className="btn ghost small" disabled={busy} onClick={()=>setSelected(null)}>Вернуться к редактированию</button></div>}
           {d.kind === 'dispute' && <span className="note">Деньги по решению — возврат или доплата — делаются в карточке оплаты заявки.</span>}
         </div>
       ) : (
@@ -127,7 +182,7 @@ export function ModCase({ id }: { id: string }) {
           <b>{d.decisionName}</b>
           {d.decisionNote && <span>{d.decisionNote}</span>}
           <span className="note">{fmtTime(d.decidedAt)}</span>
-          <button className="btn ghost small" disabled={busy} onClick={() => act('reopen', {}, 'Вернули в очередь')}>Вернуть в очередь</button>
+          <button className="btn ghost small" disabled={busy} onClick={()=>void mutate({kind:'reopen'})}>Вернуть в очередь</button>
         </div>
       )}
       {d.log.length > 0 && (
@@ -142,10 +197,35 @@ export function ModCase({ id }: { id: string }) {
 
 /** «Оспорить нарушение или блокировку» — открыто всегда; и мои обращения к модератору */
 export function Appeal() {
-  const mine = useLoad(() => get('/api/my-cases'), [], (e) => e.type === 'mod_case');
-  const { busy, run } = useAction();
-  const [text, setText] = useState('');
-  const [why, setWhy] = useState('');
+  const {me,mode}=useMe();return <AppealSession key={sessionKey(me?.id,mode)}/>;
+}
+function AppealSession(){
+  const mineRead=usePrivateRead(async()=>({rows:await get<any[]>('/api/my-cases'),at:Date.now()}),'appeals',refreshEvent);
+  const mine={...mineRead,data:mineRead.data?.rows??null};
+  const fence=useWriteFence();
+  const [text,setText]=useState(''),[why,setWhy]=useState('');
+  const [sending,setSending]=useState(false),[pending,setPending]=useState<AppealAttempt|null>(null),[message,setMessage]=useState('');
+  const busy=sending||!!pending||mine.loading||!!mine.error;
+  useEffect(()=>{
+    if(!pending||sending||mine.loading||!mine.data)return;
+    if(appealEvidence(pending,mine.data)){
+      setMessage('В списке появилось обращение или дополнение с таким текстом. Проверьте запись; повтор не требуется.');
+      setPending(null);setText('');setWhy('');
+    }else setMessage('В последних 50 обращениях подтверждение не найдено. Это не доказывает, что запрос не принят. Не отправляйте его повторно без проверки.');
+  },[pending,sending,mine.loading,mine.data]);
+  async function send(){
+    if(fence.lock.current||!fence.current()||busy||!mine.data||navigator.onLine===false||text.trim().length<10)return;
+    const exact=freezeAppeal(why?why+'. '+text:text,mine.data);
+    if(exact.text.length>2000)return;
+    fence.lock.current=true;setSending(true);setPending(exact);setMessage('');
+    try{
+      const response=await post('/api/appeals',{text:exact.text});
+      if(fence.current()&&response?.kind==='appeal'&&typeof response.id==='string'&&typeof response.text==='string'&&(response.text===exact.text||response.text.endsWith('\n— '+exact.text))){
+        setPending(null);setText('');setWhy('');setMessage('Обращение сохранено.');
+      }
+    }catch{if(fence.current())setMessage('Ответ не получен или не подтверждён. Проверяем список без повторной отправки.');}
+    finally{if(fence.current()){await mine.reload();if(fence.current())setSending(false);}fence.lock.current=false;}
+  }
   const REASONS = ['ДТП', 'Сломалась машина', 'Здоровье', 'Задержали на прошлом заказе', 'Клиент не на месте', 'Не согласен с отзывом', 'Другое'];
   return (
     <main>
@@ -153,11 +233,16 @@ export function Appeal() {
       <div><h1>Оспорить нарушение</h1><div className="sub">Не согласны с нарушением, ограничением или решением — опишите, что произошло. Модератор разберётся и ответит.</div></div>
       <div className="card">
         <span className="label">Что произошло</span>
-        <div className="row" style={{ gap: 6 }}>{REASONS.map((r) => <button key={r} type="button" className="chip" aria-pressed={why === r} onClick={() => setWhy(why === r ? '' : r)}>{r}</button>)}</div>
-        <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Коротко, как было: где, когда, номер заявки, почему не смогли предупредить" />
-        <button className="btn" disabled={busy || text.trim().length < 10} onClick={async () => { if (await run(() => post('/api/appeals', { text: why ? `${why}. ${text}` : text }), 'Отправлено модератору. Проверка — до 24 часов')) { setText(''); setWhy(''); mine.reload(); } }}>Отправить модератору</button>
+        <div className="row" style={{ gap: 6 }}>{REASONS.map((r) => <button key={r} type="button" className="chip" aria-pressed={why === r} disabled={busy} onClick={() => setWhy(why === r ? '' : r)}>{r}</button>)}</div>
+        <textarea className="field" value={text} disabled={busy} maxLength={2000} onChange={(e)=>setText(e.target.value)} placeholder="Коротко, как было: где, когда, номер заявки, почему не смогли предупредить"/>
+        <button className="btn" disabled={busy||!mine.data||text.trim().length<10||(why?why+'. '+text:text).trim().length>2000} onClick={()=>void send()}>Отправить модератору</button>
+        {message&&<p role="status">{message}</p>}
+        {pending&&!sending&&<button type="button" className="btn ghost small" disabled={mine.loading} onClick={()=>void mine.reload()}>Проверить обращение без повтора</button>}
         <span className="note">Считаются только нарушения, подтверждённые модератором. Неподтверждённые споры никому не идут в минус.</span>
       </div>
+      <p className="note" role="status">{mine.loading?'Проверяем мои обращения…':mineRead.data?'Последний подтверждённый список: '+fmtTime(new Date(mineRead.data.at).toISOString()):'Список обращений недоступен'}</p>
+      {mine.error&&<div role="alert" className="stack"><span>Не удалось загрузить обращения. Отправка временно заблокирована.</span><button type="button" className="btn ghost small" onClick={()=>void mine.reload()}>Повторить загрузку обращений</button></div>}
+      {mine.data?.length===0&&<p>Обращений пока нет.</p>}
       {mine.data && mine.data.length > 0 && (
         <div className="stack">
           <span className="label">Мои обращения к модератору</span>
@@ -176,15 +261,38 @@ export function Appeal() {
 
 /** Отзывы обо мне — с «Оспорить отзыв» */
 export function MyReviews() {
-  const l = useLoad(() => get('/api/me/reviews'), []);
-  const { busy, run } = useAction();
-  const [open, setOpen] = useState<string | null>(null);
-  const [text, setText] = useState('');
+  const {me,mode}=useMe();return <MyReviewsSession key={sessionKey(me?.id,mode)}/>;
+}
+function MyReviewsSession(){
+  const l=usePrivateRead<any[]>(()=>get('/api/me/reviews'),'reviews',refreshEvent);
+  const fence=useWriteFence();
+  const [open,setOpen]=useState<string|null>(null),[text,setText]=useState('');
+  const [pending,setPending]=useState<{id:string;text:string}|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
+  const busy=sending||!!pending||l.loading||!!l.error;
+  useEffect(()=>{
+    if(!pending||sending||l.loading||!l.data)return;
+    if(reviewEvidence(pending.id,l.data)){
+      setMessage('У отзыва подтверждён статус «оспорен». Текст исходной отправки отдельно не подтверждён.');
+      setPending(null);setOpen(null);setText('');
+    }else setMessage('Оспаривание не подтверждено текущим списком. Не повторяйте автоматически; проверьте мои обращения.');
+  },[pending,sending,l.loading,l.data]);
+  async function contest(id:string){
+    if(fence.lock.current||!fence.current()||busy||navigator.onLine===false||open!==id||!l.data?.some(r=>r.id===id&&!r.disputed)||text.trim().length<5)return;
+    const exact={id,text:text.trim()};
+    fence.lock.current=true;setSending(true);setPending(exact);setMessage('');
+    try{
+      await post('/api/reviews/'+encodeURIComponent(id)+'/contest',{text:exact.text});
+      if(fence.current())setMessage('Ответ получен. Проверяем статус исходного отзыва.');
+    }catch{if(fence.current())setMessage('Результат неизвестен. Проверяем отзыв без повторной отправки.');}
+    finally{if(fence.current()){await l.reload();if(fence.current())setSending(false);}fence.lock.current=false;}
+  }
   return (
     <main>
       <Back to="profile" label="Назад" />
       <div><h1>Отзывы обо мне</h1><div className="sub">Вес отзыва зависит от рейтинга автора. Оспоренный отзыв не идёт в рейтинг, пока модератор не решит.</div></div>
-      {!l.data ? <Loading error={l.error} /> : !l.data.length ? <div className="empty">Отзывов пока нет</div> : l.data.map((r: any) => (
+      {message&&<p role="status">{message}</p>}
+      {pending&&!sending&&<div className="stack"><button type="button" className="btn ghost small" disabled={l.loading} onClick={()=>void l.reload()}>Проверить отзыв без повтора</button><a className="note" href="#/appeal">Мои обращения</a></div>}
+      {!l.data ? <div className="stack"><Loading error={l.error}/>{l.error&&<button type="button" className="btn ghost small" onClick={()=>void l.reload()}>Повторить загрузку отзывов</button>}</div> : !l.data.length ? <div className="empty">Отзывов пока нет</div> : l.data.map((r: any) => (
         <div key={r.id} className="card">
           <div className="between"><b>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</b><span className="note">{fmtTime(r.created_at)}</span></div>
           {r.text && <span>«{r.text}»</span>}
@@ -192,13 +300,13 @@ export function MyReviews() {
           <span className="note">{r.author_name ?? 'Автор'}{r.disputed ? ' · оспорен, ждёт модератора' : ''}</span>
           {!r.disputed && (open === r.id ? (
             <div className="stack">
-              <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Почему отзыв несправедлив" />
+              <textarea className="field" value={text} disabled={busy} maxLength={1000} onChange={(e)=>setText(e.target.value)} placeholder="Почему отзыв несправедлив"/>
               <div className="grid2">
-                <button className="btn small" disabled={busy || text.trim().length < 5} onClick={async () => { if (await run(() => post(`/api/reviews/${r.id}/contest`, { text }), 'Отправлено модератору')) { setOpen(null); setText(''); l.reload(); } }}>Оспорить</button>
-                <button className="btn ghost small" onClick={() => setOpen(null)}>Отмена</button>
+                <button className="btn small" disabled={busy||text.trim().length<5} onClick={()=>void contest(r.id)}>Оспорить</button>
+                <button className="btn ghost small" disabled={busy} onClick={()=>{setOpen(null);setText('');}}>Отмена</button>
               </div>
             </div>
-          ) : <button className="btn ghost small" onClick={() => setOpen(r.id)}>Оспорить отзыв</button>)}
+          ) : <button className="btn ghost small" disabled={busy} onClick={()=>{setText('');setOpen(r.id);}}>Оспорить отзыв</button>)}
         </div>
       ))}
     </main>
