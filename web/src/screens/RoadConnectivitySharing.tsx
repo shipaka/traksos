@@ -74,7 +74,7 @@ function Bound({orderId,recipient}:Props){
     }catch{if(current()&&serial.current===epoch)setError('Результат не подтверждён. Проверяем состояние на сервере.');}
     finally{lock.current=false;if(live.current){setBusy(false);if(current())void load();}}
   }
-  if(!current()||status==='unavailable')return null;
+  if(revoked.current||!token.current||getToken()!==token.current||document.hidden||status==='unavailable')return null;
   if(status!=='ready')return <section className="card stack" aria-label="Связь в районе поломки"><b>Связь в районе поломки</b><span role="status">{status==='checking'?'Проверяем актуальное состояние…':'Не удалось проверить состояние отметок.'}</span>{error&&<span role="status">{error}</span>}{status==='error'&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>void load()}>Повторить проверку</button>}</section>;
   if(recipient){
     if(!reports?.length)return null;
