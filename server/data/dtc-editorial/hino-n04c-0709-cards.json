@@ -1,0 +1,2909 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0045",
+      "expectedDescription": "VNT: обрыв",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "VNT: обрыв",
+      "titleEn": "VNT: open circuit",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 34; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0045: VNT: обрыв. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные команды и положение VNT, наддув; осмотреть доступный разъём на выключенном двигателе. Не принуждать привод.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 34; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0045: VNT: open circuit. Code alone does not establish a failed component.",
+          "checks": "Compare recorded VNT command, position and boost; inspect accessible connector with engine off. Do not force actuator.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0087",
+      "expectedDescription": "Давление рампы: застывший сигнал",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Давление рампы: застывший сигнал",
+      "titleEn": "Rail pressure: stuck signal",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 49; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0087: Давление рампы: застывший сигнал. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённые заданное и измеренное давление рампы и резервный канал, если предусмотрен. При подозрении на утечку остановить двигатель; не ослаблять трубки высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 49; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0087: Rail pressure: stuck signal. Code alone does not establish a failed component.",
+          "checks": "Compare stored commanded and measured rail pressure and redundant channel if equipped. Stop engine if leakage suspected; never loosen high-pressure lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0088",
+      "expectedDescription": "SCV, высокое давление рампы",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "SCV, высокое давление рампы",
+      "titleEn": "SCV / high rail pressure",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0088: SCV, высокое давление рампы. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённые заданное и измеренное давление рампы и резервный канал, если предусмотрен. При подозрении на утечку остановить двигатель; не ослаблять трубки высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0088: SCV / high rail pressure. Code alone does not establish a failed component.",
+          "checks": "Compare stored commanded and measured rail pressure and redundant channel if equipped. Stop engine if leakage suspected; never loosen high-pressure lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0093",
+      "expectedDescription": "Признак утечки топлива",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Признак утечки топлива",
+      "titleEn": "Fuel leakage indication",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0093: Признак утечки топлива. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённые заданное и измеренное давление рампы и резервный канал, если предусмотрен. При подозрении на утечку остановить двигатель; не ослаблять трубки высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0093: Fuel leakage indication. Code alone does not establish a failed component.",
+          "checks": "Compare stored commanded and measured rail pressure and redundant channel if equipped. Stop engine if leakage suspected; never loosen high-pressure lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0095",
+      "expectedDescription": "Температура воздуха после турбины",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура воздуха после турбины",
+      "titleEn": "Post-turbo air temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 23; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0095: Температура воздуха после турбины. Код сам по себе не доказывает поломку детали.",
+          "checks": "На остывшем двигателе сопоставить показание с окружающей температурой и соседними каналами; осмотреть разъём.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 23; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0095: Post-turbo air temperature. Code alone does not establish a failed component.",
+          "checks": "Compare cold-engine reading with ambient and adjacent channels; inspect connector.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0097",
+      "expectedDescription": "Температура воздуха после турбины",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура воздуха после турбины",
+      "titleEn": "Post-turbo air temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 23; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0097: Температура воздуха после турбины. Код сам по себе не доказывает поломку детали.",
+          "checks": "На остывшем двигателе сопоставить показание с окружающей температурой и соседними каналами; осмотреть разъём.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 23; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0097: Post-turbo air temperature. Code alone does not establish a failed component.",
+          "checks": "Compare cold-engine reading with ambient and adjacent channels; inspect connector.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0098",
+      "expectedDescription": "Температура воздуха после турбины",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура воздуха после турбины",
+      "titleEn": "Post-turbo air temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 23; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0098: Температура воздуха после турбины. Код сам по себе не доказывает поломку детали.",
+          "checks": "На остывшем двигателе сопоставить показание с окружающей температурой и соседними каналами; осмотреть разъём.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 23; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0098: Post-turbo air temperature. Code alone does not establish a failed component.",
+          "checks": "Compare cold-engine reading with ambient and adjacent channels; inspect connector.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0100",
+      "expectedDescription": "Расходомер",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Расходомер",
+      "titleEn": "Air mass meter",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 31; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0100: Расходомер. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённый расход воздуха с нагрузкой и наддувом; осмотреть доступный впуск и разъём при выключенном зажигании.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 31; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0100: Air mass meter. Code alone does not establish a failed component.",
+          "checks": "Compare stored airflow with load and boost; inspect accessible intake and connector with ignition off.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0102",
+      "expectedDescription": "Расходомер",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Расходомер",
+      "titleEn": "Air mass meter",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 31; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0102: Расходомер. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённый расход воздуха с нагрузкой и наддувом; осмотреть доступный впуск и разъём при выключенном зажигании.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 31; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0102: Air mass meter. Code alone does not establish a failed component.",
+          "checks": "Compare stored airflow with load and boost; inspect accessible intake and connector with ignition off.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0103",
+      "expectedDescription": "Расходомер",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Расходомер",
+      "titleEn": "Air mass meter",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 31; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0103: Расходомер. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённый расход воздуха с нагрузкой и наддувом; осмотреть доступный впуск и разъём при выключенном зажигании.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 31; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0103: Air mass meter. Code alone does not establish a failed component.",
+          "checks": "Compare stored airflow with load and boost; inspect accessible intake and connector with ignition off.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0101",
+      "expectedDescription": "Расходомер вне диапазона",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Расходомер вне диапазона",
+      "titleEn": "Air mass meter out of range",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 31; поездки обнаружения по таблице: 2. Это не самостоятельный DTC.",
+          "meaning": "P0101: Расходомер вне диапазона. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённый расход воздуха с нагрузкой и наддувом; осмотреть доступный впуск и разъём при выключенном зажигании.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 31; source detection trips: 2. Alias is not an independent DTC.",
+          "meaning": "P0101: Air mass meter out of range. Code alone does not establish a failed component.",
+          "checks": "Compare stored airflow with load and boost; inspect accessible intake and connector with ignition off.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0105",
+      "expectedDescription": "MAP",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "MAP",
+      "titleEn": "MAP sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 35; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0105: MAP. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить сохранённые MAP и барометрическое давление при остановленном двигателе, учитывая абсолютные единицы; осмотреть разъём и тракт датчика.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 35; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0105: MAP sensor. Code alone does not establish a failed component.",
+          "checks": "Compare stored MAP and barometric pressure with engine stopped, accounting for absolute units; inspect connector and sensor passage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0107",
+      "expectedDescription": "MAP",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "MAP",
+      "titleEn": "MAP sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 35; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0107: MAP. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить сохранённые MAP и барометрическое давление при остановленном двигателе, учитывая абсолютные единицы; осмотреть разъём и тракт датчика.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 35; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0107: MAP sensor. Code alone does not establish a failed component.",
+          "checks": "Compare stored MAP and barometric pressure with engine stopped, accounting for absolute units; inspect connector and sensor passage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0108",
+      "expectedDescription": "MAP",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "MAP",
+      "titleEn": "MAP sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 35; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0108: MAP. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить сохранённые MAP и барометрическое давление при остановленном двигателе, учитывая абсолютные единицы; осмотреть разъём и тракт датчика.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 35; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0108: MAP sensor. Code alone does not establish a failed component.",
+          "checks": "Compare stored MAP and barometric pressure with engine stopped, accounting for absolute units; inspect connector and sensor passage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0106",
+      "expectedDescription": "MAP вне диапазона",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "MAP вне диапазона",
+      "titleEn": "MAP out of range",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Ограничение серий: 175800-799#, 175800-863#, 175800-864#. Псевдоним монитора 35; поездки обнаружения по таблице: 2. Это не самостоятельный DTC.",
+          "meaning": "P0106: MAP вне диапазона. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить сохранённые MAP и барометрическое давление при остановленном двигателе, учитывая абсолютные единицы; осмотреть разъём и тракт датчика.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. ECU series restriction: 175800-799#, 175800-863#, 175800-864#. Monitor alias 35; source detection trips: 2. Alias is not an independent DTC.",
+          "meaning": "P0106: MAP out of range. Code alone does not establish a failed component.",
+          "checks": "Compare stored MAP and barometric pressure with engine stopped, accounting for absolute units; inspect connector and sensor passage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0110",
+      "expectedDescription": "Температура впуска",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура впуска",
+      "titleEn": "Intake air temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 24; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0110: Температура впуска. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить показание холодного двигателя с окружающей температурой; осмотреть разъём на влагу и повреждения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 24; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0110: Intake air temperature. Code alone does not establish a failed component.",
+          "checks": "Compare cold-engine reading with ambient temperature; inspect connector for moisture and damage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0112",
+      "expectedDescription": "Температура впуска",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура впуска",
+      "titleEn": "Intake air temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 24; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0112: Температура впуска. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить показание холодного двигателя с окружающей температурой; осмотреть разъём на влагу и повреждения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 24; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0112: Intake air temperature. Code alone does not establish a failed component.",
+          "checks": "Compare cold-engine reading with ambient temperature; inspect connector for moisture and damage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0113",
+      "expectedDescription": "Температура впуска",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура впуска",
+      "titleEn": "Intake air temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 24; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0113: Температура впуска. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить показание холодного двигателя с окружающей температурой; осмотреть разъём на влагу и повреждения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 24; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0113: Intake air temperature. Code alone does not establish a failed component.",
+          "checks": "Compare cold-engine reading with ambient temperature; inspect connector for moisture and damage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0115",
+      "expectedDescription": "Температура ОЖ",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура ОЖ",
+      "titleEn": "Coolant temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 22; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0115: Температура ОЖ. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённую температуру ОЖ с условиями холодного пуска; проверить уровень только на холодном двигателе. При перегреве прекратить эксплуатацию, не открывать горячую систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 22; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0115: Coolant temperature. Code alone does not establish a failed component.",
+          "checks": "Compare stored coolant temperature with cold-start conditions; check level only when cold. Stop operation if overheating; do not open hot system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0117",
+      "expectedDescription": "Температура ОЖ",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура ОЖ",
+      "titleEn": "Coolant temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 22; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0117: Температура ОЖ. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённую температуру ОЖ с условиями холодного пуска; проверить уровень только на холодном двигателе. При перегреве прекратить эксплуатацию, не открывать горячую систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 22; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0117: Coolant temperature. Code alone does not establish a failed component.",
+          "checks": "Compare stored coolant temperature with cold-start conditions; check level only when cold. Stop operation if overheating; do not open hot system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0118",
+      "expectedDescription": "Температура ОЖ",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура ОЖ",
+      "titleEn": "Coolant temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 22; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0118: Температура ОЖ. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённую температуру ОЖ с условиями холодного пуска; проверить уровень только на холодном двигателе. При перегреве прекратить эксплуатацию, не открывать горячую систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 22; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0118: Coolant temperature. Code alone does not establish a failed component.",
+          "checks": "Compare stored coolant temperature with cold-start conditions; check level only when cold. Stop operation if overheating; do not open hot system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0116",
+      "expectedDescription": "Высокая температура ОЖ вне диапазона",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Высокая температура ОЖ вне диапазона",
+      "titleEn": "High coolant temperature out of range",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 22; поездки обнаружения по таблице: 2. Это не самостоятельный DTC.",
+          "meaning": "P0116: Высокая температура ОЖ вне диапазона. Код сам по себе не доказывает поломку детали. Дополнительное условие: Застывшее высокое показание; число поездок: 1; серии ЭБУ: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#.",
+          "checks": "Сопоставить сохранённую температуру ОЖ с условиями холодного пуска; проверить уровень только на холодном двигателе. При перегреве прекратить эксплуатацию, не открывать горячую систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 22; source detection trips: 2. Alias is not an independent DTC.",
+          "meaning": "P0116: High coolant temperature out of range. Code alone does not establish a failed component. Additional condition: stuck high reading, one detection trip, ECU series 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#.",
+          "checks": "Compare stored coolant temperature with cold-start conditions; check level only when cold. Stop operation if overheating; do not open hot system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0120",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 41; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0120: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 41; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0120: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0122",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 41; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0122: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 41; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0122: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0123",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 41; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0123: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 41; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0123: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0168",
+      "expectedDescription": "Перегрев топлива",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Перегрев топлива",
+      "titleEn": "Fuel overheating",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 39; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0168: Перегрев топлива. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённую температуру топлива с другими температурными каналами; при перегреве прекратить работу до проверки. Не вскрывать топливный тракт.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 39; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0168: Fuel overheating. Code alone does not establish a failed component.",
+          "checks": "Compare stored fuel temperature with adjacent channels; stop operation if overheating until checked. Do not open fuel circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0180",
+      "expectedDescription": "Температура топлива",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура топлива",
+      "titleEn": "Fuel temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 39; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0180: Температура топлива. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённую температуру топлива с другими температурными каналами; при перегреве прекратить работу до проверки. Не вскрывать топливный тракт.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 39; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0180: Fuel temperature. Code alone does not establish a failed component.",
+          "checks": "Compare stored fuel temperature with adjacent channels; stop operation if overheating until checked. Do not open fuel circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0182",
+      "expectedDescription": "Температура топлива",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура топлива",
+      "titleEn": "Fuel temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 39; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0182: Температура топлива. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённую температуру топлива с другими температурными каналами; при перегреве прекратить работу до проверки. Не вскрывать топливный тракт.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 39; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0182: Fuel temperature. Code alone does not establish a failed component.",
+          "checks": "Compare stored fuel temperature with adjacent channels; stop operation if overheating until checked. Do not open fuel circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0183",
+      "expectedDescription": "Температура топлива",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура топлива",
+      "titleEn": "Fuel temperature",
+      "editorial": {
+        "sourceLocator": "printed 1-29, PDF page 32",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 39; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0183: Температура топлива. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённую температуру топлива с другими температурными каналами; при перегреве прекратить работу до проверки. Не вскрывать топливный тракт.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 39; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0183: Fuel temperature. Code alone does not establish a failed component.",
+          "checks": "Compare stored fuel temperature with adjacent channels; stop operation if overheating until checked. Do not open fuel circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0190",
+      "expectedDescription": "Датчик рампы с резервным каналом",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик рампы с резервным каналом",
+      "titleEn": "Rail sensor with redundant channel",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 49; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0190: Датчик рампы с резервным каналом. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённые заданное и измеренное давление рампы и резервный канал, если предусмотрен. При подозрении на утечку остановить двигатель; не ослаблять трубки высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 49; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0190: Rail sensor with redundant channel. Code alone does not establish a failed component.",
+          "checks": "Compare stored commanded and measured rail pressure and redundant channel if equipped. Stop engine if leakage suspected; never loosen high-pressure lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0192",
+      "expectedDescription": "Датчик рампы с резервным каналом",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик рампы с резервным каналом",
+      "titleEn": "Rail sensor with redundant channel",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 49; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0192: Датчик рампы с резервным каналом. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённые заданное и измеренное давление рампы и резервный канал, если предусмотрен. При подозрении на утечку остановить двигатель; не ослаблять трубки высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 49; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0192: Rail sensor with redundant channel. Code alone does not establish a failed component.",
+          "checks": "Compare stored commanded and measured rail pressure and redundant channel if equipped. Stop engine if leakage suspected; never loosen high-pressure lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0193",
+      "expectedDescription": "Датчик рампы с резервным каналом",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик рампы с резервным каналом",
+      "titleEn": "Rail sensor with redundant channel",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 49; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0193: Датчик рампы с резервным каналом. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённые заданное и измеренное давление рампы и резервный канал, если предусмотрен. При подозрении на утечку остановить двигатель; не ослаблять трубки высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 49; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0193: Rail sensor with redundant channel. Code alone does not establish a failed component.",
+          "checks": "Compare stored commanded and measured rail pressure and redundant channel if equipped. Stop engine if leakage suspected; never loosen high-pressure lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0191",
+      "expectedDescription": "Датчик рампы вне диапазона",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик рампы вне диапазона",
+      "titleEn": "Rail sensor out of range",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Ограничение серий: 175800-799#, 175800-863#, 175800-864#. Псевдоним монитора 49; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0191: Датчик рампы вне диапазона. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённые заданное и измеренное давление рампы и резервный канал, если предусмотрен. При подозрении на утечку остановить двигатель; не ослаблять трубки высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. ECU series restriction: 175800-799#, 175800-863#, 175800-864#. Monitor alias 49; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0191: Rail sensor out of range. Code alone does not establish a failed component.",
+          "checks": "Compare stored commanded and measured rail pressure and redundant channel if equipped. Stop engine if leakage suspected; never loosen high-pressure lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0200",
+      "expectedDescription": "EDU",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "EDU",
+      "titleEn": "EDU",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 97; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0200: EDU. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить данные коррекции и ошибки EDU; сопоставить цилиндр по исходному коду. Коррекция не доказывает отказ форсунки. Не отсоединять форсунки под напряжением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 97; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0200: EDU. Code alone does not establish a failed component.",
+          "checks": "Retain correction data and EDU faults; match cylinder to source code. Correction does not prove injector failure. Do not disconnect energized injectors.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0234",
+      "expectedDescription": "VNT: закрытая сторона",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "VNT: закрытая сторона",
+      "titleEn": "VNT: closed side",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 34; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0234: VNT: закрытая сторона. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные команды и положение VNT, наддув; осмотреть доступный разъём на выключенном двигателе. Не принуждать привод.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 34; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0234: VNT: closed side. Code alone does not establish a failed component.",
+          "checks": "Compare recorded VNT command, position and boost; inspect accessible connector with engine off. Do not force actuator.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0263",
+      "expectedDescription": "FCCB цилиндра 1",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "FCCB цилиндра 1",
+      "titleEn": "Cylinder 1 FCCB",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0263: FCCB цилиндра 1. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить данные коррекции и ошибки EDU; сопоставить цилиндр по исходному коду. Коррекция не доказывает отказ форсунки. Не отсоединять форсунки под напряжением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0263: Cylinder 1 FCCB. Code alone does not establish a failed component.",
+          "checks": "Retain correction data and EDU faults; match cylinder to source code. Correction does not prove injector failure. Do not disconnect energized injectors.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0266",
+      "expectedDescription": "FCCB цилиндра 2",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "FCCB цилиндра 2",
+      "titleEn": "Cylinder 2 FCCB",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0266: FCCB цилиндра 2. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить данные коррекции и ошибки EDU; сопоставить цилиндр по исходному коду. Коррекция не доказывает отказ форсунки. Не отсоединять форсунки под напряжением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0266: Cylinder 2 FCCB. Code alone does not establish a failed component.",
+          "checks": "Retain correction data and EDU faults; match cylinder to source code. Correction does not prove injector failure. Do not disconnect energized injectors.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0269",
+      "expectedDescription": "FCCB цилиндра 3",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "FCCB цилиндра 3",
+      "titleEn": "Cylinder 3 FCCB",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0269: FCCB цилиндра 3. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить данные коррекции и ошибки EDU; сопоставить цилиндр по исходному коду. Коррекция не доказывает отказ форсунки. Не отсоединять форсунки под напряжением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0269: Cylinder 3 FCCB. Code alone does not establish a failed component.",
+          "checks": "Retain correction data and EDU faults; match cylinder to source code. Correction does not prove injector failure. Do not disconnect energized injectors.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0272",
+      "expectedDescription": "FCCB цилиндра 4",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "FCCB цилиндра 4",
+      "titleEn": "Cylinder 4 FCCB",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0272: FCCB цилиндра 4. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить данные коррекции и ошибки EDU; сопоставить цилиндр по исходному коду. Коррекция не доказывает отказ форсунки. Не отсоединять форсунки под напряжением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0272: Cylinder 4 FCCB. Code alone does not establish a failed component.",
+          "checks": "Retain correction data and EDU faults; match cylinder to source code. Correction does not prove injector failure. Do not disconnect energized injectors.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0299",
+      "expectedDescription": "VNT: открытая сторона",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "VNT: открытая сторона",
+      "titleEn": "VNT: open side",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 34; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0299: VNT: открытая сторона. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные команды и положение VNT, наддув; осмотреть доступный разъём на выключенном двигателе. Не принуждать привод.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 34; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0299: VNT: open side. Code alone does not establish a failed component.",
+          "checks": "Compare recorded VNT command, position and boost; inspect accessible connector with engine off. Do not force actuator.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0335",
+      "expectedDescription": "NE: обрыв, фаза или прерывистый сигнал",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "NE: обрыв, фаза или прерывистый сигнал",
+      "titleEn": "NE: open / phase / intermittent signal",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 13,12; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0335: NE: обрыв, фаза или прерывистый сигнал. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные статусы NE/G и момент возникновения; осмотреть доступные разъёмы при выключенном зажигании. P0340 не позволяет выбрать CKP или CMP без уточнения таблицы и ЭБУ.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 13,12; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0335: NE: open / phase / intermittent signal. Code alone does not establish a failed component.",
+          "checks": "Compare recorded NE/G states and event timing; inspect connectors with ignition off. P0340 does not identify CKP versus CMP without table and ECU clarification.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0339",
+      "expectedDescription": "NE: прерывистый сигнал",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "NE: прерывистый сигнал",
+      "titleEn": "NE intermittent signal",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 13; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0339: NE: прерывистый сигнал. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные статусы NE/G и момент возникновения; осмотреть доступные разъёмы при выключенном зажигании. P0340 не позволяет выбрать CKP или CMP без уточнения таблицы и ЭБУ.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 13; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0339: NE intermittent signal. Code alone does not establish a failed component.",
+          "checks": "Compare recorded NE/G states and event timing; inspect connectors with ignition off. P0340 does not identify CKP versus CMP without table and ECU clarification.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0340",
+      "expectedDescription": "Синхронизация NE/G: неоднозначность наименования в таблице",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Синхронизация NE/G: неоднозначность наименования в таблице",
+      "titleEn": "NE/G synchronization: ambiguous source label",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 12; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0340: Синхронизация NE/G: неоднозначность наименования в таблице. Код сам по себе не доказывает поломку детали. В печатной таблице одновременно упомянуты CKP и CMP при пуске; не выбирать датчик по одному коду.",
+          "checks": "Сопоставить записанные статусы NE/G и момент возникновения; осмотреть доступные разъёмы при выключенном зажигании. P0340 не позволяет выбрать CKP или CMP без уточнения таблицы и ЭБУ.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 12; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0340: NE/G synchronization: ambiguous source label. Code alone does not establish a failed component. Printed table mentions both CKP and CMP at start; sensor identity unresolved.",
+          "checks": "Compare recorded NE/G states and event timing; inspect connectors with ignition off. P0340 does not identify CKP versus CMP without table and ECU clarification.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0400",
+      "expectedDescription": "EGR: система или расход",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "EGR: система или расход",
+      "titleEn": "EGR system or flow",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 71; поездки обнаружения по таблице: 1,2. Это не самостоятельный DTC.",
+          "meaning": "P0400: EGR: система или расход. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить записанные заданное и фактическое положение EGR и сопутствующие ошибки расхода; осмотреть разъём. Не принуждать клапан и не выводить состояние MIL по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 71; source detection trips: 1,2. Alias is not an independent DTC.",
+          "meaning": "P0400: EGR system or flow. Code alone does not establish a failed component.",
+          "checks": "Compare recorded commanded and actual EGR position and related flow faults; inspect connector. Do not force valve or infer MIL from a single row.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0405",
+      "expectedDescription": "Положение EGR",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Положение EGR",
+      "titleEn": "EGR position",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 96; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0405: Положение EGR. Код сам по себе не доказывает поломку детали. Две строки с разным состоянием лампы; не выводить универсальное состояние MIL.",
+          "checks": "Сравнить записанные заданное и фактическое положение EGR и сопутствующие ошибки расхода; осмотреть разъём. Не принуждать клапан и не выводить состояние MIL по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 96; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0405: EGR position. Code alone does not establish a failed component. Two rows differ in lamp state; no universal MIL state inferred.",
+          "checks": "Compare recorded commanded and actual EGR position and related flow faults; inspect connector. Do not force valve or infer MIL from a single row.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0406",
+      "expectedDescription": "Положение EGR",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Положение EGR",
+      "titleEn": "EGR position",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 96; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0406: Положение EGR. Код сам по себе не доказывает поломку детали. Две строки с разным состоянием лампы; не выводить универсальное состояние MIL.",
+          "checks": "Сравнить записанные заданное и фактическое положение EGR и сопутствующие ошибки расхода; осмотреть разъём. Не принуждать клапан и не выводить состояние MIL по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 96; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0406: EGR position. Code alone does not establish a failed component. Two rows differ in lamp state; no universal MIL state inferred.",
+          "checks": "Compare recorded commanded and actual EGR position and related flow faults; inspect connector. Do not force valve or infer MIL from a single row.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0488",
+      "expectedDescription": "Привод ограничения впуска",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Привод ограничения впуска",
+      "titleEn": "Intake restriction actuator",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 15; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0488: Привод ограничения впуска. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные команды и обратную связь заслонки; осмотреть разъём без принудительного перемещения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 15; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0488: Intake restriction actuator. Code alone does not establish a failed component.",
+          "checks": "Compare recorded command and position feedback; inspect connector without forcing movement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0500",
+      "expectedDescription": "Скорость МКПП",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Скорость МКПП",
+      "titleEn": "Manual transmission speed",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 42; поездки обнаружения по таблице: 2. Это не самостоятельный DTC.",
+          "meaning": "P0500: Скорость МКПП. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить сохранённые данные скорости от коробки и панели, проверить ошибки связи; не проводить дорожный тест при неисправной индикации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 42; source detection trips: 2. Alias is not an independent DTC.",
+          "meaning": "P0500: Manual transmission speed. Code alone does not establish a failed component.",
+          "checks": "Compare stored gearbox and cluster speed data and communication faults; do not road-test with faulty indication.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0504",
+      "expectedDescription": "Стоп-сигнал",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Стоп-сигнал",
+      "titleEn": "Stop lamp switch",
+      "editorial": {
+        "sourceLocator": "printed 1-30, PDF page 33",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 51; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0504: Стоп-сигнал. Код сам по себе не доказывает поломку детали.",
+          "checks": "На неподвижной машине проверить штатную индикацию стоп-сигнала и сопоставить записанные статусы; не шунтировать выключатель.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 51; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0504: Stop lamp switch. Code alone does not establish a failed component.",
+          "checks": "With vehicle stationary check normal stop lamp indication and compare recorded states; do not bypass switch.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0544",
+      "expectedDescription": "Цепь температуры выпуска IN",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Цепь температуры выпуска IN",
+      "titleEn": "Exhaust temperature circuit IN",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A3; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0544: Цепь температуры выпуска IN. Код сам по себе не доказывает поломку детали.",
+          "checks": "По точному коду различить IN и OUT, сопоставить записанные температуры и холодное состояние; не касаться горячего выпуска и не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A3; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0544: Exhaust temperature circuit IN. Code alone does not establish a failed component.",
+          "checks": "Distinguish IN from OUT by exact code; compare recorded temperatures and cold conditions. Do not touch hot exhaust or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0545",
+      "expectedDescription": "Цепь температуры выпуска IN",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Цепь температуры выпуска IN",
+      "titleEn": "Exhaust temperature circuit IN",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A3; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0545: Цепь температуры выпуска IN. Код сам по себе не доказывает поломку детали.",
+          "checks": "По точному коду различить IN и OUT, сопоставить записанные температуры и холодное состояние; не касаться горячего выпуска и не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A3; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0545: Exhaust temperature circuit IN. Code alone does not establish a failed component.",
+          "checks": "Distinguish IN from OUT by exact code; compare recorded temperatures and cold conditions. Do not touch hot exhaust or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0546",
+      "expectedDescription": "Цепь температуры выпуска IN",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Цепь температуры выпуска IN",
+      "titleEn": "Exhaust temperature circuit IN",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A3; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0546: Цепь температуры выпуска IN. Код сам по себе не доказывает поломку детали.",
+          "checks": "По точному коду различить IN и OUT, сопоставить записанные температуры и холодное состояние; не касаться горячего выпуска и не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A3; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0546: Exhaust temperature circuit IN. Code alone does not establish a failed component.",
+          "checks": "Distinguish IN from OUT by exact code; compare recorded temperatures and cold conditions. Do not touch hot exhaust or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0607",
+      "expectedDescription": "CPU",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "CPU",
+      "titleEn": "CPU",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 89; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0607: CPU. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить ошибки и историю питания/сбросов; сверить сопутствующие ошибки и идентификатор ЭБУ. Не перепрограммировать или заменять блок по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 89; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0607: CPU. Code alone does not establish a failed component.",
+          "checks": "Preserve faults and power/reset history; compare related faults and ECU identity. Do not reflash or replace ECU based on one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0617",
+      "expectedDescription": "Высокий сигнал стартера",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Высокий сигнал стартера",
+      "titleEn": "Starter signal high",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 43; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0617: Высокий сигнал стартера. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанный статус команды запуска с состоянием зажигания и ошибками питания; осмотреть разъёмы без запуска и перемычек.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 43; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0617: Starter signal high. Code alone does not establish a failed component.",
+          "checks": "Compare stored start request with ignition state and power faults; inspect connectors without cranking or bridging.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0627",
+      "expectedDescription": "Топливный насос: обрыв/КЗ",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Топливный насос: обрыв/КЗ",
+      "titleEn": "Fuel pump open/short",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0627: Топливный насос: обрыв/КЗ. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сверить записанные ошибки питания насоса и команды; осмотреть жгут без подачи внешнего питания или вскрытия топливной системы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0627: Fuel pump open/short. Code alone does not establish a failed component.",
+          "checks": "Compare stored pump power faults and commands; inspect harness without external power or opening fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0630",
+      "expectedDescription": "VIN не считан",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "VIN не считан",
+      "titleEn": "VIN not read",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 89; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0630: VIN не считан. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сверить сохранённый идентификатор ЭБУ с документами машины и историей замены блока; не записывать новый VIN для устранения ошибки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 89; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0630: VIN not read. Code alone does not establish a failed component.",
+          "checks": "Compare stored ECU identity with vehicle records and replacement history; do not write a VIN to clear fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P0863",
+      "expectedDescription": "Связь EFI/ECT",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Связь EFI/ECT",
+      "titleEn": "EFI/ECT communication",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Ограничение серий: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Псевдоним монитора 17; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P0863: Связь EFI/ECT. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанный список доступных блоков и ошибки связи; учесть указанную серию ЭБУ. Не отправлять пробные команды и не вмешиваться в высоковольтную часть.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. ECU series restriction: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Monitor alias 17; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P0863: EFI/ECT communication. Code alone does not establish a failed component.",
+          "checks": "Compare recorded available controllers and communication faults; respect listed ECU series. Do not send trial commands or intervene in high-voltage equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1133",
+      "expectedDescription": "Внешний акселератор: высокий сигнал",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Внешний акселератор: высокий сигнал",
+      "titleEn": "External accelerator high signal",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Ограничение серий: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Псевдоним монитора 00; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1133: Внешний акселератор: высокий сигнал. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. ECU series restriction: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Monitor alias 00; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1133: External accelerator high signal. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1143",
+      "expectedDescription": "Регулятор оборотов: высокий сигнал",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Регулятор оборотов: высокий сигнал",
+      "titleEn": "Speed governor high signal",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Ограничение серий: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1143: Регулятор оборотов: высокий сигнал. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. ECU series restriction: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1143: Speed governor high signal. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1229",
+      "expectedDescription": "Топливный насос: обрыв/КЗ",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Топливный насос: обрыв/КЗ",
+      "titleEn": "Fuel pump open/short",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1229: Топливный насос: обрыв/КЗ. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сверить записанные ошибки питания насоса и команды; осмотреть жгут без подачи внешнего питания или вскрытия топливной системы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1229: Fuel pump open/short. Code alone does not establish a failed component.",
+          "checks": "Compare stored pump power faults and commands; inspect harness without external power or opening fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1238",
+      "expectedDescription": "Впрыск форсунки",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Впрыск форсунки",
+      "titleEn": "Injector injection",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 78; поездки обнаружения по таблице: 2. Это не самостоятельный DTC.",
+          "meaning": "P1238: Впрыск форсунки. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить данные коррекции и ошибки EDU; сопоставить цилиндр по исходному коду. Коррекция не доказывает отказ форсунки. Не отсоединять форсунки под напряжением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 78; source detection trips: 2. Alias is not an independent DTC.",
+          "meaning": "P1238: Injector injection. Code alone does not establish a failed component.",
+          "checks": "Retain correction data and EDU faults; match cylinder to source code. Correction does not prove injector failure. Do not disconnect energized injectors.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1251",
+      "expectedDescription": "VNT: прерывистый сигнал",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "VNT: прерывистый сигнал",
+      "titleEn": "VNT intermittent signal",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 34; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1251: VNT: прерывистый сигнал. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные команды и положение VNT, наддув; осмотреть доступный разъём на выключенном двигателе. Не принуждать привод.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 34; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1251: VNT intermittent signal. Code alone does not establish a failed component.",
+          "checks": "Compare recorded VNT command, position and boost; inspect accessible connector with engine off. Do not force actuator.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1425",
+      "expectedDescription": "Цепь датчика перепада давления: обрыв",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Цепь датчика перепада давления: обрыв",
+      "titleEn": "Differential pressure sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A4; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1425: Цепь датчика перепада давления: обрыв. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные перепад давления, нагрузку и связанные температуры. На холодной системе осмотреть трубки на повреждения и соответствие подтверждённой схеме; не переставлять наугад, не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A4; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1425: Differential pressure sensor: open circuit. Code alone does not establish a failed component.",
+          "checks": "Compare recorded differential pressure, load and temperatures. On cold system inspect hoses for damage and confirmed routing; do not swap by guess or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1427",
+      "expectedDescription": "Цепь датчика перепада давления: обрыв",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Цепь датчика перепада давления: обрыв",
+      "titleEn": "Differential pressure sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A4; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1427: Цепь датчика перепада давления: обрыв. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные перепад давления, нагрузку и связанные температуры. На холодной системе осмотреть трубки на повреждения и соответствие подтверждённой схеме; не переставлять наугад, не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A4; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1427: Differential pressure sensor: open circuit. Code alone does not establish a failed component.",
+          "checks": "Compare recorded differential pressure, load and temperatures. On cold system inspect hoses for damage and confirmed routing; do not swap by guess or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1428",
+      "expectedDescription": "Цепь датчика перепада давления: обрыв",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Цепь датчика перепада давления: обрыв",
+      "titleEn": "Differential pressure sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A4; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1428: Цепь датчика перепада давления: обрыв. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные перепад давления, нагрузку и связанные температуры. На холодной системе осмотреть трубки на повреждения и соответствие подтверждённой схеме; не переставлять наугад, не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A4; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1428: Differential pressure sensor: open circuit. Code alone does not establish a failed component.",
+          "checks": "Compare recorded differential pressure, load and temperatures. On cold system inspect hoses for damage and confirmed routing; do not swap by guess or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1426",
+      "expectedDescription": "Ошибочное подключение трубок перепада давления",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Ошибочное подключение трубок перепада давления",
+      "titleEn": "Incorrect differential pressure hose connection",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A4; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1426: Ошибочное подключение трубок перепада давления. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные перепад давления, нагрузку и связанные температуры. На холодной системе осмотреть трубки на повреждения и соответствие подтверждённой схеме; не переставлять наугад, не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A4; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1426: Incorrect differential pressure hose connection. Code alone does not establish a failed component.",
+          "checks": "Compare recorded differential pressure, load and temperatures. On cold system inspect hoses for damage and confirmed routing; do not swap by guess or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1530",
+      "expectedDescription": "Аварийный останов",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Аварийный останов",
+      "titleEn": "Emergency stop",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 92; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1530: Аварийный останов. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить обстоятельства срабатывания и статусы запрета запуска; установить причину до возобновления эксплуатации. Не обходить аварийную цепь.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 92; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1530: Emergency stop. Code alone does not establish a failed component.",
+          "checks": "Retain event context and start-inhibit states; establish cause before resuming operation. Do not bypass emergency circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1601",
+      "expectedDescription": "EEPROM коррекций форсунок",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "EEPROM коррекций форсунок",
+      "titleEn": "Injector correction EEPROM",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 89; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1601: EEPROM коррекций форсунок. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сверить записанные идентификаторы форсунок и историю ремонта с документацией; не записывать коррекции и не сбрасывать адаптации без подтверждённой процедуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 89; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1601: Injector correction EEPROM. Code alone does not establish a failed component.",
+          "checks": "Compare recorded injector identifiers and repair history against documentation; do not write corrections or reset adaptations without verified procedure.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1611",
+      "expectedDescription": "Внутренняя IC или импульсы RUN",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Внутренняя IC или импульсы RUN",
+      "titleEn": "Internal IC or RUN pulses",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 17; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1611: Внутренняя IC или импульсы RUN. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сохранить ошибки и историю питания/сбросов; сверить сопутствующие ошибки и идентификатор ЭБУ. Не перепрограммировать или заменять блок по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 17; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1611: Internal IC or RUN pulses. Code alone does not establish a failed component.",
+          "checks": "Preserve faults and power/reset history; compare related faults and ECU identity. Do not reflash or replace ECU based on one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P1674",
+      "expectedDescription": "VSV горного тормоза",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "VSV горного тормоза",
+      "titleEn": "Exhaust brake VSV",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 36; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P1674: VSV горного тормоза. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные запрос и обратную связь, осмотреть разъём. Не активировать тормоз принудительно; при неисправности тормозной функции провести проверку у специалиста.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 36; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P1674: Exhaust brake VSV. Code alone does not establish a failed component.",
+          "checks": "Compare recorded request and feedback; inspect connector. Do not force brake activation; have braking malfunction checked by a specialist.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2002",
+      "expectedDescription": "DPF",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "DPF",
+      "titleEn": "DPF",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 94; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2002: DPF. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные перепад давления, нагрузку и связанные температуры. На холодной системе осмотреть трубки на повреждения и соответствие подтверждённой схеме; не переставлять наугад, не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 94; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2002: DPF. Code alone does not establish a failed component.",
+          "checks": "Compare recorded differential pressure, load and temperatures. On cold system inspect hoses for damage and confirmed routing; do not swap by guess or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2031",
+      "expectedDescription": "Температура выпуска OUT",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура выпуска OUT",
+      "titleEn": "Exhaust temperature OUT",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A3; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2031: Температура выпуска OUT. Код сам по себе не доказывает поломку детали.",
+          "checks": "По точному коду различить IN и OUT, сопоставить записанные температуры и холодное состояние; не касаться горячего выпуска и не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A3; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2031: Exhaust temperature OUT. Code alone does not establish a failed component.",
+          "checks": "Distinguish IN from OUT by exact code; compare recorded temperatures and cold conditions. Do not touch hot exhaust or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2032",
+      "expectedDescription": "Температура выпуска OUT",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура выпуска OUT",
+      "titleEn": "Exhaust temperature OUT",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A3; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2032: Температура выпуска OUT. Код сам по себе не доказывает поломку детали.",
+          "checks": "По точному коду различить IN и OUT, сопоставить записанные температуры и холодное состояние; не касаться горячего выпуска и не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A3; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2032: Exhaust temperature OUT. Code alone does not establish a failed component.",
+          "checks": "Distinguish IN from OUT by exact code; compare recorded temperatures and cold conditions. Do not touch hot exhaust or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2033",
+      "expectedDescription": "Температура выпуска OUT",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Температура выпуска OUT",
+      "titleEn": "Exhaust temperature OUT",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A3; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2033: Температура выпуска OUT. Код сам по себе не доказывает поломку детали.",
+          "checks": "По точному коду различить IN и OUT, сопоставить записанные температуры и холодное состояние; не касаться горячего выпуска и не запускать регенерацию.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A3; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2033: Exhaust temperature OUT. Code alone does not establish a failed component.",
+          "checks": "Distinguish IN from OUT by exact code; compare recorded temperatures and cold conditions. Do not touch hot exhaust or initiate regeneration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2120",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2120: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2120: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2122",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2122: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2122: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2123",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2123: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2123: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2125",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2125: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2125: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2127",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2127: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2127: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2128",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2128: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2128: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2138",
+      "expectedDescription": "Датчик акселератора",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Датчик акселератора",
+      "titleEn": "Accelerator sensor",
+      "editorial": {
+        "sourceLocator": "printed 1-31, PDF page 34",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2138: Датчик акселератора. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2138: Accelerator sensor. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2121",
+      "expectedDescription": "Акселератор вне диапазона",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Акселератор вне диапазона",
+      "titleEn": "Accelerator out of range",
+      "editorial": {
+        "sourceLocator": "printed 1-32, PDF page 35",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора 19; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2121: Акселератор вне диапазона. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанные каналы педали или внешнего регулятора согласно коду, положение и согласованность сигналов. Осмотреть разъём; не подавать внешнее напряжение и не повышать обороты для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias 19; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2121: Accelerator out of range. Code alone does not establish a failed component.",
+          "checks": "Compare recorded pedal or external governor channels as applicable, positions and agreement. Inspect connector; do not inject voltage or increase engine speed for testing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2226",
+      "expectedDescription": "Барометр: обрыв",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Барометр: обрыв",
+      "titleEn": "Barometric sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "printed 1-32, PDF page 35",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A5; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2226: Барометр: обрыв. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить записанное абсолютное барометрическое давление с местными условиями и MAP на остановленном двигателе; не применять универсальный порог.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A5; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2226: Barometric sensor: open circuit. Code alone does not establish a failed component.",
+          "checks": "Compare stored absolute barometric pressure with local conditions and MAP with engine stopped; do not apply a universal threshold.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2228",
+      "expectedDescription": "Барометр: обрыв",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Барометр: обрыв",
+      "titleEn": "Barometric sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "printed 1-32, PDF page 35",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A5; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2228: Барометр: обрыв. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить записанное абсолютное барометрическое давление с местными условиями и MAP на остановленном двигателе; не применять универсальный порог.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A5; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2228: Barometric sensor: open circuit. Code alone does not establish a failed component.",
+          "checks": "Compare stored absolute barometric pressure with local conditions and MAP with engine stopped; do not apply a universal threshold.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2229",
+      "expectedDescription": "Барометр: обрыв",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Барометр: обрыв",
+      "titleEn": "Barometric sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "printed 1-32, PDF page 35",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A5; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "P2229: Барометр: обрыв. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить записанное абсолютное барометрическое давление с местными условиями и MAP на остановленном двигателе; не применять универсальный порог.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A5; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "P2229: Barometric sensor: open circuit. Code alone does not establish a failed component.",
+          "checks": "Compare stored absolute barometric pressure with local conditions and MAP with engine stopped; do not apply a universal threshold.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "P2227",
+      "expectedDescription": "Барометр вне диапазона",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "Барометр вне диапазона",
+      "titleEn": "Barometric pressure out of range",
+      "editorial": {
+        "sourceLocator": "printed 1-32, PDF page 35",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Псевдоним монитора A5; поездки обнаружения по таблице: 2. Это не самостоятельный DTC.",
+          "meaning": "P2227: Барометр вне диапазона. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сравнить записанное абсолютное барометрическое давление с местными условиями и MAP на остановленном двигателе; не применять универсальный порог.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. Monitor alias A5; source detection trips: 2. Alias is not an independent DTC.",
+          "meaning": "P2227: Barometric pressure out of range. Code alone does not establish a failed component.",
+          "checks": "Compare stored absolute barometric pressure with local conditions and MAP with engine stopped; do not apply a universal threshold.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "U0293",
+      "expectedDescription": "CAN: потеря связи с HV ECU",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "CAN: потеря связи с HV ECU",
+      "titleEn": "CAN communication lost with HV ECU",
+      "editorial": {
+        "sourceLocator": "printed 1-32, PDF page 35",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Ограничение серий: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Псевдоним монитора A2; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "U0293: CAN: потеря связи с HV ECU. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанный список доступных блоков и ошибки связи; учесть указанную серию ЭБУ. Не отправлять пробные команды и не вмешиваться в высоковольтную часть.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. ECU series restriction: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Monitor alias A2; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "U0293: CAN communication lost with HV ECU. Code alone does not establish a failed component.",
+          "checks": "Compare recorded available controllers and communication faults; respect listed ECU series. Do not send trial commands or intervene in high-voltage equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    },
+    {
+      "package": "hino-n04c-2007-2009-20261207.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N04C MARCH 2007 / JUNE 2009 TABLE, DENSO 00400058EB REV 2009-12",
+      "code": "U1123",
+      "expectedDescription": "CAN: приём от ЭБУ VNT",
+      "sourceUrl": "https://manuals.plus/m/9df6ab9ac150cc2019d146bda72f80fc3848f95d1e1a25b6765b6e4ac1695aaa.pdf",
+      "titleRu": "CAN: приём от ЭБУ VNT",
+      "titleEn": "CAN reception from VNT ECU",
+      "editorial": {
+        "sourceLocator": "printed 1-32, PDF page 35",
+        "ru": {
+          "scope": "Denso 00400058EB, ред. 12.2009; таблица N04C 03.2007/06.2009; точный OEM-код, не универсальная расшифровка OBD. Проверить идентификатор ЭБУ. Ограничение серий: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Псевдоним монитора A2; поездки обнаружения по таблице: 1. Это не самостоятельный DTC.",
+          "meaning": "U1123: CAN: приём от ЭБУ VNT. Код сам по себе не доказывает поломку детали.",
+          "checks": "Сопоставить записанный список доступных блоков и ошибки связи; учесть указанную серию ЭБУ. Не отправлять пробные команды и не вмешиваться в высоковольтную часть.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — функциональные группы, не электрическая схема."
+        },
+        "en": {
+          "scope": "Denso 00400058EB rev. 2009-12; N04C March 2007 / June 2009 table; exact OEM code, not generic OBD. Confirm ECU identity. ECU series restriction: 175800-865#, 175800-899#, 175800-900#, 175800-902#, 175800-904#, 175800-906#, 175800-907#, 175800-909#, 175800-910#, 175800-912#. Monitor alias A2; source detection trips: 1. Alias is not an independent DTC.",
+          "meaning": "U1123: CAN reception from VNT ECU. Code alone does not establish a failed component.",
+          "checks": "Compare recorded available controllers and communication faults; respect listed ECU series. Do not send trial commands or intervene in high-voltage equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/hino-n04c-0709.svg — functional groups, not wiring."
+        }
+      }
+    }
+  ]
+}
