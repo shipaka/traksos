@@ -122,7 +122,7 @@ test('support UI guard: real topics and 60-minute policy; unread state resets pe
   const end=code.indexOf('export function SupportThread(',start);
   assert.ok(start>=0 && end>start,'new-ticket session must exist');
   const form=code.slice(start,end);
-  const admission=form.indexOf('if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;');
+  const admission=form.indexOf('if (sendingRef.current || (effectiveOrderId&&!confirmedOrder) || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;');
   const lock=form.indexOf('sendingRef.current = true;',admission);
   const request=form.indexOf('const r = await run(',lock);
   assert.ok(admission>=0 && lock>admission && request>lock,
