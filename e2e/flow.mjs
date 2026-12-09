@@ -285,10 +285,11 @@ await m.getByRole('alertdialog').getByRole('button', { name: /Беру за/ }).
 await m.getByRole('alertdialog').waitFor({ state: 'detached' });
 
 // Клиент видит отклик и выбирает
-await k.getByRole('button', { name: /Выбрать за/ }).waitFor({ timeout: 15000 });
+await k.getByRole('button', { name: 'Посмотреть условия' }).waitFor({ timeout: 15000 });
 await k.waitForTimeout(600);
 await shot(k, '06b-client-offers');
-await k.getByRole('button', { name: /Выбрать за/ }).click();
+await k.getByRole('button', { name: 'Посмотреть условия' }).click();
+await k.getByRole('dialog',{name:'Условия отклика'}).getByRole('button',{name:'Подтвердить выбор'}).click();
 await m.waitForURL(/order\//, { timeout: 10000 });
 const acceptedOrderPath=new URL(m.url()).hash;
 await k.getByText('Иван').first().waitFor({ timeout: 10000 });
