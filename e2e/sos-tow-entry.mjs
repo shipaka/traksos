@@ -1,0 +1,121 @@
+// Run: npm run build && node e2e/sos-tow-entry.mjs
+// Tests the built browser app at localhost using synthetic data, no backend.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { basename, extname } from 'node:path';
+import { chromium } from 'playwright';
+
+const mime = { '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp' };
+const dist = new URL('../web/dist/', import.meta.url);
+const server = createServer(async (req,res)=>{
+  const path = new URL(req.url,'http://127.0.0.1').pathname;
+  try {
+    const file=path==='/'?'index.html':basename(path);
+    const body=await readFile(new URL(file,dist));
+    res.setHeader('content-type',path==='/'?'text/html':mime[extname(file)]??'application/octet-stream');
+    res.end(body);
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base = 'http://127.0.0.1:'+server.address().port;
+const prices={nightNow:false,zones:[{id:'spb',name:'СПб · учебная зона',km:0}],payments:{invoice:true},
+  tiers:{eco:{callOut:750000},comfort:{callOut:850000},pro:{callOut:950000}},consult:{price:150000}};
+const user={id:'synthetic-customer',roles:['client'],name:'Учебный клиент',owner_id:null,phoneVerified:true};
+
+let browser;
+try {
+  for (const [width,height] of [[320,568],[568,320],[1440,900]]) {
+    browser = await chromium.launch({
+      ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath:process.env.CHROMIUM_EXECUTABLE} : {}),
+      ...(process.env.CHROMIUM_ARGS_JSON ? {args:JSON.parse(process.env.CHROMIUM_ARGS_JSON)} : {}),
+    });
+    const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block'});
+    try {
+      await context.addInitScript(()=>{
+        if(location.protocol!=='http:')return;
+        localStorage.setItem('traksos.token','synthetic-tow-QA');
+        localStorage.setItem('traksos.cookie','1');
+      });
+      const page=await context.newPage();
+      const orders=[];
+      let pricesAvailable=true;
+      await page.route('**/*',async r=>{
+        const url=new URL(r.request().url()), request=r.request();
+        if(url.origin!==base)return r.abort();
+        if(!url.pathname.startsWith('/api/'))return r.continue();
+        const json=(data,status=200)=>r.fulfill({status,json:data});
+        switch(url.pathname) {
+          case '/api/me':return json(user);
+          case '/api/auth/realtime-ticket':return json({},503);
+          case '/api/pricing':return pricesAvailable?json(prices):json({message:'Учебный сбой тарифа'},503);
+          case '/api/pricing/estimate':
+            return json({callOut:750000,hour:null,zoneName:'Учебная зона'});
+          case '/api/me/mini-trailers':return json({items:[]});
+          case '/api/masters-nearby':return json({scope:'network',items:[],online:0,free:0,match:0});
+          case '/api/orders':
+            if(request.method()==='POST'){orders.push(request.postDataJSON());return json({message:'Учебный вызов не отправлен'},409);}
+        }
+        if(request.method()!=='GET')return json({},503);
+        return json([]);
+      });
+
+      const choose=page.getByRole('region',{name:'Направление помощи'});
+      const change=page.getByRole('button',{name:'Изменить направление помощи'});
+      await page.goto(base+'/#/sos');
+      for(const [name,heading] of [[/^Выездной мастер/,'Выездной мастер'],[/^Грузовая СТО/,'Грузовая СТО'],[/^Эвакуатор/,'Эвакуатор']]){
+        const trigger=choose.getByRole('button',{name});
+        await trigger.focus();
+        await page.keyboard.press('Enter');
+        const selected=page.getByRole('heading',{name:heading,exact:true});
+        await selected.waitFor();
+        await page.waitForFunction(()=>document.activeElement?.matches('.client-sos-selected h2'));
+        await page.keyboard.press('Tab');
+        assert.equal(await change.evaluate(el=>el===document.activeElement),true,'next Tab reaches change direction');
+        await page.keyboard.press('Enter');
+        await trigger.waitFor();
+        await page.waitForFunction(()=>document.activeElement?.matches('.client-sos-choice'));
+        assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,'change returns focus to original choice');
+      }
+
+      await choose.getByRole('button',{name:/^Эвакуатор/}).click();
+      await page.getByRole('link',{name:/Оформить вызов эвакуатора/}).click();
+      await page.waitForURL(/#\/new\/tow\?urgent=1$/);
+      await page.getByRole('heading',{name:'Эвакуатор',exact:true}).waitFor();
+      await page.getByText('Эвакуатор · срочный вызов',{exact:true}).waitFor();
+      const task=page.locator('#f-what textarea');
+      assert.equal(await task.inputValue(),'','opening the form does not claim an accident');
+      assert.deepEqual(orders,[],'opening the form does not dispatch or charge');
+      const back=page.getByRole('link',{name:'Назад',exact:false}).filter({hasText:'Назад'}).first();
+      assert.equal(await back.getAttribute('href'),'#/sos');
+      await page.locator('#f-car').getByRole('combobox',{name:'Марка',exact:true}).selectOption('Scania');
+      const description='Нужна перевозка с учебной стоянки';
+      await task.fill(description);
+      await page.getByRole('textbox',{name:'Адрес подачи эвакуатора',exact:true}).fill('Санкт-Петербург, стоянка');
+      await page.getByRole('button',{name:'Санкт-Петербург',exact:true}).click();
+      await page.getByRole('button',{name:'СПб · учебная зона',exact:true}).click();
+      await page.getByRole('textbox',{name:'Адрес назначения',exact:true}).fill('Санкт-Петербург, рембаза');
+      await page.locator('#f-agree input[type=checkbox]').check();
+      const submit=page.getByRole('button',{name:'Вызвать эвакуатор',exact:true});
+      await submit.click();
+      await page.getByText('Учебный вызов не отправлен',{exact:true}).waitFor();
+      assert.equal(orders.length,1);
+      assert.equal(orders[0].isSos,true);
+      assert.equal(orders[0].service,'tow');
+      assert.equal(orders[0].description,description);
+      assert.equal(Object.hasOwn(orders[0],'problem'),false,'no fabricated accident in request');
+
+      await page.goto(base+'/?case=legacy#/new/tow?sos=accident');
+      await page.getByRole('heading',{name:'Не на ходу, ДТП',exact:true}).waitFor();
+      assert.equal(await task.inputValue(),'Не на ходу, ДТП','explicit legacy symptom stays selected');
+      pricesAvailable=false;
+      await page.goto(base+'/?case=offline#/new/tow?urgent=1');
+      await page.getByRole('button',{name:'Повторить проверку тарифа'}).waitFor();
+      assert.equal(await back.getAttribute('href'),'#/sos');
+      await back.click();
+      await choose.waitFor();
+      assert.equal(orders.length,1,'return and retry do not create an order');
+      console.log('PASS',width+'×'+height);
+    } finally { await context.close(); await browser.close(); browser=undefined; }
+  }
+} finally { await browser?.close(); server.close(); }
