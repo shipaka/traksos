@@ -8,7 +8,7 @@ const stubs={
     'export function fmtTime(value){return String(value||"—");}',
     'export function fmtPhone(value){return String(value||"—");}',
     'export function rub(value){return String(value||0)+" ₽";}',
-    'export function get(){return Promise.resolve({});}',
+    'export function get(path){if(path==="/api/mod/cases/case-1")return Promise.resolve(window.__caseData);return Promise.resolve({});}',
     'export function post(){return Promise.resolve({});}',
     'export function getToken(){return "synthetic-staff-session";}',
     'export function getSessionEpoch(){return window.__staffSessionEpoch??0;}',
@@ -33,7 +33,7 @@ const output=await build({
     "import {ModCase} from './web/src/screens/moderation.tsx';",
     "import {SupportThread} from './web/src/screens/support.tsx';",
     "const root=createRoot(document.getElementById('root'));",
-    "window.__caseData={kindName:'Спор',number:17,title:'Заявка',createdAt:'now',",
+    "window.__caseData={id:'case-1',kindName:'Спор',number:17,title:'Заявка',createdAt:'now',",
     "status:'resolved',decisionName:'Решено',decidedAt:'now',decisions:{},log:[],",
     "target:{id:'target-1',name:'Водитель',status:'active'}};",
     "window.__supportData={number:99,topic:'Тест обращения',createdAt:'now',status:'open',",
@@ -68,6 +68,7 @@ try {
   const change=async(mode,view)=>{
     await page.evaluate(([m,v])=>window.__renderStaff(m,v),[mode,view]);
     await page.getByTestId('staff-back').waitFor();
+    if(view==='case')await page.getByRole('heading',{name:'Спор №17',exact:true}).waitFor();
   };
   await change('moderator','case');
   assert(await page.getByTestId('staff-back').getAttribute('href')==='#/moderation/cases',
