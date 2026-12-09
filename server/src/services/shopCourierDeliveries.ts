@@ -155,7 +155,7 @@ export class ShopCourierDeliveries {
       await q.query(
         'insert into notifications(user_id,kind,title,body,data) values($1,$2,$3,$4,$5)',
         [courierId,'shop','Назначена доставка запчастей',
-         'Откройте новый рейс в кабинете курьера',{shopOrderId:orderId}]);
+         'Откройте новый рейс в кабинете курьера',{shopOrderId:orderId,courierDeliveryId:d.id}]);
       return {id:d.id,status:d.status,changed:true,previousCourierId:old?.courier_id??null};
     });
     if(row.changed) {

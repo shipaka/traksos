@@ -19,7 +19,26 @@ type Dtc = {
   detail_ru: string | null; detail_en: string | null;
   source_url: string; review_state: string; protocol: string; make: string;
 };
-const DTC_PATTERN = /\b[PBCU][0-3][0-9A-F]{3}\b/gi;
+// Do not treat a vendor suffix as a verified generic OBD-II subtype.
+const DTC_PATTERN = /(?<![\p{L}\p{N}])([PBCUРВС])[ \t]*([0-3][0-9A-F]{3})(?:([-:][0-9A-Z]{1,12}))?(?![\p{L}\p{N}])/giu;
+const DTC_LIMIT = 5;
+function parseDtcCodes(text: string) {
+  const tokens = [...text.matchAll(DTC_PATTERN)].map(match => {
+    const letter = match[1].toUpperCase();
+    const code = ({ 'Р': 'P', 'В': 'B', 'С': 'C' } as Record<string, string>)[letter] ?? letter;
+    return { original: match[0], code: code + match[2].toUpperCase(), suffix: match[3] ?? '' };
+  });
+  const all = [...new Set(tokens.map(token => token.code))];
+  const codes = all.slice(0, DTC_LIMIT);
+  const notes = [
+    ...[...new Set(tokens.filter(t => t.original.toUpperCase() !== t.code && !t.suffix)
+      .map(t => 'Распознано: ' + t.original + ' → ' + t.code + '.'))],
+    ...[...new Set(tokens.filter(t => t.suffix)
+      .map(t => 'Исходный код ' + t.original + ': выделена общая часть — ' + t.code + '; подтип ' + t.suffix + ' не расшифрован.'))],
+    ...(all.length > DTC_LIMIT ? ['За один вопрос разбираю не больше пяти разных кодов. Не разобраны: ' + all.slice(DTC_LIMIT).join(', ') + '. Пришлите их отдельно.'] : []),
+  ];
+  return { codes, notes, incomplete: tokens.some(t => !!t.suffix) || all.length > DTC_LIMIT };
+}
 const SPN_PATTERN = /\bSPN\s*[:#-]?\s*\d{1,6}\b/i;
 const NON_GENERIC_ECU = /\b(?:EBS|ABS|ECAS)\b/i;
 function nonGenericDtcContext(question: string, vehicle: VehicleContext): boolean {
@@ -27,7 +46,7 @@ function nonGenericDtcContext(question: string, vehicle: VehicleContext): boolea
 }
 
 export function extractDtcCodes(text: string): string[] {
-  return [...new Set((text.toUpperCase().match(DTC_PATTERN) ?? []))].slice(0, 5);
+  return parseDtcCodes(text).codes;
 }
 
 function vehicleLabel(v: VehicleContext): string {
@@ -41,7 +60,8 @@ export function composeTrakBotReply(
   input: string, found: Dtc[], context: VehicleContext = {},
   previousUserMessages: string[] = [], role: TrakBotRole = 'driver',
 ): string {
-  const codes = extractDtcCodes(input);
+  const parsed = parseDtcCodes(input);
+  const { codes } = parsed;
   const vehicle = vehicleLabel(context);
   const expert = role === 'specialist';
   const danger = /\b(EBS|ABS|ECAS)\b|тормоз|рулев|педаль тормоза|brake|steer/i.test(input + ' ' + (context.ecu ?? ''));
@@ -70,7 +90,7 @@ export function composeTrakBotReply(
     const followup = expert
       ? 'Для дальнейшего разбора нужны версия блока, условия появления, текущие параметры и проведённые измерения. Назови их — отделим факты от предположений.'
       : 'Что именно сейчас делает машина? Напиши симптом и когда ошибка появилась — попробуем сузить круг вопросов.';
-    return [vehicle ? 'По машине: ' + vehicle + '.' : '', ...parts,
+    return [vehicle ? 'По машине: ' + vehicle + '.' : '', ...parsed.notes, ...parts,
       'Это общий OBD-II справочник, не подтверждённый диагноз конкретного блока. По одному коду менять детали нельзя.',
       followup].filter(Boolean).join('\n\n') + safety;
   }
@@ -174,7 +194,8 @@ export class TrakBotService {
       await q.query('insert into trakbot_request_attempts(user_id) values($1)', [user.id]);
       return current.generation;
     });
-    const codes = extractDtcCodes(message);
+    const parsed = parseDtcCodes(message);
+    const { codes } = parsed;
     const found = codes.length
       ? await this.db.query<Dtc>(
           "select code,protocol,make,title_en,title_ru,detail_ru,detail_en,source_url,review_state from diagnostic_codes where protocol='OBD2' and make='GENERIC' and ecu='' and code=any($1::text[])",
@@ -206,7 +227,7 @@ export class TrakBotService {
       ? offlineSmallTalk(message, previousQuestions) : null;
     const deterministic = guide?.text ?? composeTrakBotReply(message, found, context, previousQuestions,
       specialist ? 'specialist' : 'driver');
-    const llmEligible = !offlineReply && !guide && !nonGenericDtcContext(message, context) &&
+    const llmEligible = !offlineReply && !guide && parsed.notes.length === 0 && !nonGenericDtcContext(message, context) &&
       !/тормоз|рулев|подвес|brake|steer/i.test(message) &&
       canUseGroundedAi(allowAiProcessing, found, codes, context) &&
       !SPN_PATTERN.test(message) && !/\bFMI\b/i.test(message);
@@ -226,7 +247,7 @@ export class TrakBotService {
     let caseNotes = '';
     // No "similar successful repair" without complete model, ECU and model year:
     // matching one DTC across vehicle generations is not evidence of identical cause.
-    if (specialist && codes.length && !nonGenericDtcContext(message, context) &&
+    if (specialist && codes.length && !parsed.incomplete && !nonGenericDtcContext(message, context) &&
         !SPN_PATTERN.test(message) && !/\bFMI\b/i.test(message) &&
         context.make?.trim() && context.model?.trim() && context.ecu?.trim() &&
         context.year && Number.isInteger(context.year)) {
@@ -263,7 +284,7 @@ export class TrakBotService {
     const unsupported = SPN_PATTERN.test(message) || /\bFMI\b/i.test(message);
     const mismatch = nonGenericDtcContext(message, context);
     const coverage = unsupported ? 'not_supported' : (mismatch && codes.length) ? 'mismatched_protocol'
-      : codes.length ? (codes.every((code) => found.some((row) => row.code === code)) ? 'generic_found' : 'partial_or_missing')
+      : codes.length ? (!parsed.incomplete && codes.every((code) => found.some((row) => row.code === code)) ? 'generic_found' : 'partial_or_missing')
       : 'initial_triage';
     const handoffSuggested = coverage === 'partial_or_missing' || coverage === 'not_supported' || coverage === 'mismatched_protocol';
     // Persist the authored action alongside the answer, not as transient UI state.
