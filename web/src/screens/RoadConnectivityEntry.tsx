@@ -43,7 +43,7 @@ function Bound({accountId,orderId,sharingAvailable}:{accountId:string;orderId:st
     return ()=>{live.current=false;controller.abort();
       window.removeEventListener('online',reconnect);window.removeEventListener('traksos-auth-session-change',invalidate);};
   },[path,generation]);
-  if(!current()||status==='unavailable')return null;
+  if(revoked.current||!token.current||getToken()!==token.current||status==='unavailable')return null;
   if(!bound||status!=='ready')return <section className="card stack" aria-label="Связь в районе поломки"><b>Связь в районе поломки</b><span role="status">{status==='checking'?'Проверяем доступность отметок…':'Не удалось проверить доступность отметок.'}</span>{status==='error'&&<button type="button" className="btn ghost small" onClick={()=>setGeneration(n=>n+1)}>Повторить проверку</button>}</section>;
   const {cap,storageKey,session}=bound;
   async function send(note:ConnectivityNote,signal:AbortSignal,mode:RoadSendMode){
