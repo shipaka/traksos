@@ -2,8 +2,8 @@ import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { get, getToken, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
@@ -491,12 +491,27 @@ function SelfOrderWarning({ me }: { me: any }) {
 
 // Новая заявка --------------------------------------------------------------
 
+const SWITCHABLE_SPECIALTIES = ['electric', 'air', 'autonomy', 'tyre', 'diag', 'hydraulics'] as const;
+
+export function standaloneMasterFormFamily(service:string, hash:string):string|null {
+  const query=hash.split('?').slice(1).join('?');
+  const keys=Array.from(new URLSearchParams(query).keys());
+  return SWITCHABLE_SPECIALTIES.some(key=>key===service) &&
+    keys.every(key=>key==='sos'||key==='p') ? 'field-master?'+query : null;
+}
+
 export function NewOrder({service}:{service:string}) {
   const {me}=useMe();
-  return <NewOrderForAccount key={(me?.id??'guest')+':'+service+':'+location.hash}
-    service={service}/>;
+  // Only sibling services in the same standalone master request share form
+  // state. Linked/parallel orders, changed symptom context, and sessions never do.
+  const family=standaloneMasterFormFamily(service,location.hash);
+  const formScope=JSON.stringify([me?.id??'guest',getSessionEpoch(),family??location.hash]);
+  return <NewOrderForAccount key={formScope} service={service}
+    formScope={formScope} canSwitchSpecialty={family!==null}/>;
 }
-function NewOrderForAccount({service}:{service:string}) {
+function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
+  service:string;formScope:string;canSwitchSpecialty:boolean;
+}) {
   const params = new URLSearchParams(location.hash.split('?')[1] ?? '');
   const sos = SYMPTOMS.find((p) => p.id === params.get('sos'));
   const sym = sos ?? SYMPTOMS.find((p) => p.id === params.get('p'));
@@ -507,7 +522,7 @@ function NewOrderForAccount({service}:{service:string}) {
   const preferredPerformerId = params.get('preferred') ?? '';
   const { me } = useMe();
   const { busy, run } = useAction();
-  const scope=(me?.id??'guest')+':'+service;
+  const scope=formScope;
   const pricing=usePrivateRead<any>(()=>get('/api/pricing'),'order-price:'+scope);
   const vehicles=usePrivateRead<any[]>(()=>get('/api/vehicles'),'order-vehicles:'+scope);
   const trailers=usePrivateRead<{items:{id:string,brand:string,model:string,plate:string,archived_at:string|null,truck_id:string|null}[]}>(()=>get('/api/me/mini-trailers'),'order-trailers:'+scope);
@@ -698,7 +713,22 @@ function NewOrderForAccount({service}:{service:string}) {
 
   const [site, setSite] = useState<{ place?: string; pass?: string; meet?: string; state?: string; when?: string; time?: string }>({});
   const plannedTime = !isConsult && !isTow && (site.when === 'today' || site.when === 'tomorrow' || !!site.time?.trim());
-  const [savedDraft,setSavedDraft]=useState<SavedNewOrderDraft|null>(null);
+  const [deviceDraft,setSavedDraft]=useState<SavedNewOrderDraft|null>(null);
+  const savedDraft=deviceDraft?.data.service === service ? deviceDraft : null;
+  const previousSpecialty=useRef(service);
+  const [specialtyChanged,setSpecialtyChanged]=useState(false);
+  useLayoutEffect(()=>{
+    if(previousSpecialty.current===service)return;
+    previousSpecialty.current=service;
+    // A prior quote, class and consent cannot carry over to another service.
+    // The symptom, truck, verified-only preference and location still describe
+    // the same incident; do not make the user enter or confirm them again.
+    setTier(service==='diag'?'pro':'eco');
+    setAgree(false);
+    setEst(null);
+    setTried(false);
+    setSpecialtyChanged(true);
+  },[service]);
   useEffect(()=>{
     let active=true;
     if(me?.id)void readNewOrderDraft(me.id,service).then(d=>{if(active)setSavedDraft(d)});
@@ -815,11 +845,19 @@ function NewOrderForAccount({service}:{service:string}) {
         {pastPerformers.error&&<button type="button" className="btn ghost small" onClick={()=>void pastPerformers.reload()}>Повторить проверку мастера</button>}
         <a className="btn ghost small" href={'#/new/'+service}>Вызвать без предпочтения</a>
       </div>}
-      {!isTow && !sos && (
-        <div className="scroll-x" role="tablist" aria-label="Какой мастер нужен">
-          {(['electric', 'air', 'autonomy', 'tyre', 'diag'] as const).map((k) => (
-            <button key={k} type="button" className="chip" role="tab" aria-pressed={service === k} onClick={() => { if (k !== service) go(`new/${k}${location.hash.includes('?') ? '?' + location.hash.split('?')[1] : ''}`); }}>{SERVICES[k].name}</button>
-          ))}
+      {(!isTow && !sos || canSwitchSpecialty) && (
+        <div className="stack">
+          <div className="scroll-x" role="group" aria-label="Какой мастер нужен">
+            {SWITCHABLE_SPECIALTIES.map((k) => (
+              <button key={k} type="button" className="chip" aria-pressed={service === k} disabled={busy}
+                onClick={() => {
+                  if(k===service)return;
+                  const suffix=location.hash.includes('?')?'?'+location.hash.split('?').slice(1).join('?'):'';
+                  go(`new/${k}${suffix}`);
+                }}>{SERVICES[k].name}</button>
+            ))}
+          </div>
+          {specialtyChanged&&<span className="note" role="status">Специалист изменён: {SERVICES[service]?.name}. Данные заявки сохранены. Проверьте стоимость заново.</span>}
         </div>
       )}
       {consult.data?.consultHint && (
