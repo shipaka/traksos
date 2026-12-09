@@ -1,9 +1,10 @@
 // Статистика площадки: цели первых трёх месяцев из плана запуска — плитками, заявки по дням — графиком.
 
 import { useState } from 'react';
+import { fillAdminStatsDays, formatAdminStatsMsk, adminAverageCheck, type AdminStatsDay } from './adminStatsPresentation20261209.ts';
 import { get, rub } from '../api.ts';
 import { SERVICES } from '../dict.ts';
-import { useLoad, Loading } from '../ui.tsx';
+import { useLoad, useMe, Loading } from '../ui.tsx';
 
 const pct = (x: number | null) => (x == null ? '—' : `${Math.round(x * 100)}%`);
 const STAGE: Record<string, string> = {
@@ -12,30 +13,34 @@ const STAGE: Record<string, string> = {
 };
 
 export function Stats() {
+  const {me}=useMe();
   const [days, setDays] = useState(30);
-  const s = useLoad(() => get(`/api/admin/stats?days=${days}`), [days]);
-  if (!s.data) return <Loading error={s.error} />;
-  const d = s.data;
+  const [tablePreference,setTablePreference]=useState<boolean|null>(null);
+  const s = useLoad(async () => ({ownerId:me?.id,days,payload:await get(`/api/admin/stats?days=${days}`)}), [me?.id,days]);
+  const d = !s.error&&me?.id&&s.data?.ownerId===me.id&&s.data.days===days&&s.data.payload?.days===days?s.data.payload:null;
+  const asTable=tablePreference??days===90;
   return (
     <div className="stack" style={{ gap: 14 }}>
       <div className="scroll-x">{[7, 30, 90].map((n) => <button key={n} className="chip" aria-pressed={days === n} onClick={() => setDays(n)}>{n} дней</button>)}</div>
 
+      {!d?<div className="stack"><Loading error={s.error||((s.data?.days===days&&s.data?.ownerId===me?.id)?'Ответ не соответствует выбранному периоду.':null)}/><button type="button" className="btn ghost" onClick={()=>void s.reload()}>Повторить загрузку за {days} дней</button></div>:<>
+      <span className="note">С {formatAdminStatsMsk(d.since)} · снимок на {formatAdminStatsMsk(d.asOf)}. Скользящий период; крайние календарные дни МСК могут быть неполными.</span>
       <div className="tiles">
         <Tile label="Заявок" value={String(d.totals.created)} hint={`SOS ${d.totals.sos} · ночью ${d.totals.night}`} />
         <Tile label="Дошли до конца" value={pct(d.rates.completion)} hint={`${d.totals.completed} из закрытых`} />
         <Tile label="Никто не взял" value={pct(d.rates.noPerformer)} hint={`${d.totals.no_performer} заявок`} warn={(d.rates.noPerformer ?? 0) > 0.2} />
-        <Tile label="Ответ за 5 минут" value={pct(d.rates.accepted5min)} hint={d.speed.acceptMedianMin != null ? `медиана ${d.speed.acceptMedianMin} мин` : 'нет данных'} />
+        <Tile label="Приняты в 5 минут среди принятых" value={pct(d.rates.accepted5min)} hint={d.speed.acceptMedianMin != null ? `медиана ${d.speed.acceptMedianMin} мин` : 'нет данных'} />
         <Tile label="Вернулись повторно" value={pct(d.rates.repeat)} hint="цель: 15% → 35%" />
         <Tile label="Доход площадки" value={rub(d.money.platform_income)} hint={d.money.refunds ? `возвраты ${rub(d.money.refunds)}` : 'возвратов нет'} />
       </div>
 
       <div className="card">
         <b>Заявок в день</b>
-        <DayBars rows={d.byDay} />
+        <DayBars rows={d.byDay} since={d.since} asOf={d.asOf} asTable={asTable} setAsTable={setTablePreference} />
       </div>
 
       <div className="card">
-        <b>Люди</b>
+        <b>Люди: текущий снимок, новые пользователи за период</b>
         <div className="sum"><span>Исполнителей проверено</span><span>{d.people.performers_approved}</span></div>
         <div className="sum"><span>Сейчас на линии</span><span>{d.people.performers_online}</span></div>
         <div className="sum"><span>Ждут проверки</span><span>{d.people.verification_queue}</span></div>
@@ -45,7 +50,7 @@ export function Stats() {
       </div>
 
       <Table title="По услугам" head={['Услуга', 'Заявок', 'Готово', 'Средний чек']}
-        rows={d.byService.map((r: any) => [SERVICES[r.service]?.name ?? r.service, r.created, r.completed, r.avg_check ? rub(r.avg_check) : '—'])} />
+        rows={d.byService.map((r: any) => [SERVICES[r.service]?.name ?? r.service, r.created, r.completed, adminAverageCheck(r.avg_check,r.completed,rub)])} />
       <Table title="Где не хватает исполнителей" head={['Зона', 'Заявок', 'Никто не взял']}
         rows={d.zones.map((r: any) => [r.zone_id, r.created, r.no_performer])} />
       <Table title="Спрос по маркам" head={['Машина', 'Заявок', 'Никто не взял', 'Средний год']}
@@ -53,6 +58,7 @@ export function Stats() {
       <Table title="Отмены по этапам" head={['Этап', 'Отмен']} rows={d.cancels.map((r: any) => [STAGE[r.stage] ?? r.stage, r.n])} />
       <Table title="Лучшие исполнители" head={['Кто', 'Выездов', 'Оборот']}
         rows={d.top.map((r: any) => [<a href={`#/admin/user/${r.id}`}>{r.name ?? '—'}{r.rating ? ` ★${r.rating.toFixed(1)}` : ''}</a>, r.completed, rub(r.turnover)])} />
+      </>}
     </div>
   );
 }
@@ -68,27 +74,33 @@ function Tile({ label, value, hint, warn }: { label: string; value: string; hint
 }
 
 /** Столбики по дням: высота — все заявки; подсказка — сколько готово и сколько «никто не взял» */
-function DayBars({ rows }: { rows: { day: string; created: number; completed: number; no_performer: number }[] }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const [asTable, setAsTable] = useState(false);
+function DayBars({rows:raw,since,asOf,asTable,setAsTable}:{rows:AdminStatsDay[];since:unknown;asOf:unknown;asTable:boolean;setAsTable:(v:boolean)=>void}) {
+  const [selected,setSelected]=useState<string>('');
+  const filled=fillAdminStatsDays(raw,since,asOf);
+  const rows=filled??raw;
+  const table=asTable||filled===null;
   if (!rows.length) return <div className="empty">За период заявок не было</div>;
+  const hover=rows.findIndex(r=>r.day===selected);
   const max = Math.max(...rows.map((r) => r.created), 1);
   const H = 140, gap = 2, W = 100 / rows.length;
-  const h = hover != null ? rows[hover] : null;
-  const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+  const h = hover>=0 ? rows[hover] : null;
+  const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short',timeZone:'Europe/Moscow' });
   return (
     <div className="stack" style={{ gap: 8 }}>
-      <div className="note" style={{ minHeight: 18 }}>{h ? `${fmt(h.day)}: ${h.created} заявок · готово ${h.completed} · никто не взял ${h.no_performer}` : `Максимум ${max} в день · наведите на столбик`}</div>
-      {!asTable ? (
-        <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" width="100%" height={H} role="img" aria-label="Заявок в день" onMouseLeave={() => setHover(null)}>
+      <div className="between"><button className="chip" aria-pressed={table} disabled={filled===null} onClick={()=>setAsTable(!asTable)}>{table?'Графиком':'Таблицей'}</button><span className="note">Даты по МСК</span></div>
+      {filled===null&&<span className="note">Границы периода не подтверждены: показываем фактические даты таблицей без заполнения пропусков.</span>}
+      {!table&&<label className="stack">Выберите день<select className="field" value={h?.day??''} onChange={e=>setSelected(e.target.value)}><option value="">Выберите дату</option>{rows.map(r=><option key={r.day} value={r.day}>{fmt(r.day)} · {r.created} заявок</option>)}</select></label>}
+      <div className="note" role="status" style={{ minHeight: 18 }}>{h ? `${fmt(h.day)}: ${h.created} заявок · готово ${h.completed} · никто не взял ${h.no_performer}` : `Максимум ${max} в день · выберите дату или нажмите на столбик`}</div>
+      {!table ? (
+        <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" width="100%" height={H} role="img" aria-label="Заявок в день" >
           {[0.5, 1].map((k) => <line key={k} x1="0" x2="100" y1={H - (H - 4) * k} y2={H - (H - 4) * k} stroke="var(--line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           {rows.map((r, i) => {
-            const bh = Math.max(2, ((H - 4) * r.created) / max);
+            const bh = ((H - 4) * r.created) / max;
             return (
-              <g key={r.day} onMouseEnter={() => setHover(i)} onClick={() => setHover(i)} style={{ cursor: 'pointer' }}>
+              <g key={r.day} onMouseEnter={() => setSelected(r.day)} onClick={() => setSelected(r.day)} style={{ cursor: 'pointer' }}>
                 <rect x={i * W} y={0} width={W} height={H} fill="transparent" />
                 <rect x={i * W + gap / 4} y={H - bh} width={Math.max(0.5, W - gap / 2)} height={bh} rx="0.6"
-                  fill="var(--accent)" opacity={hover == null || hover === i ? 1 : 0.45} />
+                  fill="var(--accent)" opacity={hover < 0 || hover === i ? 1 : 0.45} />
               </g>
             );
           })}
@@ -96,7 +108,7 @@ function DayBars({ rows }: { rows: { day: string; created: number; completed: nu
       ) : (
         <Table title="" head={['День', 'Заявок', 'Готово', 'Никто не взял']} rows={rows.map((r) => [fmt(r.day), r.created, r.completed, r.no_performer])} />
       )}
-      <div className="between note"><span>{fmt(rows[0].day)}</span><button className="chip" style={{ minHeight: 30 }} onClick={() => setAsTable(!asTable)}>{asTable ? 'Графиком' : 'Таблицей'}</button><span>{fmt(rows[rows.length - 1].day)}</span></div>
+      <div className="between note"><span>{fmt(rows[0].day)}</span><span>{fmt(rows[rows.length - 1].day)}</span></div>
     </div>
   );
 }
