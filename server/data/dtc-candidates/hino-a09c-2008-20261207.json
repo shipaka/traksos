@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "origin": "A09C workshop manual HTML transcription; selected factual Russian labels and measurement observations, not visually verified original PDF",
+  "origin": "A09C November 2008 manual HTML transcription; factual RU labels; original PDF not visually verified; candidate only.",
   "records": [
     {
       "protocol": "OEM",
@@ -12,7 +12,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "13",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -24,7 +25,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "13",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -36,7 +38,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "35,36",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -48,7 +51,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "81",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -60,7 +64,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "81",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -72,7 +77,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "76,68,69",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -84,7 +90,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "67",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -96,7 +103,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "67",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -108,7 +116,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "67",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -120,7 +129,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "77",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -132,7 +142,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "37",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -144,7 +155,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "37",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -156,7 +168,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "8",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -168,7 +181,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "8",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -180,7 +194,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -192,7 +207,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -204,7 +220,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -216,7 +233,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -228,7 +246,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -240,7 +259,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -252,7 +272,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "15",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -264,7 +285,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "15",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -276,7 +298,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "11",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -288,7 +311,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "11",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -300,7 +324,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "14",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -312,7 +337,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "14",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -324,7 +350,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "8",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -336,7 +363,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "16",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -348,7 +376,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "16",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -360,7 +389,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "12",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -372,7 +402,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "12",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -384,7 +415,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "5",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -396,7 +428,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-19–20",
       "monitor_alias": "2",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -408,7 +441,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "21",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -420,7 +454,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "21",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -432,7 +467,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "42",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -444,7 +480,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "23",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -456,7 +493,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "19",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -468,7 +506,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "19",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -480,7 +519,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "26",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -492,7 +532,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "26",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -504,7 +545,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "27",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -516,7 +558,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "27",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -528,7 +571,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "47",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -540,7 +584,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "61",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -552,7 +597,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "62",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -564,7 +610,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "63",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -576,7 +623,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "64",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -588,7 +636,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "65",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -600,7 +649,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "66",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -612,7 +662,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "7",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -624,7 +675,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "85",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -636,7 +688,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "45",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -648,7 +701,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "9",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -660,7 +714,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "9",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -672,7 +727,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "9",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -684,7 +740,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "9",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -696,7 +753,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "9",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -708,7 +766,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "8",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -720,7 +779,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN02-21",
       "monitor_alias": "8",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -732,7 +792,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-26–27",
       "monitor_alias": "5",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -744,7 +805,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-26–27",
       "monitor_alias": "5",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -756,7 +818,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-26–27",
       "monitor_alias": "44",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -768,7 +831,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-26–27",
       "monitor_alias": "44",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -780,7 +844,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-26–27",
       "monitor_alias": "2",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -792,7 +857,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-26–27",
       "monitor_alias": "24",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -804,7 +870,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-28–29",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -816,7 +883,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-28–29",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -828,7 +896,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-28–29",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -840,7 +909,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-28–29",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -852,7 +922,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-28–29",
       "monitor_alias": "22",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -864,7 +935,8 @@
       "source": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
       "locator": "DN01-28–29",
       "monitor_alias": "23",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     }
   ],
   "measurement_observations": [
