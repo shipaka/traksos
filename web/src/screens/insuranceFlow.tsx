@@ -20,7 +20,7 @@ const VEHICLE_FIELDS=[
 type VehicleKey=typeof VEHICLE_FIELDS[number][0];
 type Offer={id:string;company:string;product:string;premium_kopecks:number;description:string;coverage:string};
 type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:string;insurance_stage:string|null;insurance_details?:any;
-  insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null},
+  insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null;policy_expires_on_date?:string|null},
   proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'system'}[];
   hasPolicy:boolean;isClient:boolean;isPartner:boolean};
 const stepLabels:Record<string,string>={
@@ -263,6 +263,11 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const [choice,setChoice]=useState('');
   const [expiresOn,setExpiresOn]=useState('');
   const [pdf,setPdf]=useState<File|null>(null);
+  const [receiptPending,setReceiptPending]=useState<'offers'|'policy'|null>(null);
+  const [receiptChecking,setReceiptChecking]=useState(false);
+  const receiptLock=useRef(false);
+  const receiptScope=(me?.id??'signed-out')+':'+mode+':'+requestId;
+  const receiptScopeRef=useRef(receiptScope);receiptScopeRef.current=receiptScope;
   const threadRef=useRef<HTMLElement>(null);
   const policyFileRef=useRef<HTMLInputElement>(null);
   const [actionError,setActionError]=useState<{scope:'offers'|'policy'|'download';message:string}|null>(null);
@@ -275,9 +280,9 @@ export function InsuranceThread({requestId}:{requestId:string}){
   useEffect(()=>{
     setMessage('');setChatExpanded(false);
     setDrafts([{company:'',product:'',price:'',description:'',coverage:''}]);
-    setChoice('');setExpiresOn('');setPdf(null);setActionError(null);
+    setChoice('');setExpiresOn('');setPdf(null);setActionError(null);setReceiptPending(null);setReceiptChecking(false);receiptLock.current=false;
     if(policyFileRef.current)policyFileRef.current.value='';
-  },[requestId]);
+  },[receiptScope]);
   const d=source.data?.request?.id===requestId?source.data:null,r=d?.request;
   const stage=r?.insurance_stage||'';
   const selected=d?.proposals.find(p=>p.id===r?.insurance_choice_id);
@@ -299,7 +304,31 @@ export function InsuranceThread({requestId}:{requestId:string}){
     const v=await run(()=>post('/api/insurance/requests/'+requestId+'/messages',{message:m}),'Сообщение отправлено');
     if(v){setMessage('');notify();}
   };
+  const verifyReceipt=async(kind:'offers'|'policy')=>{
+    if(receiptLock.current)return;
+    const startedAs=receiptScope;receiptLock.current=true;setReceiptChecking(true);
+    try{
+      const fresh=await get<CaseData>('/api/insurance/requests/'+encodeURIComponent(requestId));
+      if(receiptScopeRef.current!==startedAs)return;
+      if(fresh?.request?.id!==requestId||!fresh.isPartner||!Array.isArray(fresh.proposals)||!Array.isArray(fresh.messages))throw new Error('Invalid readback');
+      const stageNow=fresh.request.insurance_stage;
+      const committed=kind==='offers'?['offers_sent','selected','processing','policy_sent'].includes(stageNow??'')&&fresh.proposals.length>0:stageNow==='policy_sent'&&fresh.request.status==='completed'&&fresh.hasPolicy===true;
+      const notCommitted=fresh.request.status==='sent_to_partner'&&(kind==='offers'?stageNow==='preparing'&&fresh.proposals.length===0:stageNow==='processing'&&!fresh.hasPolicy);
+      if(!committed&&!notCommitted){
+        reportActionError(kind,'Состояние дела изменилось или не подтверждено. Повторите проверку, не отправляя данные заново.');return;
+      }
+      if(committed){
+        if(kind==='offers')setDrafts([{company:'',product:'',price:'',description:'',coverage:''}]);
+        else{setPdf(null);if(policyFileRef.current)policyFileRef.current.value='';}
+        setActionError(null);
+      }else reportActionError(kind,'Сервер пока не подтверждает отправку. Проверьте данные; повтор возможен только вручную.');
+      source.setData(fresh);setReceiptPending(null);void source.reload();
+    }catch{if(receiptScopeRef.current===startedAs)reportActionError(kind,'Не удалось проверить результат. Повторите проверку перед новой отправкой.');}
+    finally{if(receiptScopeRef.current===startedAs){receiptLock.current=false;setReceiptChecking(false);}}
+  };
   const publish=async()=>{
+    if(receiptPending||receiptLock.current||busy||!isAgent||stage!=='preparing'||r?.status!=='sent_to_partner')return;
+    const startedAs=receiptScope;
     const data=drafts.map(o=>({company:o.company.trim(),product:o.product.trim(),
       premiumKopecks:quoteKopecks(o.price),
       description:o.description.trim(),coverage:o.coverage.trim()}));
@@ -311,11 +340,18 @@ export function InsuranceThread({requestId}:{requestId:string}){
         '[data-insurance-offer-field="'+invalid+'-'+key+'"]');
       return;
     }
+    const tooLong=data.findIndex(o=>o.company.length>140||o.product.length>140);
+    if(tooLong>=0){const key=data[tooLong].company.length>140?'company':'product';reportActionError('offers','Предложение '+(tooLong+1)+': название не должно превышать 140 символов.','[data-insurance-offer-field="'+tooLong+'-'+key+'"]');return;}
     setActionError(null);
-    const v=await run(()=>post('/api/insurance/requests/'+requestId+'/offers',{offers:data}),'Предложения отправлены клиенту');
-    if(v)notify();
+    const v=await run(()=>post<{stage:string;count:number}>('/api/insurance/requests/'+requestId+'/offers',{offers:data}),null);
+    if(receiptScopeRef.current!==startedAs)return;
+    setReceiptPending('offers');
+    if(v?.stage!=='offers_sent'||v.count!==data.length)reportActionError('offers','Отправка не подтверждена. Проверяем состояние дела.');
+    await verifyReceipt('offers');
   };
   const upload=async()=>{
+    if(receiptPending||receiptLock.current||busy||!isAgent||stage!=='processing'||r?.status!=='sent_to_partner')return;
+    const startedAs=receiptScope;
     const file=pdf;
     if(!futurePolicyExpiry(expiresOn)){
       reportActionError('policy','Укажите корректную будущую дату окончания полиса.',
@@ -349,8 +385,11 @@ export function InsuranceThread({requestId}:{requestId:string}){
       const dataUrl=fileDataUrl.replace(/^data:[^;,]*;base64,/,'data:application/pdf;base64,');
       return post('/api/insurance/requests/'+requestId+'/policy',{
         dataUrl,fileName:file.name,expiresOn});
-    },'Готовый PDF отправлен клиенту');
-    if(v){setPdf(null);if(policyFileRef.current)policyFileRef.current.value='';notify();}
+    },null);
+    if(receiptScopeRef.current!==startedAs)return;
+    setReceiptPending('policy');
+    if(!v)reportActionError('policy','Отправка PDF не подтверждена. Проверяем состояние дела.');
+    await verifyReceipt('policy');
   };
   const download=async()=>{
     setActionError(null);
@@ -430,6 +469,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
           {d.hasPolicy&&<div className="insurance-policy">
             <b>✓ Готовый страховой полис</b>
             <span>Агент прикрепил итоговый PDF. Документ доступен в этой переписке.</span>
+            {r?.policy_expires_on_date&&/^\d{4}-\d{2}-\d{2}$/.test(r.policy_expires_on_date)&&<span>Действует до: {r.policy_expires_on_date.split('-').reverse().join('.')}</span>}
             <button type="button" className="btn" onClick={download}>Скачать PDF-полис</button>
             {actionError?.scope==='download'&&
               <div className="insurance-validation-alert" role="alert">{actionError.message}</div>}
@@ -460,6 +500,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
           </div>}
         </section>
         <aside className="insurance-conversation-tools stack">
+          {receiptPending&&<section className="card stack" role="status"><b>Проверка отправки</b><p>До подтверждения результата повторная отправка недоступна.</p><button type="button" className="btn ghost small" disabled={receiptChecking||busy} onClick={()=>void verifyReceipt(receiptPending)}>{receiptChecking?'Проверяем…':'Проверить состояние дела'}</button>{actionError&&<p className="note">{actionError.message}</p>}</section>}
           <section className="card stack insurance-desktop-stage-map">
             <span className="insurance-step-title">ЭТАП ЗАЯВКИ</span><h3>{insuranceStatus(stage)}</h3>
             <InsuranceStageTimeline stage={stage} activeIndex={activeIndex}/>
@@ -499,7 +540,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
               {([['company','Страховая компания'],['product','Название полиса'],['price','Стоимость, ₽'],
                 ['coverage','Покрытие / условия'],['description','Примечание']] as const).map(([key,label])=>
                 <label key={key}>{label}<input className="field" value={o[key]}
-                  inputMode={key==='price'?'decimal':'text'} maxLength={key==='price'?16:240}
+                  inputMode={key==='price'?'decimal':'text'} maxLength={key==='price'?16:key==='company'||key==='product'?140:240}
                   data-insurance-offer-field={i+'-'+key}
                   aria-invalid={actionError?.scope==='offers'&&
                     ((!o.company.trim()&&key==='company')||(!o.product.trim()&&key==='product')||
@@ -510,7 +551,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
             </div>)}
             {drafts.length<20&&<button className="btn ghost" type="button" onClick={()=>
               setDrafts(old=>[...old,{company:'',product:'',price:'',description:'',coverage:''}])}>+ Ещё предложение</button>}
-            <button className="btn" disabled={busy} type="button" onClick={publish}>Отправить {drafts.length} предложений клиенту</button>
+            <button className="btn" disabled={busy||!!receiptPending||receiptChecking} type="button" onClick={publish}>Отправить {drafts.length} предложений клиенту</button>
           </section>}
           {isAgent&&stage==='processing'&&<section className="card stack">
             <b>Отправить готовый полис</b>
@@ -519,7 +560,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
               data-insurance-policy-field="date" aria-invalid={actionError?.scope==='policy'&&!futurePolicyExpiry(expiresOn)||undefined} onChange={e=>{setExpiresOn(e.target.value);setActionError(null);}}/></label>
             <label>Файл PDF<input ref={policyFileRef} type="file" accept="application/pdf,.pdf" className="field"
               data-insurance-policy-field="file" onChange={e=>{setPdf(e.target.files?.[0]??null);setActionError(null);}}/></label>
-            <button className="btn" type="button" disabled={busy} onClick={upload}>
+            <button className="btn" type="button" disabled={busy||!!receiptPending||receiptChecking} onClick={upload}>
               Отправить готовый полис клиенту</button>
             {actionError?.scope==='policy'&&
               <div className="insurance-validation-alert" role="alert">{actionError.message}</div>}
