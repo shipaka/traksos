@@ -1,27 +1,30 @@
 // Live admin command center. It ONLY reads server data; elapsed-time flags are
 // operational prompts, never proof of a worker's misconduct or road ETA.
 import { useEffect, useState } from 'react';
-import { get, fmtTime } from '../api.ts';
+import { get, getToken } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
-import { useLoad, useMe, Loading } from '../ui.tsx';
+import { useMe, Loading } from '../ui.tsx';
+import {usePrivateRead} from './privateRead20261124.ts';
+import {DEMAND_PATH,queueAddress,queuePerformer,currentStageAt,compareQueue,snapshotTime,unresolvedWindow,activeWindow,type QueueOrder,type QueueIncident,type UnresolvedPreview} from './dispatcherQueue20261209.ts';
 import './dispatcherDesk.css';
 
-import { attention, ageMinutes, type LiveOrder } from './dispatcherAttention20261124.ts';
+import { attention, ageMinutes } from './dispatcherAttention20261124.ts';
 function ageLabel(minutes: number) {
   return minutes < 60 ? minutes + ' мин' : Math.floor(minutes / 60) + ' ч ' + minutes % 60 + ' мин';
 }
-type Incident = { id: string; number: number; service: string; status: string; is_sos: boolean;
-  elapsed_minutes: number; address?: string | null; review_state?: string | null };
-type Demand = { incidents: Incident[] };
-type View = 'all' | 'alerts' | 'sos' | 'searching';
+type Demand={incidents:QueueIncident[];unresolvedNoPerformer?:UnresolvedPreview};
+type View = 'all' | 'alerts' | 'sos' | 'searching' | 'owner';
 
 const stage = (status: string) => STATUS[status]?.name ?? status;
 const service = (id: string) => SERVICES[id]?.name ?? id;
 
 export function DispatcherDesk() {
-  const { me } = useMe();
-  const live = useLoad<LiveOrder[]>(() => get('/api/admin/live'), [me?.id], e => e.type === 'order');
-  const demand = useLoad<Demand>(() => get('/api/admin/demand?days=7&waitMinutes=10'), [me?.id], e => e.type === 'order');
+  const {me,mode}=useMe();
+  const scope=JSON.stringify([me?.id??'guest',mode,getToken()]);
+  const liveRead=usePrivateRead(async()=>({rows:await get<QueueOrder[]>('/api/admin/live'),at:Date.now()}),'dispatch-live:'+scope,e=>e.type==='order'||e.type==='connection_restored');
+  const demandRead=usePrivateRead(async()=>({report:await get<Demand>(DEMAND_PATH),at:Date.now()}),'dispatch-demand:'+scope,e=>e.type==='order'||e.type==='connection_restored');
+  const live={...liveRead,data:liveRead.data?.rows??null};
+  const demand={...demandRead,data:demandRead.data?.report??null};
   const [now, setNow] = useState(() => Date.now());
   const [view, setView] = useState<View>('all');
   const [query, setQuery] = useState('');
@@ -50,21 +53,21 @@ export function DispatcherDesk() {
   const rows = liveCurrent ? live.data! : [];
   const alerts = rows.filter(o => Boolean(attention(o, now)));
   const sos = rows.filter(o => o.is_sos);
-  const searching = rows.filter(o => o.status === 'searching' || o.status === 'awaiting_owner');
+  const searching=rows.filter(o=>o.status==='searching');
+  const ownerWaiting=rows.filter(o=>o.status==='awaiting_owner');
   const needle = query.trim().toLocaleLowerCase('ru-RU');
   const shown = rows
     .filter(o => (view === 'all' || (view === 'alerts' && !!attention(o, now))
       || (view === 'sos' && o.is_sos)
-      || (view === 'searching' && (o.status === 'searching' || o.status === 'awaiting_owner')))
+      || (view === 'searching' && o.status==='searching') || (view==='owner'&&o.status==='awaiting_owner'))
       && (!needle || [String(o.number), o.client_name, o.performer_name, o.address, o.zone, o.service]
         .some(value => String(value ?? '').toLocaleLowerCase('ru-RU').includes(needle))))
-    .sort((a,b) => Number(Boolean(attention(b,now))) - Number(Boolean(attention(a,now)))
-      || Number(b.is_sos) - Number(a.is_sos) || new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-  const unresolved = (demandCurrent ? demand.data!.incidents : []).filter(x =>
-    x.status === 'no_performer' && x.review_state !== 'resolved');
+    .sort((a,b)=>compareQueue(a,b,now));
+  const preview=unresolvedWindow(demandCurrent?demand.data:null);
+  const total=activeWindow(rows);
   return <div className="dispatcher-desk">
     <div className="dispatcher-title">
-      <div><span className="label">Оперативное управление · СПб и Ленинградская область</span>
+      <div><span className="label">Оперативное управление · все доступные регионы</span>
         <h2>Диспетчерская</h2>
         <p className="note">Всё важное на одном экране: ожидание, SOS, исполнители и проблемные обращения. Все действия выполняются в существующей карточке заявки с историей.</p></div>
       <button className="btn ghost" type="button" onClick={refresh}>Обновить данные</button>
@@ -79,6 +82,7 @@ export function DispatcherDesk() {
         ['alerts','Проверить',alerts.length],
         ['sos','SOS',sos.length],
         ['searching','Ищут исполнителя',searching.length],
+        ['owner','Ждут владельца',ownerWaiting.length],
       ] as [View,string,number][]).map(([key,label,count]) =>
         <button type="button" key={key} className={'dispatcher-metric' + (key === view ? ' selected' : '')}
           aria-pressed={view === key} onClick={() => setView(key)}>
@@ -91,29 +95,31 @@ export function DispatcherDesk() {
         <input className="field" type="search" value={query} onChange={e => setQuery(e.target.value)}
           placeholder="Номер заявки, клиент, исполнитель, место"/>
       </label>
-      <span className="note">Последняя попытка обновления: {lastAttempt ? fmtTime(new Date(lastAttempt).toISOString()) : 'при открытии'} · повтор каждые 30 сек.</span>
+      <span className="note">Последняя попытка: {lastAttempt?snapshotTime(lastAttempt):'при открытии'} · повтор каждые 30 сек.</span>
     </div>
+    <p className="note" role="status">{live.loading?'Обновляем активные заявки…':liveRead.data?'Активные заявки: '+snapshotTime(liveRead.data.at):'Актуальный снимок недоступен'}</p>
+    {liveCurrent&&<p className="note">{total===null?'Показано '+rows.length+'; полнота выборки не подтверждена.':`Показано ${rows.length} из ${total} активных заявок.`} Фильтры и счётчики относятся к показанному окну.</p>}
     {!liveCurrent ? <Loading error={live.error} /> : shown.length === 0 ?
       <div className="empty">{rows.length ? 'По выбранному фильтру заявок нет.' : 'Сейчас активных заявок нет.'}</div> :
       <div className="dispatcher-table-wrap">
-        <p className="note dispatcher-scroll-hint">Прокрутите таблицу вправо, чтобы увидеть состояние, время и кнопку заявки.</p>
+        <p className="note dispatcher-scroll-hint">На узком экране каждая заявка показана отдельной компактной карточкой.</p>
         <div className="dispatcher-table-scroll" role="region" aria-label="Таблица активных заявок — прокрутка по горизонтали" tabIndex={0}>
         <table className="dispatcher-table">
-          <thead><tr><th>Приоритет</th><th>Заявка / обращение</th><th>Клиент → исполнитель</th><th>Состояние</th><th>В работе</th><th>Действия</th></tr></thead>
+          <thead><tr><th>Приоритет</th><th>Заявка / обращение</th><th>Клиент → исполнитель</th><th>Состояние</th><th>С создания / этап</th><th>Действия</th></tr></thead>
           <tbody>{shown.map(o => {
             const risk = attention(o, now);
+            const since=currentStageAt(o);
             return <tr key={o.id} className={risk ? 'needs-attention' : ''}>
-              <td>{risk ? <span className="dispatcher-warning">Проверить</span>
-                : o.is_sos ? <span className="pill">SOS</span> : <span className="note">Обычно</span>}</td>
+              <td>{o.is_sos&&<span className="pill">SOS</span>} {risk?<span className="dispatcher-warning">Проверить</span>:!o.is_sos?<span className="note">Обычно</span>:null}</td>
               <td><strong>№{o.number}</strong>{o.case_root_id && <small>Мультизаявка</small>}
                 <small>{service(o.service)}{o.is_sos ? ' · SOS' : ''}</small>
-                <small>{o.address ?? o.zone ?? 'Адрес уточняется'}</small></td>
-              <td><strong>{o.client_name ?? 'Клиент'}</strong><small>{o.performer_name ?? 'Исполнитель не назначен'}</small></td>
+                <small>{queueAddress(o.address,o.zone)}</small></td>
+              <td><strong>{o.client_name ?? 'Клиент'}</strong><small>{queuePerformer(o)}</small></td>
               <td><span className="pill">{stage(o.status)}</span>
                 {risk && <small className="dispatcher-warning-detail">{risk}</small>}
-                {o.events[0] && <small>Событие: {fmtTime(o.events[0].at)}</small>}</td>
-              <td><strong>{ageLabel(ageMinutes(o.created_at, now))}</strong><small>с создания</small></td>
-              <td><a className="btn small" href={'#/order/' + o.id}>Открыть</a></td>
+                {o.events?.[0]&&<small>Событие: {snapshotTime(o.events[0].at)}</small>}</td>
+              <td><strong>{ageLabel(ageMinutes(o.created_at, now))}</strong><small>с создания</small><small>{since?'Текущий этап: '+ageLabel(ageMinutes(since,now)):'Время этапа не подтверждено'}</small></td>
+              <td><a className="btn small" href={'#/order/'+encodeURIComponent(o.id)} aria-label={'Открыть заявку №'+o.number}>Открыть</a></td>
             </tr>;
           })}</tbody>
         </table>
@@ -124,12 +130,15 @@ export function DispatcherDesk() {
         <div className="between"><b>Ненайденные исполнители · за 7 дней</b>
           <a className="btn ghost small" href="#/admin/section/demand">Разобрать все</a></div>
         <p className="note">Сюда попадают заявки «Никто не взял», которые ещё не отмечены решёнными. Это история за период, а не число активных вызовов.</p>
-        {!demandCurrent ? <Loading error={demand.error}/> : unresolved.length === 0 ?
-          <span className="note">Необработанных обращений нет.</span> :
-          unresolved.slice(0,5).map(o => <a key={o.id} href={'#/order/' + o.id} className="list-item">
+        <p className="note" role="status">{demand.loading?'Обновляем историю…':demandRead.data?'История: '+snapshotTime(demandRead.data.at):'История недоступна'}</p>
+        {!demandCurrent?<Loading error={demand.error}/>:<>
+          <p className="note">{preview.complete?`Показано ${preview.items.length} из ${preview.total}`:'Показана часть общей выборки; полный остаток неизвестен.'}</p>
+          {preview.items.length===0&&<span className="note">{preview.complete?'Необработанных обращений нет.':'В показанной части обращений нет; очередь может быть неполной.'}</span>}
+          {preview.items.map(o=><a key={o.id} href={'#/order/'+encodeURIComponent(o.id)} className="list-item" aria-label={'Открыть заявку №'+o.number}>
             <b>№{o.number} · {service(o.service)}</b>
-            <span className="note">{o.address ?? 'Адрес уточняется'} · Открыть ›</span>
+            <span className="note">{queueAddress(o.address)} · {o.review_state==='investigating'?'В разборе':'Открыто'} · Открыть ›</span>
           </a>)}
+        </>}
       </section>
       <section className="card stack">
         <b>Быстрые действия диспетчера</b>
