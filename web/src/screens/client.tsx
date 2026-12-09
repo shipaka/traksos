@@ -22,6 +22,7 @@ import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.
 import { usePrivateRead } from './privateRead20261124.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
+import { readTrakbotConsultation, clearTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
 
 // Главная: «Что случилось?» и услуги — как в демо --------------------------
 
@@ -360,9 +361,11 @@ function ConsultForAccount() {
   const vehicles=usePrivateRead<any[]>(()=>get('/api/vehicles'),'consult-vehicles:'+(me?.id??'guest'));
   const [vehicleId, setVehicleId] = useState('');
   const [car, setCar] = useState<VehicleValue>({ brand: '', model: '', year: '' });
-  const [description, setDescription] = useState(sym ? sym.name + '. ' : '');
+  const fromTrakbot = params.get('from') === 'trakbot';
+  const [description, setDescription] = useState(() => fromTrakbot ? readTrakbotConsultation(me?.id) : sym ? sym.name + '. ' : '');
   const [agree, setAgree] = useState(false);
-  useEffect(() => { if (vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id); }, [vehicles.data]); // eslint-disable-line
+  useEffect(() => { if (fromTrakbot) clearTrakbotConsultation(); }, [fromTrakbot]);
+  useEffect(() => { if (!fromTrakbot && vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id); }, [vehicles.data]); // eslint-disable-line
   const [tried, setTried] = useState(false);
   const consultMethod = pricing?.payments?.online ? 'online' : pricing?.payments?.invoice ? 'invoice'
     : pricing?.payments?.cash ? 'cash' : null;
@@ -397,6 +400,7 @@ function ConsultForAccount() {
         <div className="banner good"><span>Если в течение {c.backHours} часов понадобится выезд — к этому или другому мастеру, — <b>{rub(c.backDiscount)} вернутся скидкой</b> на него.</span></div>
       </div>
 
+      {fromTrakbot && <div className="banner"><span>Проверьте перенесённый вопрос и выберите именно ту машину, о которой спрашивали. Ничего не отправлено автоматически.</span></div>}
       <Step n={1} id="f-car" title="Машина" req done={needC.car} missing={tried && !needC.car}>
         {vehicles.data?.length ? (
           <select className="field" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>

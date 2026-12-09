@@ -124,6 +124,17 @@ try{
   if(await page.getByText('Тестовый адрес A').count())
     throw Error('Private address from A remained visible in B');
 
+  // Offline event immediately marks cached address and disables delivery writes.
+  await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+  await page.getByText(/Адрес и статус на момент последней загрузки/).waitFor();
+  if(await page.getByRole('link',{name:'Открыть навигацию к получателю'}).count())
+    throw Error('Stale address still offers navigation');
+  if(!await page.getByRole('button',{name:'Проверить код вручения'}).isDisabled())
+    throw Error('Offline delivery write enabled');
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await pending('/api/courier/jobs/B',2);
+  await respond('/api/courier/jobs/B',1,makeJob('B',222));
+  await page.getByRole('link',{name:'Открыть навигацию к получателю'}).waitFor();
   // A stale refresh failure must hide cached delivery details until retry.
   await change('delivery','C');
   await pending('/api/courier/jobs/C',1);
@@ -151,6 +162,9 @@ try{
   await pending('/api/courier/jobs/cancelled',1);
   await respond('/api/courier/jobs/cancelled',0,makeJob('cancelled',334,'cancelled'));
   await page.getByText('Доставка отменена',{exact:true}).waitFor();
+  if(await page.locator('.courier-progress').getByText('Вручено',{exact:true}).count())
+    throw Error('Cancelled delivery advertises future receipt');
+  await page.locator('.courier-progress').getByText('Отменено',{exact:true}).waitFor();
   if(await page.getByRole('link',{name:'Открыть навигацию к получателю'}).count())
     throw Error('Cancelled delivery still offers navigation');
   await page.setViewportSize({width:390,height:844});

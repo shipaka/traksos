@@ -90,7 +90,7 @@ try {
   check(await messages.isDisabled(),'Chat could send before private history is known');
   await finish('GET',H,0,'resolve',response([bot('bot-A','SECRET-TRAKBOT-OWNER-A')],true));
   await page.getByText('SECRET-TRAKBOT-OWNER-A').waitFor();
-  await page.getByRole('checkbox').check();
+  await page.getByRole('checkbox',{name:/Разрешаю/}).check();
   await page.getByRole('textbox',{name:'Марка'}).fill('SECRET-VEHICLE-A');
   await messages.fill('Диагностика А');
   await page.getByRole('button',{name:'Отправить'}).click();
@@ -104,7 +104,7 @@ try {
   // New chat must clear old vehicle input even if it is not rendered as text.
   check(await page.getByRole('textbox',{name:'Марка'}).inputValue()==='',
     'Old vehicle metadata was inherited by account B');
-  check(await page.getByRole('checkbox').count()===0,
+  check(await page.getByRole('checkbox',{name:/Разрешаю/}).count()===0,
     'Old AI consent was inherited by account B');
   check(await messages.isDisabled(),'Account B can send before loading B history');
   await finish('POST',A,0,'resolve',{
@@ -119,11 +119,11 @@ try {
   await wait('GET',H,3);
   await finish('GET',H,2,'resolve',response([bot('bot-B','PRIVATE-TRAKBOT-OWNER-B')],true));
   await page.getByText('PRIVATE-TRAKBOT-OWNER-B').waitFor();
-  check(!await page.getByRole('checkbox').isChecked(),
+  check(!await page.getByRole('checkbox',{name:/Разрешаю/}).isChecked(),
     'Account B inherited account A external AI processing consent');
 
-  // POST can commit before transport timeout. The UI reconciles while keeping
-  // the original draft, and never silently posts the same body twice.
+  // POST can commit before transport timeout. An observed new matching pair
+  // clears the draft and never silently posts the same body twice.
   await messages.fill('Вопрос Б');
   await page.getByRole('button',{name:'Отправить'}).click();
   await wait('POST',A,2);
@@ -138,7 +138,8 @@ try {
     human('human-B','Вопрос Б'),bot('bot-B2','CONFIRMED-ANSWER-B'),
   ]));
   await page.getByText('CONFIRMED-ANSWER-B').waitFor();
-  check(await messages.inputValue()==='Вопрос Б','Timeout erased the unsent draft');
+  await page.getByText('В истории появился такой же вопрос и ответ.',{exact:false}).waitFor();
+  check(await messages.inputValue()==='','Observed matching pair left a duplicate-ready draft');
   check(await count('POST',A)===2,'POST silently retried after uncertain timeout');
 
   // Deletion is also isolated: a late DELETE from B cannot clear account C.
@@ -167,7 +168,7 @@ try {
   await finish('GET',H,5,'resolve',response([savedAction]));
   const consult=page.getByRole('link',{name:'Связаться с мастером'});
   await consult.waitFor();
-  check(await consult.getAttribute('href')==='#/new/consult','Consultation points to the wrong form');
+  check(await consult.getAttribute('href')==='#/new/consult?from=trakbot','Consultation points to the wrong form');
   await page.evaluate(()=>window.__setBotScreen('chat'));
   await wait('GET',H,7);
   await finish('GET',H,6,'resolve',response([savedAction]));

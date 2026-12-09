@@ -173,6 +173,17 @@ test('planned visit learning explains preliminary price without changing the con
     assert.doesNotMatch(contractEconomyAnnex(defaultSettings,audience),/закрытом пилоте плановых выездов/);
 });
 
+test('settings editor explanation does not grant moderator rights or amend published annexes',()=>{
+  const admin=financeGuide(defaultSettings,'admin').paragraphs.find(x=>x.title==='Сохранение параметра');
+  assert.ok(admin);
+  assert.match(admin.text,/только изменённое поле/);
+  assert.match(admin.text,/последнее сохранение/);
+  assert.match(admin.text,/не публикует оферту и не получает согласия/);
+  assert.equal(financeGuide(defaultSettings,'moderator').paragraphs.find(x=>x.title==='Сохранение параметра'),undefined);
+  for(const audience of ['client','performer','insurer','inspection'] as const)
+    assert.doesNotMatch(contractEconomyAnnex(defaultSettings,audience),/Сохранение параметра|последнее сохранение/);
+});
+
 
 test('payment review guidance distinguishes a pending refund from returned funds',()=>{
   for(const role of ['owner','driver'] as const){

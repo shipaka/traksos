@@ -172,8 +172,12 @@ export class WarrantyClaimsService {
       performerPosition:c.performer_position,performerExplanation:c.performer_explanation,
       decision:c.decision,decisionNote:c.decision_note,decidedAt:c.decided_at,
       appealedAt:c.appealed_at,appealCount:c.appeal_count,
+      canReview:isStaff(user)&&![c.client_id,c.filed_by,c.performer_id].includes(user.id)&&['submitted','appealed','reviewing'].includes(c.status),
+      canDecide:isStaff(user)&&![c.client_id,c.filed_by,c.performer_id].includes(user.id)&&['submitted','appealed','reviewing'].includes(c.status)&&!(c.appeal_count>0&&c.decided_by===user.id),
       fulfilment:'not_started', // no payment or rework can be executed here
-      events:events.map(e=>({actorId:e.actor_id,event:e.event,data:e.data,createdAt:e.created_at})),
+      events:events.map(e=>({actorId:e.actor_id,event:e.event,data:e.data,createdAt:e.created_at,
+        actorRole:[c.client_id,c.filed_by].includes(e.actor_id)?'customer':e.actor_id===c.performer_id?'performer':
+          ['review_started','decision_recorded'].includes(e.event)?'staff':'participant'})),
       createdAt:c.created_at,updatedAt:c.updated_at,
     };
   }
