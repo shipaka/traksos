@@ -169,7 +169,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </label>}
       <div className="grid2">
         <label className="stack"><b>Раздел техники</b>
-          <select className="field" value={kind} onChange={e=>{const next=e.target.value as typeof kind;setKind(next);setSystem('');if(next!==kind&&next!=='all'&&(kind!=='all'||chosen&&next!=='truck'))clearVehicle();}}>
+          <select className="field" value={kind} onChange={e=>{const next=e.target.value as typeof kind;setKind(next);setSystem('');if(next!==kind&&next!=='all'&&(kind!=='all'||next==='component'||!!selectedMake&&next==='trailer'||chosen&&next!=='truck'))clearVehicle();}}>
             {Object.entries(KIND_LABELS).map(([v,n])=><option key={v} value={v}>{n}</option>)}
           </select>
         </label>
