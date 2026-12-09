@@ -429,3 +429,22 @@ test('support queue course prioritizes the nearest first-response deadline for s
   assert.equal(step.choices[0].recommended,true);
   assert.match(step.choices[0].feedback,/не меняет правила эскалации/);
 });
+
+
+test('insurance lessons distinguish closed archive, protected documents and sent quote correction',()=>{
+  const scenario=allowedScenario('owner','insurance-docs');
+  assert.ok(scenario);
+  assert.equal(allowedScenario('insurer','insurance-docs')?.id,scenario.id);
+  assert.equal(allowedScenario('driver','insurance-docs'),null);
+  const recommended=(fragment:string)=>{
+    const step=scenario.steps.find(s=>s.situation.includes(fragment));
+    assert.ok(step,fragment);
+    const choice=step.choices.find(c=>c.recommended);
+    assert.ok(choice,fragment);
+    return choice;
+  };
+  assert.match(recommended('Нужен документ').label,/защищённый способ передачи/);
+  assert.match(recommended('Нужен документ').feedback,/Вложения заявителя пока не поддерживаются/);
+  assert.match(recommended('отменено или отклонено').label,/архив без изменений/);
+  assert.match(recommended('уже отправлено предложение').feedback,/не создаёт оплату/);
+});
