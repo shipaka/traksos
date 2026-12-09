@@ -174,7 +174,7 @@ function Editor({vehicleId,token,previous,confirmationOnly=false,close,saved}:{
     try{
       const result:MutationResult=await transport.write(request);
       if(!live())return;
-      if(!defectReceiptMatches(result,vehicleId,previous,confirmationOnly)){
+      if(!defectReceiptMatches(result,vehicleId,previous,confirmationOnly,request)){
         setError('Сервер не подтвердил ожидаемую редакцию ведомости. Повторите только тот же запрос для безопасной сверки.');
         return;
       }
