@@ -21,6 +21,8 @@ const LABELS: Record<string, string> = {
   retry: 'Поиск исполнителя запущен повторно',
   performer_dropped: 'Исполнитель отказался от выезда',
   no_performer: 'Исполнитель не найден',
+  resolved_complete: 'Площадка приняла решение о завершении заявки',
+  resolved_cancel: 'Площадка приняла решение об отмене заявки',
   emergency_work_submitted: 'Исполнитель передал работу на согласование',
   emergency_disputed: 'Открыто разбирательство по аварийной сдаче',
   emergency_client_accepted: 'Клиент подтвердил аварийную сдачу',
