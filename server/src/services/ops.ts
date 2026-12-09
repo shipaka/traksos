@@ -185,7 +185,7 @@ export class OpsService {
           where id<>$1 and enabled and starts_at<$3 and ends_at>$2
             and (service=$4 or service is null or $4::text is null) limit 1`,
           [id,campaign.starts_at,campaign.ends_at,campaign.service]);
-        if(clash)throw bad('campaign_overlap','Временные интервалы акций пересекаются');
+        if(clash)throw bad('campaign_overlap','Временные интервалы акций пересекаются. Конфликтующая акция: '+clash.id);
         if(new Date(campaign.ends_at)<=this.now())throw bad('expired','Истёкшую акцию включать нельзя');
       }
       const row=await q.one<any>(`update commission_campaigns set enabled=$2,updated_at=now()
@@ -277,7 +277,7 @@ export class OpsService {
         const clash=await q.one<{id:string}>(`select id from commission_campaigns
           where enabled and starts_at<$2 and ends_at>$1 and
           (service=$3 or service is null or $3::text is null) limit 1`,[start,end,p.service??null]);
-        if(clash)throw bad('campaign_overlap','На это время уже назначена акция по комиссии');
+        if(clash)throw bad('campaign_overlap','На это время уже назначена акция по комиссии. Конфликтующая акция: '+clash.id);
       }
       const row=await q.one<any>(`insert into commission_campaigns(service,commission_pct,starts_at,ends_at,enabled,reason,created_by)
         values($1,$2,$3,$4,$5,$6,$7) returning id,service,commission_pct::float as commission_pct,starts_at,ends_at,enabled,reason`,
