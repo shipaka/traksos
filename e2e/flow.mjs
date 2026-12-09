@@ -326,13 +326,15 @@ await k.getByText(/К оплате:/).waitFor({ timeout: 10000 });
 await shot(k, '09-client-confirm');
 await k.getByRole('button', { name: /Подтверждаю/ }).click();
 await k.getByText('Как отработал мастер?').waitFor({ timeout: 10000 });
-await k.getByRole('button', { name: '5 из 5' }).click();
+await k.getByRole('radio', { name: '5 из 5' }).click();
+await k.getByRole('radio', { name: '5 из 5', checked: true }).waitFor();
 await k.getByRole('button', { name: 'Приехал быстро' }).click();
 await k.getByRole('button', { name: 'Оставить отзыв' }).click();
 await k.getByText('Спасибо за отзыв').waitFor();
 await shot(k, '10-client-done');
 await m.getByText('Как прошло с клиентом?').waitFor({ timeout: 10000 });
-await m.getByRole('button', { name: '4 из 5' }).click();
+await m.getByRole('radio', { name: '4 из 5' }).click();
+await m.getByRole('radio', { name: '4 из 5', checked: true }).waitFor();
 await m.getByRole('button', { name: 'Оставить отзыв' }).click();
 await m.goto(BASE + '/#/work');
 // Finance reports actual confirmed payout and only displays historical debt when present.
