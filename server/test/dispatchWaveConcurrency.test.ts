@@ -47,7 +47,7 @@ test('concurrent dispatch ticks claim capacity and one auction wave; cancellatio
     await Promise.all(Array.from({length:12},()=>t.app.auction.start(id)));
     assert.equal(await count('auction_started'),waveBefore+1);
     assert.equal((await rows()).filter(x=>x.status==='bidding').length,4);
-    // A valid SOS offer may cross the deadline while its transaction
+    // A legacy non-SOS automatic offer may cross the deadline while its transaction
     // waits for a performer lock; the locked wave must reject the late bid.
     const shortDeadline=new Date(t.clock.now().getTime()+1000);
     await t.db.query("update orders set auto_pick=true,auction_until=$2 where id=$1",[id,shortDeadline]);
