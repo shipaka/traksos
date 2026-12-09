@@ -213,6 +213,7 @@ jobs:
           SHOTS_DIR=e2e/shots/premium-unified-client node e2e/premium-unified-client.mjs
           node e2e/flow.mjs e2e/shots
           node e2e/sos-regional-pricing.mjs e2e/shots
+          node e2e/sos-planned-entry.mjs
           node e2e/archived-order-chat.mjs e2e/shots
           node e2e/client-order-sections.mjs e2e/shots
           # Verified production private-read hook, real customer account-switch UI and order chat.

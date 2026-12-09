@@ -291,9 +291,20 @@ function SosForAccount({userId}:{userId?:string}) {
         </section>
       )}
       <div className="client-sos-secondary"><span>Не знаете, кто нужен?</span><a href="#/new/consult">Консультация по телефону ›</a></div>
+      {userId && <SosPlanningEntry />}
       <MyPlace userId={userId} />
     </main>
   );
+}
+
+function SosPlanningEntry() {
+  const {me}=useMe();
+  const enabled=(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true;
+  return <div className="client-sos-secondary">
+    <span>Нужен выезд не сейчас?</span>
+    {enabled ? <a href="#/orders/calendar">Открыть предварительное планирование ›</a>
+      : <span>Запись мастера на время пока недоступна.</span>}
+  </div>;
 }
 
 /** Device GPS is informational; only a confirmed truck address transfers to an order. */
@@ -736,7 +747,7 @@ function NewOrderForAccount({service}:{service:string}) {
     tow: !isTow || destination.trim().length >= 3,
   };
   const missing = [
-    plannedTime && { id: 'f-site', name: 'выберите «Сейчас»: запись на время пока недоступна' },
+    plannedTime && { id: 'f-site', name: sos ? 'подтвердите переход на срочный вызов' : 'выберите «Сейчас»: запись на время пока недоступна' },
     !isConsult && !regionId && { id: 'f-where', name: 'регион' },
     !isConsult && regionId !== 'other' && !zoneId && { id: 'f-where', name: 'тарифная зона' },
     !isConsult && regionId === 'other' && { id: 'f-where', name: 'индивидуальное согласование региона' },
@@ -964,12 +975,21 @@ function NewOrderForAccount({service}:{service:string}) {
             <button key={k} type="button" className="seg" style={{ fontSize: 13 }} aria-pressed={(site.state ?? 'free') === k} onClick={() => setSite({ ...site, state: k })}>{n}</button>
           ))}</div>
           {site.state && site.state !== 'free' && <span className="note">Мастеру придётся работать параллельно — это может стоить дороже, он скажет сумму до начала.</span>}
+          {sos ? <>
+            <span className="label">Когда</span>
+            {!plannedTime && <span className="note">Сейчас · срочный вызов. Выезд на другое время оформляется отдельно.</span>}
+            {plannedTime && <div className="banner warn" role="alert">
+              В черновике указано другое время. Заявка не будет отправлена как срочная без вашего решения.
+              <button type="button" className="btn ghost small" onClick={() => {setSite({...site,when:'now',time:undefined});setAgree(false);}}>Перейти на срочный вызов</button>
+            </div>}
+          </> : <>
           <span className="label">Когда</span>
           <div className="grid3">{([['now', 'Сейчас'], ['today', 'Сегодня'], ['tomorrow', 'Завтра']] as const).map(([k, n]) => (
             <button key={k} type="button" className="seg" aria-pressed={(site.when ?? 'now') === k} onClick={() => { setSite({ ...site, when: k, time: k === 'now' ? undefined : site.time }); setAgree(false); }}>{n}</button>
           ))}</div>
           {site.when && site.when !== 'now' && <input className="field" placeholder="Примерно к … (например, 14:00)" value={site.time ?? ''} onChange={(e) => { setSite({ ...site, time: e.target.value }); setAgree(false); }} />}
           {plannedTime && <div role="alert" className="banner warn">Запись на время пока недоступна. Заявка не будет отправлена и оплата не начнётся. Для помощи сейчас выберите «Сейчас»; для будущей записи можно сохранить черновик на устройстве. {(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true&&<a className="btn ghost small" href="#/orders/calendar">Открыть предварительное планирование</a>}</div>}
+          </>}
         </Step>
       )}
 
