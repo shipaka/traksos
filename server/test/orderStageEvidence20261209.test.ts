@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stageEvidence,clientConfirmed,validAdminReason,needsCompletionTimestamp} from '../../web/src/screens/orderStageEvidence20261209.ts';
+import {stageEvidence,clientConfirmed,adminResolved,validAdminReason,needsCompletionTimestamp} from '../../web/src/screens/orderStageEvidence20261209.ts';
 const e=(type:string,min=0)=>({type,created_at:new Date(Date.UTC(2026,11,9,0,min)).toISOString()});
 test('29-07: missing events do not turn terminal status into seven completed stages',()=>{
   assert.equal(stageEvidence([e('created')]).size,0);
@@ -26,4 +26,12 @@ test('29-18: no cash collection claim without actual customer approval',()=>{
 test('29-03: blank cancellation explanation is invalid',()=>{
   for(const input of ['','   ',' a ','\n\t'])assert.equal(validAdminReason(input),false);
   assert.equal(validAdminReason('  Причина  '),true);
+});
+
+test('An administrative decision is neither customer confirmation nor proof of money received',()=>{
+  assert.equal(adminResolved('completed',[e('resolved_complete')]),true);
+  assert.equal(clientConfirmed('completed',[e('resolved_complete')]),false);
+  assert.equal(clientConfirmed('completed',[e('amount_confirmed'),e('resolved_complete',1)]),false);
+  assert.equal(adminResolved('completed',[e('resolved_complete'),e('amount_confirmed',1)]),false);
+  assert.equal(adminResolved('cancelled',[e('resolved_complete')]),false);
 });
