@@ -437,7 +437,7 @@ function MoneySectionForUser() {
     <main>
       <Back to="work/me" label="Профиль" />
       <div><h1>Финансы</h1><div className="sub">Каждое движение денег — с причиной и заявкой. Непонятно — задайте вопрос прямо по операции.</div></div>
-      {!balance.data ? <Loading error={balance.error} /> : (
+      {balance.error ? <div className="stack" role="alert"><Loading error={balance.error}/><button type="button" className="btn ghost small" onClick={()=>void balance.reload()}>Повторить загрузку баланса</button></div> : !balance.data ? <Loading /> : (
         <div className="card">
           <div className="sum total"><span>К выплате</span><span>{rub(balance.data.to_pay)}</span></div>
           <div className="sum"><span>Уже выплачено</span><span>{rub(balance.data.paid)}</span></div>
@@ -454,7 +454,7 @@ function MoneySectionForUser() {
       {(me?.roles.includes('master') || me?.roles.includes('tow')) && <PerformerPeriodFinance />}
       <PointsPref />
       <span className="label">Операции</span>
-      {!ledger.data ? <Loading error={ledger.error} /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
+      {ledger.error ? <div className="stack" role="alert"><Loading error={ledger.error}/><button type="button" className="btn ghost small" onClick={()=>void ledger.reload()}>Повторить загрузку операций</button></div> : !ledger.data ? <Loading /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
         <div className="stack">
           {ledger.data.map((e: any) => {
             const [title, hint] = KIND[e.kind] ?? [e.kind, ''];

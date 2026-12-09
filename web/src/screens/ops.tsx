@@ -265,6 +265,11 @@ function AdminWorkerCommunications({userId}:{userId:string}){
   const [promoFrom,setPromoFrom]=useState(dateInput(Date.now()+60_000));
   const [promoTo,setPromoTo]=useState(dateInput(Date.now()+3_600_000));
   const [reason,setReason]=useState('');
+  const [campaignFilter,setCampaignFilter]=useState('all');
+  const [campaignPage,setCampaignPage]=useState(1);
+  const filteredCampaigns=(campaigns.data??[]).filter(x=>campaignFilter==='all'||(campaignFilter==='disabled'?!x.enabled:x.enabled&&campaignWindow(x)===campaignFilter));
+  const campaignPages=Math.max(1,Math.ceil(filteredCampaigns.length/20));
+  const visibleCampaignPage=Math.min(campaignPage,campaignPages);
   const {busy,run}=useAction();
   const announcementDatesOk=validMskWindow(from,to,90) &&
     // Saved drafts can have old dates for historical audit, but a new
@@ -360,8 +365,13 @@ function AdminWorkerCommunications({userId}:{userId:string}){
     </div>
     <div className="card stack">
       <b>Акции комиссии (история)</b>
+      <p className="note">Последние 100 записей по дате создания; это не весь реестр. Фильтр применяется к загруженным записям.</p>
+      <label>Статус акции<select className="field" value={campaignFilter} onChange={e=>{setCampaignFilter(e.target.value);setCampaignPage(1);}}>
+        <option value="all">Все загруженные</option><option value="active">Действующие</option><option value="scheduled">Запланированные</option><option value="expired">Завершившиеся</option><option value="disabled">Отключённые</option>
+      </select></label>
+      <button type="button" className="btn ghost small" onClick={()=>void campaigns.reload()}>Обновить историю акций</button>
       {!campaigns.data?<div className="stack"><Loading error={campaigns.error}/>{campaigns.error&&
-        <button type="button" className="btn ghost small" onClick={()=>{void campaigns.reload();}}>Повторить загрузку акций</button>}</div>:campaigns.data.length===0?<span className="note">Акций пока нет</span>:campaigns.data.map((x:any)=>
+        <button type="button" className="btn ghost small" onClick={()=>{void campaigns.reload();}}>Повторить загрузку акций</button>}</div>:campaigns.data.length===0?<span className="note">Акций пока нет</span>:filteredCampaigns.length===0?<span className="note">В загруженной истории нет акций с выбранным статусом.</span>:filteredCampaigns.slice((visibleCampaignPage-1)*20,visibleCampaignPage*20).map((x:any)=>
         <div key={x.id} className="list-item stack">
           <b>{x.commission_pct}% · {x.service?(SERVICES[x.service]?.name??x.service):'Все выездные услуги'}</b>
           <span className="note">{mskTime(x.starts_at)} — {mskTime(x.ends_at)} · {x.enabled?'включена':'выключена'} · {({
@@ -370,7 +380,7 @@ function AdminWorkerCommunications({userId}:{userId:string}){
            } as Record<string,string>)[campaignWindow(x)]}</span>
            {!x.enabled && campaignWindow(x)==='expired' &&
              <span className="note">Истёкшую акцию нельзя включить. Для нового периода создайте новую.</span>}
-          <span className="note">{x.reason}</span>
+          <span className="note">{x.reason} · ID {x.id}</span>
           <button className="btn ghost small" disabled={busy||(!x.enabled&&['expired','invalid'].includes(campaignWindow(x)))} onClick={async()=>{
             if(!window.confirm(x.enabled?'Отключить акцию для новых заявок? Уже созданные заявки сохранят свою ставку.':'Включить акцию для новых заявок?'))return;
             const r=await run(()=>put('/api/admin/commission-campaigns/'+x.id+'/status',{enabled:!x.enabled}),
@@ -378,6 +388,11 @@ function AdminWorkerCommunications({userId}:{userId:string}){
             if(r)campaigns.reload();
           }}>{x.enabled?'Остановить акцию':'Включить акцию'}</button>
         </div>)}
+      {campaigns.data&&campaignPages>1&&<div className="row" role="group" aria-label="Страницы истории акций">
+        <button type="button" className="btn ghost small" disabled={visibleCampaignPage===1} onClick={()=>setCampaignPage(visibleCampaignPage-1)}>Предыдущая</button>
+        <span>Страница {visibleCampaignPage} из {campaignPages}</span>
+        <button type="button" className="btn ghost small" disabled={visibleCampaignPage===campaignPages} onClick={()=>setCampaignPage(visibleCampaignPage+1)}>Следующая</button>
+      </div>}
     </div>
   </div>;
 }
