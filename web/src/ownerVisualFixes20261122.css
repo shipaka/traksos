@@ -1638,3 +1638,11 @@ html.traksos-native .guest-app .auth-desktop-layout:not(.tr-auth-panel){
  .guest-app.guest-home .owner20-home .owner20-bottom > .owner20-bottom-club{background-position:center,center,72% 50%!important}
  .guest-app.guest-home .owner20-home #public-services:focus-visible{outline:2px solid #ff9d58;outline-offset:3px}
 }
+
+@media(min-width:900px){
+ .guest-app.guest-home .owner20-home .owner20-compact-menu .owner20-compact-services{
+   color:inherit;background:transparent;border:0;text-align:left;font:inherit;padding:8px 9px;border-radius:7px;cursor:pointer;
+ }
+ .guest-app.guest-home .owner20-home .owner20-compact-menu .owner20-compact-services:hover{background:#1a3642}
+ .guest-app.guest-home .owner20-home .owner20-compact-menu .owner20-compact-services:focus-visible{outline:2px solid #ff9d58}
+}
