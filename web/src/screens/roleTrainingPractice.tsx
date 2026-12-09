@@ -7,11 +7,11 @@ import { trainingRole } from './training.tsx';
 type Step = { title: string; explanation: string; action: string; result: string; warning?: string };
 type Scenario = { title: string; introduction: string; steps: Step[] };
 const scenarios: Record<string, Scenario> = {
-  owner: { title: 'Владелец — помощь грузовику', introduction: 'Тестовая Scania встала у КАД. Водитель просит помощь, владелец согласует расходы.', steps: [
+  owner: { title: 'Клиент — помощь грузовику', introduction: 'Тестовая Scania встала у КАД. Пройдите пример заказа; согласование водителя — дополнительный шаг для автопарка.', steps: [
     {title:'Машина',explanation:'Укажите транспорт, чтобы подобрать нужного мастера.',action:'Выбрать Scania (пример)',result:'Машина выбрана.'},
     {title:'Заявка',explanation:'Опишите неисправность и проверьте геолокацию.',action:'Подготовить тестовую заявку',result:'Заявка подготовлена, реальным исполнителям не отправлена.'},
     {title:'Цена',explanation:'Перед заказом показаны цена работы, комиссия и итог. Пример: работа 10 000 ₽, реальный итог берётся из согласованной сметы.',action:'Проверить стоимость (пример)',result:'Цена просмотрена. Никаких денег не списано.'},
-    {title:'Согласование',explanation:'Водитель превышает лимит. Согласие даёт владелец.',action:'Одобрить в тренажёре',result:'Учебный лимит подтверждён.'},
+    {title:'Согласование',explanation:'Если заказ сделан водителем парка и превышает лимит, его согласует владелец. Частному клиенту отдельное согласование владельца не требуется.',action:'Продолжить пример',result:'Условный шаг согласования просмотрен.'},
     {title:'Продолжение',explanation:'Мастер советует СТО. Это новый заказ с отдельной ценой, а не доплата к прежнему.',action:'Согласовать новый этап в тренажёре',result:'Учебное продолжение согласовано отдельно.'},
     {title:'Результат',explanation:'Сверьте выполненное и документы.',action:'Завершить учебный кейс',result:'Практика завершена; настоящий заказ не создан.'},
   ]},
@@ -88,14 +88,14 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
   const scene = scenarios[role];
   const [current, setCurrent] = useState(0);
   const [done, setDone] = useState(false);
-  useEffect(() => { setCurrent(0); setDone(false); }, [role]);
+  useEffect(() => { setCurrent(0); setDone(false); }, [role,me?.id]);
   const step = scene.steps[Math.min(current, scene.steps.length - 1)];
   const progress = done ? scene.steps.length : current;
   const advance = () => { if (current === scene.steps.length - 1) setDone(true); else setCurrent(n => n + 1); };
   return <main className="tr-training-page tr-training-practice">
     <a className="note" href={'#/training/' + role}>← Назад к обучению</a>
     <section className="tr-training-hero"><span className="label">TRAKSOS · ТРЕНИРОВКА</span>
-      <h1>{scene.title}</h1><p>{scene.introduction}</p></section>
+      <h1>Быстрый учебный пример: {scene.title}</h1><p>{scene.introduction}</p></section>
     <div className="banner" role="status"><b>ТЕСТОВЫЙ РЕЖИМ</b><span>Никаких заявок, уведомлений клиентам, платежей и изменений аккаунта. Все действия существуют только на этой странице.</span></div>
     <section className="tr-training-workspace">
       <div className="tr-training-progress"><div className="tr-training-progress-label"><strong>Учебный сценарий</strong><span>{progress} из {scene.steps.length} выполнено</span></div>
@@ -108,8 +108,8 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
         : <div className="tr-training-lesson"><span className="label">ШАГ {current+1}</span><h2>{step.title}</h2>
           <p className="tr-training-purpose">{step.explanation}</p>
           {step.warning && <p className="tr-training-caution">{step.warning}</p>}
-          <div className="tr-training-instruction"><strong>Результат после действия</strong><p>{step.result}</p></div>
-          <button className="btn" type="button" onClick={advance}>{step.action}</button>
+          <div className="tr-training-instruction"><strong>Что произойдёт после нажатия</strong><p>{step.result}</p><small className="note">Этот шаг ещё не выполнен.</small></div>
+          <div className="row"><button className="btn ghost" type="button" disabled={current===0} onClick={()=>setCurrent(n=>Math.max(0,n-1))}>Предыдущий шаг</button><button className="btn" type="button" onClick={advance}>{step.action}</button></div>
         </div>}
       <nav className="tr-training-step-links" aria-label="Маршрут практики">
         {scene.steps.map((s,i)=><span key={s.title} className={i===current&&!done?'active':''}>{i+1}. {s.title}</span>)}
