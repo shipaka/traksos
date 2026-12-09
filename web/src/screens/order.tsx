@@ -126,7 +126,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
       {d.status === 'no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} onDone={o.reload} />}
 
-      {d.performer && !isPerformer && <PerformerCard p={d.performer} pos={perfPos} consult={isConsult} to={d.lat != null ? { lat: d.lat, lng: d.lng } : null} moving={['accepted', 'en_route'].includes(d.status)} lateMinutes={d.lateMinutes} />}
+      {d.performer && !isPerformer && <PerformerCard p={d.performer} pos={perfPos} consult={isConsult} terminal={['completed','cancelled','no_performer'].includes(d.status)} to={d.lat != null ? { lat: d.lat, lng: d.lng } : null} moving={['accepted', 'en_route'].includes(d.status)} lateMinutes={d.lateMinutes} />}
       {isPerformer && <ClientCard d={d} />}
       {d.service === 'tow' && !isPerformer && d.you !== 'candidate' && d.destination && <TowInfo d={d} />}
 
@@ -171,7 +171,7 @@ function OrderForSession({id,initialTab,userId}:{
       <OrderContinuations order={d} />
       <EcuOrderPanel order={d} />
       <OrderPhotoGallery orderId={id}/>
-      {d.status === 'completed' && <Review id={id} you={d.you} />}
+      {d.status === 'completed' && <Review key={id+':'+d.you} id={id} you={d.you} />}
 
       {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} /></section>}
       </>}
@@ -356,9 +356,9 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
   </section>;
 }
 
-function PerformerCard({p,pos,consult,to,moving,lateMinutes}:{
+function PerformerCard({p,pos,consult,to,moving,lateMinutes,terminal}:{
   p:any;pos:PerformerLocationEvent|null;consult?:boolean;
-  to?:{lat:number;lng:number}|null;moving?:boolean;lateMinutes?:number;
+  to?:{lat:number;lng:number}|null;moving?:boolean;lateMinutes?:number;terminal?:boolean;
 }){
   const [,refreshClock]=useState(0);
   const synthetic=String(p.id??'').startsWith('demo-');
@@ -381,7 +381,7 @@ function PerformerCard({p,pos,consult,to,moving,lateMinutes}:{
       <b>{p.name??'Исполнитель'}</b>
       <span className="pill">{p.rating?`★ ${p.rating.toFixed(1)} · ${p.rating_count}`:'Новый мастер'}</span>
     </div>
-    {p.car&&!consult&&<span className="note">Приедет на: {p.car.brand}{p.car.color?`, ${p.car.color}`:''}, {p.car.plate}</span>}
+    {p.car&&!consult&&!terminal&&<span className="note">Приедет на: {p.car.brand}{p.car.color?`, ${p.car.color}`:''}, {p.car.plate}</span>}
     {!consult&&moving&&<div className="roadside-tracking-status">
       <span aria-hidden="true">{fresh?'●':'○'}</span>
       <b>{synthetic?'Демонстрационная GPS-точка':fresh?'GPS исполнителя обновлялся недавно':at?'Последняя GPS-точка не подтверждена сейчас':'Ждём геолокацию исполнителя'}</b>
@@ -1175,6 +1175,10 @@ function Review({ id, you }: { id: string; you: string }) {
   const [contest, setContest] = useState(false);
   const [why, setWhy] = useState('');
   if (you === 'admin' || you === 'candidate') return null;
+  if (rv.error || !rv.data) return <div className="card stack" role={rv.error?'alert':'status'}>
+    <span>{rv.error?'Не удалось проверить существующий отзыв. Отправка пока недоступна.':'Проверяем отзывы…'}</span>
+    {rv.error&&<button type="button" className="btn ghost small" onClick={()=>void rv.reload()}>Повторить загрузку отзывов</button>}
+  </div>;
   const all: string[] = pricing.data?.reviewTags?.[you === 'performer' ? 'aboutClient' : 'aboutPerformer'] ?? [];
   const w = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
   if (rv.data?.mine) return (
@@ -1198,16 +1202,16 @@ function Review({ id, you }: { id: string; you: string }) {
   return (
     <div className="card">
       <b>{you === 'performer' ? 'Как прошло с клиентом?' : 'Как отработал мастер?'}</b>
-      <div className="stars">
-        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars >= n} onClick={() => setStars(n)}>★</button>)}
+      <div className="stars" role="radiogroup" aria-label="Оценка от 1 до 5">
+        {[1, 2, 3, 4, 5].map((n) => <button type="button" key={n} role="radio" aria-label={`${n} из 5`} aria-checked={stars === n} className={stars>=n?'selected':''} tabIndex={n===(stars||1)?0:-1} onClick={() => setStars(n)} onKeyDown={e=>{let next=n;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=n===5?1:n+1;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=n===1?5:n-1;else if(e.key==='Home')next=1;else if(e.key==='End')next=5;else return;e.preventDefault();setStars(next);(e.currentTarget.parentElement?.children[next-1] as HTMLElement|undefined)?.focus();}}>★</button>)}
       </div>
       <div className="row">{all.map((t) => (
         <button key={t} className="chip" aria-pressed={tags.includes(t)} onClick={() => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}>{t}</button>
       ))}</div>
-      <textarea className="field" placeholder="Пара слов · по желанию" value={text} onChange={(e) => setText(e.target.value)} />
+      <label className="stack">Комментарий к отзыву<textarea className="field" placeholder="Пара слов · по желанию" maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} /><span className="note">{text.length} / 1000</span></label>
       {rv.data && <div className="banner col"><span className="note">Вес вашего отзыва — <b>{w(rv.data.weight)}</b>: он зависит от вашего рейтинга{rv.data.myRating ? ` (★ ${rv.data.myRating.toFixed(1)})` : ''}: чем выше ваш рейтинг, тем больше весит отзыв. Пока у вас меньше трёх оценок, вес небольшой — так защищаемся от накруток.</span></div>}
       {you !== 'performer' && <WorksCheck id={id} />}
-      <button className="btn" disabled={busy || !stars} onClick={async () => {
+      <button className="btn" disabled={busy || !stars || text.length>1000 || sent} onClick={async () => {
         const r = await run(() => post(`/api/orders/${id}/review`, { stars, tags, text: text || undefined }), 'Спасибо за отзыв');
         if (r) setSent(true);
       }}>Оставить отзыв</button>
@@ -1221,14 +1225,17 @@ function WorksCheck({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [sent, setSent] = useState<string | null>(null);
+  const opener=useRef<HTMLButtonElement>(null),field=useRef<HTMLTextAreaElement>(null);
+  const restoreFocus=useRef(false);
+  useEffect(()=>{if(open)field.current?.focus();else if(restoreFocus.current){opener.current?.focus();restoreFocus.current=false;}},[open]);
   if (sent) return <a className="banner warn" href={`#/support/${sent}`} style={{ textDecoration: 'none', color: 'inherit' }}><span>Спор по работам открыт — модератор уточнит у вас и у мастера. Открыть обращение →</span></a>;
-  if (!open) return <button className="btn ghost" style={{ borderStyle: 'dashed' }} onClick={() => setOpen(true)}>Работы не совпадают с тем, что указал мастер</button>;
+  if (!open) return <button ref={opener} className="btn ghost" style={{ borderStyle: 'dashed' }} onClick={() => setOpen(true)}>Работы не совпадают с тем, что указал мастер</button>;
   return (
     <div className="card" style={{ background: 'var(--warn-soft)', borderColor: 'rgba(255,178,122,.45)' }}>
       <b>Что не так с работами?</b>
-      <textarea className="field" placeholder="Например: сделали ещё ремонт проводки, его нет в итоге мастера" value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea ref={field} aria-label="Что не так с работами" className="field" placeholder="Например: сделали ещё ремонт проводки, его нет в итоге мастера" value={text} onChange={(e) => setText(e.target.value)} />
       <div className="grid2">
-        <button className="btn ghost small" onClick={() => setOpen(false)}>Отмена</button>
+        <button className="btn ghost small" onClick={() => {restoreFocus.current=true;setOpen(false);}}>Отмена</button>
         <button className="btn small" disabled={busy || text.trim().length < 5} onClick={async () => {
           const r = await run(() => post('/api/support', { topic: 'Спор о работах', text, orderId: id }), 'Спор открыт');
           if (r) setSent(r.id);

@@ -116,7 +116,7 @@ select.field { appearance: none; }
 /* Звёзды */
 .stars { display: flex; justify-content: center; gap: 4px; }
 .stars button { width: 52px; height: 52px; border: 0; background: transparent; padding: 0; font-size: 34px; line-height: 1; color: var(--line-2); }
-.stars button[aria-pressed="true"] { color: var(--accent); }
+.stars button[aria-pressed="true"], .stars button.selected { color: var(--accent); }
 
 /* Нижняя панель */
 .tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100% - 32px); width: min(408px, calc(100% - 32px)); display: flex; gap: 4px; padding: 6px; border-radius: 20px; background: rgba(30,33,37,.94); border: 1px solid var(--line-2); backdrop-filter: blur(8px); z-index: 10; }

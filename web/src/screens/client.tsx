@@ -684,7 +684,7 @@ function NewOrderForAccount({service}:{service:string}) {
       } : undefined,
     }));
     if (!r) return;
-    clearNewOrderDraft();
+    if(me?.id)await clearNewOrderDraft(me.id,service);
     if (r.confirmationUrl) location.href = r.confirmationUrl;
     else go(`order/${r.order.id}`);
   }
@@ -692,6 +692,9 @@ function NewOrderForAccount({service}:{service:string}) {
   const [site, setSite] = useState<{ place?: string; pass?: string; meet?: string; state?: string; when?: string; time?: string }>({});
   const plannedTime = !isConsult && !isTow && (site.when === 'today' || site.when === 'tomorrow' || !!site.time?.trim());
   const [savedDraft,setSavedDraft]=useState<SavedNewOrderDraft|null>(null);
+  const [draftNotice,setDraftNotice]=useState('');
+  const draftDate=(when?:string)=>{const d=new Date();if(when==='tomorrow')d.setDate(d.getDate()+1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+  const validDraftTime=!(site.time??'').trim()||/^([01]\d|2[0-3]):[0-5]\d$/.test((site.time??'').trim());
   useEffect(()=>{
     let active=true;
     if(me?.id)void readNewOrderDraft(me.id,service).then(d=>{if(active)setSavedDraft(d)});
@@ -700,25 +703,41 @@ function NewOrderForAccount({service}:{service:string}) {
 
   async function saveDraftOnDevice(){
     if(!me?.id)return;
+    if(!validDraftTime){setDraftNotice('Введите корректное время в формате ЧЧ:ММ (00:00–23:59).');return;}
+    setDraftNotice('');
     const saved=await run(()=>saveNewOrderDraft(me.id,{
-      service,regionId,zoneId,tier,night,group,vehicleId,garageTrailerId,car,description,address,
+      service,regionId,zoneId,tier,night,group,verifiedOnly,plannedDate:site.when==='today'||site.when==='tomorrow'?draftDate(site.when):undefined,vehicleId,garageTrailerId,car,description,address,
       destination,cargo,loaded,driverOnSite,method,site,
       roadside,roadName,roadKm,roadDirection,roadSide,
-    }),'Черновик зашифрован и сохранён только на устройстве');
-    if(saved)setSavedDraft(saved);
+    },()=>window.confirm('На устройстве сохранён черновик другой услуги. Заменить его новым?')),null);
+    if(saved){setSavedDraft(saved);setDraftNotice('Черновик зашифрован и сохранён только на устройстве.');}
   }
   function restoreDraftFromDevice(){
     const d=savedDraft?.data;
     if(!d)return;
+    if(!window.confirm('Восстановить сохранённые поля? Текущие несохранённые изменения будут заменены.'))return;
+    setDraftNotice('');
+    setVerifiedOnly(d.verifiedOnly===true);
     setRegionId(d.regionId);setZoneId(d.zoneId);setTier(d.tier);
     setNight(d.night);setGroup(d.group);setVehicleId(d.vehicleId);setGarageTrailerId(d.garageTrailerId??'');
     setCar(d.car);setDescription(d.description);setAddress(d.address);
     setDestination(d.destination);setCargo(d.cargo);setLoaded(d.loaded);
-    setDriverOnSite(d.driverOnSite);setMethod(d.method);setSite(d.site??{});
+    setDriverOnSite(d.driverOnSite);setMethod(d.method);
+    const previousSite=d.site??{};
+    if((previousSite.when==='today'||previousSite.when==='tomorrow')&&d.plannedDate!==draftDate(previousSite.when)){
+      setSite({...previousSite,time:undefined});setDraftNotice(`Дата сохранённого намерения: ${d.plannedDate??'не зафиксирована'}. Заново подтвердите день и время; запись пока недоступна.`);
+    }else if(previousSite.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(previousSite.time.trim())){
+      setSite({...previousSite,time:undefined});setDraftNotice('Сохранённое время некорректно. Введите его заново.');
+    }else setSite(previousSite);
     setRoadside(d.roadside);setRoadName(d.roadName);setRoadKm(d.roadKm);
     setRoadDirection(d.roadDirection);setRoadSide(d.roadSide);
     clearGeo(); // Never treat old GPS as a current fix.
     setAgree(false);setEst(null);setTried(false);
+  }
+
+  async function deleteSavedDraft(){
+    if(!me?.id||!window.confirm('Удалить только локальную сохранённую копию? Текущие поля останутся.'))return;
+    await clearNewOrderDraft(me.id,service);setSavedDraft(await readNewOrderDraft(me.id,service));
   }
 
   const [tried, setTried] = useState(false);
@@ -753,11 +772,16 @@ function NewOrderForAccount({service}:{service:string}) {
     <div className="banner warn">{pricing.error ?? 'Проверяем тарифы и тарифные зоны. Без связи отправка новой заявки недоступна.'}</div>
     {pricing.error&&<button type="button" className="btn ghost small"
       onClick={()=>{void pricing.reload();}}>Повторить проверку тарифа</button>}
-    {savedDraft && <div className="card stack">
-      <b>Ваш локальный черновик сохранён</b>
-      <span className="note">Сохранён {fmtTime(new Date(savedDraft.savedAt).toISOString())}. Описание: {savedDraft.data.description.slice(0,180)||'не указано'}</span>
-      <span className="note">Дождитесь проверки тарифа при восстановлении соединения. Черновик никогда не отправится без вашего нажатия.</span>
-    </div>}
+    <div className="card stack">
+      <b>Локальный черновик · без отправки</b>
+      {savedDraft&&<><span className="note">Сохранён {fmtTime(new Date(savedDraft.savedAt).toISOString())}. Восстановите поля перед редактированием.</span><button type="button" className="btn ghost small" onClick={restoreDraftFromDevice}>Восстановить поля</button><button type="button" className="chip" onClick={deleteSavedDraft}>Удалить локальную копию</button></>}
+      <label className="stack">Адрес<input className="field" value={address} onChange={e=>changeAddress(e.target.value)}/></label>
+      <label className="stack">Описание<textarea className="field" value={description} onChange={e=>setDescription(e.target.value)}/></label>
+      <label className="row"><input type="checkbox" checked={verifiedOnly} onChange={e=>setVerifiedOnly(e.target.checked)}/> Только проверенные</label>
+      <button type="button" className="btn ghost small" disabled={busy||!me?.id} onClick={saveDraftOnDevice}>Сохранить черновик</button>
+      {draftNotice&&<p role="alert" className="note">{draftNotice}</p>}
+      <span className="note">До проверки тарифа отправка и оплата недоступны.</span>
+    </div>
   </main>;
   const s = SERVICES[service];
 
@@ -777,8 +801,9 @@ function NewOrderForAccount({service}:{service:string}) {
           <button type="button" className="btn ghost small" disabled={busy||!me?.id}
             onClick={saveDraftOnDevice}>Сохранить черновик</button>
           {savedDraft && <button type="button" className="chip"
-            onClick={()=>{clearNewOrderDraft();setSavedDraft(null);}}>Удалить</button>}
+            onClick={deleteSavedDraft}>Удалить</button>}
         </div>
+        {draftNotice&&<p role="alert" className="note">{draftNotice}</p>}
         {savedDraft && <div className="stack" style={{gap:4}}>
           <span className="note">Сохранён {fmtTime(new Date(savedDraft.savedAt).toISOString())} · только на этом устройстве</span>
           <button type="button" className="btn ghost small" onClick={restoreDraftFromDevice}>Восстановить поля (без GPS и согласия на оплату)</button>
@@ -959,7 +984,7 @@ function NewOrderForAccount({service}:{service:string}) {
           <div className="grid3">{([['now', 'Сейчас'], ['today', 'Сегодня'], ['tomorrow', 'Завтра']] as const).map(([k, n]) => (
             <button key={k} type="button" className="seg" aria-pressed={(site.when ?? 'now') === k} onClick={() => { setSite({ ...site, when: k, time: k === 'now' ? undefined : site.time }); setAgree(false); }}>{n}</button>
           ))}</div>
-          {site.when && site.when !== 'now' && <input className="field" placeholder="Примерно к … (например, 14:00)" value={site.time ?? ''} onChange={(e) => { setSite({ ...site, time: e.target.value }); setAgree(false); }} />}
+          {site.when && site.when !== 'now' && <label className="stack">Примерное время (ЧЧ:ММ)<input className="field" placeholder="14:00" aria-invalid={!validDraftTime} value={site.time ?? ''} onChange={(e) => { setSite({ ...site, time: e.target.value }); setAgree(false); }} />{!validDraftTime&&<span role="alert" className="note">Введите время от 00:00 до 23:59.</span>}</label>}
           {plannedTime && <div role="alert" className="banner warn">Запись на время пока недоступна. Заявка не будет отправлена и оплата не начнётся. Для помощи сейчас выберите «Сейчас»; для будущей записи можно сохранить черновик на устройстве. {(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true&&<a className="btn ghost small" href="#/orders/calendar">Открыть предварительное планирование</a>}</div>}
         </Step>
       )}
