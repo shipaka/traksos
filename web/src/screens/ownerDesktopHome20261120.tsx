@@ -110,7 +110,7 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
       <details className="owner20-compact-menu" onMouseLeave={dismissOnMouseLeave}>
         <summary>☰ Разделы</summary>
         <nav aria-label="Разделы сайта на небольшом экране ПК">
-          <a href="#/company">О платформе</a><a href="#/explore/van" onClick={event => { event.preventDefault(); const section=document.getElementById("public-services"); if(!section)return; event.currentTarget.closest("details")!.open=false; section.focus({preventScroll:true}); section.scrollIntoView({block:"start"}); }}>Все сервисы</a>
+          <a href="#/company">О платформе</a><button type="button" className="owner20-compact-services" onClick={event => { const section=document.getElementById("public-services"); if(!section)return; const menu=event.currentTarget.closest("details"); if(menu)menu.open=false; section.focus({preventScroll:true}); section.scrollIntoView({block:"start"}); }}>Все сервисы</button>
           <a href="#/explore/air">Эфир</a><a href="#/explore/club">Клуб TrakSOS</a>
           <a href="#/join">Партнёрам</a><a href="#/login">Поддержка</a>
         </nav>
