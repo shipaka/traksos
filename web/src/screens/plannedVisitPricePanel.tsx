@@ -38,7 +38,9 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState<Action|null>(null);
   const lock=useRef(false),alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
-  const expired=Date.parse(row.startsAt)<=Date.now();
+  const [clock,setClock]=useState(Date.now);
+  useEffect(()=>{const timer=window.setInterval(()=>setClock(Date.now()),1000);return ()=>window.clearInterval(timer);},[]);
+  const expired=Date.parse(row.startsAt)<=clock;
   async function send(action:Action){
     if(lock.current||disabled||!navigator.onLine)return;
     if(!plannedPriceStillFuture(row.startsAt,action.kind==='propose'?action.buffers:undefined,Date.now())){setError('Начало интервала или время выезда уже наступило. Обновите согласование и предложите новое время.');void read.reload();return;}
@@ -60,13 +62,13 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
   const buffers={prepMinutes:mins[0],travelMinutes:mins[1],afterMinutes:mins[2]};
   const valid=!!empty&&Number.isSafeInteger(callOut)&&callOut>=empty.limits.floor&&callOut<=empty.limits.ceil&&
     mins.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1440)&&buffers.prepMinutes>=empty.minPrep&&buffers.travelMinutes>=1&&buffers.afterMinutes>=1&&
-    Date.parse(row.startsAt)-(buffers.prepMinutes+buffers.travelMinutes)*60000>Date.now()&&
+    Date.parse(row.startsAt)-(buffers.prepMinutes+buffers.travelMinutes)*60000>clock&&
     Date.parse(row.endsAt)-Date.parse(row.startsAt)+mins.reduce((a,b)=>a+b,0)*60000<=48*3600000;
   const blocked=busy||disabled||expired||!!pending;
   return <section className="card stack" aria-label="Цена и интервал с буферами">
     <h3>Цена мастера и интервал с запасом</h3>
     <p className="note">Предложение стоимости выезда и почасовой ставки. Фактические работы, ожидание и запчасти оплачиваются отдельно по будущим согласованным условиям. Пока нет заказа, брони или финансового согласия.</p>
-    {read.loading&&<p role="status">Проверяем предложение…</p>}{read.error&&<p role="alert">{read.error}</p>}{error&&<p role="alert">{error}</p>}
+    {expired&&<p role="status">Начало интервала уже наступило. Обновите согласование и предложите новое время.</p>}{read.loading&&<p role="status">Проверяем предложение…</p>}{read.error&&<p role="alert">{read.error}</p>}{error&&<p role="alert">{error}</p>}
     {pending&&!busy&&<div className="stack"><button type="button" className="btn ghost" disabled={disabled||expired} onClick={()=>void send(pending)}>Повторить предложение или решение</button><button type="button" className="btn ghost small" onClick={()=>{setPending(null);setError('');void read.reload();}}>Проверить цену без повтора</button></div>}
     <button type="button" className="btn ghost small" disabled={busy||!!pending} onClick={()=>void read.reload()}>Обновить цену</button>
     {empty&&(row.side==='performer'?<>

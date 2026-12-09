@@ -88,6 +88,7 @@ export function PlannedVisitEstimatePanel({row,disabled,onShared}:{row:Negotiati
       {quote.snapshot.tariff.hour!==null&&<span>Ориентир за час работы: {rub(quote.snapshot.tariff.hour)} (не включён в сумму выезда)</span>}
       {quote.acknowledged&&!staleQuote?<p role="status">Ознакомление с расчётом подтверждено. Брони, заказа и оплаты нет.</p>:<button className="btn ghost" type="button" disabled={busy||disabled||!online||expired||staleQuote||!!pendingShare} onClick={()=>void send(true)}>{ackUncertain?'Повторить ознакомление с тем же расчётом':'Ознакомился с расчётом'}</button>}
       {ackUncertain&&<p className="note">Расчёт №{quote.quoteId}. Повтор не создаёт новый расчёт; отдельного чтения статуса ознакомления пока нет.</p>}
+      {ackUncertain&&<button type="button" className="btn ghost small" disabled={busy||disabled} onClick={()=>{if(window.confirm('Отказаться от проверки этого расчёта? Ознакомление могло быть сохранено, но условия мастеру не переданы.')){setAckUncertain(false);setStaleQuote(true);setError('Получите новый расчёт перед передачей условий.');}}}>Отказаться от проверки и пересчитать</button>}
       <p className="note">При изменении времени, адреса или тарифов потребуется новый расчёт. Ознакомление не является согласием на списание.</p>
       {quote.acknowledged&&!staleQuote&&<>
         <label className="stack">Описание работ<textarea className="field" rows={3} maxLength={1000} value={description} disabled={formLocked} onChange={e=>{setDescription(e.currentTarget.value);setShareConfirmed(false);}}/></label>
