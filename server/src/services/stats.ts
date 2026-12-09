@@ -33,7 +33,8 @@ export class StatsService {
       throw bad('bad_stats_period','Период статистики должен быть от 1 до 365 суток');
     return this.db.tx(async q => {
       await q.query('set transaction isolation level repeatable read read only');
-    const since = new Date(this.now().getTime() - days * 86_400_000);
+    const asOf = this.now();
+    const since = new Date(asOf.getTime() - days * 86_400_000);
     const p = [since];
     const [totals, byDay, byService, cancels, speed, money, people, top, repeat, zones, brands] = await Promise.all([
       q.one(
@@ -126,7 +127,7 @@ export class StatsService {
     const t = totals!;
     const closed = t.completed + t.cancelled + t.no_performer;
     return {
-      days, since,
+      days, since, asOf,
       incidents: { ...incidents, multistageShare: incidents.total ? Math.round(incidents.multistage * 1000 / incidents.total) / 1000 : 0 },
       totals: t,
       rates: {
@@ -177,7 +178,8 @@ export class StatsService {
               (select coalesce(sum(d), 0)::float8 from (select -sum(amount) as d from ledger_entries where kind in ('cash_commission','cash_commission_paid') group by performer_id) x where d > 0) as cash_debts,
               (select percentile_cont(0.5) within group (order by extract(epoch from arrived_at - accepted_at)) from orders where arrived_at is not null and created_at >= $2) as arrive_median_s,
               (select count(*)::int from orders where service='consult' and status='completed' and created_at >= $2) as consults,
-              (select count(distinct consult_of)::int from orders where consult_of is not null and created_at >= $2) as consults_to_visit,
+              (select count(*)::int from orders c where c.service='consult' and c.status='completed' and c.created_at >= $2
+                and exists (select 1 from orders v where v.consult_of=c.id and v.created_at >= $2)) as consults_to_visit,
               (select count(*)::int from users where created_at >= $2 and owner_id is null and roles @> '{client}') as new_clients,
               (select count(*)::int from order_events where type='performer_dropped' and created_at >= $2) as drops_month,
               (select count(*)::int from orders where status='completed' and completed_at >= $2) as completed_month,
