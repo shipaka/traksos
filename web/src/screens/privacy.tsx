@@ -92,7 +92,7 @@ function PrivacyAccount({token,owner,isDriver}:{token:string;owner:string;isDriv
         ) : s.deleteRequestedAt ? (
           <>
             <span className="note" style={{ color: 'var(--warn)' }}>Запрос принят {fmtTime(s.deleteRequestedAt)}. Плановая дата — {fmtTime(s.deleteAt)}; если есть незавершённые заявки, заказы, ремонты или доставки, удаление откладывается до их закрытия. До этого можно передумать.</span>
-            <button className="btn ghost" disabled={busy} onClick={()=>void action(async()=>{const r=await run(()=>del('/api/me/delete'),'Запрос на удаление отменён');if(r)applyStatus(r);})}>Не удалять</button>
+            <button className="btn ghost" disabled={busy} onClick={()=>void action(async()=>{const r=await run(()=>del('/api/me/delete'),'Запрос на удаление отменён');if(r)applyStatus(r);else if(current()){setStatus(null);setRetry(value=>value+1);}})}>Не удалять</button>
           </>
         ) : (
           <>
@@ -102,7 +102,7 @@ function PrivacyAccount({token,owner,isDriver}:{token:string;owner:string;isDriv
               if (!confirm('Первое подтверждение: вы хотите закрыть аккаунт TrakSOS и отправить запрос на удаление данных?')) return;
               if (!confirm('Второе подтверждение: вы действительно уверены? Действующие заявки необходимо завершить; после подтверждения начнётся установленная законом процедура удаления.')) return;
               if(!current())return;
-              const r = await run(() => post('/api/me/delete'), 'Запрос на удаление принят — срок указан в разделе'); if (r) applyStatus(r);
+              const r = await run(() => post('/api/me/delete'), 'Запрос на удаление принят — срок указан в разделе'); if (r) applyStatus(r);else if(current()){setStatus(null);setRetry(value=>value+1);}
             })}>Удалить аккаунт</button>
           </>
         )}

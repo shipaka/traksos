@@ -3,7 +3,8 @@ import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import { get, getToken, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingRows, BookingList, isOpenBooking } from './base.tsx';
@@ -1578,10 +1579,16 @@ export function Profile() {
 }
 function ProfileForAccount() {
   const { me, reload, mode } = useMe();
-  const { busy, run } = useAction();
   const [name, setName] = useState(me?.name ?? '');
   const [company, setCompany] = useState(me?.company_name ?? '');
   const [inn, setInn] = useState(me?.company_inn ?? '');
+  const baseline=useRef(profileFields(me??{name:null,company_name:null,company_inn:null}));
+  const profileAlive=useRef(true);
+  useEffect(()=>{profileAlive.current=true;return()=>{profileAlive.current=false;};},[]);
+  const [profileNotice,setProfileNotice]=useState('');
+  const [needsCheck,setNeedsCheck]=useState(false);
+  const [profileWorking,setProfileWorking]=useState(false);
+  const profileLock=useRef(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -1601,8 +1608,44 @@ function ProfileForAccount() {
   const isCustomer = me.roles.some((r) => r === 'client' || r === 'driver');
   const canEditCompany=!me.owner_id&&!me.roles.includes('driver');
   // Legacy unchanged identifiers do not block unrelated personal edits.
-  const innChanged=canEditCompany&&inn!==(me.company_inn??'');
+  const innChanged=canEditCompany&&inn!==baseline.current.inn;
   const innInvalid=innChanged&&!!inn&&!validInnLength(inn,false);
+  const nameInvalid=name!==baseline.current.name&&(!name.trim()||name.length>100);
+  const companyInvalid=canEditCompany&&company.length>200;
+  const clearingUnsupported=canEditCompany&&((!company&&!!baseline.current.company)||(!inn&&!!baseline.current.inn));
+  const draft={name,company,inn};
+  const changes=profilePatch(baseline.current,draft,canEditCompany);
+  async function saveProfile(checkOnly:boolean) {
+    if(profileLock.current||!me||(!checkOnly&&(needsCheck||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length)))return;
+    profileLock.current=true;setProfileWorking(true);
+    const token=getToken(),id=me.id;
+    const active=()=>profileAlive.current&&getToken()===token;
+    const before=baseline.current;
+    try {
+      const latest=await get('/api/me');
+      if(!active()||latest.id!==id)return;
+      const fields=profileFields(latest);
+      const conflicts=profileConflicts(before,draft,fields,canEditCompany);
+      if(checkOnly||conflicts.length){
+        // Keep only unsaved edits; untouched or already saved values follow the server.
+        setName(draft.name===before.name?fields.name:draft.name);
+        setCompany(draft.company===before.company?fields.company:draft.company);
+        setInn(draft.inn===before.inn?fields.inn:draft.inn);
+        baseline.current=fields;setNeedsCheck(false);
+        const remaining={name:draft.name===before.name?fields.name:draft.name,company:draft.company===before.company?fields.company:draft.company,inn:draft.inn===before.inn?fields.inn:draft.inn};
+        const pending=Object.keys(profilePatch(fields,remaining,canEditCompany)).length;
+        setProfileNotice(conflicts.length?'Данные изменились в другом сеансе. Текущее значение на сервере: '+conflicts.map(k=>({name:'Имя',company:'Компания',inn:'ИНН'}[k])+': '+(fields[k]||'не указано')).join('; ')+'. Проверьте черновик перед новым сохранением.':pending?'Статус проверен. Проверьте черновик перед сохранением.':'Данные уже сохранены на сервере.');
+        void reload();return;
+      }
+      const saved=await patchMe(changes);
+      if(!active()||saved.id!==id)return;
+      const next=profileFields(saved);
+      baseline.current=next;setName(next.name);setCompany(next.company);setInn(next.inn);
+      setNeedsCheck(false);setProfileNotice('Сохранено');void reload();
+    } catch {
+      if(active()){setNeedsCheck(true);setProfileNotice('Не удалось подтвердить сохранение. Проверьте данные на сервере; повторной записи автоматически не будет.');}
+    } finally {profileLock.current=false;if(active())setProfileWorking(false);}
+  }
   return (
     <main className="account-profile-page">
       <h1>Профиль</h1>
@@ -1631,17 +1674,21 @@ function ProfileForAccount() {
       </div>
       <form className="stack" onSubmit={async (e) => {
         e.preventDefault();
-        if(innInvalid)return;
-        if (await run(() => (patchMe({ name, ...(canEditCompany?{companyName:company||null,...(innChanged?{companyInn:inn||null}:{})}:{}) })), 'Сохранено')) reload();
+        await saveProfile(false);
       }}>
-        <Field label="Имя"><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+        <Field label="Имя"><input className="field" value={name} disabled={profileWorking} maxLength={100} aria-invalid={nameInvalid} onChange={(e) => setName(e.target.value)} /></Field>
+        {nameInvalid&&<span role="alert" className="err">Имя должно содержать от 1 до 100 символов.</span>}
+        {companyInvalid&&<span role="alert" className="err">Название компании — до 200 символов.</span>}
+        {clearingUnsupported&&<span role="alert" className="err">Удаление реквизитов из этой формы пока недоступно. Обратитесь в поддержку.</span>}
         {!me.owner_id && !me.roles.includes('driver') && (
           <>
-            <Field label="Компания · если работаете от юрлица"><input className="field" value={company} onChange={(e) => setCompany(e.target.value)} /></Field>
-            <Field label="ИНН компании" hint="Для счетов и закрывающих документов по ЭДО"><InnInput value={inn} onChange={setInn} /></Field>
+            <Field label="Компания · если работаете от юрлица"><input className="field" value={company} maxLength={200} disabled={profileWorking} onChange={(e) => setCompany(e.target.value)} /></Field>
+            <Field label="ИНН компании" hint="Для счетов и закрывающих документов по ЭДО"><InnInput value={inn} onChange={value=>{if(!profileWorking)setInn(value);}} /></Field>
           </>
         )}
-        <button className="btn" disabled={busy||innInvalid}>Сохранить</button>
+        {profileNotice&&<p role="status">{profileNotice}</p>}
+        {needsCheck&&<button type="button" className="btn ghost" disabled={profileWorking} onClick={()=>void saveProfile(true)}>Проверить данные на сервере</button>}
+        <button className="btn" disabled={profileWorking||needsCheck||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length}>Сохранить</button>
       </form>
       <div className="card stack">
         <b>Безопасность аккаунта</b>

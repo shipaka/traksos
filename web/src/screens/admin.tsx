@@ -317,7 +317,7 @@ function People() {
           <span className="note">{u.roles.join(', ')}{u.kind ? ` · ${LINE[u.line_status] ?? ''} · проверка: ${u.verification}` : ''}{u.rating ? ` · ★ ${u.rating.toFixed(2)}` : ''}</span>
           <div className="row">
             {u.kind && u.verification !== 'approved' && <button className="btn small" disabled={busy} onClick={() => act(`/api/admin/performers/${u.id}/verify`, { decision: 'approved' }, 'Проверка пройдена')}>Одобрить</button>}
-            {u.kind && u.verification === 'pending' && <button className="btn ghost small" disabled={busy} onClick={() => act(`/api/admin/performers/${u.id}/verify`, { decision: 'rejected' }, 'Отказано')}>Отказать</button>}
+            {u.kind && u.verification === 'pending' && <a className="btn ghost small" href="#/admin/section/verify">Проверить документы / отказать с причиной</a>}
             {u.kind && <button className="btn ghost small" disabled={busy} onClick={() => act(`/api/admin/performers/${u.id}/priority`, { isPriority: !u.is_priority }, u.is_priority ? 'Убран из первых' : 'Теперь получает заявки первым')}>{u.is_priority ? '★ Первый в очереди' : 'Сделать первым в очереди'}</button>}
             <button className="btn bad small" disabled={busy} onClick={() => act(`/api/admin/users/${u.id}/block`, { blocked: u.status !== 'blocked' }, u.status === 'blocked' ? 'Разблокирован' : 'Заблокирован')}>{u.status === 'blocked' ? 'Разблокировать' : 'Заблокировать'}</button>
           </div>
@@ -485,8 +485,9 @@ function Dispatch() {
 
 export function Verify() {
   const q = useLoad(() => get('/api/admin/verification'), [], (e) => e.type === 'verification_queue');
-  if (!q.data) return <Loading error={q.error} />;
-  if (!q.data.length) return <div className="empty">Очередь пуста — все проверены</div>;
+  if (q.error) return <div className="empty" role="alert">{q.error}<button className="btn ghost" onClick={()=>void q.reload()}>Повторить загрузку</button></div>;
+  if (!q.data) return <Loading />;
+  if (!q.data.length) return <div className="empty">Нет документов, ожидающих проверки</div>;
   return <div className="stack">{q.data.map((u: any) => <VerifyCard key={u.id} u={u} onDone={q.reload} />)}</div>;
 }
 
@@ -495,6 +496,9 @@ const KIND_NAMES: Record<string, string> = { master: 'Мастер', tow: 'Эв�
 function VerifyCard({ u, onDone }: { u: any; onDone: () => void }) {
   const { busy, run } = useAction();
   const [reason, setReason] = useState('');
+  const [reviewedFlags,setReviewedFlags]=useState('');
+  const flagKey=JSON.stringify(u.flags);
+  const flagsAcknowledged=!u.flags.length||reviewedFlags===flagKey;
   const allOk = u.docs.length > 0 && u.missing.length === 0 && u.docs.every((d: any) => d.status === 'approved');
   return (
     <div className="card">
@@ -507,13 +511,14 @@ function VerifyCard({ u, onDone }: { u: any; onDone: () => void }) {
         {u.car ? ` · ${u.car.brand}${u.car.color ? ', ' + u.car.color : ''}, ${u.car.plate}` : ''}
       </span>
       {u.flags.map((f: string) => <span key={f} className="pill bad" style={{ alignSelf: 'flex-start' }}>⚠ {f}</span>)}
+      {!!u.flags.length&&<label className="row"><input type="checkbox" checked={flagsAcknowledged} onChange={e=>setReviewedFlags(e.target.checked?flagKey:'')}/> Я проверил указанные замечания</label>}
       {u.missing.length > 0 && <span className="err">Нет фото: {u.missing.join(', ')}</span>}
       {u.docs.map((d: any) => <DocReview key={d.id} d={d} onDone={onDone} />)}
       <input className="field" placeholder="Причина отказа — исполнитель её увидит" value={reason} onChange={(e) => setReason(e.target.value)} />
       <div className="grid2">
-        <button className="btn bad" disabled={busy || reason.length < 3} onClick={() =>
-          run(() => post(`/api/admin/performers/${u.id}/verify`, { decision: 'rejected', note: reason }), 'Отказано').then((r) => r && onDone())}>Отказать</button>
-        <button className="btn good" disabled={busy || !allOk} onClick={() =>
+        <button className="btn bad" disabled={busy || reason.trim().length < 3} onClick={() =>
+          run(() => post(`/api/admin/performers/${u.id}/verify`, { decision: 'rejected', note: reason.trim() }), 'Отказано').then((r) => r && onDone())}>Отказать</button>
+        <button className="btn good" disabled={busy || !allOk || !flagsAcknowledged} onClick={() =>
           run(() => post(`/api/admin/performers/${u.id}/verify`, { decision: 'approved' }), 'Одобрен — может выходить на линию').then((r) => r && onDone())}>Одобрить</button>
       </div>
       {!allOk && <span className="note">«Одобрить» станет доступна, когда все фото приняты.</span>}
@@ -527,31 +532,43 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
   const [big, setBig] = useState(false);
   const [note, setNote] = useState('');
   const [retake, setRetake] = useState(false);
+  const [photoError,setPhotoError]=useState(false);
+  const [photoReady,setPhotoReady]=useState(false);
+  const [retryPhoto,setRetryPhoto]=useState(0);
   useEffect(() => {
     let url: string | null = null;
-    authedImage(`/api/documents/${d.id}/file`).then((x) => { url = x; setSrc(x); }).catch(() => {});
-    return () => { if (url) URL.revokeObjectURL(url); };
-  }, [d.id]);
+    let active=true;
+    const controller=new AbortController();
+    setSrc(null);setPhotoError(false);setPhotoReady(false);
+    authedImage(`/api/documents/${d.id}/file`,{signal:controller.signal}).then(x=>{
+      if(!active){URL.revokeObjectURL(x);return;}
+      url=x;setSrc(x);
+    }).catch(()=>{if(active)setPhotoError(true);});
+    return () => {active=false;controller.abort();if(url)URL.revokeObjectURL(url);};
+  }, [d.id,retryPhoto]);
   const review = (status: 'approved' | 'rejected') =>
-    run(() => post(`/api/admin/documents/${d.id}`, status === 'rejected' ? { status, note } : { status }), status === 'approved' ? 'Принято' : 'Попросили переснять').then((r) => r && onDone());
+    run(() => post(`/api/admin/documents/${d.id}`, status === 'rejected' ? { status, note:note.trim() } : { status }), status === 'approved' ? 'Принято' : 'Попросили переснять').then((r) => r && onDone());
   return (
     <div className="stack" style={{ gap: 6, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
       <div className="between">
         <b style={{ fontSize: 14 }}>{d.name}</b>
         <span className={`pill ${d.status === 'approved' ? 'good' : d.status === 'rejected' ? 'bad' : ''}`}>
-          {d.status === 'approved' ? 'Принято' : d.status === 'rejected' ? 'Переснять' : 'Новое'}
+          {d.status === 'approved' ? 'Принято' : d.status === 'rejected' ? 'Ждём новое фото' : 'Новое'}
         </span>
       </div>
-      {src && <img src={src} alt={d.name} onClick={() => setBig(!big)} style={{ width: '100%', maxHeight: big ? 'none' : 180, objectFit: big ? 'contain' : 'cover', borderRadius: 10, cursor: 'zoom-in' }} />}
-      {d.status !== 'approved' && (retake ? (
+      {d.status==='rejected'&&d.note&&<span className="note">Причина: {d.note}</span>}
+      {photoError?<div role="alert">Не удалось открыть документ. <button className="btn ghost small" onClick={()=>setRetryPhoto(n=>n+1)}>Повторить загрузку фото</button></div>:!photoReady&&<span role="status">Загружаем фото…</span>}
+      {src && !photoError && <img src={src} alt={d.name} onLoad={()=>setPhotoReady(true)} onError={()=>{setPhotoReady(false);setPhotoError(true);}} onClick={() => setBig(!big)} style={{ width: '100%', maxHeight: big ? 'none' : 180, objectFit: big ? 'contain' : 'cover', borderRadius: 10, cursor: 'zoom-in' }} />}
+      {d.status === 'pending' && (retake ? (
         <div className="compose">
           <input className="field" placeholder="Что переснять: номер не читается…" value={note} onChange={(e) => setNote(e.target.value)} />
-          <button className="btn small" disabled={busy || note.length < 3} onClick={() => review('rejected')}>Отправить</button>
+          <button className="btn small" disabled={busy || note.trim().length < 3} onClick={() => review('rejected')}>Отправить</button>
+          <button className="btn ghost small" disabled={busy} onClick={()=>{setRetake(false);setNote('');}}>Отмена</button>
         </div>
       ) : (
         <div className="grid2">
           <button className="btn ghost small" onClick={() => setRetake(true)}>Переснять</button>
-          <button className="btn small" disabled={busy} onClick={() => review('approved')}>Принять</button>
+          <button className="btn small" disabled={busy||!photoReady||photoError} onClick={() => review('approved')}>Принять</button>
         </div>
       ))}
     </div>
