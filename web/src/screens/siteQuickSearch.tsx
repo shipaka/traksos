@@ -1,24 +1,25 @@
 import { useMemo, useState } from 'react';
+import { guestExplorePath, guestSearchScore } from '../guestCatalog.ts';
 
 /** Small, honest navigation search: finds only actual existing TrakSOS
  * sections/workflows. Supplier inventory is searched in the parts shop itself. */
 const sections=[
   {id:'road',title:'Помощь в дороге',hint:'Вызов мастера, эвакуатора или выбор СТО',
-    tags:'sos мастер эвакуатор помощь ремонт дорожная техпомощь',to:'/sos',guest:'/login',icon:'✚'},
+    tags:'sos мастер эвакуатор помощь ремонт дорожная техпомощь',to:'/sos',guest:guestExplorePath('sos'),icon:'✚'},
   {id:'master',title:'Выездной мастер',hint:'Электрик, диагност, пневматика, автономка, шиномонтаж',
-    tags:'выездной мастер автоэлектрик диагностика шиномонтаж пневматика',to:'/sos',guest:'/login',icon:'⚒'},
+    tags:'выездной мастер автоэлектрик диагностика шиномонтаж пневматика',to:'/sos',guest:guestExplorePath('van'),icon:'⚒'},
   {id:'tow',title:'Эвакуатор',hint:'Перевозка грузового автомобиля',
-    tags:'эвакуатор эвакуация транспортировка тягач грузовик',to:'/new/tow',guest:'/login',icon:'↗'},
+    tags:'эвакуатор эвакуация транспортировка тягач грузовик',to:'/new/tow',guest:guestExplorePath('tow'),icon:'↗'},
   {id:'sto',title:'Грузовые СТО',hint:'Найти сервис или записаться на ремонт',
-    tags:'рембаза техобслуживание ремонт сто станция сервис',to:'/services',guest:'/login',icon:'▣'},
+    tags:'рембаза техобслуживание ремонт сто станция сервис',to:'/services',guest:guestExplorePath('sto'),icon:'▣'},
   {id:'consult',title:'Консультация специалиста',hint:'Помощь мастера по телефону',
-    tags:'телефон консультация специалист помощь совет',to:'/new/consult',guest:'/login',icon:'☏'},
+    tags:'телефон консультация специалист помощь совет',to:'/new/consult',guest:guestExplorePath('consult'),icon:'☏'},
   {id:'insurance',title:'Страхование грузовика',hint:'ОСАГО, КАСКО, груз и ответственность',
-    tags:'страхование осаго каско полис страховщик страховка',to:'/insurance/request/new',guest:'/register',icon:'◇'},
+    tags:'страхование осаго каско полис страховщик страховка',to:'/insurance/request/new',guest:guestExplorePath('insurance'),icon:'◇'},
   {id:'parts',title:'Запчасти и аналоги',hint:'Перейти к поиску по артикулу в магазине',
-    tags:'запчасти детали аналоги магазин каталог купить артикул',to:'/shop',guest:'/register',icon:'⚙'},
+    tags:'запчасти детали аналоги магазин каталог купить артикул',to:'/shop',guest:guestExplorePath('parts'),icon:'⚙'},
   {id:'inspection',title:'Техосмотр',hint:'Ваша техника и заявки на осмотр',
-    tags:'техосмотр диагностическая карта осмотр',to:'/garage',guest:'/register',icon:'✓'},
+    tags:'техосмотр диагностическая карта осмотр',to:'/garage',guest:guestExplorePath('inspection'),icon:'✓'},
   {id:'orders',title:'Мои заявки',hint:'Активные обращения и история',
     tags:'мои заявки история статус заказы обращения',to:'/orders',guest:'/login',icon:'☷'},
   {id:'guide',title:'Помощь и подсказки',hint:'Как пользоваться TrakSOS',
@@ -30,8 +31,8 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
   const [focus,setFocus]=useState(false);
   const [activeIndex,setActiveIndex]=useState(0);
   const query=value.toLocaleLowerCase('ru').trim();
-  const found=useMemo(()=>query?sections.filter(s=>
-    [s.title,s.hint,s.tags].some(v=>v.toLocaleLowerCase('ru').includes(query))).slice(0,6):[],[query]);
+  const found=useMemo(()=>sections.map(section=>({section,score:guestSearchScore(query,section.title,section.hint,section.tags)}))
+    .filter(item=>item.score>0).sort((a,b)=>b.score-a.score).slice(0,6).map(item=>item.section),[query]);
   const expanded = focus && !!query;
   const selectedIndex = Math.min(activeIndex, Math.max(0,found.length-1));
   const choose=(section:typeof sections[number])=>{
@@ -59,7 +60,7 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
             setFocus(true);
             setActiveIndex(current=>(current+(e.key==='ArrowDown'?1:found.length-1))%found.length);
           }
-          if(e.key==='Enter'&&found.length){
+          if(e.key==='Enter'&&expanded&&found.length){
             e.preventDefault();choose(found[selectedIndex]);
           }
         }}

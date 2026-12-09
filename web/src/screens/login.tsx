@@ -569,28 +569,27 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           </div>
           <div className="public-actions">
             <button type="button" className="public-button public-button-sos"
-              onClick={() => heroSlide === 0 ? go('register') : go(heroSlide === 1 ? 'explore/tow' : 'explore/sto')}>
-              {heroSlide === 0 ? 'Зарегистрироваться' : heroSlide === 1 ? 'Узнать об эвакуации' : 'Узнать о СТО'}
+              onClick={() => heroSlide === 0 ? go('explore/sos') : go(heroSlide === 1 ? 'explore/tow' : 'explore/sto')}>
+              {heroSlide === 0 ? 'Узнать о помощи SOS' : heroSlide === 1 ? 'Узнать об эвакуации' : 'Узнать о СТО'}
             </button>
-            <a className="public-button public-button-outline" href="#/login">Войти в TrakSOS</a>
           </div>
 
           <div className="public-hero-caption" key={'caption-'+heroSlide}>{HERO_SLIDES[heroSlide].caption}</div>
         </div>
-        <div key={'slide-art-'+HERO_SLIDES[heroSlide].id} className={'public-hero-visual public-hero-slide-' + HERO_SLIDES[heroSlide].id} aria-hidden="true">
+        <div className="public-hero-visual public-hero-slide-approved" aria-hidden="true">
           <img className="public-hero-mobile-photo" src="/tracksos-approved-hero-owner-20261119-retouched.webp" alt="" loading="eager" decoding="async" />
         </div>
-        <div className="public-hero-carousel" role="group" aria-label="Фотографии TrakSOS">
+        <div className="public-hero-carousel" role="group" aria-label="Услуги TrakSOS">
           <div className="public-hero-dots">
             {HERO_SLIDES.map((slide, index) => <button key={slide.id} type="button"
               className={'public-hero-dot' + (heroSlide === index ? ' active' : '')}
-              aria-label={'Показать фото ' + (index + 1) + ': ' + slide.label}
+              aria-label={'Показать услугу ' + (index + 1) + ': ' + slide.label}
               aria-pressed={heroSlide === index}
               onClick={() => setHeroSlide(index)} />)}
           </div>
-          <button type="button" className="public-hero-prev" aria-label="Предыдущее фото"
+          <button type="button" className="public-hero-prev" aria-label="Предыдущая услуга"
             onClick={() => setHeroSlide((heroSlide + HERO_SLIDES.length - 1) % HERO_SLIDES.length)}>‹</button>
-          <button type="button" className="public-hero-next" aria-label="Следующее фото"
+          <button type="button" className="public-hero-next" aria-label="Следующая услуга"
             onClick={() => setHeroSlide((heroSlide + 1) % HERO_SLIDES.length)}>›</button>
           <span className="public-hero-slide-status" role="status">{HERO_SLIDES[heroSlide].label}</span>
         </div>
