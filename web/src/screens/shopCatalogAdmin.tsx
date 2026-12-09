@@ -13,6 +13,9 @@ export function AdminShopCatalog() {
   const [sourceNote, setSourceNote] = useState('');
   const [rights, setRights] = useState(false);
   const [rows, setRows] = useState<CatalogCsvRow[]>([]);
+  const [sourceLines,setSourceLines]=useState<number[]>([]);
+  const [previewPage,setPreviewPage]=useState(0);
+  const previewSize=20;
   const [fileError, setFileError] = useState('');
   const [preview, setPreview] = useState<CatalogPreview | null>(null);
   const [progress, setProgress] = useState('');
@@ -97,7 +100,7 @@ export function AdminShopCatalog() {
   };
   async function loadFile(file: File | undefined) {
     const readId = ++fileReadId.current;
-    invalidate(); setFileError(''); setRows([]);
+    invalidate(); setFileError(''); setRows([]); setSourceLines([]); setPreviewPage(0);
     if (!file) return;
     const actor=me?.id, token=getToken(), rev=formRevision.current;
     try {
@@ -107,9 +110,10 @@ export function AdminShopCatalog() {
       try { source=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()); }
       catch { throw new Error('Не удалось прочитать UTF-8. Пересохраните CSV в кодировке UTF-8 (не Windows-1251).'); }
       if (readId!==fileReadId.current || !sameSession(actor,token,rev)) return;
-      const parsed=parseCatalogCsv(source,config.data?.categories ?? {});
+      const lines:number[]=[];
+      const parsed=parseCatalogCsv(source,config.data?.categories ?? {},lines);
       if (readId!==fileReadId.current || !sameSession(actor,token,rev)) return;
-      setRows(parsed);
+      setRows(parsed); setSourceLines(lines);
     } catch (error) {
       if (readId===fileReadId.current && formRevision.current===rev)
         setFileError((error instanceof Error ? error.message : 'Не удалось прочитать CSV') +
@@ -268,11 +272,17 @@ export function AdminShopCatalog() {
       </label>
       {fileError && <div id="catalog-file-error" role="alert" className="banner warn">{fileError}</div>}
       {!!rows.length && <>
-        <span className="note">Прочитано {rows.length} позиций. Первые строки:</span>
-        {rows.slice(0, 4).map((r, i) => <div key={i} className="card" style={{ padding: 10 }}>
+        <span className="note" role="status">Прочитано {rows.length} позиций. Показаны {previewPage*previewSize+1}–{Math.min(rows.length,(previewPage+1)*previewSize)}.</span>
+        {rows.slice(previewPage*previewSize,(previewPage+1)*previewSize).map((r, i) => <div key={previewPage*previewSize+i} className="card" style={{ padding: 10 }}>
+          <span className="note">Строка CSV: {sourceLines[previewPage*previewSize+i]}</span>
           <b>{r.brand} · {r.article}</b>
           <span className="note">{r.name} · {config.data.categories[r.category]}</span>
+          <span className="note">Синонимы: {r.searchTerms||'не указаны'}</span>
         </div>)}
+        <nav className="row" aria-label="Страницы локального предпросмотра CSV">
+          <button type="button" className="btn ghost" disabled={previewPage===0} onClick={()=>setPreviewPage(p=>Math.max(0,p-1))}>Предыдущие позиции</button>
+          <button type="button" className="btn ghost" disabled={(previewPage+1)*previewSize>=rows.length} onClick={()=>setPreviewPage(p=>p+1)}>Следующие позиции</button>
+        </nav>
       </>}
       {receipt && <div className="banner" role="status">{receipt}</div>}
       {uncertain && <button className="btn ghost" disabled={busy} onClick={()=>{if(window.confirm('Вы сверили неопределённую партию по артикулам? Для новой загрузки потребуется новая предпроверка.')){setUncertain(false);setReceipt('Сверка подтверждена администратором. Выполните новую предпроверку.');}}}>Подтвердить ручную сверку</button>}
