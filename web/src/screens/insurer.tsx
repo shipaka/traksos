@@ -17,18 +17,20 @@ type PartnerResource<T>={scope:string;data:T|null;error:string;loading:boolean};
  * A late HTTP response from the previous session is explicitly discarded.
  * Failed reads replace, rather than reuse, an older privileged result. */
 function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false) {
-  const [version,setVersion]=useState(0);
+  const [version,setVersion]=useState({n:0,background:false});
   const [state,setState]=useState<PartnerResource<T>>({
     scope:'',data:null,error:'',loading:true,
   });
   const serial=useRef(0);
   const scopeRef=useRef(scope);
   scopeRef.current=scope;
-  const reload=()=>setVersion(n=>n+1);
+  const reload=()=>setVersion(v=>({n:v.n+1,background:false}));
   useEffect(()=>{
     const request=++serial.current;
     const currentScope=scope;
-    setState({scope:currentScope,data:null,error:'',loading:enabled});
+    setState(previous=>({scope:currentScope,
+      data:enabled&&version.background&&path.startsWith('/api/insurer/requests/page?')&&previous.scope===currentScope?previous.data:null,
+      error:'',loading:enabled}));
     if(!enabled)return ()=>{serial.current++;};
     get<T>(path).then(data=>{
       if(serial.current!==request||scopeRef.current!==currentScope)return;
@@ -48,7 +50,8 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
   useEffect(()=>{
     if(!live||!enabled)return;
     return onEvent(e=>{
-      if(e.type==='vehicle_service'||e.type==='connection_restored')reload();
+      if(e.type==='vehicle_service'||e.type==='connection_restored')
+        setVersion(v=>({n:v.n+1,background:true}));
     });
   },[live,enabled,scope]);
   const current=state.scope===scope?state:null;
@@ -86,7 +89,7 @@ export function InsurerChats() {
   return <main className="and19-chats and19-workspace and20-insurer-chats">
     <h1>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
-    {allowed&&ready&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" value={selected.search}
+    {allowed&&ready&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" placeholder="Номер дела, марка, модель или госномер" value={selected.search}
       onSearch={search=>setSelection({...selected,search,page:1})}/>
     <div className="row" role="group" aria-label="Фильтр чатов">
       {([['all','Все'],['active','Активные'],['history','История']] as const).map(([view,label])=>
@@ -104,13 +107,15 @@ export function InsurerChats() {
         <button type="button" className="btn ghost small" onClick={q.reload}>Повторить загрузку чатов</button></>
       : allowed?'Загружаем назначенные дела…':'Страховые дела доступны назначенному страховому партнёру.'}</div>}
     {chats?.length===0&&<div className="and19-panel">{!selected.search&&selected.view==='all'&&count===0?'Назначенных страховых дел пока нет.':'По выбранным условиям дел нет.'}</div>}
+    {q.loading&&chats&&<p className="note" role="status">Обновляем список чатов…</p>}
     {chats?.map(r=><a className="and19-row-link" key={r.id}
       href={'#/insurance/request/'+encodeURIComponent(r.id)}
       onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:'#/insurance/chats',caseId:r.id,filter:selected.view,search:selected.search,page:selected.page})}>
       <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
+        <small>Дело №{partnerCaseDisplayNumber(r)} · {fmtTime(r.created_at)}</small>
         <small>{insurancePresentation(r.insurance_stage,r.status,'partner').label}</small>
       </span>
-      <span>Чат ›</span>
+      <span>{r.status==='rejected'||r.status==='cancelled'?'Переписка · только чтение':'Чат ›'}</span>
     </a>)}
   </main>;
 }
@@ -134,7 +139,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const currentDraft=draftScope===accessScope;
   const identityRef=useRef(accessScope);
   identityRef.current=accessScope;
-  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string}[];totals:{kind:string;accrued:string;paid:string;balance:string}[]}>(
+  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null}[];totals:{kind:string;accrued:string;paid:string;balance:string}[]}>(
     '/api/insurer/finance',accessScope+':finance',canInspect,true);
   // PostgreSQL monetary counters are text integers in kopecks. Avoid losing
   // precision or printing "NaN ₽" for missing/malformed backend totals.
@@ -174,6 +179,11 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     route[1]==='requests' ? 'all' : 'action');
   const [search, setSearch] = useState('');
   const [page,setPage]=useState(1);
+  const insuranceListRef=useRef<HTMLHeadingElement>(null);
+  const goToInsuranceList=()=>{
+    insuranceListRef.current?.focus({preventScroll:true});
+    insuranceListRef.current?.scrollIntoView({block:'start'});
+  };
   const queueUrl=queuePath('/api/insurer/requests',filter==='all'?'all':filter==='closed'?'history':'active',page,search,
     filter==='action'?{group:'action'}:filter==='active'?{group:'working'}:{});
   const requests=usePartnerResource<ServiceQueuePage<any>>(queueUrl,
@@ -320,17 +330,23 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           .map(([key,label])=><button type="button" key={key} className={'btn ghost'+(workspace===key?' active':'')}
             aria-pressed={workspace===key} onClick={()=>setWorkspace(key)}>{label}</button>)}
       </nav>
+      {workspace==='insurance'&&!inspectionOnly&&canInsure&&<div className="row">
+        <button type="button" className="btn small" onClick={goToInsuranceList}>К заявкам</button>
+        <button type="button" className="btn ghost small" onClick={()=>{setFilter('action');setSearch('');setPage(1);goToInsuranceList();}}>К заявкам, требующим действий</button>
+      </div>}
       {workspace==='insurance'&&!inspectionOnly&&<section className="and20-insurer-overview"
         aria-label="Оперативный страховой кабинет">
         <div className="and20-role-header">
           <span className="and20-kicker">TRAKSOS · СТРАХОВОЙ ПАРТНЁР</span>
           <h2>Рабочий стол</h2>
+          {search.trim()&&<p className="note">Сводка по текущему поиску</p>}
         </div>
         <div className="and20-partner-stats">
           {([
             ['Новые',queue?((queue.stages.received??0)+(queue.stages.unclassified??0)):undefined],
             ['В расчёте',queue?(queue.stages.preparing??0):undefined],
             ['Отправлены',queue?(queue.stages.offers_sent??0):undefined],
+             ['Выбор клиента',queue?(queue.stages.selected??0):undefined],
             ['Оформлены',queue?.completed],
           ] as [string,number|undefined][]).map(([label,value])=><div key={label} className="and20-partner-stat">
             <small>{label}</small><strong>{value??'—'}</strong>
@@ -338,7 +354,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         </div>
         {insurerPriority&&<a className="and20-insurer-focus" href={'#/insurance/request/'+encodeURIComponent(insurerPriority.id)}
           onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:listRoute,caseId:insurerPriority.id,filter,search,page})}>
-          <span className="and20-card-heading">Заявка · {insurerPriority.brand||'Грузовой автомобиль'} {insurerPriority.model||''}</span>
+          <span className="and20-card-heading">Дело №{partnerCaseDisplayNumber(insurerPriority)} · {insurerPriority.brand||'Грузовой автомобиль'} {insurerPriority.model||''}</span>
           <span className="and20-state">{insurancePresentation(insurerPriority.insurance_stage,insurerPriority.status,'partner').label}</span>
           <span className="and20-small-text">{insurancePresentation(insurerPriority.insurance_stage,insurerPriority.status,'partner').next}</span>
           <b>Открыть страховое дело ›</b>
@@ -402,8 +418,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
               const total=financeData.totals.find(t=>t.kind===kind);
               return <div className="card tile" key={kind}>
                 <span className="label">{kind==='insurance'?'Страхование':'Техосмотры'}</span>
-                <b className="tile-value">{money(total?.balance)}</b>
-                <small>Начислено: {money(total?.accrued)} · Выплачено: {money(total?.paid)}</small>
+                <b className="tile-value">{money(total?.balance??(financeData.entries.length===0&&financeData.totals.length===0?'0':undefined))}</b>
+                <small>{financeData.entries.length===0&&financeData.totals.length===0?'Операций пока нет':`Начислено: ${money(total?.accrued)} · Выплачено: ${money(total?.paid)}`}</small>
               </div>;
             })}
             <div className="card tile"><span className="label">Общий остаток</span>
@@ -416,7 +432,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           {financeData.entries.length===0?<div className="empty">Подтверждённых операций пока нет.</div>:
             financeData.entries.map(entry=><article className="card between" key={entry.id}>
               <div className="stack"><b>{entry.kind==='insurance'?'Страхование':'Техосмотр'} · {entry.entry_type==='accrual'?'Начисление':entry.entry_type==='payout'?'Выплата':'Корректировка'}</b>
-                <small>{fmtTime(entry.created_at)}</small>{entry.note&&<small>{entry.note}</small>}</div>
+                <small>{fmtTime(entry.created_at)}</small>
+                 {entry.request_id&&<small>Дело №{partnerCaseDisplayNumber({id:entry.request_id})}</small>}
+                 {entry.note&&<small>{entry.note}</small>}</div>
               <b>{entry.entry_type==='accrual'?'+':'−'}{money(entry.amount_kopecks)}</b>
             </article>)}
         </>}
@@ -428,6 +446,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <a className="linkrow" href="#/offer/privacy">Обработка персональных данных</a>
       </section>}
       {workspace==='insurance'&&!inspectionOnly&&<>
+      <h2 ref={insuranceListRef} tabIndex={-1}>Рабочая очередь</h2>
       <div className="sub">Только страховые заявки, переданные вам TrakSOS. Остальные автомобили и сведения о клиентах недоступны.</div>
       {canInsure&&<div className="web-case-toolbar">
         <div className="row" role="group" aria-label="Фильтр страховых заявок">
@@ -444,8 +463,10 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           </button></>
         : 'Загружаем заявки…'}</div>
         : <div className="stack">
+          {requests.loading&&<p className="note" role="status">Обновляем очередь…</p>}
+          {search.trim()&&<p className="note">Показатели по текущему поиску, не по всем назначенным делам.</p>}
           <div className="cabinet-metrics insurer-insurance-metrics">
-            <div className="card tile"><span className="label">Всего назначено</span><b className="tile-value">{queue!.active+queue!.history}</b></div>
+            <div className="card tile"><span className="label">{search.trim()?'Найдено':'Всего назначено'}</span><b className="tile-value">{queue!.active+queue!.history}</b></div>
             <div className="card tile"><span className="label">Требуют действий</span><b className="tile-value">{queue!.action}</b></div>
             <div className="card tile"><span className="label">В работе</span><b className="tile-value">{queue!.working}</b></div>
             <div className="card tile"><span className="label">Закрыто</span><b className="tile-value">{queue!.history}</b></div>
@@ -460,7 +481,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
              {page>pages&&<button type="button" className="btn ghost small" onClick={()=>setPage(pages)}>К последней странице</button>}
            </div>
           {queue!.active+queue!.history===0&&!search.trim()&&<InsurerEmptyState onRefresh={requests.reload}/>}
-           {!visible.length && (queue!.active+queue!.history>0||!!search.trim()) && <div className="empty">{filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
+           {!visible.length && (queue!.active+queue!.history>0||!!search.trim()) && <div className="empty">{search.trim()?<>По запросу в выбранной очереди ничего не найдено. <button type="button" className="btn ghost small" onClick={()=>{setSearch('');setPage(1);}}>Сбросить поиск</button></>:filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
           <div className="web-insurance-grid">
           {visible.map((r) => {
             const state=insurancePresentation(r.insurance_stage,r.status,'partner');
@@ -485,6 +506,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
                   <a className="btn" href={'#/insurance/request/'+encodeURIComponent(r.id)}
                     onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:listRoute,caseId:r.id,filter,search,page})}>Открыть страховую заявку и чат →</a>
                 </div>}
+                {!r.insurance_stage&&<a className="btn ghost small" href={'#/insurance/request/'+encodeURIComponent(r.id)}
+                  onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:listRoute,caseId:r.id,filter,search,page})}>Открыть дело №{partnerCaseDisplayNumber(r)} →</a>}
                 {r.staff_note && <span className="note">Последний ответ: {r.staff_note}</span>}
                 {r.policy_expires_on && <span className="note">Срок полиса: {String(r.policy_expires_on).slice(0, 10)}</span>}
                 {r.status === 'sent_to_partner' && !r.insurance_stage && <>
