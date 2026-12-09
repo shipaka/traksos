@@ -1,0 +1,7 @@
+# Iveco Stralis EDC MS6.2 — editorial package / 2026-12-09
+
+Parent: #394; coordination: #432. Scope: existing SI 14 (2008-03-17) P142v63 candidate package, 43 of 43 exact HEX keys. The earlier #610 Mini data is reused; no new DTC identity or vehicle applicability is asserted. Preserve the separate blink label from the candidate description; no J1939, UDS or Autocom conversion. 4C and 4D remain distinct. All cards contain RU/EN meaning, scoped safety checks, source locator and an original functional code index (not a wiring or component-location illustration).
+
+Source is a secondary mirror already recorded in the existing candidate package. No independent verification of OEM documentation, distribution rights, ECU/software applicability on hardware, physical pinouts, operating values or test procedures in this pass. Those fields remain null; the editorial packet requires master review and rights confirmation, is not publication-ready, and must not be used to enable active diagnostics. Do not imply DB import, APK synchronization or deployment. CI must pass before merge; publication and device acceptance remain separate.
+
+Regression: server/test/ivecoStralisMs62Editorial.test.ts verifies exact 43 identities, source change rejection, no publication bypass, leading zero, distinct CAN entries and safety checks. Generation validated row count and uniqueness; actual repository regression runs in CI.
