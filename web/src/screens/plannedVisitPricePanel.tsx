@@ -4,7 +4,6 @@ import {usePrivateRead} from './privateRead20261124.ts';
 import type {Negotiation} from './plannedVisitNegotiationValidation.ts';
 import type {Shared} from './plannedVisitScopeValidation.ts';
 import {checkPrice,checkPriceProposal,checkPriceReview,type Buffers,type Price} from './plannedVisitPriceValidation.ts';
-import {plannedSlotOpen,rawWholeNumber} from './plannedVisitRecovery20261209.ts';
 import {checkReadiness,readinessMessage} from './plannedVisitCheckoutValidation.ts';
 const root='/api/planned-visits/negotiations';
 const rub=(v:number)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'}).format(v/100);
@@ -38,12 +37,9 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState<Action|null>(null);
   const lock=useRef(false),alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
-  const [clock,setClock]=useState(Date.now);
-  useEffect(()=>{const timer=window.setInterval(()=>setClock(Date.now()),1000);return ()=>window.clearInterval(timer);},[]);
-  const expired=!plannedSlotOpen(row.startsAt,clock);
+  const expired=Date.parse(row.startsAt)<=Date.now();
   async function send(action:Action){
-    if(lock.current||disabled||!navigator.onLine)return;
-    if(!plannedSlotOpen(row.startsAt,Date.now(),action.kind==='propose'?action.buffers.prepMinutes+action.buffers.travelMinutes:0)){setError('Время начала или выезда уже наступило. Обновите переговоры и согласуйте новый интервал.');return;}
+    if(lock.current||disabled||expired||!navigator.onLine)return;
     lock.current=true;setBusy(true);setError('');setPending(action);
     try{
       if(action.kind==='propose'){
@@ -58,17 +54,17 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
   }
   const empty=read.data?.kind==='planned_price_empty'?read.data:null,price=read.data?.kind==='planned_price'?read.data:null;
   const callOut=/^\d+(?:[.,]\d{1,2})?$/.test(amount)?Math.round(Number(amount.replace(',','.'))*100):NaN;
-  const mins=[prep,travel,after].map(s=>rawWholeNumber(s,0,1440)??NaN);
+  const mins=[prep,travel,after].map(s=>/^\d+$/.test(s)?Number(s):NaN);
   const buffers={prepMinutes:mins[0],travelMinutes:mins[1],afterMinutes:mins[2]};
   const valid=!!empty&&Number.isSafeInteger(callOut)&&callOut>=empty.limits.floor&&callOut<=empty.limits.ceil&&
     mins.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1440)&&buffers.prepMinutes>=empty.minPrep&&buffers.travelMinutes>=1&&buffers.afterMinutes>=1&&
-    plannedSlotOpen(row.startsAt,clock,buffers.prepMinutes+buffers.travelMinutes)&&
+    Date.parse(row.startsAt)-(buffers.prepMinutes+buffers.travelMinutes)*60000>Date.now()&&
     Date.parse(row.endsAt)-Date.parse(row.startsAt)+mins.reduce((a,b)=>a+b,0)*60000<=48*3600000;
   const blocked=busy||disabled||expired||!!pending;
   return <section className="card stack" aria-label="Цена и интервал с буферами">
     <h3>Цена мастера и интервал с запасом</h3>
     <p className="note">Предложение стоимости выезда и почасовой ставки. Фактические работы, ожидание и запчасти оплачиваются отдельно по будущим согласованным условиям. Пока нет заказа, брони или финансового согласия.</p>
-    {expired&&<p role="status">Время начала наступило. Обновите переговоры и согласуйте новый интервал.</p>}{read.loading&&<p role="status">Проверяем предложение…</p>}{read.error&&<p role="alert">{read.error}</p>}{error&&<p role="alert">{error}</p>}
+    {read.loading&&<p role="status">Проверяем предложение…</p>}{read.error&&<p role="alert">{read.error}</p>}{error&&<p role="alert">{error}</p>}
     {pending&&!busy&&<div className="stack"><button type="button" className="btn ghost" disabled={disabled||expired} onClick={()=>void send(pending)}>Повторить предложение или решение</button><button type="button" className="btn ghost small" onClick={()=>{setPending(null);setError('');void read.reload();}}>Проверить цену без повтора</button></div>}
     <button type="button" className="btn ghost small" disabled={busy||!!pending} onClick={()=>void read.reload()}>Обновить цену</button>
     {empty&&(row.side==='performer'?<>
@@ -76,7 +72,7 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
       {empty.hour!==null&&<p>Почасовая ставка по профилю или тарифу: {rub(empty.hour)}</p>}
       <label className="stack">Цена выезда, ₽<input className="field" inputMode="decimal" value={amount} disabled={blocked} onChange={e=>setAmount(e.currentTarget.value)}/></label>
       <label className="stack">Сборы, минут (не менее {empty.minPrep})<input className="field" inputMode="numeric" value={prep} disabled={blocked} onChange={e=>setPrep(e.currentTarget.value)}/></label>
-      <label className="stack">Дорога до машины, минут (1–1440)<input className="field" inputMode="numeric" value={travel} disabled={blocked} aria-invalid={travel!==''&&rawWholeNumber(travel,1,1440)===null} onChange={e=>setTravel(e.currentTarget.value)}/>{travel!==''&&rawWholeNumber(travel,1,1440)===null&&<span className="note">Укажите целое число от 1 до 1440.</span>}</label>
+      <label className="stack">Дорога до машины, минут<input className="field" inputMode="numeric" value={travel} disabled={blocked} onChange={e=>setTravel(e.currentTarget.value)}/></label>
       <label className="stack">Запас после работ, минут<input className="field" inputMode="numeric" value={after} disabled={blocked} onChange={e=>setAfter(e.currentTarget.value)}/></label>
       <p className="note">Укажите реальные ожидаемые затраты времени. Внешние работы и маршрут системой не подтверждены. Весь интервал — не более 48 часов, включая буферы.</p>
       <button className="btn" type="button" disabled={blocked||!valid} onClick={()=>void send({kind:'propose',callOut,buffers})}>Предложить цену и интервал</button>

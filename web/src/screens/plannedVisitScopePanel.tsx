@@ -9,7 +9,7 @@ const root='/api/planned-visits/negotiations';
 const rub=(v:number)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'}).format(v/100);
 export function PlannedVisitScopePanel({row,userId,disabled}:{row:Negotiation;userId:string;disabled:boolean}){
   const path=root+'/'+encodeURIComponent(row.id)+'/scope';
-  const read=usePrivateRead(async()=>checkScope(await get(path+'?version='+row.version),row),'planned-scope:'+userId+':'+row.id+':'+row.version+':'+row.side,e=>e?.type==='reservation',true);
+  const read=usePrivateRead(async()=>checkScope(await get(path+'?version='+row.version),row),'planned-scope:'+userId+':'+row.id+':'+row.version+':'+row.side,e=>e?.type==='reservation');
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState<{scope:Shared;accept:boolean}|null>(null);
   const lock=useRef(false),alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
@@ -36,9 +36,9 @@ export function PlannedVisitScopePanel({row,userId,disabled}:{row:Negotiation;us
     </div>}
     <button type="button" className="btn ghost small" disabled={busy||!!pending} onClick={()=>void read.reload()}>Обновить условия</button>
     {read.data?.kind==='planned_scope_empty'&&(row.side==='owner'?
-      <div hidden={read.loading}><PlannedVisitEstimatePanel key={userId+':'+row.id+':'+row.version} row={row} disabled={disabled||expired||read.loading} onShared={()=>void read.reload()}/></div>:
+      <PlannedVisitEstimatePanel row={row} disabled={disabled||expired} onShared={()=>void read.reload()}/>:
       <p className="note">Владелец ещё не передал описание и расчёт.</p>)}
-    {scope&&!read.loading&&<>
+    {scope&&<>
       <b>{scope.decision==='accepted'?'Мастер согласился с предварительными условиями':scope.decision==='declined'?'Мастер отклонил предварительные условия':'Ожидается решение мастера'}</b>
       <span>Адрес: {scope.snapshot.site.address}</span>
       <span style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>Работы: {scope.description}</span>
