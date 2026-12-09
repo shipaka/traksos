@@ -41,6 +41,9 @@ test('карточка сервиса: виден клиентам только 
   assert.equal(l[0].knowsBrand, true);
   assert.ok(l[0].distanceKm > 5 && l[0].distanceKm < 20);
   assert.equal(ok(await t.api('GET', '/api/services?need=tires', undefined, client.token)).length, 0, 'шиномонтажа нет — не показываем');
+  assert.equal(ok(await t.api('GET','/api/services?need=hydraulics',undefined,client.token)).length,0,'неизвестная специализация не совпадает');
+  assert.equal(ok(await t.api('GET','/api/services?need=electric',undefined,client.token)).length,1,'своя работа');
+  assert.equal(ok(await t.api('GET','/api/services?need=gearbox',undefined,client.token)).length,1,'приглашённый специалист');
   const closed = ok(await t.api('PUT', '/api/base', { closedDays: [today()] }, base.token));
   assert.equal(closed.center.closedToday, true);
   assert.equal((await t.api('POST', `/api/services/${centerId}/book`, { need: 'electric', day: today(), arrival: 'self' }, client.token)).status, 400, 'в закрытый день не записать');
@@ -60,7 +63,14 @@ test('запись → уточнить → готовы принять → ре
   assert.equal(mine[0].clarifyQ, 'Нужно подробнее о поломке');
   assert.equal(ok(await t.api('POST', `/api/bookings/${b.id}/answer`, { text: 'Габариты слева, после мойки' }, client.token)).status, 'new');
 
+  const answered=ok(await t.api('GET',`/api/bookings/${b.id}`,undefined,client.token));
+  assert.equal(answered.clarifyQ,'Нужно подробнее о поломке');
+  assert.equal(answered.clientAnswer,'Габариты слева, после мойки');
   ok(await t.api('POST', `/api/base/bookings/${b.id}/respond`, { action: 'accept', time: '15:00' }, base.token));
+  const visit=ok(await t.api('GET',`/api/bookings/${b.id}`,undefined,client.token));
+  assert.equal(visit.acceptTime,'15:00');
+  assert.equal(Number(visit.center.lat),59.8);
+  assert.equal(Number(visit.center.lng),30.38);
   assert.equal((await t.api('POST', `/api/base/bookings/${b.id}/ready`, { works: ['Электрика'] }, base.token)).status, 409, 'готова — только после приезда');
   ok(await t.api('POST', `/api/base/bookings/${b.id}/status`, { status: 'arrived' }, base.token));
   ok(await t.api('POST', `/api/base/bookings/${b.id}/status`, { status: 'waiting_part' }, base.token));

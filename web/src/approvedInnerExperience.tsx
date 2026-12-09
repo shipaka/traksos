@@ -54,6 +54,8 @@ function roleFor(mode:string) {
   return roleCopy[mode] ?? roleCopy.client;
 }
 function metaFor(path:string[], fallback:string, mode:string):RouteMeta{
+  if(path[0]==='offer'&&path[1]==='privacy')
+    return {title:'Политика персональных данных',subtitle:'Условия обработки персональных данных.',marker:'ДОКУМЕНТЫ'};
   // A role's technical-library route must identify the REAL audience.
   // The generic cabinet navigation label can be shared by driver/master,
   // but their technical documents and titles are deliberately different.

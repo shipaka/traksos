@@ -1790,7 +1790,7 @@ function ProfileForAccount() {
       </form>
       <div className="card stack">
         <b>Безопасность аккаунта</b>
-        <button type="button" className="btn ghost" onClick={() => {
+        <button type="button" className="btn ghost" aria-expanded={passwordOpen} aria-controls="profile-password-panel" onClick={() => {
           setPasswordOpen(value => !value);
           setPasswordError('');
           setPasswordSaved(false);
@@ -1798,7 +1798,7 @@ function ProfileForAccount() {
           setNewPassword('');
           setRepeatPassword('');
         }}>{passwordOpen ? 'Скрыть смену пароля' : 'Сменить пароль'}</button>
-        {passwordOpen && <form className="stack" onSubmit={async (event) => {
+        {passwordOpen && <form id="profile-password-panel" className="stack" onSubmit={async (event) => {
           event.preventDefault();
           setPasswordError('');
           setPasswordSaved(false);
@@ -1858,7 +1858,8 @@ function ProfileForAccount() {
 
         {me.roles.includes('service') && mode !== 'service' && <button className="btn ghost" onClick={() => go('as/service')}>Кабинет СТО</button>}
         {me.roles.includes('insurer') && mode !== 'insurer' && <button className="btn ghost" onClick={() => go('as/insurer')}>Кабинет страхового партнёра</button>}
-        {me.roles.some((r) => r === 'admin' || r === 'moderator') && mode !== 'admin' && <button className="btn ghost" onClick={() => go('as/admin')}>Кабинет администратора</button>}
+        {me.roles.includes('admin') && mode !== 'admin' && <button className="btn ghost" onClick={() => go('as/admin')}>Кабинет администратора</button>}
+        {!me.roles.includes('admin')&&me.roles.includes('moderator')&&mode!=='moderator'&&<button className="btn ghost" onClick={()=>go('as/moderator')}>Кабинет модератора</button>}
         <button className="btn ghost" onClick={() => go('support')}>Поддержка</button>
         <button className="btn ghost" onClick={() => go('help')}>Справка: как всё устроено</button>
         <button className="btn ghost" onClick={() => go('privacy')}>Персональные данные и удаление аккаунта</button>

@@ -760,7 +760,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     ['/mini-diagnostic', 'Mini Diagnostic — мои диагностики'],
     ['/learn', 'Знакомство с TrakSOS'], ['/training', 'Обучение по шагам'], ['/practice', 'Учебный тренажёр'], ['/help', 'Помощь и подсказки'],
     ['/economics', 'Комиссии, баллы и рефералы'], ['/trakbot', 'TrakBot · личный чат'], ['/rules', 'Правила площадки'],
-    ['/offer/' + (mode === 'performer' || mode === 'service' ? 'performer' : mode === 'insurer' ? 'insurer' : mode === 'inspection' ? 'inspection' : mode === 'admin' || mode === 'moderator' ? 'privacy' : 'client'), mode === 'insurer' || mode === 'inspection' ? 'Договор партнёра' : 'Оферта'],
+    ['/offer/' + (mode === 'performer' || mode === 'service' ? 'performer' : mode === 'insurer' ? 'insurer' : mode === 'inspection' ? 'inspection' : mode === 'admin' || mode === 'moderator' ? 'privacy' : 'client'), mode === 'admin' || mode === 'moderator' ? 'Политика персональных данных' : mode === 'insurer' || mode === 'inspection' ? 'Договор партнёра' : 'Оферта'],
     ['/offer/privacy', 'Политика персональных данных'],
     ['/privacy', 'Мои персональные данные']];
   // Visible on Android secondary screens only; the owner-approved dashboard
@@ -777,7 +777,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     ...mobileTabs.map(([path,,name])=>[path,name] as [string,string]),
     ...accountLinks,...helpLinks
   ];
-  const sectionLabel = scopedSectionNames
+  const sectionLabel = route[0]==='offer'&&route[1]==='privacy'?'Политика персональных данных':scopedSectionNames
     .filter(([path])=>path !== '/' && (path === sectionPath || sectionPath.startsWith(path+'/')))
     .sort((a,b)=>b[0].length-a[0].length)[0]?.[1]
     || (sectionPath.startsWith('/order/') ? 'Карточка заявки' : 'Рабочий раздел');

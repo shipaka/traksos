@@ -396,7 +396,10 @@ try{
   const indexAnswer=await page.evaluate(()=>window.__sto.pending.findIndex(
     x=>x.path==='/api/bookings/booking-2/answer'));
   await answer(indexAnswer,{...booking('второй записи'),status:'expected',statusName:'Ожидаем'});
-  await page.getByText('Сервис ждёт вас. Опаздываете').waitFor();
+  await page.getByText(/^Сервис ждёт вас · /).waitFor();
+  await page.getByText('Опаздываете или передумали — отмените запись, чтобы место отдали другим.',{exact:true}).waitFor();
+  await page.getByText('Точные координаты не указаны. Уточните въезд у СТО.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Скопировать адрес',exact:true}).waitFor();
 
   // A separate request card must use the existing booking response API and
   // keep the form editable after a lost/failed response (never auto-replay).

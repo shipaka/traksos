@@ -6,6 +6,7 @@ import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx'
 import { WorkerNotices } from './ops.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
+import { destinationActions } from './destinationPoint.ts';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 import { StoNightAgreementPanel } from './stoNightAgreementPanel.tsx';
@@ -782,17 +783,20 @@ function BaseSetupPanel() {
 
 function useGps(enabled: boolean) {
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [failed,setFailed]=useState(false);
   // No phone-location prompt when the user is browsing an incident somewhere
   // else. Ask the browser only after the user selects "By GPS".
   useEffect(() => {
-    if(!enabled){setPos(null);return;}
+    setPos(null);setFailed(false);
+    if(!enabled)return;
     let live=true;
-    navigator.geolocation?.getCurrentPosition(
+    if(!navigator.geolocation){setFailed(true);return;}
+    navigator.geolocation.getCurrentPosition(
       p=>{if(live)setPos({lat:p.coords.latitude,lng:p.coords.longitude});},
-      ()=>{}, {timeout:6000,maximumAge:300_000});
+      ()=>{if(live)setFailed(true);}, {timeout:6000,maximumAge:300_000});
     return ()=>{live=false;};
   },[enabled]);
-  return pos;
+  return {pos,failed};
 }
 
 type Search = { place: string; need: string; sort: 'near' | 'rating' | 'free'; radius: number; open: boolean; cond: string[]; accepts: string[]; myBrand: boolean };
@@ -860,7 +864,7 @@ function ServicesListPanel() {
     return current;
   });
   const [pickPlace, setPickPlace] = useState(false);
-  const gps = useGps(s.place === 'gps');
+  const {pos:gps,failed:gpsFailed} = useGps(s.place === 'gps');
   const cars = useBaseLoad(() => get('/api/vehicles'), []);
   const source = useBaseLoad(() => caseOrderId ? get('/api/orders/'+caseOrderId) : Promise.resolve(null),[caseOrderId]);
   // In a linked case the truck's position, not the fleet owner's phone GPS,
@@ -875,9 +879,10 @@ function ServicesListPanel() {
   const list = useBaseLoad(() => get(`/api/services?${new URLSearchParams({ ...(point ? { lat: String(point.lat), lng: String(point.lng) } : {}), ...(s.need ? { need: s.need } : {}), ...(brand ? { brand } : {}) })}`), [point?.lat, point?.lng, s.need, brand]);
   const nFilters = (s.open ? 1 : 0) + s.cond.length + s.accepts.length + (s.myBrand ? 1 : 0);
   const all: any[] = list.data ?? [];
-  const inRadius = (c: any) => !s.radius || c.distanceKm == null || c.distanceKm <= s.radius;
-  const shown = all
-    .filter(inRadius)
+  const knownDistance = (c:any) => typeof c.distanceKm==='number' && Number.isFinite(c.distanceKm);
+  const inRadius = (c:any) => !s.radius || !point || !knownDistance(c) || c.distanceKm <= s.radius;
+  const matching = all
+    .filter(c=>!s.need || c.staff?.[s.need]==='own' || c.staff?.[s.need]==='invite')
     .filter((c) => !s.open || c.openNow)
     .filter((c) => s.cond.every((k) => (c.conditions ?? []).includes(k)))
     .filter((c) => s.accepts.every((k) => (c.accepts ?? []).includes(k)))
@@ -885,7 +890,10 @@ function ServicesListPanel() {
     .sort((a, b) => s.sort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0)
       : s.sort === 'free' ? (a.load ?? 0) - (b.load ?? 0) || (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9)
       : (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9));
-  const outside = all.filter((c) => !inRadius(c)).length;
+  const shown=matching.filter(inRadius);
+  const outside=matching.filter(c=>!inRadius(c)).length;
+  const known=shown.filter(knownDistance);
+  const unknown=shown.filter(c=>!knownDistance(c));
   const toggle = (k: 'cond' | 'accepts', v: string) => setS({ [k]: s[k].includes(v) ? s[k].filter((x) => x !== v) : [...s[k], v] } as any);
 
   return (
@@ -903,11 +911,11 @@ function ServicesListPanel() {
         <div className="between">
           <b>{s.place==='incident'
    ? (source.data ? 'Место обращения №'+source.data.number : 'Проверяем место обращения…')
-   : s.place==='gps' ? (gps ? 'Рядом со мной' : 'Определяю место…')
+   : s.place==='gps' ? (gps ? 'Рядом со мной' : gpsFailed ? 'Местоположение недоступно' : 'Определяю место…')
    : (preset?.name ?? 'Выберите место')}</b>
-          <button type="button" className="btn ghost small" onClick={() => setPickPlace(!pickPlace)}>{pickPlace ? 'Готово' : 'Изменить'}</button>
+          <button type="button" className="btn ghost small" onClick={() => setPickPlace(!pickPlace)}>{pickPlace ? 'Готово' : gpsFailed&&s.place==='gps' ? 'Выбрать район' : 'Изменить'}</button>
         </div>
-        {s.place === 'gps' && !gps && !pickPlace && <span className="note">Нет доступа к геолокации? Нажмите «Изменить» и выберите район.</span>}
+        {s.place === 'gps' && gpsFailed && !pickPlace && <span className="note" role="status">Не удалось определить место. Выберите район вручную — повторного запроса GPS не будет.</span>}
         {s.place==='incident' && source.data && <span className="note">
           Адрес грузовика: {source.data.address || 'не указан'}.
           {!incidentPoint && ' Точных координат нет, расстояния не рассчитаны; при необходимости выберите район.'}
@@ -957,30 +965,32 @@ function ServicesListPanel() {
 
       {/* 5. Результат */}
       {!list.data ? <StationLoading error={list.error} reload={list.reload} /> : <>
-        <span className="note">{shown.length ? `Найдено: ${shown.length}${s.radius && point ? ` в радиусе ${s.radius} км` : ''}` : ''}{!point ? ' · расстояние появится, когда выберете место' : ''}</span>
+        <span className="note" role="status">{s.radius&&point ? `Найдено: ${known.length} в радиусе ${s.radius} км` : `Найдено: ${shown.length}`}{unknown.length>0&&` · расстояние неизвестно: ${unknown.length}`}{!point ? ' · расстояние появится, когда выберете место' : ''}</span>
         {!shown.length ? (
           <div className="empty col" style={{ gap: 8 }}>
             <span>Подходящих сервисов не нашли{s.need ? ` с услугой «${NEEDS[s.need]}»` : ''}.</span>
+            {s.need&&<button type="button" className="btn ghost small" onClick={()=>setS({need:''})}>Показать все услуги</button>}
             {outside > 0 && <button type="button" className="btn ghost small" onClick={() => setS({ radius: 0 })}>Показать дальше — ещё {outside}</button>}
             {nFilters > 0 && <button type="button" className="btn ghost small" onClick={() => setS({ open: false, cond: [], accepts: [], myBrand: false })}>Сбросить фильтры</button>}
             <a className="btn small" href="#/sos">Вызвать выездного мастера</a>
           </div>
         ) : (
           <div className="stack">
-            {shown.map((c: any) => (
-              <a key={c.id} href={`#/services/${c.id}${linkSuffix ? '?' + linkSuffix : ''}`} className="card" style={{ textDecoration: 'none', color: 'inherit', gap: 6 }}>
+            {[...known,...unknown].map((c: any) => (
+              <a key={c.id} href={`#/services/${c.id}${[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).length?'?'+[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).join('&'):''}`} className="card" style={{ textDecoration: 'none', color: 'inherit', gap: 6 }}>
                 <div className="between" style={{ alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                     <b>{c.name}</b>
                     <span className="note">{c.address}</span>
                   </div>
-                  {c.distanceKm != null && <b style={{ fontFamily: 'var(--display)', whiteSpace: 'nowrap' }}>{c.distanceKm} км</b>}
+                  {knownDistance(c) ? <b style={{ fontFamily: 'var(--display)', whiteSpace: 'nowrap' }}>{c.distanceKm} км</b> : <span className="note">Расстояние неизвестно</span>}
                 </div>
                 <div className="row" style={{ gap: 4 }}>
                   {c.verification === 'approved' && <VerifiedBadge verified kind="service" compact />}
                   {c.rating ? <span className="pill good">★ {c.rating.toFixed(1)} · {c.reviews}</span> : <span className="pill">новый</span>}
                   {c.paused ? <span className="pill warn">приём закрыт</span> : c.openNow === true ? <span className="pill good">открыто · {c.hours}</span> : c.openNow === false ? <span className="pill">закрыто · {c.hours}</span> : <span className="pill">{c.hours}</span>}
                   {c.load ? <span className="pill">машин: {c.load}</span> : <span className="pill good">свободно</span>}
+                  {s.need&&<span className="pill">{c.staff?.[s.need]==='own'?'Делаем сами':'Приглашаем специалиста'}</span>}
                   {c.knowsBrand && <span className="pill accent">знают {brand}</span>}
                 </div>
               </a>
@@ -1035,8 +1045,11 @@ function CenterPagePanel({ id }: { id: string }) {
   if(caseOrderId)nextQuery.set('case',caseOrderId);
   if(recommendationId)nextQuery.set('recommendation',recommendationId);
   const requestedTrailer=query().get('trailerId');if(requestedTrailer)nextQuery.set('trailerId',requestedTrailer);
-  const nextSuffix=nextQuery.toString();
   const d = c.data;
+  const requestedNeed=query().get('need');
+  if(requestedNeed&&Object.hasOwn(NEEDS,requestedNeed)&&(d?.staff?.[requestedNeed]==='own'||d?.staff?.[requestedNeed]==='invite'))
+    nextQuery.set('need',requestedNeed);
+  const nextSuffix=nextQuery.toString();
   if (!d) return <main><Back to="services" label="Сервисы" /><StationLoading error={c.error} reload={c.reload} /></main>;
   const staffOwn = Object.entries(d.staff ?? {}).filter(([, v]) => v === 'own').map(([k]) => NEEDS[k]).filter(Boolean);
   const staffInv = Object.entries(d.staff ?? {}).filter(([, v]) => v === 'invite').map(([k]) => NEEDS[k]).filter(Boolean);
@@ -1113,9 +1126,10 @@ function BookFormPanel({ id }: { id: string }) {
   }},[source.data]); // eslint-disable-line
   if (!c.data) return <main><Back to={`services/${id}`} label="Сервис" /><StationLoading error={c.error} reload={c.reload} /></main>;
   const d = c.data;
-  const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || (d.staff?.[k] && d.staff[k] !== 'none'));
+  const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || d.staff?.[k]==='own' || d.staff?.[k]==='invite');
+  const validNeed=needs.some(([k])=>k===need);
   async function send() {
-    if (submitting.current||!trailerValid||((caseOrderId||from)&&!source.data)) return;
+    if (submitting.current||!validNeed||!trailerValid||((caseOrderId||from)&&!source.data)) return;
     submitting.current = true;
     try {
       const result = await run(() => post(`/api/services/${id}/book`, {
@@ -1185,7 +1199,7 @@ function BookFormPanel({ id }: { id: string }) {
           Повторить загрузку заявки
         </button>
       </div>}
-      <button className="btn" disabled={busy || !need || !day || !!cars.error || !trailerValid || (!!(caseOrderId||from) && !source.data)} onClick={send}>Отправить запрос</button>
+      <button className="btn" disabled={busy || !validNeed || !day || !!cars.error || !trailerValid || (!!(caseOrderId||from) && !source.data)} onClick={send}>Отправить запрос</button>
       <span className="note">Сервис подтвердит готовность или уточнит детали — придёт уведомление.</span>
     </main>
   );
@@ -1200,6 +1214,7 @@ function BookingPagePanel({ id }: { id: string }) {
   const b = useBaseLoad(() => baseGet(`/api/bookings/${id}`), [id], isBookingEvent);
   const { busy, run } = useAction();
   const [answer, setAnswer] = useState('');
+  const [cancelOpen,setCancelOpen]=useState(false);
   const [mode, setMode] = useState<'' | 'agree' | 'dispute'>('');
   const [stars, setStars] = useState(0);
   const [text, setText] = useState('');
@@ -1245,7 +1260,16 @@ function BookingPagePanel({ id }: { id: string }) {
           <button className="btn" disabled={busy || answer.trim().length < 2} onClick={async () => { if (await act('answer', { text: answer }, 'Ответ отправлен')) setAnswer(''); }}>Ответить</button>
         </div>
       )}
-      {d.status === 'expected' && d.center && <span className="note">Сервис ждёт вас. Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>}
+      {d.status==='new'&&d.clarifyQ&&d.clientAnswer&&<section className="card stack" aria-label="Уточнение записи">
+        <b>Ответ передан, ждём подтверждения СТО</b><p>Вопрос: {d.clarifyQ}</p><p>Ваш ответ: {d.clientAnswer}</p>
+      </section>}
+      {d.status === 'expected' && d.center && <section className="card stack">
+        <b>Сервис ждёт вас · {fmtDay(d.whenDay)}{d.acceptTime||d.whenTime?` к ${d.acceptTime||d.whenTime}`:''}</b>
+        <span className="note">Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>
+        {destinationActions({lat:d.center.lat,lng:d.center.lng})
+          ? <DestinationCard point={{lat:d.center.lat,lng:d.center.lng,name:d.center.name,address:d.center.address}} title="Маршрут к СТО"/>
+          : <><p className="note">Точные координаты не указаны. Уточните въезд у СТО.</p>{d.center.address&&<button type="button" className="btn ghost" onClick={async()=>{try{await navigator.clipboard.writeText(d.center.address);}catch{window.prompt('Скопируйте адрес:',d.center.address);}}}>Скопировать адрес</button>}</>}
+      </section>}
       {d.stoNightAgreementEnabled===true&&<StoNightAgreementPanel bookingId={id} party="customer" status={d.status}/>}
       {d.notes.length > 0 && (
         <div className="card">
@@ -1276,10 +1300,12 @@ function BookingPagePanel({ id }: { id: string }) {
           )}
           {mode === 'agree' && (
             <div className="stack">
-              <span className="label">Оцените сервис</span>
+              <span className="label">Оцените сервис · необязательно</span>
               <div className="stars">{[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars >= n} onClick={() => setStars(n)}>★</button>)}</div>
               <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Что понравилось или нет — по желанию" />
-              <button className="btn" disabled={busy || !stars} onClick={() => act('confirm', { agree: true, stars, text: text || undefined }, 'Спасибо — работы подтверждены')}>Подтвердить работы</button>
+              <button className="btn" disabled={busy} onClick={() => act('confirm', { agree: true, stars:stars||undefined, text: stars?text||undefined:undefined }, 'Спасибо — работы подтверждены')}>Подтвердить работы</button>
+              <button type="button" className="btn ghost" disabled={busy} onClick={()=>setMode('')}>Назад к сверке</button>
+              <button type="button" className="btn ghost" disabled={busy} onClick={()=>{setText('');setMode('dispute');}}>Не согласен</button>
             </div>
           )}
           {mode === 'dispute' && (
@@ -1298,7 +1324,12 @@ function BookingPagePanel({ id }: { id: string }) {
       </div>}
       {d.status === 'disputed' && <div className="banner warn col"><b>Спор по работам</b><span className="note">Модератор свяжется с вами и с сервисом. Ответ придёт в «Поддержку».</span></div>}
       {['new', 'clarify', 'expected'].includes(d.status) && (
-        <button className="btn ghost" disabled={busy} onClick={() => act('cancel', {}, 'Запись отменена')}>Отменить запись</button>
+        cancelOpen ? <section className="card stack" role="group" aria-label="Подтверждение отмены записи">
+          <b>Отменить запись в «{d.center.name}»?</b>
+          <p>{fmtDay(d.whenDay)}{d.acceptTime||d.whenTime?` к ${d.acceptTime||d.whenTime}`:''}</p>
+          <button type="button" className="btn ghost" disabled={busy} onClick={()=>setCancelOpen(false)}>Оставить запись</button>
+          <button type="button" className="btn bad" disabled={busy} onClick={async()=>{if(await act('cancel',{},'Запись отменена'))setCancelOpen(false);}}>Да, отменить</button>
+        </section> : <button className="btn ghost" disabled={busy} onClick={()=>setCancelOpen(true)}>Отменить запись</button>
       )}
     </main>
   );

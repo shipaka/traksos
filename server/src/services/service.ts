@@ -273,7 +273,7 @@ export class ServiceCenters {
   async booking(user: AuthUser, id: string) {
     const b = await this.db.one(
       `select b.*, to_char(b.when_day, 'YYYY-MM-DD') as booking_day, u.name as client_name, u.company_name, u.rating::float as client_rating,
-              c.owner_id, c.name as center_name, c.address as center_address,
+              c.owner_id, c.name as center_name, c.address as center_address, c.lat as center_lat, c.lng as center_lng,
               r.summary as continuation_summary, src.number as continuation_source_number,
               author.name as continuation_author_name
          from service_bookings b
@@ -304,7 +304,7 @@ export class ServiceCenters {
         orderNumber:linkedTow.number, status:linkedTow.status,
         deliveryReported:['awaiting_confirmation','completed'].includes(linkedTow.status),
       } : null,
-      center: { id: b.center_id, name: b.center_name, address: b.center_address },
+      center: { id: b.center_id, name: b.center_name, address: b.center_address, lat:b.center_lat, lng:b.center_lng },
       mine: asService, history: asService && b.vehicle_id ? await this.carHistory(b.vehicle_id, b.id) : [] };
   }
 
@@ -621,7 +621,7 @@ export class ServiceCenters {
     const today = msk(this.now());
     const max = Math.max(1, ...rows.map((r: any) => r.closed_n));
     return rows
-      .filter((c: any) => !p.need || (Object.hasOwn(NEEDS,p.need) && c.staff?.[p.need] !== 'none'))
+      .filter((c: any) => !p.need || (Object.hasOwn(NEEDS,p.need) && (p.need==='other'||c.staff?.[p.need]==='own'||c.staff?.[p.need]==='invite')))
       .map((c: any) => ({
         id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours: c.hours, brands: c.brands, staff: c.staff,
         conditions: c.conditions, accepts: c.accepts, rating: c.rating, reviews: c.reviews_n, load: c.load_n,

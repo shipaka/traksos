@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { practiceKindFor, practiceStages } from '../../web/src/screens/trainingDemoModel.ts';
+import { customerStageFor, practiceKindFor, practiceStages } from '../../web/src/screens/trainingDemoModel.ts';
 import {
   scenarioLibrary, scenariosForRole, allowedScenario, chooseScenarioOption,
   type CourseRole,
@@ -431,4 +431,13 @@ test('support queue course prioritizes the nearest first-response deadline for s
   assert.match(step.why,/даже если просрочка ещё не отмечена/);
   assert.equal(step.choices[0].recommended,true);
   assert.match(step.choices[0].feedback,/не меняет правила эскалации/);
+});
+
+
+test('STO customer training distinguishes catalogue match and explicit booking submission',()=>{
+  const stage=customerStageFor('СТО',3);
+  assert.match(stage.explanation,/заявленную услугу/);
+  assert.match(stage.explanation,/неизвестное расстояние не входит в радиус/);
+  assert.match(stage.explanation,/предвыбор услуги не отправляет запись автоматически/);
+  assert.match(stage.explanation,/ожидает подтверждения станции/);
 });
