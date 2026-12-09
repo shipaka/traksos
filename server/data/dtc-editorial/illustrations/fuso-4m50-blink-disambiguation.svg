@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="792" viewBox="0 0 640 792" role="img" aria-labelledby="heading details">
+<title id="heading">Fuso 4M50: одинаковый код лампы, разные P-коды</title>
+<desc id="details">TWDE0926, 2009, EPA04 AU/NZ. Лампа 19: P0107 низкий или P0108 высокий сигнал датчика атмосферного давления. Лампа 82: P0200 цепь 1 и 4 либо P1200 цепь 2 и 3. Лампа 81 охватывает несколько групп питания датчиков, включая P1562 и P1563 для группы 1. Для различения нужен полный P-код. Не монтажная схема.</desc>
+<rect width="640" height="792" rx="22" fill="#101d2e"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="34" y="58" font-size="26" fill="#7ee8d7" font-weight="700">FUSO 4M50 • TWDE0926</text>
+<text x="34" y="110" font-size="42" fill="#fff" font-weight="700">Один код лампы</text>
+<text x="34" y="154" font-size="34" fill="#d2e3fa">≠ один P-код</text>
+<g fill="#20354b">
+<rect x="34" y="186" width="572" height="148" rx="16"/>
+<rect x="34" y="350" width="572" height="148" rx="16"/>
+<rect x="34" y="514" width="572" height="148" rx="16"/>
+</g>
+<g fill="#ffd291" font-size="38" font-weight="700">
+<text x="60" y="267">19</text><text x="60" y="431">82</text><text x="60" y="595">81</text>
+</g>
+<g fill="none" stroke="#799abb" stroke-width="3">
+<path d="M121 260h29v-29h29m-29 29v29h29 M121 424h29v-29h29m-29 29v29h29 M121 588h29v-29h29m-29 29v29h29"/>
+</g>
+<g fill="#fff" font-size="25">
+<text x="195" y="238">P0107 · сигнал ниже</text><text x="195" y="296">P0108 · сигнал выше</text>
+<text x="195" y="402">P0200 · цилиндры 1 и 4</text><text x="195" y="460">P1200 · цилиндры 2 и 3</text>
+<text x="195" y="566">P1562 / P1563 · группа 1</text><text x="195" y="624">Также другие группы</text>
+</g>
+<text x="34" y="721" fill="#7ee8d7" font-size="28" font-weight="700">Сверяй полный P-код</text>
+<text x="34" y="759" fill="#c1d2e7" font-size="24">EPA04 AU/NZ · Не монтажная схема</text>
+</g>
+</svg>
