@@ -384,7 +384,9 @@ function CustomerCourierReceipt({orderId,reload}:{orderId:string;reload:()=>void
             try{
               const verified=await get('/api/shop/orders/'+encodeURIComponent(orderId)+'/receipt-code');
               if(!current(request))return;
-              if(!verified?.verified){setCode(verified);setError('Статус изменился. Проверьте вручение снова.');return;}
+              if(!verified?.verified||verified.shopOrderId!==orderId||verified.code!==code.code||verified.expiresAt!==code.expiresAt){
+                setCode(null);setError('Статус или код изменился. Проверьте вручение снова.');return;
+              }
               const result=await run(()=>post('/api/shop/orders/'+encodeURIComponent(orderId)+'/confirm-received'),
                 'Получение заказа подтверждено');
               if(!current(request))return;

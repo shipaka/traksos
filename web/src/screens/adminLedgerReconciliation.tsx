@@ -96,6 +96,7 @@ function LedgerPanel(){
   function advance(){
     if(!run||run.state==='exhausted'||uncertain)return;
     const id=run.id,version=run.pageVersion;
+    setResumeId(id);
     void request(async()=>requireMatchingRecord(id,(await post<{run:Run}>(scans+'/'+id+'/advance',{expectedPageVersion:version})).run),r=>{setRun(r);setUncertain(false);setCases(null);setDetail(null);setRegistry(null);},()=>setUncertain(true));
   }
   function loadRegistry(state:RunFilter,before:string|null){
