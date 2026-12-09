@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 432" role="img" aria-labelledby="title desc">
+<title id="title">Scania Opticruise 1995: запрос, подтверждение и удержание</title>
+<desc id="desc">Сравнивайте запрос ЭБУ, первоначальное подтверждение механизма и сохранение обратной связи после переключения отдельно. Нет подтверждения: например E036. Подтверждение потеряно: например E045. Напряжение без запроса и ток вне диапазона относятся к выходу, примеры E061 и E065. Это карта событий, не монтажная схема и не инструкция переключения.</desc>
+<rect width="640" height="432" rx="22" fill="#121e2f"/>
+<g fill="#f3f6fa" font-family="system-ui,sans-serif">
+<text x="30" y="46" font-size="26" font-weight="700">Opticruise · что именно пропало?</text>
+<text x="30" y="75" font-size="18" fill="#bed1e6">05:05-02 en · 1995 · карта событий</text>
+<rect x="30" y="96" width="580" height="87" rx="13" fill="#21364c"/>
+<text x="49" y="128" font-size="21" font-weight="700" fill="#8addff">01 · Команда есть, подтверждения нет</text>
+<text x="49" y="157" font-size="18">E036 · ожидаемый ход не подтверждён</text>
+<rect x="30" y="194" width="580" height="87" rx="13" fill="#21364c"/>
+<text x="49" y="226" font-size="21" font-weight="700" fill="#f9d296">02 · Подтверждение было, потом исчезло</text>
+<text x="49" y="255" font-size="18">E045 · потеря сигнала после переключения</text>
+<rect x="30" y="292" width="580" height="87" rx="13" fill="#21364c"/>
+<text x="49" y="324" font-size="21" font-weight="700" fill="#8addff">Отдельно · состояние электрического выхода</text>
+<text x="49" y="353" font-size="18">E061 · напряжение без команды / E065 · ток вне нормы</text>
+<text x="30" y="408" font-size="16" fill="#bed1e6">Не монтажная схема и не порядок подачи команд.</text>
+</g></svg>
