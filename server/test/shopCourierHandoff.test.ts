@@ -51,6 +51,16 @@ test('real delivery: courier verifies, then buyer separately confirms receiving 
   const d=ok(await t.api('POST',`/api/admin/shop/orders/${order.id}/courier`,
     {courierId:courier.id},admin.token));
   assert.equal(d.status,'assigned');
+  const buyerNotice=ok(await t.api('GET',`/api/shop/orders/${order.id}`,undefined,buyer.token));
+  assert.equal(buyerNotice.id,order.id);
+  assert.equal((await t.api('GET',`/api/shop/orders/${order.id}`,undefined,stranger.token)).status,404);
+  assert.equal((await t.api('GET',`/api/shop/orders/${order.id}`,undefined,courier.token)).status,404);
+  const target=ok(await t.api('GET',`/api/courier/shop-order/${order.id}`,undefined,courier.token));
+  assert.deepEqual(target,{id:d.id});
+  assert.equal((await t.api('GET',`/api/courier/shop-order/${order.id}`,undefined,buyer.token)).status,403);
+  const otherCourier=await t.login('+79990000609');
+  await t.db.query("update users set roles=array['courier']::text[] where id=$1",[otherCourier.id]);
+  assert.equal((await t.api('GET',`/api/courier/shop-order/${order.id}`,undefined,otherCourier.token)).status,404);
 
   const own=ok(await t.api('GET','/api/courier/jobs',undefined,courier.token));
   assert.equal(own.length,1);

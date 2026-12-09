@@ -127,7 +127,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
       {d.status === 'no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} onDone={o.reload} />}
 
-      {d.performer && !isPerformer && <PerformerCard p={d.performer} pos={perfPos} consult={isConsult} to={d.lat != null ? { lat: d.lat, lng: d.lng } : null} moving={['accepted', 'en_route'].includes(d.status)} />}
+      {d.performer && !isPerformer && <PerformerCard p={d.performer} pos={perfPos} consult={isConsult} to={d.lat != null ? { lat: d.lat, lng: d.lng } : null} moving={['accepted', 'en_route'].includes(d.status)} lateMinutes={d.lateMinutes} />}
       {isPerformer && <ClientCard d={d} />}
       {d.service === 'tow' && !isPerformer && d.you !== 'candidate' && d.destination && <TowInfo d={d} />}
 
@@ -359,9 +359,9 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
   </section>;
 }
 
-function PerformerCard({p,pos,consult,to,moving}:{
+function PerformerCard({p,pos,consult,to,moving,lateMinutes}:{
   p:any;pos:PerformerLocationEvent|null;consult?:boolean;
-  to?:{lat:number;lng:number}|null;moving?:boolean;
+  to?:{lat:number;lng:number}|null;moving?:boolean;lateMinutes?:number;
 }){
   const [,refreshClock]=useState(0);
   const synthetic=String(p.id??'').startsWith('demo-');
@@ -392,9 +392,10 @@ function PerformerCard({p,pos,consult,to,moving}:{
         'Местоположение не подтверждено сейчас. Не используйте старую точку как текущую.'}</small>
     </div>}
     {estimate&&<div className="roadside-eta">
-      <b>Ориентир: около {estimate.minutes} мин · {String(Math.round(estimate.km*10)/10).replace('.',',')} км</b>
+      <b>{estimate.km<=0.1?'Исполнитель рядом по GPS · ждём отметку прибытия':<>Ориентир: около {estimate.minutes} мин · {String(Math.round(estimate.km*10)/10).replace('.',',')} км</>}</b>
       <small>Грубая оценка без учёта маршрута, трафика и ограничений для грузовиков — не обещание времени прибытия.</small>
     </div>}
+    {!consult&&moving&&Number.isFinite(lateMinutes)&&Number(lateMinutes)>0&&<div className="banner warn" role="status">Исполнитель сообщил о задержке: +{lateMinutes} мин. Это отдельное сообщение, не пересчитанный GPS-маршрут.</div>}
     {!consult&&moving&&<RoadsideMap point={at} kind="performer" updatedAt={lastAt}
       synthetic={synthetic}/>}
     <span className="note">Общение — через чат заявки. Личные номера скрыты.</span>
@@ -448,7 +449,7 @@ function liveBill(d: any, now: number, extras: { name: string; amount: number }[
 function BillRows({ b }: { b: any }) {
   return <>
     {b.units > 0 && <div className="sum"><span>Работа · {hrs(b.units, b.step)} × {rub(b.hour)}<small className="note" style={{ display: 'block' }}>по таймеру {dur(b.minutes)}</small></span><span>{rub(b.time)}</span></div>}
-    {b.wait > 0 && <div className="sum"><span>Ожидание запчасти · {b.waitMinutes} мин</span><span>{rub(b.wait)}</span></div>}
+    {b.waitMinutes > 0 && <div className="sum"><span>Ожидание запчасти · {b.waitMinutes} мин{b.waitRate==null?' · ставка не задана':''}</span><span>{rub(b.wait)}</span></div>}
     {(b.extras ?? []).map((x: any, i: number) => <div key={i} className="sum"><span>{x.name}</span><span>{rub(x.amount)}</span></div>)}
   </>;
 }
@@ -652,17 +653,19 @@ function WorkInProgress({ d }: { d: any }) {
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const start = d.arrivedAt ?? d.workStartedAt;
   if (!start) return null;
-  const sec = Math.max(0, Math.floor((now - new Date(start).getTime()) / 1000));
+  const waiting=!!d.waitStartedAt&&d.service!=='tow';
+  const sec = Math.max(0, Math.floor((now - new Date(waiting?d.waitStartedAt:start).getTime()) / 1000));
   const clock = `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   const b = liveBill(d, now, []);
   const due = d.money.callOut + b.time + b.wait;
   return (
     <div className="card flat" style={{ alignItems: 'center', textAlign: 'center' }}>
-      <span className="label" style={{ color: 'var(--accent)' }} >{d.service === 'tow' ? (d.status === 'working' ? 'Эвакуация выполняется' : 'Эвакуатор на месте') : 'Мастер на месте · время идёт'}</span>
-      <div className="timer">{clock}</div>
+      <span className="label" style={{ color: 'var(--accent)' }} >{d.service === 'tow' ? (d.status === 'working' ? 'Эвакуация выполняется' : 'Эвакуатор на месте') : waiting?'Ожидание запчасти · работа на паузе':'Мастер на месте · время идёт'}</span>
+      <div className="timer">{waiting||!b.waitMinutes?clock:dur(b.minutes)}</div>
+      {(waiting||b.waitMinutes>0)&&<span className="note">Работа по предварительному расчёту: {dur(b.minutes)} · ожидание для расчёта: {b.waitMinutes} мин{waiting?' (текущий таймер показывает ожидание)':''}.</span>}
       {b.hour != null && <>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 22 }}>{rub(due)}</div>
-        <span className="note">Сейчас к оплате: выезд {rub(d.money.callOut)} + {hrs(b.units, b.step)} × {rub(b.hour)}{b.wait ? ` + ожидание ${rub(b.wait)}` : ''}. Эта сумма не меняется задним числом — мастер может добавить только расходники и запчасти, отдельными строками.</span>
+        <span className="note">{waiting?'Предварительный расчёт':'Сейчас к оплате'}: выезд {rub(d.money.callOut)} + работа {hrs(b.units, b.step)} × {rub(b.hour)}{b.waitMinutes>0 ? ` + ожидание ${rub(b.wait)}` : ''}. Расходники и запчасти добавляются отдельными строками; итог подтверждается отдельно.</span>
         <span className="note">{billingRule(d.billingStep)}</span>
       </>}
       {d.service !== 'tow' && <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>}
@@ -677,12 +680,14 @@ function PartPicker({ d, onDone, performer }: { d: any; onDone: () => void; perf
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (!d.waitStartedAt) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [d.waitStartedAt]);
   const set = (mode: string, text: string) => run(() => post(`/api/orders/${d.id}/part`, { mode }), text).then((r) => { if (r) onDone(); return r; });
-  const waitMin = d.waitStartedAt ? Math.floor((now - new Date(d.waitStartedAt).getTime()) / 60000) : 0;
+  const waitSec=d.waitStartedAt?Math.max(0,Math.floor((now-new Date(d.waitStartedAt).getTime())/1000)):0;
+  const waitMin=d.waitStartedAt?Math.max(1,Math.round(waitSec/60)):0;
   const rate = d.waitRate;
   if (d.waitStartedAt) return (
     <div className="banner warn col">
-      <b>Ожидание запчасти · {waitMin} мин{d.waitMinutes ? ` (до этого ${d.waitMinutes} мин)` : ''}</b>
-      <span className="note">Таймер на «ожидании»{rate ? ` — ${rub(rate)}/ч, дешевле часа работы` : ''}. Привезли не ту деталь — ожидание продолжается.</span>
+      <b>Ожидание запчасти · {Math.floor(waitSec/60)} мин {waitSec%60} с</b>
+      <span className="note">Для предварительного расчёта: {waitMin} мин текущего ожидания{d.waitMinutes ? ` + ${d.waitMinutes} мин ранее` : ''}. Минуты округляются до ближайшей целой, минимум одна минута.</span>
+      <span className="note">{rate!=null?`Ставка ожидания: ${rub(rate)}/ч.`:'Ставка ожидания не задана; в текущей предварительной разбивке доплата за ожидание не рассчитана. Уточните итог перед подтверждением.'} Привезли не ту деталь — ожидание продолжается.</span>
       <button className="btn small" disabled={busy} onClick={() => set('resume', 'Работа продолжается')}>Запчасть на месте — продолжаем</button>
     </div>
   );
@@ -690,8 +695,8 @@ function PartPicker({ d, onDone, performer }: { d: any; onDone: () => void; perf
     <details className="card">
       <summary><b>Нужна запчасть, которой нет у мастера?</b></summary>
       <div className="stack" style={{ marginTop: 8 }}>
-        <button className="opt" disabled={busy} onClick={() => set('wait', 'Таймер переключён на ожидание')}><b>Мастер ждёт</b><small>Таймер переключится на «ожидание» по ставке мастера{rate ? ` ${rub(rate)}/ч` : ''}. Дорогу за запчастью оплачивает тот, кто уехал.</small></button>
-        <button className="opt" aria-pressed={d.partMode === 'return'} disabled={busy} onClick={() => set('return', 'Мастер вернётся с запчастью')}><b>Уедет и вернётся</b><small>Мастер закроет текущую работу и вернётся, когда деталь будет на месте. Возвращение — новый выезд по его прайсу.</small></button>
+        <button className="opt" disabled={busy} onClick={() => set('wait', 'Таймер переключён на ожидание')}><b>Мастер ждёт</b><small>Таймер переключится на ожидание. {rate!=null?`Ставка: ${rub(rate)}/ч.`:'Ставка ожидания не задана — уточните условия перед подтверждением.'} Дорогу за запчастью оплачивает тот, кто уехал.</small></button>
+        <button className="opt" aria-pressed={d.partMode === 'return'} disabled={busy} onClick={() => set('return', 'План возвращения сохранён')}><b>Уедет и вернётся</b><small>Сохранить план возврата. Эта кнопка не закрывает текущую работу и не создаёт новый выезд: завершите работу и согласуйте следующий выезд отдельно.</small></button>
         <button className="opt" aria-pressed={d.partMode === 'tow'} disabled={busy} onClick={async () => { if (await set('tow', 'Мастер закроет работу с диагнозом') && !performer) { saveOrderPrefill(me?.id, { address: d.address ?? '' }); go('new/tow'); } }}><b>Эвакуатор</b><small>Мастер закроет работу с диагнозом — его увидит сервис. Эвакуатор — с этого же места.</small></button>
       </div>
     </details>

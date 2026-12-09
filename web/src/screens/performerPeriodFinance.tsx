@@ -68,6 +68,7 @@ function usePrivateRead<T>(path:string) {
   return getToken()===token?state:{data:null,error:'Сессия изменилась. Откройте раздел заново.'};
 }
 function MovementRows({value}:{value:Movements}) {
+  if(value.entries==='0')return <p className="note" role="status">За этот период проводок нет.</p>;
   return <>{fields.map(([key,label])=><div className="sum" key={key}><span>{label}</span><b>{exactRub(value[key])}</b></div>)}
     <span className="note">Проводок: {value.entries}. Прочих: {value.otherEntries}.</span></>;
 }
@@ -110,9 +111,10 @@ function PeriodResult({query,retry}:{query:string;retry:()=>void}) {
 
 export function PerformerPeriodFinance() {
   const [open,setOpen]=useState(false);
+  const [visited,setVisited]=useState(false);
   return <div className="card">
-    <button className="btn ghost" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?'Скрыть статистику':'Статистика за период'}</button>
-    {open&&<PeriodForm/>}
+    <button type="button" className="btn ghost" aria-expanded={open} onClick={()=>{setVisited(true);setOpen(v=>!v);}}>{open?'Скрыть статистику':'Статистика за период'}</button>
+    {visited&&<div hidden={!open} style={!open?{display:'none'}:undefined}><PeriodForm/></div>}
   </div>;
 }
 function PeriodForm() {
@@ -127,6 +129,10 @@ function PeriodForm() {
     <Field label="По"><input className="field" type="date" value={to} onChange={e=>setTo(e.target.value)}/></Field>
     <Field label="Сравнение: с"><input className="field" type="date" value={refFrom} onChange={e=>setRefFrom(e.target.value)}/></Field>
     <Field label="Сравнение: по"><input className="field" type="date" value={refTo} onChange={e=>setRefTo(e.target.value)}/></Field>
+    {!!refFrom!==!!refTo&&<p role="status" className="note">Укажите {refFrom?'конечную':'начальную'} дату сравнения или уберите сравнение.</p>}
+    {!!refFrom&&!!refTo&&!readQuery(from,to,'','')&&<p className="note">Проверьте даты основного периода.</p>}
+    {!query&&!!refFrom===!!refTo&&<p className="note">Проверьте порядок дат: каждый период не длиннее 366 дней.</p>}
+    {(refFrom||refTo)&&<button type="button" className="btn ghost small" onClick={()=>{setRefFrom('');setRefTo('');}}>Убрать сравнение</button>}
     <button className="btn small" disabled={!query} onClick={()=>query&&setSubmitted(s=>({query,revision:(s?.revision??0)+1}))}>Показать статистику</button>
     {submitted&&submitted.query===query&&<PeriodResult key={submitted.query+':'+submitted.revision}
       query={submitted.query} retry={()=>setSubmitted(s=>s&&({...s,revision:s.revision+1}))}/>}
