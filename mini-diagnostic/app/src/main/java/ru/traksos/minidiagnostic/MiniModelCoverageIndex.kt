@@ -42,7 +42,7 @@ internal object MiniModelCoverageIndex {
             maker=="Volvo" && model=="FH12" -> listOf(bulletin(BulletinFamily.VOLVO_D12A_BLINK_SECONDARY))
             maker=="Volvo" && model=="FL6" ->
                 listOf(bulletin(BulletinFamily.VOLVO_FL6_D6B_FST23104),bulletin(BulletinFamily.VOLVO_D6B_FUEL_SECONDARY))
-            maker=="Volvo" && model=="FH" ->
+            maker=="Volvo" && model in listOf("FH","FH4") ->
                 BulletinFamily.entries.filter{it.name.startsWith("VOLVO_FH4_2014_AUTOCOM_")}.map{bulletin(it,true)}
             maker=="DAF" && model in listOf("XF 105","XF105") ->
                 BulletinFamily.entries.filter{it.name.startsWith("DAF_XF105_AUTOCOM_")}.map{bulletin(it,true)}

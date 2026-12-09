@@ -41,7 +41,16 @@ class MiniAllModelsCoverageTest {
         assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","CF").scopedManualCodes)
         assertTrue(MiniModelCoverageIndex.forTruck("Volvo","VN").scopedManualCodes>0)
         assertTrue(MiniModelCoverageIndex.forTruck("International","Prostar").scopedManualCodes>0)
-        assertEquals(692,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
+        // FH4 is a distinct selection in RussiaTruckSelection. Only the
+        // explicitly scoped 2014 Autocom observations are newly linked.
+        val linked=MiniModelCoverageIndex.allTrucks().filter{it.hasLinkedEvidence}
+        val fh4=linked.single{it.maker=="Volvo"&&it.model=="FH4"}
+        assertTrue(fh4.scopedCodeObservations>0)
+        assertTrue(fh4.scopedCodes.all{it.observation&&it.key.startsWith("bulletin:VOLVO_FH4_2014_AUTOCOM_")})
+        assertEquals(0,fh4.scopedManualCodes)
+        assertTrue(MiniModelCoverageIndex.forTruck("Volvo","FH5").scopedCodes.isEmpty())
+        assertEquals(692,linked.count{it.maker!="Volvo"||it.model!="FH4"})
+        assertEquals(693,linked.size)
         assertTrue(MiniModelCoverageIndex.allTrucks().none{it.liveVerified})
     }
     @Test fun trailerModelsDoNotEstablishEcuSupport(){
