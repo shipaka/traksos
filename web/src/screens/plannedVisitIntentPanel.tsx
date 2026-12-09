@@ -91,7 +91,7 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
         <span>{fmt.format(new Date(item.starts_at))} — {fmt.format(new Date(item.ends_at))} МСК</span>
         <span>{labels[item.status]}</span>
         {item.requested_start_passed&&<span className="note">Желаемое начало уже наступило</span>}
-        {owner&&onNegotiated&&item.status==='owner_allowed'&&!item.requested_start_passed&&<PlannedCandidatePicker userId={userId} intentId={item.id} onSent={()=>{onNegotiated();void list.reload();}}/>}
+        {owner&&onNegotiated&&item.status==='owner_allowed'&&!item.requested_start_passed&&<PlannedCandidatePicker userId={userId} intentId={item.id} startsAt={item.starts_at} endsAt={item.ends_at} onSent={()=>{onNegotiated();void list.reload();}}/>}
         {owner&&item.status==='awaiting_owner'&&<div className="row" style={{flexWrap:'wrap'}}>
           <button type="button" className="btn" disabled={busy||pending||!!decision||!online||item.requested_start_passed} onClick={()=>void decide(item,true)}>Разрешить планирование</button>
           <button type="button" className="btn ghost" disabled={busy||pending||!!decision||!online} onClick={()=>void decide(item,false)}>Отклонить</button>
