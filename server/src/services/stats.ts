@@ -212,10 +212,29 @@ export class StatsService {
       await q.query('set transaction isolation level repeatable read read only');
     const rows = await q.query(
       `select o.id, o.number, o.service, o.status, o.is_sos, o.created_at, o.address, o.estimate->>'zoneName' as zone,
+              o.accepted_at,o.arrived_at,o.dispatch_started_at,o.case_root_id,
+              e.owner_approval_at, count(*) over()::int as active_total,
               cl.name as client_name, pf.name as performer_name
          from orders o left join users cl on cl.id=o.client_id left join users pf on pf.id=o.performer_id
+         left join lateral (
+           select max(created_at) as last_event_at,
+                  max(created_at) filter(where type='owner_approval_requested') as owner_approval_at,
+                  max(created_at) filter(where type in ('dispatch_started','retry','performer_dropped')) as search_event_at,
+                  max(created_at) filter(where type='accepted') as accepted_event_at,
+                  max(created_at) filter(where type='arrive') as arrived_event_at
+             from order_events where order_id=o.id
+         ) e on true
         where o.status in ('awaiting_owner','searching','accepted','en_route','arrived','working','awaiting_confirmation')
-        order by o.is_sos desc, o.created_at desc, o.id limit 100`);
+        order by coalesce(case o.status
+          when 'searching' then coalesce(o.dispatch_started_at,e.search_event_at) <= now()-case when o.is_sos then interval '3 minutes' else interval '10 minutes' end
+          when 'awaiting_owner' then e.owner_approval_at <= now()-interval '10 minutes'
+          when 'accepted' then coalesce(o.accepted_at,e.accepted_event_at) <= now()-interval '10 minutes'
+          when 'en_route' then e.last_event_at <= now()-interval '40 minutes'
+          when 'arrived' then coalesce(o.arrived_at,e.arrived_event_at) <= now()-interval '30 minutes'
+          when 'working' then e.last_event_at <= now()-interval '90 minutes'
+          when 'awaiting_confirmation' then e.last_event_at <= now()-interval '25 minutes'
+          else false end,false) desc,
+          o.is_sos desc, o.created_at desc, o.id limit 100`);
     const ids = rows.map((r: any) => r.id);
     const ev = ids.length ? await q.query<{ order_id: string; type: string; created_at: Date }>(
       `select order_id, type, created_at from (select e.*, row_number() over (partition by order_id order by created_at desc) rn from order_events e where order_id = any($1::uuid[])) x where rn <= 5 order by created_at desc`, [ids]) : [];

@@ -28,3 +28,6 @@
  .techbase-document .between>.btn{flex:1 1 160px}
 }
 @media(max-width:359px){.techbase-filter .grid2{grid-template-columns:minmax(0,1fr)}}
+
+.techbase-section-nav{display:flex;flex-wrap:wrap;gap:8px}.techbase-section-nav .btn{flex:1 1 90px;min-height:44px}.techbase-section-nav [aria-pressed=true]{border-color:var(--accent);font-weight:700}.techbase-system{margin-top:8px;min-width:0}.techbase-system>summary{cursor:pointer;min-height:44px;padding:8px 0;overflow-wrap:anywhere}.techbase-system>.techbase-grid{margin-top:8px}.techbase-page>[hidden]{display:none!important}
+@media(max-height:500px){.techbase-hero{padding:14px 18px}.techbase-hero h1{font-size:24px;margin-bottom:6px}.techbase-hero-actions{margin-top:8px}.techbase-hero p{line-height:1.35}.techbase-eyebrow{margin-bottom:5px}}

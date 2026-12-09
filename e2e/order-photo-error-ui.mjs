@@ -146,9 +146,32 @@ try{
       geometry.buttonHeight>=44&&geometry.buttonTop>=0&&geometry.buttonBottom<=height&&geometry.imgHeight>0&&geometry.imgTop>=geometry.buttonBottom-1&&geometry.imgBottom<=geometry.boxBottom+1&&geometry.hit,
       'Photo preview overflows or hides close control '+width+'x'+height+' '+JSON.stringify(geometry));
   }
+  await page.keyboard.press('Tab');
+  assert(await preview.getByRole('button',{name:'Закрыть фото'}).evaluate(el=>el===document.activeElement),'Tab escaped photo dialog');
+  await page.keyboard.press('Shift+Tab');
+  assert(await preview.getByRole('button',{name:'Закрыть фото'}).evaluate(el=>el===document.activeElement),'Reverse Tab escaped photo dialog');
+  await page.evaluate(()=>{
+    const nav=document.createElement('button');nav.id='fake-background-navigation';
+    nav.style.cssText='position:fixed;bottom:0;left:0;width:100%;height:50px;z-index:2147483647';
+    nav.onclick=()=>window.__backgroundClick=true;
+    document.body.append(nav);
+  });
+  const point=await page.evaluate(()=>document.elementFromPoint(10,innerHeight-5)?.id);
+  assert(point!=='fake-background-navigation','Background navigation painted above modal');
+  await page.evaluate(()=>document.getElementById('fake-background-navigation')?.remove());
   await page.keyboard.press('Escape');
+  await preview.waitFor({state:'detached'});
+  assert(await page.getByRole('button',{name:/Посмотреть фото ремонта/}).evaluate(el=>el===document.activeElement),'Photo focus did not return');
   assert(await page.getByRole('dialog',{name:'Фото ремонта'}).count()===0,
     'Escape did not close photo preview');
+
+  await page.getByRole('button',{name:/Посмотреть фото ремонта/}).click();
+  await preview.waitFor();
+  const intercepted=await page.evaluate(()=>!window.dispatchEvent(new Event('traksos-native-back',{cancelable:true})));
+  assert(intercepted,'Native Back was not consumed while repair photo open');
+  await preview.waitFor({state:'detached'});
+  assert(await page.getByRole('button',{name:/Посмотреть фото ремонта/}).evaluate(el=>el===document.activeElement),'Native Back did not restore focus');
+  assert(await page.evaluate(()=>window.dispatchEvent(new Event('traksos-native-back',{cancelable:true}))), 'Closed photo continued consuming Back');
 
   // Browser storage logout is an explicit token-boundary event. The old blob
   // must be released, never left visible in a second user's gallery.

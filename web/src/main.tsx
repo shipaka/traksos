@@ -89,6 +89,7 @@ import { PerformerHub, ScheduleSection, AboutSection, PhoneSection, CarsSection,
 import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
 import { Consult, Home, Sos, NewOrder, Orders, Garage, Profile, logout } from './screens/client.tsx';
 import { Order } from './screens/order.tsx';
+import { WarrantyClaimPage } from './screens/warrantyClaims.tsx';
 import { EcuHandoffPage } from './screens/ecuHandoffs.tsx';
 import { Work, IncomingCall, PerformerGpsProvider } from './screens/performer.tsx';
 import { AndroidMasterChats, useMobileWorkspace } from './screens/androidWorkspaces.tsx';
@@ -118,7 +119,8 @@ import { ContextHelp } from './screens/contextHelp.tsx';
 import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
 import { RoleTour } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
-import { Shop, ShopCart, ShopHistory } from './screens/shop.tsx';
+import { Shop, ShopCart, ShopHistory, ShopNoticeOrder } from './screens/shop.tsx';
+import { CourierNoticeOrder } from './screens/courierNoticeOrder.tsx';
 import { Privacy } from './screens/privacy.tsx';
 import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
@@ -449,11 +451,12 @@ function App() {
       : <ApprovedPcDesk role={desktopRole} fallback={effMode === 'courier' ? <CourierDesk /> : effMode === 'insurer' ? <InsurerCabinet /> : effMode === 'inspection' ? <InsurerCabinet inspectionOnly /> : effMode === 'service' ? <BaseHome /> : effMode === 'performer' ? <Work /> : effMode === 'admin' && isAdmin ? <Admin /> : effMode === 'moderator' && isModerator ? <ModeratorDesk /> : <Home />} />; break;
     case 'login': screen = <UnavailableRole label="Вы уже вошли в TrakSOS" />; break;
     case 'sos': screen = isCustomer ? <Sos /> : <main><div className="empty">Для вызова SOS нужен клиентский аккаунт</div></main>; break;
-    case 'new': screen = !isCustomer ? <main><div className="empty">Для заказа нужен клиентский аккаунт</div></main> : b === 'ecu' ? <main className="stack"><h1>Ремонт электронных блоков ЭБУ</h1><p>Специалист принимает блок в стационарной мастерской. Передайте техническое заключение из ранее оформленной консультации или выездной заявки: это бесплатно, и диагностика согласуется отдельно.</p><a className="btn" href="#/orders">Открыть мои заявки и заключения</a></main> : b === 'consult' ? <Consult /> : <NewOrder service={b ?? 'electric'} />; break;
+    case 'new': screen = !isCustomer ? <main><div className="empty">Для заказа нужен клиентский аккаунт</div></main> : b === 'ecu' ? <main className="stack"><h1>Ремонт электронных блоков ЭБУ</h1><p>Специалист принимает блок в стационарной мастерской. Передайте техническое заключение из ранее оформленной консультации или выездной заявки: это бесплатно, и диагностика согласуется отдельно.</p><a className="btn" href="#/orders">Открыть мои заявки и заключения</a><a className="btn ghost" href="#/new/consult">Нет заключения — перейти к консультации</a><span className="note">Новая платная заявка автоматически не создаётся.</span></main> : b === 'consult' ? <Consult /> : <NewOrder service={b ?? 'electric'} />; break;
     case 'order': screen = effMode === 'performer' && isPerformer && b
       ? <PerformerOrderWindow id={b} initialTab={(['order','client','finance','chat','history','vehicle'].includes(route[2] ?? '') ? route[2] as 'order'|'client'|'finance'|'chat'|'history'|'vehicle' : 'order')} />
       : <Order id={b} />; break;
     case 'ecu-handoff': screen = <EcuHandoffPage id={b??''} />; break;
+    case 'warranty': screen = <WarrantyClaimPage key={me.id+':'+(b??'')} id={b??''}/>; break;
     case 'orders': screen = isCustomer ? <Orders as="client" calendarDate={b==='calendar' ? (route[2]??'') : undefined} calendarPeriod={route[3]==='day'?'day':'week'} /> : <main><div className="empty">Нет доступа к клиентским заявкам</div></main>; break;
     case 'garage': screen = isCustomer ? <Garage focusVehicleId={b} /> : <main><div className="empty">Нет доступа к гаражу</div></main>; break;
     case 'profile': screen = <Profile />; break;
@@ -517,6 +520,10 @@ function App() {
     case 'practice': screen = <TrainingPractice chapter={b} />; break;
     case 'pricing-lab': screen = isAdmin ? <PricingLaboratory /> : <main><div className="empty">Нет доступа</div></main>; break;
     case 'rules': screen = <Rules />; break;
+    case 'shop-notice': screen = isCourier ? <CourierNoticeOrder key={me.id+':'+b} shopOrderId={b??''}/>
+      : isAdmin ? <main className="stack"><h1>Уведомление магазина</h1><p>Откройте реестр заказов магазина. Прямой вход в отдельную административную карточку пока недоступен.</p><a className="btn" href="#/admin/section/shop">Открыть управление магазином</a></main>
+      : (isCustomer||isPerformer||isService) ? <ShopNoticeOrder key={me.id+':'+b} orderId={b??''}/>
+      : <UnavailableRole label="Заказ магазина недоступен текущему кабинету"/>; break;
     case 'shop': screen = ((effMode === 'client' && isCustomer) || (effMode === 'performer' && isPerformer) || (effMode === 'service' && isService))
       ? (b === 'cart' ? <ShopCart /> : b === 'history' ? <ShopHistory vehicleId={route[2]} /> : <Shop />)
       : <main><div className="empty">Магазин доступен в клиентском кабинете или кабинете исполнителя.</div></main>; break;
@@ -621,7 +628,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
   const tabs: [string, string, string][] = !me ? [] : mode === 'courier'
     ? [['/courier','⌂','Главная'], ['/courier/jobs','☷','Доставки'], ['/support','?','Поддержка']]
     : mode === 'performer'
-    ? [['/work', '⌂', 'Главная'], ['/work/jobs', '☷', 'Заявки'], ['/work/me/schedule', '▦', 'График'], ['/profile', '◉', 'Профиль']]
+    ? (me.performer?.kind==='ecu'? [['/work','⌂','Передачи ЭБУ'], ['/work/me','◉','Профиль'], ['/support','?','Поддержка']] : [['/work', '⌂', 'Главная'], ['/work/jobs', '☷', 'Заявки'], ['/work/me/schedule', '▦', 'График'], ['/profile', '◉', 'Профиль']])
     : mode === 'service'
       ? [['/base', '▤', 'Рембаза'], ['/support', '?', 'Связь'], ['/shop', '🛍', 'Магазин']]
     : mode === 'inspection'
@@ -639,7 +646,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     : mode === 'client'
     ? [['/', '⌂', 'Главная'], ['/orders', 'clipboard', 'Заявки'], ['/air', '◌', 'Эфир'], ['/garage', 'truck', 'Техника'], ['/menu', 'menu', 'Меню']]
     : mode === 'performer'
-      ? [['/work', '⌂', 'Главная'], ['/work/jobs', 'clipboard', 'Заявки'], ['/work/chats', 'chat', 'Чат'], ['/menu', 'menu', 'Меню']]
+      ? (me.performer?.kind==='ecu'?[['/work','⌂','Передачи ЭБУ'], ['/support','?','Поддержка'], ['/menu','menu','Меню']]:[['/work', '⌂', 'Главная'], ['/work/jobs', 'clipboard', 'Заявки'], ['/work/chats', 'chat', 'Чат'], ['/menu', 'menu', 'Меню']])
     : mode === 'service'
       ? [['/base', '⌂', 'Главная'], ['/base/inbox', 'clipboard', 'Заявки'], ['/shop', '🛍', 'Магазин'], ['/base/money', '₽', 'Финансы'], ['/menu', 'menu', 'Меню']]
     : mode === 'insurer'
@@ -666,14 +673,14 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
   const accountLinks: [string, string][] = mode === 'courier'
     ? [['/courier','Рабочий стол курьера'], ['/courier/jobs','Мои доставки'], ['/invite','Пригласить в TrakSOS'], ['/support','Обращения в поддержку'], ['/profile','Профиль и настройки']]
     : mode === 'performer'
-    ? [...(me?.roles.includes('service') ? [['/base', 'Моя СТО — стационарный ремонт']] as [string, string][] : []),
+    ? (me?.performer?.kind==='ecu' ? [['/work','Передачи ЭБУ и переговоры'], ['/work/me','Профиль специалиста'], ['/work/docs','Проверка и документы'], ['/work/me/money','Финансы и выплаты'], ['/support','Поддержка'], ['/profile','Аккаунт']] : [...(me?.roles.includes('service') ? [['/base', 'Моя СТО — стационарный ремонт']] as [string, string][] : []),
        ['/work/me', 'Профиль исполнителя'], ['/work/me/about', 'Личные сведения'],
        ['/work/me/phone', 'Телефон и вход'], ['/work/me/cars', 'Автомобили'],
        ['/work/me/schedule', 'График работы'], ['/work/filter', 'Фильтры заявок'],
        ['/work/me/money', 'Финансы и выплаты'], ['/work/me/tax', 'Налоговый статус'],
        ['/work/me/level', 'Рейтинг и уровень'], ['/work/docs', 'Проверка и документы'],
        ['/reviews', 'Отзывы'], ['/invite', 'Пригласить партнёра'],
-       ['/work/jobs', 'История заявок'], ['/shop', 'Магазин запчастей'], ['/profile', 'Аккаунт']]
+       ['/work/jobs', 'История заявок'], ['/shop', 'Магазин запчастей'], ['/profile', 'Аккаунт']])
     : mode === 'service'
       ? [...(me?.roles.some(r => r === 'master' || r === 'tow') ? [['/work', 'Выездной мастер — заявки']] as [string, string][] : []),
          ['/base', 'Заявки и история ремонтов'], ['/base/me', 'Карточка СТО'],

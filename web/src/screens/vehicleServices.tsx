@@ -22,12 +22,13 @@ function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string
   const [open, setOpen] = useState(false);
   const [message,setMessage]=useState('');
   const [uncertain,setUncertain]=useState(false);
+  const [duplicate,setDuplicate]=useState(false);
   const [sessionEnded,setSessionEnded]=useState(false);
   const active=useRef(false),pending=useRef(false);
   useLayoutEffect(()=>{
     active.current=true;
     const invalidate=()=>{
-      active.current=false;setOpen(false);setComment('');setMessage('');setBusy(false);setSessionEnded(true);
+      active.current=false;setOpen(false);setComment('');setMessage('');setBusy(false);setDuplicate(false);setSessionEnded(true);
     };
     window.addEventListener('traksos-auth-session-change',invalidate);
     return ()=>{active.current=false;window.removeEventListener('traksos-auth-session-change',invalidate);};
@@ -40,14 +41,23 @@ function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string
       </button>
       {open && <form className="stack" onSubmit={async (e) => {
         e.preventDefault();
-        if(kind!=='inspection'||!active.current||pending.current||uncertain)return;
+        if(kind!=='inspection'||!active.current||pending.current||uncertain||duplicate)return;
         pending.current=true;setBusy(true);setMessage('');
         let confirmed=false;
         try{
           await post('/api/vehicle-service-requests',{vehicleId,kind,comment:comment||undefined});
           confirmed=true;
-        }catch{
-          if(active.current){setUncertain(true);setMessage('Отправка не подтверждена. Проверьте историю заявок перед повтором.');}
+        }catch(error){
+          if(active.current){
+            const rejected=error as {status?:number;code?:string};
+            if(rejected?.status===400&&rejected.code==='duplicate_request'){
+              setDuplicate(true);setOpen(false);
+              setMessage('По этой машине уже есть активный техосмотр. Откройте существующую заявку в истории.');
+              onCreated();
+            }else{
+              setUncertain(true);setMessage('Отправка не подтверждена. Проверьте историю заявок перед повтором.');
+            }
+          }
         }finally{
           pending.current=false;if(active.current)setBusy(false);
         }
@@ -69,11 +79,15 @@ function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string
         {kind === 'inspection' && <>
         <textarea className="field" aria-label="Комментарий к заявке" placeholder="Комментарий (необязательно)" disabled={busy} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} />
         <span className="note">Заявка передаётся на обработку. Оформление полиса или техосмотра выполняет уполномоченный партнёр.</span>
-        <button className="btn small" disabled={busy||uncertain}>Отправить заявку</button>
+        <button className="btn small" disabled={busy||uncertain||duplicate}>Отправить заявку</button>
         {uncertain&&<button type="button" className="btn ghost small" onClick={()=>{setUncertain(false);setMessage('');}}>Я проверил историю, разрешить повтор</button>}
         </>}
       </form>}
       {message&&<p role={uncertain?'alert':'status'}>{message}</p>}
+      {duplicate&&<button type="button" className="btn ghost small" onClick={()=>{
+        window.dispatchEvent(new CustomEvent('traksos:open-vehicle-service-history',{detail:{vehicleId}}));
+        setDuplicate(false);setMessage('');
+      }}>Открыть историю техосмотров этой машины</button>}
     </div>
   );
 }
@@ -176,7 +190,14 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
   }),[id]);
   useEffect(()=>{
     setOpen(false);setRenewing(null);setExpiry('');setSavingError('');
-  },[identity]);
+    const show=(event:Event)=>{
+      if(!ended.current&&(event as CustomEvent).detail?.vehicleId===id){
+        setOpen(true);reloadHistory();
+      }
+    };
+    window.addEventListener('traksos:open-vehicle-service-history',show);
+    return ()=>window.removeEventListener('traksos:open-vehicle-service-history',show);
+  },[identity,id]);
   const current=history.identity===identity?history:null;
   const items=current&&!current.error?current.items:null;
   const activeInsurance=(items??[]).filter(r=>r.kind==='insurance'&&
@@ -251,7 +272,14 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
             {' · Подана '}{fmtTime(r.created_at)}
             {r.updated_at && <span> · Обновлена {fmtTime(r.updated_at)}</span>}
             {r.policy_expires_on && <span> · Действует до {String(r.policy_expires_on).slice(0, 10)}</span>}
-            <div>{r.kind==='insurance'?insurancePresentation(r.insurance_stage,r.status).detail:(statusHelp[r.status]??'Статус уточняется.')}</div>
+            <div>{r.kind==='insurance'?insurancePresentation(r.insurance_stage,r.status).detail:
+              r.status==='completed'?'Партнёр завершил заявку в TrakSOS. Это не подтверждает выдачу официальной диагностической карты.':
+              r.status==='sent_to_partner'?'Заявка назначена партнёру. Дата и место осмотра ещё не подтверждены этим статусом.':
+              (statusHelp[r.status]??'Статус уточняется.')}</div>
+            {r.kind==='inspection'&&['need_documents','sent_to_partner'].includes(r.status)&&<div className="stack">
+              <span className="note">Для {r.status==='need_documents'?'уточнения защищённого способа передачи документов':'уточнения времени и места'} обратитесь в поддержку и укажите номер заявки {r.id}. Не отправляйте документы в общий чат без указаний сотрудника.</span>
+              <a className="btn ghost small" href="#/support/new">Связаться с поддержкой</a>
+            </div>}
             {r.staff_note && <div><b>Комментарий специалиста:</b> {r.staff_note}</div>}
             {r.kind === 'insurance' && r.insurance_stage && <a className="btn ghost small"
               href={`#/insurance/request/${r.id}`}>Открыть страховую переписку и предложения →</a>}

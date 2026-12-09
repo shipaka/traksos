@@ -1,7 +1,7 @@
-import {useCallback,useLayoutEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {api} from '../api.ts';
 import {Field,useMe} from '../ui.tsx';
-import {decodeMaintenanceDates,decodeReminderDays,maintenanceDateEdit,maintenanceKinds,parseReminderDays,
+import {decodeMaintenanceDates,decodeReminderDays,maintenanceDateEdit,maintenanceKinds,parseReminderDays,maintenanceDateMin,maintenanceDateMax,
   type MaintenanceDate,type MaintenanceKind} from './fleetMaintenanceView.ts';
 
 // Clear prior data before a fresh read. Only one operation may run at a time;
@@ -59,8 +59,7 @@ function useOwnerResource<T>(path:string,decode:(value:unknown)=>T) {
 
 const names:Record<MaintenanceKind,string>={maintenance:'Следующее ТО',inspection:'Следующий техосмотр'};
 
-function DateEditor({kind,current,onSave}:{kind:MaintenanceKind;current?:MaintenanceDate;onSave:(body:unknown)=>void}){
-  const [input,setInput]=useState(current?.dueOn??'');
+function DateEditor({kind,current,input,setInput,onSave}:{kind:MaintenanceKind;current?:MaintenanceDate;input:string;setInput:(v:string)=>void;onSave:(body:unknown)=>void}){
   const [error,setError]=useState('');
   const unchanged=input===(current?.dueOn??'');
   return <form className="stack" onSubmit={e=>{
@@ -69,9 +68,11 @@ function DateEditor({kind,current,onSave}:{kind:MaintenanceKind;current?:Mainten
     try{const edit=maintenanceDateEdit(kind,input,current);setError('');onSave(edit);}
     catch(e){setError((e as Error).message);}
   }}>
-    <Field label={names[kind]}><input className="field" type="date" min="0001-01-01" max="9999-12-31"
+    <Field label={names[kind]}><input className="field" type="date" min={maintenanceDateMin} max={maintenanceDateMax}
       value={input} onChange={e=>{setInput(e.target.value);setError('');}}/></Field>
-    <span className="note">{current?.dueOn?'Источник: подтверждено владельцем.':'Срок неизвестен.'} Пустое поле — срок не указан.</span>
+    <span className="note">Текущий срок на сервере: {current?.dueOn??'не указан'}. Допустимые даты: 1900–9999 (до 24 декабря). Пустое поле — срок не указан.</span>
+    {current?.dueOn&&(current.dueOn<maintenanceDateMin||current.dueOn>maintenanceDateMax)&&<span className="note">Старый срок вне диапазона календаря. Исправьте или очистите его.</span>}
+    {!unchanged&&<button type="button" className="btn ghost small" onClick={()=>{setInput(current?.dueOn??'');setError('');}}>Отменить изменение срока</button>}
     {error&&<span role="alert">{error}</span>}
     <button className="btn ghost small" disabled={unchanged} type="submit">Сохранить срок</button>
   </form>;
@@ -84,13 +85,30 @@ export function FleetMaintenanceDatesPanel({vehicleId}:{vehicleId:string}){
 }
 function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
   const state=useOwnerResource('/api/vehicles/'+encodeURIComponent(vehicleId)+'/maintenance-dates',decodeMaintenanceDates);
+  // Only dirty input is retained across the protected re-read. No stale server
+  // snapshot survives it, and nothing is automatically replayed.
+  const [draft,setDraft]=useState<Partial<Record<MaintenanceKind,string>>>({});
+  useEffect(()=>{
+    if(state.sessionEnded){setDraft({});return;}
+    if(!state.data)return;
+    const rows=state.data;
+    setDraft(old=>{
+      const next={...old};
+      for(const kind of maintenanceKinds)
+        if(next[kind]===(rows.find(row=>row.kind===kind)?.dueOn??''))delete next[kind];
+      return next;
+    });
+  },[state.data,state.sessionEnded]);
   return <div className="card stack">
     <b>Плановое обслуживание</b>
     <p className="note">Указывайте подтверждённые даты. Это не запись на обслуживание и не расчёт обязательного срока техосмотра.</p>
     {state.message&&<p role="status">{state.message}</p>}
     {state.busy?<span role="status">Обновление данных…</span>:state.data?maintenanceKinds.map(kind=>{
       const current=state.data!.find(row=>row.kind===kind);
-      return <DateEditor key={kind+':'+(current?.id??'none')} kind={kind} current={current} onSave={state.save}/>;
+      return <DateEditor key={kind+':'+(current?.id??'none')} kind={kind} current={current}
+        input={draft[kind]??current?.dueOn??''}
+        setInput={value=>setDraft(old=>{const next={...old};if(value===(current?.dueOn??''))delete next[kind];else next[kind]=value;return next;})}
+        onSave={state.save}/>;
     }):!state.sessionEnded&&<button type="button" className="btn ghost small" onClick={state.reload}>Обновить данные</button>}
   </div>;
 }

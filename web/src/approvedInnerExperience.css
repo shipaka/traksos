@@ -302,7 +302,7 @@ html.traksos-browser .app[class*="role-"] .desktop-content:has(> .tr-inner-hero)
  * approved "Карточка СТО" hero. Its introductory text lives in the new
  * subtitle. The Back link and ALL forms are siblings and remain intact. */
 html.traksos-browser .app.role-service .desktop-content:has(> .tr-inner-hero[data-route="base/me"])
- > main > div:first-of-type{
+ > main > .base-setup-intro{
  display:none!important;
 }
 

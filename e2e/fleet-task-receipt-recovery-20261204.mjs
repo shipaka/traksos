@@ -39,3 +39,5 @@ try{
 await import('./fleet-maintenance-scope.mjs');
 
 await import('./insurance-reminder-setting-scope.mjs');
+
+await import('./finance-doc-fleet-audit-432.mjs');

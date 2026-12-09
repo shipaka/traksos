@@ -35,6 +35,15 @@ class MiniModelWorkshopIndexTest {
         assertTrue("bulletin:MB_LEGACY_GS" in MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Axor"))
         assertEquals(setOf("bulletin:MB_WIS_TCM_2012","bulletin:MB_WIS_CPC_2012","bulletin:MB_WIS_EAPU_HALDEX_2020","bulletin:MB_WIS_EAPU_KNORR_2020","bulletin:MB_MP4_MCM","bulletin:MB_WIS_ACM_BM963_964","bulletin:MB_WIS_EBS_WABCO_BM963_964","bulletin:MB_WIS_EBS_KNORR_BM963_964","bulletin:MB_WIS_CLCS_BM963_964","bulletin:MB_WIS_RCM_BM963_964","bulletin:MB_WIS_TCC_BM963_964","bulletin:MB_WIS_TCO_BM963_964","bulletin:MB_WIS_TPM_BM963_964","bulletin:MB_WIS_IAC_BM963_964","bulletin:MB_WIS_ITH_BM963_964","bulletin:MB_WIS_SAS_BM963_964","bulletin:MB_WIS_ICUC_BM963_964","bulletin:MB_WIS_MSF_BM963_964","bulletin:MB_WIS_DCMD_BM963_964","bulletin:MB_WIS_RDF_BM963_964","bulletin:MB_WIS_HVAC_BM963_964","bulletin:MB_WIS_SCA_BM963_964","bulletin:MB_WIS_SRS_BM963_964","bulletin:MB_WIS_MS_BM963_964","bulletin:MB_WIS_PPC_BM963_964","bulletin:MB_WIS_ASA_BM963_964","bulletin:MB_WIS_SCH_BM963_964","bulletin:MB_WIS_DCMP_BM963_964","bulletin:MB_WIS_CGW_BM963_964","bulletin:MB_WIS_VRDU_BM963_964","bulletin:MB_WIS_BESO_BM963_964","bulletin:MB_WIS_PSM_BM963_964","bulletin:MB_WIS_EIS_BM963_964","bulletin:MB_WIS_ATA_BM963_964","bulletin:MB_WIS_TP_BM963_964","bulletin:MB_WIS_COM_BM963_964"),MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Arocs"))
     }
+    @Test fun fh4LinksScoped2014ObservationsWithoutAssigningOtherVolvoModels(){
+        val coverage=MiniModelCoverageIndex.forTruck("Volvo","FH4")
+        assertTrue(coverage.scopedCodes.isNotEmpty())
+        assertTrue(coverage.scopedCodes.all{it.observation&&it.key.startsWith("bulletin:VOLVO_FH4_2014_AUTOCOM_")})
+        assertFalse(coverage.liveVerified)
+        assertEquals(MiniModelWorkshopIndex.modelLinked("Volvo","FH"),MiniModelWorkshopIndex.modelLinked("Volvo","FH4"))
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Volvo","FH4").isNotEmpty())
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Volvo","FH Aero Electric").isEmpty())
+    }
     @Test fun parameterDecoderAvailabilityDoesNotInventValues(){
         val engine=MiniModelWorkshopIndex.parameters(TruckSystem.ENGINE)
         assertEquals(190,engine.single{it.id=="rpm"}.signal?.spn)

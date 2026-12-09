@@ -76,9 +76,15 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
   const groups=Array.from(new Set([...items.map(item=>item.day),...maintenance.map(item=>item.day)])).sort();
   return <main className={(performer?'performer-orders-page':'client-orders-page')+' stack'}>
     <h1>Заявки</h1>
-    <div className="scroll-x" role="tablist" aria-label="Разделы заявок">
-      <button className="chip" role="tab" aria-pressed={false} onClick={()=>go(root)}>{performer?'История':'Сейчас'}</button>
-      <button className="chip" role="tab" aria-pressed={true}>Календарь</button>
+    <div className="scroll-x" role="tablist" aria-label="Разделы заявок" onKeyDown={e=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      const tabs=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const i=tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+      e.preventDefault();tabs[next]?.focus();
+    }}>
+      <button className="chip" role="tab" aria-selected={false} aria-pressed={false} onClick={()=>go(root)}>{performer?'История':'Сейчас'}</button>
+      <button className="chip" role="tab" aria-selected={true} aria-pressed={true}>Календарь</button>
     </div>
     {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner} onNegotiated={plannedVisitNegotiationEnabled&&plannedVisitOwner?()=>setNegotiationRevision(x=>x+1):undefined}/>}
     {plannedVisitNegotiationEnabled&&(performer||plannedVisitOwner)&&<PlannedNegotiationPanel key={userId+':'+as} userId={userId} side={performer?'performer':'owner'} revision={negotiationRevision}/>}

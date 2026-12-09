@@ -22,7 +22,7 @@ const snippets={
  export const go=()=>{};
  `,
  privateRead:`
- export const usePrivateRead=()=>({data:{required:[{kind:'passport',name:'Тестовый документ',doc:{id:'synthetic',status:'approved'}}],verification:'approved',complete:true},reload:async()=>{}});
+ export const usePrivateRead=()=>({data:{required:[{kind:'passport',name:'Тестовый документ',doc:{id:'synthetic',status:'approved'}},{kind:'selfie',name:'Тестовое селфи',camera:'user',doc:null}],verification:'approved',complete:true},reload:async()=>{}});
  `
 };
 const plugin={name:'verification-photo-fixture',setup(p){
@@ -56,6 +56,11 @@ try{
  const retry=page.getByRole('button',{name:'Повторить загрузку фото: Тестовый документ'});
  const photo=page.getByRole('img',{name:'Тестовый документ'});
  await waitRequests(1);
+ const capture=page.getByRole('button',{name:'Снять: Тестовое селфи'});
+ await capture.focus();
+ const chooser=page.waitForEvent('filechooser');
+ await capture.press('Enter');
+ await chooser; // Picker opened by a keyboard action; no actual file selected/uploaded.
  await page.getByText('Загружаем фото…',{exact:true}).waitFor();
  await page.evaluate(()=>window.requests[0].reject(Error('temporary 503')));
  await retry.waitFor();

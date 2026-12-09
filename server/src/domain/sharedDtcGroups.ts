@@ -1,4 +1,4 @@
-import type { PublishedDtc,DtcSearchScope } from './sharedDtcCatalog.ts';
+import { matchesDtcSearchAssociation,type PublishedDtc,type DtcSearchScope } from './sharedDtcCatalog.ts';
 export interface DtcGroup {
   id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number;
 }
@@ -15,7 +15,6 @@ export function displayEcu(key:string):{ecu:string;variant:string|null}{
   }
   return {ecu:key,variant:null};
 }
-const same=(a:string,b:string)=>a.toLowerCase()===b.toLowerCase();
 export function groupDtc(records:readonly PublishedDtc[],vehicle?:DtcSearchScope['vehicle']):Bucket[]{
   const groups=new Map<string,Bucket>();
   const seen=new Set<string>();
@@ -24,7 +23,7 @@ export function groupDtc(records:readonly PublishedDtc[],vehicle?:DtcSearchScope
     if(seen.has(record.id))continue;
     seen.add(record.id);
     const associations=record.applicability.filter(a=>a.evidence_url.trim()&&
-      (!vehicle||(a.vehicle_kind===vehicle.kind&&same(a.vehicle_make,vehicle.make)&&same(a.vehicle_model,vehicle.model))));
+      (!vehicle||matchesDtcSearchAssociation(a,vehicle)));
     if(vehicle&&associations.length===0)continue;
     const systems=new Set<string|null>(associations.map(a=>a.system_name.trim()||null));
     if(!systems.size)systems.add(null);

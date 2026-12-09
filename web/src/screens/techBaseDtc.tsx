@@ -6,12 +6,15 @@ type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:
 type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;source_url:string;applicability:Association[]};
 type Group={id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number};
 type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
-export function TechBaseDtc({audience,initialMake,initialModel}:{audience:Audience;initialMake:string;initialModel:string}){
+export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck'}:{audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind}){
   const [code,setCode]=useState('');
-  const [kind,setKind]=useState<Kind>('truck');
+  const [kind,setKind]=useState<Kind>(initialKind);
+  const [year,setYear]=useState(initialYear?String(initialYear):'');
+  const [generation,setGeneration]=useState('');
+  const [variant,setVariant]=useState('');
   const [make,setMake]=useState(initialMake);
   const [model,setModel]=useState(initialModel);
-  const [filterVehicle,setFilterVehicle]=useState(!!initialMake&&!!initialModel);
+  const [filterVehicle,setFilterVehicle]=useState(!!initialMake);
   const [search,setSearch]=useState<{query:string;page:number;attempt:number;group:string}|null>(null);
   const [data,setData]=useState<Result|null>(null);
   const [error,setError]=useState('');
@@ -28,15 +31,36 @@ export function TechBaseDtc({audience,initialMake,initialModel}:{audience:Audien
       .finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
   },[search]);
-  function submit(){
+  function queryParams(){
     const p=new URLSearchParams({audience});
     if(code.trim())p.set('code',code.trim());
-    if(filterVehicle){p.set('kind',kind);p.set('make',make.trim());p.set('model',model.trim());}
-    setSearch(old=>({query:p.toString(),page:1,attempt:(old?.attempt??0)+1,group:''}));
+    if(filterVehicle){
+      p.set('kind',kind);p.set('make',make.trim());p.set('model',model.trim());
+      if(year.trim())p.set('year',year.trim());
+      if(generation.trim())p.set('generation',generation.trim());
+      if(variant.trim())p.set('variant',variant.trim());
+    }
+    return p.toString();
+  }
+  const dirty=!!search&&search.query!==queryParams();
+  // Keep the full published record and revision intact. Only label the
+  // associations satisfying this submitted scope; other variants are separate.
+  function associationMatches(a:Association){
+    if(!search||!filterVehicle)return true;
+    const p=new URLSearchParams(search.query);
+    const same=(x:string,y:string|null)=>!!y&&x.toLowerCase()===y.toLowerCase();
+    const y=p.get('year'),g=p.get('generation'),v=p.get('variant');
+    return a.vehicle_kind===p.get('kind')&&same(a.vehicle_make,p.get('make'))&&same(a.vehicle_model,p.get('model'))
+      &&(!g||same(a.generation,g))&&(!v||same(a.component_variant,v))
+      &&(!y||(a.year_from!==null&&a.year_to!==null&&Number(y)>=a.year_from&&Number(y)<=a.year_to));
+  }
+  function submit(){
+    setSearch(old=>({query:queryParams(),page:1,attempt:(old?.attempt??0)+1,group:''}));
   }
   function page(n:number){setSearch(old=>old?{...old,page:n}:null);}
   function selectGroup(group:string){setSearch(old=>old?{...old,group,page:1}:null);}
-  const valid=filterVehicle?!!(make.trim()&&model.trim()):!!code.trim();
+  const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
+  const valid=filterVehicle?!!(make.trim()&&model.trim()&&validYear):!!code.trim();
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
     <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>
@@ -47,13 +71,19 @@ export function TechBaseDtc({audience,initialMake,initialModel}:{audience:Audien
         <label className="stack"><b>Тип техники</b><select className="field" value={kind} onChange={e=>setKind(e.target.value as Kind)}><option value="truck">Грузовик</option><option value="trailer">Прицеп</option><option value="component">Агрегат</option></select></label>
         <label className="stack"><b>Марка</b><input className="field" maxLength={120} value={make} onChange={e=>setMake(e.target.value)}/></label>
         <label className="stack"><b>Модель</b><input className="field" maxLength={120} value={model} onChange={e=>setModel(e.target.value)}/></label>
+        <label className="stack"><b>Год выпуска</b><input className="field" inputMode="numeric" maxLength={4} value={year} aria-invalid={!validYear} onChange={e=>setYear(e.target.value)}/></label>
+        <label className="stack"><b>Поколение (если известно)</b><input className="field" maxLength={120} value={generation} onChange={e=>setGeneration(e.target.value)}/></label>
+        <label className="stack"><b>Вариант ЭБУ (если известен)</b><input className="field" maxLength={120} value={variant} onChange={e=>setVariant(e.target.value)}/></label>
+        <p className="note">При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
       </div>}
-      <button type="submit" className="btn" disabled={!valid||loading}>Найти расшифровку</button>
+      <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>Найти расшифровку</button>
     </form>
-    {loading&&<p role="status">Ищем в ТехБазе…</p>}
-    {error&&<p role="alert" className="banner warn">{error}</p>}
-    {data&&<div className="stack">
+    {dirty&&<p role="status" className="note">Условия изменены. Нажмите «Найти расшифровку», чтобы обновить результаты.</p>}
+    {loading&&!dirty&&<p role="status">Ищем в ТехБазе…</p>}
+    {error&&!dirty&&<p role="alert" className="banner warn">{error}</p>}
+    {data&&!dirty&&<div className="stack">
       <div className="between"><b>Найдено: {data.total}</b><span className="note">Страница {data.page}</span></div>
+      <p className="note">{filterVehicle?'Кандидаты по выбранной модели; проверяйте поколение, год и маркировку ЭБУ.':'Общий поиск по коду: применимость к вашей машине не подтверждена.'}</p>
       {(data.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
         <select className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
           <option value="">Все коды ({data.unfilteredTotal})</option>
@@ -68,7 +98,7 @@ export function TechBaseDtc({audience,initialMake,initialModel}:{audience:Audien
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
         {(r.detail_ru||r.detail_en)&&<p>{r.detail_ru||r.detail_en}</p>}
         {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
-          {r.applicability.map(a=><p key={a.id}>{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
+          {r.applicability.map(a=><p key={a.id}>{filterVehicle&&(associationMatches(a)?'Совпадает с условиями: ':'Другая применимость: ')}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
         <span className="note">Источник: {r.source_url}</span>
       </article>)}

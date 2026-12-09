@@ -126,7 +126,7 @@ export class PlatformStaffCabinetPilot {
           count(*) filter(where account='client' and kind='payment')::text as "clientPaymentEntries",
           count(*) filter(where account='client' and kind='refund')::text as "clientRefundEntries"
           from ledger_entries where created_at >= $1::timestamptz and created_at < $2::timestamptz`,p);
-        return {role,period,data};
+        return {role,period,data,calculatedAt:new Date().toISOString()};
       }
       if(role==='analyst'){
         // Fixed cohort of orders created in the previous closed UTC month.
@@ -150,7 +150,7 @@ export class PlatformStaffCabinetPilot {
           case when buckets_ok then coalesce((select n from grouped where bucket='unfulfilled'),0)::text end as "unfulfilledOrders",
           case when buckets_ok then coalesce((select n from grouped where bucket='other'),0)::text end as "otherOrders"
         from allowed`,p);
-        return {role,period,data};
+        return {role,period,data,calculatedAt:new Date().toISOString()};
       }
       // Commission promotions are NOT advertising attribution. Only show a
       // count of current enabled promotions; no rates or private notes.
@@ -160,7 +160,7 @@ export class PlatformStaffCabinetPilot {
           count(*) filter(where enabled and ends_at<=t)::text as "endedPromotions",
           count(*) filter(where not enabled)::text as "disabledPromotions"
         from commission_campaigns cross join stamp`);
-      return {role,period:null,data,attribution:'unavailable'};
+      return {role,period:null,data,attribution:'unavailable',calculatedAt:new Date().toISOString()};
     });
   }
 }

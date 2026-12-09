@@ -132,3 +132,32 @@ export function createMiniReferenceIndex(snapshot: MiniReferenceSnapshot) {
     },
   });
 }
+
+// Offline research partitioning only. Every chunk is an independently validated
+// research_only snapshot with the unchanged row identity, scope and provenance.
+export function partitionMiniResearchExport(raw: Uint8Array, expectedSha256?: string, maxBytes=MINI_REFERENCE_MAX_BYTES) {
+  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>MINI_REFERENCE_MAX_BYTES) fail('invalid chunk limit');
+  const snapshot=parseMiniResearchExport(raw,expectedSha256);
+  const chunks: Buffer[]=[];
+  const prefix=(count:number)=>JSON.stringify({schema:snapshot.schema,publication:'research_only',rowCount:count}).slice(0,-1)+',"rows":[';
+  let rows:string[]=[];
+  let rowBytes=0;
+  const flush=()=>{
+    if(!rows.length)return;
+    const bytes=Buffer.from(prefix(rows.length)+rows.join(',')+']}\n','utf8');
+    if(bytes.length>maxBytes) fail('chunk exceeds limit');
+    parseMiniReferenceSnapshot(bytes);
+    chunks.push(bytes);
+    rows=[];rowBytes=0;
+  };
+  for(const row of snapshot.rows){
+    const value=JSON.stringify(row);
+    const size=Buffer.byteLength(value,'utf8');
+    const proposed=()=>Buffer.byteLength(prefix(rows.length+1),'utf8')+rowBytes+size+rows.length+3;
+    if(proposed()>maxBytes)flush();
+    if(proposed()>maxBytes)fail('row exceeds chunk limit');
+    rows.push(value);rowBytes+=size;
+  }
+  flush();
+  return {sourceSha256:snapshot.sha256,rowCount:snapshot.rowCount,chunks};
+}

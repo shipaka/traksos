@@ -47,12 +47,17 @@ test('warranty: 12 concurrent customer clicks produce one claim, no price disput
       requestedRemedy:'full_refund',
       evidence:'Видеозапись и сообщения сохранены в обращении',
     };
+    assert.deepEqual(ok(await f.t.api('GET',`/api/orders/${f.id}/warranty-claims`,undefined,f.client.token)),{claim:null,canFile:true});
     const create=()=>f.t.api('POST',`/api/orders/${f.id}/warranty-claims`,req,f.client.token);
     const responses=await Promise.all(Array.from({length:12},create));
     assert.ok(responses.every(x=>x.status===200),JSON.stringify(responses));
     const ids=[...new Set(responses.map(x=>x.body.id))];
     assert.equal(ids.length,1);
     const id=ids[0];
+    const scoped=ok(await f.t.api('GET',`/api/orders/${f.id}/warranty-claims`,undefined,f.client.token));
+    assert.deepEqual(scoped.claim,{id,number:responses[0].body.number,status:'submitted'});
+    assert.equal(scoped.canFile,false);
+    assert.equal((await f.t.api('GET',`/api/orders/${f.id}/warranty-claims`,undefined,f.stranger.token)).status,403);
     const claims=await f.t.db.query('select id from warranty_claims where order_id=$1',[f.id]);
     assert.equal(claims.length,1);
     const events=await f.t.db.query<any>('select event from warranty_claim_events where claim_id=$1',[id]);

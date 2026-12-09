@@ -495,6 +495,8 @@ export function createApp(d: Deps) {
   // Warranty is separate from a price dispute. No payment, replacement
   // order or performer penalty is triggered by filing or by a staff finding.
   r.get('/api/warranty-claims', true, (c: AuthedCtx) => warranty.mine(c.user));
+  r.get('/api/orders/:id/warranty-claims', true, (c: AuthedCtx) =>
+    warranty.forOrder(c.user,c.params.id));
   r.post('/api/orders/:id/warranty-claims', true, (c: AuthedCtx) => {
     const p=parse(z.object({
       defect:z.string().trim().min(10).max(2000),
@@ -990,6 +992,11 @@ export function createApp(d: Deps) {
   r.get('/api/orders/:id/ecu-handoff', true, (c: AuthedCtx) =>
     ecuHandoffs.byOrder(c.user,c.params.id));
   r.get('/api/ecu/handoffs', ['master'], (c: AuthedCtx) => ecuHandoffs.inbox(c.user));
+  r.get('/api/ecu/handoffs/page', ['master'], (c:AuthedCtx)=>{
+    const b=parse(z.object({view:z.enum(['active','history']).default('active'),page:z.coerce.number().int().min(1).max(1000000).default(1)}),
+      {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined});
+    return ecuHandoffs.inboxPage(c.user,b.view,b.page);
+  });
   r.get('/api/ecu/handoffs/:id', true, (c: AuthedCtx) =>
     ecuHandoffs.detail(c.user,c.params.id));
   r.post('/api/ecu/handoffs/:id/quote', ['master'], (c: AuthedCtx) => {
@@ -1160,6 +1167,7 @@ export function createApp(d: Deps) {
     vehicleId: z.string().uuid().nullable().optional(),garageTrailerId:z.string().uuid().nullable().optional(),
   }), c.body)));
   r.get('/api/shop/orders', true, (c: AuthedCtx) => shop.myOrders(c.user));
+  r.get('/api/shop/orders/:id', true, (c: AuthedCtx) => shop.myOrder(c.user,parse(z.string().uuid(),c.params.id)));
   r.post('/api/shop/orders/:id/cancel', true, (c: AuthedCtx) => shop.cancelMine(c.user, c.params.id));
   // Courier: courier credentials never expose other buyers, order codes or
   // admin controls. A buyer separately confirms delivery after code verification.
@@ -1186,6 +1194,7 @@ export function createApp(d: Deps) {
       {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
     return deliveries.page(c.user,b.view,b.page,b.q);
   });
+  r.get('/api/courier/shop-order/:id', ['courier'], (c:AuthedCtx) => deliveries.resolveShopOrder(c.user,parse(z.string().uuid(),c.params.id)));
   r.get('/api/courier/jobs/:id', ['courier'], (c:AuthedCtx) => deliveries.one(c.user,c.params.id));
   r.post('/api/courier/jobs/:id/stage', ['courier'], (c:AuthedCtx) =>
     deliveries.progress(c.user,c.params.id,parse(z.object({
@@ -1407,8 +1416,11 @@ export function createApp(d: Deps) {
     await (c.user.roles.includes('inspection_operator') ? offers.requireInspection(c.user) : offers.requireInsurer(c.user));
     const b = parse(z.object({status:z.enum(['completed','rejected']),note:z.string().max(2000).optional()}),c.body);
     const updated = await vehicleRequests.updateInspection(c.user,c.params.id,b.status,b.note);
-    notifier.live(await vehicleRequests.recipients(updated),
-      {type:'vehicle_service',requestId:updated.id,vehicleId:updated.vehicle_id,status:updated.status});
+    await notifier.notify(await vehicleRequests.recipients(updated),
+      {type:'vehicle_service',requestId:updated.id,vehicleId:updated.vehicle_id,status:updated.status},
+      {kind:'normal',title:b.status==='completed'?'Заявка на техосмотр завершена в TrakSOS':'Заявка на техосмотр отклонена',
+       body:b.status==='completed'?'Результат партнёра доступен в истории автомобиля. Это не подтверждение выдачи диагностической карты.':'Причина указана в истории автомобиля.',
+       data:{vehicleId:String(updated.vehicle_id),requestId:String(updated.id),status:b.status}}).catch(error=>console.warn('[inspection notification]',error));
     return updated;
   });
 

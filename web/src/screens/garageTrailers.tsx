@@ -5,13 +5,24 @@ type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,
 type Truck={id:string,brand:string,model?:string|null,plate?:string|null};
 type Coupling={id:string,truck_id:string,truck_label:string|null,started_at:string,ended_at:string|null};
 const blank={brand:'',model:'',year:'',plate:''};
-export function GarageTrailers({trucks=[],readOnly=false}:{trucks?:Truck[],readOnly?:boolean}){
+export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks?:Truck[],readOnly?:boolean,focusTrailerId?:string}){
  const [rows,setRows]=useState<Trailer[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
  const [form,setForm]=useState(blank),[editing,setEditing]=useState<Trailer|null>(null),[archived,setArchived]=useState(false);
  const [coupling,setCoupling]=useState<Trailer|null>(null),[truckId,setTruckId]=useState(''),[history,setHistory]=useState<Coupling[]>([]),[historyId,setHistoryId]=useState('');
  const endpoint='/api/me/mini-trailers';
  const inFlight=useRef<AbortController|null>(null),active=useRef(false),[fresh,setFresh]=useState(false),[sessionEnded,setSessionEnded]=useState(false);
- const visibleRows=rows.filter(t=>archived||!t.archived_at);
+ const visibleRows=rows.filter(t=>archived||!t.archived_at||(!readOnly&&t.id===focusTrailerId));
+ const focusedTrailer=useRef<string|null>(null);
+ useEffect(()=>{focusedTrailer.current=null;},[focusTrailerId]);
+ useEffect(()=>{
+  if(!focusTrailerId||!fresh||focusedTrailer.current===focusTrailerId||
+     !rows.some(t=>t.id===focusTrailerId&&(!t.archived_at||!readOnly)))return;
+  const frame=requestAnimationFrame(()=>{
+   const card=document.getElementById('garage-trailer-'+focusTrailerId);
+   if(card){focusedTrailer.current=focusTrailerId;card.scrollIntoView({block:'start',behavior:'auto'});}
+  });
+  return()=>cancelAnimationFrame(frame);
+ },[focusTrailerId,fresh,rows,readOnly]);
  // A failed refresh must not be mistaken for an empty garage or invite a
  // second write against a snapshot whose revision is no longer confirmed.
  async function load(signal:AbortSignal,afterWrite=false){
@@ -56,7 +67,7 @@ export function GarageTrailers({trucks=[],readOnly=false}:{trucks?:Truck[],readO
   <div className="row"><button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(async signal=>{if(!fresh){setEditing(null);if(editing)setForm(blank);setCoupling(null);}await load(signal);})}>Обновить</button>{!readOnly&&<label><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/> Показать архив</label>}</div>
   {!loaded&&busy&&<p role="status">Загрузка прицепов…</p>}
   {loaded&&fresh&&!visibleRows.length&&<p>{rows.length?'Активных прицепов нет.': 'Прицепы ещё не добавлены.'}</p>}
-  {visibleRows.map(t=><div key={t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
+  {visibleRows.map(t=><div key={t.id} id={'garage-trailer-'+t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
     <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)}>История диагностик прицепа</a>
     {!readOnly&&<div className="row">{!t.archived_at&&<a className="btn ghost small" href={'#/shop?trailerId='+encodeURIComponent(t.id)}>Запчасти для прицепа</a>}<a className="btn ghost small" href={'#/shop/history/trailer-'+encodeURIComponent(t.id)}>История покупок</a></div>}
     {!t.archived_at&&<a className="btn ghost small" href={'#/services?trailerId='+encodeURIComponent(t.id)}>Записать прицеп на СТО</a>}

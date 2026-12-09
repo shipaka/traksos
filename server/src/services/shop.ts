@@ -512,6 +512,18 @@ export class ShopService {
       canConfirmCourierReceipt:!!o.courier_status&&o.created_by===user.id}));
   }
 
+  /** Exact notification target using precisely the same live read ACL as history. */
+  async myOrder(user: AuthUser, id: string) {
+    const o = await this.db.one<any>(
+      `select s.*,d.status as courier_status
+         from shop_orders s left join shop_courier_deliveries d on d.shop_order_id=s.id
+        where s.client_id=$1 and ${SHOP_ORDER_READ_ACL} and s.id=$3`,
+      [user.owner_id??user.id,user.id,id]);
+    if(!o)throw notFound('Заказ не найден или недоступен');
+    return {...this.orderView(o),courierStatus:o.courier_status??null,
+      canConfirmCourierReceipt:!!o.courier_status&&o.created_by===user.id};
+  }
+
   async cancelMine(user: AuthUser, id: string) {
     // Same fleet != same buyer: drivers may only cancel orders THEY created.
     // The authoritative check is repeated under FOR UPDATE inside setStatus.

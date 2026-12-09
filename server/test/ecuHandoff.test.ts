@@ -78,6 +78,8 @@ test('ECU handoff: named original worker, no money, verified station, versioned 
  },expert.token));
  assert.equal(submitted.station.approved_at,null);
  assert.deepEqual(ok(await t.api('GET','/api/ecu/handoffs',undefined,expert.token)),[]);
+ assert.deepEqual(ok(await t.api('GET','/api/ecu/handoffs/page?view=active&page=1',undefined,expert.token)),{items:[],hasMore:false});
+ assert.equal((await t.api('GET','/api/ecu/handoffs/page?view=history&page=1',undefined,outsider.token)).status,403);
  assert.equal((await t.api('POST','/api/admin/ecu/stations/'+expert.id+'/verify',
   {approved:true},admin.token)).status,409);
  ok(await t.api('POST','/api/admin/performers/'+expert.id+'/verify',
@@ -86,6 +88,10 @@ test('ECU handoff: named original worker, no money, verified station, versioned 
   {approved:true},admin.token));
  const inbox=ok(await t.api('GET','/api/ecu/handoffs',undefined,expert.token));
  assert.equal(inbox.some((x:any)=>x.id===sent.id),true);
+ const activePage=ok(await t.api('GET','/api/ecu/handoffs/page?view=active&page=1',undefined,expert.token));
+ assert.equal(activePage.items.some((x:any)=>x.id===sent.id),true);
+ assert.equal(ok(await t.api('GET','/api/ecu/handoffs/page?view=history&page=1',undefined,expert.token)).items.some((x:any)=>x.id===sent.id),false);
+ assert.equal((await t.api('GET','/api/ecu/handoffs/page?page=0',undefined,expert.token)).status,400);
  const candidate=ok(await t.api('GET','/api/ecu/handoffs/'+sent.id,undefined,expert.token));
  assert.equal(candidate.actor,'candidate');
  assert.deepEqual(candidate.history,[]);
@@ -175,6 +181,14 @@ test('ECU handoff: named original worker, no money, verified station, versioned 
  },owner.token));
  const closed=ok(await t.api('GET','/api/ecu/handoffs/'+sent.id,undefined,expert.token));
  assert.equal(closed.state,'closed');
+ assert.equal(closed.selectedQuoteId,q2.id);
+ assert.equal(Number(closed.quotes.find((q:any)=>q.id===q2.id).diagnosis_price),350000);
+ assert.ok(closed.notes.some((n:any)=>n.body.includes('Диагностика согласована')));
+ ok(await t.api('POST','/api/admin/ecu/stations/'+expert.id+'/verify',{approved:false},admin.token));
+ const archive=ok(await t.api('GET','/api/ecu/handoffs/page?view=history&page=1',undefined,expert.token));
+ assert.equal(archive.items.some((x:any)=>x.id===sent.id),true,'selected expert archive remains accessible after station revocation');
+ assert.equal(ok(await t.api('GET','/api/ecu/handoffs/page?view=active&page=1',undefined,expert.token)).items.some((x:any)=>x.id===sent.id),false);
+ assert.equal(ok(await t.api('GET','/api/ecu/handoffs/page?view=history&page=1',undefined,master.token)).items.some((x:any)=>x.id===sent.id),false,'other specialist cannot enumerate selected archive');
  const repeatedClose=await Promise.all(Array.from({length:3},()=>t.api('POST','/api/ecu/handoffs/'+sent.id+'/close',{
   reason:'Повторное закрытие после восстановления связи'
  },owner.token)));

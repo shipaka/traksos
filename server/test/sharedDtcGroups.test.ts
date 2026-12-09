@@ -25,3 +25,14 @@ test('unknown system stays unknown; legacy ECU label remains opaque',()=>{
   assert.deepEqual(displayEcu('["ABS","A"]'),{ecu:'ABS',variant:'A'});
   assert.equal(groupDtc([published({...base,applicability:[{...assoc,evidence_url:''}]})],{kind:'truck',make:'TEST',model:'T1'}).length,0);
 });
+
+test('explicit year and ECU variant constrain the same evidenced association',()=>{
+  const row=published({...base,applicability:[
+    {...assoc,year_from:2018,year_to:2022,component_variant:'A'},
+    {...assoc,id:'new',year_from:2023,year_to:2026,component_variant:'B',system_name:'ECAS'},
+    {...assoc,id:'unknown',year_from:null,year_to:null,component_variant:'A'}
+  ]});
+  const v={kind:'truck' as const,make:'TEST',model:'T1',year:2023};
+  assert.equal(groupDtc([row],{...v,variant:'A'}).length,0);
+  assert.equal(groupDtc([row],{...v,variant:'B'})[0].group.system,'ECAS');
+});

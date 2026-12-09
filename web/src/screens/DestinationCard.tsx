@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { destinationActions, type DestinationPoint } from './destinationPoint.ts';
+import { destinationActions, externalNavigationProps, type DestinationPoint } from './destinationPoint.ts';
 
 export type { DestinationPoint } from './destinationPoint.ts';
 
@@ -38,10 +38,10 @@ export function DestinationCard({ point, title = 'Точка назначени�
     <b>{title}</b>
     {name && <span>{name}</span>}
     {address && <span className="note">{address}</span>}
-    <span className="note">Широта, долгота · точная точка</span>
+    <span className="note">Широта, долгота · сохранённая точка (точность не подтверждена)</span>
     <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{coordinates}</strong>
     <div className="row" style={{ flexWrap: 'wrap' }}>
-      <a className="btn ghost" target="_blank" rel="noopener noreferrer"
+      <a className="btn ghost" {...externalNavigationProps(document.documentElement.classList.contains('traksos-native'))}
         href={mapsUrl}>Маршрут в Яндекс Картах</a>
       <a className="btn ghost" href={geoUrl}>Другой навигатор</a>
       <button className="btn ghost" type="button" onClick={()=>void copy(coordinates,'Координаты')}>Скопировать координаты</button>

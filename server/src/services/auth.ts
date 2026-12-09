@@ -148,7 +148,7 @@ export class AuthService {
         // Keep hourly/daily quotas to prevent repeated rejected requests being abused.
         await this.db.query('delete from auth_codes where phone=$1 and code_hash=$2', [phone, hash]);
         throw new HttpError(502, 'sms_rejected',
-          'SMS.ru отклонил отправку. Проверьте баланс и ограничения SMS.ru; повторить можно после исправления.');
+          'Не удалось отправить код. Повторите попытку позже или обратитесь в поддержку.');
       }
       // Unknown network error: do NOT remove the pending code. SMS.ru may
       // have accepted it despite a lost response; keep the 60-second cooldown.

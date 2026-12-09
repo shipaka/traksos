@@ -1,7 +1,8 @@
+import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type OrderGps} from './orderLocationInput.ts';
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
@@ -539,8 +540,22 @@ function NewOrderForAccount({service}:{service:string}) {
   const [roadKm, setRoadKm] = useState('');
   const [roadDirection, setRoadDirection] = useState('');
   const [roadSide, setRoadSide] = useState<'right'|'left'|'unknown'>('unknown');
-  const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
-  const [geoState, setGeoState] = useState<'idle' | 'wait' | 'ok' | 'fail'>('idle');
+  const [geo, setGeo] = useState<OrderGps | null>(null);
+  const [pendingGeo,setPendingGeo]=useState<OrderGps|null>(null);
+  const [geoState, setGeoState] = useState<'idle' | 'wait' | 'ok' | 'fail' | 'confirm'>('idle');
+  const [geoNotice,setGeoNotice]=useState('');
+  const addressRef=useRef<HTMLInputElement>(null);
+  const geoGeneration=useRef(0);
+  useEffect(()=>()=>{geoGeneration.current+=1;},[]);
+  const clearGeo=(message='')=>{
+    geoGeneration.current+=1;setGeo(null);setPendingGeo(null);setGeoState('idle');setGeoNotice(message);
+  };
+  const changeAddress=(value:string)=>{
+    if(!sameOrderAddress(address,value)&&(geo||pendingGeo||geoState==='wait')){
+      clearGeo('Адрес изменился. Предыдущая GPS-точка сброшена; при необходимости определите её заново.');
+    }
+    setAddress(value);
+  };
   const [method, setMethod] = useState<'cash' | 'online' | 'invoice'>('online');
   const [estimateResult, setEst] = useState<{ key: string; price: any } | null>(null);
   const [destination, setDestination] = useState(prefill.destination ?? '');
@@ -563,7 +578,7 @@ function NewOrderForAccount({service}:{service:string}) {
   useEffect(()=>{
     const source=parallelSource.data;
     if(!source)return;
-    setAddress(source.address??'');
+    changeAddress(source.address??'');
     setRegionId(source.locationRegion??'');
     setZoneId(source.zoneId??'');
     setGarageTrailerId(source.garageTrailerId??'');
@@ -603,12 +618,27 @@ function NewOrderForAccount({service}:{service:string}) {
   }, [estimateKey]);
 
   function locate() {
-    if (!navigator.geolocation) return setGeoState('fail');
+    // Drop the former point before requesting a fresh one. Late callbacks may
+    // not reintroduce a point after an address change, cancellation or unmount.
+    clearGeo();
+    const generation=geoGeneration.current;
+    const fail=()=>{
+      if(generation!==geoGeneration.current)return;
+      setGeoState('fail');
+      setGeoNotice('Не удалось определить место. Старая точка не используется; укажите адрес или повторите GPS.');
+    };
+    if (!navigator.geolocation) {fail();return;}
     setGeoState('wait');
     navigator.geolocation.getCurrentPosition(
-      (p) => { setGeo({ lat: p.coords.latitude, lng: p.coords.longitude }); setGeoState('ok'); },
-      () => setGeoState('fail'),
-      { enableHighAccuracy: true, timeout: 15_000 },
+      p=>{
+        if(generation!==geoGeneration.current)return;
+        const point=readOrderGps(p.coords);
+        if(!point){fail();return;}
+        if(requiresPointConfirmation(point)){setPendingGeo(point);setGeoState('confirm');}
+        else {setGeo(point);setGeoState('ok');}
+      },
+      fail,
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge:0 },
     );
   }
   // Location sharing is optional and user-initiated: an automatically
@@ -628,7 +658,7 @@ function NewOrderForAccount({service}:{service:string}) {
   }, [methods?.online, methods?.invoice, methods?.cash, method]);
 
   async function submit() {
-    if (!methods?.[method] || plannedTime) return;
+    if (!methods?.[method] || plannedTime || geoState==='wait'||geoState==='confirm'||(roadside&&!validRoadKm(roadKm))) return;
     const r = await run(() => postOrder( {
       service, isSos: !!sos, problem: sos?.id, description: description || undefined, address: address || undefined,
       lat: geo?.lat, lng: geo?.lng, regionId: regionId || undefined, zoneId: zoneId || 'phone',
@@ -687,7 +717,7 @@ function NewOrderForAccount({service}:{service:string}) {
     setDriverOnSite(d.driverOnSite);setMethod(d.method);setSite(d.site??{});
     setRoadside(d.roadside);setRoadName(d.roadName);setRoadKm(d.roadKm);
     setRoadDirection(d.roadDirection);setRoadSide(d.roadSide);
-    setGeo(null);setGeoState('idle'); // Never treat old GPS as a current fix.
+    clearGeo(); // Never treat old GPS as a current fix.
     setAgree(false);setEst(null);setTried(false);
   }
 
@@ -707,6 +737,8 @@ function NewOrderForAccount({service}:{service:string}) {
     !need.car && { id: 'f-car', name: 'марка машины' },
     !need.what && { id: 'f-what', name: 'описание задачи' },
     !need.where && { id: 'f-where', name: 'где машина' },
+    (geoState==='wait'||geoState==='confirm')&&{id:'f-where',name:'подтвердите GPS-точку или используйте только адрес'},
+    roadside&&!validRoadKm(roadKm)&&{id:'f-where',name:'километр трассы от 0 до 15 000'},
     !need.tow && { id: 'f-tow', name: 'куда везти' },
     !agree && { id: 'f-agree', name: 'согласие с суммами' },
     !methods?.[method] && { id: 'f-pay', name: 'безналичный способ оплаты' },
@@ -814,19 +846,30 @@ function NewOrderForAccount({service}:{service:string}) {
       </Step>
 
       <Step n={3} id="f-where" title={isTow ? 'Откуда забрать' : 'Где машина'} req done={stageComplete('f-where')} missing={tried && !stageComplete('f-where')}>
-        <input className="field" placeholder="Адрес: регион, населённый пункт, улица или км трассы" value={address} onChange={(e) => setAddress(e.target.value)} />
+        <label className="stack">{isTow?'Адрес подачи эвакуатора':'Адрес машины'}
+          <input ref={addressRef} className="field" placeholder="Адрес: регион, населённый пункт, улица или км трассы" value={address} onChange={(e)=>changeAddress(e.target.value)}/>
+        </label>
         <div className="row">
           <button type="button" className="chip" onClick={locate} disabled={geoState === 'wait'}>
             {geoState === 'wait' ? 'Определяем GPS…' : 'Использовать мою GPS-точку'}
           </button>
-          {geo && <button type="button" className="chip" onClick={() => {
-            setGeo(null); setGeoState('idle');
+          {(geo||pendingGeo||geoState==='wait')&&<button type="button" className="chip" onClick={()=>{
+            clearGeo('GPS не используется. Проверьте адрес машины.');addressRef.current?.focus();
           }}>Использовать только адрес</button>}
         </div>
-        <span className="note">
-          {geoState === 'ok' ? '✓ GPS-точка указана. Проверьте, что это место машины, а не ваше текущее положение' : geoState === 'wait' ? 'Определяю место…' : geoState === 'fail'
-            ? <>Не удалось определить место — напишите адрес. <button type="button" className="chip" style={{ minHeight: 30 }} onClick={locate}>Ещё раз</button></> : null}
-        </span>
+        {geoNotice&&<span className="note" role="status">{geoNotice}</span>}
+        {geoState==='ok'&&geo&&<span className="note" role="status">✓ GPS-точка указана · точность около {Math.round(geo.accuracy)} м. Проверьте, что это место машины, а не ваше текущее положение.</span>}
+        {geoState==='wait'&&<span className="note" role="status">Определяю место…</span>}
+        {geoState==='confirm'&&pendingGeo&&<div className="banner warn stack" role="status">
+          <b>Приблизительная GPS-точка · точность около {Math.round(pendingGeo.accuracy)} м</b>
+          <span>{pendingGeo.lat.toFixed(5)}, {pendingGeo.lng.toFixed(5)}. Координаты пока не используются.</span>
+          <a href={'https://yandex.ru/maps/?ll='+pendingGeo.lng+','+pendingGeo.lat+'&pt='+pendingGeo.lng+','+pendingGeo.lat+'&z=13'}
+            {...(document.documentElement.classList.contains('traksos-native')?{}:{target:'_blank',rel:'noopener noreferrer'})}>Проверить точку на карте</a>
+          <span className="note">{address.trim().length<3?'Для приблизительной точки сначала укажите адрес, затем определите GPS снова.':'Сверьте координаты с указанным адресом машины.'}</span>
+          <button type="button" className="btn ghost" disabled={address.trim().length<3} onClick={()=>{
+            setGeo(pendingGeo);setPendingGeo(null);setGeoState('ok');
+          }}>Подтверждаю приблизительную точку</button>
+        </div>}
         <button type="button" className="opt" aria-pressed={roadside} onClick={() => setRoadside(!roadside)}>
           <b>{roadside ? '✓ ' : ''}Машина на трассе — указать километр и направление</b>
           <small>Необязательно, но очень помогает мастеру и эвакуаторщику найти правильную сторону дороги.</small>
@@ -835,7 +878,10 @@ function NewOrderForAccount({service}:{service:string}) {
           <span className="label">Трасса и дорожный ориентир (по желанию)</span>
           <div className="grid2">
             <input className="field" value={roadName} maxLength={80} onChange={e=>setRoadName(e.target.value)} placeholder="Трасса: М-10, А-181, КАД…" />
-            <input className="field" value={roadKm} type="number" min="0" max="15000" step="0.1" onChange={e=>setRoadKm(e.target.value)} placeholder="Километр (например, 87,5)" />
+            <label className="stack">Километр трассы, км
+              <input className="field" value={roadKm} type="number" min="0" max="15000" step="0.1" aria-invalid={!validRoadKm(roadKm)} aria-describedby="road-km-hint" onChange={e=>setRoadKm(e.target.value)} placeholder="Километр (например, 87,5)" />
+              <span id="road-km-hint" className="note" role={!validRoadKm(roadKm)?'alert':undefined}>Допустимо от 0 до 15 000 км, шаг 0,1 км.</span>
+            </label>
           </div>
           <input className="field" value={roadDirection} maxLength={100} onChange={e=>setRoadDirection(e.target.value)}
             placeholder="В сторону чего: СПб / Москвы / Выборга…" />
@@ -944,7 +990,9 @@ function NewOrderForAccount({service}:{service:string}) {
 
       {isTow ? (
         <Step n={4} id="f-tow" title="Куда и что везём" req done={need.tow} missing={tried && !need.tow}>
-          <input className="field" placeholder="Куда везти: сервис, стоянка, адрес" value={destination} onChange={(e) => setDestination(e.target.value)} />
+          <label className="stack">Адрес назначения
+            <input className="field" placeholder="Куда везти: сервис, стоянка, адрес" value={destination} onChange={(e) => setDestination(e.target.value)} />
+          </label>
           <Chips value={cargo} onChange={setCargo} options={[{ id: 'tractor', name: 'Тягач' }, { id: 'semitrailer', name: 'Полуприцеп' }, { id: 'coupling', name: 'Сцепка целиком' }, { id: 'truck12', name: 'Грузовик до 12 т' }, { id: 'bus', name: 'Автобус' }, { id: 'special', name: 'Спецтехника' }]} />
           <span className="label">Груз в прицепе</span>
           <Chips value={loaded} onChange={setLoaded} options={[{ id: 'empty', name: 'Пустой' }, { id: 'loaded', name: 'Гружёный' }, { id: 'adr', name: 'Опасный ADR' }]} />
@@ -1029,10 +1077,10 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
   const bookings=usePrivateRead<any[]>(()=>as==='client'?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as,e=>e.type==='booking');
   const [ctab, setCtab] = useState<'now' | 'my' | 'hist' | 'black'>('now');
-  if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><PerformerBlacklist /></main>;
-  if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} />
+  if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
+  if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
-    {list.data ? <JobsByCar orders={list.data} /> : <Loading error={list.error} />}</main>;
+    {list.data ? <JobsByCar orders={list.data} /> : <div className="stack"><Loading error={list.error}/>{list.error&&<button type="button" className="btn ghost small" onClick={()=>void list.reload()}>Повторить загрузку заявок по машинам</button>}</div>}</main>;
   if (as === 'performer' && tab === 'list') return <main className="performer-orders-page"><h1>История</h1>
     <HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <PerformerOrderPages userId={userId}/>
@@ -1046,11 +1094,17 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
       <h1>{as === 'performer' ? 'История' : 'Заявки'}</h1>
       {as === 'performer' && <><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a></>}
       {as === 'client' && (
-        <div className="scroll-x" role="tablist">
+        <div className="scroll-x" role="tablist" aria-label="Разделы заявок" onKeyDown={e=>{
+          if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+          const tabs=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+          const i=tabs.indexOf(document.activeElement as HTMLButtonElement);
+          const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+          e.preventDefault();tabs[next]?.focus();
+        }}>
           {([['now', `Сейчас${list.data ? ` · ${list.data.filter(live).length}` : ''}`], ['my', 'Мои мастера'], ['hist', 'История'], ['black', 'Чёрный список']] as const).map(([k, n]) => (
-            <button key={k} className="chip" role="tab" aria-pressed={ctab === k} onClick={() => setCtab(k)}>{n}</button>
+            <button key={k} className="chip" role="tab" aria-selected={ctab === k} aria-pressed={ctab === k} onClick={() => setCtab(k)}>{n}</button>
           ))}
-          <button type="button" className="chip" role="tab" aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
+          <button type="button" className="chip" role="tab" aria-selected={false} aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
         </div>
       )}
       {list.error&&<section className="card stack" role="alert">
@@ -1225,10 +1279,22 @@ function GarageForAccount({focusVehicleId,userId}:{
   const isDriver = !!me?.owner_id;
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
   const [vehicleQuery, setVehicleQuery] = useState('');
-  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusVehicleId ?? null);
+  const focusTrailerId=focusVehicleId?.startsWith('trailer-')?focusVehicleId.slice(8):undefined;
+  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusTrailerId?null:focusVehicleId ?? null);
+  const focusedTruck=useRef<string|null>(null);
   useEffect(() => {
-    if (focusVehicleId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
-  }, [focusVehicleId]);
+    if (focusVehicleId && !focusTrailerId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
+    focusedTruck.current=null;
+  }, [focusVehicleId,focusTrailerId]);
+  useEffect(()=>{
+    if(!focusVehicleId||focusTrailerId||focusedTruck.current===focusVehicleId||
+      !list.data?.some(v=>v.id===focusVehicleId))return;
+    const frame=requestAnimationFrame(()=>{
+      const card=document.getElementById('garage-vehicle-'+focusVehicleId);
+      if(card){focusedTruck.current=focusVehicleId;card.scrollIntoView({block:'start',behavior:'auto'});}
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[focusVehicleId,focusTrailerId,list.data]);
   const trucks = list.data ?? [];
   // One account-scoped summary preserves active insurance visibility without
   // mounting each vehicle's private service history in a large garage.
@@ -1326,7 +1392,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           {v.fixed_at && <span className="pill good" style={{ alignSelf: 'flex-start' }}>уточнено мастером · {fmtTime(v.fixed_at)}</span>}
           {seriesHint(v.brand, v.year) && <span className="note" style={{ color: 'var(--accent)' }}>{seriesHint(v.brand, v.year)}</span>}
           <div className="row" style={{gap:8, flexWrap:'wrap'}}>
-            <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Подобрать запчасти для этой машины</a>
+            <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины · доступность каталога</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
           <VehicleExtendedDetails vehicle={v} isDriver={isDriver} onSaved={()=>list.reload()} />
@@ -1357,7 +1423,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         </div>;
       })}
       {list.data && trucks.length > 0 && visibleTrucks.length === 0 && <p className="note" role="status">Машины по этому запросу не найдены.</p>}
-      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} /></div>}
+      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} focusTrailerId={focusTrailerId} /></div>}
 
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>

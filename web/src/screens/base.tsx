@@ -656,7 +656,7 @@ function BaseSetupPanel() {
   return (
     <main>
       {!first && <Back to={baseRoutePath('base')} label="Рембаза" />}
-      <div>
+      <div className="base-setup-intro">
         <h1>Карточка сервиса</h1>
         <div className="sub">Один раз отметьте, что принимаете, кто у вас есть и условия. Цены не нужны: итог зависит от осмотра.</div>
       </div>
@@ -1609,36 +1609,16 @@ export function AdminServicePayouts() {
 }
 function AdminServicePayoutsPanel() {
   const l = useBaseLoad(() => get('/api/admin/service-payouts'), []);
-  const { busy, run } = useAction();
-  const acting = useRef(false);
-  const live = useRef(false);
-  useLayoutEffect(() => {
-    live.current = true;
-    return () => { live.current = false; };
-  }, []);
-  const markPaid = async (id: string) => {
-    if (!live.current || acting.current) return;
-    acting.current = true;
-    try {
-      await run(() => post(`/api/admin/bookings/${id}/paid`, {}), 'Отмечено: выплачено');
-    } finally {
-      try {
-        // A response can be lost after commit. Never replay the POST or offer
-        // the old payout list until a fresh server read has reconciled it.
-        // Do not initiate a read for a panel already replaced by another user.
-        if (live.current) await l.reload();
-      } finally { acting.current = false; }
-    }
-  };
-  if (!l.data) return <StationLoading error={l.error} reload={l.reload} />;
-  if (!l.data.length) return <span className="note">Выплачивать рембазам сейчас нечего.</span>;
+  if (l.error||!l.data) return <StationLoading error={l.error} reload={l.reload} />;
+  if (!l.data.length) return <div className="stack"><span className="note">В этом списке нет счетов к сверке.</span><a className="btn ghost small" href="#/admin/section/serviceFinance">Счета и выплаты СТО</a></div>;
   return (
     <div className="stack">
       {l.data.map((b: any) => (
         <div key={b.id} className="card" style={{ gap: 6 }}>
           <div className="between"><b>{b.center_name} · счёт №{b.number}</b><b>{rub(b.payout)}</b></div>
           <span className="note">Работы {rub(b.amount)} − комиссия {rub(b.commission)} · ИНН {b.inn ?? '—'} · подтверждён {fmtDay(b.closed_at)}</span>
-          <button className="btn small" disabled={busy} onClick={() => void markPaid(b.id)}>Отметить выплату</button>
+          <a className="btn ghost small" href="#/admin/section/serviceFinance">Проверить счёт и выплату в реестре</a>
+          <span className="note">Этот список не подтверждает готовность к выплате. Сверяйте поступления и реквизиты в реестре.</span>
         </div>
       ))}
     </div>

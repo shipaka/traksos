@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {get,post,fmtTime,onEvent} from '../api.ts';
 import {Back,go,Loading} from '../ui.tsx';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string}};
+type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
 
@@ -101,7 +101,8 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
         }
       }
       if(!alive.current)return;
-      if(n.data?.orderId)go('order/'+n.data.orderId);
+      if(n.data?.claimId)go('warranty/'+encodeURIComponent(n.data.claimId));
+      else if(n.data?.orderId)go('order/'+n.data.orderId);
       else if(n.data?.ticketId)go('support/'+n.data.ticketId);
       else if(n.kind==='verification')go('work/docs');
       else if(n.kind==='balance')go('work');

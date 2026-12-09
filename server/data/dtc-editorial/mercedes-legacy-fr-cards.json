@@ -1,0 +1,2579 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0110",
+      "expectedDescription": "CAN: сообщение ABS отсутствует или некорректно",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN: сообщение ABS отсутствует или некорректно",
+      "titleEn": "CAN: ABS message missing or incorrect",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0110",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN: сообщение ABS отсутствует или некорректно",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "CAN: ABS message missing or incorrect",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0111",
+      "expectedDescription": "CAN: нет сообщения GS или измеренное значение недостоверно",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN: нет сообщения GS или измеренное значение недостоверно",
+      "titleEn": "CAN: GS message missing or measured value implausible",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0111",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN: нет сообщения GS или измеренное значение недостоверно",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "CAN: GS message missing or measured value implausible",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0113",
+      "expectedDescription": "CAN: сообщение ретардера RS отсутствует или некорректно",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN: сообщение ретардера RS отсутствует или некорректно",
+      "titleEn": "CAN: retarder RS message missing or incorrect",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0113",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN: сообщение ретардера RS отсутствует или некорректно",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "CAN: retarder RS message missing or incorrect",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0114",
+      "expectedDescription": "CAN: сообщение приборов INS отсутствует или некорректно",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN: сообщение приборов INS отсутствует или некорректно",
+      "titleEn": "CAN: INS instrument message missing or incorrect",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0114",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN: сообщение приборов INS отсутствует или некорректно",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "CAN: INS instrument message missing or incorrect",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0115",
+      "expectedDescription": "CAN: сообщение PSM отсутствует или некорректно",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN: сообщение PSM отсутствует или некорректно",
+      "titleEn": "CAN: PSM message missing or incorrect",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0115",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN: сообщение PSM отсутствует или некорректно",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "CAN: PSM message missing or incorrect",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0119",
+      "expectedDescription": "KWS: недостоверные данные",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "KWS: недостоверные данные",
+      "titleEn": "KWS: implausible data",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0119",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "KWS: недостоверные данные",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "KWS: implausible data",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0180",
+      "expectedDescription": "ART: недостоверные данные",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "ART: недостоверные данные",
+      "titleEn": "ART: implausible data",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0180",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "ART: недостоверные данные",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "ART: implausible data",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0201",
+      "expectedDescription": "CAN двигателя MR: однопроводный режим",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN двигателя MR: однопроводный режим",
+      "titleEn": "MR engine CAN: single-wire mode",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0201",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN двигателя MR: однопроводный режим",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "MR engine CAN: single-wire mode",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0202",
+      "expectedDescription": "CAN двигателя MR: сообщение отсутствует или некорректно",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN двигателя MR: сообщение отсутствует или некорректно",
+      "titleEn": "MR engine CAN: message missing or incorrect",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0202",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN двигателя MR: сообщение отсутствует или некорректно",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "MR engine CAN: message missing or incorrect",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0203",
+      "expectedDescription": "CAN двигателя MR: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN двигателя MR: обрыв",
+      "titleEn": "MR engine CAN: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0203",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN двигателя MR: обрыв",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек. При обесточивании по OEM отдельно проверять целостность цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "MR engine CAN: open circuit",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging. Use the OEM de-energized procedure to distinguish loss of continuity.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0306",
+      "expectedDescription": "CAN FLA: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN FLA: обрыв",
+      "titleEn": "FLA CAN: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0306",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN FLA: обрыв",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек. При обесточивании по OEM отдельно проверять целостность цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "FLA CAN: open circuit",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging. Use the OEM de-energized procedure to distinguish loss of continuity.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0418",
+      "expectedDescription": "High-speed CAN: отказ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "High-speed CAN: отказ",
+      "titleEn": "High-speed CAN: failure",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0418",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "High-speed CAN: отказ",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "High-speed CAN: failure",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0501",
+      "expectedDescription": "CAN КПП: однопроводный режим",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN КПП: однопроводный режим",
+      "titleEn": "Transmission CAN: single-wire mode",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0501",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN КПП: однопроводный режим",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Transmission CAN: single-wire mode",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0508",
+      "expectedDescription": "CAN КПП: нет данных",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "CAN КПП: нет данных",
+      "titleEn": "Transmission CAN: no data",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0508",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "CAN КПП: нет данных",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить доступность указанного блока и сопутствующие ошибки питания. Сопоставить отсутствующее сообщение с ошибками передающего ЭБУ; CAN проверить только по схеме шасси, без перемычек.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Transmission CAN: no data",
+          "location": null,
+          "checks": "Save the full report; check reachability and related supply faults. Correlate missing messages with the transmitting ECU's faults; inspect CAN using the chassis diagram, without bridging.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0681",
+      "expectedDescription": "Автоматический выбор передачи: отказ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Автоматический выбор передачи: отказ",
+      "titleEn": "Automatic gear selection: failure",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0681",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Автоматический выбор передачи: отказ",
+          "location": null,
+          "checks": "Сохранить состояние режима КПП и сопутствующие коды GS/MR/FR; установить точную коробку и комплектацию. Не принуждать включение передачи и не продолжать эксплуатацию при ненадёжном переключении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Automatic gear selection: failure",
+          "location": null,
+          "checks": "Record transmission mode and related GS/MR/FR faults; establish exact transmission and configuration. Do not force engagement or operate with unreliable gear selection.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0682",
+      "expectedDescription": "Автоматический выбор передачи: аварийный режим",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Автоматический выбор передачи: аварийный режим",
+      "titleEn": "Automatic gear selection: emergency mode",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0682",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Автоматический выбор передачи: аварийный режим",
+          "location": null,
+          "checks": "Сохранить состояние режима КПП и сопутствующие коды GS/MR/FR; установить точную коробку и комплектацию. Не принуждать включение передачи и не продолжать эксплуатацию при ненадёжном переключении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Automatic gear selection: emergency mode",
+          "location": null,
+          "checks": "Record transmission mode and related GS/MR/FR faults; establish exact transmission and configuration. Do not force engagement or operate with unreliable gear selection.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "0783",
+      "expectedDescription": "Запрос данных: сбой",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Запрос данных: сбой",
+      "titleEn": "Data request: fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 0783",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Запрос данных: сбой",
+          "location": null,
+          "checks": "Сохранить состояние режима КПП и сопутствующие коды GS/MR/FR; установить точную коробку и комплектацию. Не принуждать включение передачи и не продолжать эксплуатацию при ненадёжном переключении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Data request: fault",
+          "location": null,
+          "checks": "Record transmission mode and related GS/MR/FR faults; establish exact transmission and configuration. Do not force engagement or operate with unreliable gear selection.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-network.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1120",
+      "expectedDescription": "D+: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "D+: КЗ на плюс",
+      "titleEn": "D+: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1120",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "D+: КЗ на плюс",
+          "location": null,
+          "checks": "Проверить аккумуляторы, питание и массу блока по схеме шасси; сравнить состояние при штатном включении, не подавать внешнее напряжение на контакты ЭБУ. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "D+: short to positive",
+          "location": null,
+          "checks": "Check batteries, ECU power and ground against the chassis diagram; compare normal power-up states, without external voltage at ECU pins. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1125",
+      "expectedDescription": "D+ X4.18/13: недостоверность, обрыв или КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "D+: недостоверность, обрыв или КЗ на массу",
+      "titleEn": "D+: implausibility, open or short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1125",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "D+: недостоверность, обрыв или КЗ на массу Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "Проверить аккумуляторы, питание и массу блока по схеме шасси; сравнить состояние при штатном включении, не подавать внешнее напряжение на контакты ЭБУ. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "D+: implausibility, open or short to ground Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "Check batteries, ECU power and ground against the chassis diagram; compare normal power-up states, without external voltage at ECU pins. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1223",
+      "expectedDescription": "Выключатель сцепления 1 X1.18/1: обрыв или неверная регулировка",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выключатель сцепления 1: обрыв или неверная регулировка",
+      "titleEn": "Clutch switch 1: open circuit or incorrect adjustment",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1223",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выключатель сцепления 1: обрыв или неверная регулировка Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Clutch switch 1: open circuit or incorrect adjustment Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1323",
+      "expectedDescription": "Выключатель стояночного тормоза X3.15/9: сбой или КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выключатель стояночного тормоза: сбой или КЗ",
+      "titleEn": "Parking brake switch: failure or short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1323",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выключатель стояночного тормоза: сбой или КЗ Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Parking brake switch: failure or short circuit Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1421",
+      "expectedDescription": "Выключатель стоп-сигнала: обрыв или регулировка",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выключатель стоп-сигнала: обрыв или регулировка",
+      "titleEn": "Stop lamp switch: open circuit or adjustment",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1421",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выключатель стоп-сигнала: обрыв или регулировка",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Stop lamp switch: open circuit or adjustment",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1423",
+      "expectedDescription": "Выключатель стоп-сигнала X1.18/11: неисправность или КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выключатель стоп-сигнала: неисправность или КЗ",
+      "titleEn": "Stop lamp switch: fault or short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1423",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выключатель стоп-сигнала: неисправность или КЗ Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Stop lamp switch: fault or short circuit Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1523",
+      "expectedDescription": "Переключатель круиз-контроля: неисправность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Переключатель круиз-контроля: неисправность",
+      "titleEn": "Cruise control selector: fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1523",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Переключатель круиз-контроля: неисправность",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Cruise control selector: fault",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1524",
+      "expectedDescription": "Переключатель круиз-контроля: неисправность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Переключатель круиз-контроля: неисправность",
+      "titleEn": "Cruise control selector: fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1524",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Переключатель круиз-контроля: неисправность",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Cruise control selector: fault",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1526",
+      "expectedDescription": "Выключатель круиз-контроля Quit: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выключатель круиз-контроля Quit: обрыв",
+      "titleEn": "Cruise control Quit switch: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1526",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выключатель круиз-контроля Quit: обрыв",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы. При обесточивании по OEM отдельно проверять целостность цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Cruise control Quit switch: open circuit",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs. Use the OEM de-energized procedure to distinguish loss of continuity.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1623",
+      "expectedDescription": "Выключатели сцепления 1/2: регулировка или заедание",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выключатели сцепления 1/2: регулировка или заедание",
+      "titleEn": "Clutch switches 1/2: adjustment or sticking",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1623",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выключатели сцепления 1/2: регулировка или заедание",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Clutch switches 1/2: adjustment or sticking",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1723",
+      "expectedDescription": "Выключатель нейтрали X4.18/16: неисправность или заедание",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выключатель нейтрали: неисправность или заедание",
+      "titleEn": "Neutral switch: fault or sticking",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1723",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выключатель нейтрали: неисправность или заедание Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Neutral switch: fault or sticking Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "1923",
+      "expectedDescription": "Переключатель делителя X2.18/11 и X2.18/12: обрыв или неисправность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Переключатель делителя: обрыв или неисправность",
+      "titleEn": "Splitter selector: open circuit or fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 1923",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Переключатель делителя: обрыв или неисправность Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Splitter selector: open circuit or fault Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2023",
+      "expectedDescription": "Переключатель моторного тормоза: неисправность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Переключатель моторного тормоза: неисправность",
+      "titleEn": "Engine brake selector: fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2023",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Переключатель моторного тормоза: неисправность",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Engine brake selector: fault",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2120",
+      "expectedDescription": "Выход GSV1 X1.18/13 в указанной версии: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выход GSV1: КЗ на плюс",
+      "titleEn": "GSV1 output: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2120",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выход GSV1: КЗ на плюс Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "GSV1 output: short to positive Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2122",
+      "expectedDescription": "Выход GSV1: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выход GSV1: КЗ на массу",
+      "titleEn": "GSV1 output: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2122",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выход GSV1: КЗ на массу",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить повреждение изоляции в сторону массы по OEM.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "GSV1 output: short to ground",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use OEM checks for insulation damage toward ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2520",
+      "expectedDescription": "Выход группы 1/4: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выход группы 1/4: КЗ на плюс",
+      "titleEn": "Group 1/4 output: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2520",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выход группы 1/4: КЗ на плюс",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Group 1/4 output: short to positive",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2522",
+      "expectedDescription": "Выход группы 1/4: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выход группы 1/4: КЗ на массу",
+      "titleEn": "Group 1/4 output: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2522",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выход группы 1/4: КЗ на массу",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить повреждение изоляции в сторону массы по OEM.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Group 1/4 output: short to ground",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use OEM checks for insulation damage toward ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2620",
+      "expectedDescription": "Выход группы 2/3: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выход группы 2/3: КЗ на плюс",
+      "titleEn": "Group 2/3 output: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2620",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выход группы 2/3: КЗ на плюс",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Group 2/3 output: short to positive",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2622",
+      "expectedDescription": "Выход группы 2/3: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Выход группы 2/3: КЗ на массу",
+      "titleEn": "Group 2/3 output: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2622",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Выход группы 2/3: КЗ на массу",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить повреждение изоляции в сторону массы по OEM.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Group 2/3 output: short to ground",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use OEM checks for insulation damage toward ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2720",
+      "expectedDescription": "Датчик уровня масла системы автоматической доливки M2: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик уровня масла системы автоматической доливки M2: КЗ на плюс",
+      "titleEn": "Automatic oil top-up M2 level sensor: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2720",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик уровня масла системы автоматической доливки M2: КЗ на плюс",
+          "location": null,
+          "checks": "Проверить фактический уровень масла штатным способом и состояние жгута M2; не включать автоматическую доливку принудительно. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Automatic oil top-up M2 level sensor: short to positive",
+          "location": null,
+          "checks": "Check actual oil level by the approved method and M2 harness condition; do not force automatic top-up. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2823",
+      "expectedDescription": "Кнопки ART: конфликт",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Кнопки ART: конфликт",
+      "titleEn": "ART buttons: conflicting inputs",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2823",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Кнопки ART: конфликт",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "ART buttons: conflicting inputs",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2923",
+      "expectedDescription": "Селектор КПП: недостоверный сигнал",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Селектор КПП: недостоверный сигнал",
+      "titleEn": "Transmission selector: implausible signal",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2923",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Селектор КПП: недостоверный сигнал",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Transmission selector: implausible signal",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "2929",
+      "expectedDescription": "Кнопка Auto/Manual GS: заедание",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Кнопка Auto/Manual GS: заедание",
+      "titleEn": "GS Auto/Manual button: sticking",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 2929",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Кнопка Auto/Manual GS: заедание",
+          "location": null,
+          "checks": "На неподвижной закреплённой машине осмотреть соответствующий выключатель и жгут; сравнить сохранённые состояния с фактическим положением по документации. Не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "GS Auto/Manual button: sticking",
+          "location": null,
+          "checks": "With the vehicle secured and stationary inspect the switch and harness; compare stored states with actual position using the manual. Do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3021",
+      "expectedDescription": "Клемма 30: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клемма 30: обрыв",
+      "titleEn": "Terminal 30: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3021",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клемма 30: обрыв",
+          "location": null,
+          "checks": "Проверить аккумуляторы, питание и массу блока по схеме шасси; сравнить состояние при штатном включении, не подавать внешнее напряжение на контакты ЭБУ. При обесточивании по OEM отдельно проверять целостность цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Terminal 30: open circuit",
+          "location": null,
+          "checks": "Check batteries, ECU power and ground against the chassis diagram; compare normal power-up states, without external voltage at ECU pins. Use the OEM de-energized procedure to distinguish loss of continuity.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3031",
+      "expectedDescription": "Клемма 30: высокое напряжение",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клемма 30: высокое напряжение",
+      "titleEn": "Terminal 30: high voltage",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3031",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клемма 30: высокое напряжение",
+          "location": null,
+          "checks": "Проверить аккумуляторы, питание и массу блока по схеме шасси; сравнить состояние при штатном включении, не подавать внешнее напряжение на контакты ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Terminal 30: high voltage",
+          "location": null,
+          "checks": "Check batteries, ECU power and ground against the chassis diagram; compare normal power-up states, without external voltage at ECU pins.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3032",
+      "expectedDescription": "Клемма 30: низкое напряжение",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клемма 30: низкое напряжение",
+      "titleEn": "Terminal 30: low voltage",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3032",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клемма 30: низкое напряжение",
+          "location": null,
+          "checks": "Проверить аккумуляторы, питание и массу блока по схеме шасси; сравнить состояние при штатном включении, не подавать внешнее напряжение на контакты ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Terminal 30: low voltage",
+          "location": null,
+          "checks": "Check batteries, ECU power and ground against the chassis diagram; compare normal power-up states, without external voltage at ECU pins.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3233",
+      "expectedDescription": "Датчик загрязнения воздушного фильтра: неисправность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик загрязнения воздушного фильтра: неисправность",
+      "titleEn": "Air filter restriction sensor: fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3233",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик загрязнения воздушного фильтра: неисправность",
+          "location": null,
+          "checks": "Проверить воздухозабор, состояние фильтра и соединение датчика. Код электрической неисправности не равен доказанному засорению; предел сверить с конкретным двигателем.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Air filter restriction sensor: fault",
+          "location": null,
+          "checks": "Inspect air intake, filter and sensor connection. An electrical fault does not prove restriction; verify the limit for the exact engine.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3236",
+      "expectedDescription": "Воздушный фильтр: предел загрязнения",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Воздушный фильтр: предел загрязнения",
+      "titleEn": "Air filter: restriction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3236",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Воздушный фильтр: предел загрязнения",
+          "location": null,
+          "checks": "Проверить воздухозабор, состояние фильтра и соединение датчика. Код электрической неисправности не равен доказанному засорению; предел сверить с конкретным двигателем. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Air filter: restriction limit",
+          "location": null,
+          "checks": "Inspect air intake, filter and sensor connection. An electrical fault does not prove restriction; verify the limit for the exact engine. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3330",
+      "expectedDescription": "Датчик наружной температуры: обрыв или КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик наружной температуры: обрыв или КЗ",
+      "titleEn": "Ambient temperature sensor: open or short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3330",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик наружной температуры: обрыв или КЗ",
+          "location": null,
+          "checks": "Сопоставить сохранённое показание с фактической температурой окружающей среды; осмотреть разъём и жгут. Не подставлять универсальное сопротивление. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Ambient temperature sensor: open or short circuit",
+          "location": null,
+          "checks": "Compare stored reading with actual ambient temperature; inspect connector and harness. Do not assume a universal resistance. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3430",
+      "expectedDescription": "Датчик хода сцепления: обрыв или КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик хода сцепления: обрыв или КЗ",
+      "titleEn": "Clutch travel sensor: open or short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3430",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик хода сцепления: обрыв или КЗ",
+          "location": null,
+          "checks": "Сохранить показания хода и ошибки сцепления/GS; на закреплённой машине осмотреть доступные разъёмы. Износ и ход проверять по процедуре точного сцепления; не запускать обучение. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Clutch travel sensor: open or short circuit",
+          "location": null,
+          "checks": "Record travel readings and clutch/GS faults; inspect accessible connectors on the secured vehicle. Check wear and travel by the exact clutch procedure; do not initiate teach-in. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3533",
+      "expectedDescription": "Датчик уровня ОЖ: неисправность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик уровня ОЖ: неисправность",
+      "titleEn": "Coolant level sensor: fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3533",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик уровня ОЖ: неисправность",
+          "location": null,
+          "checks": "На остывшем двигателе проверить фактический уровень ОЖ по инструкции, осмотреть разъём; не открывать горячую систему. При признаках перегрева прекратить эксплуатацию.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Coolant level sensor: fault",
+          "location": null,
+          "checks": "On a cool engine check actual coolant level by the manual and inspect the connector; do not open a hot system. Stop operation if overheating is indicated.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3634",
+      "expectedDescription": "Сцепление: предельный износ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Сцепление: предельный износ",
+      "titleEn": "Clutch: wear limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3634",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Сцепление: предельный износ",
+          "location": null,
+          "checks": "Сохранить показания хода и ошибки сцепления/GS; на закреплённой машине осмотреть доступные разъёмы. Износ и ход проверять по процедуре точного сцепления; не запускать обучение. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Clutch: wear limit",
+          "location": null,
+          "checks": "Record travel readings and clutch/GS faults; inspect accessible connectors on the secured vehicle. Check wear and travel by the exact clutch procedure; do not initiate teach-in. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "3635",
+      "expectedDescription": "Датчик хода сцепления: вне диапазона",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик хода сцепления: вне диапазона",
+      "titleEn": "Clutch travel sensor: out of range",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 3635",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик хода сцепления: вне диапазона",
+          "location": null,
+          "checks": "Сохранить показания хода и ошибки сцепления/GS; на закреплённой машине осмотреть доступные разъёмы. Износ и ход проверять по процедуре точного сцепления; не запускать обучение. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Clutch travel sensor: out of range",
+          "location": null,
+          "checks": "Record travel readings and clutch/GS faults; inspect accessible connectors on the secured vehicle. Check wear and travel by the exact clutch procedure; do not initiate teach-in. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4141",
+      "expectedDescription": "Датчик входных оборотов КПП: недостоверность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик входных оборотов КПП: недостоверность",
+      "titleEn": "Transmission input speed sensor: implausibility",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4141",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик входных оборотов КПП: недостоверность",
+          "location": null,
+          "checks": "Сопоставить записанные обороты/скорость с состоянием остальных блоков и данными сканера; осмотреть жгут. Не делать дорожный тест при неисправном управлении. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Transmission input speed sensor: implausibility",
+          "location": null,
+          "checks": "Compare recorded speed or rpm with other controllers' states and scan data; inspect the harness. Do not road-test with faulty controls. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4145",
+      "expectedDescription": "Датчик входных оборотов КПП: обрыв или КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик входных оборотов КПП: обрыв или КЗ",
+      "titleEn": "Transmission input speed sensor: open or short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4145",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик входных оборотов КПП: обрыв или КЗ",
+          "location": null,
+          "checks": "Сопоставить записанные обороты/скорость с состоянием остальных блоков и данными сканера; осмотреть жгут. Не делать дорожный тест при неисправном управлении. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Transmission input speed sensor: open or short circuit",
+          "location": null,
+          "checks": "Compare recorded speed or rpm with other controllers' states and scan data; inspect the harness. Do not road-test with faulty controls. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4341",
+      "expectedDescription": "Сигнал скорости: недостоверность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Сигнал скорости: недостоверность",
+      "titleEn": "Speed signal: implausibility",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4341",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Сигнал скорости: недостоверность",
+          "location": null,
+          "checks": "Сопоставить записанные обороты/скорость с состоянием остальных блоков и данными сканера; осмотреть жгут. Не делать дорожный тест при неисправном управлении. Сравнить записанные данные с допустимым диапазоном конкретного исполнения, не назначать универсальный порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Speed signal: implausibility",
+          "location": null,
+          "checks": "Compare recorded speed or rpm with other controllers' states and scan data; inspect the harness. Do not road-test with faulty controls. Compare stored data against the exact version's range; do not assume a universal threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4345",
+      "expectedDescription": "Сигнал скорости: обрыв или КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Сигнал скорости: обрыв или КЗ",
+      "titleEn": "Speed signal: open or short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4345",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Сигнал скорости: обрыв или КЗ",
+          "location": null,
+          "checks": "Сопоставить записанные обороты/скорость с состоянием остальных блоков и данными сканера; осмотреть жгут. Не делать дорожный тест при неисправном управлении. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Speed signal: open or short circuit",
+          "location": null,
+          "checks": "Compare recorded speed or rpm with other controllers' states and scan data; inspect the harness. Do not road-test with faulty controls. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4440",
+      "expectedDescription": "Датчик педали газа, канал 1: обрыв или КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик педали газа, канал 1: обрыв или КЗ",
+      "titleEn": "Accelerator pedal sensor channel 1: open or short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4440",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик педали газа, канал 1: обрыв или КЗ",
+          "location": null,
+          "checks": "На закреплённой машине с выключенным двигателем осмотреть свободный ход педали и жгут; сравнить записанные значения двух каналов. Не перемыкать цепи и не запускать адаптацию. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Accelerator pedal sensor channel 1: open or short circuit",
+          "location": null,
+          "checks": "With vehicle secured and engine off inspect pedal travel and harness; compare recorded values of both channels. Do not bridge circuits or initiate adaptation. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4540",
+      "expectedDescription": "Датчик педали газа, канал 2: обрыв или КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик педали газа, канал 2: обрыв или КЗ",
+      "titleEn": "Accelerator pedal sensor channel 2: open or short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4540",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик педали газа, канал 2: обрыв или КЗ",
+          "location": null,
+          "checks": "На закреплённой машине с выключенным двигателем осмотреть свободный ход педали и жгут; сравнить записанные значения двух каналов. Не перемыкать цепи и не запускать адаптацию. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Accelerator pedal sensor channel 2: open or short circuit",
+          "location": null,
+          "checks": "With vehicle secured and engine off inspect pedal travel and harness; compare recorded values of both channels. Do not bridge circuits or initiate adaptation. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4641",
+      "expectedDescription": "Датчик педали газа: неисправность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Датчик педали газа: неисправность",
+      "titleEn": "Accelerator pedal sensor: fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4641",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Датчик педали газа: неисправность",
+          "location": null,
+          "checks": "На закреплённой машине с выключенным двигателем осмотреть свободный ход педали и жгут; сравнить записанные значения двух каналов. Не перемыкать цепи и не запускать адаптацию.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Accelerator pedal sensor: fault",
+          "location": null,
+          "checks": "With vehicle secured and engine off inspect pedal travel and harness; compare recorded values of both channels. Do not bridge circuits or initiate adaptation.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4642",
+      "expectedDescription": "Педаль газа: не достигнут холостой ход",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Педаль газа: не достигнут холостой ход",
+      "titleEn": "Accelerator pedal: idle position not reached",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4642",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Педаль газа: не достигнут холостой ход",
+          "location": null,
+          "checks": "На закреплённой машине с выключенным двигателем осмотреть свободный ход педали и жгут; сравнить записанные значения двух каналов. Не перемыкать цепи и не запускать адаптацию.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Accelerator pedal: idle position not reached",
+          "location": null,
+          "checks": "With vehicle secured and engine off inspect pedal travel and harness; compare recorded values of both channels. Do not bridge circuits or initiate adaptation.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "4644",
+      "expectedDescription": "Педаль газа: тугой ход",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Педаль газа: тугой ход",
+      "titleEn": "Accelerator pedal: stiff travel",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 4644",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Педаль газа: тугой ход",
+          "location": null,
+          "checks": "На закреплённой машине с выключенным двигателем осмотреть свободный ход педали и жгут; сравнить записанные значения двух каналов. Не перемыкать цепи и не запускать адаптацию.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Accelerator pedal: stiff travel",
+          "location": null,
+          "checks": "With vehicle secured and engine off inspect pedal travel and harness; compare recorded values of both channels. Do not bridge circuits or initiate adaptation.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5052",
+      "expectedDescription": "Клапан 1 X3.15/4: КЗ на массу или обрыв (варианты)",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан 1: КЗ на массу или обрыв (варианты)",
+      "titleEn": "Valve 1: short to ground or open circuit (variants)",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5052",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан 1: КЗ на массу или обрыв (варианты) Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Valve 1: short to ground or open circuit (variants) Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5053",
+      "expectedDescription": "Клапан 1 X3.15/4: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан 1: КЗ на плюс",
+      "titleEn": "Valve 1: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5053",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан 1: КЗ на плюс Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Valve 1: short to positive Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5054",
+      "expectedDescription": "Клапан 1 X3.15/4: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан 1: обрыв",
+      "titleEn": "Valve 1: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5054",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан 1: обрыв Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. При обесточивании по OEM отдельно проверять целостность цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Valve 1: open circuit Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use the OEM de-energized procedure to distinguish loss of continuity.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5152",
+      "expectedDescription": "Клапан 2 X3.15/7: КЗ на массу или обрыв (варианты)",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан 2: КЗ на массу или обрыв (варианты)",
+      "titleEn": "Valve 2: short to ground or open circuit (variants)",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5152",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан 2: КЗ на массу или обрыв (варианты) Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Архив не различает перечисленные причины: проверять раздельно, не считать одну установленной.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Valve 2: short to ground or open circuit (variants) Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. The archive does not distinguish the listed causes; check separately, do not assume one.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5153",
+      "expectedDescription": "Клапан 2 X3.15/7: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан 2: КЗ на плюс",
+      "titleEn": "Valve 2: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5153",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан 2: КЗ на плюс Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Valve 2: short to positive Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5154",
+      "expectedDescription": "Клапан 2 X3.15/7: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан 2: обрыв",
+      "titleEn": "Valve 2: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5154",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан 2: обрыв Архивный номер разъёма сохранён только в исходном поле; это не подтверждённая распиновка.",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. При обесточивании по OEM отдельно проверять целостность цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Valve 2: open circuit Archived connector reference retained only in the source field; not a verified pinout.",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use the OEM de-energized procedure to distinguish loss of continuity.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5352",
+      "expectedDescription": "Клапан делителя 1: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан делителя 1: КЗ на массу",
+      "titleEn": "Splitter valve 1: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5352",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан делителя 1: КЗ на массу",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить повреждение изоляции в сторону массы по OEM.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Splitter valve 1: short to ground",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use OEM checks for insulation damage toward ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5353",
+      "expectedDescription": "Клапан делителя 1: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан делителя 1: КЗ на плюс",
+      "titleEn": "Splitter valve 1: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5353",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан делителя 1: КЗ на плюс",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Splitter valve 1: short to positive",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5354",
+      "expectedDescription": "Клапан делителя 1: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан делителя 1: обрыв",
+      "titleEn": "Splitter valve 1: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5354",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан делителя 1: обрыв",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. При обесточивании по OEM отдельно проверять целостность цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Splitter valve 1: open circuit",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use the OEM de-energized procedure to distinguish loss of continuity.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5452",
+      "expectedDescription": "Клапан делителя 2: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан делителя 2: КЗ на массу",
+      "titleEn": "Splitter valve 2: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5452",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан делителя 2: КЗ на массу",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить повреждение изоляции в сторону массы по OEM.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Splitter valve 2: short to ground",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use OEM checks for insulation damage toward ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5453",
+      "expectedDescription": "Клапан делителя 2: КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан делителя 2: КЗ на плюс",
+      "titleEn": "Splitter valve 2: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5453",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан делителя 2: КЗ на плюс",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. Отдельно проверить непредусмотренную связь с питанием; не подавать напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Splitter valve 2: short to positive",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Check for unintended connection to supply; do not apply voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "5454",
+      "expectedDescription": "Клапан делителя 2: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Клапан делителя 2: обрыв",
+      "titleEn": "Splitter valve 2: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 5454",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Клапан делителя 2: обрыв",
+          "location": null,
+          "checks": "Осмотреть доступный жгут и разъём указанного выхода, не подавать внешнее питание и не активировать исполнительный механизм; электрические проверки только по схеме конкретного исполнения. При обесточивании по OEM отдельно проверять целостность цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Splitter valve 2: open circuit",
+          "location": null,
+          "checks": "Inspect the accessible harness and connector for the named output; do not apply external power or activate the actuator. Use the exact version's electrical procedure. Use the OEM de-energized procedure to distinguish loss of continuity.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-outputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "6262",
+      "expectedDescription": "Внутренний сбой FR",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Внутренний сбой FR",
+      "titleEn": "FR internal fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 6262",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Внутренний сбой FR",
+          "location": null,
+          "checks": "Сохранить полный отчёт, номер блока и ПО; проверить питание и сопутствующие ошибки. Не заменять и не перепрограммировать ЭБУ только по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "FR internal fault",
+          "location": null,
+          "checks": "Save full report, ECU part and software identifiers; check supply and associated faults. Do not replace or reprogram the ECU solely from one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "6265",
+      "expectedDescription": "Внутренний сбой FR",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Внутренний сбой FR",
+      "titleEn": "FR internal fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 6265",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Внутренний сбой FR",
+          "location": null,
+          "checks": "Сохранить полный отчёт, номер блока и ПО; проверить питание и сопутствующие ошибки. Не заменять и не перепрограммировать ЭБУ только по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "FR internal fault",
+          "location": null,
+          "checks": "Save full report, ECU part and software identifiers; check supply and associated faults. Do not replace or reprogram the ECU solely from one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "6365",
+      "expectedDescription": "Внутренний сбой FR",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Внутренний сбой FR",
+      "titleEn": "FR internal fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 6365",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Внутренний сбой FR",
+          "location": null,
+          "checks": "Сохранить полный отчёт, номер блока и ПО; проверить питание и сопутствующие ошибки. Не заменять и не перепрограммировать ЭБУ только по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "FR internal fault",
+          "location": null,
+          "checks": "Save full report, ECU part and software identifiers; check supply and associated faults. Do not replace or reprogram the ECU solely from one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "7064",
+      "expectedDescription": "Внутренний сбой FR",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Внутренний сбой FR",
+      "titleEn": "FR internal fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 7064",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Внутренний сбой FR",
+          "location": null,
+          "checks": "Сохранить полный отчёт, номер блока и ПО; проверить питание и сопутствующие ошибки. Не заменять и не перепрограммировать ЭБУ только по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "FR internal fault",
+          "location": null,
+          "checks": "Save full report, ECU part and software identifiers; check supply and associated faults. Do not replace or reprogram the ECU solely from one code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "7070",
+      "expectedDescription": "Адаптация педали газа не выполнена",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Адаптация педали газа не выполнена",
+      "titleEn": "Accelerator pedal adaptation not completed",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 7070",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Адаптация педали газа не выполнена",
+          "location": null,
+          "checks": "Сохранить статус адаптации, точные идентификаторы узла и предшествующие коды. Устранить первичные ошибки по документации; обучение только по OEM-процедуре специалистом.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Accelerator pedal adaptation not completed",
+          "location": null,
+          "checks": "Record adaptation status, exact component identifiers and prior codes. Resolve primary faults using documentation; teach-in only by a qualified technician using OEM procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "7071",
+      "expectedDescription": "Адаптация передаточного числа делителя: ошибка",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Адаптация передаточного числа делителя: ошибка",
+      "titleEn": "Splitter ratio adaptation: error",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 7071",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Адаптация передаточного числа делителя: ошибка",
+          "location": null,
+          "checks": "Сохранить статус адаптации, точные идентификаторы узла и предшествующие коды. Устранить первичные ошибки по документации; обучение только по OEM-процедуре специалистом.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Splitter ratio adaptation: error",
+          "location": null,
+          "checks": "Record adaptation status, exact component identifiers and prior codes. Resolve primary faults using documentation; teach-in only by a qualified technician using OEM procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "FR",
+      "variant": "MB_LEGACY_FR",
+      "code": "7073",
+      "expectedDescription": "Адаптация датчика хода сцепления: ошибка",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/",
+      "titleRu": "Адаптация датчика хода сцепления: ошибка",
+      "titleEn": "Clutch travel sensor adaptation: error",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_FR / 7073",
+        "ru": {
+          "scope": "Mercedes-Benz FR, архив MB_LEGACY_FR. Точное шасси, версия ЭБУ, КПП и OEM-редакция не подтверждены.",
+          "meaning": "Адаптация датчика хода сцепления: ошибка",
+          "location": null,
+          "checks": "Сохранить статус адаптации, точные идентификаторы узла и предшествующие коды. Устранить первичные ошибки по документации; обучение только по OEM-процедуре специалистом.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — функциональные группы кодов, не монтажная схема."
+        },
+        "en": {
+          "scope": "Mercedes-Benz FR, archive MB_LEGACY_FR. Exact chassis, ECU revision, transmission and OEM edition unconfirmed.",
+          "meaning": "Clutch travel sensor adaptation: error",
+          "location": null,
+          "checks": "Record adaptation status, exact component identifiers and prior codes. Resolve primary faults using documentation; teach-in only by a qualified technician using OEM procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/mercedes-legacy-fr-inputs.svg — functional code grouping, not a wiring diagram."
+        }
+      }
+    }
+  ]
+}

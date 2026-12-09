@@ -12,9 +12,13 @@ type Pending={url:string;body:Record<string,unknown>;kind:'create'|'action'};
 type Receipt={requestId:string;scopeId:string;confirmed:boolean;taskId?:string;version?:number;state?:State};
 type TaskEvent={version:number;state:State;note:string;actorRole:'owner'|'mechanic';createdAt:string};
 export function FleetMechanicTaskPanel({path,role,expectedScope,onChanged}:{path:string;role:'owner'|'mechanic';expectedScope?:string;onChanged?:()=>void}){
+  return <ScopedFleetMechanicTaskPanel key={JSON.stringify([path,role,expectedScope??null,getToken()])} path={path} role={role} expectedScope={expectedScope} onChanged={onChanged}/>;
+}
+function ScopedFleetMechanicTaskPanel({path,role,expectedScope,onChanged}:{path:string;role:'owner'|'mechanic';expectedScope?:string;onChanged?:()=>void}){
   const [open,setOpen]=useState(false);
-  return <section className="stack"><button type="button" className="btn ghost" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Скрыть задания':'Рабочие задания'}</button>
-    {open&&<TaskList key={path+':'+role+':'+(expectedScope??'')} path={path} role={role} expectedScope={expectedScope} onChanged={onChanged}/>}</section>;
+  const [visited,setVisited]=useState(false);
+  return <section className="stack"><button type="button" className="btn ghost" aria-expanded={open} onClick={()=>{setVisited(true);setOpen(v=>!v);}}>{open?'Скрыть задания':'Рабочие задания'}</button>
+    {visited&&<div hidden={!open} style={!open?{display:'none'}:undefined}><TaskList path={path} role={role} expectedScope={expectedScope} onChanged={onChanged}/></div>}</section>;
 }
 function TaskList({path,role,expectedScope,onChanged}:{path:string;role:'owner'|'mechanic';expectedScope?:string;onChanged?:()=>void}){
   const token=getToken();

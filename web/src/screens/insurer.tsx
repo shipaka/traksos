@@ -160,6 +160,14 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   detailScopeRef.current=detailScope;
   const [inspectionDraftScope,setInspectionDraftScope]=useState('');
   const currentInspectionDraft=currentDraft&&inspectionDraftScope===detailScope;
+  const hasInspectionDraft=!!inspectionId&&currentInspectionDraft&&
+    (!!inspectionNotes[inspectionId]?.trim()||Object.entries(checkedSteps).some(([key,value])=>key.startsWith(inspectionId+':')&&value));
+  useEffect(()=>{
+    if(!hasInspectionDraft)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[hasInspectionDraft]);
   useEffect(()=>{setInspectionDraftScope(detailScope);setCheckedSteps({});setInspectionNotes({});},[detailScope]);
   const [expires, setExpires] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<'action' | 'active' | 'all' | 'closed'>(
@@ -269,6 +277,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       </div>
       {canRecord ? <section className="card and20-inspection-checks">
         <h2>Этапы работы</h2>
+        {hasInspectionDraft&&<p className="note" role="status">Черновик ещё не сохранён. При уходе со страницы введённые данные могут быть потеряны.</p>}
         <p className="note">Отметьте только реально выполненные действия. TrakSOS не выдаёт диагностическую карту.</p>
         {([
           ['documents','Проверка документов'],
@@ -291,7 +300,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           onClick={()=>decideInspection(inspectionId,'rejected')}>Отказать с указанием причины</button>
         <p className="note">Завершение заявки в TrakSOS не означает выдачу диагностической карты. Её оформляют отдельно в уполномоченной системе.</p>
       </section> : <section className="card">
-        <strong>{item.status==='completed'?'Заявка завершена':'Осмотр не активен'}</strong>
+        <strong>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
+        {item.status==='completed'&&<p className="note">Официальная диагностическая карта оформляется отдельно уполномоченным оператором. Этот результат не является картой.</p>}
         {item.staff_note&&<p>{item.staff_note}</p>}
       </section>}
     </main>;

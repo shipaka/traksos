@@ -82,6 +82,12 @@ try{
   if(await page.getByText('Вопрос о сроке ответа').count())
     throw Error('Courier still sees generic moderator/staff training');
 
+  await change({userId:'CI-C',mode:'client',roles:['client']});
+  await page.getByText('Обзор для роли «Клиент / владелец автопарка».',{exact:false}).waitFor();
+  await page.getByRole('button',{name:'Дальше',exact:true}).click();
+  await page.getByRole('heading',{name:'Ваш транспорт'}).waitFor();
+  await page.getByRole('link',{name:'Открыть раздел: Гараж'}).waitFor();
+
   // Scenarios are scoped to the exact account/role; a cross-tab/local
   // completion is reflected while the encyclopedia is mounted.
   await page.evaluate(()=>localStorage.setItem('traksos.scenario.progress.v1.CI-A.owner','["app-not-working"]'));

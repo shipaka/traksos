@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 const stubs={
   '../trakServiceIcon.tsx':'export function TrakServiceIcon(){return <svg aria-hidden="true"/>}',
   '../trakAppPhone.tsx':'export function TrakAppPhone(){return null}',
-  '../native.ts':'export const native={isApp:false}',
+  '../native.ts':'export const native={get isApp(){return window.mockNative===true}}',
   '../api.ts':[
     'export class ApiError extends Error {}',
     'export function setToken(t){window.mock.tokens.push(t)}',
@@ -35,6 +35,7 @@ const result=await build({
   stdin:{contents:[
     "import React from 'react';import {createRoot} from 'react-dom/client';",
     "import {Login} from './web/src/screens/login.tsx';",
+    "import {nativeNoticeDestination} from './web/src/nativeNoticeRoute.ts';window.nativeNoticeDestination=nativeNoticeDestination;",
     "window.mock={requests:[],tokens:[],legalReads:0};",
     "const root=createRoot(document.getElementById('root'));",
     "window.renderLogin=(entry,key)=>root.render(React.createElement(Login,{entry,key}));",
@@ -133,7 +134,9 @@ try{
       // login. Returning to login must not retain its busy state.
       await form.getByRole('button',{name:'Забыли пароль?'}).click();
       await page.getByRole('heading',{name:'Восстановить пароль'}).waitFor();
-      if(new URL(page.url()).hash!=='#/login')throw Error('Local reset unexpectedly changed the canonical login route');
+      if(new URL(page.url()).hash!=='#/reset')throw Error('Recovery did not persist its dedicated route');
+      if((await page.locator('form').last().locator('input[type=tel]').inputValue()).replace(/\D/g,'')!=='79996660032')
+        throw Error('Recovery transition did not carry the current phone');
       await resolve(5,{token:'STALE_BEFORE_RESET',user:{roles:['client']}});
       await settle();
       if(await page.evaluate(()=>window.mock.tokens.length))
@@ -152,6 +155,28 @@ try{
         throw Error(width+'px: closed guest assistance made an eager legal request');
       if(errors.length)throw Error(errors.join('; '));
       console.log('PASS actual Login auth request isolation '+width+'px');
+      const target='#/support/11111111-2222-4333-8444-555555555555';
+      const allowed=await page.evaluate(hash=>window.nativeNoticeDestination(hash),target);
+      if(allowed!==target)throw Error('Valid native support route rejected');
+      for(const invalid of ['https://outside.test/','#/admin','#/support/new','#/order/../admin',target+'?next=evil']){
+        if(await page.evaluate(hash=>window.nativeNoticeDestination(hash),invalid)!==null)
+          throw Error('Unsafe native notification route accepted: '+invalid);
+      }
+      await page.evaluate(hash=>{
+        window.mockNative=true;location.hash=hash;window.renderLogin('login','native-notification');
+      },target);
+      await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
+      form=page.locator('form').last();
+      await form.locator('input[type=tel]').fill('+79996660032');
+      await form.locator('input[autocomplete="current-password"]').fill('PasswordEEEE');
+      await form.getByRole('button',{name:'Войти',exact:true}).click();
+      await page.waitForFunction(()=>window.mock.requests.length===8);
+      await resolve(7,{token:'NATIVE_LOGIN',user:{roles:['client']}});
+      await page.waitForFunction(()=>window.mock.tokens.includes('NATIVE_LOGIN'));
+      await settle();
+      if(new URL(page.url()).hash!==target)throw Error('Native login lost exact notification route');
+      if(errors.length)throw Error(errors.join('; '));
+      console.log('PASS native login notification route '+width+'px');
     }finally{await page.close();}
   }
 }finally{await browser.close();}

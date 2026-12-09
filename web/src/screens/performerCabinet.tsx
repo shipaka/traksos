@@ -437,7 +437,7 @@ function MoneySectionForUser() {
     <main>
       <Back to="work/me" label="Профиль" />
       <div><h1>Финансы</h1><div className="sub">Каждое движение денег — с причиной и заявкой. Непонятно — задайте вопрос прямо по операции.</div></div>
-      {!balance.data ? <Loading error={balance.error} /> : (
+      {balance.error ? <div className="stack" role="alert"><Loading error={balance.error}/><button type="button" className="btn ghost small" onClick={()=>void balance.reload()}>Повторить загрузку баланса</button></div> : !balance.data ? <Loading /> : (
         <div className="card">
           <div className="sum total"><span>К выплате</span><span>{rub(balance.data.to_pay)}</span></div>
           <div className="sum"><span>Уже выплачено</span><span>{rub(balance.data.paid)}</span></div>
@@ -454,7 +454,7 @@ function MoneySectionForUser() {
       {(me?.roles.includes('master') || me?.roles.includes('tow')) && <PerformerPeriodFinance />}
       <PointsPref />
       <span className="label">Операции</span>
-      {!ledger.data ? <Loading error={ledger.error} /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
+      {ledger.error ? <div className="stack" role="alert"><Loading error={ledger.error}/><button type="button" className="btn ghost small" onClick={()=>void ledger.reload()}>Повторить загрузку операций</button></div> : !ledger.data ? <Loading /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
         <div className="stack">
           {ledger.data.map((e: any) => {
             const [title, hint] = KIND[e.kind] ?? [e.kind, ''];
@@ -534,9 +534,12 @@ function FilterSectionForUser() {
     ['waitRate', 0, 1_000_000, 'Ожидание'],
     ['maxMass', 1, 100, 'Максимальная масса'],
   ];
-  const invalidExtra = extraNumbers.find(([key, min, max]) =>
-    x[key] != null && x[key] !== '' && (!Number.isFinite(Number(x[key])) ||
-      Number(x[key]) < min || Number(x[key]) > max));
+  const massValue=typeof x.maxMass==='string'&&/^\d+(?:[.,]\d+)?$/.test(x.maxMass.trim())?Number(x.maxMass.trim().replace(',','.')):typeof x.maxMass==='number'?x.maxMass:NaN;
+  const invalidExtra = extraNumbers.find(([key, min, max]) => {
+    if(x[key]==null||x[key]==='')return false;
+    const value=key==='maxMass'?massValue:Number(x[key]);
+    return !Number.isFinite(value)||value<min||value>max;
+  });
   const selectedBrands = BRANDS.filter(b => b !== 'Прочие' && Object.prototype.hasOwnProperty.call(f.brands,b));
   const tuned = selectedBrands.length;
   const body = () => isTow
@@ -545,7 +548,7 @@ function FilterSectionForUser() {
   const extrasBody = () => {
     const pick = (k: string) => (x[k] === '' || x[k] == null ? undefined : x[k]);
     const b: any = { weekendPct: pick('weekendPct'), nightPct: pick('nightPct'), holidayPct: pick('holidayPct'), waitRate: pick('waitRate') };
-    if (isTow) Object.assign(b, { takes: x.takes, towType: pick('towType'), maxMass: pick('maxMass'), prepAck: !!x.prepAck });
+    if (isTow) Object.assign(b, { takes: x.takes, towType: pick('towType'), maxMass: pick('maxMass')===undefined?undefined:massValue, prepAck: !!x.prepAck });
     else Object.assign(b, { stock: x.stock, prepay: x.prepay });
     return b;
   };
@@ -592,7 +595,8 @@ function FilterSectionForUser() {
           <div className="stack" style={{ gap: 6 }}>{([['partial', 'Частичная погрузка'], ['break', 'Ломаная платформа'], ['crane', 'С манипулятором']] as const).map(([k, n]) => (
             <button key={k} type="button" className="seg" aria-pressed={x.towType === k} onClick={() => setX({ ...x, towType: k })}>{n}</button>
           ))}</div>
-          {num('maxMass', 'Например, 20', 'Максимальная масса, т')}
+          <Field label="Максимальная масса, т"><input className="field" inputMode="decimal" placeholder="Например, 7,5"
+            value={x.maxMass??''} onChange={e=>setX({...x,maxMass:e.target.value})}/></Field>
           <span className="note">Тип эвакуатора и ограничение массы пока служат описанием возможностей; автоматический отбор использует отмеченные виды груза, но не проверяет массу.</span>
         </div>
       )}
@@ -691,7 +695,8 @@ function FilterSectionForUser() {
             </div>
           )}
           {!isTow && <span className="note">Пусто — тариф выбранного уровня по умолчанию. Актуальные суммы загружаются из настроек площадки.</span>}
-          {pricing.error && <span className="note" role="status">Тарифные подсказки временно недоступны. Введённые вами суммы можно сохранить после проверки ограничений на сервере.</span>}
+          {pricing.error && <div className="stack"><span className="note" role="status">Тарифные подсказки временно недоступны. Введённые вами суммы можно сохранить после проверки ограничений на сервере.</span>
+            <button type="button" className="btn ghost small" onClick={()=>void pricing.reload()}>Повторить загрузку цен</button></div>}
           <Field label="За КАД, ₽ за км" hint="Считается расстояние × 1,5 — дорога туда и половина обратно.">
             <RubInput value={f.kmRate} onChange={(v) => set({ kmRate: v })} placeholder={isTow ? '110 ₽' : '50 ₽'} />
           </Field>
@@ -717,6 +722,8 @@ function FilterSectionForUser() {
       )}
 
       {invalidExtra && <p className="err" role="alert">{invalidExtra[3]}: допустимый диапазон от {invalidExtra[1]} до {invalidExtra[2]}. Исправьте значение перед сохранением.</p>}
+      {isTow&&!x.prepAck&&<div className="card stack"><span className="note">Для сохранения подтвердите время на сборы.</span><button type="button" className="btn ghost small" onClick={()=>setTab('prep')}>Перейти к сборам</button></div>}
+      {!isTow&&!f.specialties.length&&<div className="card stack"><span className="note">Выберите хотя бы одну специализацию.</span><button type="button" className="btn ghost small" onClick={()=>setTab('services')}>Перейти к услугам</button></div>}
       <button className="btn" disabled={busy || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
         const extras = extrasBody();
         Object.keys(extras).forEach((k) => extras[k] === undefined && delete extras[k]);

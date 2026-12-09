@@ -419,10 +419,11 @@ try {
       await dialog.getByRole('button',{name:'Повторить загрузку'}).tap();
       await dialog.getByText('Пока нет СТО, разрешивших показывать проверенное местоположение',{exact:false}).waitFor();
       check(await dialog.locator('.tr-network-marker').count()===0,'Empty public API rendered fake points');
+      await dialog.locator('.tr-network-tile-status').getByText('Подложка карты не загрузилась.',{exact:true}).waitFor();
       check(await dialog.locator('.tr-network-tiles img:visible').count()===0,'Basemap outage showed broken tiles');
       if(width===320) {
         const zoom=await dialog.getByRole('button',{name:'Показать Россию'}).boundingBox();
-        const notice=await dialog.getByRole('status').boundingBox();
+        const notice=await dialog.locator('.tr-network-notice').boundingBox();
         check(zoom.x+zoom.width<=notice.x,'Map action overlaps the notice');
       }
       check(await dialog.evaluate(el=>{
@@ -445,7 +446,7 @@ try {
       await search.waitFor();
       await search.fill('несуществующая');
       await list.getByText('СТО с таким названием не найдены.').waitFor();
-      await search.fill('западная');
+      await search.fill('Западная-тестовая');
       await list.getByText('Найдено: 1',{exact:true}).waitFor();
       await page.keyboard.press('Escape');
       await list.waitFor({state:'detached'});
@@ -462,6 +463,11 @@ try {
       const west=dialog.getByRole('button',{name:'СТО Западная тестовая СТО',exact:true});
       check(await west.isVisible(),'Chosen western partner did not move into viewport');
       await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
+      await list.waitFor();
+      check(await search.inputValue()==='Западная-тестовая','Partner search lost after card close');
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('data-partner-list-id')==='map-west-fixture');
+      await page.keyboard.press('Escape');
+      await list.waitFor({state:'detached'});
       await dialog.getByRole('button',{name:'Показать Россию'}).tap();
       await dialog.getByRole('button',{name:'СТО Тестовая станция'}).tap();
       await dialog.getByText('Проверенная стационарная СТО · партнёр сети',{exact:true}).waitFor();

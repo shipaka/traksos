@@ -221,6 +221,25 @@ export class EcuHandoffService {
    ' order by h.created_at desc limit 100',[user.id]);
   });
  }
+ /** Explicit paging preserves the legacy inbox contract. Closed and selected
+  * records remain readable only by the selected expert, exactly as detail(). */
+ async inboxPage(user:AuthUser,view:'active'|'history',page:number){
+  return this.db.tx(async q=>{
+   await q.query('set transaction isolation level repeatable read read only');
+   const verified=!!await this.verified(user.id,q);
+   if(!user.roles.includes('master'))throw forbidden();
+   const limit=25;
+   const rows=await q.query(
+    "select h.id,h.summary,h.created_at,h.state,o.number as source_number,"+
+    " o.brand,o.model,o.year,o.service from ecu_handoffs h join orders o on o.id=h.source_order_id"+
+    " where ($2='history' and h.state='closed' and h.selected_performer_id=$1)"+
+    " or ($2='active' and ((h.state='pending' and $3::boolean) or"+
+    " (h.state='selected' and h.selected_performer_id=$1)))"+
+    " order by h.created_at desc,h.id desc limit $4 offset $5",
+    [user.id,view,verified,limit+1,(page-1)*limit]);
+   return {items:rows.slice(0,limit),hasMore:rows.length>limit};
+  });
+ }
  private async access(user:AuthUser,id:string,q:Queryable=this.db,lockDriver=false):
   Promise<{h:Handoff;actor:Access}>{
   const h=await q.one<Handoff>(

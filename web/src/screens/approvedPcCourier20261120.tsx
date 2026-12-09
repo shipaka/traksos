@@ -1,3 +1,5 @@
+import {AddressNavigation} from './AddressNavigation.tsx';
+import {addressMapLinks} from './destinationPoint.ts';
 /**
  * Approved cinematic courier PC workplace, 20 November 2026.
  * Real delivery records only. Schematic road decoration is NOT a geographic
@@ -23,7 +25,7 @@ const STATUS:Record<Stage,string>={
 };
 const MILESTONES:Stage[]=['assigned','picked_up','en_route','arrived','received'];
 function navigate(address:string|null){
-  return address?.trim()?'https://yandex.ru/maps/?text='+encodeURIComponent(address.trim()):null;
+  return addressMapLinks(address)?.routeUrl??null;
 }
 function Progress({stage}:{stage:Stage}){
   const current=stage==='code_verified'?3:MILESTONES.indexOf(stage);
@@ -94,7 +96,7 @@ function ApprovedPcCourierAccount(){
           {current?<><Progress stage={current.status}/>
             <div className="courier-pc-trip-actions">
               <a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Продолжить доставку</a>
-              {nav&&<a className="courier-pc-secondary" href={nav} target="_blank" rel="noopener noreferrer">Навигация</a>}
+              {nav&&<AddressNavigation address={address} className="courier-pc-secondary"/>}
             </div></>:<a className="courier-pc-cta" href="#/courier/jobs">Все мои доставки</a>}
         </section>
       </div>
@@ -122,7 +124,7 @@ function ApprovedPcCourierAccount(){
             <p><b>Адрес доставки</b><span>{address||'Не указан'}</span></p>
             <div className="courier-pc-actions">
               <a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Открыть доставку</a>
-              {nav&&<a className="courier-pc-secondary" href={nav} target="_blank" rel="noopener noreferrer">Навигация</a>}
+              {nav&&<AddressNavigation address={address} className="courier-pc-secondary"/>}
             </div>
             <a className="courier-pc-support" href="#/support">Связаться с поддержкой</a>
             <small className="courier-pc-notice">Вручение завершает покупатель после проверки кода — не курьер.</small>

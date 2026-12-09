@@ -91,8 +91,8 @@ test('real backend sort and dispatcher routes respect actual owner/staff permiss
     assert.equal(actual!.status,'searching');
     // No fabricated accepted_at/arrived_at in this real endpoint. The UI
     // must derive a stage warning only from a confirmed event of that stage.
-    assert.equal(actual!.accepted_at,undefined);
-    assert.equal(actual!.arrived_at,undefined);
+    assert.equal(actual!.accepted_at,null);
+    assert.equal(actual!.arrived_at,null);
   }finally{await t.close();}
 });
 

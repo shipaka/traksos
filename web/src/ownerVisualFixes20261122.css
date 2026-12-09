@@ -1560,3 +1560,47 @@ html.traksos-native .guest-app .auth-desktop-layout:not(.tr-auth-panel){
  .sandbox-supervisor-controls .sandbox-test-badge {padding:5px 6px;font-size:11px}
  .sandbox-review-back {padding:5px;font-size:11px}
 }
+
+/* #432 HOME-01–04: preserve approved art; keep text and live controls independently readable. */
+@media (max-width: 430px) {
+  html.traksos-browser.traksos-compact-guest .guest-app.guest-home .public-landing .public-app-card {
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    grid-template-columns:none!important;grid-template-rows:none!important;
+    padding:16px!important;gap:10px!important;min-height:0!important;height:auto!important;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app.guest-home .public-landing .public-app-card > :not(.public-app-phone) {
+    position:static!important;max-width:100%!important;width:auto!important;min-width:0!important;
+    white-space:normal!important;overflow-wrap:break-word!important;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app.guest-home .public-landing .public-app-card > .public-app-phone {
+    position:static!important;order:1;align-self:center!important;flex:none!important;
+    width:104px!important;height:174px!important;min-height:174px!important;
+    margin:10px 0!important;transform:none!important;
+  }
+}
+@media (min-width:900px) {
+  /* The 332 × 165 map frame starts at x=459 in the 1018 × 446 atlas.
+     Percentage sizing/offset scale that same crop, rather than clipping its east edge. */
+  html.traksos-browser .guest-app.guest-home .owner20-map-shape .owner20-map-source {
+    width:min(100%,332px)!important;height:auto!important;min-height:0!important;
+    aspect-ratio:332 / 165;margin:0 auto;
+    background-size:306.626506% auto!important;background-position:66.909621% 0!important;
+  }
+  html.traksos-browser .guest-app.guest-home .owner20-map-shape .owner20-map-demo-tag {
+    top:4px!important;bottom:auto!important;left:4px!important;z-index:7;pointer-events:none;
+  }
+  html.traksos-browser .guest-app.guest-home .owner20-map-shape .owner20-map-expand-label {
+    bottom:4px!important;left:4px!important;max-width:calc(100% - 8px);letter-spacing:normal;
+  }
+}
+@media (min-width:900px) and (max-height:760px) {
+  /* The shortcut in the service row remains available; on short PCs the duplicate
+     launcher belongs in normal page flow, never over a different service tile. */
+  html.traksos-browser .guest-app.guest-home-standalone > .trakbot-dock {
+    position:relative!important;right:auto!important;bottom:auto!important;top:auto!important;
+    left:auto!important;width:max-content;margin:12px 24px 18px auto!important;
+  }
+  html.traksos-browser .guest-app.guest-home-standalone > .trakbot-dock > .trakbot-dock-panel {
+    position:fixed!important;right:24px!important;bottom:18px!important;max-height:calc(100vh - 36px)!important;
+  }
+}
