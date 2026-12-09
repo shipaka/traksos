@@ -178,6 +178,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const [filter, setFilter] = useState<'action' | 'active' | 'all' | 'closed'>(
     route[1]==='requests' ? 'all' : 'action');
   const [search, setSearch] = useState('');
+  const [searchReset,setSearchReset]=useState(0);
+  const clearInsuranceSearch=()=>{setSearch('');setPage(1);setSearchReset(n=>n+1);};
   const [page,setPage]=useState(1);
   const insuranceListRef=useRef<HTMLHeadingElement>(null);
   const goToInsuranceList=()=>{
@@ -332,7 +334,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       </nav>
       {workspace==='insurance'&&!inspectionOnly&&canInsure&&<div className="row">
         <button type="button" className="btn small" onClick={goToInsuranceList}>К заявкам</button>
-        <button type="button" className="btn ghost small" onClick={()=>{setFilter('action');setSearch('');setPage(1);goToInsuranceList();}}>К заявкам, требующим действий</button>
+        <button type="button" className="btn ghost small" onClick={()=>{setFilter('action');clearInsuranceSearch();goToInsuranceList();}}>К заявкам, требующим действий</button>
       </div>}
       {workspace==='insurance'&&!inspectionOnly&&<section className="and20-insurer-overview"
         aria-label="Оперативный страховой кабинет">
@@ -453,7 +455,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           {([['action','Требуют действий'],['active','В работе'],['all','Все'],['closed','Закрытые']] as const).map(([key,title])=>
             <button key={key} type="button" className="chip" aria-pressed={filter===key} onClick={()=>{setFilter(key);setPage(1);}}>{title}</button>)}
         </div>
-        {currentDraft&&<ServiceQueueSearch key={accessScope+':insurance-search'} label="Найти автомобиль" placeholder="Марка, модель или госномер"
+        {currentDraft&&<ServiceQueueSearch key={accessScope+':insurance-search:'+searchReset} label="Найти автомобиль" placeholder="Марка, модель или госномер"
           value={search} onSearch={value=>{setSearch(value);setPage(1);}}/>}
       </div>}
       {!rows ? <div className="empty" role={requests.error?'alert':'status'}>{requests.error
@@ -481,7 +483,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
              {page>pages&&<button type="button" className="btn ghost small" onClick={()=>setPage(pages)}>К последней странице</button>}
            </div>
           {queue!.active+queue!.history===0&&!search.trim()&&<InsurerEmptyState onRefresh={requests.reload}/>}
-           {!visible.length && (queue!.active+queue!.history>0||!!search.trim()) && <div className="empty">{search.trim()?<>По запросу в выбранной очереди ничего не найдено. <button type="button" className="btn ghost small" onClick={()=>{setSearch('');setPage(1);}}>Сбросить поиск</button></>:filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
+           {!visible.length && (queue!.active+queue!.history>0||!!search.trim()) && <div className="empty">{search.trim()?<>По запросу в выбранной очереди ничего не найдено. <button type="button" className="btn ghost small" onClick={clearInsuranceSearch}>Очистить запрос</button></>:filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
           <div className="web-insurance-grid">
           {visible.map((r) => {
             const state=insurancePresentation(r.insurance_stage,r.status,'partner');
