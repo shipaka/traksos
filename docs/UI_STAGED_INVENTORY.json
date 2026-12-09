@@ -144,7 +144,14 @@
     },
     {
       "path": "screens/FleetDefectSheetPanel.tsx",
-      "blob": "d2bb53eaf48322a2235ccedf9f4d5a9d69843904",
+      "blob": "ff0e83cfc1aeb89a62bf021f976586727d9ebe07",
+      "group": "fleet-defect-sheet",
+      "evidence": "docs/FLEET_DEFECT_SHEET_WEB.md",
+      "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
+    },
+    {
+      "path": "screens/fleetDefectSheetPresentation20261209.ts",
+      "blob": "c62dad70663859e14d472c502bda4357d8d55319",
       "group": "fleet-defect-sheet",
       "evidence": "docs/FLEET_DEFECT_SHEET_WEB.md",
       "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
