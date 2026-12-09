@@ -26,6 +26,7 @@ const api=`
  export function fmtPhone(v){return String(v??'');}
  // Synthetic session identity changes with the selected account; no real token or write.
  export function getToken(){return window.__clientMock.user?.id ?? null;}
+ export function getSessionEpoch(){return 0;}
  export function setToken(){}
  export function disconnectWs(){}
 `;
