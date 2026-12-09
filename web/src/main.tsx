@@ -59,7 +59,7 @@ import './trakServicePremium20261123.css';
 import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
 import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, getToken, connectWs, API_URL, onEvent, ApiError } from './api.ts';
+import { get, post, getToken, getSessionEpoch, connectWs, API_URL, onEvent, ApiError } from './api.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
 import { guestCustomerDestination, guestMapStationChoice } from './guestCatalog.ts';
@@ -208,13 +208,20 @@ function App() {
   const setMode = (m: Mode) => { setModeState(m); localStorageSet('traksos.mode', m); };
 
   const reloadSequence = useRef(0);
+  const settledIdentityEpoch = useRef(-1);
   const reload = useCallback(async () => {
     // Rapid reconnect/focus/role-switch can launch several /api/me reads for
     // the SAME bearer token. Only the latest should update React or the
     // offline navigation identity; earlier responses may contain old roles.
     const requestSequence = ++reloadSequence.current;
     const requestToken = getToken();
+    const requestEpoch = getSessionEpoch();
+    // A guest is already ready, but a newly issued bearer is not yet a
+    // verified identity. Keep role-switch navigation waiting across any
+    // superseding /api/me read until the newest read settles.
+    if (settledIdentityEpoch.current !== requestEpoch) setReady(false);
     if (!requestToken) {
+      settledIdentityEpoch.current = requestEpoch;
       try { localStorage.removeItem('traksos.offlineIdentity'); } catch { /* */ }
       setMe(null); setReady(true); return;
     }
@@ -222,7 +229,7 @@ function App() {
       const m = await get<Me>('/api/me');
       // An old /api/me may finish after logout, expiration or another login.
       // Never resurrect the previous identity or cache it for offline mode.
-      if (getToken() !== requestToken || requestSequence !== reloadSequence.current) return;
+      if (getToken() !== requestToken || getSessionEpoch() !== requestEpoch || requestSequence !== reloadSequence.current) return;
       setMe(m);
       // Store only a minimal identity for read-only UI navigation without a network;
       // NEVER persist orders, chat, document images or the user's personal profile.
@@ -237,7 +244,7 @@ function App() {
     } catch (error) {
       // A failed request from a previous session must not clear or overwrite
       // the current account, including its read-only offline identity.
-      if (getToken() !== requestToken || requestSequence !== reloadSequence.current) return;
+      if (getToken() !== requestToken || getSessionEpoch() !== requestEpoch || requestSequence !== reloadSequence.current) return;
       if (error instanceof ApiError && error.code === 'network' && getToken()) {
         try {
           const identity = JSON.parse(localStorage.getItem('traksos.offlineIdentity') ?? 'null');
@@ -254,7 +261,10 @@ function App() {
         setMe(null);
       }
     } finally {
-      if (requestSequence === reloadSequence.current) setReady(true);
+      if (requestSequence === reloadSequence.current && getSessionEpoch() === requestEpoch && getToken() === requestToken) {
+        settledIdentityEpoch.current = requestEpoch;
+        setReady(true);
+      }
     }
   }, []);
 

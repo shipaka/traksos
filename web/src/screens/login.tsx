@@ -2,7 +2,7 @@ import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.ts
 import { TrakAppPhone } from '../trakAppPhone.tsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
-import { post, setToken, connectWs, ApiError } from '../api.ts';
+import { post, setToken, ApiError } from '../api.ts';
 import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
 import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, guestMapStationChoice, type GuestAction } from '../guestCatalog.ts';
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
@@ -440,7 +440,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         sessionStorage.removeItem('traksos.pendingCatalogChoice');
       } catch { /* private browsing */ }
       setToken(r.token);
-      connectWs();
+      // App connects realtime only after publishing the authenticated profile.
+      // An eager connection_restored could supersede the first identity read.
       // Publishing the authenticated profile naturally unmounts this guest
       // form. Navigation after reload is part of the successful login, so do
       // not treat that intentional unmount as cancellation.
