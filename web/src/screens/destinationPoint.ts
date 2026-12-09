@@ -31,3 +31,15 @@ export function destinationActions(point: DestinationPoint) {
     shareText: [name, address, 'Координаты: ' + coordinates].filter(Boolean).join('\n'),
   };
 }
+
+/** Distinct address search and route. The user must verify a geocoded address
+ * in the external map; an address is not an authoritative destination pin. */
+export function addressMapLinks(address:string|null|undefined) {
+  const value=address?.trim();
+  if(!value)return null;
+  const encoded=encodeURIComponent(value);
+  return {address:value,searchUrl:'https://yandex.ru/maps/?text='+encoded,routeUrl:'https://yandex.ru/maps/?rtext=~'+encoded+'&rtt=auto'};
+}
+export function externalNavigationProps(nativeApp:boolean):{target?:string;rel?:string} {
+  return nativeApp?{}:{target:'_blank',rel:'noopener noreferrer'};
+}
