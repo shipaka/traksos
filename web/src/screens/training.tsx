@@ -1,5 +1,6 @@
 // Role-aware first-run education. Read-only: no test order or financial API writes.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {resolveLearningRole} from './learningRolePresentation20261209.ts';
 import { rub } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { usePrices } from './client.tsx';
@@ -97,14 +98,7 @@ const names: Record<Role, string> = {
   insurer: 'Страховой партнёр', inspection: 'Техосмотр', courier: 'Курьер запчастей', moderator: 'Модератор', admin: 'Администратор',
 };
 export function trainingRole(mode: string, roles: string[] = [], ownerId?: string | null): Role {
-  if (mode === 'admin') return 'admin';
-  if (mode === 'moderator') return 'moderator';
-  if (mode === 'insurer') return 'insurer';
-  if (mode === 'inspection') return 'inspection';
-  if (mode === 'courier') return 'courier';
-  if (mode === 'service') return 'service';
-  if (mode === 'performer') return roles.includes('tow') && !roles.includes('master') ? 'tow' : 'master';
-  return ownerId || roles.includes('driver') ? 'driver' : 'owner';
+  return resolveLearningRole(mode,roles,ownerId);
 }
 function localFlag(userId: string, role: string) { return 'traksos.training.v1.' + userId + '.' + role; }
 
@@ -131,18 +125,21 @@ export function Training({ chapter }: { chapter?: string }) {
   const ownRole = trainingRole(mode, me?.roles ?? [], me?.owner_id);
   const admin = !!me?.roles.includes('admin');
   const allowed = admin ? Object.keys(names) as Role[]
-    : ownRole === 'master' ? ['master', 'consultant'] as Role[]
+    : ownRole === 'master' ? (me?.roles.includes('tow')?['master','tow','consultant']:['master','consultant']) as Role[]
     : [ownRole];
   const requested = chapter as Role;
   const role = allowed.includes(requested) ? requested : ownRole;
   const [index, setIndex] = useState(0);
+  const heading=useRef<HTMLHeadingElement>(null),focusLesson=useRef(false);
+  const move=(next:number)=>{if(next!==index){focusLesson.current=true;setIndex(next);}};
+  useEffect(()=>{if(focusLesson.current){focusLesson.current=false;heading.current?.focus();}},[index]);
   const [completed, setCompleted] = useState(false);
   const key = me ? localFlag(me.id, role) : '';
   useEffect(() => { setIndex(0); try { setCompleted(key ? localStorage.getItem(key) === 'done' : false); } catch { setCompleted(false); } }, [key]);
   const items = role==='owner'&&!admin&&!me?.roles.includes('owner')&&!me?.company_name?lessons.owner.filter(item=>item.title!=='Водители и ограничения'):lessons[role];
   const lesson = items[Math.min(index, items.length - 1)];
   const finish = () => { if (key) { try { localStorage.setItem(key, 'done'); } catch {} } setCompleted(true); };
-  const next = () => { if (index >= items.length - 1) finish(); else setIndex(v => v + 1); };
+  const next = () => { if (index >= items.length - 1) {if(!completed)finish();} else move(index+1); };
   const amountNote = !pricing
     ? 'Актуальные ставки загрузятся из настроек площадки. Окончательную сумму смотрите в заявке до подтверждения.'
     : role === 'owner' || role === 'driver'
@@ -157,8 +154,9 @@ export function Training({ chapter }: { chapter?: string }) {
     <section className="tr-training-hero">
       <span className="label">TRAKSOS · ОБУЧЕНИЕ</span>
       <h1>Как всё работает</h1>
-      <p>Просто, по шагам. Здесь нет оформления заказов, списаний и настоящих платежей.</p>
+      <p>Просто, по шагам. Здесь нет оформления заказов, списаний и настоящих платежей. Позиция просмотра не сохраняется при выходе или обновлении страницы.</p>
     </section>
+    {chapter&&!allowed.includes(requested)&&<p className="note" role="status">Этот курс не относится к вашему кабинету. <a href="#/training">Открыть своё обучение</a>.</p>}
     {allowed.length > 1 && <nav className="tr-training-roles" aria-label="Выберите раздел обучения">
       {allowed.map(r => <a key={r} className={r === role ? 'selected' : ''} href={'#/training/' + r}
         aria-current={r === role ? 'page' : undefined}>{names[r]}</a>)}
@@ -173,7 +171,7 @@ export function Training({ chapter }: { chapter?: string }) {
       {completed && <div className="banner good" role="status">Обзор ранее отмечен завершённым. Это не проверка знаний; можно снова открыть любой шаг.</div>}
       <div className="tr-training-lesson" key={role + index}>
         <span className="label">ШАГ {index + 1}</span>
-        <h2>{lesson.title}</h2>
+        <h2 ref={heading} tabIndex={-1}>{lesson.title}</h2>
         <p className="tr-training-purpose">{lesson.purpose}</p>
         <div className="tr-training-instruction"><strong>Что делать</strong><p>{lesson.steps}</p></div>
         {lesson.caution && <p className="tr-training-caution">{lesson.caution}</p>}
@@ -181,11 +179,12 @@ export function Training({ chapter }: { chapter?: string }) {
           {lesson.href && <a href={lesson.href}>Открыть раздел</a>}</div>
       </div>
       <div className="tr-training-controls">
-        <button type="button" className="btn ghost" disabled={index === 0} onClick={() => setIndex(v => Math.max(0, v - 1))}>Назад</button>
-        <button type="button" className="btn" onClick={next}>{index >= items.length - 1 ? 'Отметить обзор завершённым' : 'Понятно, дальше'}</button>
+        <button type="button" className="btn ghost" disabled={index === 0} onClick={() => move(Math.max(0,index-1))}>Назад</button>
+        <button type="button" className="btn" disabled={completed&&index>=items.length-1} onClick={next}>{index >= items.length - 1 ? completed?'Обзор отмечен':'Отметить обзор завершённым' : 'Понятно, дальше'}</button>
+        {completed&&index>=items.length-1&&<button type="button" className="btn ghost" onClick={()=>move(0)}>Просмотреть снова</button>}
       </div>
       <nav className="tr-training-step-links" aria-label="Все шаги">
-        {items.map((item, i) => <button type="button" key={item.title} className={i === index ? 'active' : ''} aria-current={i === index ? 'step' : undefined} onClick={() => setIndex(i)}>{i + 1}. {item.title}</button>)}
+        {items.map((item, i) => <button type="button" key={item.title} className={i === index ? 'active' : ''} aria-current={i === index ? 'step' : undefined} onClick={() => move(i)}>{i + 1}. {item.title}</button>)}
       </nav>
     </section>
     <section className="tr-training-hero tr-training-practice-entry"><h2>Посмотреть свой кабинет</h2>

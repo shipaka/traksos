@@ -23,7 +23,7 @@ const bundle=await build({
         userId:'CI-A',mode:'admin',roles:['admin'],page:'intro',caseId:'app-not-working'
       });
       window.__setTraining=(patch)=>setCurrent(old=>({...old,...patch}));
-      const me={id:current.userId,roles:current.roles,owner_id:null};
+      const me={id:current.userId,roles:current.roles,owner_id:current.ownerId??null};
       return React.createElement(window.__trainingContext.Provider,{
         value:{me,mode:current.mode}
       },current.page==='intro'
@@ -88,6 +88,25 @@ try{
   await page.getByRole('heading',{name:'Ваш транспорт'}).waitFor();
   await page.getByRole('link',{name:'Открыть раздел: Гараж'}).waitFor();
 
+  // Hybrid roles and linked drivers use a single role resolver. Fictitious
+  // practice data stays in mounted memory and never enters a service request.
+  await change({userId:'CI-H',mode:'performer',roles:['master','tow']});
+  await page.getByText('Обзор для роли «Выездной мастер».',{exact:false}).waitFor();
+  await change({mode:'performer',roles:['tow']});
+  await page.getByRole('button',{name:'2. Учебная заявка'}).click();
+  await page.getByText(/Проверьте массу и габариты грузовика, тип погрузки/).waitFor();
+  await change({userId:'CI-L',mode:'client',roles:['client'],ownerId:'fixture-owner'});
+  await page.getByRole('button',{name:'2. Учебная заявка'}).click();
+  await page.getByRole('button',{name:'Выбрать транспорт и описать проблему'}).click();
+  await page.getByRole('button',{name:'Проверить учебную заявку'}).click();
+  const description=page.locator('#demo-problem');
+  await page.waitForFunction(()=>document.activeElement?.id==='demo-problem');
+  if(await description.getAttribute('aria-invalid')!=='true')throw Error('Missing description invalid state');
+  await description.fill('Учебный пример без личных данных');
+  await page.getByRole('button',{name:'1. Знакомство с кабинетом'}).click();
+  await page.getByRole('button',{name:'2. Учебная заявка'}).click();
+  if(await description.inputValue()!=='Учебный пример без личных данных')throw Error('Mounted practice draft was lost');
+  await change({ownerId:null});
   // Scenarios are scoped to the exact account/role; a cross-tab/local
   // completion is reflected while the encyclopedia is mounted.
   await page.evaluate(()=>localStorage.setItem('traksos.scenario.progress.v1.CI-A.owner','["app-not-working"]'));
@@ -112,6 +131,7 @@ try{
   await answerButton(first).click();
   await page.getByRole('button',{name:'Следующая ситуация'}).click();
   await page.getByText('Решение 2 из 3').waitFor();
+  await page.waitForFunction(()=>document.activeElement?.matches('.scenario-decision-panel h2'));
   await change({caseId:'courier-code-handover'});
   await page.getByText('Решение 1 из 3').waitFor();
   if(await page.locator('.scenario-decision-panel .scenario-feedback').count())
