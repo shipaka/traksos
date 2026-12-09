@@ -1,5 +1,6 @@
 // Модератор: очередь споров, обжалований и отзывов, решения, журнал. Пользователь: оспорить нарушение, отзывы обо мне.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {listScope,peekListReturn,rememberListClick,restoreListRow,listBack} from '../listReturn.ts';
 import { get, post, rub, fmtTime } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Back } from '../ui.tsx';
@@ -8,16 +9,21 @@ const KINDS: [string, string][] = [['dispute', 'Споры'], ['appeal', 'Обж
 const PRI: Record<number, [string, string]> = { 1: ['Срочно', 'bad'], 2: ['Обычно', 'warn'], 3: ['Не горит', ''] };
 
 export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}={}) {
-  const [kind, setKind] = useState<string>(initialKind);
+  const {me,mode}=useMe();
+  const scope=listScope(me?.id,mode);
+  const [restored]=useState(()=>peekListReturn(scope,'mod-cases'));
+  const [kind, setKind] = useState<string>(()=>typeof restored?.state==='string'?restored.state:initialKind);
+  const didRestore=useRef(false);
   const log = kind === 'log';
   const q = useLoad(() => get(`/api/mod/cases?${log ? 'status=resolved' : `kind=${kind}`}`), [kind], (e) => e.type === 'mod_case');
+  useEffect(()=>{if(!q.data||!restored||kind!==restored.state||didRestore.current)return;const frame=requestAnimationFrame(()=>{didRestore.current=true;restoreListRow(restored);});return ()=>cancelAnimationFrame(frame);},[q.data,restored,kind]);
   const counts = q.data?.counts ?? {};
   const total = Object.values(counts as Record<string, number>).reduce((a, b) => a + b, 0);
   const urgent = log ? null : (q.data?.items ?? []).filter((c: any) => c.priority === 1).length;
   return (
     <div className="stack">
       <div className="grid2">
-        <div className="card tile"><span className="label">В очереди</span><span className="tile-value">{total}</span></div>
+        <div className="card tile"><span className="label">Открытых дел во всей очереди</span><span className="tile-value">{total}</span></div>
         <div className="card tile"><span className="label">Срочно</span><span className="tile-value" style={{ color: urgent ? 'var(--bad)' : undefined }}>{urgent ?? '—'}</span><span className="note">в этой вкладке</span></div>
       </div>
       <span className="note">Срочные — сверху. Проверка исполнителей и подозрительное — в соседних разделах кабинета.</span>
@@ -28,7 +34,10 @@ export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}=
       {!q.data ? <Loading error={q.error} /> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
         <div className="rows">
           {q.data.items.map((c: any) => (
-            <a key={c.id} href={`#/admin/case/${c.id}`} className="list-item">
+            <a key={c.id} href={'#/admin/case/'+encodeURIComponent(c.id)} className="list-item"
+              data-list-return-row={'mod:'+c.id}
+              onClick={event=>rememberListClick(event,scope,'mod-cases','#/admin/case/'+encodeURIComponent(c.id),
+                mode==='moderator'?'#/moderation/cases':'#/admin/section/queue','mod:'+c.id,kind)}>
               <div className="stack" style={{ gap: 2 }}>
                 <b>№{c.number} · {c.title}</b>
                 <span className="note">{fmtTime(log ? c.decidedAt : c.createdAt)} · {c.openedBy ?? '—'}{c.target ? ` → ${c.target}` : ''}{log ? ` · ${c.decisionName}${c.decidedBy ? ` · ${c.decidedBy}` : ''}` : ''}</span>
@@ -43,17 +52,18 @@ export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}=
 }
 
 export function ModCase({ id }: { id: string }) {
-  const { mode } = useMe();
-  const backTo = mode === 'moderator' ? 'moderation/cases' : 'admin';
+  const { me,mode } = useMe();
+  const savedBack=listBack(listScope(me?.id,mode),'');
+  const back=savedBack?<a className="note" href={savedBack}>← Очередь</a>:<Back to={mode==='moderator'?'moderation/cases':'admin/section/queue'} label="Очередь" />;
   const c = useLoad(() => get(`/api/mod/cases/${id}`), [id]);
   const { busy, run } = useAction();
   const [note, setNote] = useState('');
   const d = c.data;
-  if (!d) return <main><Back to={backTo} label="Очередь" /><Loading error={c.error} /></main>;
+  if (!d) return <main>{back}<Loading error={c.error} /></main>;
   const act = async (path: string, body: any, okText: string) => { const r = await run(() => post(`/api/mod/cases/${id}/${path}`, body), okText); if (r) c.setData(r); return r; };
   return (
     <main>
-      <Back to={backTo} label="Очередь" />
+      {back}
       <div>
         <h1>{d.kindName} №{d.number}</h1>
         <div className="sub">{d.title} · {fmtTime(d.createdAt)}</div>

@@ -2,6 +2,7 @@ import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
 import { useEffect, useRef, useState } from 'react';
+import {listScope,peekListReturn,rememberListClick,restoreListRow,listBack,type ListSnapshot} from '../listReturn.ts';
 import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken } from '../api.ts';
 
 const ENTRY_KIND: Record<string, string> = {
@@ -145,8 +146,10 @@ function SupportThreadSession({ id }: { id: string }) {
   // useLoad already owns the matching support event subscription. A second
   // subscription used to launch two competing GETs for each single event.
   const staff = mode === 'admin' || mode === 'moderator';
-  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin/section/support' : 'support';
-  if (!th.data) return <main><Back to={backTo} /><div className="stack">
+  const fallback = mode === 'moderator' ? 'moderation/support' : staff ? 'admin/section/support' : 'support';
+  const savedBack=listBack(listScope(me?.id,mode),'');
+  const back=savedBack?<a className="note" href={savedBack}>← Назад</a>:<Back to={fallback} />;
+  if (!th.data) return <main>{back}<div className="stack">
     <Loading error={th.error} />
     {th.error && <button type="button" className="btn ghost small"
       onClick={() => void th.reload()}>Повторить загрузку переписки</button>}
@@ -156,7 +159,7 @@ function SupportThreadSession({ id }: { id: string }) {
   const courierDelivery=t.delivery?.id&&mode==='courier'&&me?.roles.includes('courier')&&!staff?t.delivery.id:null;
   return (
     <main>
-      <Back to={backTo} />
+      {back}
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
           <h1>№{t.number} · {t.topic}</h1>
@@ -247,11 +250,16 @@ type SupportRow={id:string;number:number;topic:string;status:SupportStatus;order
 type SupportPage={status:SupportStatus;page:number;pageSize:number;total:number;items:SupportRow[];serverNow:string};
 
 function SupportPagedList({staff}:{staff:boolean}){
-  const [status,setStatus]=useState<SupportStatus>('open');
-  const [page,setPage]=useState(1);
-  const [draft,setDraft]=useState('');
-  const [number,setNumber]=useState('');
-  const [overdue,setOverdue]=useState(false);
+  const {me,mode}=useMe();
+  const scope=listScope(me?.id,mode);
+  const returnKey=staff?'support-staff':'support-client';
+  const [restored]=useState(()=>peekListReturn(scope,returnKey));
+  const saved=restored?.state as {status:SupportStatus;page:number;draft:string;number:string;overdue:boolean}|undefined;
+  const [status,setStatus]=useState<SupportStatus>(saved?.status??'open');
+  const [page,setPage]=useState(saved?.page??1);
+  const [draft,setDraft]=useState(saved?.draft??'');
+  const [number,setNumber]=useState(saved?.number??'');
+  const [overdue,setOverdue]=useState(saved?.overdue??false);
   const select=(next:SupportStatus)=>{setStatus(next);setPage(1);setOverdue(false);};
   return <div className="stack">
     <div className="grid2">
@@ -269,11 +277,15 @@ function SupportPagedList({staff}:{staff:boolean}){
         {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
     </form>
     <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue])}
-      staff={staff} status={status} page={page} number={number} overdue={overdue} move={setPage}/>
+      staff={staff} status={status} page={page} number={number} overdue={overdue} move={setPage}
+      restored={saved?.status===status&&saved.page===page&&saved.number===number&&saved.overdue===overdue?restored:null}
+      onOpen={(event,id)=>rememberListClick(event,scope,returnKey,'#/support/'+encodeURIComponent(id),
+        staff?(mode==='moderator'?'#/moderation/support':'#/admin/section/support'):'#/support','support:'+id,{status,page,draft,number,overdue})}/>
   </div>;
 }
 
-function SupportPageResults({staff,status,page,number,overdue,move}:{staff:boolean;status:SupportStatus;page:number;number:string;overdue:boolean;move:(n:number)=>void}){
+function SupportPageResults({staff,status,page,number,overdue,move,restored,onOpen}:{staff:boolean;status:SupportStatus;page:number;number:string;overdue:boolean;move:(n:number)=>void;restored:ListSnapshot|null;onOpen:(event:React.MouseEvent<HTMLAnchorElement>,id:string)=>void}){
+  const didRestore=useRef(false);
   const [revision,setRevision]=useState(0);
   const [result,setResult]=useState<{revision:number;data:SupportPage|null;error:boolean}|null>(null);
   const path=(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q:number,overdue:overdue?'1':'0'});
@@ -296,6 +308,7 @@ function SupportPageResults({staff,status,page,number,overdue,move}:{staff:boole
     return ()=>{stop();if(timer!==undefined)window.clearInterval(timer);};
   },[status]);
   const current=result?.revision===revision?result:null;
+  useEffect(()=>{if(!current?.data||!restored||didRestore.current)return;const frame=requestAnimationFrame(()=>{didRestore.current=true;restoreListRow(restored);});return ()=>cancelAnimationFrame(frame);},[current,restored]);
   if(!current)return <Loading/>;
   if(current.error||!current.data)return <div className="stack" role="alert">
     Не удалось загрузить обращения
@@ -310,7 +323,8 @@ function SupportPageResults({staff,status,page,number,overdue,move}:{staff:boole
       const created=Date.parse(t.created_at);
       const minutes=Number.isFinite(created)?Math.max(0,Math.floor((now-created)/60000)):null;
       const wait=t.first_pending&&t.status==='open'&&minutes!==null;
-      return <a key={t.id} href={'#/support/'+encodeURIComponent(t.id)} className="list-item">
+      return <a key={t.id} href={'#/support/'+encodeURIComponent(t.id)} className="list-item"
+        data-list-return-row={'support:'+t.id} onClick={event=>onOpen(event,t.id)}>
         <div className="stack" style={{gap:2}}>
           <b>№{t.number} · {t.topic}{t.order_number? ` · заявка №${t.order_number}`:''}{t.delivery_number!=null?` · доставка №${t.delivery_number}`:''}</b>
           <span className="note">{staff&&(t.name??fmtPhone(t.phone??''))}{staff?' · ':''}{fmtTime(t.updated_at)} · {t.last?.slice(0,60)}</span>

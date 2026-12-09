@@ -14,6 +14,7 @@ import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
 import { AdminLedgerReconciliation } from './adminLedgerReconciliation.tsx';
 import { useState, useEffect, useRef } from 'react';
+import {normalizeAdminLookup} from '../audit432AdminReferral.ts';
 import { SupportQueue } from './support.tsx';
 import { Stats } from './stats.tsx';
 import { OpsDashboard, WorkerCommunications } from './ops.tsx';
@@ -265,7 +266,7 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
             {tab === 'orders' && <AllOrders />}
             {tab === 'dispatch' && <div className="stack">
               <DispatcherDesk />
-              <details className="card">
+              <details className="card" id="dispatch-settings">
                 <summary>Настройки распределения и торгов</summary>
                 <Dispatch />
               </details>
@@ -562,15 +563,31 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
 
 function Search() {
   const [q, setQ] = useState('');
-  const [res, setRes] = useState<any>(null);
-  const { busy, run } = useAction();
-  const find = async () => { const r = await run(() => get(`/api/admin/search?q=${encodeURIComponent(q)}`), null); if (r) setRes(r); };
+  const [res,setRes]=useState<any>(null);
+  const [failed,setFailed]=useState(false);
+  const revision=useRef(0);
+  const lock=useRef(false);
+  const {busy,run}=useAction();
+  useEffect(()=>()=>{revision.current++;},[]);
+  const find=async()=>{
+    const query=normalizeAdminLookup(q);
+    if(lock.current||query.length<2)return;
+    lock.current=true;
+    const request=++revision.current;
+    setRes(null);setFailed(false);
+    try{
+      const result=await run(()=>get('/api/admin/search?q='+encodeURIComponent(query)),null);
+      if(request!==revision.current)return;
+      if(result)setRes(result);else setFailed(true);
+    }finally{lock.current=false;}
+  };
   return (
     <div className="stack">
       <form className="compose" onSubmit={(e) => { e.preventDefault(); find(); }}>
-        <input className="field" autoFocus placeholder="Телефон, имя, компания, № заявки, госномер" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn small" disabled={busy || q.trim().length < 2}>Найти</button>
+        <input className="field" autoFocus placeholder="Телефон, имя, компания, № заявки, госномер" value={q} onChange={(e)=>{revision.current++;setQ(e.target.value);setRes(null);setFailed(false);}} />
+        <button className="btn small" disabled={busy || normalizeAdminLookup(q).length<2}>Найти</button>
       </form>
+      {failed&&<div role="alert" className="stack"><span>Не удалось выполнить поиск. Предыдущий результат скрыт.</span><button type="button" className="btn ghost small" disabled={busy} onClick={find}>Повторить поиск</button></div>}
       {res && !res.users.length && !res.orders.length && <div className="empty">Ничего не нашлось</div>}
       {res?.orders.map((o: any) => (
         <a key={o.id} href={`#/order/${o.id}`} className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
