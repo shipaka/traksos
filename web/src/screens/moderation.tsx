@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { get, post, rub, fmtTime, getSessionEpoch, getToken, ApiError } from '../api.ts';
 import { SERVICES } from '../dict.ts';
-import { useLoad, useAction, useMe, go, Loading, Back } from '../ui.tsx';
+import { useAction, useMe, go, Loading, Back } from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {matchesCaseState,freezeAppeal,appealEvidence,reviewEvidence,type CaseMutation,type AppealAttempt} from './moderationRecovery20261209.ts';
 const refreshEvent=(e:any)=>e.type==='mod_case'||e.type==='connection_restored';
@@ -101,7 +101,7 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   }
   const recovery=<>{message&&<p role="status">{message}</p>}{pending&&!sending&&<div className="card stack">
     <b>Требуется сверка действия</b><button type="button" className="btn ghost small" disabled={c.loading} onClick={()=>void c.reload()}>Проверить дело без повтора</button>
-    {verified&&d&&<button type="button" className="btn ghost small" onClick={()=>{if(window.confirm('Вы проверили актуальное дело и журнал? Это не подтверждает результат исходного запроса.')){setPending(null);setVerified(false);setMessage('Исходное действие не подтверждено. Новое решение потребует отдельного подтверждения.');}}}>Снять блокировку после проверки</button>}
+    {verified&&d&&!c.loading&&<button type="button" className="btn ghost small" onClick={()=>{if(window.confirm('Вы проверили актуальное дело и журнал? Это не подтверждает результат исходного запроса.')){setPending(null);setVerified(false);setSelected(null);setMessage('Исходное действие не подтверждено. Новое решение потребует отдельного подтверждения.');}}}>Снять блокировку после проверки</button>}
   </div>}</>;
   if(!d)return <main><Back to={backTo} label="Очередь"/>{recovery}<Loading error={c.error}/>{c.error&&!pending&&<button type="button" className="btn ghost small" onClick={()=>void c.reload()}>Повторить загрузку случая</button>}</main>;
   return (
