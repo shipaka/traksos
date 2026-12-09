@@ -1,6 +1,7 @@
 export type MaintenanceKind = 'maintenance' | 'inspection';
 export type MaintenanceDate = {id:string; kind:MaintenanceKind; dueOn:string|null; source:'owner_confirmed'};
 export const maintenanceKinds: readonly MaintenanceKind[] = ['maintenance','inspection'];
+export const maintenanceDateMin='1900-01-01', maintenanceDateMax='9999-12-24';
 const object = (v:unknown): v is Record<string,unknown> => typeof v==='object' && v!==null && !Array.isArray(v);
 
 export function validMaintenanceDate(value:unknown): value is string {
@@ -23,7 +24,7 @@ export function decodeMaintenanceDates(value:unknown): MaintenanceDate[] {
 }
 
 export function maintenanceDateEdit(kind:MaintenanceKind, input:string, current:MaintenanceDate|undefined) {
-  if(input!==''&&!validMaintenanceDate(input)) throw new Error('Укажите существующую дату');
+  if(input!==''&&(!validMaintenanceDate(input)||input<maintenanceDateMin||input>maintenanceDateMax)) throw new Error('Укажите существующую дату от 01.01.1900 до 24.12.9999');
   if(current&&current.kind!==kind) throw new Error('Дата относится к другому виду обслуживания');
   return {kind,dueOn:input||null,expectedRevisionId:current?.id??null};
 }

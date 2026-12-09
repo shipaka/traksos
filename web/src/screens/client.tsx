@@ -1081,10 +1081,10 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
   const bookings=usePrivateRead<any[]>(()=>as==='client'?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as,e=>e.type==='booking');
   const [ctab, setCtab] = useState<'now' | 'my' | 'hist' | 'black'>('now');
-  if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><PerformerBlacklist /></main>;
-  if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} />
+  if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
+  if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
-    {list.data ? <JobsByCar orders={list.data} /> : <Loading error={list.error} />}</main>;
+    {list.data ? <JobsByCar orders={list.data} /> : <div className="stack"><Loading error={list.error}/>{list.error&&<button type="button" className="btn ghost small" onClick={()=>void list.reload()}>Повторить загрузку заявок по машинам</button>}</div>}</main>;
   if (as === 'performer' && tab === 'list') return <main className="performer-orders-page"><h1>История</h1>
     <HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <PerformerOrderPages userId={userId}/>
@@ -1098,11 +1098,17 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
       <h1>{as === 'performer' ? 'История' : 'Заявки'}</h1>
       {as === 'performer' && <><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a></>}
       {as === 'client' && (
-        <div className="scroll-x" role="tablist">
+        <div className="scroll-x" role="tablist" aria-label="Разделы заявок" onKeyDown={e=>{
+          if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+          const tabs=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+          const i=tabs.indexOf(document.activeElement as HTMLButtonElement);
+          const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+          e.preventDefault();tabs[next]?.focus();
+        }}>
           {([['now', `Сейчас${list.data ? ` · ${list.data.filter(live).length}` : ''}`], ['my', 'Мои мастера'], ['hist', 'История'], ['black', 'Чёрный список']] as const).map(([k, n]) => (
-            <button key={k} className="chip" role="tab" aria-pressed={ctab === k} onClick={() => setCtab(k)}>{n}</button>
+            <button key={k} className="chip" role="tab" aria-selected={ctab === k} aria-pressed={ctab === k} onClick={() => setCtab(k)}>{n}</button>
           ))}
-          <button type="button" className="chip" role="tab" aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
+          <button type="button" className="chip" role="tab" aria-selected={false} aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
         </div>
       )}
       {list.error&&<section className="card stack" role="alert">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { post } from '../api.ts';
 import { useAction } from '../ui.tsx';
 
@@ -6,8 +6,11 @@ export function Cancel({ id, status, consult, onDone }: { id: string; status: st
   const { busy, run } = useAction();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
+  const trigger=useRef<HTMLButtonElement>(null);
+  const restore=useRef(false);
+  useLayoutEffect(()=>{if(!open&&restore.current){restore.current=false;trigger.current?.focus();}},[open]);
   const reasons = consult ? ['Разобрался сам', 'Мастер не отвечает', 'Долго ждать', 'Ошибся с заявкой'] : ['Завелась сама', 'Нашёл другого мастера', 'Долго ждать', 'Ошибся с заявкой'];
-  if (!open) return <button className="btn ghost" onClick={() => setOpen(true)}>Отменить заявку</button>;
+  if (!open) return <button ref={trigger} className="btn ghost" onClick={() => setOpen(true)}>Отменить заявку</button>;
   return (
     <div className="card">
       <b>Отменить заявку?</b>
@@ -20,7 +23,7 @@ export function Cancel({ id, status, consult, onDone }: { id: string; status: st
       {status !== 'searching' && consult && <span className="note">Если мастер не вышел на связь — отменяйте, деньги не спишутся.</span>}
       <div className="scroll-x">{reasons.map((r) => <button key={r} className="chip" aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>)}</div>
       <button className="btn bad" disabled={busy || !reason} onClick={() => run(() => post(`/api/orders/${id}/cancel`, { reason }), 'Заявка отменена').then((r) => r && onDone())}>Отменить</button>
-      <button className="btn ghost" onClick={() => { setReason(''); setOpen(false); }}>Не отменять</button>
+      <button className="btn ghost" onClick={() => { setReason(''); restore.current=true; setOpen(false); }}>Не отменять</button>
     </div>
   );
 }
