@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
+import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting} from './staffRecovery20261209.ts';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -11,13 +12,15 @@ function checkedReport(value:unknown,role:Role):Report{
   if(!value||typeof value!=='object')throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
   const r=value as Partial<Report>;
   if(r.role!==role||!r.data||typeof r.data!=='object'||Array.isArray(r.data)||
-    (role!=='advertiser'&&(!r.period||typeof r.period.from!=='string'||typeof r.period.to!=='string'))||
+    (role!=='advertiser'&&!staffPeriod(r.period))||
     Object.values(r.data).some(v=>v!==null&&typeof v!=='string'))
     throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
   const keys=role==='accountant'?['entries','platformNet','clientPayments','refunds']:
     role==='analyst'?['orders','completedOrders','unfulfilledOrders','otherOrders']:
     ['activePromotions','scheduledPromotions','endedPromotions','disabledPromotions'];
   if(keys.some(k=>!Object.hasOwn(r.data!,k)))throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
+  const counts=role==='accountant'?['entries','platformEntries','clientPaymentEntries','clientRefundEntries']:keys;
+  if(counts.some(k=>r.data![k]!=null&&!staffCount(r.data![k])))throw Error('Сервер вернул некорректное количество. Повторите загрузку.');
   return r as Report;
 }
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
@@ -71,10 +74,10 @@ function Desk({token}:{token:string}){
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const run=async(path:string,body:unknown,refresh:()=>Promise<void>)=>{
-    if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
+    if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return false;
     lock.current=true;setBusy(true);setError('');
-    try{await post(root+path,body);if(alive.current&&getToken()===token)await refresh();}
-    catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
+    try{await post(root+path,body);if(alive.current&&getToken()===token)await refresh();return true;}
+    catch{if(alive.current&&getToken()===token){setError(uncertainStaffWrite);await refresh();}return false;}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <div className="tr-staff-workspace stack">
@@ -92,16 +95,18 @@ function Desk({token}:{token:string}){
     {error&&<p role="alert">{error}</p>}
   </div>;
 }
-type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<void>;
+type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<boolean>;
 function Manage({run,busy}:{run:Run;busy:boolean}){
   const data=useStaffRead(()=>get<{items:Assignment[]}>(root+'/manage'),'manage');
-  const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant');
+  const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant'),[inviteUncertain,setInviteUncertain]=useState(false);
+  const invite=async()=>{if(busy||inviteUncertain||data.loading||data.error||!data.data)return;const ok=await run('/invite',{phone,role},data.reload);if(ok)setPhone('');else setInviteUncertain(true);};
   return <section className="card stack"><h2>Сотрудники платформы</h2>
-    <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role},data.reload);}}>
-      <label>Телефон существующего аккаунта<input type="tel" className="field" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
-      <label>Должность<select className="field" value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
+    <form className="stack" onSubmit={e=>{e.preventDefault();void invite();}}>
+      <label>Телефон существующего аккаунта<input type="tel" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
+      <label>Должность<select className="field" disabled={busy||inviteUncertain} value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
-      <button className="btn" type="submit" disabled={busy||!phone.trim()}>Пригласить сотрудника</button>
+      <button className="btn" type="submit" disabled={busy||inviteUncertain||data.loading||!!data.error||!data.data||!phone.trim()}>Пригласить сотрудника</button>
+      {inviteUncertain&&<div className="stack" role="alert"><p>Сверьте список назначений. Телефон получателя в списке недоступен. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||data.loading||!!data.error||!data.data} onClick={()=>{setPhone('');setInviteUncertain(false);}}>Очистить черновик после сверки</button></div>}
     </form>
     {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<StaffReadError error={data.error} reload={data.reload}/>:data.data&&<>
       {!data.data.items.length&&<p>Нет назначений.</p>}
@@ -123,8 +128,9 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
     {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={report.reload}/>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
       {a.role==='accountant'?<><h3>Сводка существующих проводок</h3>
+        {partialStaffAccounting(report.data.data)&&<div role="status" className="banner warn stack">Часть показателей отсутствует. Это неполный отчёт.<button className="btn ghost" onClick={()=>void report.reload()}>Повторить загрузку отчёта</button></div>}
         {report.data.data.entries==='0'?<p className="empty">За указанный месяц в реестре нет проводок.</p>:<>
-        <div className="card"><small>Проводки</small><h2>{report.data.data.entries}</h2></div>
+        <div className="card"><small>Проводки</small><h2>{report.data.data.entries??'Недоступно'}</h2></div>
         <div className="card"><small>Сальдо проводок по счёту платформы</small><h2>{rub(report.data.data.platformNet)}</h2></div>
         <div className="card"><small>Платежи клиентов</small><h2>{rub(report.data.data.clientPayments)}</h2></div>
         <div className="card"><small>Возвраты клиентам</small><h2>{rub(report.data.data.refunds)}</h2></div>
@@ -147,7 +153,7 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
             <div className="card"><small>Другие статусы</small><h2>{report.data.data.otherOrders}</h2></div>
           </div>}
         <p className="note">Статусы на момент отчёта, а не исторические статусы на конец месяца. Без персональных данных и детализации по клиентам.</p></>}
-      </>:<><h3>Сводка по акциям комиссии</h3><p className="note">Текущий срез: статусы акций на момент загрузки, без отчётного периода.</p>{['activePromotions','scheduledPromotions','endedPromotions','disabledPromotions'].every(k=>report.data!.data[k]==='0')?<p className="empty">В реестре пока нет акций комиссии.</p>:<><div className="card"><small>Действующие акции комиссии</small><h2>{report.data.data.activePromotions}</h2></div>
+      </>:<><h3>Сводка по акциям комиссии</h3><p className="note">Текущий срез: статусы акций на момент загрузки, без отчётного периода.</p>{['activePromotions','scheduledPromotions','endedPromotions','disabledPromotions'].every(k=>report.data!.data[k]==='0')?<p className="empty">В реестре пока нет акций комиссии.</p>:<><div className="card"><small>Действующие акции комиссии</small><h2>{report.data.data.activePromotions??'Недоступно'}</h2></div>
         <div className="card"><small>Запланированные включённые акции</small><h2>{report.data.data.scheduledPromotions??'Недоступно'}</h2></div>
         <div className="card"><small>Завершившиеся включённые акции</small><h2>{report.data.data.endedPromotions??'Недоступно'}</h2></div>
         <div className="card"><small>Отключённые акции</small><h2>{report.data.data.disabledPromotions??'Недоступно'}</h2></div>

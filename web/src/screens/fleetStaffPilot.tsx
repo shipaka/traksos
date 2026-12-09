@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
+import {uncertainStaffWrite,staffDate} from './staffRecovery20261209.ts';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
 const root='/api/fleet/staff';
@@ -77,7 +78,7 @@ function Workspace({token}:{token:string}){
     if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
     lock.current=true;setBusy(true);setError('');
     try{await post(path,body);if(alive.current&&getToken()===token)await read.reload();}
-    catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
+    catch{if(alive.current&&getToken()===token){setError(uncertainStaffWrite);await read.reload();}}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <div className="tr-staff-workspace stack">
@@ -101,23 +102,25 @@ function Owner({context,token}:{context:Context;token:string}){
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<Manage>(p+'/manage'),context.membershipId,true);
   const [role,setRole]=useState<EmployeeRole>('mechanic');
+  const [inviteUncertain,setInviteUncertain]=useState(false);
   const [phone,setPhone]=useState(''),[member,setMember]=useState(''),[vehicle,setVehicle]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const run=async(path:string,body:unknown)=>{
     if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
     lock.current=true;setBusy(true);setError('');
-    try{await post(p+path,body);if(alive.current&&getToken()===token){setPhone('');setMember('');setVehicle('');await read.reload();}}
-    catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
+    try{await post(p+path,body);if(alive.current&&getToken()===token){if(path==='/invite'){setPhone('');setInviteUncertain(false);}if(path.endsWith('/vehicles')){setMember('');setVehicle('');}await read.reload();}}
+    catch{if(alive.current&&getToken()===token){if(path==='/invite')setInviteUncertain(true);setError(uncertainStaffWrite);await read.reload();}}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <section className="card stack"><h2>{context.name} · Сотрудники</h2>
     {read.loading&&<p role="status">Загружаем сотрудников…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
-      <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role});}}>
-        <label>Телефон существующего личного аккаунта<input className="field" type="tel" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
-        <label>Рабочее назначение<select className="field" value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
-        <button className="btn" disabled={busy||!phone.trim()} type="submit">Пригласить сотрудника</button>
+      <form className="stack" onSubmit={e=>{e.preventDefault();if(!inviteUncertain&&!read.loading&&!read.error)void run('/invite',{phone,role});}}>
+        <label>Телефон существующего личного аккаунта<input className="field" type="tel" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
+        <label>Рабочее назначение<select className="field" disabled={busy||inviteUncertain} value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
+        <button className="btn" disabled={busy||inviteUncertain||read.loading||!phone.trim()} type="submit">Пригласить сотрудника</button>
+        {inviteUncertain&&<div role="alert" className="stack"><p>Сверьте список приглашений и сотрудников. Сервер не раскрывает телефон получателя в списке. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||read.loading||!!read.error} onClick={()=>{setPhone('');setInviteUncertain(false);}}>Очистить черновик после сверки</button></div>}
         <p className="note">Приглашение адресное, действует один час. Сотрудник принимает его после обычного входа.</p>
       </form>
       <h3>Ожидают принятия</h3>{read.data.pending.length===0&&<p>Нет приглашений.</p>}
@@ -131,10 +134,11 @@ function Owner({context,token}:{context:Context;token:string}){
           <button className="btn ghost small" disabled={busy} onClick={()=>void run('/grants/'+g.id+'/revoke',{})}>Снять назначение</button></div>)}
         <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить доступ сотрудника к этому автопарку?'))void run('/members/'+m.id+'/end',{reason:'Отзыв владельцем'});}}>Прекратить доступ</button>
       </div>)}
-      {read.data.employees.some(m=>m.role==='mechanic')&&read.data.vehicles.length>0&&<form className="stack" onSubmit={e=>{e.preventDefault();void run('/members/'+member+'/vehicles',{vehicleId:vehicle});}}>
-        <label>Механик<select className="field" value={member} onChange={e=>setMember(e.currentTarget.value)} required><option value="">Выберите сотрудника</option>{read.data.employees.filter(m=>m.role==='mechanic').map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
-        <label>Техника<select className="field" value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)} required><option value="">Выберите машину</option>{read.data.vehicles.map(v=><option key={v.id} value={v.id}>{caption(v)}</option>)}</select></label>
-        <button type="submit" className="btn" disabled={busy||!member||!vehicle}>Закрепить технику</button>
+      {read.data.employees.some(m=>m.role==='mechanic')&&read.data.vehicles.length>0&&<form className="stack" onSubmit={e=>{e.preventDefault();if(!busy&&!read.loading&&!read.data!.grants.some(g=>g.membershipId===member&&g.vehicleId===vehicle))void run('/members/'+member+'/vehicles',{vehicleId:vehicle});}}>
+        <label>Механик<select className="field" disabled={busy} value={member} onChange={e=>setMember(e.currentTarget.value)} required><option value="">Выберите сотрудника</option>{read.data.employees.filter(m=>m.role==='mechanic').map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+        <label>Техника<select className="field" disabled={busy} value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)} required><option value="">Выберите машину</option>{read.data.vehicles.map(v=><option key={v.id} value={v.id}>{caption(v)}</option>)}</select></label>
+        <button type="submit" className="btn" disabled={busy||read.loading||!member||!vehicle||read.data.grants.some(g=>g.membershipId===member&&g.vehicleId===vehicle)}>Закрепить технику</button>
+        {member&&vehicle&&read.data.grants.some(g=>g.membershipId===member&&g.vehicleId===vehicle)&&<p role="status">Эта техника уже закреплена за сотрудником.</p>}
       </form>}
       <FleetMechanicTaskArchive path={p+'/tasks/archive'}/>
       <p className="note">В пилоте показано до 100 сотрудников, машин и приглашений. Техника — только для механика; бухгалтер — отдельный реестр разрешённых счетов.</p>
@@ -154,11 +158,11 @@ function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:bool
         {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId}><b>{caption(v)}</b>
           <span className="note">Назначение · {v.scopeId.slice(-8)}</span>
           <button className="btn ghost" type="button" aria-expanded={selected===v.scopeId} onClick={()=>setSelected(selected===v.scopeId?null:v.scopeId)}>{selected===v.scopeId?'Закрыть карточку':'Открыть карточку техники'}</button>
-          {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId}/>}
+          {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId} reloadVehicles={()=>{setSelected(null);void read.reload();}}/>}
         </div>)}
-        {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
       </div>}
+    {after&&<button className="btn ghost" onClick={()=>{setSelected(null);setAfter(null);}}>К первой странице</button>}
     <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Внутренние задания не являются актом ремонта или допуском машины к эксплуатации. Дефектные ведомости и финансовые действия пока не подключены.</p>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
@@ -169,14 +173,14 @@ type VehicleOverview={
   tasks:{assigned:number;inProgress:number;awaitingOwner:number;accepted:number;cancelled:number;nextDueOn:string|null};
   history:{orders:number;inspections:number;latestAt:string|null};
 };
-function MechanicVehicleCard({path,scopeId}:{path:string;scopeId:string}){
+function MechanicVehicleCard({path,scopeId,reloadVehicles}:{path:string;scopeId:string;reloadVehicles:()=>void}){
   const read=useStaffRead(()=>get<VehicleOverview>(path+'/overview'),scopeId,true);
   const [historyOpen,setHistoryOpen]=useState(false),[historyAfter,setHistoryAfter]=useState<string|null>(null);
   const data=read.data?.scopeId===scopeId?read.data:null;
   return <section className="stack" aria-label="Карточка техники">
     {read.loading&&<p role="status">Проверяем карточку техники…</p>}
     {read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку карточки</button></div>:
-      !data?(!read.loading&&<p role="alert">Назначение изменилось. Обновите список техники.</p>):
+      !data?(!read.loading&&<div className="stack"><p role="alert">Назначение изменилось. Обновите список техники.</p><button className="btn ghost" onClick={reloadVehicles}>Обновить список техники</button></div>):
       <div className="stack" hidden={read.loading} style={read.loading?{display:'none'}:undefined}>
         <h3>Состояние рабочих заданий</h3>
         <div className="card stack">
@@ -240,12 +244,12 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
       read.data&&<>{!read.data.invoices.length&&<p className="empty">Нет счетов с подтверждённой привязкой к этому автопарку.</p>}
         {read.data.invoices.map(i=><article className="card stack" key={i.id}>
           <div className="row"><b>Счёт № {i.invoiceNumber}</b><b>{money(i.amountKopecks)}</b></div>
-          <span>{documentLabels[i.documentStatus]??'Статус недоступен'} · {new Date(i.issuedAt).toLocaleDateString('ru-RU')}</span>
+          <span>{documentLabels[i.documentStatus]??'Статус недоступен'} · {staffDate(i.issuedAt)}</span>
           <span>{i.bankStatus?bankLabels[i.bankStatus]??'Нет данных банка':'Нет данных банка об оплате'}</span>
         </article>)}
-        {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
       </>}
+    {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }
