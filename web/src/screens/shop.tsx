@@ -6,6 +6,7 @@ import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
+import {shopHistoryPage,shopHistoryRoute,confirmedCourierReceipt,receiptReadCurrent} from './ledgerShopHistoryPresentation20261209.ts';
 
 /**
  * The device can be shared by a fleet owner, drivers and masters.
@@ -343,33 +344,58 @@ function CustomerCourierReceipt({orderId,reload}:{orderId:string;reload:()=>void
   const [code,setCode]=useState<any>(null);
   const [error,setError]=useState('');
   const [agree,setAgree]=useState(false);
+  const [checking,setChecking]=useState(false);
   const {busy,run}=useAction();
+  const revision=useRef(0),confirming=useRef(false),mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;revision.current++;};},[orderId]);
+  const current=(request:{revision:number;token:string|null})=>mounted.current&&receiptReadCurrent(request,{revision:revision.current,token:getToken()});
+  const clear=()=>{revision.current++;setCode(null);setAgree(false);setError('');setChecking(false);};
   const refresh=async()=>{
-    try{const x=await get('/api/shop/orders/'+encodeURIComponent(orderId)+'/receipt-code');setCode(x);setError('');}
-    catch(e){setError(e instanceof Error?e.message:'Код пока недоступен');}
+    const request={revision:++revision.current,token:getToken()};
+    setCode(null);setAgree(false);setError('');setChecking(true);
+    try{
+      const x=await get('/api/shop/orders/'+encodeURIComponent(orderId)+'/receipt-code');
+      if(current(request))setCode(x);
+    }catch(e){if(current(request))setError(e instanceof Error?e.message:'Код пока недоступен');}
+    finally{if(current(request))setChecking(false);}
   };
   return <section className="courier-customer-proof" aria-label="Подтверждение вручения заказа">
-    <button type="button" className="btn ghost small" aria-expanded={open} onClick={async()=>{
-      if(open){setOpen(false);return;}setOpen(true);await refresh();
+    <button type="button" className="btn ghost small" disabled={busy||checking} aria-expanded={open} onClick={async()=>{
+      if(open){clear();setOpen(false);return;}setOpen(true);await refresh();
     }}>{open?'Скрыть код вручения':'Код вручения и подтверждение получения'}</button>
     {open&&<>
       <p className="note">Покажите код курьеру только после прибытия. Не подтверждайте получение заранее.</p>
+      {checking&&<p role="status" className="note">Проверяем актуальный статус вручения…</p>}
       {error&&<p role="alert" className="note">{error}</p>}
-      {code&&<div className="courier-customer-code">
+      {code&&!checking&&!error&&<div className="courier-customer-code">
         <small>Ваш код (6 цифр)</small><strong>{code.code}</strong>
         <span>Курьер проверяет его на своём устройстве.</span>
       </div>}
-      {code?.verified ? <>
-        <label className="agree"><input type="checkbox" checked={agree}
+      {code?.verified&&!checking&&!error ? <>
+        <label className="agree"><input type="checkbox" checked={agree} disabled={busy}
           onChange={e=>setAgree(e.target.checked)}/>
           <span>Я лично получил(а) все указанные в заказе запчасти.</span></label>
-        <button type="button" className="btn" disabled={!agree||busy}
+        <button type="button" className="btn" disabled={!agree||busy||checking}
           onClick={async()=>{
-            const result=await run(()=>post('/api/shop/orders/'+encodeURIComponent(orderId)+'/confirm-received'),
-              'Получение заказа подтверждено');
-            if(result){setOpen(false);reload();}
+            if(confirming.current||!agree||!code?.verified||checking||error)return;
+            confirming.current=true;
+            const request={revision:++revision.current,token:getToken()};
+            setChecking(true);setCode(null);setAgree(false);
+            try{
+              const verified=await get('/api/shop/orders/'+encodeURIComponent(orderId)+'/receipt-code');
+              if(!current(request))return;
+              if(!verified?.verified||verified.shopOrderId!==orderId||verified.code!==code.code||verified.expiresAt!==code.expiresAt){
+                setCode(null);setError('Статус или код изменился. Проверьте вручение снова.');return;
+              }
+              const result=await run(()=>post('/api/shop/orders/'+encodeURIComponent(orderId)+'/confirm-received'),
+                'Получение заказа подтверждено');
+              if(!current(request))return;
+              if(result){clear();setOpen(false);reload();}
+              else {setError('Получение не подтверждено ответом. Проверьте историю заказа перед повтором.');reload();}
+            }catch(e){if(current(request))setError(e instanceof Error?e.message:'Не удалось проверить вручение');}
+            finally{confirming.current=false;if(current(request))setChecking(false);}
           }}>Подтвердить фактическое получение</button>
-      </> : <button type="button" className="btn ghost small" disabled={busy}
+      </> : <button type="button" className="btn ghost small" disabled={busy||checking}
         onClick={refresh}>Проверить статус вручения</button>}
       <p className="note">После проверки кода заказ не закрывается автоматически — последнее решение за получателем.</p>
     </>}
@@ -406,6 +432,12 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
             <span className="note">Код вручения станет доступен, когда курьер отметит «На месте».</span>}
           {o.courierStatus && !o.canConfirmCourierReceipt && o.status!=='done' && o.status!=='cancelled' &&
             <span className="note">Код вручения доступен только пользователю, который оформил заказ.</span>}
+          {o.status==='done'&&o.delivery==='delivery'&&<details className="stack">
+            <summary><b>Детали получения</b></summary>
+            {confirmedCourierReceipt(o)?<p className="note">Получение подтверждено покупателем · {fmtTime(confirmedCourierReceipt(o)!)}</p>:
+              <p className="note">Заказ завершён. Отдельная запись подтверждения вручения недоступна.</p>}
+            <p className="note">Статус вручения не подтверждает оплату и не заменяет платёжный документ.</p>
+          </details>}
           {o.cancelReason && <span className="note">Отменён: {o.cancelReason}</span>}
           {o.status === 'new' && <button className="btn ghost small" disabled={busy} onClick={async () => { if (await run(() => post(`/api/shop/orders/${o.id}/cancel`), 'Заказ отменён')) reload(); }}>Отменить</button>}
         </div>
@@ -435,7 +467,18 @@ function HistoryAnalogs({ productId, add }: { productId: string; add: (id: strin
 /** Purchase history is loaded only when the customer opens this page, never for all fleet vehicles. */
 export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
   const {me}=useMe();
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(()=>shopHistoryPage(location.hash));
+  const titleRef=useRef<HTMLHeadingElement>(null),focusPage=useRef(false);
+  const pageScope=useRef((me?.id??'guest')+':'+(vehicleId??''));
+  const changePage=(next:number)=>{
+    const bounded=Math.min(1000,Math.max(0,next));
+    if(bounded===page)return;
+    focusPage.current=true;setPage(bounded);go(shopHistoryRoute(vehicleId,bounded));
+  };
+  useEffect(()=>{
+    const sync=()=>{if(location.hash.split('?')[0]==='#/'+shopHistoryRoute(vehicleId,0))setPage(shopHistoryPage(location.hash));};
+    window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);
+  },[vehicleId]);
   const c = useShopPrivateLoad(() => get('/api/shop?light=1'), []);
   const trailerId=vehicleId?.startsWith('trailer-')?vehicleId.slice(8):null;
   const vehicleContext=useShopPrivateLoad<{vehicle:any}>(async()=>({vehicle:!vehicleId?null:trailerId
@@ -445,22 +488,26 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
   const label=[vehicle?.brand,vehicle?.model,vehicle?.year].filter(Boolean).join(' ');
   const history = useShopPrivateLoad(() => get(`/api/shop/history?page=${page}${vehicleId ? (vehicleId.startsWith('trailer-')?'&trailerId='+encodeURIComponent(vehicleId.slice(8)):'&vehicleId='+encodeURIComponent(vehicleId)) : ''}`),
     [page, vehicleId], (e) => e.type === 'shop');
-  useEffect(()=>setPage(0),[vehicleId,me?.id]);
+  useEffect(()=>{
+    const scope=(me?.id??'guest')+':'+(vehicleId??'');
+    if(scope!==pageScope.current){pageScope.current=scope;setPage(shopHistoryPage(location.hash));focusPage.current=false;}
+  },[vehicleId,me?.id]);
+  useEffect(()=>{if(focusPage.current&&(history.data||history.error)){focusPage.current=false;titleRef.current?.focus();}},[history.data,history.error]);
   return <main>
     {vehicleId ? <a className="note" href={'#/garage/'+encodeURIComponent(vehicleId)}>← К моей технике</a> : <Back to="shop" label="Магазин" />}
-    <h1>История покупок</h1>
+    <h1 ref={titleRef} tabIndex={-1}>История покупок</h1>
     {vehicleId && <div className="note" role="status">Техника: {vehicleContext.error?'не удалось проверить данные':!vehicleContext.data?'проверяем…':label||'недоступна'}</div>}
     {!history.data ? <div className="stack">
       <Loading error={history.error} />
       {history.error && <button className="btn ghost small" onClick={history.reload}>
         Повторить загрузку истории</button>}
     </div> : <>
-      {history.data.items.length === 0 ? <div className="empty">{vehicleId ? 'Покупок по выбранной технике пока нет' : 'Покупок пока нет'}</div> :
+      {history.data.items.length === 0 ? <div className="empty">{page>0?'На этой странице покупок больше нет. Вернитесь назад.':vehicleId ? 'Покупок по выбранной технике пока нет' : 'Покупок пока нет'}</div> :
         <MyShopOrders orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} />}
       {(page > 0 || history.data.hasMore) && <div className="between">
-        <button className="btn ghost small" disabled={page === 0} onClick={() => setPage((n) => Math.max(0, n - 1))}>Назад</button>
+        <button className="btn ghost small" disabled={page === 0} onClick={() => changePage(page-1)}>Назад</button>
         <span className="note">Страница {page + 1}</span>
-        <button className="btn ghost small" disabled={!history.data.hasMore} onClick={() => setPage((n) => n + 1)}>Дальше</button>
+        <button className="btn ghost small" disabled={!history.data.hasMore||page>=1000} onClick={() => changePage(page+1)}>Дальше</button>
       </div>}
     </>}
   </main>;
