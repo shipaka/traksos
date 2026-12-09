@@ -1,0 +1,533 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "allison-3000-4000-gen4.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 4",
+      "code": "P0711",
+      "expectedDescription": "Недостоверная динамика температуры масла. Только Gen4: терморезистор в поддоне; TCM 80-pin 54 (провод 154) и 58 (158), разъём КПП 20-pin 18 и 19. При 20 °C 3511–3653 Ом на отключённой цепи; опорное напряжение 4,75–5,0 В на TCM через штатный breakout с разъёмом КПП отсоединённым. Сначала подтвердить тип TCM, температуру, состояние разъёмов и уровень масла; сопротивление измерять только без питания.",
+      "sourceUrl": "https://trucktransdiag.com/downloads/4gen.pdf",
+      "titleRu": "Недостоверный сигнал температуры масла",
+      "titleEn": "Transmission fluid temperature signal implausible",
+      "editorial": {
+        "sourceLocator": "TS3989EN, section 6-85–6-89, steps 4–8",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen4, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Сигнал температуры не соответствует ожидаемому изменению.",
+          "location": "Терморезистор температуры масла в поддоне КПП.",
+          "checks": "Сопоставить температуру после холодного запуска с условиями окружающей среды; оценить изменение показания и состояние цепи.",
+          "measurements": "По накопленной записи TS3989EN: 3511–3653 Ом при 20 °C на обесточенной отключённой цепи. Сведения об опорном напряжении требуют проверки оригинала и штатного адаптера.",
+          "wiring": "В накопленной записи: TCM 80-pin, контакты 54/58 (провода 154/158); разъём КПП 20-pin, контакты 18/19. Подтвердить по точной схеме до любых измерений.",
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen4 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Temperature signal does not follow the expected change.",
+          "location": "Fluid temperature thermistor in the transmission sump.",
+          "checks": "Compare the cold reading with ambient conditions; assess signal trend and circuit condition.",
+          "measurements": "Existing TS3989EN record: 3511–3653 ohms at 20 °C on a disconnected de-energized circuit. Reference voltage requires original-source and approved breakout verification.",
+          "wiring": "Existing record: 80-pin TCM pins 54/58 (wires 154/158); 20-pin transmission connector pins 18/19. Confirm the exact wiring diagram before measurements.",
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen4.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 4",
+      "code": "P0712",
+      "expectedDescription": "Низкий сигнал температуры масла. Только Gen4: терморезистор в поддоне; TCM 80-pin 54 (провод 154) и 58 (158), разъём КПП 20-pin 18 и 19. При 20 °C 3511–3653 Ом на отключённой цепи; опорное напряжение 4,75–5,0 В на TCM через штатный breakout с разъёмом КПП отсоединённым. Сначала подтвердить тип TCM, температуру, состояние разъёмов и уровень масла; сопротивление измерять только без питания.",
+      "sourceUrl": "https://trucktransdiag.com/downloads/4gen.pdf",
+      "titleRu": "Низкий сигнал температуры масла",
+      "titleEn": "Transmission fluid temperature signal low",
+      "editorial": {
+        "sourceLocator": "TS3989EN, section 6-90–6-94; circuit diagram",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen4, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Контроллер зарегистрировал низкий сигнал цепи температуры, а не обязательно низкую температуру масла.",
+          "location": "Терморезистор температуры масла в поддоне КПП.",
+          "checks": "Проверить показание, разъёмы и проводку по схеме выбранного поколения; не менять датчик только по коду.",
+          "measurements": "По накопленной записи TS3989EN: 3511–3653 Ом при 20 °C на обесточенной отключённой цепи. Сведения об опорном напряжении требуют проверки оригинала и штатного адаптера.",
+          "wiring": "В накопленной записи: TCM 80-pin, контакты 54/58 (провода 154/158); разъём КПП 20-pin, контакты 18/19. Подтвердить по точной схеме до любых измерений.",
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen4 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Controller detected a low temperature-circuit signal, not necessarily low fluid temperature.",
+          "location": "Fluid temperature thermistor in the transmission sump.",
+          "checks": "Check the reading, connectors and wiring using the correct generation diagram; do not replace the sensor based solely on the code.",
+          "measurements": "Existing TS3989EN record: 3511–3653 ohms at 20 °C on a disconnected de-energized circuit. Reference voltage requires original-source and approved breakout verification.",
+          "wiring": "Existing record: 80-pin TCM pins 54/58 (wires 154/158); 20-pin transmission connector pins 18/19. Confirm the exact wiring diagram before measurements.",
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen4.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 4",
+      "code": "P0713",
+      "expectedDescription": "Высокий сигнал температуры масла. Только Gen4: терморезистор в поддоне; TCM 80-pin 54 (провод 154) и 58 (158), разъём КПП 20-pin 18 и 19. При 20 °C 3511–3653 Ом на отключённой цепи; опорное напряжение 4,75–5,0 В на TCM через штатный breakout с разъёмом КПП отсоединённым. Сначала подтвердить тип TCM, температуру, состояние разъёмов и уровень масла; сопротивление измерять только без питания.",
+      "sourceUrl": "https://trucktransdiag.com/downloads/4gen.pdf",
+      "titleRu": "Высокий сигнал температуры масла",
+      "titleEn": "Transmission fluid temperature signal high",
+      "editorial": {
+        "sourceLocator": "TS3989EN, section 6-95–6-99; circuit diagram",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen4, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Контроллер зарегистрировал высокий сигнал цепи температуры, а не обязательно перегрев масла.",
+          "location": "Терморезистор температуры масла в поддоне КПП.",
+          "checks": "Сравнить показание с фактическими условиями, проверить соединения и цепь по схеме конкретного блока.",
+          "measurements": "По накопленной записи TS3989EN: 3511–3653 Ом при 20 °C на обесточенной отключённой цепи. Сведения об опорном напряжении требуют проверки оригинала и штатного адаптера.",
+          "wiring": "В накопленной записи: TCM 80-pin, контакты 54/58 (провода 154/158); разъём КПП 20-pin, контакты 18/19. Подтвердить по точной схеме до любых измерений.",
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen4 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Controller detected a high temperature-circuit signal, not necessarily overheated fluid.",
+          "location": "Fluid temperature thermistor in the transmission sump.",
+          "checks": "Compare the reading with actual conditions; inspect connections and circuit using the correct controller diagram.",
+          "measurements": "Existing TS3989EN record: 3511–3653 ohms at 20 °C on a disconnected de-energized circuit. Reference voltage requires original-source and approved breakout verification.",
+          "wiring": "Existing record: 80-pin TCM pins 54/58 (wires 154/158); 20-pin transmission connector pins 18/19. Confirm the exact wiring diagram before measurements.",
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen4.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 4",
+      "code": "P0716",
+      "expectedDescription": "Недостоверная частота вращения турбины. Только Gen4: индуктивный датчик турбины, контакты TCM 80/20 (провода 180/120), витая пара. Номинал при 20 °C: 340 Ом для исполнения с января 2006, 300 Ом для прежнего; это ориентир, не допуск. Подтвердить номер датчика и вариант КПП, проверить сигнал и жгут; не подавать внешнее напряжение.",
+      "sourceUrl": "https://trucktransdiag.com/downloads/4gen.pdf",
+      "titleRu": "Недостоверная частота вращения турбины",
+      "titleEn": "Turbine speed signal implausible",
+      "editorial": {
+        "sourceLocator": "TS3989EN, section 6-100–6-101, resistance table",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen4, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Контроллер обнаружил несогласованное показание частоты вращения турбины.",
+          "location": "Индуктивный датчик частоты вращения турбины.",
+          "checks": "Сопоставить параметры оборотов, проверить состояние разъёма и жгута при безопасно остановленном автомобиле.",
+          "measurements": "По накопленной записи TS3989EN: ориентир при 20 °C — 340 Ом для исполнения с января 2006 и 300 Ом для прежнего; не допуск. Уточнить номер датчика.",
+          "wiring": "В накопленной записи: контакты TCM 80/20, провода 180/120, витая пара. Подтвердить по конкретной схеме; внешнее питание не подавать.",
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen4 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Controller detected an inconsistent turbine speed reading.",
+          "location": "Inductive turbine speed sensor.",
+          "checks": "Compare speed readings and inspect connector and harness with the vehicle safely stopped.",
+          "measurements": "Existing TS3989EN record: nominal reference at 20 °C is 340 ohms for the January 2006 onward version and 300 ohms for the earlier version; not a tolerance. Confirm sensor part number.",
+          "wiring": "Existing record: TCM pins 80/20, wires 180/120, twisted pair. Confirm the exact diagram; do not apply external voltage.",
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0122",
+      "expectedDescription": "Педаль: низкий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Низкий сигнал педали",
+      "titleEn": "Pedal signal low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0122; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Зафиксирован низкий сигнал входа педали в контексте TCM.",
+          "location": null,
+          "checks": "Проверить связанные коды, показание положения педали и связь с блоком двигателя; уточнить конфигурацию входа.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "A low pedal input signal was detected in the TCM context.",
+          "location": null,
+          "checks": "Check related codes, pedal position reading and communication with the engine controller; identify the input configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0123",
+      "expectedDescription": "Педаль: высокий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Высокий сигнал педали",
+      "titleEn": "Pedal signal high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0123; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Зафиксирован высокий сигнал входа педали в контексте TCM.",
+          "location": null,
+          "checks": "Проверить изменение параметра педали и связанные коды; подтвердить схему входа до проверки проводки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "A high pedal input signal was detected in the TCM context.",
+          "location": null,
+          "checks": "Check pedal reading changes and related codes; confirm input wiring before inspecting the circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0218",
+      "expectedDescription": "Перегрев масла КПП.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Перегрев трансмиссионной жидкости",
+      "titleEn": "Transmission fluid overtemperature",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0218; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Зафиксировано превышение температурного порога КПП.",
+          "location": null,
+          "checks": "При предупреждении безопасно остановиться и следовать руководству; после остывания проверить условия нагрузки и систему охлаждения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Transmission temperature exceeded its configured threshold.",
+          "location": null,
+          "checks": "If a warning is present, stop safely and follow the operating manual; after cooling, assess load and cooling system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0562",
+      "expectedDescription": "Пониженное напряжение питания.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Низкое напряжение питания TCM",
+      "titleEn": "TCM supply voltage low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0562; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Контроллер зафиксировал пониженное питание.",
+          "location": null,
+          "checks": "Сопоставить событие с запуском двигателя и другими кодами питания; проверить аккумуляторы, зарядку и соединения по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Controller detected low supply voltage.",
+          "location": null,
+          "checks": "Compare event timing with engine start and other supply codes; check batteries, charging and connections using the correct diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0602",
+      "expectedDescription": "TCM не запрограммирован.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "TCM не запрограммирован",
+      "titleEn": "TCM not programmed",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0602; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "В источнике код связан с отсутствием программирования TCM.",
+          "location": null,
+          "checks": "Уточнить историю замены блока, идентификаторы ПО и совместимость; программирование только по штатной процедуре специалистом.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Source associates the code with missing TCM programming.",
+          "location": null,
+          "checks": "Check replacement history, software identifiers and compatibility; programming requires the authorized specialist procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0610",
+      "expectedDescription": "Несовместимое оборудование TCM.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Несовместимость оборудования TCM",
+      "titleEn": "TCM hardware incompatibility",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0610; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Указано несоответствие аппаратной конфигурации TCM.",
+          "location": null,
+          "checks": "Сверить маркировку блока и установленной КПП, историю замен и идентификаторы; не менять конфигурацию наугад.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Source indicates an incompatible TCM hardware configuration.",
+          "location": null,
+          "checks": "Compare controller and transmission identification, replacement history and identifiers; do not guess configuration.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0634",
+      "expectedDescription": "Перегрев TCM.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Перегрев TCM",
+      "titleEn": "TCM overtemperature",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0634; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Код связан с температурным состоянием самого контроллера, не с температурой масла.",
+          "location": null,
+          "checks": "Проверить место установки блока и условия охлаждения после безопасной остановки; сопоставить с другими температурными кодами.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Code concerns controller temperature, not fluid temperature.",
+          "location": null,
+          "checks": "Check controller installation and cooling conditions after safely stopping; compare with related temperature codes.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0657",
+      "expectedDescription": "HSD1: обрыв.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Обрыв цепи HSD1",
+      "titleEn": "HSD1 circuit open",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0657; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "В таблице источника указан обрыв HSD1.",
+          "location": null,
+          "checks": "Уточнить назначение HSD1 по конкретной схеме; специалист проверяет цепь без подачи внешнего напряжения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Source table identifies an HSD1 open circuit.",
+          "location": null,
+          "checks": "Identify HSD1 using the exact diagram; a specialist checks the circuit without applying external voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0711",
+      "expectedDescription": "Недостоверная температура масла.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Недостоверный сигнал температуры масла",
+      "titleEn": "Transmission fluid temperature signal implausible",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0711; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Сигнал температуры не соответствует ожидаемому изменению.",
+          "location": null,
+          "checks": "Сопоставить температуру после холодного запуска с условиями окружающей среды; оценить изменение показания и состояние цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Temperature signal does not follow the expected change.",
+          "location": null,
+          "checks": "Compare the cold reading with ambient conditions; assess signal trend and circuit condition.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0712",
+      "expectedDescription": "Температура масла: низкий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Низкий сигнал температуры масла",
+      "titleEn": "Transmission fluid temperature signal low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0712; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Контроллер зарегистрировал низкий сигнал цепи температуры, а не обязательно низкую температуру масла.",
+          "location": null,
+          "checks": "Проверить показание, разъёмы и проводку по схеме выбранного поколения; не менять датчик только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Controller detected a low temperature-circuit signal, not necessarily low fluid temperature.",
+          "location": null,
+          "checks": "Check the reading, connectors and wiring using the correct generation diagram; do not replace the sensor based solely on the code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0713",
+      "expectedDescription": "Температура масла: высокий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Высокий сигнал температуры масла",
+      "titleEn": "Transmission fluid temperature signal high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0713; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Контроллер зарегистрировал высокий сигнал цепи температуры, а не обязательно перегрев масла.",
+          "location": null,
+          "checks": "Сравнить показание с фактическими условиями, проверить соединения и цепь по схеме конкретного блока.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Controller detected a high temperature-circuit signal, not necessarily overheated fluid.",
+          "location": null,
+          "checks": "Compare the reading with actual conditions; inspect connections and circuit using the correct controller diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0716",
+      "expectedDescription": "Недостоверные обороты турбины.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Недостоверная частота вращения турбины",
+      "titleEn": "Turbine speed signal implausible",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0716; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000, Gen5/6, TCM. Применимость к конкретному автомобилю не установлена.",
+          "meaning": "Контроллер обнаружил несогласованное показание частоты вращения турбины.",
+          "location": null,
+          "checks": "Сопоставить параметры оборотов, проверить состояние разъёма и жгута при безопасно остановленном автомобиле.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM. Exact vehicle fitment is not established.",
+          "meaning": "Controller detected an inconsistent turbine speed reading.",
+          "location": null,
+          "checks": "Compare speed readings and inspect connector and harness with the vehicle safely stopped.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

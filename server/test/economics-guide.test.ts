@@ -183,3 +183,14 @@ test('settings editor explanation does not grant moderator rights or amend publi
   for(const audience of ['client','performer','insurer','inspection'] as const)
     assert.doesNotMatch(contractEconomyAnnex(defaultSettings,audience),/Сохранение параметра|последнее сохранение/);
 });
+
+
+test('payment review guidance distinguishes a pending refund from returned funds',()=>{
+  for(const role of ['owner','driver'] as const){
+    const note=financeGuide(defaultSettings,role).paymentReviewNote??'';
+    assert.match(note,/не подтверждённое поступление денег/);
+    assert.match(note,/не запускает возврат автоматически/);
+  }
+  for(const audience of ['client','performer','insurer','inspection'] as const)
+    assert.doesNotMatch(contractEconomyAnnex(defaultSettings,audience),/Запрос на возврат проверяется/);
+});
