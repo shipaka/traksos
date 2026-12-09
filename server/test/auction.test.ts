@@ -45,7 +45,7 @@ after(() => t.close());
 
 const kinds = (userId: string, type: string) => t.app.hub.log.filter((l) => l.userId === userId && l.event.type === type).map((l) => l.event.orderId);
 
-test('SOS: никто из приоритетных не взял → торги 90 секунд → лучший назначается сам', async () => {
+test('SOS: таймер поиска не назначает мастера, клиент может выбрать после окна', async () => {
   const o = ok(await t.api('POST', '/api/orders', { service: 'electric', isSos: true, zoneId: 'spb', lat: 59.9, lng: 30.3 }, client.token)).order;
   assert.deepEqual(kinds(father.id, 'incoming_call').at(-1), o.id);
   t.clock.advance(31);
@@ -54,7 +54,8 @@ test('SOS: никто из приоритетных не взял → торги
   assert.deepEqual(kinds(m2.id, 'auction').at(-1), o.id);
   const v = ok(await t.api('GET', `/api/orders/${o.id}`, undefined, client.token));
   assert.equal(v.auction, true);
-  assert.equal(v.autoPick, true);
+  assert.equal(v.autoPick, false);
+  assert.equal((await t.db.one<{auto_pick:boolean}>('select auto_pick from orders where id=$1',[o.id]))?.auto_pick,false);
 
   ok(await t.api('POST', `/api/orders/${o.id}/offers`, { price: 130_000 }, m2.token));
   ok(await t.api('POST', `/api/orders/${o.id}/offers`, {}, m1.token));
@@ -66,12 +67,27 @@ test('SOS: никто из приоритетных не взял → торги
 
   t.clock.advance(60);
   assert.equal(await t.app.auction.tick(), 0, 'до 90 секунд ждём выбора клиента');
+  // A stale row from the previous release cannot reactivate automatic choice.
+  await t.db.query('update orders set auto_pick=true where id=$1',[o.id]);
   t.clock.advance(31);
-  assert.equal(await t.app.auction.tick(), 1);
+  assert.equal(await t.app.auction.tick(), 0);
   const after = ok(await t.api('GET', `/api/orders/${o.id}`, undefined, client.token));
-  assert.equal(after.status, 'accepted');
-  assert.ok([m1.id, m2.id].includes(after.performer.id));
-  assert.ok(after.events.some((e: any) => e.type === 'offer_autopicked'));
+  assert.equal(after.status, 'searching');
+  assert.equal(after.autoPick,false,'legacy order details advertise manual choice');
+  assert.equal(after.performer,null);
+  assert.ok(!after.events.some((e: any) => e.type === 'offer_autopicked'));
+  const current=ok(await t.api('GET', `/api/orders/${o.id}/offers`, undefined, client.token));
+  assert.equal(current.autoPick,false,'legacy offer list advertises manual choice');
+  assert.equal(current.offers.length,2);
+  assert.equal(ok(await t.api('GET','/api/performer/auctions',undefined,m1.token))
+    .some((row:any)=>row.order_id===o.id&&row.auto_pick===false),true,'active offer is still accessible');
+  await assert.rejects(t.app.auction.choose(null,o.id,list.offers[0].id),{code:'sos_client_choice_required'});
+  // The timer is not a fabricated validity limit on these offers.
+  ok(await t.api('POST', `/api/orders/${o.id}/offers`, {}, m1.token));
+  const chosen=ok(await t.api('POST',`/api/orders/${o.id}/offers/${list.offers[0].id}/choose`,{},client.token));
+  assert.equal(chosen.status,'accepted');
+  assert.equal(chosen.performer.id,m2.id);
+  assert.ok(chosen.events.some((e:any)=>e.type==='offer_chosen'));
   ok(await t.api('POST', `/api/orders/${o.id}/cancel`, { reason: 'Ошибся с заявкой' }, client.token));
 });
 

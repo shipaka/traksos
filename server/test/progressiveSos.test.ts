@@ -106,8 +106,11 @@ test('12 concurrent SOS ticks advance one wave, send one invitation and use veri
     t.clock.advance(11);
     await t.app.auction.tick();
     row=await t.db.one<any>('select status,performer_id from orders where id=$1',[created.id]);
-    assert.equal(row.status,'accepted');
-    assert.equal(row.performer_id,master.id);
+    assert.equal(row.status,'searching','a completed wave must not auto-assign');
+    assert.equal(row.performer_id,null);
+    const chosen=ok(await t.api('POST',`/api/orders/${created.id}/offers/${offers.offers[0].id}/choose`,{},client.token));
+    assert.equal(chosen.status,'accepted');
+    assert.equal(chosen.performer.id,master.id);
     assert.equal((await t.db.query('select id from order_dispatch where order_id=$1',[created.id])).length,1);
   }finally{await t.close()}
 });

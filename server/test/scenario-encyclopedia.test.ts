@@ -371,14 +371,17 @@ test('scheduled line expiry course teaches current status and preserves accepted
 });
 
 
-test('live invitation course distinguishes expiry, bidding mode and current access',()=>{
+test('live invitation course distinguishes expired calls, manual SOS bidding and current access',()=>{
   const id='live-invitation-access';
   const course=allowedScenario('master',id);
   assert.ok(course);
   assert.ok(allowedScenario('tow',id));
   assert.equal(allowedScenario('owner',id),null);
   assert.match(course.steps[0].why,/отменённые и просроченные звонки не восстанавливаются/);
-  assert.match(course.steps[1].why,/автоматические торги после срока закрываются/);
+  assert.match(course.steps[1].why,/В торгах SOS клиент сам выбирает отклик/);
+  assert.match(course.steps[1].why,/поиск может расшириться или завершиться/);
+  assert.match(course.steps[1].choices[0].feedback,/Не выезжайте по одному отклику/);
+  assert.match(course.steps[1].choices[1].feedback,/таймер не назначает исполнителя по отклику SOS/);
   assert.match(course.steps[2].why,/текущей ролью и состоянием аккаунта/);
 });
 

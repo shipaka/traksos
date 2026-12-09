@@ -1437,7 +1437,7 @@ export class OrdersService {
       address: o.address, lat: o.lat, lng: o.lng, zoneId: o.zone_id, locationRegion: o.location_region ?? null,
       night: o.night, groupTrip: o.group_trip, verifiedOnly: !!o.verified_only, tier: o.tier,
       brand: o.brand, model: o.model, year: o.year, vehicleId: o.vehicle_id, vehicle, garageTrailerId:o.garage_trailer_id??null, trailer:o.trailer_snapshot??null, estimate: o.estimate, paymentMethod: o.payment_method,
-      auction: o.status === 'searching' && !!o.auction_until, auctionUntil: o.auction_until, autoPick: o.auto_pick, search, searchStage,
+      auction: o.status === 'searching' && !!o.auction_until, auctionUntil: o.auction_until, autoPick: !!o.auto_pick && !o.is_sos, search, searchStage,
       limits: o.status === 'searching' ? this.auction.limits(o, (await this.settings.get('dispatch'))) : null,
       destination: o.destination, cargo: o.cargo, loaded: o.loaded, driverOnSite: o.driver_on_site,
       discountReason: actor === 'client' || actor === 'admin' ? o.discount_reason : undefined,

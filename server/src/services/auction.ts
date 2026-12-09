@@ -1,7 +1,7 @@
 // Торги для всех услуг. Заявка, которую не взяли приоритетные (вы с отцом), уходит всем подходящим
 // исполнителям рядом как звонок. Каждый откликается: «Беру за обычную цену» или своя цена (85–130%).
 // Клиент видит один список с сортировками «Рекомендуем / Дешевле / Быстрее / Ближе» и выбирает.
-// SOS: через 90 секунд лучший из «Рекомендуем» назначается сам.
+// SOS: таймер управляет волнами поиска, но выбор предложения остаётся за клиентом.
 
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
@@ -88,7 +88,7 @@ export class AuctionService {
                    where order_id=orders.id and type in ('retry','performer_dropped')),0)
                  and not exists(select 1 from bids b where b.order_id=orders.id and b.status='active')
             )) returning *`,
-        [orderId,stageIndex,deadline,now,recovery?.eventId??null,JSON.stringify(stage),!!current.is_sos,JSON.stringify(stages)]);
+        [orderId,stageIndex,deadline,now,recovery?.eventId??null,JSON.stringify(stage),false,JSON.stringify(stages)]);
     });
     if(!claimed)return;
     order=claimed;
@@ -125,7 +125,7 @@ export class AuctionService {
         `with live_order as (
           select id from orders where id=$1 and status='searching'
             and sos_dispatch_stage=$8 and auction_until=$5
-            and (not auto_pick or auction_until >= $9) for update
+            and (is_sos or not auto_pick or auction_until >= $9) for update
         )
         insert into order_dispatch(order_id,performer_id,rank,distance_km,status,ring_until,sent_at,road_eta_minutes,auction_notify_until)
         select id,$2,$3,$4,'bidding',$5,$6,$7,$10 from live_order
@@ -221,7 +221,7 @@ export class AuctionService {
     if (order.status !== 'searching') throw conflict('too_late', 'Клиент уже выбрал исполнителя');
     const d = await this.db.one(`select * from order_dispatch where order_id=$1 and performer_id=$2 and status='bidding'`, [orderId, user.id]);
     if (!d) throw forbidden('Эта заявка вам не предлагалась');
-    if (order.auction_until && new Date(order.auction_until) < this.now() && order.auto_pick) {
+    if (order.auction_until && new Date(order.auction_until) < this.now() && order.auto_pick && !order.is_sos) {
       throw conflict('auction_closed', 'Приём откликов закончился');
     }
     if (await this.orders.busyWith(this.db, user.id, orderId)) throw conflict('busy', 'Сначала закройте текущую заявку');
@@ -249,12 +249,12 @@ export class AuctionService {
         throw conflict('performer_reserved', 'У вас есть подтверждённая запись. Новый выезд пока нельзя принять.');
       // Serialize with the expansion/termination decision; the preflight
       // invitation may belong to a superseded wave.
-      const current=await q.one<any>('select status,auction_until,auto_pick,sos_dispatch_stage from orders where id=$1 for update',[orderId]);
+      const current=await q.one<any>('select status,auction_until,auto_pick,is_sos,sos_dispatch_stage from orders where id=$1 for update',[orderId]);
       if(!current||current.status!=='searching'||!current.auction_until||
          Number(current.sos_dispatch_stage??0)!==Number(order.sos_dispatch_stage??0)||
          new Date(current.auction_until).getTime()!==new Date(order.auction_until).getTime())
         throw conflict('too_late','Поиск изменился — обновите список');
-      if(current.auto_pick&&new Date(current.auction_until)<this.now())
+      if(current.auto_pick&&!current.is_sos&&new Date(current.auction_until)<this.now())
         throw conflict('auction_closed','Приём откликов закончился');
       const still=await q.one("select 1 from order_dispatch where order_id=$1 and performer_id=$2 and status='bidding' and ring_until is not distinct from $3",[orderId,user.id,d.ring_until]);
       if(!still)throw conflict('too_late','Предложение больше недоступно');
@@ -290,7 +290,7 @@ export class AuctionService {
     const favs = new Set((await this.db.query<{ performer_id: string }>(`select performer_id from client_prefs where client_id=$1 and pref='fav'`, [o.client_id])).map((r) => r.performer_id));
     let sorted = sortOffers(rows, sort, lim, all.dispatch.weights).map((r: any) => ({ ...r, favorite: favs.has(r.performer_id), diffPct: Math.round((r.price / lim.usual - 1) * 100) }));
     if (sort === 'recommended') sorted = [...sorted.filter((r) => r.favorite), ...sorted.filter((r) => !r.favorite)];
-    return { limits: lim, until: o.auction_until, autoPick: o.auto_pick, sort, offers: sorted };
+    return { limits: lim, until: o.auction_until, autoPick: !!o.auto_pick && !o.is_sos, sort, offers: sorted };
   }
 
   private async rows(orderId: string, brand: string | null, onlyPerformer: string | null) {
@@ -308,8 +308,9 @@ export class AuctionService {
   /** Клиент (или система для SOS) выбирает отклик — исполнитель назначен, цена выезда зафиксирована */
   async choose(user: AuthUser | null, orderId: string, offerId: string) {
     const all=await this.settings.all();
-    const pre = await this.db.one('select o.client_id, o.created_by, b.performer_id from orders o join bids b on b.order_id=o.id where o.id=$1 and b.id=$2', [orderId, offerId]);
+    const pre = await this.db.one('select o.client_id, o.created_by, o.is_sos, b.performer_id from orders o join bids b on b.order_id=o.id where o.id=$1 and b.id=$2', [orderId, offerId]);
     if (!pre) throw notFound('Отклик не найден');
+    if (!user && pre.is_sos) throw conflict('sos_client_choice_required','В SOS исполнитель выбирается клиентом');
     if (user) {
       const visible = await this.orders.mustSee(user, orderId);
       if (this.orders.actorOf(user, visible) !== 'client')
@@ -396,12 +397,12 @@ export class AuctionService {
     const all = await this.settings.all();
     const rows = await this.db.query(
       `select o.id as order_id, o.number, o.service, o.address, o.destination, o.cargo, o.brand, o.description, o.problem,
-              o.estimate, o.auction_until, o.is_sos, o.auto_pick, d.distance_km::float as distance_km, f.price as my_price
+              o.estimate, o.auction_until, o.is_sos, (o.auto_pick and not o.is_sos) as auto_pick, d.distance_km::float as distance_km, f.price as my_price
          from order_dispatch d join orders o on o.id=d.order_id
          join users u on u.id=d.performer_id
          left join bids f on f.order_id=o.id and f.performer_id=d.performer_id and f.status='active'
         where d.performer_id=$1 and d.status='bidding' and o.status='searching'
-          and o.auction_until is not null and (o.auction_until > $2 or not o.auto_pick)
+          and o.auction_until is not null and (o.auction_until > $2 or o.is_sos or not o.auto_pick)
           and u.status='active' and u.deleted_at is null
           and u.roles && array['master','tow','service']::text[]
         order by o.is_sos desc, o.created_at desc,o.id`, [user.id, this.now()]);
@@ -432,14 +433,14 @@ export class AuctionService {
     for (const row of rows) await this.start(row.id,[],{eventId:row.eventId,stageIndex:Number(row.stageIndex)});
   }
 
-  /** Время вышло: SOS с откликами — назначаем лучшего; без откликов — «никто не взял» */
+  /** Завершаем или расширяем пустой поиск. Отклики SOS остаются на выбор клиента. */
   async tick() {
     await this.resumeExpandedWaves();
     await this.flushPendingAuctionCalls();
     const all = await this.settings.all();
     const due = await this.db.query(
       `select o.* from orders o where o.status='searching' and o.auction_until < $1
-          and (o.auto_pick or not exists (select 1 from bids f where f.order_id=o.id and f.status='active'))`, [this.now()]);
+          and ((o.auto_pick and not o.is_sos) or not exists (select 1 from bids f where f.order_id=o.id and f.status='active'))`, [this.now()]);
     let n = 0;
     for (const o of due) {
       const rows = await this.rows(o.id, o.brand, null);
@@ -478,7 +479,7 @@ export class AuctionService {
         }
         continue;
       }
-      if (o.auto_pick) {
+      if (o.auto_pick && !o.is_sos) {
         const best = sortOffers(active, 'recommended', this.limits(o, all.dispatch), all.dispatch.weights)[0];
         await this.choose(null, o.id, best.id).catch(() => {});
         n++;
