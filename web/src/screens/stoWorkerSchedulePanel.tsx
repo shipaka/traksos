@@ -1,4 +1,4 @@
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {isUnchangedShift} from './stoResourceForm20261209.ts';
 import {formatMinute,loadLabel,minuteInput,parseIntervals,type ScheduleDay} from './stoWorkerScheduleView.ts';
 import type {ResourceView} from './stoResourceWorkspaceView.ts';
@@ -57,6 +57,8 @@ function ShiftEditor({day,busy,save}:{day:ScheduleDay;busy:boolean;save:(state:'
   const [intervals,setIntervals]=useState(day.intervals.map(i=>({from:formatMinute(i.fromMinute),until:formatMinute(i.untilMinute)})));
   const [error,setError]=useState('');
   const addInterval=useRef<HTMLButtonElement>(null);
+  const focusAfterRemoval=useRef(false);
+  useEffect(()=>{if(focusAfterRemoval.current){focusAfterRemoval.current=false;addInterval.current?.focus();}},[intervals]);
   const unchanged=isUnchangedShift(day,state,intervals);
   async function apply(){
     setError('');
@@ -79,7 +81,7 @@ function ShiftEditor({day,busy,save}:{day:ScheduleDay;busy:boolean;save:(state:'
       {intervals.map((i,n)=><div className="stack" key={n}>
         <label>Начало интервала {n+1} (МСК)<input className="field" placeholder="09:00" maxLength={5} value={i.from} disabled={busy} onChange={e=>setIntervals(xs=>xs.map((x,j)=>j===n?{...x,from:e.target.value}:x))}/></label>
         <label>Окончание интервала {n+1} (МСК)<input className="field" placeholder="18:00" maxLength={5} value={i.until} disabled={busy} onChange={e=>setIntervals(xs=>xs.map((x,j)=>j===n?{...x,until:e.target.value}:x))}/></label>
-        <button className="btn ghost small" disabled={busy} onClick={()=>{setIntervals(xs=>xs.filter((_,j)=>j!==n));addInterval.current?.focus();}}>Удалить интервал {n+1}</button>
+        <button className="btn ghost small" disabled={busy} onClick={()=>{focusAfterRemoval.current=true;setIntervals(xs=>xs.filter((_,j)=>j!==n));}}>Удалить интервал {n+1}</button>
       </div>)}
       <button ref={addInterval} className="btn ghost small" disabled={busy||intervals.length>=8} onClick={()=>setIntervals(xs=>[...xs,{from:'',until:''}])}>Добавить интервал</button>
     </>}

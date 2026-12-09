@@ -122,7 +122,7 @@ export function StoResourceWorkspacePanel({organizationId,centerId}:{organizatio
         <option value="worker">Назначить работника</option><option value="cancelBay">Отменить план поста</option><option value="cancelWorker">Отменить назначение</option>
       </select></label>
       {!changeable.length&&<span className="note">Нет совместных назначений, доступных для отмены.</span>}
-      {mode==='bay'&&<label>Название поста<input className="field" disabled={busy} maxLength={120} value={label} aria-invalid={!validBayLabel(label)} aria-describedby="sto-bay-label-help" onChange={e=>setLabel(e.target.value)}/>{!validBayLabel(label)&&<span id="sto-bay-label-help" className="note">Введите непустое название поста.</span>}</label>}
+      {mode==='bay'&&<label>Название поста<input className="field" disabled={busy} maxLength={120} value={label} aria-invalid={!validBayLabel(label)} aria-describedby={!validBayLabel(label)?'sto-bay-label-help':undefined} onChange={e=>setLabel(e.target.value)}/>{!validBayLabel(label)&&<span id="sto-bay-label-help" className="note">Введите непустое название поста.</span>}</label>}
       {(mode==='replaceJoint'||mode==='cancelJoint')&&<>
         <label>Совместное назначение<select className="field" disabled={busy} value={cancelId} onChange={e=>{
           clear();const id=e.target.value;setCancel(id);
