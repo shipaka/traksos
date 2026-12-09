@@ -190,7 +190,7 @@ function ScenarioLessonContent({scenario,role,userId}:{
           </div>}
           <div className="row scenario-next-controls" style={{gap:8,flexWrap:'wrap'}}>
             <button className="btn ghost" type="button" disabled={index===0}
-              onClick={()=>{setIndex(n=>Math.max(0,n-1));setSelected(null);}}>Назад</button>
+              onClick={()=>{nextFocus.current='question';setIndex(n=>Math.max(0,n-1));setSelected(null);}}>Назад</button>
             {response?.recommended
               ? <button className="btn" type="button" onClick={goNext}>
                   {response.finished?'Показать итог':'Следующая ситуация'}

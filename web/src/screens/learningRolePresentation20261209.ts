@@ -10,3 +10,8 @@ export function normalizeLearningSearch(value:string):string{
   return value.trim().replace(/\s+/gu,' ').toLocaleLowerCase('ru');
 }
 export function learningDescriptionValid(value:string):boolean{return value.trim().length>=5;}
+
+export function towingPracticeStage<T extends {explanation:string;why:string}>(stage:T,role:string,index:number):T{
+  if(role!=='tow'||index!==0)return stage;
+  return {...stage,explanation:'Проверьте массу и габариты грузовика, тип погрузки, возможности эвакуатора, точки подачи и назначения. Это учебная заявка, не настоящая перевозка.',why:'Принимайте перевозку только при подходящей технике и согласованных условиях.'};
+}

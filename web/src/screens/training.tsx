@@ -1,5 +1,5 @@
 // Role-aware first-run education. Read-only: no test order or financial API writes.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {resolveLearningRole} from './learningRolePresentation20261209.ts';
 import { rub } from '../api.ts';
 import { useMe } from '../ui.tsx';
@@ -130,13 +130,16 @@ export function Training({ chapter }: { chapter?: string }) {
   const requested = chapter as Role;
   const role = allowed.includes(requested) ? requested : ownRole;
   const [index, setIndex] = useState(0);
+  const heading=useRef<HTMLHeadingElement>(null),focusLesson=useRef(false);
+  const move=(next:number)=>{if(next!==index){focusLesson.current=true;setIndex(next);}};
+  useEffect(()=>{if(focusLesson.current){focusLesson.current=false;heading.current?.focus();}},[index]);
   const [completed, setCompleted] = useState(false);
   const key = me ? localFlag(me.id, role) : '';
   useEffect(() => { setIndex(0); try { setCompleted(key ? localStorage.getItem(key) === 'done' : false); } catch { setCompleted(false); } }, [key]);
   const items = role==='owner'&&!admin&&!me?.roles.includes('owner')&&!me?.company_name?lessons.owner.filter(item=>item.title!=='Водители и ограничения'):lessons[role];
   const lesson = items[Math.min(index, items.length - 1)];
   const finish = () => { if (key) { try { localStorage.setItem(key, 'done'); } catch {} } setCompleted(true); };
-  const next = () => { if (index >= items.length - 1) finish(); else setIndex(v => v + 1); };
+  const next = () => { if (index >= items.length - 1) {if(!completed)finish();} else move(index+1); };
   const amountNote = !pricing
     ? 'Актуальные ставки загрузятся из настроек площадки. Окончательную сумму смотрите в заявке до подтверждения.'
     : role === 'owner' || role === 'driver'
@@ -168,7 +171,7 @@ export function Training({ chapter }: { chapter?: string }) {
       {completed && <div className="banner good" role="status">Обзор ранее отмечен завершённым. Это не проверка знаний; можно снова открыть любой шаг.</div>}
       <div className="tr-training-lesson" key={role + index}>
         <span className="label">ШАГ {index + 1}</span>
-        <h2 aria-live="polite">{lesson.title}</h2>
+        <h2 ref={heading} tabIndex={-1}>{lesson.title}</h2>
         <p className="tr-training-purpose">{lesson.purpose}</p>
         <div className="tr-training-instruction"><strong>Что делать</strong><p>{lesson.steps}</p></div>
         {lesson.caution && <p className="tr-training-caution">{lesson.caution}</p>}
@@ -176,11 +179,12 @@ export function Training({ chapter }: { chapter?: string }) {
           {lesson.href && <a href={lesson.href}>Открыть раздел</a>}</div>
       </div>
       <div className="tr-training-controls">
-        <button type="button" className="btn ghost" disabled={index === 0} onClick={() => setIndex(v => Math.max(0, v - 1))}>Назад</button>
+        <button type="button" className="btn ghost" disabled={index === 0} onClick={() => move(Math.max(0,index-1))}>Назад</button>
         <button type="button" className="btn" disabled={completed&&index>=items.length-1} onClick={next}>{index >= items.length - 1 ? completed?'Обзор отмечен':'Отметить обзор завершённым' : 'Понятно, дальше'}</button>
+        {completed&&index>=items.length-1&&<button type="button" className="btn ghost" onClick={()=>move(0)}>Просмотреть снова</button>}
       </div>
       <nav className="tr-training-step-links" aria-label="Все шаги">
-        {items.map((item, i) => <button type="button" key={item.title} className={i === index ? 'active' : ''} aria-current={i === index ? 'step' : undefined} onClick={() => setIndex(i)}>{i + 1}. {item.title}</button>)}
+        {items.map((item, i) => <button type="button" key={item.title} className={i === index ? 'active' : ''} aria-current={i === index ? 'step' : undefined} onClick={() => move(i)}>{i + 1}. {item.title}</button>)}
       </nav>
     </section>
     <section className="tr-training-hero tr-training-practice-entry"><h2>Посмотреть свой кабинет</h2>

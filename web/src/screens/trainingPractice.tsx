@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import {learningDescriptionValid} from './learningRolePresentation20261209.ts';
+import {learningDescriptionValid,towingPracticeStage} from './learningRolePresentation20261209.ts';
 import { customerStageFor, nextPracticeStage, practiceKindFor, practiceStages, type PracticeInput } from './trainingDemoModel.ts';
 
 const services = ['Выездной мастер', 'Эвакуатор', 'СТО', 'Консультация по телефону'] as const;
@@ -24,7 +24,7 @@ function RoleTrainingPractice({role,onBack}:{role:string;onBack:()=>void}) {
   const [error,setError]=useState('');
   const [chatOpen,setChatOpen]=useState(false);
   const [helpOpen,setHelpOpen]=useState(true);
-  const stage=kind==='customer'?customerStageFor(service,index):stages[index];
+  const stage=kind==='customer'?customerStageFor(service,index):towingPracticeStage(stages[index],role,index);
   const isCustomer=kind==='customer';
   const isPerformer=kind==='performer';
   const isCourier=kind==='courier';
