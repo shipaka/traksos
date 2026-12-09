@@ -99,11 +99,19 @@ try{
     expect(await parse(value)===result,'Money parser changed amount for '+value);
   }
 
-  const cases='/api/admin/vehicle-service-requests/page?view=all&page=1&q=&kind=insurance';
+  // Queue defaults to active; completed financial cases require explicit All.
+  const queueUrl=(view,page=1,q='')=>'/api/admin/vehicle-service-requests/page?'+new URLSearchParams({view,page:String(page),q,kind:'insurance',assignment:'all',needsAction:'no'});
+  const activeCases=queueUrl('active');
+  const cases=queueUrl('all');
+  const allCases=()=>page.getByRole('group',{name:'Статус заявок'}).getByRole('button',{name:'Все',exact:true});
   const queue=items=>({items,active:0,history:items.length,action:0,working:0,completed:items.length,stages:{},page:1,pageSize:30});
   const insurers='/api/admin/insurers';
   const inspectors='/api/admin/inspection-partners';
-  await wait('GET',cases,1);await wait('GET',insurers,1);await wait('GET',inspectors,1);
+  await wait('GET',activeCases,1);await wait('GET',insurers,1);await wait('GET',inspectors,1);
+  expect(await page.getByRole('button',{name:'Активные',exact:true}).getAttribute('aria-pressed')==='true','Queue did not default to active');
+  await finish('GET',activeCases,0,'resolve',queue([]));
+  await allCases().click();
+  await wait('GET',cases,1);
   const record=(id,brand)=>({
     id,kind:'insurance',brand,model:'CI',plate:'CI-000',
     created_at:'2026-01-01',status:'completed',
@@ -144,9 +152,13 @@ try{
   // Same React component, different account: no old cases, selected partner,
   // bank draft, or results may be visible while replacement GET is pending.
   await page.evaluate(()=>window.__setFinanceUser({id:'admin-B',roles:['admin']}));
-  await wait('GET',cases,3);
+  await wait('GET',activeCases,2);
   expect(await page.getByText(/PRIVATE-A-TRUCK/).count()===0,
     'Prior administrator private case visible after account switch');
+  expect(await page.getByRole('button',{name:'Активные',exact:true}).getAttribute('aria-pressed')==='true','Queue filter did not reset after account switch');
+  await finish('GET',activeCases,1,'resolve',queue([]));
+  await allCases().click();
+  await wait('GET',cases,3);
   await finish('GET',cases,2,'reject','network offline after switch');
   await page.getByRole('button',{name:'Повторить загрузку заявок'}).click();
   await wait('GET',cases,4);
@@ -154,7 +166,7 @@ try{
   await page.getByText(/PRIVATE-B-TRUCK/).waitFor();
   await page.getByText('Страница 1 из 3').waitFor();
   await page.getByRole('button',{name:'Далее',exact:true}).click();
-  const cases2='/api/admin/vehicle-service-requests/page?view=all&page=2&q=&kind=insurance';
+  const cases2=queueUrl('all',2);
   await wait('GET',cases2,1);
   expect(await page.getByText(/PRIVATE-B-TRUCK/).count()===0,'Stale page remains visible');
   await finish('GET',cases2,0,'resolve',{...queue([record('case-older','OLDER-ADMIN-TRUCK')]),history:61,completed:61,page:2});
@@ -163,7 +175,7 @@ try{
   const search=page.getByRole('searchbox',{name:'Найти заявку или автомобиль'});
   await search.fill('DAF');
   await page.getByRole('button',{name:'Найти',exact:true}).click();
-  const found='/api/admin/vehicle-service-requests/page?view=all&page=1&q=DAF&kind=insurance';
+  const found=queueUrl('all',1,'DAF');
   await wait('GET',found,1);
   expect(await search.isVisible(),'Search vanished during pending read');
   await finish('GET',found,0,'resolve',queue([{...record('wrong','WRONG-KIND'),kind:'inspection'}]));
