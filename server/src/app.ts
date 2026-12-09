@@ -1718,7 +1718,14 @@ export function createApp(d: Deps) {
     return auction.offer(c.user, c.params.id, parse(z.object({ price: money.optional() }), c.body).price);
   });
   r.delete('/api/orders/:id/offers', performerRoles, (c: AuthedCtx) => auction.withdraw(c.user, c.params.id));
-  r.post('/api/orders/:id/offers/:offerId/choose', true, (c: AuthedCtx) => auction.choose(c.user, c.params.id, c.params.offerId));
+  r.post('/api/orders/:id/offers/:offerId/choose', true, (c: AuthedCtx) => {
+    // Older installed clients do not send reviewed terms. Keep their API contract.
+    const {reviewed}=parse(z.object({reviewed:z.object({
+      price:money.max(2147483647),hourPrice:money.max(2147483647).nullable(),
+      etaMinutes:z.number().int().min(0).max(2147483647),
+    }).strict().optional()}), c.body??{});
+    return auction.choose(c.user,c.params.id,c.params.offerId,reviewed);
+  });
   r.get('/api/performer/auctions', performerRoles, (c: AuthedCtx) => auction.open(c.user));
   r.get('/api/orders/:id/messages', true, (c: AuthedCtx) => {
     const mode = c.query.get('window');
