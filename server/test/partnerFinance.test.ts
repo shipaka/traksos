@@ -101,3 +101,15 @@ test('inspection-only finance access never includes insurance entries',async()=>
   assert.ok(queries.every(q=>q.sql.includes("kind='inspection'")));
   assert.ok(queries.every(q=>q.params[0]==='operator'&&q.params[1]===false));
 });
+
+test('finance history uses bounded pages and unchanged totals',async()=>{
+  const {db,queries}=mock();
+  const finance=new PartnerFinance(db);
+  const page=await finance.mine(partner,2);
+  assert.equal(page.page,2);
+  assert.equal(page.pageSize,200);
+  assert.equal(page.hasMore,false);
+  assert.deepEqual(queries[0].params,['partner',true,200]);
+  assert.deepEqual(queries[1].params,['partner',true]);
+  await assert.rejects(finance.mine(partner,0));
+});
