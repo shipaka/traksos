@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="776" viewBox="0 0 640 776" role="img" aria-labelledby="name detail">
+<title id="name">Где искать код ближнего или дальнего света в BC MET</title>
+<desc id="detail">Iveco LA BC MET. Ближний: слева 26D5C, справа 26D5D. Дальний: слева 26D5E, справа 26D5F. Для каждого FMI 05 означает индикацию обрыва нагрузки, FMI 06 — возможную защиту выходного каскада. Это классификация, не распиновка.</desc>
+<rect width="640" height="776" rx="22" fill="#121d31"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="34" y="58" font-size="29" fill="#91ebd4" font-weight="700">IVECO LA · BC MET</text>
+<text x="34" y="109" font-size="42" fill="#fff" font-weight="700">Какой канал света?</text>
+<text x="34" y="150" font-size="27" fill="#d2e0ed">Сначала сторона и режим, потом FMI</text>
+<rect x="34" y="182" width="572" height="256" rx="15" fill="#28374d"/>
+<g font-size="28" fill="#ffd396" font-weight="700">
+<text x="243" y="228">Слева</text><text x="425" y="228">Справа</text>
+</g>
+<g fill="#fff" font-size="31">
+<text x="53" y="305">Ближний</text><text x="243" y="305">26D5C</text><text x="425" y="305">26D5D</text>
+<text x="53" y="387">Дальний</text><text x="243" y="387">26D5E</text><text x="425" y="387">26D5F</text>
+</g>
+<path d="M56 254H583M56 335H583" fill="none" stroke="#71819c" stroke-width="2"/>
+<rect x="34" y="465" width="572" height="165" rx="15" fill="#28374d"/>
+<g fill="#fff" font-size="27">
+<text x="54" y="523">FMI 05 · признак обрыва нагрузки</text>
+<text x="54" y="580">FMI 06 · защита выходного каскада</text>
+</g>
+<text x="34" y="698" font-size="27" fill="#91ebd4" font-weight="700">Карта кодов, не схема проводки</text>
+<text x="34" y="737" font-size="24" fill="#c6d5e4">ET-TN-440-24v32 · стр. 4</text>
+</g>
+</svg>
