@@ -269,6 +269,13 @@ test('station admission course keeps existing repairs and verification separate'
   assert.match(text,/проверить фактический статус/);
   assert.match(text,/не заменяет проверку СТО и график/);
   assert.match(text,/не гарантирует свободное время/);
+  const schedule=item.steps.find(s=>s.situation.includes('сегодня закрыто по графику'));
+  assert.ok(schedule);
+  const wrong=schedule.choices.find(c=>c.label.includes('в любое время суток'));
+  assert.ok(wrong);
+  assert.equal(wrong.recommended,false);
+  assert.match(wrong.feedback,/корректное московское время/);
+  assert.match(wrong.feedback,/закрытые дни не становятся рабочими/);
   for(const role of ['owner','driver','master','tow','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'station-admission-pause'),null);
 });
