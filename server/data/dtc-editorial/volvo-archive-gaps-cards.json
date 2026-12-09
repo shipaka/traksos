@@ -1,0 +1,1424 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID31 FMI3",
+      "expectedDescription": "Цилиндр диапазона: КЗ на питание.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=12",
+      "titleRu": "Цилиндр диапазона: КЗ на питание.",
+      "titleEn": "Range cylinder: short to supply",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 31 FMI 3; PV776-88946390 PDF p. 12",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр диапазона: КЗ на питание. Исходное отображение: MID 130 PID 31 FMI 3.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные ошибки, состояние соответствующего цилиндра диапазона или делителя, разъёмы, жгут и привод по точной схеме; не принуждать механизм к движению. Калибровка только в сервисе после проверки механики. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Range cylinder: short to supply. Original display: MID 130 PID 31 FMI 3.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Review related faults and inspect the range or splitter cylinder, connections, harness and actuator against the exact diagram. No forced movement; calibration only in workshop after mechanical assessment. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID31 FMI5",
+      "expectedDescription": "Цилиндр диапазона: обрыв.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=12",
+      "titleRu": "Цилиндр диапазона: обрыв.",
+      "titleEn": "Range cylinder: open circuit",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 31 FMI 5; PV776-88946390 PDF p. 12",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр диапазона: обрыв. Исходное отображение: MID 130 PID 31 FMI 5.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные ошибки, состояние соответствующего цилиндра диапазона или делителя, разъёмы, жгут и привод по точной схеме; не принуждать механизм к движению. Калибровка только в сервисе после проверки механики. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Range cylinder: open circuit. Original display: MID 130 PID 31 FMI 5.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Review related faults and inspect the range or splitter cylinder, connections, harness and actuator against the exact diagram. No forced movement; calibration only in workshop after mechanical assessment. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID31 FMI6",
+      "expectedDescription": "Цилиндр диапазона: КЗ на массу.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=12",
+      "titleRu": "Цилиндр диапазона: КЗ на массу.",
+      "titleEn": "Range cylinder: short to ground",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 31 FMI 6; PV776-88946390 PDF p. 12",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр диапазона: КЗ на массу. Исходное отображение: MID 130 PID 31 FMI 6.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные ошибки, состояние соответствующего цилиндра диапазона или делителя, разъёмы, жгут и привод по точной схеме; не принуждать механизм к движению. Калибровка только в сервисе после проверки механики. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Range cylinder: short to ground. Original display: MID 130 PID 31 FMI 6.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Review related faults and inspect the range or splitter cylinder, connections, harness and actuator against the exact diagram. No forced movement; calibration only in workshop after mechanical assessment. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID31 FMI13",
+      "expectedDescription": "Цилиндр диапазона: калибровка или NVRAM.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=12",
+      "titleRu": "Цилиндр диапазона: калибровка или NVRAM.",
+      "titleEn": "Range cylinder: calibration or NVRAM",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 31 FMI 13; PV776-88946390 PDF p. 12",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр диапазона: калибровка или NVRAM. Исходное отображение: MID 130 PID 31 FMI 13.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные ошибки, состояние соответствующего цилиндра диапазона или делителя, разъёмы, жгут и привод по точной схеме; не принуждать механизм к движению. Калибровка только в сервисе после проверки механики. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Range cylinder: calibration or NVRAM. Original display: MID 130 PID 31 FMI 13.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Review related faults and inspect the range or splitter cylinder, connections, harness and actuator against the exact diagram. No forced movement; calibration only in workshop after mechanical assessment. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID32 FMI3",
+      "expectedDescription": "Цилиндр делителя: КЗ на питание.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=13",
+      "titleRu": "Цилиндр делителя: КЗ на питание.",
+      "titleEn": "Splitter cylinder: short to supply",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 32 FMI 3; PV776-88946390 PDF p. 13",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр делителя: КЗ на питание. Исходное отображение: MID 130 PID 32 FMI 3.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные ошибки, состояние соответствующего цилиндра диапазона или делителя, разъёмы, жгут и привод по точной схеме; не принуждать механизм к движению. Калибровка только в сервисе после проверки механики. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter cylinder: short to supply. Original display: MID 130 PID 32 FMI 3.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Review related faults and inspect the range or splitter cylinder, connections, harness and actuator against the exact diagram. No forced movement; calibration only in workshop after mechanical assessment. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID32 FMI5",
+      "expectedDescription": "Цилиндр делителя: обрыв.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=13",
+      "titleRu": "Цилиндр делителя: обрыв.",
+      "titleEn": "Splitter cylinder: open circuit",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 32 FMI 5; PV776-88946390 PDF p. 13",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр делителя: обрыв. Исходное отображение: MID 130 PID 32 FMI 5.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные ошибки, состояние соответствующего цилиндра диапазона или делителя, разъёмы, жгут и привод по точной схеме; не принуждать механизм к движению. Калибровка только в сервисе после проверки механики. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter cylinder: open circuit. Original display: MID 130 PID 32 FMI 5.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Review related faults and inspect the range or splitter cylinder, connections, harness and actuator against the exact diagram. No forced movement; calibration only in workshop after mechanical assessment. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID32 FMI6",
+      "expectedDescription": "Цилиндр делителя: КЗ на массу.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=13",
+      "titleRu": "Цилиндр делителя: КЗ на массу.",
+      "titleEn": "Splitter cylinder: short to ground",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 32 FMI 6; PV776-88946390 PDF p. 13",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр делителя: КЗ на массу. Исходное отображение: MID 130 PID 32 FMI 6.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные ошибки, состояние соответствующего цилиндра диапазона или делителя, разъёмы, жгут и привод по точной схеме; не принуждать механизм к движению. Калибровка только в сервисе после проверки механики. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter cylinder: short to ground. Original display: MID 130 PID 32 FMI 6.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Review related faults and inspect the range or splitter cylinder, connections, harness and actuator against the exact diagram. No forced movement; calibration only in workshop after mechanical assessment. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID32 FMI13",
+      "expectedDescription": "Цилиндр делителя: калибровка или NVRAM.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=13",
+      "titleRu": "Цилиндр делителя: калибровка или NVRAM.",
+      "titleEn": "Splitter cylinder: calibration or NVRAM",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 32 FMI 13; PV776-88946390 PDF p. 13",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр делителя: калибровка или NVRAM. Исходное отображение: MID 130 PID 32 FMI 13.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные ошибки, состояние соответствующего цилиндра диапазона или делителя, разъёмы, жгут и привод по точной схеме; не принуждать механизм к движению. Калибровка только в сервисе после проверки механики. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter cylinder: calibration or NVRAM. Original display: MID 130 PID 32 FMI 13.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Review related faults and inspect the range or splitter cylinder, connections, harness and actuator against the exact diagram. No forced movement; calibration only in workshop after mechanical assessment. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID33 FMI2",
+      "expectedDescription": "Несогласованность прямого и инверсного сигналов положения сцепления.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=14",
+      "titleRu": "Несогласованность прямого и инверсного сигналов положения сцепления.",
+      "titleEn": "Direct and inverse clutch position signals inconsistent",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 33 FMI 2; PV776-88946390 PDF p. 14",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Несогласованность прямого и инверсного сигналов положения сцепления. Исходное отображение: MID 130 PID 33 FMI 2.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить прямой и инверсный сигналы положения сцепления, проверить питание, массу, жгут и состояние привода; калибровка только по применимой процедуре. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Direct and inverse clutch position signals inconsistent. Original display: MID 130 PID 33 FMI 2.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Compare direct and inverse clutch position readings; verify supply, ground, harness and actuator condition. Calibration only under applicable procedure. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID33 FMI3",
+      "expectedDescription": "Высокий сигнал положения сцепления.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=14",
+      "titleRu": "Высокий сигнал положения сцепления.",
+      "titleEn": "Clutch position high signal",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 33 FMI 3; PV776-88946390 PDF p. 14",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Высокий сигнал положения сцепления. Исходное отображение: MID 130 PID 33 FMI 3.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить прямой и инверсный сигналы положения сцепления, проверить питание, массу, жгут и состояние привода; калибровка только по применимой процедуре. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch position high signal. Original display: MID 130 PID 33 FMI 3.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Compare direct and inverse clutch position readings; verify supply, ground, harness and actuator condition. Calibration only under applicable procedure. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID33 FMI5",
+      "expectedDescription": "Обрыв сигнала или массы датчика сцепления.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=14",
+      "titleRu": "Обрыв сигнала или массы датчика сцепления.",
+      "titleEn": "Clutch sensor signal or ground open",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 33 FMI 5; PV776-88946390 PDF p. 14",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Обрыв сигнала или массы датчика сцепления. Исходное отображение: MID 130 PID 33 FMI 5.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить прямой и инверсный сигналы положения сцепления, проверить питание, массу, жгут и состояние привода; калибровка только по применимой процедуре. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch sensor signal or ground open. Original display: MID 130 PID 33 FMI 5.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Compare direct and inverse clutch position readings; verify supply, ground, harness and actuator condition. Calibration only under applicable procedure. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID33 FMI12",
+      "expectedDescription": "Оба сигнала датчика сцепления ниже нормы.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=15",
+      "titleRu": "Оба сигнала датчика сцепления ниже нормы.",
+      "titleEn": "Both clutch sensor signals low",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 33 FMI 12; PV776-88946390 PDF p. 15",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Оба сигнала датчика сцепления ниже нормы. Исходное отображение: MID 130 PID 33 FMI 12.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить прямой и инверсный сигналы положения сцепления, проверить питание, массу, жгут и состояние привода; калибровка только по применимой процедуре. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Both clutch sensor signals low. Original display: MID 130 PID 33 FMI 12.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Compare direct and inverse clutch position readings; verify supply, ground, harness and actuator condition. Calibration only under applicable procedure. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID33 FMI13",
+      "expectedDescription": "Калибровка датчика сцепления или NVRAM.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=15",
+      "titleRu": "Калибровка датчика сцепления или NVRAM.",
+      "titleEn": "Clutch sensor calibration or NVRAM",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 33 FMI 13; PV776-88946390 PDF p. 15",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Калибровка датчика сцепления или NVRAM. Исходное отображение: MID 130 PID 33 FMI 13.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить прямой и инверсный сигналы положения сцепления, проверить питание, массу, жгут и состояние привода; калибровка только по применимой процедуре. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch sensor calibration or NVRAM. Original display: MID 130 PID 33 FMI 13.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Compare direct and inverse clutch position readings; verify supply, ground, harness and actuator condition. Calibration only under applicable procedure. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID36 FMI0",
+      "expectedDescription": "Износ сцепления достиг порога обслуживания.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=16",
+      "titleRu": "Износ сцепления достиг порога обслуживания.",
+      "titleEn": "Clutch wear reaches service threshold",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 36 FMI 0; PV776-88946390 PDF p. 16",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Износ сцепления достиг порога обслуживания. Исходное отображение: MID 130 PID 36 FMI 0.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить фактический износ и историю калибровок. Не сбрасывать значение износа без ремонта. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch wear reaches service threshold. Original display: MID 130 PID 36 FMI 0.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify actual wear and calibration history. Do not reset wear value without repair. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID37 FMI0",
+      "expectedDescription": "Давление воздуха КПП выше 10 бар.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=16",
+      "titleRu": "Давление воздуха КПП выше 10 бар.",
+      "titleEn": "Gearbox air pressure above 10 bar (archive DTC condition)",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 37 FMI 0; PV776-88946390 PDF p. 16",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Давление воздуха КПП выше 10 бар. Исходное отображение: MID 130 PID 37 FMI 0.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить герметичность и подачу воздуха КПП, достоверность показаний датчика и связанные коды; при нарушении давления не эксплуатировать машину. Числа из исходного DTC — пороги регистрации, не рабочие нормы. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Gearbox air pressure above 10 bar (archive DTC condition). Original display: MID 130 PID 37 FMI 0.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify air supply, leakage, pressure reading plausibility and associated DTCs; discontinue operation if pressure unsafe. Original DTC numbers are detection thresholds, not operating limits. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID37 FMI1",
+      "expectedDescription": "Давление воздуха КПП ниже 5 бар.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=16",
+      "titleRu": "Давление воздуха КПП ниже 5 бар.",
+      "titleEn": "Gearbox air pressure below 5 bar (archive DTC condition)",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 37 FMI 1; PV776-88946390 PDF p. 16",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Давление воздуха КПП ниже 5 бар. Исходное отображение: MID 130 PID 37 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить герметичность и подачу воздуха КПП, достоверность показаний датчика и связанные коды; при нарушении давления не эксплуатировать машину. Числа из исходного DTC — пороги регистрации, не рабочие нормы. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Gearbox air pressure below 5 bar (archive DTC condition). Original display: MID 130 PID 37 FMI 1.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify air supply, leakage, pressure reading plausibility and associated DTCs; discontinue operation if pressure unsafe. Original DTC numbers are detection thresholds, not operating limits. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID37 FMI3",
+      "expectedDescription": "Высокий сигнал датчика давления КПП.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=16",
+      "titleRu": "Высокий сигнал датчика давления КПП.",
+      "titleEn": "Gearbox pressure sensor high signal",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 37 FMI 3; PV776-88946390 PDF p. 16",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Высокий сигнал датчика давления КПП. Исходное отображение: MID 130 PID 37 FMI 3.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить герметичность и подачу воздуха КПП, достоверность показаний датчика и связанные коды; при нарушении давления не эксплуатировать машину. Числа из исходного DTC — пороги регистрации, не рабочие нормы. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Gearbox pressure sensor high signal. Original display: MID 130 PID 37 FMI 3.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify air supply, leakage, pressure reading plausibility and associated DTCs; discontinue operation if pressure unsafe. Original DTC numbers are detection thresholds, not operating limits. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID37 FMI5",
+      "expectedDescription": "Низкий сигнал датчика давления КПП.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=16",
+      "titleRu": "Низкий сигнал датчика давления КПП.",
+      "titleEn": "Gearbox pressure sensor low signal",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 37 FMI 5; PV776-88946390 PDF p. 16",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Низкий сигнал датчика давления КПП. Исходное отображение: MID 130 PID 37 FMI 5.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить герметичность и подачу воздуха КПП, достоверность показаний датчика и связанные коды; при нарушении давления не эксплуатировать машину. Числа из исходного DTC — пороги регистрации, не рабочие нормы. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Gearbox pressure sensor low signal. Original display: MID 130 PID 37 FMI 5.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify air supply, leakage, pressure reading plausibility and associated DTCs; discontinue operation if pressure unsafe. Original DTC numbers are detection thresholds, not operating limits. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID65 FMI14",
+      "expectedDescription": "Выбор передачи без предварительного нажатия рабочего тормоза.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=16",
+      "titleRu": "Выбор передачи без предварительного нажатия рабочего тормоза.",
+      "titleEn": "Gear selection without prior service brake application",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 65 FMI 14; PV776-88946390 PDF p. 16",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Выбор передачи без предварительного нажатия рабочего тормоза. Исходное отображение: MID 130 PID 65 FMI 14.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить штатные сигналы тормоза и условия разрешения выбора передачи. Не обходить блокировки; не воспроизводить неисправность на дороге. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Gear selection without prior service brake application. Original display: MID 130 PID 65 FMI 14.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify approved brake signals and conditions for gear selection. Do not bypass interlocks or reproduce fault on road. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID158 FMI0",
+      "expectedDescription": "Питание TCM выше 19 В, только система 12 В.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=17",
+      "titleRu": "Питание TCM выше 19 В, только система 12 В.",
+      "titleEn": "TCM supply above 19 V, 12 V system only (archive DTC condition)",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 158 FMI 0; PV776-88946390 PDF p. 17",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Питание TCM выше 19 В, только система 12 В. Исходное отображение: MID 130 PID 158 FMI 0.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить питание и массу блока по схеме именно 12-вольтовой версии. Архивные пороги DTC не являются нормами, не применять к европейской 24-вольтовой системе. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "TCM supply above 19 V, 12 V system only (archive DTC condition). Original display: MID 130 PID 158 FMI 0.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify ECU supply and ground against exact 12 V variant diagram. Archived DTC thresholds are not operating limits; do not apply to European 24 V system. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID158 FMI1",
+      "expectedDescription": "Питание TCM ниже 9 В после 5 с работы двигателя, только система 12 В.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=17",
+      "titleRu": "Питание TCM ниже 9 В после 5 с работы двигателя, только система 12 В.",
+      "titleEn": "TCM supply below 9 V after 5 s engine operation, 12 V system only (archive DTC condition)",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 158 FMI 1; PV776-88946390 PDF p. 17",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Питание TCM ниже 9 В после 5 с работы двигателя, только система 12 В. Исходное отображение: MID 130 PID 158 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить питание и массу блока по схеме именно 12-вольтовой версии. Архивные пороги DTC не являются нормами, не применять к европейской 24-вольтовой системе. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "TCM supply below 9 V after 5 s engine operation, 12 V system only (archive DTC condition). Original display: MID 130 PID 158 FMI 1.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify ECU supply and ground against exact 12 V variant diagram. Archived DTC thresholds are not operating limits; do not apply to European 24 V system. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 PID160 FMI1",
+      "expectedDescription": "Несогласованные обороты главного и промежуточного валов и скорость автомобиля.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=18",
+      "titleRu": "Несогласованные обороты главного и промежуточного валов и скорость автомобиля.",
+      "titleEn": "Main and countershaft speed inconsistent with vehicle speed",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 PID 160 FMI 1; PV776-88946390 PDF p. 18",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Несогласованные обороты главного и промежуточного валов и скорость автомобиля. Исходное отображение: MID 130 PID 160 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить сохранённые показания главного и промежуточного валов и скорости автомобиля; подтвердить поколение КПП и датчиков, не менять детали без локализации причины. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Main and countershaft speed inconsistent with vehicle speed. Original display: MID 130 PID 160 FMI 1.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Compare recorded mainshaft, countershaft and vehicle speed readings; confirm gearbox and sensor generation before replacing components. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_2009_NA",
+      "code": "MID130 SID231 FMI2",
+      "expectedDescription": "Не работает обмен по CAN 2, заголовок источника MID 130, не MID 223.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=61",
+      "titleRu": "Не работает обмен по CAN 2, заголовок источника MID 130, не MID 223.",
+      "titleEn": "CAN 2 communication failed; original header MID 130, not MID 223",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_ISHIFT_2009_NA / MID 130 SID 231 FMI 2; PV776-88946390 PDF p. 61",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_ISHIFT_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Не работает обмен по CAN 2, заголовок источника MID 130, не MID 223. Исходное отображение: MID 130 SID 231 FMI 2.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить полный отчёт; проверить указанный источник сообщения, питание и массу блоков, разъёмы и соответствующую сеть. Не смешивать J1939 и J1587. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_ISHIFT_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "CAN 2 communication failed; original header MID 130, not MID 223. Original display: MID 130 SID 231 FMI 2.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain full report; verify named message source, controller power and ground, connectors and correct network. Do not mix J1939 and J1587. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 PSID9 FMI12",
+      "expectedDescription": "Недостоверное положение селектора.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=58",
+      "titleRu": "Недостоверное положение селектора.",
+      "titleEn": "Selector position invalid",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 PSID 9 FMI 12; PV776-88946390 PDF p. 58",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверное положение селектора. Исходное отображение: MID 223 PSID 9 FMI 12.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить фактическое положение селектора с показаниями TCM, проверить разъёмы и связанные сетевые ошибки. Не принуждать включение передачи. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Selector position invalid. Original display: MID 223 PSID 9 FMI 12.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Compare actual selector position with TCM readings; check connectors and network faults. Do not force gear engagement. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 PSID36 FMI7",
+      "expectedDescription": "Реле питания не отпускает.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=58",
+      "titleRu": "Реле питания не отпускает.",
+      "titleEn": "Power relay fails to release",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 PSID 36 FMI 7; PV776-88946390 PDF p. 58",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Реле питания не отпускает. Исходное отображение: MID 223 PSID 36 FMI 7.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить цепь питания селектора, реле и сигналы зажигания по подтверждённой схеме. Обозначение контакта в архиве не является универсальной распиновкой; не перемыкать выводы. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Power relay fails to release. Original display: MID 223 PSID 36 FMI 7.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify selector supply, relay and ignition signals against confirmed diagram. Archived terminal label is not a universal pinout; do not bridge terminals. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 PSID36 FMI12",
+      "expectedDescription": "Нет напряжения на контакте 1.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=58",
+      "titleRu": "Нет напряжения на контакте 1.",
+      "titleEn": "No voltage at terminal 1 (archive wording)",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 PSID 36 FMI 12; PV776-88946390 PDF p. 58",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Нет напряжения на контакте 1. Исходное отображение: MID 223 PSID 36 FMI 12.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить цепь питания селектора, реле и сигналы зажигания по подтверждённой схеме. Обозначение контакта в архиве не является универсальной распиновкой; не перемыкать выводы. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "No voltage at terminal 1 (archive wording). Original display: MID 223 PSID 36 FMI 12.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify selector supply, relay and ignition signals against confirmed diagram. Archived terminal label is not a universal pinout; do not bridge terminals. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 PSID42 FMI2",
+      "expectedDescription": "Расходятся проводной и сетевой сигналы зажигания.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=59",
+      "titleRu": "Расходятся проводной и сетевой сигналы зажигания.",
+      "titleEn": "Wired and network ignition signals disagree",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 PSID 42 FMI 2; PV776-88946390 PDF p. 59",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Расходятся проводной и сетевой сигналы зажигания. Исходное отображение: MID 223 PSID 42 FMI 2.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить цепь питания селектора, реле и сигналы зажигания по подтверждённой схеме. Обозначение контакта в архиве не является универсальной распиновкой; не перемыкать выводы. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Wired and network ignition signals disagree. Original display: MID 223 PSID 42 FMI 2.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify selector supply, relay and ignition signals against confirmed diagram. Archived terminal label is not a universal pinout; do not bridge terminals. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 PSID200 FMI9",
+      "expectedDescription": "Нет сообщений ECM.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=59",
+      "titleRu": "Нет сообщений ECM.",
+      "titleEn": "ECM messages absent",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 PSID 200 FMI 9; PV776-88946390 PDF p. 59",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Нет сообщений ECM. Исходное отображение: MID 223 PSID 200 FMI 9.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить полный отчёт; проверить указанный источник сообщения, питание и массу блоков, разъёмы и соответствующую сеть. Не смешивать J1939 и J1587. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "ECM messages absent. Original display: MID 223 PSID 200 FMI 9.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain full report; verify named message source, controller power and ground, connectors and correct network. Do not mix J1939 and J1587. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 PSID201 FMI9",
+      "expectedDescription": "Нет сообщений VECU.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=60",
+      "titleRu": "Нет сообщений VECU.",
+      "titleEn": "VECU messages absent",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 PSID 201 FMI 9; PV776-88946390 PDF p. 60",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Нет сообщений VECU. Исходное отображение: MID 223 PSID 201 FMI 9.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить полный отчёт; проверить указанный источник сообщения, питание и массу блоков, разъёмы и соответствующую сеть. Не смешивать J1939 и J1587. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "VECU messages absent. Original display: MID 223 PSID 201 FMI 9.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain full report; verify named message source, controller power and ground, connectors and correct network. Do not mix J1939 and J1587. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 PSID205 FMI9",
+      "expectedDescription": "Нет сообщений TCM.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=60",
+      "titleRu": "Нет сообщений TCM.",
+      "titleEn": "TCM messages absent",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 PSID 205 FMI 9; PV776-88946390 PDF p. 60",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Нет сообщений TCM. Исходное отображение: MID 223 PSID 205 FMI 9.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить полный отчёт; проверить указанный источник сообщения, питание и массу блоков, разъёмы и соответствующую сеть. Не смешивать J1939 и J1587. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "TCM messages absent. Original display: MID 223 PSID 205 FMI 9.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain full report; verify named message source, controller power and ground, connectors and correct network. Do not mix J1939 and J1587. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 PSID214 FMI9",
+      "expectedDescription": "Нет сообщений BBM.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=60",
+      "titleRu": "Нет сообщений BBM.",
+      "titleEn": "BBM messages absent",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 PSID 214 FMI 9; PV776-88946390 PDF p. 60",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Нет сообщений BBM. Исходное отображение: MID 223 PSID 214 FMI 9.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить полный отчёт; проверить указанный источник сообщения, питание и массу блоков, разъёмы и соответствующую сеть. Не смешивать J1939 и J1587. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "BBM messages absent. Original display: MID 223 PSID 214 FMI 9.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain full report; verify named message source, controller power and ground, connectors and correct network. Do not mix J1939 and J1587. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 SID240 FMI2",
+      "expectedDescription": "Ошибка программной памяти или блок не запрограммирован.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=61",
+      "titleRu": "Ошибка программной памяти или блок не запрограммирован.",
+      "titleEn": "Program memory fault or ECU not programmed",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 SID 240 FMI 2; PV776-88946390 PDF p. 61",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Ошибка программной памяти или блок не запрограммирован. Исходное отображение: MID 223 SID 240 FMI 2.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить отчёт, проверить питание, массу, идентификаторы ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Program memory fault or ECU not programmed. Original display: MID 223 SID 240 FMI 2.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain report; verify supply, ground, software identity and related faults. Programming or replacement only after confirmation with approved tool. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 SID250 FMI9",
+      "expectedDescription": "Нарушена связь J1587.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=61",
+      "titleRu": "Нарушена связь J1587.",
+      "titleEn": "J1587 communication disrupted",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 SID 250 FMI 9; PV776-88946390 PDF p. 61",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Нарушена связь J1587. Исходное отображение: MID 223 SID 250 FMI 9.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить полный отчёт; проверить указанный источник сообщения, питание и массу блоков, разъёмы и соответствующую сеть. Не смешивать J1939 и J1587. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "J1587 communication disrupted. Original display: MID 223 SID 250 FMI 9.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain full report; verify named message source, controller power and ground, connectors and correct network. Do not mix J1939 and J1587. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 SID253 FMI2",
+      "expectedDescription": "Ошибка EEPROM калибровок.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=62",
+      "titleRu": "Ошибка EEPROM калибровок.",
+      "titleEn": "Calibration EEPROM fault",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 SID 253 FMI 2; PV776-88946390 PDF p. 62",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Ошибка EEPROM калибровок. Исходное отображение: MID 223 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить отчёт, проверить питание, массу, идентификаторы ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Calibration EEPROM fault. Original display: MID 223 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain report; verify supply, ground, software identity and related faults. Programming or replacement only after confirmation with approved tool. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "SELECTOR",
+      "variant": "VOLVO_SELECTOR_2009_NA",
+      "code": "MID223 SID254 FMI12",
+      "expectedDescription": "Внутренний аппаратный сбой селектора.",
+      "sourceUrl": "https://class8truckparts.com/media/file/Volvo_Truck_Transmission_MID_130-223_DTC_Guide.pdf#page=62",
+      "titleRu": "Внутренний аппаратный сбой селектора.",
+      "titleEn": "Internal selector hardware fault",
+      "editorial": {
+        "sourceLocator": "VolvoDafAutocomReference.kt / VOLVO_SELECTOR_2009_NA / MID 223 SID 254 FMI 12; PV776-88946390 PDF p. 62",
+        "ru": {
+          "scope": "Volvo NA PV776-88946390, 10.2009; VOLVO_SELECTOR_2009_NA. Не переносить на другие поколения, 12 В не эквивалентны 24 В. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Внутренний аппаратный сбой селектора. Исходное отображение: MID 223 SID 254 FMI 12.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить отчёт, проверить питание, массу, идентификаторы ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo NA PV776-88946390, 2009-10; VOLVO_SELECTOR_2009_NA. Do not apply to other generations; 12 V is not equivalent to 24 V. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Internal selector hardware fault. Original display: MID 223 SID 254 FMI 12.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Retain report; verify supply, ground, software identity and related faults. Programming or replacement only after confirmation with approved tool. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "EGR",
+      "variant": "VOLVO_EGR_RD20008",
+      "code": "P0402-00",
+      "expectedDescription": "Избыточный расчётный поток EGR; проверить систему перепада давления и клапан.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2020/MC-10180430-0001.pdf",
+      "titleRu": "Избыточный расчётный поток EGR; проверить систему перепада давления и клапан.",
+      "titleEn": "Excess calculated EGR flow; inspect differential pressure system and valve",
+      "editorial": {
+        "sourceLocator": "VolvoServiceRepair.kt / VOLVO_EGR_RD20008 / P0402-00; RD20-008; p. 3",
+        "ru": {
+          "scope": "Северная Америка US13–US20; обновлённый разъём D13 только по данному бюллетеню. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Избыточный расчётный поток EGR; проверить систему перепада давления и клапан. Исходное отображение: P0402-00.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить разъём, жгут, герметичность наддува, клапан EGR и отверстия Вентури. Не смешивать ревизии разъёма; модернизация только по применимому комплекту и подтверждённой схеме. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "North America US13–US20; updated D13 connector only within bulletin scope. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Excess calculated EGR flow; inspect differential pressure system and valve. Original display: P0402-00.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Inspect connector, harness, boost sealing, EGR valve and Venturi passages. Do not mix connector revisions; modification only with applicable kit and confirmed diagram. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "ACM",
+      "variant": "VOLVO_DEF_RD21038",
+      "code": "P20E8-92",
+      "expectedDescription": "Недостаточное давление реагента DEF, нарушение производительности.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10199739-0001.pdf",
+      "titleRu": "Недостаточное давление реагента DEF, нарушение производительности.",
+      "titleEn": "DEF pressure too low; performance fault",
+      "editorial": {
+        "sourceLocator": "VolvoServiceRepair.kt / VOLVO_DEF_RD21038 / P20E8-92; RD21-038; p. 3",
+        "ru": {
+          "scope": "Северная Америка US13–US21; не универсальная процедура SCR Euro 6. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостаточное давление реагента DEF, нарушение производительности. Исходное отображение: P20E8-92.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить уровень и качество DEF, видимые утечки и кристаллы, вентиляцию бака, фильтр, сетку насоса и контур нагрева. Не отключать SCR; насос менять после локализации причины. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "North America US13–US21; not a universal Euro 6 SCR procedure. Original source, rights and fitment not independently reviewed.",
+          "meaning": "DEF pressure too low; performance fault. Original display: P20E8-92.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Inspect DEF level and quality, visible leaks and crystals, tank vent, filter, pump strainer and heating circuit. Do not disable SCR; replace pump only after diagnosis. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "ACM",
+      "variant": "VOLVO_EGT_RD17026",
+      "code": "P242B-64",
+      "expectedDescription": "Недостоверный сигнал датчика температуры выхлопа, ряд 1, датчик 3.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2020/MC-10173497-0001.pdf",
+      "titleRu": "Недостоверный сигнал датчика температуры выхлопа, ряд 1, датчик 3.",
+      "titleEn": "Exhaust temperature sensor 3 bank 1 signal implausible",
+      "editorial": {
+        "sourceLocator": "VolvoServiceRepair.kt / VOLVO_EGT_RD17026 / P242B-64; RD17-026; p. 3",
+        "ru": {
+          "scope": "Северная Америка US13–US20; сверить установку и номер EGT. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверный сигнал датчика температуры выхлопа, ряд 1, датчик 3. Исходное отображение: P242B-64.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. На остывшем выпуске проверить негерметичность, установку датчиков, жгут и контакты. Сопоставить показания EGT при одинаковом тепловом состоянии; не запускать принудительную регенерацию при недостоверном сигнале. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "North America US13–US20; confirm EGT installation and part number. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Exhaust temperature sensor 3 bank 1 signal implausible. Original display: P242B-64.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. When exhaust is cool, inspect leaks, sensor installation, harness and connectors. Compare EGT readings under comparable thermal conditions; no forced regeneration with implausible signal. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "EMS",
+      "variant": "VOLVO_EPRV_RD24041",
+      "code": "P009B-13",
+      "expectedDescription": "Обрыв электрической цепи клапана регулирования давления топлива EPRV.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012131-0001.pdf",
+      "titleRu": "Обрыв электрической цепи клапана регулирования давления топлива EPRV.",
+      "titleEn": "EPRV fuel pressure regulator valve electrical circuit open",
+      "editorial": {
+        "sourceLocator": "VolvoServiceRepair.kt / VOLVO_EPRV_RD24041 / P009B-13; RD24-041",
+        "ru": {
+          "scope": "D11/D13 US17–US19, выпуск 14.11.2016–04.05.2020; североамериканская конфигурация. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Обрыв электрической цепи клапана регулирования давления топлива EPRV. Исходное отображение: P009B-13.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить разъём и проводку EPRV по схеме двигателя. Сервису сверить VIN и применимость согласованного изменения аппаратной части и ПО. Не отключать клапан самостоятельно и не разбирать топливную систему под давлением. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "D11/D13 US17–US19, production 2016-11-14 to 2020-05-04; North American configuration. Original source, rights and fitment not independently reviewed.",
+          "meaning": "EPRV fuel pressure regulator valve electrical circuit open. Original display: P009B-13.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Inspect EPRV connector and harness against engine diagram. Workshop to verify VIN and applicability of approved hardware/software change. Do not disable valve or open pressurized fuel system. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "ACM",
+      "variant": "VOLVO_US17_US20",
+      "code": "P207F-00",
+      "expectedDescription": "Контроль качества реагента DEF.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2020/MC-10173471-0001.pdf",
+      "titleRu": "Контроль качества реагента DEF.",
+      "titleEn": "DEF quality monitoring",
+      "editorial": {
+        "sourceLocator": "TruckBulletinCatalog.kt / VOLVO_US17_US20 / P207F-00; RD18-037; pp. 3–4",
+        "ru": {
+          "scope": "Северная Америка US17–US20; отдельный сценарий совместных P207F-00 и P20EE-00. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Контроль качества реагента DEF. Исходное отображение: P207F-00.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить качество и дозирование DEF, фильтрацию, NOx, DPF и SCR. Сверить наличие обоих активных кодов и применимость бюллетеня; один код не требует замены обоих датчиков. Не отключать SCR. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "North America US17–US20; separate combined P207F-00 and P20EE-00 scenario. Original source, rights and fitment not independently reviewed.",
+          "meaning": "DEF quality monitoring. Original display: P207F-00.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Inspect DEF quality and dosing, filtration, NOx, DPF and SCR. Confirm both active codes and bulletin applicability; one code does not require replacing both sensors. Do not disable SCR. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "ACM",
+      "variant": "VOLVO_US17_US20",
+      "code": "P20EE-00",
+      "expectedDescription": "Недостаточная эффективность снижения NOx катализатором SCR, ряд 1.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2020/MC-10173471-0001.pdf",
+      "titleRu": "Недостаточная эффективность снижения NOx катализатором SCR, ряд 1.",
+      "titleEn": "SCR catalyst NOx reduction efficiency low, bank 1",
+      "editorial": {
+        "sourceLocator": "TruckBulletinCatalog.kt / VOLVO_US17_US20 / P20EE-00; RD18-037; pp. 3–4",
+        "ru": {
+          "scope": "Северная Америка US17–US20; отдельный сценарий совместных P207F-00 и P20EE-00. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостаточная эффективность снижения NOx катализатором SCR, ряд 1. Исходное отображение: P20EE-00.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить качество и дозирование DEF, фильтрацию, NOx, DPF и SCR. Сверить наличие обоих активных кодов и применимость бюллетеня; один код не требует замены обоих датчиков. Не отключать SCR. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "North America US17–US20; separate combined P207F-00 and P20EE-00 scenario. Original source, rights and fitment not independently reviewed.",
+          "meaning": "SCR catalyst NOx reduction efficiency low, bank 1. Original display: P20EE-00.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Inspect DEF quality and dosing, filtration, NOx, DPF and SCR. Confirm both active codes and bulletin applicability; one code does not require replacing both sensors. Do not disable SCR. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_CD",
+      "code": "MID130 PID160 FMI1",
+      "expectedDescription": "Несогласованные частоты вращения главного и промежуточного валов и скорость автомобиля; возможна несовместимость компонентов C/D.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10110240-9999.pdf",
+      "titleRu": "Несогласованные частоты вращения главного и промежуточного валов и скорость автомобиля; возможна несовместимость компонентов C/D.",
+      "titleEn": "Mainshaft, countershaft and vehicle speeds disagree; possible C/D component incompatibility",
+      "editorial": {
+        "sourceLocator": "TruckBulletinCatalog.kt / VOLVO_ISHIFT_CD / MID 130 PID 160 FMI 1; 431-001 (2016)",
+        "ru": {
+          "scope": "Североамериканский бюллетень I-Shift C/D 431-001, 11.2016; проверить сочетание поколений компонентов. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Несогласованные частоты вращения главного и промежуточного валов и скорость автомобиля; возможна несовместимость компонентов C/D. Исходное отображение: MID 130 PID 160 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить показания скоростей и номера установленных компонентов, проверить совместимость поколений C/D по бюллетеню. Не воспроизводить неисправность в движении. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "North American I-Shift C/D bulletin 431-001, 2016-11; confirm component generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Mainshaft, countershaft and vehicle speeds disagree; possible C/D component incompatibility. Original display: MID 130 PID 160 FMI 1.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Compare recorded speed readings and installed component identifiers, verify C/D compatibility against bulletin. Do not reproduce fault while driving. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-archive-gaps.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_CD",
+      "code": "MID130 PID160 FMI2",
+      "expectedDescription": "Датчик сообщает неверное направление движения; в бюллетене рассматривается несовместимость поколений датчика.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10110240-9999.pdf",
+      "titleRu": "Датчик сообщает неверное направление движения; в бюллетене рассматривается несовместимость поколений датчика.",
+      "titleEn": "Sensor reports wrong direction of travel; possible sensor generation incompatibility",
+      "editorial": {
+        "sourceLocator": "TruckBulletinCatalog.kt / VOLVO_ISHIFT_CD / MID 130 PID 160 FMI 2; 431-001 (2016)",
+        "ru": {
+          "scope": "Североамериканский бюллетень I-Shift C/D 431-001, 11.2016; проверить сочетание поколений компонентов. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Датчик сообщает неверное направление движения; в бюллетене рассматривается несовместимость поколений датчика. Исходное отображение: MID 130 PID 160 FMI 2.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и исполнение, сохранить исходный DTC и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить идентификацию датчика, соответствие поколению C/D и сохранённые данные направления движения. Не менять деталь до подтверждения совместимости; при непредсказуемом движении прекратить эксплуатацию. Не менять деталь по одному коду; непроверенные пины, измерения и нормативы не перенесены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "North American I-Shift C/D bulletin 431-001, 2016-11; confirm component generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Sensor reports wrong direction of travel; possible sensor generation incompatibility. Original display: MID 130 PID 160 FMI 2.",
+          "location": null,
+          "checks": "Confirm installed ECU and configuration, retain original DTC and freeze frame. Secure vehicle and prevent unintended actuation. Verify sensor identity, C/D generation compatibility and recorded direction data. Do not replace before confirming compatibility; discontinue use if movement unpredictable. Do not replace a component solely from one code; unverified pinouts, measurements and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-archive-gaps.svg — functional index, not a wiring diagram."
+        }
+      }
+    }
+  ]
+}
