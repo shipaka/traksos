@@ -64,7 +64,9 @@ test('live dispatch eligibility is rechecked at call acceptance, bid submission 
     await t.db.query("update users set roles='{master}' where id=$1",[a.id]);
     ok(await t.api('POST','/api/orders/'+manual+'/cancel',{reason:'Учебная отмена'},client.token));
 
-    const automatic=await order(true);
+    // Exercise compatibility for an explicitly seeded legacy non-SOS row.
+    const automatic=await order();
+    await t.db.query('update orders set auto_pick=true where id=$1',[automatic]);
     ok(await offer(automatic,a));ok(await offer(automatic,b));
     const aBid=await bid(automatic,a);
     await t.db.query("update users set status='blocked' where id=$1",[a.id]);
