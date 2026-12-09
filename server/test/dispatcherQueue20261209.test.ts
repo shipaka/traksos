@@ -33,12 +33,14 @@ test('admin HTTP/PG: independent unresolved preview survives over 250 unrelated 
   try{
     const admin=await t.login('+79990000001');
     const client=await t.login('+79996663401');
-    await t.db.query("insert into orders(client_id,created_by,service,status,created_at) select $1,$1,'electric','searching',now()-interval '2 hours' from generate_series(1,251)",[client.id]);
-    const wanted=await t.db.query<{id:string}>("insert into orders(client_id,created_by,service,status,created_at) select $1,$1,'electric','no_performer',now()-interval '1 hour' from generate_series(1,7) returning id",[client.id]);
+    const fixtureNow=t.clock.now();
+    await t.db.query("insert into orders(client_id,created_by,service,status,created_at) select $1,$1,'electric','searching',$2::timestamptz-interval '2 hours' from generate_series(1,251)",[client.id,fixtureNow]);
+    const wanted=await t.db.query<{id:string}>("insert into orders(client_id,created_by,service,status,created_at) select $1,$1,'electric','no_performer',$2::timestamptz-interval '1 hour' from generate_series(1,7) returning id",[client.id,fixtureNow]);
     await t.db.query("insert into order_ops_reviews(order_id,state,note,reviewed_by) values($1,'resolved','fixture',$2)",[wanted[0].id,admin.id]);
     const result=ok(await t.api('GET',DEMAND_PATH,undefined,admin.token));
     assert.equal(result.waitMinutes,10);
     assert.equal(result.incidents.length,250);
+    assert.ok(result.incidents.every((r:any)=>r.status==='searching'),'ordinary incidents must occupy the capped list, not the independent preview');
     assert.equal(result.unresolvedNoPerformer.total,6);
     assert.equal(result.unresolvedNoPerformer.items.length,5);
     assert.ok(result.unresolvedNoPerformer.items.every((r:any)=>r.id!==wanted[0].id&&r.status==='no_performer'));
