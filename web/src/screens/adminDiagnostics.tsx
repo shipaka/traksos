@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { AdminOperationIncidents } from './adminOperationIncidents.tsx';
-import { diagnosticsQuery, diagnosticCsvCell, type DiagnosticFilters }
+import { diagnosticsQuery, diagnosticCsvCell, parseDiagnosticRows, type DiagnosticFilters }
   from './adminDiagnosticsFilters20261124.ts';
 
 type Entry = { request_id: string; occurred_at: string; category: string; method: string; path: string; status: number; code: string };
@@ -18,11 +18,14 @@ export function AdminDiagnostics() {
   const [result, setResult] = useState<Result|null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [appliedKey,setAppliedKey]=useState('');
   const generation = useRef(0);
   const filters: DiagnosticFilters = {category,status,since,until,requestId};
   const filterKey = JSON.stringify(filters);
   const loaded = !!result && result.filterKey === filterKey && result.ownerId === me?.id;
   const rows = loaded && result ? result.rows : [];
+  const changed=!!appliedKey&&appliedKey!==filterKey;
+  const visibleError=changed?'':error;
 
   useEffect(() => {
     // Admin journal entries must never linger on a different authenticated
@@ -30,14 +33,14 @@ export function AdminDiagnostics() {
     generation.current++;
     setResult(null);
     setLoading(false);
-    setError('');
+    setError('');setAppliedKey('');
     return () => { generation.current++; };
   }, [me?.id]);
 
   const load = async () => {
     const ticket = ++generation.current;
     const ownerId = me?.id;
-    setError('');
+    setError('');setAppliedKey(filterKey);
     let query: string;
     try {
       query = diagnosticsQuery(filters);
@@ -50,10 +53,10 @@ export function AdminDiagnostics() {
     setLoading(true);
     setResult(null);
     try {
-      const payload = await get<{rows:Entry[]}>('/api/admin/diagnostics?' + query);
+      const payload = await get<unknown>('/api/admin/diagnostics?' + query);
       if (ticket !== generation.current || ownerId !== me?.id) return;
-      if (!Array.isArray(payload.rows)) throw new Error('Сервер вернул некорректный формат журнала');
-      setResult({ownerId:ownerId??'',filterKey,rows:payload.rows,fetchedAt:new Date().toISOString()});
+      const verified=parseDiagnosticRows(payload);
+      setResult({ownerId:ownerId??'',filterKey,rows:verified,fetchedAt:new Date().toISOString()});
     } catch (reason) {
       if (ticket === generation.current && ownerId === me?.id)
         setError(reason instanceof Error ? reason.message : 'Не удалось загрузить журнал');
@@ -87,10 +90,9 @@ export function AdminDiagnostics() {
       <button type="button" className="btn" disabled={loading} onClick={() => void load()}>{loading?'Загружаем…':'Показать ошибки'}</button>
       <button type="button" className="btn ghost" disabled={!loaded || loading || !rows.length} onClick={download}>Скачать CSV</button>
     </div>
-    {error && <div className="banner warn" role="alert">{error}</div>}
-    {!loaded && !loading && !error && <p className="note">Выберите фильтры и нажмите «Показать ошибки».</p>}
-    {!loaded && !loading && !!result && result.filterKey !== filterKey &&
-      <p className="note">Фильтры изменены. Обновите выдачу перед просмотром и выгрузкой.</p>}
+    {visibleError && <div className="banner warn" role="alert">{visibleError} <button type="button" className="btn ghost small" disabled={loading} onClick={()=>void load()}>Повторить запрос</button></div>}
+    {!loaded && !loading && !visibleError && !changed && <p className="note">Выберите фильтры и нажмите «Показать ошибки».</p>}
+    {changed&&<p className="note" role="status">Фильтры изменены. Обновите выдачу перед просмотром и выгрузкой.</p>}
     {loaded && <p className="note" role="status">
       Записей: {rows.length}. Показаны максимум 1000 последних подходящих записей.
       Сверено с сервером: {new Date(result!.fetchedAt).toLocaleString('ru-RU')}.

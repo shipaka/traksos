@@ -1,0 +1,5 @@
+# #394: Volvo VECTRO II и ранние EDC — 181 карточка
+
+Из существующей VolvoVectroReference.kt: 142 J1587 пары из 47 групп и 39 BLINK кодов. Раздельные 8 семейств: {"VOLVO_VECTRO2_COMMON":66,"VOLVO_VECTRO2_D7C_D12C":5,"VOLVO_VECTRO2_D12BC":44,"VOLVO_VECTRO2_D7C":24,"VOLVO_VECTRO2_D12B":3,"VOLVO_D12A_BLINK_SECONDARY":17,"VOLVO_TD_EDC_SECONDARY":20,"VOLVO_TD122FS_EDC_SECONDARY":2}. Сохранены исходные значения condition(), включая SID21 D7C игла / D12B/C распредвал, особенности рейки и момента впрыска, общий FMI только ориентир. Коды мигания не преобразованы в J1587 и не дополнены FMI. RU/EN рекомендации, страницы и источники, один оригинальный функциональный SVG. Числа и пины из архивной текстовой копии не перенесены в рабочую инструкцию; оригиналы, права и применимость независимо не подтверждены. Без активных тестов и регулировок.
+
+Из server: `npx tsx src/ops/prepareSharedDtcEditorial.ts data/dtc-editorial/volvo-vectro-edc-cards.json`. Регрессия повторяет извлечение и проверяет фактический декодер. Только candidate, без stage/publish. CI, техническая и правовая проверка, Web/Mini остаются.

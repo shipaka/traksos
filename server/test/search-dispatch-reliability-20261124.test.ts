@@ -108,7 +108,13 @@ test('actual UI code rejects stale order responses and stale dispatcher metrics'
   assert.match(search,/window\.clearInterval\(interval\)/);
   assert.match(board,/const liveCurrent = !!live\.data && !live\.error/);
   assert.match(board,/const demandCurrent = !!demand\.data && !demand\.error/);
-  assert.match(board,/type LiveOrder.*dispatcherAttention20261124/);
+  const queue=readFileSync(new URL('../../web/src/screens/dispatcherQueue20261209.ts',import.meta.url),'utf8');
+  assert.match(board,/type QueueOrder.*dispatcherQueue20261209/);
+  assert.match(board,/import \{ attention, ageMinutes \} from '\.\/dispatcherAttention20261124\.ts'/);
+  assert.match(board,/compareQueue\(a,b,now\)/);
+  assert.match(queue,/import \{attention,latestEventAt,type LiveOrder\} from '\.\/dispatcherAttention20261124\.ts'/);
+  assert.match(queue,/export type QueueOrder=LiveOrder&/);
+  assert.match(queue,/attention\(b,now\)/);
   assert.match(quick,/aria-activedescendant/);
   assert.match(quick,/ArrowDown/);
   assert.match(quick,/aria-expanded=\{expanded\}/);

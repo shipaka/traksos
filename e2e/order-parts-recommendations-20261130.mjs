@@ -67,7 +67,11 @@ try{
       for(const [name,qty] of [['Фильтр',2],['Ремень',1]]){
         await button('Добавить позицию').click();
         await page.getByLabel('Название',{exact:true}).last().fill(name);
-        await page.getByLabel('Количество',{exact:true}).last().fill(String(qty));
+        const quantity=page.getByLabel(/^Количество \(1–10000\)/).last();
+        await quantity.fill('0');
+        assert.equal(await quantity.getAttribute('aria-invalid'),'true');
+        await quantity.fill(String(qty));
+        assert.equal(await quantity.getAttribute('aria-invalid'),'false');
         await page.getByLabel('Назначение',{exact:true}).last().fill('Замена');
       }
       await button('Отправить список клиенту').evaluate(el=>{el.click();el.click();});
@@ -112,7 +116,13 @@ try{
       const second={...first,revision:2,rows:first.rows.map(row=>({...row,quantity:3}))};
       await settle(7,{current:{recommendation:second,decisions:null}});
       await page.getByText('Редакция №2 · Ожидает решения клиента',{exact:true}).waitFor();
-      await button('Согласовать позиции').click();
+      assert.equal(await button('Согласовать позиции').count(),0);
+      assert.equal(await button('Повторить тот же запрос').count(),0);
+      page.once('dialog',dialog=>dialog.dismiss());
+      await button('Сопоставить с актуальной редакцией').click();
+      assert.equal(await button('Повторить тот же запрос').count(),0);
+      page.once('dialog',dialog=>dialog.accept());
+      await button('Сопоставить с актуальной редакцией').click();
       assert.ok(await button('Отправить решения клиента').isDisabled());
       for(const select of await page.getByLabel('Решение',{exact:true}).all())await select.selectOption('accept');
       await button('Отправить решения клиента').click();

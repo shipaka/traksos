@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import {resolveLearningRole} from './learningRolePresentation20261209.ts';
 import { Back, useMe } from '../ui.tsx';
 import { TrainingPractice } from './trainingPractice.tsx';
 
@@ -6,15 +7,8 @@ type Role = 'owner'|'driver'|'master'|'tow'|'service'|'insurer'|'inspection'|'co
 type Lesson = { title:string; text:string; tip:string; path:string; link:string };
 type Course = { label:string; lessons:Lesson[] };
 const lesson=(title:string,text:string,tip:string,path:string,link:string):Lesson=>({title,text,tip,path,link});
-export function learningRole(mode:string,roles:readonly string[]):Role {
-  if(mode==='admin') return 'admin';
-  if(mode==='moderator') return 'moderator';
-  if(mode==='insurer') return 'insurer';
-  if(mode==='inspection') return 'inspection';
-  if(mode==='courier') return 'courier';
-  if(mode==='service') return 'service';
-  if(mode==='performer') return roles.includes('tow')?'tow':'master';
-  return roles.includes('driver')?'driver':'owner';
+export function learningRole(mode:string,roles:readonly string[],ownerId?:string|null):Role {
+  return resolveLearningRole(mode,roles,ownerId);
 }
 export const courses:Record<Role,Course>={
   owner:{label:'Клиент / владелец автопарка',lessons:[
@@ -118,7 +112,7 @@ export function IntroInvitation({userId,mode,roles}:{userId:string;mode:string;r
 /** Read-only lessons; action links open the real section but never submit changes. */
 export function PlatformIntro() {
   const {me,mode}=useMe();
-  const role=learningRole(mode,me?.roles??[]);
+  const role=learningRole(mode,me?.roles??[],me?.owner_id);
   // Remount all lesson/practice state on account or role changes. A six-step
   // admin lesson must never index into a four-step service course.
   return <RolePlatformIntro key={(me?.id??'guest')+':'+role}
@@ -144,7 +138,8 @@ function RolePlatformIntro({userId,role}:{userId:string|null;role:Role}) {
       <button type="button" className={modeView==='practice'?'active':''}
         aria-current={modeView==='practice'?'step':undefined} onClick={()=>setModeView('practice')}>2. Учебная заявка</button>
     </nav>
-    {modeView==='practice' ? <TrainingPractice role={role} onBack={()=>setModeView('lessons')} /> : <div className="card stack">
+    <div style={{display:modeView==='practice'?undefined:'none'}}><TrainingPractice role={role} onBack={()=>setModeView('lessons')} /></div>
+    {modeView==='lessons' && <div className="card stack">
       <div className="between"><b>Шаг {index+1} из {course.lessons.length}</b><span className="note">Можно пропустить</span></div>
       <div role="progressbar" aria-label="Прогресс знакомства" aria-valuemin={0} aria-valuemax={course.lessons.length} aria-valuenow={index+1}
         style={{height:6,borderRadius:10,overflow:'hidden',background:'var(--line, #d5dce5)'}}>
@@ -168,7 +163,7 @@ function RolePlatformIntro({userId,role}:{userId:string|null;role:Role}) {
     </section>
     <div className="row" style={{gap:12,flexWrap:'wrap'}}>
       <a href="#/help">Вся справка</a><a href="#/economics">Комиссии, баллы и рефералы</a><a href="#/trakbot">Спросить TrakBot</a>
-      <button className="btn ghost small" type="button" onClick={finish}>Завершить знакомство</button>
+      <button className="btn ghost small" type="button" onClick={finish}>{index+1===course.lessons.length?'Завершить знакомство':'Пропустить знакомство'}</button>
     </div>
     <p className="note">Повторить знакомство можно в «Меню → Знакомство с TrakSOS».</p>
   </main>;

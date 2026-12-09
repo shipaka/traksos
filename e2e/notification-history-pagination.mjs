@@ -168,6 +168,13 @@ try{
  await wait('gets','/api/courier/jobs/delivery-A',1);
  await settle('gets','/api/courier/jobs/delivery-A',0,{id:'delivery-A',shopOrderId:'shop-A'});
  await page.waitForFunction(()=>window.mock.routes.includes('courier/jobs/delivery-A'));
+ await page.evaluate(()=>{window.mock.roles=['client'];window.switchAccount('buyer');});
+ await wait('gets',endpoint,12);
+ await settle('gets',endpoint,11,{unread:1,items:[{...notice(302,'Покупка'),kind:'shop',data:{shopOrderId:'shop-B'}}],nextBefore:null});
+ await button(/Уведомление: Покупка/).click();
+ await wait('posts',endpoint+'/302/read',1);
+ assert.equal(await page.evaluate(()=>window.mock.routes.at(-1)),'shop-notice/shop-B');
+ await settle('posts',endpoint+'/302/read',0,{ok:true});
  assert.deepEqual(errors,[]);
  console.log('notification history pagination: PASS');
 }finally{await browser.close();}

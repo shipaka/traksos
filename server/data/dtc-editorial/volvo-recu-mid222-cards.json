@@ -1,0 +1,1424 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID110 FMI0",
+      "expectedDescription": "Температура охлаждающей жидкости ретардера: Перегрев.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура охлаждающей жидкости ретардера",
+      "titleEn": "Retarder coolant temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 110 FMI 0; secondary table section PID 110",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура охлаждающей жидкости ретардера: Перегрев. Исходное отображение: MID 222 PID 110 FMI 0.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder coolant temperature: Overheating. Original display: MID 222 PID 110 FMI 0.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID110 FMI4",
+      "expectedDescription": "Температура охлаждающей жидкости ретардера: Низкий сигнал цепи.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура охлаждающей жидкости ретардера",
+      "titleEn": "Retarder coolant temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 110 FMI 4; secondary table section PID 110",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура охлаждающей жидкости ретардера: Низкий сигнал цепи. Исходное отображение: MID 222 PID 110 FMI 4.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder coolant temperature: Low circuit signal. Original display: MID 222 PID 110 FMI 4.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID110 FMI5",
+      "expectedDescription": "Температура охлаждающей жидкости ретардера: Электрическая неисправность сигнала.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура охлаждающей жидкости ретардера",
+      "titleEn": "Retarder coolant temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 110 FMI 5; secondary table section PID 110",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура охлаждающей жидкости ретардера: Электрическая неисправность сигнала. Исходное отображение: MID 222 PID 110 FMI 5.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder coolant temperature: Electrical signal fault. Original display: MID 222 PID 110 FMI 5.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID110 FMI13",
+      "expectedDescription": "Температура охлаждающей жидкости ретардера: Возможный отказ контроллера.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура охлаждающей жидкости ретардера",
+      "titleEn": "Retarder coolant temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 110 FMI 13; secondary table section PID 110",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура охлаждающей жидкости ретардера: Возможный отказ контроллера. Исходное отображение: MID 222 PID 110 FMI 13.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder coolant temperature: Possible controller failure. Original display: MID 222 PID 110 FMI 13.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID119 FMI0",
+      "expectedDescription": "Давление ОЖ ретардера: Повышенное показание.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Давление ОЖ ретардера",
+      "titleEn": "Retarder coolant pressure",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 119 FMI 0; secondary table section PID 119",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Давление ОЖ ретардера: Повышенное показание. Исходное отображение: MID 222 PID 119 FMI 0.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Уточнить по схеме, какая среда и какой канал контролируются. Проверить показания и связанные коды; не вскрывать контур под давлением. Отличать электрический дефект от реального изменения давления. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder coolant pressure: Elevated reading. Original display: MID 222 PID 119 FMI 0.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify medium and channel from the correct diagram. Review readings and related faults; do not open a pressurized circuit. Distinguish electrical faults from actual pressure changes. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID119 FMI3",
+      "expectedDescription": "Давление ОЖ ретардера: Высокий сигнал.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Давление ОЖ ретардера",
+      "titleEn": "Retarder coolant pressure",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 119 FMI 3; secondary table section PID 119",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Давление ОЖ ретардера: Высокий сигнал. Исходное отображение: MID 222 PID 119 FMI 3.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Уточнить по схеме, какая среда и какой канал контролируются. Проверить показания и связанные коды; не вскрывать контур под давлением. Отличать электрический дефект от реального изменения давления. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder coolant pressure: High signal. Original display: MID 222 PID 119 FMI 3.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify medium and channel from the correct diagram. Review readings and related faults; do not open a pressurized circuit. Distinguish electrical faults from actual pressure changes. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID119 FMI4",
+      "expectedDescription": "Давление ОЖ ретардера: Низкий сигнал.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Давление ОЖ ретардера",
+      "titleEn": "Retarder coolant pressure",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 119 FMI 4; secondary table section PID 119",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Давление ОЖ ретардера: Низкий сигнал. Исходное отображение: MID 222 PID 119 FMI 4.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Уточнить по схеме, какая среда и какой канал контролируются. Проверить показания и связанные коды; не вскрывать контур под давлением. Отличать электрический дефект от реального изменения давления. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder coolant pressure: Low signal. Original display: MID 222 PID 119 FMI 4.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify medium and channel from the correct diagram. Review readings and related faults; do not open a pressurized circuit. Distinguish electrical faults from actual pressure changes. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID120 FMI0",
+      "expectedDescription": "Температура масла ретардера: Перегрев.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура масла ретардера",
+      "titleEn": "Retarder oil temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 120 FMI 0; secondary table section PID 120",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура масла ретардера: Перегрев. Исходное отображение: MID 222 PID 120 FMI 0.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder oil temperature: Overheating. Original display: MID 222 PID 120 FMI 0.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID120 FMI4",
+      "expectedDescription": "Температура масла ретардера: Низкий сигнал цепи.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура масла ретардера",
+      "titleEn": "Retarder oil temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 120 FMI 4; secondary table section PID 120",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура масла ретардера: Низкий сигнал цепи. Исходное отображение: MID 222 PID 120 FMI 4.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder oil temperature: Low circuit signal. Original display: MID 222 PID 120 FMI 4.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID120 FMI5",
+      "expectedDescription": "Температура масла ретардера: Электрическая неисправность сигнала.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура масла ретардера",
+      "titleEn": "Retarder oil temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 120 FMI 5; secondary table section PID 120",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура масла ретардера: Электрическая неисправность сигнала. Исходное отображение: MID 222 PID 120 FMI 5.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder oil temperature: Electrical signal fault. Original display: MID 222 PID 120 FMI 5.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID120 FMI13",
+      "expectedDescription": "Температура масла ретардера: Возможный отказ контроллера.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура масла ретардера",
+      "titleEn": "Retarder oil temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 120 FMI 13; secondary table section PID 120",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура масла ретардера: Возможный отказ контроллера. Исходное отображение: MID 222 PID 120 FMI 13.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder oil temperature: Possible controller failure. Original display: MID 222 PID 120 FMI 13.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID158 FMI0",
+      "expectedDescription": "Питание RECU: Повышенное напряжение.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Питание RECU",
+      "titleEn": "RECU power supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 158 FMI 0; secondary table section PID 158",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание RECU: Повышенное напряжение. Исходное отображение: MID 222 PID 158 FMI 0.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сверить питание и массу RECU с документами именно установленного блока, проверить состояние разъёмов и сохранённые события питания; не подавать внешнее напряжение на неизвестные контакты. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "RECU power supply: High voltage. Original display: MID 222 PID 158 FMI 0.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Verify RECU power and ground against the installed ECU documentation, inspect connector condition and stored supply events; do not inject voltage into unidentified contacts. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PID158 FMI1",
+      "expectedDescription": "Питание RECU: Пониженное напряжение после пуска.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Питание RECU",
+      "titleEn": "RECU power supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PID 158 FMI 1; secondary table section PID 158",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание RECU: Пониженное напряжение после пуска. Исходное отображение: MID 222 PID 158 FMI 1.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сверить питание и массу RECU с документами именно установленного блока, проверить состояние разъёмов и сохранённые события питания; не подавать внешнее напряжение на неизвестные контакты. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "RECU power supply: Low voltage after starting. Original display: MID 222 PID 158 FMI 1.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Verify RECU power and ground against the installed ECU documentation, inspect connector condition and stored supply events; do not inject voltage into unidentified contacts. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID2 FMI3",
+      "expectedDescription": "ШИМ-клапан ретардера: Замыкание на высокий потенциал.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "ШИМ-клапан ретардера",
+      "titleEn": "Retarder PWM valve",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 2 FMI 3; secondary table section SID 2",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "ШИМ-клапан ретардера: Замыкание на высокий потенциал. Исходное отображение: MID 222 SID 2 FMI 3.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. По точной схеме установить соответствие клапана и канала, осмотреть разъёмы и жгут при безопасно обесточенной системе. Не активировать клапан принудительно и не подавать питание напрямую. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder PWM valve: Short to high potential. Original display: MID 222 SID 2 FMI 3.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify the valve and channel using the exact diagram; inspect connectors and harness with the system safely isolated. Do not force valve actuation or apply direct power. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID2 FMI4",
+      "expectedDescription": "ШИМ-клапан ретардера: Замыкание на низкий потенциал.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "ШИМ-клапан ретардера",
+      "titleEn": "Retarder PWM valve",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 2 FMI 4; secondary table section SID 2",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "ШИМ-клапан ретардера: Замыкание на низкий потенциал. Исходное отображение: MID 222 SID 2 FMI 4.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. По точной схеме установить соответствие клапана и канала, осмотреть разъёмы и жгут при безопасно обесточенной системе. Не активировать клапан принудительно и не подавать питание напрямую. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder PWM valve: Short to low potential. Original display: MID 222 SID 2 FMI 4.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify the valve and channel using the exact diagram; inspect connectors and harness with the system safely isolated. Do not force valve actuation or apply direct power. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID2 FMI5",
+      "expectedDescription": "ШИМ-клапан ретардера: Обрыв.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "ШИМ-клапан ретардера",
+      "titleEn": "Retarder PWM valve",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 2 FMI 5; secondary table section SID 2",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "ШИМ-клапан ретардера: Обрыв. Исходное отображение: MID 222 SID 2 FMI 5.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. По точной схеме установить соответствие клапана и канала, осмотреть разъёмы и жгут при безопасно обесточенной системе. Не активировать клапан принудительно и не подавать питание напрямую. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder PWM valve: Open circuit. Original display: MID 222 SID 2 FMI 5.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify the valve and channel using the exact diagram; inspect connectors and harness with the system safely isolated. Do not force valve actuation or apply direct power. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID2 FMI6",
+      "expectedDescription": "ШИМ-клапан ретардера: Повышенный ток / замыкание.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "ШИМ-клапан ретардера",
+      "titleEn": "Retarder PWM valve",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 2 FMI 6; secondary table section SID 2",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "ШИМ-клапан ретардера: Повышенный ток / замыкание. Исходное отображение: MID 222 SID 2 FMI 6.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. По точной схеме установить соответствие клапана и канала, осмотреть разъёмы и жгут при безопасно обесточенной системе. Не активировать клапан принудительно и не подавать питание напрямую. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder PWM valve: Excess current / short circuit. Original display: MID 222 SID 2 FMI 6.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify the valve and channel using the exact diagram; inspect connectors and harness with the system safely isolated. Do not force valve actuation or apply direct power. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID221 FMI1",
+      "expectedDescription": "Питание датчика давления: Неисправность датчика или цепи.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Питание датчика давления",
+      "titleEn": "Pressure sensor supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 221 FMI 1; secondary table section SID 221",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание датчика давления: Неисправность датчика или цепи. Исходное отображение: MID 222 SID 221 FMI 1.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Отделить внутреннее питание блока от опорного питания датчика; сверить точную схему, состояние соединений и сопутствующие ошибки. Номинальное имя цепи не является допустимым диапазоном измерения. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Pressure sensor supply: Sensor or circuit fault. Original display: MID 222 SID 221 FMI 1.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Distinguish internal ECU supply from sensor reference supply; verify the exact diagram, connection condition and related faults. A nominal circuit name is not an allowed measurement range. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID221 FMI3",
+      "expectedDescription": "Питание датчика давления: Повышенное напряжение.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Питание датчика давления",
+      "titleEn": "Pressure sensor supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 221 FMI 3; secondary table section SID 221",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание датчика давления: Повышенное напряжение. Исходное отображение: MID 222 SID 221 FMI 3.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Отделить внутреннее питание блока от опорного питания датчика; сверить точную схему, состояние соединений и сопутствующие ошибки. Номинальное имя цепи не является допустимым диапазоном измерения. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Pressure sensor supply: High voltage. Original display: MID 222 SID 221 FMI 3.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Distinguish internal ECU supply from sensor reference supply; verify the exact diagram, connection condition and related faults. A nominal circuit name is not an allowed measurement range. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID221 FMI4",
+      "expectedDescription": "Питание датчика давления: Возможный отказ RECU.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Питание датчика давления",
+      "titleEn": "Pressure sensor supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 221 FMI 4; secondary table section SID 221",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание датчика давления: Возможный отказ RECU. Исходное отображение: MID 222 SID 221 FMI 4.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Отделить внутреннее питание блока от опорного питания датчика; сверить точную схему, состояние соединений и сопутствующие ошибки. Номинальное имя цепи не является допустимым диапазоном измерения. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Pressure sensor supply: Possible RECU failure. Original display: MID 222 SID 221 FMI 4.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Distinguish internal ECU supply from sensor reference supply; verify the exact diagram, connection condition and related faults. A nominal circuit name is not an allowed measurement range. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID231 FMI2",
+      "expectedDescription": "J1939 RECU: Ошибки обмена.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "J1939 RECU",
+      "titleEn": "RECU J1939",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 231 FMI 2; secondary table section SID 231",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1939 RECU: Ошибки обмена. Исходное отображение: MID 222 SID 231 FMI 2.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить полный отчёт всех доступных блоков; отдельно проверить наличие указанного узла, его питание и ошибки соответствующей сети. Не путать J1708 с J1939 и не менять конфигурацию сети по одному коду. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "RECU J1939: Communication errors. Original display: MID 222 SID 231 FMI 2.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Save a complete report from available ECUs; separately verify the indicated node, its power supply and faults on the named network. Do not confuse J1708 with J1939 or change network configuration based on one fault. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID240 FMI2",
+      "expectedDescription": "Память ПО RECU: Ошибка ПО.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Память ПО RECU",
+      "titleEn": "RECU software memory",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 240 FMI 2; secondary table section SID 240",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Память ПО RECU: Ошибка ПО. Исходное отображение: MID 222 SID 240 FMI 2.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить данные блока, версию ПО, комплектацию и связанные ошибки питания. Сверить заводскую процедуру; не сбрасывать память, не перепрошивать и не калибровать без подтверждённой процедуры. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "RECU software memory: Software error. Original display: MID 222 SID 240 FMI 2.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Record ECU identity, software version, configuration and related supply faults. Verify the manufacturer procedure; do not reset memory, flash or calibrate without a confirmed procedure. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID250 FMI2",
+      "expectedDescription": "J1708 RECU: Ошибочные сообщения.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "J1708 RECU",
+      "titleEn": "RECU J1708",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 250 FMI 2; secondary table section SID 250",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1708 RECU: Ошибочные сообщения. Исходное отображение: MID 222 SID 250 FMI 2.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить полный отчёт всех доступных блоков; отдельно проверить наличие указанного узла, его питание и ошибки соответствующей сети. Не путать J1708 с J1939 и не менять конфигурацию сети по одному коду. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "RECU J1708: Erroneous messages. Original display: MID 222 SID 250 FMI 2.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Save a complete report from available ECUs; separately verify the indicated node, its power supply and faults on the named network. Do not confuse J1708 with J1939 or change network configuration based on one fault. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID250 FMI4",
+      "expectedDescription": "J1708 RECU: Замыкание линии на массу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "J1708 RECU",
+      "titleEn": "RECU J1708",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 250 FMI 4; secondary table section SID 250",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1708 RECU: Замыкание линии на массу. Исходное отображение: MID 222 SID 250 FMI 4.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить полный отчёт всех доступных блоков; отдельно проверить наличие указанного узла, его питание и ошибки соответствующей сети. Не путать J1708 с J1939 и не менять конфигурацию сети по одному коду. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "RECU J1708: Line short to ground. Original display: MID 222 SID 250 FMI 4.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Save a complete report from available ECUs; separately verify the indicated node, its power supply and faults on the named network. Do not confuse J1708 with J1939 or change network configuration based on one fault. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID250 FMI9",
+      "expectedDescription": "J1708 RECU: Пропущенные сообщения.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "J1708 RECU",
+      "titleEn": "RECU J1708",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 250 FMI 9; secondary table section SID 250",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1708 RECU: Пропущенные сообщения. Исходное отображение: MID 222 SID 250 FMI 9.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить полный отчёт всех доступных блоков; отдельно проверить наличие указанного узла, его питание и ошибки соответствующей сети. Не путать J1708 с J1939 и не менять конфигурацию сети по одному коду. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "RECU J1708: Missing messages. Original display: MID 222 SID 250 FMI 9.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Save a complete report from available ECUs; separately verify the indicated node, its power supply and faults on the named network. Do not confuse J1708 with J1939 or change network configuration based on one fault. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 SID253 FMI2",
+      "expectedDescription": "Память EEPROM: Ошибка ПО.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Память EEPROM",
+      "titleEn": "EEPROM memory",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 SID 253 FMI 2; secondary table section SID 253",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Память EEPROM: Ошибка ПО. Исходное отображение: MID 222 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить данные блока, версию ПО, комплектацию и связанные ошибки питания. Сверить заводскую процедуру; не сбрасывать память, не перепрошивать и не калибровать без подтверждённой процедуры. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "EEPROM memory: Software error. Original display: MID 222 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Record ECU identity, software version, configuration and related supply faults. Verify the manufacturer procedure; do not reset memory, flash or calibrate without a confirmed procedure. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID30 FMI13",
+      "expectedDescription": "Калибровка клапана: Недостоверная калибровка.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Калибровка клапана",
+      "titleEn": "Valve calibration",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 30 FMI 13; secondary table section PPID 30",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Калибровка клапана: Недостоверная калибровка. Исходное отображение: MID 222 PPID 30 FMI 13.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить данные блока, версию ПО, комплектацию и связанные ошибки питания. Сверить заводскую процедуру; не сбрасывать память, не перепрошивать и не калибровать без подтверждённой процедуры. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Valve calibration: Invalid calibration. Original display: MID 222 PPID 30 FMI 13.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Record ECU identity, software version, configuration and related supply faults. Verify the manufacturer procedure; do not reset memory, flash or calibrate without a confirmed procedure. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID31 FMI0",
+      "expectedDescription": "Давление воздуха ретардера: Превышено давление.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Давление воздуха ретардера",
+      "titleEn": "Retarder air pressure",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 31 FMI 0; secondary table section PPID 31",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Давление воздуха ретардера: Превышено давление. Исходное отображение: MID 222 PPID 31 FMI 0.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Уточнить по схеме, какая среда и какой канал контролируются. Проверить показания и связанные коды; не вскрывать контур под давлением. Отличать электрический дефект от реального изменения давления. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder air pressure: Pressure exceeded. Original display: MID 222 PPID 31 FMI 0.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify medium and channel from the correct diagram. Review readings and related faults; do not open a pressurized circuit. Distinguish electrical faults from actual pressure changes. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID31 FMI3",
+      "expectedDescription": "Давление воздуха ретардера: Высокий сигнал.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Давление воздуха ретардера",
+      "titleEn": "Retarder air pressure",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 31 FMI 3; secondary table section PPID 31",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Давление воздуха ретардера: Высокий сигнал. Исходное отображение: MID 222 PPID 31 FMI 3.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Уточнить по схеме, какая среда и какой канал контролируются. Проверить показания и связанные коды; не вскрывать контур под давлением. Отличать электрический дефект от реального изменения давления. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder air pressure: High signal. Original display: MID 222 PPID 31 FMI 3.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify medium and channel from the correct diagram. Review readings and related faults; do not open a pressurized circuit. Distinguish electrical faults from actual pressure changes. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID31 FMI5",
+      "expectedDescription": "Давление воздуха ретардера: Обрыв или замыкание на массу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Давление воздуха ретардера",
+      "titleEn": "Retarder air pressure",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 31 FMI 5; secondary table section PPID 31",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Давление воздуха ретардера: Обрыв или замыкание на массу. Исходное отображение: MID 222 PPID 31 FMI 5.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Уточнить по схеме, какая среда и какой канал контролируются. Проверить показания и связанные коды; не вскрывать контур под давлением. Отличать электрический дефект от реального изменения давления. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder air pressure: Open circuit or short to ground. Original display: MID 222 PPID 31 FMI 5.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify medium and channel from the correct diagram. Review readings and related faults; do not open a pressurized circuit. Distinguish electrical faults from actual pressure changes. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID34 FMI0",
+      "expectedDescription": "Внутреннее питание 12 В: Высокое напряжение.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Внутреннее питание 12 В",
+      "titleEn": "Internal 12 V supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 34 FMI 0; secondary table section PPID 34",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Внутреннее питание 12 В: Высокое напряжение. Исходное отображение: MID 222 PPID 34 FMI 0.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Отделить внутреннее питание блока от опорного питания датчика; сверить точную схему, состояние соединений и сопутствующие ошибки. Номинальное имя цепи не является допустимым диапазоном измерения. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Internal 12 V supply: High voltage. Original display: MID 222 PPID 34 FMI 0.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Distinguish internal ECU supply from sensor reference supply; verify the exact diagram, connection condition and related faults. A nominal circuit name is not an allowed measurement range. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID34 FMI1",
+      "expectedDescription": "Внутреннее питание 12 В: Низкое напряжение.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Внутреннее питание 12 В",
+      "titleEn": "Internal 12 V supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 34 FMI 1; secondary table section PPID 34",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Внутреннее питание 12 В: Низкое напряжение. Исходное отображение: MID 222 PPID 34 FMI 1.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Отделить внутреннее питание блока от опорного питания датчика; сверить точную схему, состояние соединений и сопутствующие ошибки. Номинальное имя цепи не является допустимым диапазоном измерения. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Internal 12 V supply: Low voltage. Original display: MID 222 PPID 34 FMI 1.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Distinguish internal ECU supply from sensor reference supply; verify the exact diagram, connection condition and related faults. A nominal circuit name is not an allowed measurement range. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID54 FMI0",
+      "expectedDescription": "Питание датчика давления 5 В: Высокое напряжение.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Питание датчика давления 5 В",
+      "titleEn": "Pressure sensor 5 V supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 54 FMI 0; secondary table section PPID 54",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание датчика давления 5 В: Высокое напряжение. Исходное отображение: MID 222 PPID 54 FMI 0.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Отделить внутреннее питание блока от опорного питания датчика; сверить точную схему, состояние соединений и сопутствующие ошибки. Номинальное имя цепи не является допустимым диапазоном измерения. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Pressure sensor 5 V supply: High voltage. Original display: MID 222 PPID 54 FMI 0.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Distinguish internal ECU supply from sensor reference supply; verify the exact diagram, connection condition and related faults. A nominal circuit name is not an allowed measurement range. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID54 FMI1",
+      "expectedDescription": "Питание датчика давления 5 В: Низкое напряжение.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Питание датчика давления 5 В",
+      "titleEn": "Pressure sensor 5 V supply",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 54 FMI 1; secondary table section PPID 54",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание датчика давления 5 В: Низкое напряжение. Исходное отображение: MID 222 PPID 54 FMI 1.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Отделить внутреннее питание блока от опорного питания датчика; сверить точную схему, состояние соединений и сопутствующие ошибки. Номинальное имя цепи не является допустимым диапазоном измерения. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Pressure sensor 5 V supply: Low voltage. Original display: MID 222 PPID 54 FMI 1.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Distinguish internal ECU supply from sensor reference supply; verify the exact diagram, connection condition and related faults. A nominal circuit name is not an allowed measurement range. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID55 FMI0",
+      "expectedDescription": "Температура блока ретардера: Перегрев блока.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Температура блока ретардера",
+      "titleEn": "Retarder controller temperature",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 55 FMI 0; secondary table section PPID 55",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Температура блока ретардера: Перегрев блока. Исходное отображение: MID 222 PPID 55 FMI 0.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. После остывания проверить доступные внешние признаки утечки и перегрева, состояние охлаждения и соответствие показания датчика независимой диагностике по документации. Не открывать горячую систему. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder controller temperature: Controller overheating. Original display: MID 222 PPID 55 FMI 0.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. After cooling, inspect accessible external signs of leaks and overheating, cooling condition and sensor reading against independent diagnosis per documentation. Do not open a hot system. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID210 FMI3",
+      "expectedDescription": "Клапан ретардера: Замыкание на плюс.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Клапан ретардера",
+      "titleEn": "Retarder valve",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 210 FMI 3; secondary table section PPID 210",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Клапан ретардера: Замыкание на плюс. Исходное отображение: MID 222 PPID 210 FMI 3.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. По точной схеме установить соответствие клапана и канала, осмотреть разъёмы и жгут при безопасно обесточенной системе. Не активировать клапан принудительно и не подавать питание напрямую. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder valve: Short to positive. Original display: MID 222 PPID 210 FMI 3.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify the valve and channel using the exact diagram; inspect connectors and harness with the system safely isolated. Do not force valve actuation or apply direct power. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID210 FMI5",
+      "expectedDescription": "Клапан ретардера: Обрыв.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Клапан ретардера",
+      "titleEn": "Retarder valve",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 210 FMI 5; secondary table section PPID 210",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Клапан ретардера: Обрыв. Исходное отображение: MID 222 PPID 210 FMI 5.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. По точной схеме установить соответствие клапана и канала, осмотреть разъёмы и жгут при безопасно обесточенной системе. Не активировать клапан принудительно и не подавать питание напрямую. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder valve: Open circuit. Original display: MID 222 PPID 210 FMI 5.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify the valve and channel using the exact diagram; inspect connectors and harness with the system safely isolated. Do not force valve actuation or apply direct power. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PPID210 FMI6",
+      "expectedDescription": "Клапан ретардера: Замыкание на массу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Клапан ретардера",
+      "titleEn": "Retarder valve",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PPID 210 FMI 6; secondary table section PPID 210",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Клапан ретардера: Замыкание на массу. Исходное отображение: MID 222 PPID 210 FMI 6.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. По точной схеме установить соответствие клапана и канала, осмотреть разъёмы и жгут при безопасно обесточенной системе. Не активировать клапан принудительно и не подавать питание напрямую. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Retarder valve: Short to ground. Original display: MID 222 PPID 210 FMI 6.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Identify the valve and channel using the exact diagram; inspect connectors and harness with the system safely isolated. Do not force valve actuation or apply direct power. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PSID1 FMI3",
+      "expectedDescription": "Реле питания K05: Замыкание управляющей цепи на плюс.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Реле питания K05",
+      "titleEn": "K05 power relay",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PSID 1 FMI 3; secondary table section PSID 1",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Реле питания K05: Замыкание управляющей цепи на плюс. Исходное отображение: MID 222 PSID 1 FMI 3.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сверить обозначение K05 с документацией конкретной комплектации, проверить внешние соединения и питание безопасно обесточенной цепи. Не перемыкать контакты реле. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "K05 power relay: Control circuit short to positive. Original display: MID 222 PSID 1 FMI 3.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Verify K05 designation against the exact configuration documentation; inspect external connections and supply of the safely isolated circuit. Do not bridge relay contacts. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PSID1 FMI6",
+      "expectedDescription": "Реле питания K05: Замыкание на массу или отказ реле.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Реле питания K05",
+      "titleEn": "K05 power relay",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PSID 1 FMI 6; secondary table section PSID 1",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Реле питания K05: Замыкание на массу или отказ реле. Исходное отображение: MID 222 PSID 1 FMI 6.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сверить обозначение K05 с документацией конкретной комплектации, проверить внешние соединения и питание безопасно обесточенной цепи. Не перемыкать контакты реле. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "K05 power relay: Short to ground or relay failure. Original display: MID 222 PSID 1 FMI 6.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Verify K05 designation against the exact configuration documentation; inspect external connections and supply of the safely isolated circuit. Do not bridge relay contacts. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PSID201 FMI9",
+      "expectedDescription": "Связь J1939 с VECU MID 144: Не поступают ожидаемые данные.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Связь J1939 с VECU MID 144",
+      "titleEn": "J1939 communication with VECU MID 144",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PSID 201 FMI 9; secondary table section PSID 201",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь J1939 с VECU MID 144: Не поступают ожидаемые данные. Исходное отображение: MID 222 PSID 201 FMI 9.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить полный отчёт всех доступных блоков; отдельно проверить наличие указанного узла, его питание и ошибки соответствующей сети. Не путать J1708 с J1939 и не менять конфигурацию сети по одному коду. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "J1939 communication with VECU MID 144: Expected data not received. Original display: MID 222 PSID 201 FMI 9.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Save a complete report from available ECUs; separately verify the indicated node, its power supply and faults on the named network. Do not confuse J1708 with J1939 or change network configuration based on one fault. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PSID204 FMI9",
+      "expectedDescription": "Связь J1939 с EBS MID 136: Не поступают ожидаемые данные.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Связь J1939 с EBS MID 136",
+      "titleEn": "J1939 communication with EBS MID 136",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PSID 204 FMI 9; secondary table section PSID 204",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь J1939 с EBS MID 136: Не поступают ожидаемые данные. Исходное отображение: MID 222 PSID 204 FMI 9.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Сохранить полный отчёт всех доступных блоков; отдельно проверить наличие указанного узла, его питание и ошибки соответствующей сети. Не путать J1708 с J1939 и не менять конфигурацию сети по одному коду. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "J1939 communication with EBS MID 136: Expected data not received. Original display: MID 222 PSID 204 FMI 9.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. Save a complete report from available ECUs; separately verify the indicated node, its power supply and faults on the named network. Do not confuse J1708 with J1939 or change network configuration based on one fault. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-recu-mid222.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "RECU",
+      "variant": "VOLVO_MID222_RETARDER_SECONDARY",
+      "code": "MID222 PSID254 FMI3",
+      "expectedDescription": "Сигнал DIEE: Замыкание сигнала на высокий потенциал.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-222/",
+      "titleRu": "Сигнал DIEE",
+      "titleEn": "DIEE signal",
+      "editorial": {
+        "sourceLocator": "VolvoCabRetarderReference.kt / VOLVO_MID222_RETARDER_SECONDARY / MID 222 PSID 254 FMI 3; secondary table section PSID 254",
+        "ru": {
+          "scope": "Volvo RECU MID 222, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Сигнал DIEE: Замыкание сигнала на высокий потенциал. Исходное отображение: MID 222 PSID 254 FMI 3.",
+          "location": null,
+          "checks": "Ретардер не заменяет рабочий тормоз. При нарушении торможения или STOP прекратить эксплуатацию безопасным способом; квалифицированная проверка. Назначение DIEE в этой редакции не подтверждено. Сохранить исходное обозначение и обратиться к точной документации блока; не подменять его другим сигналом и не проверять неизвестные контакты. Один DTC не доказывает отказ детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo RECU MID 222, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "DIEE signal: Signal short to high potential. Original display: MID 222 PSID 254 FMI 3.",
+          "location": null,
+          "checks": "Retarder does not replace service brakes. In case of impaired braking or STOP, safely discontinue operation; qualified inspection. DIEE function in this edition is unconfirmed. Preserve the original designation and consult exact ECU documentation; do not substitute another signal or probe unidentified contacts. A single DTC does not prove component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-recu-mid222.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    }
+  ]
+}

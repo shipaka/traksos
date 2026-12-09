@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import {learningDescriptionValid,towingPracticeStage} from './learningRolePresentation20261209.ts';
 import { customerStageFor, nextPracticeStage, practiceKindFor, practiceStages, type PracticeInput } from './trainingDemoModel.ts';
 
 const services = ['Выездной мастер', 'Эвакуатор', 'СТО', 'Консультация по телефону'] as const;
@@ -19,10 +20,11 @@ function RoleTrainingPractice({role,onBack}:{role:string;onBack:()=>void}) {
   const [vehicle,setVehicle]=useState('Scania R520 · учебный автомобиль');
   const [service,setService]=useState<string>('Выездной мастер');
   const [problem,setProblem]=useState('');
+  const problemField=useRef<HTMLTextAreaElement>(null);
   const [error,setError]=useState('');
   const [chatOpen,setChatOpen]=useState(false);
   const [helpOpen,setHelpOpen]=useState(true);
-  const stage=kind==='customer'?customerStageFor(service,index):stages[index];
+  const stage=kind==='customer'?customerStageFor(service,index):towingPracticeStage(stages[index],role,index);
   const isCustomer=kind==='customer';
   const isPerformer=kind==='performer';
   const isCourier=kind==='courier';
@@ -32,6 +34,7 @@ function RoleTrainingPractice({role,onBack}:{role:string;onBack:()=>void}) {
     const next=nextPracticeStage(kind,index,input);
     if(next===index) {
       setError('Для учебной заявки укажите автомобиль и опишите проблему хотя бы в пяти символах.');
+      if(kind==='customer'&&index===1&&!learningDescriptionValid(problem))problemField.current?.focus();
       return;
     }
     setIndex(next);
@@ -94,11 +97,11 @@ function RoleTrainingPractice({role,onBack}:{role:string;onBack:()=>void}) {
             </select>
           </label>
           <label className="stack" htmlFor="demo-problem"><b>Что случилось?</b>
-            <textarea id="demo-problem" className="field" rows={3} maxLength={220}
+            <textarea id="demo-problem" ref={problemField} aria-invalid={!!error&&!learningDescriptionValid(problem)} aria-describedby="demo-problem-hint" className="field" rows={3} maxLength={220}
               placeholder="Например: не запускается двигатель, нужен выездной мастер"
               value={problem} onChange={e=>{setProblem(e.target.value);setError('');}} />
           </label>
-          <p className="note">Это тренировочный ввод. Не пишите здесь свои номера телефонов, адреса или настоящие данные транспорта.</p>
+          <p id="demo-problem-hint" className="note">{error?'Введите не менее пяти символов. ':''}Это тренировочный ввод. Не пишите здесь свои номера телефонов, адреса или настоящие данные транспорта.</p>
         </div>}
         {orderExample && (isCustomer?index>=2:true) && <section className="training-demo-order" aria-label="Карточка учебной заявки">
           <div className="between" style={{gap:12,flexWrap:'wrap'}}>

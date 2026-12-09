@@ -37,3 +37,20 @@ export function diagnosticCsvCell(value: unknown): string {
   const safe = /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
   return '"' + safe.replace(/"/g,'""') + '"';
 }
+
+export type DiagnosticEntry={request_id:string;occurred_at:string;category:string;method:string;path:string;status:number;code:string};
+export function parseDiagnosticRows(raw:unknown):DiagnosticEntry[]{
+ const fail=()=>{throw new Error('Сервер вернул некорректный формат журнала');};
+ if(!raw||typeof raw!=='object'||!Array.isArray((raw as {rows?:unknown}).rows))return fail() as never;
+ const rows=(raw as {rows:unknown[]}).rows;
+ if(rows.length>1000)return fail() as never;
+ return rows.map(item=>{
+  if(!item||typeof item!=='object'||Array.isArray(item))return fail() as never;
+  const x=item as Record<string,unknown>;
+  if(typeof x.request_id!=='string'||!canonicalId.test(x.request_id)||typeof x.occurred_at!=='string'||!Number.isFinite(Date.parse(x.occurred_at))||
+    typeof x.category!=='string'||!['http_server_error','auth_login_rejected','auth_sms_request_rejected'].includes(x.category)||
+    typeof x.method!=='string'||!x.method.trim()||typeof x.path!=='string'||!x.path.trim()||typeof x.status!=='number'||!Number.isInteger(x.status)||x.status<100||x.status>599||
+    typeof x.code!=='string'||!x.code.trim())return fail() as never;
+  return {request_id:x.request_id,occurred_at:x.occurred_at,category:x.category,method:x.method,path:x.path,status:x.status,code:x.code};
+ });
+}

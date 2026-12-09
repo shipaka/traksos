@@ -1,0 +1,995 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 651 FMI 1",
+      "expectedDescription": "Банк 1, форсунка 1: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 1, форсунка 1: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 1, injector 1: short circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 651 FMI 1",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 1, форсунка 1: замыкание по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 651 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 1, injector 1: short circuit per EDC7 table; cylinder depends on engine. Original code: SPN 651 FMI 1.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 651 FMI 4",
+      "expectedDescription": "Банк 1, форсунка 1: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 1, форсунка 1: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 1, injector 1: open circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 651 FMI 4",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 1, форсунка 1: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 651 FMI 4.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 1, injector 1: open circuit per EDC7 table; cylinder depends on engine. Original code: SPN 651 FMI 4.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 652 FMI 1",
+      "expectedDescription": "Банк 2, форсунка 1: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 2, форсунка 1: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 2, injector 1: short circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 652 FMI 1",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 2, форсунка 1: замыкание по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 652 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 2, injector 1: short circuit per EDC7 table; cylinder depends on engine. Original code: SPN 652 FMI 1.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 652 FMI 4",
+      "expectedDescription": "Банк 2, форсунка 1: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 2, форсунка 1: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 2, injector 1: open circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 652 FMI 4",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 2, форсунка 1: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 652 FMI 4.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 2, injector 1: open circuit per EDC7 table; cylinder depends on engine. Original code: SPN 652 FMI 4.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 653 FMI 1",
+      "expectedDescription": "Банк 1, форсунка 2: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 1, форсунка 2: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 1, injector 2: short circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 653 FMI 1",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 1, форсунка 2: замыкание по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 653 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 1, injector 2: short circuit per EDC7 table; cylinder depends on engine. Original code: SPN 653 FMI 1.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 653 FMI 4",
+      "expectedDescription": "Банк 1, форсунка 2: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 1, форсунка 2: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 1, injector 2: open circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 653 FMI 4",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 1, форсунка 2: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 653 FMI 4.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 1, injector 2: open circuit per EDC7 table; cylinder depends on engine. Original code: SPN 653 FMI 4.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 654 FMI 1",
+      "expectedDescription": "Банк 2, форсунка 2: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 2, форсунка 2: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 2, injector 2: short circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 654 FMI 1",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 2, форсунка 2: замыкание по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 654 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 2, injector 2: short circuit per EDC7 table; cylinder depends on engine. Original code: SPN 654 FMI 1.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 654 FMI 4",
+      "expectedDescription": "Банк 2, форсунка 2: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 2, форсунка 2: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 2, injector 2: open circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 654 FMI 4",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 2, форсунка 2: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 654 FMI 4.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 2, injector 2: open circuit per EDC7 table; cylinder depends on engine. Original code: SPN 654 FMI 4.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 655 FMI 1",
+      "expectedDescription": "Банк 1, форсунка 3: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 1, форсунка 3: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 1, injector 3: short circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 655 FMI 1",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 1, форсунка 3: замыкание по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 655 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 1, injector 3: short circuit per EDC7 table; cylinder depends on engine. Original code: SPN 655 FMI 1.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 655 FMI 4",
+      "expectedDescription": "Банк 1, форсунка 3: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 1, форсунка 3: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 1, injector 3: open circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 655 FMI 4",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 1, форсунка 3: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 655 FMI 4.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 1, injector 3: open circuit per EDC7 table; cylinder depends on engine. Original code: SPN 655 FMI 4.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 656 FMI 1",
+      "expectedDescription": "Банк 2, форсунка 3: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 2, форсунка 3: замыкание по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 2, injector 3: short circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 656 FMI 1",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 2, форсунка 3: замыкание по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 656 FMI 1.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 2, injector 3: short circuit per EDC7 table; cylinder depends on engine. Original code: SPN 656 FMI 1.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "EDC7",
+      "variant": "MAN_EDC7_INJECTOR_PAIRS",
+      "code": "SPN 656 FMI 4",
+      "expectedDescription": "Банк 2, форсунка 3: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "sourceUrl": "https://td-truck.ru/edc7-common-rail-kody-neispravnostey-blokov-upravleniya-dvigatelyami-man/",
+      "titleRu": "Банк 2, форсунка 3: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя.",
+      "titleEn": "Bank 2, injector 3: open circuit per EDC7 table; cylinder depends on engine",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_EDC7_INJECTOR_PAIRS / SPN 656 FMI 4",
+        "ru": {
+          "scope": "MAN EDC7 Common Rail, вторичная таблица; FMI 1/4 в собственной трактовке источника. Не универсальный SAE FMI и не EDC17. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Банк 2, форсунка 3: разрыв цепи по таблице EDC7; номер цилиндра зависит от двигателя. Исходный код: SPN 656 FMI 4.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Подтвердить двигатель и исполнение EDC7, банк и номер форсунки по схеме именно этого двигателя. Сохранить код и условия регистрации, проверить разъём и жгут после безопасного обесточивания. Работы с Common Rail только квалифицированным специалистом; не ослаблять соединения под давлением, не подавать внешнее питание на форсунку. Не назначать цилиндр по номеру банка. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN EDC7 Common Rail secondary table; source-specific FMI 1/4 meanings. Not generic SAE FMI or EDC17. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Bank 2, injector 3: open circuit per EDC7 table; cylinder depends on engine. Original code: SPN 656 FMI 4.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Confirm engine and EDC7 revision, bank and injector identification against the exact engine diagram. Retain code and occurrence conditions; inspect connectors and harness after safe isolation. Common Rail work by qualified technician only; do not loosen pressurized connections or energize injectors externally. Do not infer cylinder number from bank. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 00647 10",
+      "expectedDescription": "Обрыв управления вискомуфтой",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Обрыв управления вискомуфтой",
+      "titleEn": "Viscous fan clutch control circuit open",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 00647 10",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Обрыв управления вискомуфтой Исходный код: FFR 00647 10.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить команду и обратную связь вентилятора, проверить разъём и жгут по схеме. Исключить самозапуск, не приближаться к вращающемуся вентилятору. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Viscous fan clutch control circuit open. Original code: FFR 00647 10.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare fan command and feedback; inspect connector and harness against diagram. Prevent unexpected start; stay clear of rotating fan. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03277 00",
+      "expectedDescription": "Нет обмена с EDC",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Нет обмена с EDC",
+      "titleEn": "Communication with EDC absent",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03277 00",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Нет обмена с EDC Исходный код: FFR 03277 00.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сохранить отчёт всех блоков, проверить питание и массу EDC и FFR, разъёмы и соответствующую сеть. Не считать потерю сообщения доказательством отказа ЭБУ. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Communication with EDC absent. Original code: FFR 03277 00.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Retain all-controller report; inspect EDC and FFR power, grounds, connectors and relevant network. Missing message does not establish ECU failure. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 00033 03",
+      "expectedDescription": "Недостоверный сигнал положения сцепления",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Недостоверный сигнал положения сцепления",
+      "titleEn": "Clutch position signal implausible",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 00033 03",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверный сигнал положения сцепления Исходный код: FFR 00033 03.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить положение сцепления и показания датчика, проверить питание, массу, разъём и жгут по подтверждённой схеме; калибровка только по применимой процедуре в сервисе. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch position signal implausible. Original code: FFR 00033 03.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare clutch position and sensor readings; inspect supply, ground, connector and harness against confirmed diagram. Calibration only under applicable workshop procedure. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03076 09",
+      "expectedDescription": "Несогласованность идентификации FFR/EDC",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Несогласованность идентификации FFR/EDC",
+      "titleEn": "FFR/EDC identification mismatch",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03076 09",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Несогласованность идентификации FFR/EDC Исходный код: FFR 03076 09.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сверить идентификаторы FFR/EDC, историю замены и программирования, связанные коды и конфигурацию. Не перепрограммировать блок для удаления одного кода. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "FFR/EDC identification mismatch. Original code: FFR 03076 09.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare FFR/EDC identifiers, replacement and programming history, related DTCs and configuration. Do not reprogram to remove one code. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 00033 06",
+      "expectedDescription": "Цепь датчика сцепления: КЗ на питание",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Цепь датчика сцепления: КЗ на питание",
+      "titleEn": "Clutch sensor circuit short to supply",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 00033 06",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цепь датчика сцепления: КЗ на питание Исходный код: FFR 00033 06.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить положение сцепления и показания датчика, проверить питание, массу, разъём и жгут по подтверждённой схеме; калибровка только по применимой процедуре в сервисе. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch sensor circuit short to supply. Original code: FFR 00033 06.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare clutch position and sensor readings; inspect supply, ground, connector and harness against confirmed diagram. Calibration only under applicable workshop procedure. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03263 08",
+      "expectedDescription": "Недостоверное положение нейтрали",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Недостоверное положение нейтрали",
+      "titleEn": "Neutral position implausible",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03263 08",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверное положение нейтрали Исходный код: FFR 03263 08.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить фактическое положение механизма, показания блока, условия разрешения переключения и связанные ошибки. Проверить жгут по схеме; не обходить блокировки и не принуждать включение передачи. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Neutral position implausible. Original code: FFR 03263 08.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare actual mechanism position, ECU readings, shift permission conditions and related faults. Inspect harness against diagram; no interlock bypass or forced engagement. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03300 10",
+      "expectedDescription": "Разрыв цепи моторного тормоза",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Разрыв цепи моторного тормоза",
+      "titleEn": "Engine brake circuit open",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03300 10",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Разрыв цепи моторного тормоза Исходный код: FFR 03300 10.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Проверить связанные тормозные сигналы, цепь управления и условия включения моторного тормоза по штатной процедуре; не испытывать неисправный тормоз на дороге. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Engine brake circuit open. Original code: FFR 03300 10.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Inspect related brake signals, control circuit and engine brake enabling conditions under approved procedure; do not road-test faulty braking. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 00161 08",
+      "expectedDescription": "Недостоверные обороты входа КПП",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Недостоверные обороты входа КПП",
+      "titleEn": "Gearbox input speed implausible",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 00161 08",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверные обороты входа КПП Исходный код: FFR 00161 08.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить сохранённые показания скорости и оборотов с данными исходного блока; проверить датчик, разъём, жгут и сетевые ошибки. Не воспроизводить неисправность в движении. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Gearbox input speed implausible. Original code: FFR 00161 08.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare recorded speed readings with source ECU; inspect sensor, connector, harness and network faults. Do not reproduce fault while driving. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 00032 03",
+      "expectedDescription": "Недостоверное положение делителя",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Недостоверное положение делителя",
+      "titleEn": "Splitter position implausible",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 00032 03",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверное положение делителя Исходный код: FFR 00032 03.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить фактическое положение механизма, показания блока, условия разрешения переключения и связанные ошибки. Проверить жгут по схеме; не обходить блокировки и не принуждать включение передачи. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter position implausible. Original code: FFR 00032 03.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare actual mechanism position, ECU readings, shift permission conditions and related faults. Inspect harness against diagram; no interlock bypass or forced engagement. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03155 08",
+      "expectedDescription": "Недостоверная скорость колёс от EBS",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Недостоверная скорость колёс от EBS",
+      "titleEn": "Wheel speed from EBS implausible",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03155 08",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверная скорость колёс от EBS Исходный код: FFR 03155 08.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Считать ошибки EBS, сопоставить данные в EBS и FFR, проверить обмен и питание. При предупреждении о тормозах прекратить эксплуатацию до проверки; не менять датчик или EBS по одному сетевому коду. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Wheel speed from EBS implausible. Original code: FFR 03155 08.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Read EBS faults, compare EBS and FFR data and verify communication and supply. Discontinue operation on braking warning until checked; do not replace sensor or EBS based on one network code. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03279 04",
+      "expectedDescription": "Нет данных скорости машины",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Нет данных скорости машины",
+      "titleEn": "Vehicle speed data absent",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03279 04",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Нет данных скорости машины Исходный код: FFR 03279 04.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить сохранённые показания скорости и оборотов с данными исходного блока; проверить датчик, разъём, жгут и сетевые ошибки. Не воспроизводить неисправность в движении. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Vehicle speed data absent. Original code: FFR 03279 04.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare recorded speed readings with source ECU; inspect sensor, connector, harness and network faults. Do not reproduce fault while driving. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 00171 06",
+      "expectedDescription": "Наружный термодатчик: КЗ на питание",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Наружный термодатчик: КЗ на питание",
+      "titleEn": "Outside temperature sensor short to supply",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 00171 06",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Наружный термодатчик: КЗ на питание Исходный код: FFR 00171 06.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. При температурном равновесии сопоставить показания с независимым измерением, осмотреть разъём и жгут. Характеристику датчика сверить по номеру детали. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Outside temperature sensor short to supply. Original code: FFR 00171 06.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. At thermal equilibrium compare reading with independent measurement; inspect connector and harness. Verify sensor characteristic by part number. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 01045 03",
+      "expectedDescription": "Недостоверное состояние выхода блокировки переключения",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Недостоверное состояние выхода блокировки переключения",
+      "titleEn": "Shift interlock output state implausible",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 01045 03",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверное состояние выхода блокировки переключения Исходный код: FFR 01045 03.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить фактическое положение механизма, показания блока, условия разрешения переключения и связанные ошибки. Проверить жгут по схеме; не обходить блокировки и не принуждать включение передачи. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Shift interlock output state implausible. Original code: FFR 01045 03.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare actual mechanism position, ECU readings, shift permission conditions and related faults. Inspect harness against diagram; no interlock bypass or forced engagement. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03179 08",
+      "expectedDescription": "Недостоверная масса от EBS",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Недостоверная масса от EBS",
+      "titleEn": "Vehicle mass from EBS implausible",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03179 08",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверная масса от EBS Исходный код: FFR 03179 08.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Считать ошибки EBS, сопоставить данные в EBS и FFR, проверить обмен и питание. При предупреждении о тормозах прекратить эксплуатацию до проверки; не менять датчик или EBS по одному сетевому коду. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Vehicle mass from EBS implausible. Original code: FFR 03179 08.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Read EBS faults, compare EBS and FFR data and verify communication and supply. Discontinue operation on braking warning until checked; do not replace sensor or EBS based on one network code. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03250 08",
+      "expectedDescription": "Недостоверные входы Comfort Shift",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Недостоверные входы Comfort Shift",
+      "titleEn": "Comfort Shift input states implausible",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03250 08",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверные входы Comfort Shift Исходный код: FFR 03250 08.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить фактическое положение механизма, показания блока, условия разрешения переключения и связанные ошибки. Проверить жгут по схеме; не обходить блокировки и не принуждать включение передачи. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Comfort Shift input states implausible. Original code: FFR 03250 08.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare actual mechanism position, ECU readings, shift permission conditions and related faults. Inspect harness against diagram; no interlock bypass or forced engagement. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03302 06",
+      "expectedDescription": "PTO1: выход замкнут на питание",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "PTO1: выход замкнут на питание",
+      "titleEn": "PTO1 output short to supply",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03302 06",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "PTO1: выход замкнут на питание Исходный код: FFR 03302 06.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Зафиксировать автомобиль, изолировать надстройку и исключить неожиданное движение. Проверить состояние команды PTO и цепь выхода по точной схеме; не перемыкать выход и не обходить блокировки. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "PTO1 output short to supply. Original code: FFR 03302 06.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Secure vehicle, isolate body equipment and prevent unexpected movement. Check PTO command status and output circuit against exact diagram; do not bridge output or bypass interlocks. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03309 05",
+      "expectedDescription": "Выход массы делителя: КЗ на массу",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Выход массы делителя: КЗ на массу",
+      "titleEn": "Splitter ground output short to ground",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03309 05",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Выход массы делителя: КЗ на массу Исходный код: FFR 03309 05.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить фактическое положение механизма, показания блока, условия разрешения переключения и связанные ошибки. Проверить жгут по схеме; не обходить блокировки и не принуждать включение передачи. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter ground output short to ground. Original code: FFR 03309 05.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare actual mechanism position, ECU readings, shift permission conditions and related faults. Inspect harness against diagram; no interlock bypass or forced engagement. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "man-edc7-ffr.json",
+      "protocol": "OEM",
+      "make": "MAN",
+      "ecu": "FFR",
+      "variant": "MAN_FFR_DISPLAY_TYPE",
+      "code": "FFR 03010 03",
+      "expectedDescription": "Несогласованность ограничения момента и оборотов",
+      "sourceUrl": "https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/man-ffr/",
+      "titleRu": "Несогласованность ограничения момента и оборотов",
+      "titleEn": "Torque and speed limit mismatch",
+      "editorial": {
+        "sourceLocator": "ManEdcFfrReference.kt / MAN_FFR_DISPLAY_TYPE / FFR 03010 03",
+        "ru": {
+          "scope": "MAN FFR, вторичная таблица полного кода панели FFR XXXXX YY. YY — вид неисправности источника, не SAE FMI. Не PTM. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Несогласованность ограничения момента и оборотов Исходный код: FFR 03010 03.",
+          "location": null,
+          "checks": "Подтвердить установленный блок и ревизию, сохранить исходный код и стоп-кадр. Зафиксировать автомобиль, исключить самовключение механизмов. Сопоставить сохранённые команды ограничения момента и оборотов, положение педали, режим PTO и связанные коды EDC/FFR. При неконтролируемой тяге прекратить эксплуатацию; не изменять ограничения без штатной процедуры. Не менять деталь по одному коду; непроверенные пины и нормативы не добавлены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "MAN FFR secondary display-code table FFR XXXXX YY. YY is source fault kind, not SAE FMI. Not PTM. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Torque and speed limit mismatch. Original code: FFR 03010 03.",
+          "location": null,
+          "checks": "Confirm ECU and revision, retain original code and freeze frame. Secure vehicle and prevent unintended actuation. Compare recorded torque and speed limit commands, pedal, PTO mode and EDC/FFR faults. Discontinue operation if traction uncontrolled; do not alter limits outside approved procedure. Do not replace component from one code; unverified pinouts and limits withheld.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/man-edc7-ffr.svg — functional index, not a wiring diagram."
+        }
+      }
+    }
+  ]
+}

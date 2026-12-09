@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {get,post,fmtTime,onEvent,ApiError,getSessionEpoch} from '../api.ts';
 import {Back,go,Loading,useMe,useToast} from '../ui.tsx';
+import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
 import {additionalNoticeDestination,legacyNoticeDestination,noticeReadLabel,mayRetainNotificationSnapshot,allReadResult,type HistoryNotice as Notice} from './notificationReadPresentation20261209.ts';
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
@@ -93,7 +94,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
     readLock.current=true;setOpeningId(n.id);setReadError('');
     const additional=additionalNoticeDestination(n,me?.roles??[]);
     const courierNotice=n.kind==='shop'&&me?.roles.includes('courier')&&!!n.data?.shopOrderId;
-    const destination=additional.path??(courierNotice?null:legacyNoticeDestination(n));
+    const destination=additional.path??(courierNotice?null:shopNoticeRoute(n.kind,n.data?.shopOrderId)??legacyNoticeDestination(n));
     const epoch=getSessionEpoch();
     const readFailure='Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.';
     // Navigation must not depend on the latency of this independent write.

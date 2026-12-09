@@ -77,7 +77,7 @@ try{
   await page.evaluate(()=>{
     window.__ciActor='admin-A';window.__ciToken='token-A';
     window.__ciRequests=[];window.__ciActualChunk=0;
-    window.__ciFailSecond=false;window.__ciHoldDryRun=false;
+    window.__ciFailSecond=false;window.__ciHoldDryRun=false;window.__ciBadMode=null;
     window.__ciGet=async path=>{
       if(path==='/api/shop?light=1')return {categories:{engine:'Двигатель'}};
       if(path==='/api/admin/shop/catalog/stats')return {total:0,pending:0,approved:0};
@@ -94,7 +94,7 @@ try{
         if(window.__ciFailSecond&&window.__ciActualChunk===2)
           throw Error('synthetic timeout: unknown batch outcome');
       }
-      return {processed:body.rows.length,newRows:body.rows.length,
+      return {dryRun:body.dryRun,processed:window.__ciBadMode===String(body.dryRun)?body.rows.length-1:body.rows.length,newRows:body.rows.length,
         existingRows:0,published:0};
     };
   });
@@ -113,6 +113,11 @@ try{
   await source.fill('Разрешённые синтетические номера для CI');
   await page.locator('input[type=checkbox]').check();
   assert.equal(await importButton.isDisabled(),true,'unvalidated CSV cannot import');
+  await page.evaluate(()=>{window.__ciBadMode='true';});
+  await checkButton.click();
+  await page.getByText(/Предпроверка остановлена/).waitFor();
+  assert.equal(await importButton.isDisabled(),true,'partial dry-run cannot authorize import');
+  await page.evaluate(()=>{window.__ciBadMode=null;window.__ciRequests=[];});
   await checkButton.click();
   await page.getByText(/Предварительная проверка: 301 позиций/).waitFor();
   assert.equal(await importButton.isDisabled(),false);
@@ -124,13 +129,27 @@ try{
   await page.getByText(/Предварительная проверка: 301 позиций/).waitFor();
   await page.evaluate(()=>{window.__ciFailSecond=true;window.__ciActualChunk=0;});
   await importButton.click();
-  await page.getByText(/Подтверждено сервером 150 из 301/).waitFor();
+  await page.getByText(/Подтверждено: 150 из 301/).waitFor();
+  await page.getByText(/Неопределённая партия: позиции 151–300/).waitFor();
   assert.equal(await importButton.isDisabled(),true,'partial upload invalidates preview');
+  assert.equal(await checkButton.isDisabled(),true,'unknown outcome requires manual reconciliation');
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Подтвердить ручную сверку'}).click();
   await page.evaluate(()=>{window.__ciFailSecond=false;window.__ciActualChunk=0;});
   await checkButton.click();
   await page.getByText(/Предварительная проверка: 301 позиций/).waitFor();
+  await page.evaluate(()=>{window.__ciBadMode='false';});
   await importButton.click();
-  await page.getByText('Прочитано 301 позиций').waitFor({state:'detached'});
+  await page.getByText(/Подтверждено: 0 из 301/).waitFor();
+  assert.notEqual(await page.locator('input[type=file]').inputValue(),'','invalid final response retains file');
+  assert.equal(await checkButton.isDisabled(),true);
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Подтвердить ручную сверку'}).click();
+  await page.evaluate(()=>{window.__ciBadMode=null;});
+  await checkButton.click();
+  await page.getByText(/Предварительная проверка: 301 позиций/).waitFor();
+  await importButton.click();
+  await page.getByText(/Подтверждено сервером: 301 позиций/).waitFor();
   assert.equal(await page.locator('input[type=file]').inputValue(),'',
     'completed import clears picker and permits re-selection of identical CSV');
   // Old account A's pending dry-run must never enable account B's button.
@@ -144,7 +163,7 @@ try{
     window.__ciActor='admin-B';window.__ciToken='token-B';
     window.dispatchEvent(new Event('traksos-auth-external-change'));
     window.dispatchEvent(new Event('ci-actor-change'));
-    window.__ciPendingDryRunResolve({processed:150,newRows:150,existingRows:0,published:0});
+    window.__ciPendingDryRunResolve({dryRun:true,processed:150,newRows:150,existingRows:0,published:0});
   });
   await page.waitForFunction(()=>{
     const input=document.querySelector('input[type=file]');

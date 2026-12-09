@@ -84,7 +84,7 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
   const { me, mode } = useMe();
   const ownRole = trainingRole(mode, me?.roles ?? [], me?.owner_id);
   const isAdmin = !!me?.roles.includes('admin');
-  const role = (isAdmin || (ownRole === 'master' && chapter === 'consultant')) && chapter && scenarios[chapter] ? chapter : ownRole;
+  const role = (isAdmin || (ownRole === 'master' && (chapter === 'consultant'||(chapter==='tow'&&me?.roles.includes('tow'))))) && chapter && scenarios[chapter] ? chapter : ownRole;
   const scene = scenarios[role];
   const [current, setCurrent] = useState(0);
   const [done, setDone] = useState(false);
@@ -96,7 +96,7 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
     <a className="note" href={'#/training/' + role}>← Назад к обучению</a>
     <section className="tr-training-hero"><span className="label">TRAKSOS · ТРЕНИРОВКА</span>
       <h1>Быстрый учебный пример: {scene.title}</h1><p>{scene.introduction}</p></section>
-    <div className="banner" role="status"><b>ТЕСТОВЫЙ РЕЖИМ</b><span>Никаких заявок, уведомлений клиентам, платежей и изменений аккаунта. Все действия существуют только на этой странице.</span></div>
+    <div className="banner" role="status"><b>ТЕСТОВЫЙ РЕЖИМ</b><span>Никаких заявок, уведомлений клиентам, платежей и изменений аккаунта. Все действия и результат практики существуют только на этой странице и сбрасываются при выходе или обновлении. Отметка обзора не меняется.</span></div>
     <section className="tr-training-workspace">
       <div className="tr-training-progress"><div className="tr-training-progress-label"><strong>Учебный сценарий</strong><span>{progress} из {scene.steps.length} выполнено</span></div>
         <div className="tr-training-track" role="progressbar" aria-label="Прогресс практики" aria-valuemin={0} aria-valuemax={scene.steps.length} aria-valuenow={progress}>

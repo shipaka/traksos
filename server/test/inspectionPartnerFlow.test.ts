@@ -60,3 +60,10 @@ test('inspection-only operator can access assigned inspection queue and decision
   const result=await new VehicleServiceRequests(db).updateInspection(operator,'request','completed');
   assert.equal(result.status,'completed');
 });
+
+
+test('inspection cannot be forwarded by generic status change without assignment',async()=>{
+  const {db,calls}=fixture('inspection',null as any,'in_review');
+  await assert.rejects(new VehicleServiceRequests(db).setStatus(staff,'request','sent_to_partner'),/назначение оператора/);
+  assert.ok(!calls.some(c=>c.sql.startsWith('update vehicle_service_requests')));
+});
