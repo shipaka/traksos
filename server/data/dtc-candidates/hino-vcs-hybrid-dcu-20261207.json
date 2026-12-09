@@ -54,7 +54,8 @@
       "description": "Неисправность реле исполнительного механизма; возможна ложная регистрация при низком напряжении",
       "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
       "locator": "PDF p.1",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -65,7 +66,8 @@
       "description": "Неисправность инвертора: превышение тока электродвигателя",
       "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184822-9999.pdf",
       "locator": "PDF p.2; monitor alias TC15",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -76,7 +78,8 @@
       "description": "Температура насоса DEF вне диапазона",
       "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
       "locator": "PDF p.1",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -87,7 +90,8 @@
       "description": "Недостоверность давления DEF",
       "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
       "locator": "PDF p.1",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -98,7 +102,8 @@
       "description": "Реверсивный клапан насоса DEF заклинил закрытым",
       "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
       "locator": "PDF p.1",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -109,7 +114,8 @@
       "description": "Обрыв цепи мотора насоса DEF",
       "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
       "locator": "PDF p.1",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -120,7 +126,8 @@
       "description": "Функциональный сбой мотора насоса DEF",
       "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
       "locator": "PDF p.1",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     }
   ],
   "field_observations": [

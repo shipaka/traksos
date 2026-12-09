@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "origin": "Selected factual Hino 268 HTML manual labels and six official Hino publications (page images inspected for the bulletins); research only",
+  "origin": "Hino 268 HTML labels and six OEM publications; selected bulletin pages inspected; research candidates only.",
   "records": [
     {
       "protocol": "OEM",
@@ -11,8 +11,9 @@
       "description": "Уровень DEF: высокий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-114",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -23,8 +24,9 @@
       "description": "Датчик температуры DEF 2: низкий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-118",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -35,8 +37,9 @@
       "description": "Датчик температуры DEF 2: высокий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-122",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -47,8 +50,9 @@
       "description": "Функциональный сбой дозатора DEF",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-126",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -59,8 +63,9 @@
       "description": "Дозатор DEF: обрыв низкой стороны",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-129",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -71,8 +76,9 @@
       "description": "Дозатор DEF: обрыв высокой стороны",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-135",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -83,8 +89,9 @@
       "description": "Давление DEF: достоверность",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-142",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -95,8 +102,9 @@
       "description": "Давление DEF: низкий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-146",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -107,8 +115,9 @@
       "description": "Давление DEF: высокий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-153",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -119,8 +128,9 @@
       "description": "Температура DEF: достоверность",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-160",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -131,8 +141,9 @@
       "description": "Температура DEF: низкий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-173",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -143,8 +154,9 @@
       "description": "Температура DEF: высокий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-177",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -155,8 +167,9 @@
       "description": "Датчик качества DEF",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-181",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -167,8 +180,9 @@
       "description": "Мотор насоса DEF: обрыв",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-185",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -179,8 +193,9 @@
       "description": "Мотор насоса DEF: функциональный сбой",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html?page=579",
       "locator": "printed 5-13; procedure 5-190",
-      "evidence": "candidate_html_transcription",
-      "associated_engine_code": "P204F"
+      "evidence": "candidate",
+      "associated_engine_code": "P204F",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -191,7 +206,8 @@
       "description": "Температура окружающего воздуха: достоверность",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-17 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -202,7 +218,8 @@
       "description": "Температура окружающего воздуха: низкий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-32 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -213,7 +230,8 @@
       "description": "Температура окружающего воздуха: высокий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-49 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -224,7 +242,8 @@
       "description": "Температура насоса DEF 1: достоверность",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-98 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -235,7 +254,8 @@
       "description": "Мотор насоса DEF: низкий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-193 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -246,7 +266,8 @@
       "description": "Мотор насоса DEF: высокий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-197 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -257,7 +278,8 @@
       "description": "Реверсивный клапан насоса DEF: обрыв",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-201 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -268,7 +290,8 @@
       "description": "Реверсивный клапан насоса DEF заклинил закрытым",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-208 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -279,7 +302,8 @@
       "description": "Реверсивный клапан насоса DEF: низкий сигнал",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-212 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -290,7 +314,8 @@
       "description": "Нарушение расхода DEF",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-278 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -301,7 +326,8 @@
       "description": "NOx до SCR: достоверность/контроль",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-281 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -312,7 +338,8 @@
       "description": "NOx до SCR и нагреватель: обрыв",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-294 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -323,7 +350,8 @@
       "description": "Потеря связи с NOx до SCR",
       "source": "https://www.manualslib.com/manual/3842717/Hino-268.html",
       "locator": "printed 5-415 (HTML heading/table excerpt)",
-      "evidence": "candidate_html_transcription"
+      "evidence": "candidate",
+      "source_evidence": "candidate_html_transcription"
     },
     {
       "protocol": "OEM",
@@ -334,7 +362,8 @@
       "description": "Нагреватель DEF 1: обрыв или низкий сигнал",
       "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
       "locator": "p.2",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -345,7 +374,8 @@
       "description": "Нагреватель DEF 2: обрыв или низкий сигнал",
       "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
       "locator": "p.2",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     },
     {
       "protocol": "OEM",
@@ -356,7 +386,8 @@
       "description": "Нагреватель DEF 3: обрыв или низкий сигнал",
       "source": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
       "locator": "p.2",
-      "evidence": "candidate_visual_source"
+      "evidence": "candidate",
+      "source_evidence": "candidate_visual_source"
     }
   ],
   "monitor_observations": [
