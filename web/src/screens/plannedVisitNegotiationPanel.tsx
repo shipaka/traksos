@@ -71,7 +71,7 @@ export function PlannedNegotiationPanel({userId,side,revision=0}:{userId:string;
   const [page,setPage]=useState(1),[busy,setBusy]=useState(false),[pending,setPending]=useState<Action|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const lock=useRef(false),alive=useRef(true),online=useOnline();
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
-  const list=usePrivateRead(async()=>checkNegotiationPage(await get(root+'?page='+page+'&side='+side),page,side),'planned-negotiations:'+userId+':'+side+':'+page+':'+revision,e=>e?.type==='reservation');
+  const list=usePrivateRead(async()=>checkNegotiationPage(await get(root+'?page='+page+'&side='+side),page,side),'planned-negotiations:'+userId+':'+side+':'+page+':'+revision,e=>e?.type==='reservation',true);
   async function send(action:Action){
     if(lock.current||!navigator.onLine)return;
     lock.current=true;setBusy(true);setPending(action);setError('');setNotice('');
@@ -89,16 +89,16 @@ export function PlannedNegotiationPanel({userId,side,revision=0}:{userId:string;
     {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
     {pending&&!busy&&<div className="stack"><p className="note">Ответ не подтверждён. Повтор отправит тот же вариант и версию.</p><button className="btn" type="button" disabled={!online} onClick={()=>void send(pending)}>Повторить действие</button><button type="button" className="btn ghost small" onClick={()=>{setPending(null);void list.reload();}}>Проверить список без повтора</button></div>}
     <button className="btn ghost small" type="button" disabled={busy||!!pending} onClick={()=>void list.reload()}>Обновить переговоры</button>
-    {list.loading?<Loading/>:list.error?<p role="alert">{list.error}</p>:list.data&&<>
+    {list.loading&&<Loading/>}{list.error&&<p role="alert">{list.error}</p>}{list.data&&<div hidden={list.loading}>
       {!list.data.items.length&&<p className="empty">Нет переговоров на этой странице</p>}
-      {list.data.items.map(row=><article key={row.id+':'+row.version} className="card stack" style={{minWidth:0,overflowWrap:'anywhere'}}>
+      {list.data.items.map(row=><article key={userId+':'+side+':'+row.id+':'+row.version} className="card stack" style={{minWidth:0,overflowWrap:'anywhere'}}>
         <b>{SERVICES[row.service]?.name??row.service}</b><span>{names[row.status]}</span>
         <span>Желаемое: {fmt.format(new Date(row.requestedStartsAt))} — {fmt.format(new Date(row.requestedEndsAt))} МСК</span>
         <span>Предложение: {fmt.format(new Date(row.startsAt))} — {fmt.format(new Date(row.endsAt))} МСК</span>
-        {row.status==='selected'&&<PlannedVisitScopePanel row={row} userId={userId} disabled={busy||!!pending||!online}/>}
+        {row.status==='selected'&&<PlannedVisitScopePanel row={row} userId={userId} disabled={busy||!!pending||!online||list.loading}/>}
         <NegotiationActions row={row} busy={busy||!!pending||!online} onAction={a=>void send(a)}/>
       </article>)}
       <div className="row" style={{flexWrap:'wrap'}}><button className="btn ghost small" type="button" disabled={busy||!!pending||page===1} onClick={()=>setPage(x=>x-1)}>Назад</button><span>Страница {page}</span><button className="btn ghost small" type="button" disabled={busy||!!pending||page>=10000||!list.data.hasMore} onClick={()=>setPage(x=>x+1)}>Далее</button></div>
-    </>}
+    </div>}
   </section>;
 }
