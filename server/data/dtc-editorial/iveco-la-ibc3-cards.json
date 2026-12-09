@@ -1,0 +1,2810 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22100 FMI 31",
+      "expectedDescription": "Конфигурация ЭБУ: Блок не запрограммирован",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Блок IBC3 не запрограммирован",
+      "titleEn": "IBC3 not programmed",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Блок IBC3 не запрограммирован. Код 22100 записан в шестнадцатеричном поле, FMI 31 — десятичное значение. В шестнадцатеричной колонке FMI это 1F.",
+          "checks": "Сохранить идентификацию и версию блока. Не смешивать с ошибкой EEPROM 22101 и не применять конфигурацию другого исполнения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "IBC3 not programmed. The code field 22100 is hexadecimal, the FMI field 31 is decimal. The hexadecimal FMI column shows 1F.",
+          "checks": "Keep the module identity and software revision. This is separate from EEPROM code 22101; do not substitute another build configuration.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22101 FMI 12",
+      "expectedDescription": "EEPROM: Ошибка контрольной суммы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Память EEPROM: ошибка контрольной суммы",
+      "titleEn": "EEPROM checksum mismatch",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Память EEPROM: ошибка контрольной суммы. Код 22101 записан в шестнадцатеричном поле, FMI 12 — десятичное значение. В шестнадцатеричной колонке FMI это 0C.",
+          "checks": "Внутренняя проверка данных блока, а не указание на конкретную неисправность проводки или замену ЭБУ.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "EEPROM checksum mismatch. The code field 22101 is hexadecimal, the FMI field 12 is decimal. The hexadecimal FMI column shows 0C.",
+          "checks": "This is an internal data check, not an instruction to replace the ECU or a diagnosis of a particular wire.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22102 FMI 13",
+      "expectedDescription": "Выходные каскады кузовного блока: Перегрев платы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Перегрев платы выходных каскадов",
+      "titleEn": "Output-stage PCB overtemperature",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Перегрев платы выходных каскадов. Код 22102 записан в шестнадцатеричном поле, FMI 13 — десятичное значение. В шестнадцатеричной колонке FMI это 0D.",
+          "checks": "Это нагрев платы блока, не перегрев двигателя. Сопоставить время события с сопутствующими кодами выходных каскадов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Output-stage PCB overtemperature. The code field 22102 is hexadecimal, the FMI field 13 is decimal. The hexadecimal FMI column shows 0D.",
+          "checks": "This concerns PCB temperature, not engine temperature. Compare the event time with any output-driver faults.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22103 FMI 14",
+      "expectedDescription": "Резервный микроконтроллер: Неисправность процессора аварийного режима",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Неисправность резервного микроконтроллера",
+      "titleEn": "Secondary microcontroller fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Неисправность резервного микроконтроллера. Код 22103 записан в шестнадцатеричном поле, FMI 14 — десятичное значение. В шестнадцатеричной колонке FMI это 0E.",
+          "checks": "Таблица описывает второй процессор, отвечающий за резервный режим; по одному коду нельзя оценить работоспособность этого режима на машине.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Secondary microcontroller fault. The code field 22103 is hexadecimal, the FMI field 14 is decimal. The hexadecimal FMI column shows 0E.",
+          "checks": "The table refers to the secondary processor used for fallback. The code does not establish real vehicle fallback behavior.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 2210B FMI 02",
+      "expectedDescription": "Шина VDB: Нет сообщений либо Bus-off",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Общий сбой обмена в сети автомобиля VDB",
+      "titleEn": "Vehicle Data Bus communication fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Общий сбой обмена в сети автомобиля VDB. Код 2210B записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "Запись относится к сети автомобиля целиком (нет сообщений либо состояние Bus-Off), не к BCB и не к отдельному узлу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Vehicle Data Bus communication fault. The code field 2210B is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "The entry concerns the whole vehicle-data network (missing messages or bus-off), not BCB or an individual node.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 2210C FMI 02",
+      "expectedDescription": "Шина BCB: Нет сообщений либо Bus-off",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Общий сбой обмена в кузовной сети BCB",
+      "titleEn": "Body Control Bus communication fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Общий сбой обмена в кузовной сети BCB. Код 2210C записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "Запись относится к кузовной шине в целом (нет сообщений либо Bus-Off). Сопоставить с отдельными кодами недоступных узлов BCB; это не равнозначные признаки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Body Control Bus communication fault. The code field 2210C is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "Missing messages or bus-off concern the entire body-control network. Compare individual BCB node faults separately; they are not equivalent.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 231FF FMI 02",
+      "expectedDescription": "Спальный модуль: Нет сообщений от модуля на BCB",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Нет сообщений BCB: Спальный модуль",
+      "titleEn": "BCB message missing: Bed module",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Нет сообщений BCB: Спальный модуль. Код 231FF записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "IBC3 не видит сообщения только от названного узла. Это не доказательство неисправности самого узла или всей BCB; сверить комплектацию и сопутствующие коды.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "BCB message missing: Bed module. The code field 231FF is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "IBC3 is missing messages from this named node. This proves neither a defective node nor a whole-BCB failure; compare installed options and related codes.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 2ECFF FMI 02",
+      "expectedDescription": "Модуль двери водителя: Нет сообщений от модуля на BCB",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Нет сообщений BCB: Модуль двери водителя",
+      "titleEn": "BCB message missing: Driver door module",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Нет сообщений BCB: Модуль двери водителя. Код 2ECFF записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "IBC3 не видит сообщения только от названного узла. Это не доказательство неисправности самого узла или всей BCB; сверить комплектацию и сопутствующие коды.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "BCB message missing: Driver door module. The code field 2ECFF is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "IBC3 is missing messages from this named node. This proves neither a defective node nor a whole-BCB failure; compare installed options and related codes.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 2EDFF FMI 02",
+      "expectedDescription": "Модуль двери пассажира: Нет сообщений от модуля на BCB",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Нет сообщений BCB: Модуль двери пассажира",
+      "titleEn": "BCB message missing: Passenger door module",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Нет сообщений BCB: Модуль двери пассажира. Код 2EDFF записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "IBC3 не видит сообщения только от названного узла. Это не доказательство неисправности самого узла или всей BCB; сверить комплектацию и сопутствующие коды.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "BCB message missing: Passenger door module. The code field 2EDFF is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "IBC3 is missing messages from this named node. This proves neither a defective node nor a whole-BCB failure; compare installed options and related codes.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 245FF FMI 02",
+      "expectedDescription": "Воздушный автономный отопитель: Нет сообщений от модуля на BCB",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Нет сообщений BCB: Воздушный автономный отопитель",
+      "titleEn": "BCB message missing: Auxiliary air heater",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Нет сообщений BCB: Воздушный автономный отопитель. Код 245FF записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "IBC3 не видит сообщения только от названного узла. Это не доказательство неисправности самого узла или всей BCB; сверить комплектацию и сопутствующие коды.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "BCB message missing: Auxiliary air heater. The code field 245FF is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "IBC3 is missing messages from this named node. This proves neither a defective node nor a whole-BCB failure; compare installed options and related codes.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 244FF FMI 02",
+      "expectedDescription": "Жидкостный автономный отопитель: Нет сообщений от модуля на BCB",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Нет сообщений BCB: Жидкостный автономный отопитель",
+      "titleEn": "BCB message missing: Auxiliary coolant heater",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Нет сообщений BCB: Жидкостный автономный отопитель. Код 244FF записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "IBC3 не видит сообщения только от названного узла. Это не доказательство неисправности самого узла или всей BCB; сверить комплектацию и сопутствующие коды.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "BCB message missing: Auxiliary coolant heater. The code field 244FF is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "IBC3 is missing messages from this named node. This proves neither a defective node nor a whole-BCB failure; compare installed options and related codes.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 2E9FF FMI 02",
+      "expectedDescription": "Контроллер зеркал: Нет сообщений от модуля на BCB",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Нет сообщений BCB: Контроллер зеркал",
+      "titleEn": "BCB message missing: Mirror controller",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Нет сообщений BCB: Контроллер зеркал. Код 2E9FF записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "IBC3 не видит сообщения только от названного узла. Это не доказательство неисправности самого узла или всей BCB; сверить комплектацию и сопутствующие коды.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "BCB message missing: Mirror controller. The code field 2E9FF is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "IBC3 is missing messages from this named node. This proves neither a defective node nor a whole-BCB failure; compare installed options and related codes.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 26DFF FMI 02",
+      "expectedDescription": "MET: Нет сообщений от модуля на BCB",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Нет сообщений BCB: Модуль MET",
+      "titleEn": "BCB message missing: MET module",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Нет сообщений BCB: Модуль MET. Код 26DFF записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "IBC3 не видит сообщения только от названного узла. Это не доказательство неисправности самого узла или всей BCB; сверить комплектацию и сопутствующие коды.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "BCB message missing: MET module. The code field 26DFF is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "IBC3 is missing messages from this named node. This proves neither a defective node nor a whole-BCB failure; compare installed options and related codes.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 219FF FMI 02",
+      "expectedDescription": "Климатический блок: Нет сообщений от модуля на BCB",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Нет сообщений BCB: Климатический блок",
+      "titleEn": "BCB message missing: Climate control module",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Нет сообщений BCB: Климатический блок. Код 219FF записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "IBC3 не видит сообщения только от названного узла. Это не доказательство неисправности самого узла или всей BCB; сверить комплектацию и сопутствующие коды.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — целая сеть или отдельный узел, не схема CAN."
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "BCB message missing: Climate control module. The code field 219FF is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "IBC3 is missing messages from this named node. This proves neither a defective node nor a whole-BCB failure; compare installed options and related codes.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-ibc3-network-monitor.svg — network versus node monitoring, not a CAN wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22120 FMI 00",
+      "expectedDescription": "Интерфейс уровня топлива: Изменение напряжения ниже допустимого",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Интерфейс уровня топлива: малое изменение напряжения",
+      "titleEn": "Fuel level interface: voltage change below range",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Интерфейс уровня топлива: малое изменение напряжения. Код 22120 записан в шестнадцатеричном поле, FMI 00 — десятичное значение.",
+          "checks": "Оценивается изменение электрического сигнала, не фактический уровень жидкости. Не назначать долив или замену датчика по одной записи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Fuel level interface: voltage change below range. The code field 22120 is hexadecimal, the FMI field 00 is decimal.",
+          "checks": "This assesses the change in electrical signal, not the actual fluid level. The entry alone does not call for refilling or replacing a sensor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22120 FMI 01",
+      "expectedDescription": "Интерфейс уровня топлива: Изменение напряжения выше допустимого",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Интерфейс уровня топлива: большое изменение напряжения",
+      "titleEn": "Fuel level interface: voltage change above range",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Интерфейс уровня топлива: большое изменение напряжения. Код 22120 записан в шестнадцатеричном поле, FMI 01 — десятичное значение.",
+          "checks": "Оценивается изменение электрического сигнала, не фактический уровень жидкости. Не назначать долив или замену датчика по одной записи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Fuel level interface: voltage change above range. The code field 22120 is hexadecimal, the FMI field 01 is decimal.",
+          "checks": "This assesses the change in electrical signal, not the actual fluid level. The entry alone does not call for refilling or replacing a sensor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22121 FMI 00",
+      "expectedDescription": "Интерфейс уровня масла: Изменение напряжения ниже допустимого",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Интерфейс уровня моторного масла: малое изменение напряжения",
+      "titleEn": "Engine oil level interface: voltage change below range",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Интерфейс уровня моторного масла: малое изменение напряжения. Код 22121 записан в шестнадцатеричном поле, FMI 00 — десятичное значение.",
+          "checks": "Оценивается изменение электрического сигнала, не фактический уровень жидкости. Не назначать долив или замену датчика по одной записи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Engine oil level interface: voltage change below range. The code field 22121 is hexadecimal, the FMI field 00 is decimal.",
+          "checks": "This assesses the change in electrical signal, not the actual fluid level. The entry alone does not call for refilling or replacing a sensor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22121 FMI 01",
+      "expectedDescription": "Интерфейс уровня масла: Изменение напряжения выше допустимого",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Интерфейс уровня моторного масла: большое изменение напряжения",
+      "titleEn": "Engine oil level interface: voltage change above range",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Интерфейс уровня моторного масла: большое изменение напряжения. Код 22121 записан в шестнадцатеричном поле, FMI 01 — десятичное значение.",
+          "checks": "Оценивается изменение электрического сигнала, не фактический уровень жидкости. Не назначать долив или замену датчика по одной записи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Engine oil level interface: voltage change above range. The code field 22121 is hexadecimal, the FMI field 01 is decimal.",
+          "checks": "This assesses the change in electrical signal, not the actual fluid level. The entry alone does not call for refilling or replacing a sensor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22122 FMI 03",
+      "expectedDescription": "Датчик наружной температуры: Высокий сигнал / возможен обрыв или КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Интерфейс наружной температуры: высокий сигнал; возможен обрыв или замыкание на питание",
+      "titleEn": "Ambient air temperature interface: high signal; possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Интерфейс наружной температуры: высокий сигнал; возможен обрыв или замыкание на питание. Код 22122 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Данный код относится к электрическому входу, а не к фактическому физическому значению. Причина и точная распиновка не установлены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Ambient air temperature interface: high signal; possible open circuit or short to supply. The code field 22122 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "This describes the electrical input rather than the physical quantity. It does not identify a cause or terminal mapping.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22122 FMI 04",
+      "expectedDescription": "Датчик наружной температуры: Низкий сигнал / возможное КЗ на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Интерфейс наружной температуры: низкий сигнал; возможно замыкание на массу",
+      "titleEn": "Ambient air temperature interface: low signal; possible short to ground",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Интерфейс наружной температуры: низкий сигнал; возможно замыкание на массу. Код 22122 записан в шестнадцатеричном поле, FMI 04 — десятичное значение.",
+          "checks": "Данный код относится к электрическому входу, а не к фактическому физическому значению. Причина и точная распиновка не установлены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Ambient air temperature interface: low signal; possible short to ground. The code field 22122 is hexadecimal, the FMI field 04 is decimal.",
+          "checks": "This describes the electrical input rather than the physical quantity. It does not identify a cause or terminal mapping.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22130 FMI 02",
+      "expectedDescription": "Стеклоочиститель: Конфликт переключателей либо отказ двигателя или парковочного контакта",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Конфликт входов стеклоочистителя или сбой его цепи",
+      "titleEn": "Wiper switch conflict or circuit fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Конфликт входов стеклоочистителя или сбой его цепи. Код 22130 записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "Сводка включает как конфликт входов, так и отказы цепи/парковочного сигнала. Сам код не выделяет предохранитель, мотор или переключатель.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Wiper switch conflict or circuit fault. The code field 22130 is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "Both a switch conflict and circuit/park faults are within scope. The code does not identify a fuse, motor or switch.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22131 FMI 02",
+      "expectedDescription": "Блокировка дифференциала задней оси Rockwell: Одновременно активны два входа",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Два активных входа состояния блокировки Rockwell",
+      "titleEn": "Conflicting Rockwell differential-lock inputs",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Два активных входа состояния блокировки Rockwell. Код 22131 записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "Входы относятся к исполнению Rockwell, а не к любому мосту. Два активных входа не определяют фактическое положение блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Conflicting Rockwell differential-lock inputs. The code field 22131 is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "These inputs are scoped to the Rockwell build. Both inputs active does not establish the actual lock position.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22140 FMI 03",
+      "expectedDescription": "Датчик давления воздуха контура 2 (передний): Высокий сигнал / возможен обрыв или КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Интерфейс датчика давления переднего контура 2: высокий сигнал; возможен обрыв или замыкание на питание",
+      "titleEn": "Front circuit 2 pressure sensor interface: high signal; possible open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Интерфейс датчика давления переднего контура 2: высокий сигнал; возможен обрыв или замыкание на питание. Код 22140 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Данный код относится к электрическому входу, а не к фактическому физическому значению. Причина и точная распиновка не установлены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Front circuit 2 pressure sensor interface: high signal; possible open circuit or short to supply. The code field 22140 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "This describes the electrical input rather than the physical quantity. It does not identify a cause or terminal mapping.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22140 FMI 04",
+      "expectedDescription": "Датчик давления воздуха контура 2 (передний): Низкий сигнал / возможное КЗ на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Интерфейс датчика давления переднего контура 2: низкий сигнал; возможно замыкание на массу",
+      "titleEn": "Front circuit 2 pressure sensor interface: low signal; possible short to ground",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Интерфейс датчика давления переднего контура 2: низкий сигнал; возможно замыкание на массу. Код 22140 записан в шестнадцатеричном поле, FMI 04 — десятичное значение.",
+          "checks": "Данный код относится к электрическому входу, а не к фактическому физическому значению. Причина и точная распиновка не установлены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Front circuit 2 pressure sensor interface: low signal; possible short to ground. The code field 22140 is hexadecimal, the FMI field 04 is decimal.",
+          "checks": "This describes the electrical input rather than the physical quantity. It does not identify a cause or terminal mapping.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22142 FMI 00",
+      "expectedDescription": "Контроль набора давления переднего контура 2: Изменение напряжения ниже нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Контроль набора давления переднего контура 2: малое изменение сигнала",
+      "titleEn": "Front circuit 2 pressure-rise monitor: signal change below range",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Контроль набора давления переднего контура 2: малое изменение сигнала. Код 22142 записан в шестнадцатеричном поле, FMI 00 — десятичное значение.",
+          "checks": "Блок оценивает изменение сигнала при наборе давления, не значение в барах и не опорное питание 22144. Не делать вывод о пригодности тормозов по коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Front circuit 2 pressure-rise monitor: signal change below range. The code field 22142 is hexadecimal, the FMI field 00 is decimal.",
+          "checks": "The controller evaluates signal change while pressure builds, not pressure in bar and not the 22144 reference supply. This does not establish brake serviceability.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22142 FMI 01",
+      "expectedDescription": "Контроль набора давления переднего контура 2: Изменение напряжения выше нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Контроль набора давления переднего контура 2: большое изменение сигнала",
+      "titleEn": "Front circuit 2 pressure-rise monitor: signal change above range",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Контроль набора давления переднего контура 2: большое изменение сигнала. Код 22142 записан в шестнадцатеричном поле, FMI 01 — десятичное значение.",
+          "checks": "Блок оценивает изменение сигнала при наборе давления, не значение в барах и не опорное питание 22144. Не делать вывод о пригодности тормозов по коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Front circuit 2 pressure-rise monitor: signal change above range. The code field 22142 is hexadecimal, the FMI field 01 is decimal.",
+          "checks": "The controller evaluates signal change while pressure builds, not pressure in bar and not the 22144 reference supply. This does not establish brake serviceability.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22143 FMI 00",
+      "expectedDescription": "Контроль набора давления заднего контура 1: Изменение напряжения ниже нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Контроль набора давления заднего контура 1: малое изменение сигнала",
+      "titleEn": "Rear circuit 1 pressure-rise monitor: signal change below range",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Контроль набора давления заднего контура 1: малое изменение сигнала. Код 22143 записан в шестнадцатеричном поле, FMI 00 — десятичное значение.",
+          "checks": "Блок оценивает изменение сигнала при наборе давления, не значение в барах и не опорное питание 22144. Не делать вывод о пригодности тормозов по коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Rear circuit 1 pressure-rise monitor: signal change below range. The code field 22143 is hexadecimal, the FMI field 00 is decimal.",
+          "checks": "The controller evaluates signal change while pressure builds, not pressure in bar and not the 22144 reference supply. This does not establish brake serviceability.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22143 FMI 01",
+      "expectedDescription": "Контроль набора давления заднего контура 1: Изменение напряжения выше нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Контроль набора давления заднего контура 1: большое изменение сигнала",
+      "titleEn": "Rear circuit 1 pressure-rise monitor: signal change above range",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Контроль набора давления заднего контура 1: большое изменение сигнала. Код 22143 записан в шестнадцатеричном поле, FMI 01 — десятичное значение.",
+          "checks": "Блок оценивает изменение сигнала при наборе давления, не значение в барах и не опорное питание 22144. Не делать вывод о пригодности тормозов по коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Rear circuit 1 pressure-rise monitor: signal change above range. The code field 22143 is hexadecimal, the FMI field 01 is decimal.",
+          "checks": "The controller evaluates signal change while pressure builds, not pressure in bar and not the 22144 reference supply. This does not establish brake serviceability.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22144 FMI 00",
+      "expectedDescription": "Питание датчиков давления тормозов: Напряжение между 6 и 8 В",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Опорное питание датчиков давления: повышенный диапазон",
+      "titleEn": "Brake pressure sensor reference supply: elevated band",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Опорное питание датчиков давления: повышенный диапазон. Код 22144 записан в шестнадцатеричном поле, FMI 00 — десятичное значение.",
+          "checks": "Это отдельный монитор напряжения Vs, не измерение фактического давления. Разделить с 22140, 22142 и 22143; числовые нормы зависят от редакции и комплектации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Brake pressure sensor reference supply: elevated band. The code field 22144 is hexadecimal, the FMI field 00 is decimal.",
+          "checks": "This is a distinct Vs supply monitor, not measured air pressure. Separate it from 22140, 22142 and 22143; keep specifications scoped to build and revision.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22144 FMI 01",
+      "expectedDescription": "Питание датчиков давления тормозов: Напряжение между 2 и 4 В",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Опорное питание датчиков давления: пониженный диапазон",
+      "titleEn": "Brake pressure sensor reference supply: reduced band",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Опорное питание датчиков давления: пониженный диапазон. Код 22144 записан в шестнадцатеричном поле, FMI 01 — десятичное значение.",
+          "checks": "Это отдельный монитор напряжения Vs, не измерение фактического давления. Разделить с 22140, 22142 и 22143; числовые нормы зависят от редакции и комплектации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Brake pressure sensor reference supply: reduced band. The code field 22144 is hexadecimal, the FMI field 01 is decimal.",
+          "checks": "This is a distinct Vs supply monitor, not measured air pressure. Separate it from 22140, 22142 and 22143; keep specifications scoped to build and revision.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22144 FMI 03",
+      "expectedDescription": "Питание датчиков давления тормозов: Напряжение выше 8 В",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Опорное питание датчиков давления: крайнее верхнее отклонение",
+      "titleEn": "Brake pressure sensor reference supply: upper extreme",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Опорное питание датчиков давления: крайнее верхнее отклонение. Код 22144 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Это отдельный монитор напряжения Vs, не измерение фактического давления. Разделить с 22140, 22142 и 22143; числовые нормы зависят от редакции и комплектации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Brake pressure sensor reference supply: upper extreme. The code field 22144 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "This is a distinct Vs supply monitor, not measured air pressure. Separate it from 22140, 22142 and 22143; keep specifications scoped to build and revision.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22144 FMI 04",
+      "expectedDescription": "Питание датчиков давления тормозов: Напряжение ниже 2 В",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Опорное питание датчиков давления: крайнее нижнее отклонение",
+      "titleEn": "Brake pressure sensor reference supply: lower extreme",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Опорное питание датчиков давления: крайнее нижнее отклонение. Код 22144 записан в шестнадцатеричном поле, FMI 04 — десятичное значение.",
+          "checks": "Это отдельный монитор напряжения Vs, не измерение фактического давления. Разделить с 22140, 22142 и 22143; числовые нормы зависят от редакции и комплектации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Brake pressure sensor reference supply: lower extreme. The code field 22144 is hexadecimal, the FMI field 04 is decimal.",
+          "checks": "This is a distinct Vs supply monitor, not measured air pressure. Separate it from 22140, 22142 and 22143; keep specifications scoped to build and revision.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22145 FMI 00",
+      "expectedDescription": "Осушитель воздуха: Давление не снижается при регенерации",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Контроль давления осушителя: нет ожидаемого снижения при регенерации",
+      "titleEn": "Air dryer pressure plausibility: pressure does not fall as expected during regeneration",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Контроль давления осушителя: нет ожидаемого снижения при регенерации. Код 22145 записан в шестнадцатеричном поле, FMI 00 — десятичное значение.",
+          "checks": "Блок фиксирует условие контроля давления/потери, но данный код не подтверждает механический диагноз, положение клапана или способ вмешательства.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Air dryer pressure plausibility: pressure does not fall as expected during regeneration. The code field 22145 is hexadecimal, the FMI field 00 is decimal.",
+          "checks": "The controller flags a pressure or air-loss plausibility condition. The code does not establish a mechanical diagnosis, valve position or intervention procedure.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22145 FMI 01",
+      "expectedDescription": "Осушитель воздуха: Давление не растёт при наполнении",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Контроль давления осушителя: нет ожидаемого роста при наполнении",
+      "titleEn": "Air dryer pressure plausibility: pressure does not rise as expected during charging",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Контроль давления осушителя: нет ожидаемого роста при наполнении. Код 22145 записан в шестнадцатеричном поле, FMI 01 — десятичное значение.",
+          "checks": "Блок фиксирует условие контроля давления/потери, но данный код не подтверждает механический диагноз, положение клапана или способ вмешательства.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Air dryer pressure plausibility: pressure does not rise as expected during charging. The code field 22145 is hexadecimal, the FMI field 01 is decimal.",
+          "checks": "The controller flags a pressure or air-loss plausibility condition. The code does not establish a mechanical diagnosis, valve position or intervention procedure.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22145 FMI 02",
+      "expectedDescription": "Осушитель воздуха: Потеря воздуха, возможна блокировка клапана S2",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Контроль давления осушителя: признак потери воздуха в цикле",
+      "titleEn": "Air dryer pressure plausibility: air loss indicated during the duty cycle",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Контроль давления осушителя: признак потери воздуха в цикле. Код 22145 записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "Блок фиксирует условие контроля давления/потери, но данный код не подтверждает механический диагноз, положение клапана или способ вмешательства. OEM перечисляет блокировку S2 как объяснение; это не диагноз по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Air dryer pressure plausibility: air loss indicated during the duty cycle. The code field 22145 is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "The controller flags a pressure or air-loss plausibility condition. The code does not establish a mechanical diagnosis, valve position or intervention procedure. The OEM lists an S2 blockage as an explanation; the code alone does not confirm it.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22150 FMI 06",
+      "expectedDescription": "Подсветка панели, питание омывателя фар и габариты надстройки: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Группа подсветки панели, питания омывателя фар и габаритов надстройки: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Dashboard lighting, headlamp washer supply and bodybuilder lighting group: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Группа подсветки панели, питания омывателя фар и габаритов надстройки: признак замыкания на массу, перегрузки или перегрева. Код 22150 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Dashboard lighting, headlamp washer supply and bodybuilder lighting group: ground-short, overload or overtemperature indication. The code field 22150 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22161 FMI 05",
+      "expectedDescription": "Передние маркерные огни: Ток нагрузки ниже порога; возможен обрыв лампы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Передние маркерные огни: малый ток",
+      "titleEn": "Front marker lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Передние маркерные огни: малый ток. Код 22161 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "ЭБУ обнаружил малый ток группы, но код не указывает конкретную лампу или место повреждения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Front marker lights: low load current. The code field 22161 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "The controller detected low group current; it does not locate the affected lamp or damage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22163 FMI 05",
+      "expectedDescription": "Подсветка ступеней: Ток нагрузки ниже порога; возможен обрыв лампы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Подсветка ступеней: малый ток",
+      "titleEn": "Step lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Подсветка ступеней: малый ток. Код 22163 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "ЭБУ обнаружил малый ток группы, но код не указывает конкретную лампу или место повреждения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Step lights: low load current. The code field 22163 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "The controller detected low group current; it does not locate the affected lamp or damage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22165 FMI 05",
+      "expectedDescription": "Потолочное освещение кабины: Ток нагрузки ниже порога; возможен обрыв лампы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Потолочное освещение кабины: малый ток",
+      "titleEn": "Cab ceiling lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Потолочное освещение кабины: малый ток. Код 22165 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "ЭБУ обнаружил малый ток группы, но код не указывает конкретную лампу или место повреждения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Cab ceiling lights: low load current. The code field 22165 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "The controller detected low group current; it does not locate the affected lamp or damage.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22166 FMI 03",
+      "expectedDescription": "Дополнительные огни или отключение автономного отопителя: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Выход дополнительных огней или отключения воздушного отопителя: признак замыкания на питание",
+      "titleEn": "Auxiliary lights or air-heater shut-off output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход дополнительных огней или отключения воздушного отопителя: признак замыкания на питание. Код 22166 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Auxiliary lights or air-heater shut-off output: short-to-supply indication. The code field 22166 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22166 FMI 06",
+      "expectedDescription": "Дополнительные огни или отключение автономного отопителя: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Выход дополнительных огней или отключения воздушного отопителя: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Auxiliary lights or air-heater shut-off output: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход дополнительных огней или отключения воздушного отопителя: признак замыкания на массу, перегрузки или перегрева. Код 22166 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Auxiliary lights or air-heater shut-off output: ground-short, overload or overtemperature indication. The code field 22166 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22164 FMI 03",
+      "expectedDescription": "Боковые огни кабины: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Боковые огни кабины: признак замыкания на питание",
+      "titleEn": "Cab side lights: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Боковые огни кабины: признак замыкания на питание. Код 22164 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Cab side lights: short-to-supply indication. The code field 22164 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22164 FMI 06",
+      "expectedDescription": "Боковые огни кабины: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Боковые огни кабины: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Cab side lights: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Боковые огни кабины: признак замыкания на массу, перегрузки или перегрева. Код 22164 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Cab side lights: ground-short, overload or overtemperature indication. The code field 22164 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22180 FMI 04",
+      "expectedDescription": "Линия 30A: Напряжение ниже нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Линия 30A: низкое напряжение",
+      "titleEn": "Supply group 30A: low voltage",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Линия 30A: низкое напряжение. Код 22180 записан в шестнадцатеричном поле, FMI 04 — десятичное значение.",
+          "checks": "30A–30E — названия ветвей в таблице, не номиналы предохранителей. Отделить общую ветвь от кодов предохранённых потребителей 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Supply group 30A: low voltage. The code field 22180 is hexadecimal, the FMI field 04 is decimal.",
+          "checks": "30A–30E are branch names, not fuse ratings. Distinguish the group from protected-load codes 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22181 FMI 04",
+      "expectedDescription": "Линия 30B: Напряжение ниже нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Линия 30B: низкое напряжение",
+      "titleEn": "Supply group 30B: low voltage",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Линия 30B: низкое напряжение. Код 22181 записан в шестнадцатеричном поле, FMI 04 — десятичное значение.",
+          "checks": "30A–30E — названия ветвей в таблице, не номиналы предохранителей. Отделить общую ветвь от кодов предохранённых потребителей 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Supply group 30B: low voltage. The code field 22181 is hexadecimal, the FMI field 04 is decimal.",
+          "checks": "30A–30E are branch names, not fuse ratings. Distinguish the group from protected-load codes 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22182 FMI 04",
+      "expectedDescription": "Линия 30C: Напряжение ниже нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Линия 30C: низкое напряжение",
+      "titleEn": "Supply group 30C: low voltage",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Линия 30C: низкое напряжение. Код 22182 записан в шестнадцатеричном поле, FMI 04 — десятичное значение.",
+          "checks": "30A–30E — названия ветвей в таблице, не номиналы предохранителей. Отделить общую ветвь от кодов предохранённых потребителей 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Supply group 30C: low voltage. The code field 22182 is hexadecimal, the FMI field 04 is decimal.",
+          "checks": "30A–30E are branch names, not fuse ratings. Distinguish the group from protected-load codes 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22183 FMI 04",
+      "expectedDescription": "Линия 30D: Напряжение ниже нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Линия 30D: низкое напряжение",
+      "titleEn": "Supply group 30D: low voltage",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Линия 30D: низкое напряжение. Код 22183 записан в шестнадцатеричном поле, FMI 04 — десятичное значение.",
+          "checks": "30A–30E — названия ветвей в таблице, не номиналы предохранителей. Отделить общую ветвь от кодов предохранённых потребителей 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Supply group 30D: low voltage. The code field 22183 is hexadecimal, the FMI field 04 is decimal.",
+          "checks": "30A–30E are branch names, not fuse ratings. Distinguish the group from protected-load codes 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22184 FMI 04",
+      "expectedDescription": "Линия 30E: Напряжение ниже нормы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Линия 30E: низкое напряжение",
+      "titleEn": "Supply group 30E: low voltage",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Линия 30E: низкое напряжение. Код 22184 записан в шестнадцатеричном поле, FMI 04 — десятичное значение.",
+          "checks": "30A–30E — названия ветвей в таблице, не номиналы предохранителей. Отделить общую ветвь от кодов предохранённых потребителей 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Supply group 30E: low voltage. The code field 22184 is hexadecimal, the FMI field 04 is decimal.",
+          "checks": "30A–30E are branch names, not fuse ratings. Distinguish the group from protected-load codes 22190–2219B.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22190 FMI 05",
+      "expectedDescription": "Тахограф и резервное питание: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Постоянное питание тахографа и резерв 1: признак обрыва защищённой цепи",
+      "titleEn": "Permanent tachograph supply and spare 1: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Постоянное питание тахографа и резерв 1: признак обрыва защищённой цепи. Код 22190 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Permanent tachograph supply and spare 1: fuse-circuit discontinuity indication. The code field 22190 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22191 FMI 05",
+      "expectedDescription": "Панель приборов 30A: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Панель приборов 30A: признак обрыва защищённой цепи",
+      "titleEn": "Instrument cluster 30A: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Панель приборов 30A: признак обрыва защищённой цепи. Код 22191 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Instrument cluster 30A: fuse-circuit discontinuity indication. The code field 22191 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22192 FMI 05",
+      "expectedDescription": "Надстройка 30D: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Питание надстройки 30D: признак обрыва защищённой цепи",
+      "titleEn": "Bodybuilder supply 30D: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Питание надстройки 30D: признак обрыва защищённой цепи. Код 22192 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Bodybuilder supply 30D: fuse-circuit discontinuity indication. The code field 22192 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22193 FMI 05",
+      "expectedDescription": "ECAS 30E: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Питание ECAS 30E: признак обрыва защищённой цепи",
+      "titleEn": "ECAS supply 30E: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Питание ECAS 30E: признак обрыва защищённой цепи. Код 22193 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "ECAS supply 30E: fuse-circuit discontinuity indication. The code field 22193 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22194 FMI 05",
+      "expectedDescription": "VCM 30C: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Питание VCM 30C: признак обрыва защищённой цепи",
+      "titleEn": "VCM supply 30C: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Питание VCM 30C: признак обрыва защищённой цепи. Код 22194 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "VCM supply 30C: fuse-circuit discontinuity indication. The code field 22194 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22195 FMI 05",
+      "expectedDescription": "Прикуриватель и диагностический разъём 30E: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Прикуриватель и диагностика 30E: признак обрыва защищённой цепи",
+      "titleEn": "Accessory socket and diagnostic supply 30E: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Прикуриватель и диагностика 30E: признак обрыва защищённой цепи. Код 22195 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Accessory socket and diagnostic supply 30E: fuse-circuit discontinuity indication. The code field 22195 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22196 FMI 05",
+      "expectedDescription": "ABS тягача 30C: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "ABS тягача 30C: признак обрыва защищённой цепи",
+      "titleEn": "Tractor ABS supply 30C: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "ABS тягача 30C: признак обрыва защищённой цепи. Код 22196 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Tractor ABS supply 30C: fuse-circuit discontinuity indication. The code field 22196 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22197 FMI 05",
+      "expectedDescription": "ABS прицепа 30C: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "ABS прицепа 30C: признак обрыва защищённой цепи",
+      "titleEn": "Trailer ABS supply 30C: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "ABS прицепа 30C: признак обрыва защищённой цепи. Код 22197 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Trailer ABS supply 30C: fuse-circuit discontinuity indication. The code field 22197 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22198 FMI 05",
+      "expectedDescription": "Стартер 30B: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Стартер 30B: признак обрыва защищённой цепи",
+      "titleEn": "Starter supply group 30B: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Стартер 30B: признак обрыва защищённой цепи. Код 22198 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Starter supply group 30B: fuse-circuit discontinuity indication. The code field 22198 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 22199 FMI 05",
+      "expectedDescription": "Звуковой сигнал 30D: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Звуковой сигнал 30D: признак обрыва защищённой цепи",
+      "titleEn": "Horn supply 30D: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Звуковой сигнал 30D: признак обрыва защищённой цепи. Код 22199 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Horn supply 30D: fuse-circuit discontinuity indication. The code field 22199 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 2219A FMI 05",
+      "expectedDescription": "Преобразователь и освещение спального места 30E: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Преобразователь и свет спального места 30E: признак обрыва защищённой цепи",
+      "titleEn": "Voltage adapter and bed lighting 30E: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Преобразователь и свет спального места 30E: признак обрыва защищённой цепи. Код 2219A записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Voltage adapter and bed lighting 30E: fuse-circuit discontinuity indication. The code field 2219A is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 2219B FMI 05",
+      "expectedDescription": "Обогрев зеркал 30B: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Подогрев зеркал 30B: признак обрыва защищённой цепи",
+      "titleEn": "Mirror heating supply 30B: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Подогрев зеркал 30B: признак обрыва защищённой цепи. Код 2219B записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Mirror heating supply 30B: fuse-circuit discontinuity indication. The code field 2219B is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A0 FMI 05",
+      "expectedDescription": "Управление зеркалами и подогрев осушителя: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Управление зеркалами и подогрев осушителя, группа 15: признак обрыва защищённой цепи",
+      "titleEn": "Mirror controller and heated dryer, group 15: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Управление зеркалами и подогрев осушителя, группа 15: признак обрыва защищённой цепи. Код 221A0 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Mirror controller and heated dryer, group 15: fuse-circuit discontinuity indication. The code field 221A0 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A1 FMI 05",
+      "expectedDescription": "Генератор: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Генератор, группа 15: признак обрыва защищённой цепи",
+      "titleEn": "Alternator supply, group 15: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Генератор, группа 15: признак обрыва защищённой цепи. Код 221A1 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Alternator supply, group 15: fuse-circuit discontinuity indication. The code field 221A1 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A2 FMI 05",
+      "expectedDescription": "Тахограф, панель, MET и UDS: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Тахограф, панель, MET и UDS, группа 15: признак обрыва защищённой цепи",
+      "titleEn": "Tachograph, cluster, MET and UDS, group 15: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Тахограф, панель, MET и UDS, группа 15: признак обрыва защищённой цепи. Код 221A2 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Tachograph, cluster, MET and UDS, group 15: fuse-circuit discontinuity indication. The code field 221A2 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A3 FMI 05",
+      "expectedDescription": "VCM и ECM: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "VCM и ECM, группа 15: признак обрыва защищённой цепи",
+      "titleEn": "VCM and ECM supply, group 15: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "VCM и ECM, группа 15: признак обрыва защищённой цепи. Код 221A3 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "VCM and ECM supply, group 15: fuse-circuit discontinuity indication. The code field 221A3 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A4 FMI 05",
+      "expectedDescription": "ECAS и ABS: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "ECAS и ABS, группа 15: признак обрыва защищённой цепи",
+      "titleEn": "ECAS and ABS supply, group 15: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "ECAS и ABS, группа 15: признак обрыва защищённой цепи. Код 221A4 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "ECAS and ABS supply, group 15: fuse-circuit discontinuity indication. The code field 221A4 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A5 FMI 05",
+      "expectedDescription": "Опрокидывание кабины, выключатель тормоза, питание корректора фар: Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Опрокидывание кабины, выключатель тормоза и корректор фар, группа 15: признак обрыва защищённой цепи",
+      "titleEn": "Cab tilt, brake switch and headlamp levelling, group 15: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Опрокидывание кабины, выключатель тормоза и корректор фар, группа 15: признак обрыва защищённой цепи. Код 221A5 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Cab tilt, brake switch and headlamp levelling, group 15: fuse-circuit discontinuity indication. The code field 221A5 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A6 FMI 05",
+      "expectedDescription": "Задний ход, корректор фар и питание NOx (15/1A): Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Задний ход, корректор фар и питание NOx, группа 15/1A: признак обрыва защищённой цепи",
+      "titleEn": "Reverse lights, headlamp levelling and NOx supply, group 15/1A: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Задний ход, корректор фар и питание NOx, группа 15/1A: признак обрыва защищённой цепи. Код 221A6 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Reverse lights, headlamp levelling and NOx supply, group 15/1A: fuse-circuit discontinuity indication. The code field 221A6 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A7 FMI 05",
+      "expectedDescription": "Отопитель и кондиционер (15/1A): Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Отопитель и кондиционер, группа 15/1A: признак обрыва защищённой цепи",
+      "titleEn": "Cab heater and air conditioning, group 15/1A: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Отопитель и кондиционер, группа 15/1A: признак обрыва защищённой цепи. Код 221A7 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Cab heater and air conditioning, group 15/1A: fuse-circuit discontinuity indication. The code field 221A7 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A8 FMI 05",
+      "expectedDescription": "Надстройка (15/1B): Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Надстройка, группа 15/1B: признак обрыва защищённой цепи",
+      "titleEn": "Bodybuilder supply, group 15/1B: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Надстройка, группа 15/1B: признак обрыва защищённой цепи. Код 221A8 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Bodybuilder supply, group 15/1B: fuse-circuit discontinuity indication. The code field 221A8 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221A9 FMI 05",
+      "expectedDescription": "Стеклоподъёмники (15/1B): Обрыв предохранителя, возможен внутренний предохранитель ECU",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Стеклоподъёмники, группа 15/1B: признак обрыва защищённой цепи",
+      "titleEn": "Power window supply, group 15/1B: fuse-circuit discontinuity indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Стеклоподъёмники, группа 15/1B: признак обрыва защищённой цепи. Код 221A9 записан в шестнадцатеричном поле, FMI 05 — десятичное значение.",
+          "checks": "Это название контролируемой ветви. Даже если источник допускает внутренний предохранитель ЭБУ, физическое место, номинал и причина отказа по коду не устанавливаются.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Power window supply, group 15/1B: fuse-circuit discontinuity indication. The code field 221A9 is hexadecimal, the FMI field 05 is decimal.",
+          "checks": "This names the monitored branch. Even where an internal ECU fuse is possible, its physical location, rating and the cause cannot be established from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221B0 FMI 02",
+      "expectedDescription": "Датчики давления контуров гидроусилителя: Недостоверное состояние датчиков давления при остановленном двигателе",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Недостоверное состояние датчиков давления рулевого управления",
+      "titleEn": "Power-steering pressure sensor plausibility",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Недостоверное состояние датчиков давления рулевого управления. Код 221B0 записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "Сопоставить группу давления с 221B2 (расход). Источник не определяет, какой из двух контуров неисправен по этому коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Power-steering pressure sensor plausibility. The code field 221B0 is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "Separate the pressure group from 221B2 (flow). This code does not isolate a failing steering circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221B2 FMI 02",
+      "expectedDescription": "Расходомер рулевого управления: Недостоверное состояние расходомера при низкой скорости",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Недостоверный сигнал расходомера рулевого управления",
+      "titleEn": "Steering flow meter plausibility",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Недостоверный сигнал расходомера рулевого управления. Код 221B2 записан в шестнадцатеричном поле, FMI 02 — десятичное значение.",
+          "checks": "Отдельное условие расхода, не диапазон датчика давления 221B0. Код не предписывает испытание рулевого управления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Steering flow meter plausibility. The code field 221B2 is hexadecimal, the FMI field 02 is decimal.",
+          "checks": "This is a flow plausibility condition distinct from 221B0 pressure; it specifies no steering test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C0 FMI 03",
+      "expectedDescription": "Омыватели стекла и фар: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Выход омывателей стекла и фар: признак замыкания на питание",
+      "titleEn": "Windscreen and headlamp washer output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход омывателей стекла и фар: признак замыкания на питание. Код 221C0 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Windscreen and headlamp washer output: short-to-supply indication. The code field 221C0 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C0 FMI 06",
+      "expectedDescription": "Омыватели стекла и фар: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Выход омывателей стекла и фар: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Windscreen and headlamp washer output: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход омывателей стекла и фар: признак замыкания на массу, перегрузки или перегрева. Код 221C0 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Windscreen and headlamp washer output: ground-short, overload or overtemperature indication. The code field 221C0 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C1 FMI 03",
+      "expectedDescription": "Выход TGC ON: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Выход TGC ON: признак замыкания на питание",
+      "titleEn": "TGC ON output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход TGC ON: признак замыкания на питание. Код 221C1 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "TGC ON output: short-to-supply indication. The code field 221C1 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C1 FMI 06",
+      "expectedDescription": "Выход TGC ON: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Выход TGC ON: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "TGC ON output: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход TGC ON: признак замыкания на массу, перегрузки или перегрева. Код 221C1 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "TGC ON output: ground-short, overload or overtemperature indication. The code field 221C1 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C3 FMI 03",
+      "expectedDescription": "Сигнал заднего хода для надстройки: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Сигнал заднего хода для надстройки: признак замыкания на питание",
+      "titleEn": "Bodybuilder reverse gear signal: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Сигнал заднего хода для надстройки: признак замыкания на питание. Код 221C3 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Bodybuilder reverse gear signal: short-to-supply indication. The code field 221C3 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C3 FMI 06",
+      "expectedDescription": "Сигнал заднего хода для надстройки: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Сигнал заднего хода для надстройки: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Bodybuilder reverse gear signal: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Сигнал заднего хода для надстройки: признак замыкания на массу, перегрузки или перегрева. Код 221C3 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Bodybuilder reverse gear signal: ground-short, overload or overtemperature indication. The code field 221C3 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C4 FMI 03",
+      "expectedDescription": "Сигнал движения автомобиля: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Сигнал движения автомобиля: признак замыкания на питание",
+      "titleEn": "Vehicle-running signal output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Сигнал движения автомобиля: признак замыкания на питание. Код 221C4 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Vehicle-running signal output: short-to-supply indication. The code field 221C4 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C4 FMI 06",
+      "expectedDescription": "Сигнал движения автомобиля: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Сигнал движения автомобиля: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Vehicle-running signal output: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Сигнал движения автомобиля: признак замыкания на массу, перегрузки или перегрева. Код 221C4 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Vehicle-running signal output: ground-short, overload or overtemperature indication. The code field 221C4 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C5 FMI 03",
+      "expectedDescription": "Сигнал работы двигателя: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Сигнал работы двигателя: признак замыкания на питание",
+      "titleEn": "Engine-running signal output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Сигнал работы двигателя: признак замыкания на питание. Код 221C5 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Engine-running signal output: short-to-supply indication. The code field 221C5 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C5 FMI 06",
+      "expectedDescription": "Сигнал работы двигателя: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Сигнал работы двигателя: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Engine-running signal output: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Сигнал работы двигателя: признак замыкания на массу, перегрузки или перегрева. Код 221C5 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Engine-running signal output: ground-short, overload or overtemperature indication. The code field 221C5 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C6 FMI 03",
+      "expectedDescription": "Открытие люка крыши: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход открытия люка крыши: признак замыкания на питание",
+      "titleEn": "Roof hatch opening output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход открытия люка крыши: признак замыкания на питание. Код 221C6 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Roof hatch opening output: short-to-supply indication. The code field 221C6 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C6 FMI 06",
+      "expectedDescription": "Открытие люка крыши: КЗ на массу, перегрузка или тепловая защита выхода",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход открытия люка крыши: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Roof hatch opening output: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход открытия люка крыши: признак замыкания на массу, перегрузки или перегрева. Код 221C6 записан в шестнадцатеричном поле, FMI 06 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "Roof hatch opening output: ground-short, overload or overtemperature indication. The code field 221C6 is hexadecimal, the FMI field 06 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-ibc2-ibc3-la-r7.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC IBC3",
+      "variant": "LA ET-TN-440-24V32 / IBC3 / HEX + FMI DEC",
+      "code": "HEX 221C2 FMI 03",
+      "expectedDescription": "Выход TGC OFF: КЗ на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=3",
+      "titleRu": "Выход TGC OFF: признак замыкания на питание",
+      "titleEn": "TGC OFF output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.3; exact manufacturer HEX/FMI",
+        "ru": {
+          "scope": "Iveco LA · кузовной блок BC IBC3 · ET-TN-440-24v32, стр. 3–4. Блок и его исполнение необходимо установить отдельно; конкретные модели, VIN и годы не подтверждены. Не подставлять IBC2.",
+          "meaning": "Выход TGC OFF: признак замыкания на питание. Код 221C2 записан в шестнадцатеричном поле, FMI 03 — десятичное значение.",
+          "checks": "Номер относится к выходу или общей группе в кузовном блоке. Не выбирать из группы один потребитель и не переносить разводку с IBC2.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC IBC3 body controller · ET-TN-440-24v32, pp. 3–4. Verify the controller and build separately; model, VIN and year are unverified. Not interchangeable with IBC2.",
+          "meaning": "TGC OFF output: short-to-supply indication. The code field 221C2 is hexadecimal, the FMI field 03 is decimal.",
+          "checks": "The entry denotes an output or grouped body-controller branch. Do not isolate a single load from this group or transfer IBC2 wiring.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
