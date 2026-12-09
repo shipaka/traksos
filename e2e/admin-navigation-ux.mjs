@@ -171,7 +171,14 @@ try {
       if(id==='dispatch') {
         await page.getByRole('heading',{name:'Диспетчерская'}).waitFor();
         await page.getByRole('button',{name:'Обновить данные'}).waitFor();
-        await page.getByText('Настройки распределения и торгов').waitFor();
+        const settingsButton=page.getByRole('button',{name:'Настройки распределения и торгов',exact:true});
+        const settings=page.locator('details#dispatch-settings');
+        const summary=settings.locator('summary');
+        await settingsButton.waitFor();
+        await summary.waitFor();
+        await settingsButton.click();
+        await page.waitForFunction(()=>document.querySelector('details#dispatch-settings')?.open===true);
+        if(!await summary.evaluate(el=>document.activeElement===el)) throw Error('Dispatcher settings shortcut did not focus settings summary');
         const search = page.getByRole('searchbox',{name:'Найти заявку по номеру, имени или месту'});
         await search.fill('Тестовый поиск');
         if(await search.inputValue() !== 'Тестовый поиск') throw Error('Dispatcher search cannot be edited');
