@@ -2,7 +2,7 @@ export type StageEvent={type:string;created_at:string;actor_id?:string|null};
 const stages:Record<string,string>={
   dispatch_started:'searching',retry:'searching',accepted:'accepted',depart:'en_route',
   arrive:'arrived',start_work:'working',amount_proposed:'awaiting_confirmation',
-  amount_confirmed:'completed',completed:'completed',confirm:'completed',
+  amount_confirmed:'completed',completed:'completed',confirm:'completed',resolved_complete:'completed',
 };
 export function orderedStageEvents(events:StageEvent[]|null|undefined):StageEvent[]{
   return (Array.isArray(events)?events:[]).filter(e=>e&&typeof e.type==='string'&&typeof e.created_at==='string'&&Number.isFinite(Date.parse(e.created_at)))
@@ -22,7 +22,7 @@ export function clientConfirmed(status:string,events:StageEvent[]|null|undefined
   if(status!=='completed')return false;
   let confirmed=false;
   for(const event of orderedStageEvents(events)){
-    if(['retry','performer_dropped','amount_proposed','amount_disputed','emergency_disputed'].includes(event.type))confirmed=false;
+    if(['retry','performer_dropped','amount_proposed','amount_disputed','emergency_disputed','resolved_complete','resolved_cancel'].includes(event.type))confirmed=false;
     if(event.type==='amount_confirmed'||event.type==='emergency_client_accepted')confirmed=true;
   }
   return confirmed;
@@ -35,5 +35,15 @@ export function validAdminReason(value:string):boolean{
 }
 export function needsCompletionTimestamp(at:string,events:StageEvent[]):boolean{
   const time=Date.parse(at);
-  return Number.isFinite(time)&&!orderedStageEvents(events).some(e=>['amount_confirmed','completed','confirm'].includes(e.type)&&Date.parse(e.created_at)===time);
+  return Number.isFinite(time)&&!orderedStageEvents(events).some(e=>['amount_confirmed','completed','confirm','resolved_complete'].includes(e.type)&&Date.parse(e.created_at)===time);
+}
+
+export function adminResolved(status:string,events:StageEvent[]|null|undefined):boolean{
+  if(status!=='completed')return false;
+  let resolved=false;
+  for(const event of orderedStageEvents(events)){
+    if(['retry','performer_dropped','amount_proposed','amount_confirmed','emergency_disputed','resolved_cancel'].includes(event.type))resolved=false;
+    if(event.type==='resolved_complete')resolved=true;
+  }
+  return resolved;
 }
