@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "origin": "Denso 00400041EB factual code labels, source-specific delta relative to Japanese Denso R2, candidate only. No source text/diagram redistribution or permission assertion.",
+  "origin": "Denso 00400041EB; factual code labels, Japanese Denso R2 delta; candidate only, no redistribution permission asserted.",
   "baseline": "main 1be43d8b522fb0683e889c0bfbd2a2ca69c51bc9 server/data/dtc-candidates/japanese-denso-r2-20261206.json",
   "records": [
     {
