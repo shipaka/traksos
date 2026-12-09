@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {get,post,fmtTime,onEvent} from '../api.ts';
-import {Back,go,Loading} from '../ui.tsx';
+import {Back,go,Loading,useMe} from '../ui.tsx';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string}};
+type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string;shopOrderId?:string;courierDeliveryId?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
 
@@ -20,6 +20,7 @@ export function NotificationHistory(){
 function NotificationPage({before,pageNumber,older,newer,newest}:{
   before:number|null;pageNumber:number;older:(cursor:number)=>void;newer:()=>void;newest:()=>void
 }){
+  const {me}=useMe();
   const alive=useRef(false);
   const revision=useRef(0);
   const readLock=useRef(false);
@@ -102,6 +103,18 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       }
       if(!alive.current)return;
       if(n.data?.claimId)go('warranty/'+encodeURIComponent(n.data.claimId));
+      else if(n.kind==='shop'&&me?.roles.includes('courier')&&n.data?.shopOrderId){
+        // Old inbox entries contain only a shop order ID. Never treat it as a
+        // delivery ID; resolve against the existing courier-scoped read.
+        try{
+          const explicit=n.data.courierDeliveryId;
+          const jobs=explicit?[await get('/api/courier/jobs/'+encodeURIComponent(explicit))]:await get<{id:string;shopOrderId:string}[]>('/api/courier/jobs');
+          if(!alive.current)return;
+          const job=jobs.find(j=>j.shopOrderId===n.data?.shopOrderId&&typeof j.id==='string'&&j.id);
+          if(job)go('courier/jobs/'+encodeURIComponent(job.id));
+          else setReadError('Доставка не найдена в доступном списке. Откройте «Мои доставки» и проверьте историю.');
+        }catch{if(alive.current)setReadError('Не удалось открыть доставку. Возможно, назначение изменилось или нет связи. Проверьте «Мои доставки».');}
+      }
       else if(n.data?.orderId)go('order/'+n.data.orderId);
       else if(n.data?.ticketId)go('support/'+n.data.ticketId);
       else if(n.kind==='verification')go('work/docs');

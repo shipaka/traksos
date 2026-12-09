@@ -3,7 +3,7 @@ import {addressMapLinks} from './destinationPoint.ts';
 /* Real courier role: approved 20 Nov twin Android screens. Never fake stops,
  * codes, locations, contact numbers, payments or customer receipt.
  */
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {get,put,post} from '../api.ts';
 import {useCourierQueueRead,type CourierQueueView} from './courierQueueRead.ts';
 import {useAction,useLoad,useMe} from '../ui.tsx';
@@ -44,6 +44,7 @@ function CourierParcelGlyph(){
   </svg>;
 }
 function CourierProgress({status}:{status:CourierStatus}){
+  if(status==='cancelled')return <ol className="courier-progress" aria-label="Этапы доставки"><li className="current" aria-current="step"><span aria-hidden="true">—</span><small>Отменено</small></li></ol>;
   const stages:CourierStatus[]=['picked_up','en_route','arrived','code_verified','received'];
   const index=stages.indexOf(status);
   return <ol className="courier-progress" aria-label="Этапы доставки">
@@ -194,11 +195,29 @@ function CourierDeliveryForJob({id}:{id:string}){
   const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id],e=>e.type==='shop');
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
+  const [stale,setStale]=useState(()=>!navigator.onLine);
+  const staleRef=useRef(!navigator.onLine);
+  const [refreshing,setRefreshing]=useState(false);
+  const refreshLock=useRef(false);
+  const refresh=async()=>{
+    if(refreshLock.current)return;
+    refreshLock.current=true;setRefreshing(true);
+    try{await d.reload();}finally{refreshLock.current=false;setRefreshing(false);}
+  };
+  useEffect(()=>{
+    const offline=()=>{staleRef.current=true;setStale(true);};
+    const online=()=>{if(staleRef.current)void refresh();};
+    const connection=(e:Event)=>{if((e as CustomEvent).detail?.online===false)offline();else if(navigator.onLine)online();};
+    window.addEventListener('offline',offline);window.addEventListener('online',online);
+    window.addEventListener('traksos-connection',connection);
+    return ()=>{window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('traksos-connection',connection);};
+  },[d.reload]);
+  useEffect(()=>{if(d.data&&!d.error&&navigator.onLine){staleRef.current=false;setStale(false);}},[d.data,d.error]);
   const job=d.error?null:d.data;
   const next=job&&NEXT[job.status];
-  const nav=job&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
+  const nav=job&&!stale&&!refreshing&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
   const advance=async(status:CourierStatus)=>{
-    if(!job)return;
+    if(!job||stale||refreshing)return;
     const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/stage',{status}),
       'Этап доставки обновлён');
     if(result)d.reload();
@@ -212,6 +231,8 @@ function CourierDeliveryForJob({id}:{id:string}){
     </section>:<>
       <h1>Доставка №{job.orderNumber}</h1>
       <span className="courier-trip-state">{STATUS[job.status]}</span>
+      {(stale||refreshing)&&<div className="banner warn" role="status">Связь или актуальность доставки не подтверждена. Адрес и статус на момент последней загрузки.
+        <button type="button" className="btn ghost small" disabled={refreshing} onClick={()=>void refresh()}>Проверить актуальность</button></div>}
       <section className="courier-trip">
         <strong className="courier-section-title">Содержимое отправления</strong>
         {job.items.map(i=><div className="courier-item" key={i.productId}>
@@ -222,7 +243,7 @@ function CourierDeliveryForJob({id}:{id:string}){
           <span><small>Пункт доставки</small>{job.deliveryAddress||'Уточните адрес у диспетчера'}</span></div>
         <CourierProgress status={job.status}/>
       </section>
-      {next&&<button className="courier-primary courier-wide" type="button" disabled={busy}
+      {next&&<button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing}
         onClick={()=>advance(next.status)}>{next.label}</button>}
       {nav&&<AddressNavigation address={job.deliveryAddress} className="courier-navigation"/>}
       {job.status==='arrived'&&<section className="courier-trip courier-code">
@@ -232,8 +253,9 @@ function CourierDeliveryForJob({id}:{id:string}){
           autoComplete="one-time-code" maxLength={6} aria-label="Шестизначный код вручения"
           placeholder="• • • • • •" value={code}
           onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>
-        <button className="courier-primary courier-wide" type="button" disabled={busy||code.length!==6||job.codeAttemptsRemaining===0}
+        <button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing||code.length!==6||job.codeAttemptsRemaining===0}
           onClick={async()=>{
+            if(stale||refreshing)return;
             const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
               'Код проверен — ожидаем подтверждение получателя');
             setCode('');if(result)d.reload();
