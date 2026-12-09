@@ -1,0 +1,1061 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_AMTF_CAL_2022",
+      "code": "P1061-54",
+      "expectedDescription": "Точка схватывания сцепления: требуется калибровка",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2022/MC-10206998-0001.pdf#page=1",
+      "titleRu": "Точка схватывания сцепления: требуется калибровка",
+      "titleEn": "Clutch engagement point: calibration required",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_AMTF_CAL_2022 / P1061-54; service article p. 1",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_AMTF_CAL_2022; сервисный сценарий, стр. 1. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Точка схватывания сцепления: требуется калибровка. Исходный код: P1061-54.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сверить историю штатного обновления AMT-F и перенос действительных калибровок. Пустой TECU и обновлённый блок требуют разных процедур; не программировать блок ради удаления DTC. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_AMTF_CAL_2022; service scenario, p. 1. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch engagement point: calibration required. Original code: P1061-54.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Verify AMT-F update history and transfer of valid calibrations. Blank TECU and updated ECU require different procedures; no programming merely to remove a DTC. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_AMTDF_X1_2021",
+      "code": "P1052-54",
+      "expectedDescription": "Калибровка цилиндра сцепления: проверка X1",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10203895-0001.pdf#page=1",
+      "titleRu": "Калибровка цилиндра сцепления: проверка X1",
+      "titleEn": "Clutch cylinder calibration: X1 check",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_AMTDF_X1_2021 / P1052-54; service article p. 1",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_AMTDF_X1_2021; сервисный сценарий, стр. 1. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Калибровка цилиндра сцепления: проверка X1. Исходный код: P1052-54.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Если код возник после замены сцепления или программирования, сервису проверить сохранение X1 и применимость K34249333; сохранить отчёт при повторном отказе. Стендовые условия не являются рабочей нормой КПП. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_AMTDF_X1_2021; service scenario, p. 1. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch cylinder calibration: X1 check. Original code: P1052-54.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. If the code follows clutch replacement or programming, workshop should verify X1 retention and K34249333 applicability; retain report if repeated. Bench conditions are not transmission operating limits. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_TECU_HARNESS_2022",
+      "code": "P10AE-81",
+      "expectedDescription": "TECU: применимый сценарий внутреннего жгута или механического отказа",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2022/MC-10207066-0001.pdf#page=1",
+      "titleRu": "TECU: применимый сценарий внутреннего жгута или механического отказа",
+      "titleEn": "TECU: applicable internal harness or mechanical failure scenario",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_TECU_HARNESS_2022 / P10AE-81; service article p. 1",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_TECU_HARNESS_2022; сервисный сценарий, стр. 1. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "TECU: применимый сценарий внутреннего жгута или механического отказа. Исходный код: P10AE-81.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить время регистрации P10AE-81, P1058-17 и P1058-18. Только совместный сценарий всех трёх по архивной статье указывает на внутренний ленточный жгут; отдельный P10AE-81 требует исключения механики. Не программировать TECU для устранения ошибки. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_TECU_HARNESS_2022; service scenario, p. 1. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "TECU: applicable internal harness or mechanical failure scenario. Original code: P10AE-81.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare occurrence of P10AE-81, P1058-17 and P1058-18. Only the combined three-code scenario in the archived article indicates internal ribbon harness; isolated P10AE-81 requires mechanical assessment. No programming to eliminate fault. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_TECU_HARNESS_2022",
+      "code": "P1058-17",
+      "expectedDescription": "Сигнал SESC: код сопутствующего сценария",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2022/MC-10207066-0001.pdf#page=1",
+      "titleRu": "Сигнал SESC: код сопутствующего сценария",
+      "titleEn": "SESC signal: associated scenario code",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_TECU_HARNESS_2022 / P1058-17; service article p. 1",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_TECU_HARNESS_2022; сервисный сценарий, стр. 1. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Сигнал SESC: код сопутствующего сценария. Исходный код: P1058-17.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить время регистрации P10AE-81, P1058-17 и P1058-18. Только совместный сценарий всех трёх по архивной статье указывает на внутренний ленточный жгут; отдельный P10AE-81 требует исключения механики. Не программировать TECU для устранения ошибки. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_TECU_HARNESS_2022; service scenario, p. 1. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "SESC signal: associated scenario code. Original code: P1058-17.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare occurrence of P10AE-81, P1058-17 and P1058-18. Only the combined three-code scenario in the archived article indicates internal ribbon harness; isolated P10AE-81 requires mechanical assessment. No programming to eliminate fault. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_TECU_HARNESS_2022",
+      "code": "P1058-18",
+      "expectedDescription": "Сигнал SESC: код сопутствующего сценария",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2022/MC-10207066-0001.pdf#page=1",
+      "titleRu": "Сигнал SESC: код сопутствующего сценария",
+      "titleEn": "SESC signal: associated scenario code",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_TECU_HARNESS_2022 / P1058-18; service article p. 1",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_TECU_HARNESS_2022; сервисный сценарий, стр. 1. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Сигнал SESC: код сопутствующего сценария. Исходный код: P1058-18.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить время регистрации P10AE-81, P1058-17 и P1058-18. Только совместный сценарий всех трёх по архивной статье указывает на внутренний ленточный жгут; отдельный P10AE-81 требует исключения механики. Не программировать TECU для устранения ошибки. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_TECU_HARNESS_2022; service scenario, p. 1. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "SESC signal: associated scenario code. Original code: P1058-18.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare occurrence of P10AE-81, P1058-17 and P1058-18. Only the combined three-code scenario in the archived article indicates internal ribbon harness; isolated P10AE-81 requires mechanical assessment. No programming to eliminate fault. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_CCA_2021",
+      "code": "P1075-38",
+      "expectedDescription": "Сцепление: запаздывание движения привода",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10191659-0001.pdf#page=2",
+      "titleRu": "Сцепление: запаздывание движения привода",
+      "titleEn": "Clutch actuator movement delayed",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_CCA_2021 / P1075-38; service article p. 2",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; сервисный сценарий, стр. 2. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Сцепление: запаздывание движения привода. Исходный код: P1075-38.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить сохранённые данные давления воздуха, температуры, повторяемости и износа; одиночный код может отражать динамику пневмосистемы. Решение о CCA/CVU только по применимой процедуре. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; service scenario, p. 2. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch actuator movement delayed. Original code: P1075-38.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Review recorded air pressure, temperature, recurrence and wear; isolated code may reflect pneumatic dynamics. CCA/CVU decision only under applicable procedure. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_CCA_2021",
+      "code": "P1075-75",
+      "expectedDescription": "Сцепление не выключается",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10191659-0001.pdf#page=2",
+      "titleRu": "Сцепление не выключается",
+      "titleEn": "Clutch does not disengage",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_CCA_2021 / P1075-75; service article p. 2",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; сервисный сценарий, стр. 2. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Сцепление не выключается. Исходный код: P1075-75.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. При красном STOP безопасно остановиться, прекратить движение и организовать сервис/эвакуацию. Проверка привода и клапанного блока только штатной диагностикой; без принудительного включения. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; service scenario, p. 2. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch does not disengage. Original code: P1075-75.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. On red STOP stop safely, discontinue driving and arrange service/recovery. Inspect actuator and valve unit through approved diagnosis only; no forced engagement. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_CCA_2021",
+      "code": "P1075-94",
+      "expectedDescription": "Самопроизвольное выключение сцепления",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10191659-0001.pdf#page=3",
+      "titleRu": "Самопроизвольное выключение сцепления",
+      "titleEn": "Uncommanded clutch disengagement",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_CCA_2021 / P1075-94; service article p. 3",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; сервисный сценарий, стр. 3. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Самопроизвольное выключение сцепления. Исходный код: P1075-94.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить люфт и состояние CCA, показания положения и возможное поступление воздуха через CVU по штатной процедуре. При самопроизвольном изменении тяги прекратить эксплуатацию. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; service scenario, p. 3. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Uncommanded clutch disengagement. Original code: P1075-94.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Assess CCA play and condition, position reading and potential air admission via CVU under approved procedure. Discontinue operation if traction changes unexpectedly. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_CCA_2021",
+      "code": "P1060-63",
+      "expectedDescription": "Тепловая нагрузка: условия трогания и выбранной передачи",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10191659-0001.pdf#page=3",
+      "titleRu": "Тепловая нагрузка: условия трогания и выбранной передачи",
+      "titleEn": "Thermal load: starting conditions and selected gear",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_CCA_2021 / P1060-63; service article p. 3",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; сервисный сценарий, стр. 3. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Тепловая нагрузка: условия трогания и выбранной передачи. Исходный код: P1060-63.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить событие с условиями трогания, выбранной передачей и нагрузкой. Этот код сам по себе не обосновывает замену CCA. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; service scenario, p. 3. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Thermal load: starting conditions and selected gear. Original code: P1060-63.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare event with starting conditions, selected gear and load. This code alone does not justify CCA replacement. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_CCA_2021",
+      "code": "P1060-74",
+      "expectedDescription": "Предупреждение о длительной пробуксовке",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10191659-0001.pdf#page=3",
+      "titleRu": "Предупреждение о длительной пробуксовке",
+      "titleEn": "Prolonged clutch slip warning",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_CCA_2021 / P1060-74; service article p. 3",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; сервисный сценарий, стр. 3. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Предупреждение о длительной пробуксовке. Исходный код: P1060-74.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить событие с условиями трогания, выбранной передачей и нагрузкой. Этот код сам по себе не обосновывает замену CCA. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CCA_2021; service scenario, p. 3. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Prolonged clutch slip warning. Original code: P1060-74.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare event with starting conditions, selected gear and load. This code alone does not justify CCA replacement. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_CLUTCH_PROTECTION_2021",
+      "code": "P1060-74",
+      "expectedDescription": "Защита сцепления: предупреждение о пробуксовке",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10203972-0001.pdf#page=1",
+      "titleRu": "Защита сцепления: предупреждение о пробуксовке",
+      "titleEn": "Clutch protection: slip warning",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_CLUTCH_PROTECTION_2021 / P1060-74; service article p. 1",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CLUTCH_PROTECTION_2021; сервисный сценарий, стр. 1. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Защита сцепления: предупреждение о пробуксовке. Исходный код: P1060-74.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Не удерживать машину на уклоне акселератором, применять тормоз по инструкции. Изолированное предупреждение о пробуксовке не обосновывает замену привода; при повторении проверить связанные ошибки. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_CLUTCH_PROTECTION_2021; service scenario, p. 1. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch protection: slip warning. Original code: P1060-74.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Do not hold vehicle on an incline with accelerator; use brakes per instructions. Isolated slip warning does not justify actuator replacement; review associated faults if repeated. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105118",
+      "expectedDescription": "Цепь датчика положения делителя: обрыв",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Цепь датчика положения делителя: обрыв",
+      "titleEn": "Splitter position sensor circuit open",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105118; IMPACT transcription p. 2",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 2. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цепь датчика положения делителя: обрыв. Исходный код: P105118.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить соответствующий канал датчика делителя, разъёмы и гибкий жгут; сверить ревизию и схему. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 2. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter position sensor circuit open. Original code: P105118.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Inspect appropriate splitter sensor channel, connectors and flexible harness; confirm revision and diagram. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105119",
+      "expectedDescription": "Цепь датчика положения делителя: замыкание на массу",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Цепь датчика положения делителя: замыкание на массу",
+      "titleEn": "Splitter position sensor circuit short to ground",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105119; IMPACT transcription p. 2",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 2. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цепь датчика положения делителя: замыкание на массу. Исходный код: P105119.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить соответствующий канал датчика делителя, разъёмы и гибкий жгут; сверить ревизию и схему. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 2. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter position sensor circuit short to ground. Original code: P105119.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Inspect appropriate splitter sensor channel, connectors and flexible harness; confirm revision and diagram. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105154",
+      "expectedDescription": "Делитель: отсутствует калибровка",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Делитель: отсутствует калибровка",
+      "titleEn": "Splitter calibration missing",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105154; IMPACT transcription p. 3",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 3. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Делитель: отсутствует калибровка. Исходный код: P105154.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Подтвердить механическое состояние делителя и исправность электрических цепей до штатной калибровки в сервисе. Не обходить блокировки. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 3. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Splitter calibration missing. Original code: P105154.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Confirm splitter mechanical condition and electrical integrity before authorized calibration. Do not bypass interlocks. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105217",
+      "expectedDescription": "Датчик положения цилиндра сцепления: высокий сигнал",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Датчик положения цилиндра сцепления: высокий сигнал",
+      "titleEn": "Clutch cylinder position sensor high signal",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105217; IMPACT transcription p. 3",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 3. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Датчик положения цилиндра сцепления: высокий сигнал. Исходный код: P105217.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить два канала положения, проверить питание, массу и проводку по подтверждённой схеме; обозначения контактов из текстовой копии не использовать как распиновку. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 3. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch cylinder position sensor high signal. Original code: P105217.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare the two position channels, verify supply, ground and wiring against confirmed diagram; terminal labels from transcription are not a pinout. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105218",
+      "expectedDescription": "Датчик положения цилиндра сцепления: низкий сигнал одного канала",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Датчик положения цилиндра сцепления: низкий сигнал одного канала",
+      "titleEn": "Clutch cylinder position sensor one channel low",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105218; IMPACT transcription p. 3",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 3. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Датчик положения цилиндра сцепления: низкий сигнал одного канала. Исходный код: P105218.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить два канала положения, проверить питание, массу и проводку по подтверждённой схеме; обозначения контактов из текстовой копии не использовать как распиновку. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 3. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch cylinder position sensor one channel low. Original code: P105218.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare the two position channels, verify supply, ground and wiring against confirmed diagram; terminal labels from transcription are not a pinout. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105229",
+      "expectedDescription": "Недостоверны оба сигнала положения сцепления",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Недостоверны оба сигнала положения сцепления",
+      "titleEn": "Both clutch position signals invalid",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105229; IMPACT transcription p. 3",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 3. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостоверны оба сигнала положения сцепления. Исходный код: P105229.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить два канала положения, проверить питание, массу и проводку по подтверждённой схеме; обозначения контактов из текстовой копии не использовать как распиновку. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 3. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Both clutch position signals invalid. Original code: P105229.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare the two position channels, verify supply, ground and wiring against confirmed diagram; terminal labels from transcription are not a pinout. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105254",
+      "expectedDescription": "Цилиндр сцепления: отсутствует калибровка",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Цилиндр сцепления: отсутствует калибровка",
+      "titleEn": "Clutch cylinder calibration missing",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105254; IMPACT transcription p. 3",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 3. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр сцепления: отсутствует калибровка. Исходный код: P105254.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить историю замены сцепления и программирования, питание и положение цилиндра; калибровка только по применимой процедуре в сервисе. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 3. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch cylinder calibration missing. Original code: P105254.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Review clutch replacement and programming history, supply and cylinder position; calibration only under applicable workshop procedure. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105262",
+      "expectedDescription": "Несогласованность прямого и инверсного сигналов",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Несогласованность прямого и инверсного сигналов",
+      "titleEn": "Direct and inverse signals inconsistent",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105262; IMPACT transcription p. 4",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 4. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Несогласованность прямого и инверсного сигналов. Исходный код: P105262.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Сопоставить два канала положения, проверить питание, массу и проводку по подтверждённой схеме; обозначения контактов из текстовой копии не использовать как распиновку. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 4. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Direct and inverse signals inconsistent. Original code: P105262.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Compare the two position channels, verify supply, ground and wiring against confirmed diagram; terminal labels from transcription are not a pinout. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P105378",
+      "expectedDescription": "Достигнут допустимый предел износа диска",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Достигнут допустимый предел износа диска",
+      "titleEn": "Clutch disc wear limit reached",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P105378; IMPACT transcription p. 4",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 4. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Достигнут допустимый предел износа диска. Исходный код: P105378.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить фактический износ и историю калибровок. Не сбрасывать значение износа без ремонта. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 4. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Clutch disc wear limit reached. Original code: P105378.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Verify actual wear and calibration history. Do not reset wear value without repair. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P107377",
+      "expectedDescription": "Не достигается положение задней передачи",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Не достигается положение задней передачи",
+      "titleEn": "Reverse position not attained",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P107377; IMPACT transcription p. 34",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 34. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Не достигается положение задней передачи. Исходный код: P107377.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить связанные ошибки давления, датчиков положения и клапанов, механическое состояние по штатной процедуре. При самопроизвольном выключении или включении передач не эксплуатировать автомобиль. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 34. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Reverse position not attained. Original code: P107377.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Review related pressure, position sensor and valve faults and mechanical condition under approved procedure. Discontinue operation on uncommanded gear disengagement or engagement. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P107392",
+      "expectedDescription": "Самопроизвольное выключение задней передачи",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Самопроизвольное выключение задней передачи",
+      "titleEn": "Uncommanded reverse disengagement",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P107392; IMPACT transcription p. 35",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 35. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Самопроизвольное выключение задней передачи. Исходный код: P107392.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить связанные ошибки давления, датчиков положения и клапанов, механическое состояние по штатной процедуре. При самопроизвольном выключении или включении передач не эксплуатировать автомобиль. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 35. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Uncommanded reverse disengagement. Original code: P107392.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Review related pressure, position sensor and valve faults and mechanical condition under approved procedure. Discontinue operation on uncommanded gear disengagement or engagement. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P107494",
+      "expectedDescription": "Цилиндр 2/3 выходит из нейтрали без команды",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Цилиндр 2/3 выходит из нейтрали без команды",
+      "titleEn": "Cylinder 2/3 leaves neutral without command",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P107494; IMPACT transcription p. 41",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 41. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Цилиндр 2/3 выходит из нейтрали без команды. Исходный код: P107494.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить связанные ошибки давления, датчиков положения и клапанов, механическое состояние по штатной процедуре. При самопроизвольном выключении или включении передач не эксплуатировать автомобиль. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 41. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Cylinder 2/3 leaves neutral without command. Original code: P107494.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Review related pressure, position sensor and valve faults and mechanical condition under approved procedure. Discontinue operation on uncommanded gear disengagement or engagement. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P107496",
+      "expectedDescription": "Вторая передача выключается самопроизвольно",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Вторая передача выключается самопроизвольно",
+      "titleEn": "Uncommanded second gear disengagement",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P107496; IMPACT transcription p. 42",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 42. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Вторая передача выключается самопроизвольно. Исходный код: P107496.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить связанные ошибки давления, датчиков положения и клапанов, механическое состояние по штатной процедуре. При самопроизвольном выключении или включении передач не эксплуатировать автомобиль. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 42. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Uncommanded second gear disengagement. Original code: P107496.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Review related pressure, position sensor and valve faults and mechanical condition under approved procedure. Discontinue operation on uncommanded gear disengagement or engagement. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "I-SHIFT TCM",
+      "variant": "VOLVO_ISHIFT_IMPACT_2025_SECONDARY",
+      "code": "P107497",
+      "expectedDescription": "Не достигается положение второй передачи",
+      "sourceUrl": "https://www.scribd.com/document/976834287/MHV2-B5LT-Transmission-Electronic-Control-Unit-TECU-Diagnostic-Trouble-Codes",
+      "titleRu": "Не достигается положение второй передачи",
+      "titleEn": "Second gear position not attained",
+      "editorial": {
+        "sourceLocator": "VolvoIShiftServiceReference.kt / VOLVO_ISHIFT_IMPACT_2025_SECONDARY / P107497; IMPACT transcription p. 43",
+        "ru": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; текстовая копия IMPACT, стр. 43. Не переносить на другие поколения КПП. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Не достигается положение второй передачи. Исходный код: P107497.",
+          "location": null,
+          "checks": "Подтвердить обозначение КПП и TECU, сохранить активные и неактивные DTC. Зафиксировать автомобиль, исключить самовключение и движение; не вскрывать пневматику под давлением. Проверить связанные ошибки давления, датчиков положения и клапанов, механическое состояние по штатной процедуре. При самопроизвольном выключении или включении передач не эксплуатировать автомобиль. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo I-Shift VOLVO_ISHIFT_IMPACT_2025_SECONDARY; IMPACT transcription, p. 43. Do not apply to other gearbox generations. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Second gear position not attained. Original code: P107497.",
+          "location": null,
+          "checks": "Confirm gearbox and TECU identity; retain active/inactive DTCs. Secure vehicle, prevent movement or unintended engagement; do not open pressurized pneumatic circuits. Review related pressure, position sensor and valve faults and mechanical condition under approved procedure. Discontinue operation on uncommanded gear disengagement or engagement. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-ishift-service.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "EECU",
+      "variant": "VOLVO_FL6_D6B_FST23104",
+      "code": "MID128 PID78 FMI4",
+      "expectedDescription": "D6B: при пуске проверить датчик давления топлива, возможен отказ.",
+      "sourceUrl": "https://www.scribd.com/document/563408672/23-104-Fault-Tracing-on-D6B-Engines-11-03-2011",
+      "titleRu": "D6B: при пуске проверить датчик давления топлива, возможен отказ.",
+      "titleEn": "D6B: fuel pressure sensor suspected during cranking",
+      "editorial": {
+        "sourceLocator": "VolvoD6bReference.kt / VOLVO_FL6_D6B_FST23104 / MID 128 PID 78 FMI 4; FST 23-104, pp. 1–2 (text transcription)",
+        "ru": {
+          "scope": "Volvo VOLVO_FL6_D6B_FST23104; FST 23-104, pp. 1–2 (text transcription). Только указанное семейство двигателя. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "D6B: при пуске проверить датчик давления топлива, возможен отказ.. Исходный код: MID128 PID78 FMI4.",
+          "location": null,
+          "checks": "Подтвердить D6B с VP44, сохранить условия прокрутки. Проверить подачу, утечки, фильтр, подкачивающий насос и цепь реле. Сопоставить показания штатной диагностики. Внутреннее давление VP44 проверяет специалист на предусмотренной контрольной точке по SB 230-80 после сверки оригинала. Не ослаблять топливные соединения при работающем двигателе; не подавать внешнее питание на неизвестные выводы. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo VOLVO_FL6_D6B_FST23104; FST 23-104, pp. 1–2 (text transcription). Specified engine family only. Original source, rights and fitment not independently reviewed.",
+          "meaning": "D6B: fuel pressure sensor suspected during cranking. Original code: MID128 PID78 FMI4.",
+          "location": null,
+          "checks": "Confirm D6B with VP44, retain cranking conditions. Check feed, leaks, filter, priming pump and relay circuit. Compare approved diagnostic readings. Internal VP44 pressure only by qualified technician using intended test point and verified SB 230-80. Do not loosen fuel connections with engine running; no external power to unidentified terminals. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "EECU",
+      "variant": "VOLVO_D6B_FUEL_SECONDARY",
+      "code": "MID128 SID231 FMI13",
+      "expectedDescription": "D6B: ТНВД не получает сообщения EECU, перегрузка канала по вторичной таблице.",
+      "sourceUrl": "https://truckmanualshub.com/mid128-fault-code-volvo-engine-control-units/",
+      "titleRu": "D6B: ТНВД не получает сообщения EECU, перегрузка канала по вторичной таблице.",
+      "titleEn": "D6B: injection pump receives no EECU messages, channel overload in secondary table",
+      "editorial": {
+        "sourceLocator": "VolvoD6bReference.kt / VOLVO_D6B_FUEL_SECONDARY / MID 128 SID 231 FMI 13; secondary MID128 table",
+        "ru": {
+          "scope": "Volvo VOLVO_D6B_FUEL_SECONDARY; secondary MID128 table. Только указанное семейство двигателя. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "D6B: ТНВД не получает сообщения EECU, перегрузка канала по вторичной таблице.. Исходный код: MID128 SID231 FMI13.",
+          "location": null,
+          "checks": "Подтвердить D6B; проверить питание и массу блока насоса и EECU, разъёмы, жгут, J1939 и сопутствующие DTC по схеме. Не менять ТНВД или ЭБУ по одному сетевому коду. Не ослаблять топливные соединения при работающем двигателе; не подавать внешнее питание на неизвестные выводы. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo VOLVO_D6B_FUEL_SECONDARY; secondary MID128 table. Specified engine family only. Original source, rights and fitment not independently reviewed.",
+          "meaning": "D6B: injection pump receives no EECU messages, channel overload in secondary table. Original code: MID128 SID231 FMI13.",
+          "location": null,
+          "checks": "Confirm D6B; verify pump controller and EECU supply, grounds, connectors, harness, J1939 and associated DTCs. Do not replace injection pump or ECU from one network code. Do not loosen fuel connections with engine running; no external power to unidentified terminals. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "EECU",
+      "variant": "VOLVO_D6B_D7C_D10B_D12C_FUEL_SECONDARY",
+      "code": "MID128 PID94 FMI1",
+      "expectedDescription": "Недостаточное давление подачи топлива для D6B/D7C/D10B/D12C.",
+      "sourceUrl": "https://truckmanualshub.com/mid128-fault-code-volvo-engine-control-units/",
+      "titleRu": "Недостаточное давление подачи топлива для D6B/D7C/D10B/D12C.",
+      "titleEn": "Insufficient fuel supply pressure for D6B/D7C/D10B/D12C",
+      "editorial": {
+        "sourceLocator": "VolvoD6bReference.kt / VOLVO_D6B_D7C_D10B_D12C_FUEL_SECONDARY / MID 128 PID 94 FMI 1; secondary MID128 table",
+        "ru": {
+          "scope": "Volvo VOLVO_D6B_D7C_D10B_D12C_FUEL_SECONDARY; secondary MID128 table. Только указанное семейство двигателя. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Недостаточное давление подачи топлива для D6B/D7C/D10B/D12C.. Исходный код: MID128 PID94 FMI1.",
+          "location": null,
+          "checks": "Подтвердить один из четырёх двигателей. Проверить фильтр, подсос воздуха, утечки, насос подачи, перепускной клапан и датчик. Не использовать нормы VP44 для остальных двигателей; D16B не включён. Не ослаблять топливные соединения при работающем двигателе; не подавать внешнее питание на неизвестные выводы. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo VOLVO_D6B_D7C_D10B_D12C_FUEL_SECONDARY; secondary MID128 table. Specified engine family only. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Insufficient fuel supply pressure for D6B/D7C/D10B/D12C. Original code: MID128 PID94 FMI1.",
+          "location": null,
+          "checks": "Confirm one of four engines. Inspect filter, air ingress, leaks, feed pump, bypass valve and sensor. Do not transfer VP44 specifications to other engines; D16B excluded. Do not loosen fuel connections with engine running; no external power to unidentified terminals. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "BLINK",
+      "make": "VOLVO",
+      "ecu": "EDC",
+      "variant": "VOLVO_D16A_EDC_SAMPLE",
+      "code": "2",
+      "expectedDescription": "EDC: отсутствует программирование параметров конкретного двигателя",
+      "sourceUrl": "https://www.scribd.com/document/1053972656/Volvo-Engine-D16A-Electrical-Fault-Tracing",
+      "titleRu": "EDC: отсутствует программирование параметров конкретного двигателя",
+      "titleEn": "EDC: engine-specific parameter programming absent",
+      "editorial": {
+        "sourceLocator": "VolvoD16RegionalReference.kt / VOLVO_D16A_EDC_SAMPLE / 2; Electrical Fault Tracing excerpt",
+        "ru": {
+          "scope": "Volvo D16A EDC; доступный фрагмент Electrical Fault Tracing. Код не содержит FMI. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "EDC: отсутствует программирование параметров конкретного двигателя. Исходный код: 2.",
+          "location": null,
+          "checks": "Подтвердить установленный D16A EDC и сохранить отчёт. Подтвердить D16A EDC, номер блока и комплектацию, историю замены и программирования. Отсутствие VSP может блокировать запуск; восстановление штатной конфигурации только сервисом. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo D16A EDC; available Electrical Fault Tracing excerpt. Code contains no FMI. Original source, rights and fitment not independently reviewed.",
+          "meaning": "EDC: engine-specific parameter programming absent. Original code: 2.",
+          "location": null,
+          "checks": "Confirm installed D16A EDC and retain report. Confirm D16A EDC, ECU identity, configuration and programming history. Missing VSP may inhibit starting; authorized service only for restoring configuration. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "BLINK",
+      "make": "VOLVO",
+      "ecu": "EDC",
+      "variant": "VOLVO_D16A_EDC_SAMPLE",
+      "code": "3",
+      "expectedDescription": "Проверка тормоза не завершена или неисправны контакты тормозных цепей",
+      "sourceUrl": "https://www.scribd.com/document/1053972656/Volvo-Engine-D16A-Electrical-Fault-Tracing",
+      "titleRu": "Проверка тормоза не завершена или неисправны контакты тормозных цепей",
+      "titleEn": "Brake check incomplete or brake circuit contacts faulty",
+      "editorial": {
+        "sourceLocator": "VolvoD16RegionalReference.kt / VOLVO_D16A_EDC_SAMPLE / 3; Electrical Fault Tracing excerpt",
+        "ru": {
+          "scope": "Volvo D16A EDC; доступный фрагмент Electrical Fault Tracing. Код не содержит FMI. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Проверка тормоза не завершена или неисправны контакты тормозных цепей. Исходный код: 3.",
+          "location": null,
+          "checks": "Подтвердить установленный D16A EDC и сохранить отчёт. Код может быть информационным и не записываться в память. Проверить статус штатной самопроверки и контакты тормозных цепей, жгут и регулировку по заводской схеме только на безопасно зафиксированной машине. Не обходить блокировки; при сомнениях в тормозах не эксплуатировать автомобиль. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo D16A EDC; available Electrical Fault Tracing excerpt. Code contains no FMI. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Brake check incomplete or brake circuit contacts faulty. Original code: 3.",
+          "location": null,
+          "checks": "Confirm installed D16A EDC and retain report. Code may be informational and not stored. Verify approved self-check status and brake circuit contacts, harness and adjustment against OEM diagram on secured vehicle. No interlock bypass; discontinue use if braking uncertain. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "BLINK",
+      "make": "VOLVO",
+      "ecu": "EDC",
+      "variant": "VOLVO_D16A_EDC_SAMPLE",
+      "code": "4",
+      "expectedDescription": "Отсутствуют оба сигнала оборотов: ТНВД и генератор",
+      "sourceUrl": "https://www.scribd.com/document/1053972656/Volvo-Engine-D16A-Electrical-Fault-Tracing",
+      "titleRu": "Отсутствуют оба сигнала оборотов: ТНВД и генератор",
+      "titleEn": "Both injection pump and alternator speed signals missing",
+      "editorial": {
+        "sourceLocator": "VolvoD16RegionalReference.kt / VOLVO_D16A_EDC_SAMPLE / 4; Electrical Fault Tracing excerpt",
+        "ru": {
+          "scope": "Volvo D16A EDC; доступный фрагмент Electrical Fault Tracing. Код не содержит FMI. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Отсутствуют оба сигнала оборотов: ТНВД и генератор. Исходный код: 4.",
+          "location": null,
+          "checks": "Подтвердить установленный D16A EDC и сохранить отчёт. При включённом зажигании без работы двигателя код может быть временным. При сохраняющейся неисправности проверить основной и резервный сигналы, питание и жгут по схеме; не считать оба компонента неисправными без проверки. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo D16A EDC; available Electrical Fault Tracing excerpt. Code contains no FMI. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Both injection pump and alternator speed signals missing. Original code: 4.",
+          "location": null,
+          "checks": "Confirm installed D16A EDC and retain report. With ignition on and engine stopped the code may be temporary. If persistent, verify primary and backup signals, supply and harness against diagram; do not assume both components have failed. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — functional index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-ishift-d6b-d16.json",
+      "protocol": "BLINK",
+      "make": "VOLVO",
+      "ecu": "EDC",
+      "variant": "VOLVO_D16A_EDC_SAMPLE",
+      "code": "5",
+      "expectedDescription": "Неисправен сигнал оборотов ТНВД; резервный сигнал генератора",
+      "sourceUrl": "https://www.scribd.com/document/1053972656/Volvo-Engine-D16A-Electrical-Fault-Tracing",
+      "titleRu": "Неисправен сигнал оборотов ТНВД; резервный сигнал генератора",
+      "titleEn": "Injection pump speed signal fault; alternator backup signal",
+      "editorial": {
+        "sourceLocator": "VolvoD16RegionalReference.kt / VOLVO_D16A_EDC_SAMPLE / 5; Electrical Fault Tracing excerpt",
+        "ru": {
+          "scope": "Volvo D16A EDC; доступный фрагмент Electrical Fault Tracing. Код не содержит FMI. Оригинал, права и применимость независимо не проверены.",
+          "meaning": "Неисправен сигнал оборотов ТНВД; резервный сигнал генератора. Исходный код: 5.",
+          "location": null,
+          "checks": "Подтвердить установленный D16A EDC и сохранить отчёт. В описанном EDC резервная оценка оборотов идёт от генератора. Проверить основной сигнал ТНВД, контакты, питание и жгут; резервный канал по заводской процедуре. Не изменять настройку насоса или регулятора по одному коду. Не менять деталь по одному коду. Архивные пороги, номера контактов и измерительные значения не перенесены до проверки оригинала.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — функциональный указатель, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo D16A EDC; available Electrical Fault Tracing excerpt. Code contains no FMI. Original source, rights and fitment not independently reviewed.",
+          "meaning": "Injection pump speed signal fault; alternator backup signal. Original code: 5.",
+          "location": null,
+          "checks": "Confirm installed D16A EDC and retain report. In the described EDC, backup speed estimation is from alternator. Check main pump signal, connections, supply and harness; backup channel under OEM procedure. Do not adjust pump or governor from one code. Do not replace a component solely from one code. Archived thresholds, terminal labels and measurements withheld until original source verification.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-d6b-d16.svg — functional index, not a wiring diagram."
+        }
+      }
+    }
+  ]
+}
