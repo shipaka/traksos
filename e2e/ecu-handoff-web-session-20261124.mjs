@@ -180,6 +180,16 @@ try{
    'chosen quote version/price were not the current explicit consent');
  await complete('POST',qPath+'/quote',0,true,{ok:true});
  await complete('POST',ownerPath+'/choose',0,true,{ok:true});
+ await wait('GET',ownerPath,3);
+ await complete('GET',ownerPath,2,true,record({
+   id:'handoff-3',state:'closed',actor:'owner',summary:'OWNER-D',selectedQuoteId:'quote-D',
+   quotes:[{id:'quote-D',diagnosis_price:49000,version:2,explanation:'Согласованные условия'}],
+   notes:[{id:'final',author_name:'Владелец',body:'Итоговое заключение ЭБУ',created_at:'2026-12-08'}]
+ }));
+ await page.getByText('Итоговое заключение ЭБУ').waitFor();
+ await page.getByText('49000 коп. · версия 2').waitFor();
+ await page.getByText('Закрыто',{exact:true}).waitFor();
+ assert(await page.getByRole('button',{name:'Отправить сообщение'}).count()===0,'closed case exposed a write');
  assert(!errors.length,'React runtime: '+errors.join('; '));
  console.log('ECU frontend: session isolation, exact price, changed consent and retries OK');
 }finally{await browser.close();}

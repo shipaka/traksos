@@ -5,7 +5,7 @@ export const SERVICE_TILES = [
   { id: 'van', icon: '⚒', title: 'Выездной мастер', hint: 'Диагностика и ремонт на месте' },
   { id: 'sto', icon: '▤', title: 'СТО и сервисы', hint: 'Ремонт, ТО, диагностика, шиномонтаж' },
   { id: 'insurance', icon: '◇', title: 'Страхование', hint: 'ОСАГО, КАСКО, грузы и ответственность' },
-  { id: 'parts', icon: '⚙', title: 'Запчасти', hint: 'Оригиналы и аналоги для грузовиков' },
+  { id: 'parts', icon: '⚙', title: 'Запчасти', hint: 'Доступность каталога после входа' },
   { id: 'consult', icon: '☏', title: 'Консультации', hint: 'Техническая помощь по телефону' },
 ] as const;
 // Owner-approved PUBLIC six tiles of 19 Nov 2026. Keep SERVICE_TILES
@@ -16,7 +16,7 @@ export const PUBLIC_HOME_TILES = [
   { id:'air', icon:'◉', title:'Эфир', hint:'Общение и помощь водителей', href:'#/explore/air' },
   { id:'sto', icon:'⚒', title:'СТО', hint:'Проверенные сервисы и ремонт', href:'#/explore/sto' },
   { id:'ecu', icon:'▣', title:'ЭБУ', hint:'Диагностика и решения', href:'#/explore/ecu' },
-  { id:'parts', icon:'⚙', title:'Запчасти', hint:'Поиск и подбор деталей', href:'#/explore/parts' },
+  { id:'parts', icon:'⚙', title:'Запчасти', hint:'Доступность каталога после входа', href:'#/explore/parts' },
   { id:'insurance', icon:'◇', title:'Страхование', hint:'Подбор полиса для грузовика', href:'#/explore/insurance' },
 ] as const;
 
@@ -87,7 +87,7 @@ export const CATALOGUE: Record<ServiceId,{
     provider:['Заявки клиентов','Расчёты и предложения','Документы и полисы','Рабочие финансы'],
   },
   parts: {
-    description:'Поиск и подбор грузовых запчастей с проверкой применяемости к вашей технике.',
+    description:'Доступность поиска и подбора запчастей проверяется после входа. История покупок доступна отдельно в кабинете.',
     services: [
       {label:'Поиск по артикулу / OEM',key:'oem'}, {label:'Подбор по грузовику',key:'vehicle'},
       {label:'Двигатель и трансмиссия',key:'engine'}, {label:'Электрика',key:'electric'},

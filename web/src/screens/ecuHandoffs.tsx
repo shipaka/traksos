@@ -5,6 +5,8 @@ import { usePrivateRead } from './privateRead20261124.ts';
 import { ecuDiagnosisKopecks } from '../ecuQuoteAmount20261124.ts';
 import { SERVICES,STATUS } from '../dict.ts';
 
+const handoffState=(state:string)=>state==='closed'?'Закрыто':state==='selected'?'Специалист выбран':state==='pending'?'Ожидаем предложения':'Статус уточняется';
+
 /** A technician hands over a technical conclusion; no sale or bank operation. */
 export function EcuOrderPanel({order:o}:{order:any}) {
  const {me}=useMe();
@@ -31,7 +33,7 @@ function EcuOrderPanelInner({order:o}:{order:any}) {
   {handoff.data ? <>
    <span className="note">Техническое заключение связано с обращением. Исходный мастер остаётся закреплён за своим заказом.</span>
    <a className="btn ghost small" href={'#/ecu-handoff/'+handoff.data.id}>
-    Открыть передачу · {handoff.data.state==='selected'?'специалист выбран':'ожидаем предложения'}
+    Открыть передачу · {handoffState(handoff.data.state)}
    </a>
   </> : <>
    {handoff.loading&&<span className="note" role="status">Проверяю передачу ЭБУ…</span>}
@@ -66,17 +68,44 @@ function EcuStationWorkspaceInner(){
  const {me}=useMe();
  const identity=me?.id??'guest';
  const station=usePrivateRead<any>(()=>me?get('/api/ecu/station'):Promise.resolve(null),identity+':station');
- const inbox=usePrivateRead<any[]>(()=>me?get('/api/ecu/handoffs'):Promise.resolve([]),
-  identity+':inbox',e=>e.type==='ecu_handoff');
+ const [view,setView]=useState<'active'|'history'>('active');
+ const [page,setPage]=useState(1);
+ const inbox=usePrivateRead<{items:any[];hasMore:boolean}>(()=>me?get('/api/ecu/handoffs/page?view='+view+'&page='+page):Promise.resolve({items:[],hasMore:false}),
+  identity+':inbox:'+view+':'+page,e=>e.type==='ecu_handoff');
+ const [editAddress,setEditAddress]=useState(false);
  const [name,setName]=useState('');
  const [address,setAddress]=useState('');
  const {busy,run}=useAction();
  const lock=useRef(false);
  const s=station.data?.station;
+ const approved=!!s?.approved_at&&station.data?.profileVerification==='approved';
+ const queue=<div className="card stack" aria-label="Очередь передач ЭБУ">
+   <div className="between"><b>Заключения для ЭБУ</b>
+    <button className="btn ghost small" onClick={()=>inbox.reload()}>Обновить</button></div>
+   <div className="grid2">
+    <button type="button" className="seg" aria-pressed={view==='active'} onClick={()=>{setView('active');setPage(1);}}>В работе</button>
+    <button type="button" className="seg" aria-pressed={view==='history'} onClick={()=>{setView('history');setPage(1);}}>История</button>
+   </div>
+   {!inbox.data||!Array.isArray(inbox.data.items) ? <div className="stack"><Loading error={inbox.error??(inbox.data?'Некорректный ответ очереди':null)}/>
+     {inbox.error&&<button className="btn ghost small" type="button"
+       onClick={()=>void inbox.reload()}>Повторить загрузку передач</button>}
+     </div> :
+    inbox.data.items.length ? inbox.data.items.map((row:any)=><a className="linkrow"
+      href={'#/ecu-handoff/'+row.id} key={row.id}>
+      <span><b>{row.brand??'Грузовик'} {row.model??''} · после {SERVICES[row.service]?.name??row.service}</b>
+       <small>{row.summary.slice(0,130)} · {row.state==='pending'?'Нужна цена диагностики':handoffState(row.state)}</small></span><span>›</span>
+     </a>) : <span className="note">{view==='history'?'Закрытых передач пока нет.':approved?'Новых передач пока нет.':station.data?'Для новых передач нужна верификация профиля и адреса.':'Проверяем доступность новых передач.'}</span>}
+   {inbox.data&&(page>1||inbox.data.hasMore)&&<div className="between">
+    <button type="button" className="btn ghost small" disabled={page===1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
+    <span className="note">Страница {page}</span>
+    <button type="button" className="btn ghost small" disabled={!inbox.data.hasMore||page>=1000000} onClick={()=>setPage(p=>p+1)}>Дальше</button>
+   </div>}
+  </div>;
  return <main className="work-live-dashboard stack">
   <Back to="work/me"/>
   <h1>Специалист по ремонту ЭБУ</h1>
   <p className="note">Стационарная мастерская. Здесь нет цены выезда, километража, оплаты без согласия клиента или служебной машины.</p>
+  {approved&&queue}
   <div className="card stack">
    <b>Адрес и проверка стационарной точки</b>
    {!station.data ? <div className="stack">
@@ -84,8 +113,10 @@ function EcuStationWorkspaceInner(){
    {station.error&&<button type="button" className="btn ghost small"
      onClick={()=>void station.reload()}>Повторить загрузку адреса</button>}
   </div> : <>
-    <span className="note">{s?.approved_at?'Адрес мастерской подтверждён администратором':'Адрес ещё не одобрен. Запросы станут доступны после проверки специалиста и мастерской.'}</span>
+    <span className="note">{approved?'Профиль и адрес мастерской подтверждены':'Для новых передач нужны подтверждённые профиль и адрес мастерской.'}</span>
     {s && <span className="note">{s.public_name} · {s.address}</span>}
+    {approved&&<button type="button" className="btn ghost small" aria-expanded={editAddress} onClick={()=>setEditAddress(x=>!x)}>{editAddress?'Скрыть редактирование адреса':'Изменить адрес мастерской'}</button>}
+    {(!approved||editAddress)&&<>
     <input className="field" placeholder="Публичное название мастерской" value={name}
      maxLength={120} onChange={e=>setName(e.target.value)} />
     <input className="field" placeholder="Адрес для приёма блоков ЭБУ (не домашний адрес)"
@@ -97,24 +128,13 @@ function EcuStationWorkspaceInner(){
       try{
        const r=await run(()=>put('/api/ecu/station',{publicName:name,address}),
         'Адрес отправлен на проверку');
-       if(r){void station.reload();void inbox.reload();setName('');setAddress('');}
+       if(r){void station.reload();void inbox.reload();setName('');setAddress('');setEditAddress(false);}
       }finally{lock.current=false;}
      }}>Сохранить точку и отправить на проверку</button>
+    </>}
    </>}
   </div>
-  <div className="card stack">
-   <div className="between"><b>Заключения для ЭБУ</b>
-    <button className="btn ghost small" onClick={()=>inbox.reload()}>Обновить</button></div>
-   {!inbox.data ? <div className="stack"><Loading error={inbox.error}/>
-     {inbox.error&&<button className="btn ghost small" type="button"
-       onClick={()=>void inbox.reload()}>Повторить загрузку передач</button>}
-     </div> :
-    inbox.data.length ? inbox.data.map((r:any)=><a className="linkrow"
-      href={'#/ecu-handoff/'+r.id} key={r.id}>
-      <span><b>{r.brand??'Грузовик'} {r.model??''} · после {SERVICES[r.service]?.name??r.service}</b>
-       <small>{r.summary.slice(0,130)} · {r.state==='selected'?'Выбрано':'Нужна цена диагностики'}</small></span><span>›</span>
-     </a>) : <span className="note">Доступных передач пока нет. Нужна верификация профиля и адреса мастерской.</span>}
-  </div>
+  {!approved&&queue}
   <a className="btn ghost small" href="#/work/me">Профиль и документы специалиста</a>
  </main>;
 }
@@ -152,6 +172,8 @@ function EcuHandoffPageInner({id}:{id:string}){
  const agree=!!confirmationKey && agreedTo===confirmationKey;
  const owner=d?.actor==='owner' && !me?.owner_id;
  const canChat=d?.state==='selected'&&['owner','driver','expert','admin'].includes(d?.actor);
+ const selectedQuote=d?.selectedQuoteId?d.quotes?.find((q:any)=>q.id===d.selectedQuoteId):null;
+ const canReadNotes=canChat||(d?.state==='closed'&&d?.actor!=='candidate');
  return <main className="stack">
   <Back to={me?.performer?.kind==='ecu'?'work':'orders'} />
   <h1>Передача ЭБУ №{d?.number??'…'} · техническая цепочка</h1>
@@ -161,12 +183,20 @@ function EcuHandoffPageInner({id}:{id:string}){
    </div> : <>
    <div className="card stack">
     <div className="between"><b>После заявки №{d.sourceNumber}</b>
-      <span className="pill">{d.state==='selected'?'Специалист выбран':'Ожидаем предложения'}</span></div>
+      <span className="pill">{handoffState(d.state)}</span></div>
     <span className="note">{d.vehicle.brand} {d.vehicle.model??''} {d.vehicle.year??''}</span>
     {d.vehicle.vin && <span className="note">VIN: {d.vehicle.vin}</span>}
     <p>{d.summary}</p>
     <span className="note">{d.disclaimer}</span>
-    {d.station && <span>Выбранная мастерская: <b>{d.station.public_name}</b> · {d.station.address}</span>}
+    {d.station && <span>Текущий адрес выбранной мастерской: <b>{d.station.public_name}</b> · {d.station.address}</span>}
+    {d.selectedQuoteId&&d.actor!=='candidate'&&<section className="stack" aria-label="Согласованные условия">
+      <b>Согласованная диагностика</b>
+      {selectedQuote?<><strong>{rub(selectedQuote.diagnosis_price)} · версия {selectedQuote.version}</strong>
+        <span>{selectedQuote.explanation}</span>
+        {d.selectedAt&&<small className="note">Согласовано {fmtTime(d.selectedAt)}</small>}
+      </>:<span className="note">Согласованное предложение не удалось получить. Не используйте другую цену вместо него.</span>}
+      <span className="note">Это согласованная стоимость диагностики, не факт оплаты и не цена дальнейшего ремонта.</span>
+    </section>}
    </div>
    {((d.history?.length??0)+(d.workshops?.length??0))>0 && <div className="card stack">
     <b>Общая хронология · консультация, мастер, эвакуатор, СТО</b>
@@ -230,18 +260,20 @@ function EcuHandoffPageInner({id}:{id:string}){
     </>}
    </div>}
    {owner && d.state!=='closed' && <EcuClose id={id} onDone={()=>details.reload()} />}
-   {canChat && <div className="card stack">
-    <b>Техническая переписка по выбранной передаче</b>
+   {canReadNotes && <div className="card stack">
+    <b>{d.state==='closed'?'Итог и история технической передачи':'Техническая переписка по выбранной передаче'}</b>
+    {d.state==='closed'&&<span className="note">Передача закрыта. Новые сообщения недоступны.</span>}
+    {!d.notes?.length&&<span className="note">Записей пока нет.</span>}
     {d.notes?.map((m:any)=><div key={m.id} className="stack">
      <b>{m.author_name}</b><span>{m.body}</span><small className="note">{fmtTime(m.created_at)}</small>
     </div>)}
-    <textarea className="field" value={message} maxLength={1500}
+    {canChat&&<><textarea className="field" value={message} maxLength={1500}
      placeholder="Информация о проверке, адрес и согласование передачи блока — без личных номеров"
      onChange={e=>setMessage(e.target.value)} />
     <button className="btn ghost small" disabled={busy||actionLock.current||message.trim().length<2}
      onClick={()=>void lockAction(()=>post('/api/ecu/handoffs/'+id+'/notes',{body:message}),
        'Сообщение сохранено',()=>{setMessage('');void details.reload();})}>
-     Отправить сообщение</button>
+     Отправить сообщение</button></>}
    </div>}
   </>}
  </main>;

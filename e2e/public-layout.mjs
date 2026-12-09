@@ -45,6 +45,14 @@ async function verifyMobileBrowserHome(page,suffix,width,mobile){
   });
   check(image.ok, 'Hero image failed to load: ' + JSON.stringify(image));
   if (mobile && width <= 430) {
+    const phoneCard=await page.locator('.public-app-card').evaluate(card=>{
+      const phone=card.querySelector('.public-app-phone').getBoundingClientRect();
+      const bounds=card.getBoundingClientRect();
+      const copy=[...card.children].filter(el=>!el.classList.contains('public-app-phone')).map(el=>el.getBoundingClientRect());
+      return {within:phone.left>=bounds.left-1&&phone.right<=bounds.right+1&&phone.bottom<=bounds.bottom+1,
+        separate:copy.every(r=>r.bottom<=phone.top+1&&r.width>=bounds.width-40)};
+    });
+    check(phoneCard.within&&phoneCard.separate,suffix+': HOME-01 phone overlaps or compresses copy '+JSON.stringify(phoneCard));
     const heroGeometry = await page.evaluate(() => {
       const hero = document.querySelector('.public-brand-hero')?.getBoundingClientRect();
       const visual = document.querySelector('.public-hero-visual')?.getBoundingClientRect();

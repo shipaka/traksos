@@ -1,7 +1,7 @@
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
@@ -1226,10 +1226,22 @@ function GarageForAccount({focusVehicleId,userId}:{
   const isDriver = !!me?.owner_id;
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
   const [vehicleQuery, setVehicleQuery] = useState('');
-  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusVehicleId ?? null);
+  const focusTrailerId=focusVehicleId?.startsWith('trailer-')?focusVehicleId.slice(8):undefined;
+  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusTrailerId?null:focusVehicleId ?? null);
+  const focusedTruck=useRef<string|null>(null);
   useEffect(() => {
-    if (focusVehicleId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
-  }, [focusVehicleId]);
+    if (focusVehicleId && !focusTrailerId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
+    focusedTruck.current=null;
+  }, [focusVehicleId,focusTrailerId]);
+  useEffect(()=>{
+    if(!focusVehicleId||focusTrailerId||focusedTruck.current===focusVehicleId||
+      !list.data?.some(v=>v.id===focusVehicleId))return;
+    const frame=requestAnimationFrame(()=>{
+      const card=document.getElementById('garage-vehicle-'+focusVehicleId);
+      if(card){focusedTruck.current=focusVehicleId;card.scrollIntoView({block:'start',behavior:'auto'});}
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[focusVehicleId,focusTrailerId,list.data]);
   const trucks = list.data ?? [];
   // One account-scoped summary preserves active insurance visibility without
   // mounting each vehicle's private service history in a large garage.
@@ -1327,7 +1339,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           {v.fixed_at && <span className="pill good" style={{ alignSelf: 'flex-start' }}>уточнено мастером · {fmtTime(v.fixed_at)}</span>}
           {seriesHint(v.brand, v.year) && <span className="note" style={{ color: 'var(--accent)' }}>{seriesHint(v.brand, v.year)}</span>}
           <div className="row" style={{gap:8, flexWrap:'wrap'}}>
-            <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Подобрать запчасти для этой машины</a>
+            <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины · доступность каталога</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
           <VehicleExtendedDetails vehicle={v} isDriver={isDriver} onSaved={()=>list.reload()} />
@@ -1358,7 +1370,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         </div>;
       })}
       {list.data && trucks.length > 0 && visibleTrucks.length === 0 && <p className="note" role="status">Машины по этому запросу не найдены.</p>}
-      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} /></div>}
+      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} focusTrailerId={focusTrailerId} /></div>}
 
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
