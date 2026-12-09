@@ -18,7 +18,7 @@ import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
-import {stageEvidence,clientConfirmed,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
+import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
@@ -178,7 +178,7 @@ function OrderForSession({id,initialTab,userId}:{
               departure==='uncertain'?<><p role="status">Не удалось подтвердить отметку выезда. Проверьте статус перед повтором.</p><button className="btn ghost" type="button" onClick={()=>void verifyDeparture()}>Проверить статус</button></>:
               <button className="btn" type="button" disabled={departure==='sending'} onClick={()=>void depart()}>{departure==='sending'?'Отправляем…':departure==='checked'?'Повторить отметку выезда':'Выехал'}</button>}
           </>}
-          {d.status!=='accepted'&&<button type="button" className="btn ghost small" onClick={()=>{setPtab('order');requestAnimationFrame(()=>document.getElementById('order-performer-actions')?.scrollIntoView({block:'start'}));}}>К следующему этапу</button>}
+          {d.status!=='accepted'&&<button type="button" className="btn ghost small" onClick={()=>{setPtab('order');requestAnimationFrame(()=>document.getElementById('order-performer-actions')?.scrollIntoView({block:'start'}));}}>{d.status==='en_route'?'К отметке прибытия':d.status==='arrived'?'К началу работ':'К действиям по работе'}</button>}
           <button type="button" className="btn ghost small" onClick={()=>{setPtab('chat');setChatOpen(true);}}>Связаться по заявке</button>
         </div>}
       {d.status==='no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} retried={retriedSearch} onDone={()=>{setRetriedSearch(true);void o.reload();}}/>}
@@ -496,6 +496,7 @@ function Money({ d }: { d: any }) {
   if(d.status==='cancelled')return null;
   const proposed = ['awaiting_confirmation', 'completed'].includes(d.status) || m.work > 0;
   const confirmed=clientConfirmed(d.status,d.events??[]);
+  const resolved=adminResolved(d.status,d.events??[]);
   if (d.you === 'performer') return (
     <div className="card" aria-label="Финансовый расчёт исполнителя">
       <b>Ваш расчёт по заявке</b>
@@ -504,12 +505,12 @@ function Money({ d }: { d: any }) {
         <div className="sum"><span>Комиссия TrakSOS ({m.commissionPct ?? 5}%, внутри цены)</span><span>−{rub(m.commission ?? 0)}</span></div>
         {!!m.pointsCommission && <div className="sum"><span>Часть комиссии оплачена баллами</span><span>+{rub(m.pointsCommission)}</span></div>}
         <div className="hr" />
-        <div className="sum total"><span>{confirmed?'Расчётная выплата':'Предварительная выплата'}</span><span>{rub(m.payout ?? m.amount)}</span></div>
+        <div className="sum total"><span>{confirmed||resolved?'Расчётная выплата':'Предварительная выплата'}</span><span>{rub(m.payout ?? m.amount)}</span></div>
       </>}
       {!proposed && <span className="note">Комиссия удерживается из стоимости вашей услуги. Окончательный расчёт появится после выполнения работ.</span>}
       {d.paymentMethod === 'cash' && proposed && m.cashToCollect != null && <>
-        <div className="sum"><span>{confirmed?'Согласованная сумма наличными':'Предложено наличными — не подтверждено'}</span><b>{rub(m.cashToCollect)}</b></div>
-        <span className="note">{confirmed?'Согласование суммы не подтверждает получение денег.':'Не принимайте оплату по этой сумме до подтверждения расчёта.'} Клиентская разбивка вам не показывается. Обязательство перед TrakSOS отражается в разделе «Финансы».</span>
+        <div className="sum"><span>{confirmed?'Согласованная сумма наличными':resolved?'Сумма по решению площадки':'Предложено наличными — не подтверждено'}</span><b>{rub(m.cashToCollect)}</b></div>
+        <span className="note">{confirmed?'Согласование суммы не подтверждает получение денег.':resolved?'Решение площадки не подтверждает получение денег.':'Не принимайте оплату по этой сумме до подтверждения расчёта.'} Клиентская разбивка вам не показывается. Обязательство перед TrakSOS отражается в разделе «Финансы».</span>
       </>}
       {d.paymentMethod === 'cash' && !proposed && <span className="note">После согласования работ здесь появится точная сумма наличных к приёму. Не принимайте оплату по предварительной оценке.</span>}
     </div>
@@ -523,13 +524,13 @@ function Money({ d }: { d: any }) {
   );
   return (
     <div className="card">
-      <b>{proposed ? (confirmed?'Согласованная сумма':'Предложенная сумма') : 'Цена'}</b>
+      <b>{proposed ? (confirmed?'Согласованная сумма':resolved?'Сумма по решению площадки':'Предложенная сумма') : 'Цена'}</b>
       <div className="sum"><span>Выезд{d.groupTrip ? ' (совместный)' : ''}{d.night ? ' · ночь' : ''}</span><span>{rub(m.callOut)}</span></div>
       {proposed ? (d.bill ? <BillRows b={d.bill} /> : <div className="sum"><span>Работа</span><span>{rub(m.work)}</span></div>)
         : d.estimate?.hour != null && <div className="sum"><span>Час работы</span><span>{rub(d.estimate.hour)}</span></div>}
       {proposed && m.clientFee > 0 && <div className="sum"><span>Сервисный сбор<small className="note" style={{ display: 'block' }}>{d.you === 'performer' ? '' : 'на рекламу, поддержку и развитие платформы'}</small></span><span>{rub(m.clientFee)}</span></div>}
       {m.discount > 0 && d.you !== 'performer' && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Скидка{d.discountReason ? ` · ${d.discountReason}` : ''}</span><span>−{rub(m.discount)}</span></div>}
-      {proposed && <><div className="hr" /><div className="sum total"><span>{confirmed?'Итого согласовано':'Итого предложено'}</span><span>{rub(m.total)}</span></div></>}
+      {proposed && <><div className="hr" /><div className="sum total"><span>{confirmed?'Итого согласовано':resolved?'Итого по решению площадки':'Итого предложено'}</span><span>{rub(m.total)}</span></div></>}
       {d.service !== 'tow' && d.estimate?.hour != null && !proposed && <span className="note">{billingRule(d.billingStep)}</span>}
       <span className="note">
         {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Оплата эвакуаторщику на месте. Сумму подтверждаете в приложении.' : 'Оплата мастеру на месте. Сумму подтверждаете в приложении.') : d.paymentMethod === 'online' ? (d.service === 'tow' ? 'Оплата через TrakSOS, исполнителю — после подтверждения.' : 'Оплата через TrakSOS, мастеру — после подтверждения.') : 'Оплата по счёту на компанию.'}
@@ -1689,7 +1690,7 @@ function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: b
         <div key={p.id} className="stack" style={{ gap: 4 }}>
           <div className="sum"><span>{p.kind === 'call_out' ? 'Выезд' : p.kind === 'consult' ? 'Консультация' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
           {p.refund_under_review===true && <span className="note" role="status">Запрос на возврат проверяется; это ещё не подтверждённый возврат.</span>}
-          {p.refunded_amount > 0 && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Возвращено</span><span>{rub(p.refunded_amount)}</span></div>}
+          {p.refunded_amount > 0 && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Возвращено по данным платежа</span><span>{rub(p.refunded_amount)}</span></div>}
           {p.status === 'pending' && p.confirmation_url && !admin && !noPerformer && <a className="btn small" href={p.confirmation_url}>Оплатить {rub(p.total)}</a>}
           {admin && <RefundForm pay={p} onDone={list.reload} />}
         </div>
@@ -1730,7 +1731,7 @@ function AdminPanel({ d, onDone }: { d: any; onDone: () => void }) {
         </div>
       )}
       {closed && <span className="note">Заявка закрыта. Деньги можно вернуть в блоке «Оплата» ниже, исполнителю — начислить или списать в его карточке.</span>}
-      {mode === 'discount' && hasPerformer && (
+      {!closed&&mode === 'discount' && hasPerformer && (
         <>
           <span className="note">Скидку оплачивает площадка — исполнитель получит полностью. Клиент увидит её в сумме.</span>
           <RubInput value={amount} onChange={setAmount} placeholder="Скидка, ₽" />
@@ -1739,7 +1740,7 @@ function AdminPanel({ d, onDone }: { d: any; onDone: () => void }) {
             act(() => post(`/api/admin/orders/${d.id}/discount`, { amount, reason:reason.trim() }), 'Скидка применена')}>Дать скидку {rub(amount ?? 0)}</button>
         </>
       )}
-      {mode === 'complete' && hasPerformer && (
+      {!closed&&mode === 'complete' && hasPerformer && (
         <>
           <span className="note">Решение площадки: фиксируем сумму работы (без выезда {rub(d.money.callOut)}) и закрываем заявку. Это не подтверждение клиента и не доказательство оплаты.</span>
           <RubInput value={amount} onChange={setAmount} placeholder="Сумма работы, ₽" />
@@ -1748,10 +1749,10 @@ function AdminPanel({ d, onDone }: { d: any; onDone: () => void }) {
             act(() => post(`/api/admin/orders/${d.id}/resolve`, { action: 'complete', workAmount: amount, reason:reason.trim() }), 'Заявка закрыта')}>Закрыть заявку</button>
         </>
       )}
-      {mode!=='none'&&<p className="note">Причина: минимум 3 непробельных символа. Пояснение относится только к выбранному действию.</p>}
-      {mode === 'cancel' && (
+      {mode!=='none'&&<p className="note">Причина: минимум 3 символа после удаления пробелов по краям. Пояснение относится только к выбранному действию.</p>}
+      {!closed&&mode === 'cancel' && (
         <>
-          <span className="note">Выберите фактический этап отмены явно. Текущий статус: {d.statusLabel||STATUS[d.status]?.name||d.status}. Процент — правило расчёта, а не подтверждение возврата. Фактический результат проверяется в платежах.</span>
+          <span className="note">Выберите фактический этап отмены явно. Текущий статус: {d.statusLabel||STATUS[d.status]?.name||d.status}. Если выбранный этап отличается от состояния заявки, укажите причину расхождения. Процент — правило расчёта, а не подтверждение возврата. Фактический результат проверяется в платежах.</span>
           <div className="row">{STAGES.map(([k, n]) => <button key={k} className="chip" aria-pressed={stage === k} onClick={() => setStage(k)}>{n}</button>)}</div>
           <input className="field" placeholder="Причина — увидят обе стороны" value={reason} onChange={(e) => setReason(e.target.value)} />
           {!stage&&<p role="status" className="note">Выберите этап отмены; денежный исход не выбран автоматически.</p>}
