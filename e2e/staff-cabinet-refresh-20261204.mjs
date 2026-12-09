@@ -36,7 +36,7 @@ window.__get=path=>{
  else if(path.includes('/accounting/invoices'))value=path.includes('?after=')?{invoices:[{id:'second',invoiceNumber:'PAGE-TWO',amountKopecks:'150',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:null}:{invoices:[{id:'first',invoiceNumber:'PAGE-ONE',amountKopecks:'100',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:'second'};
  else if(path.endsWith('/vehicles'))value={vehicles:[],nextCursor:null};
  else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode==='owner',assignments:window.__mode.startsWith('platform_')?[{id:'assignment',role:window.__mode.slice(9),state:'active',expiresAt:'2026-12-31'}]:[]};
- else if(path.includes('/assignment/report/'))value={role:path.split('/').at(-1),period:null,data:{entries:'1',orders:'12',activePromotions:'2'}};
+ else if(path.includes('/assignment/report/')){const role=path.split('/').at(-1);value={role,period:role==='advertiser'?null:{from:'2026-11-01',to:'2026-12-01'},data:role==='accountant'?{entries:'1',platformNet:'100',clientPayments:'100',refunds:'0'}:role==='analyst'?{orders:'12',completedOrders:null,unfulfilledOrders:null,otherOrders:null}:{activePromotions:'2',scheduledPromotions:'0',endedPromotions:'0',disabledPromotions:'0'}};}
  else throw Error('unexpected '+path);
  if(window.__hold&&(path==='/api/fleet/staff'||path==='/api/platform-staff/cabinet'))return new Promise(resolve=>window.__pending.push(()=>resolve(value)));
  return Promise.resolve(value);

@@ -28,10 +28,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var asamPage by remember{mutableIntStateOf(0)}
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
-    var onlyLinked by remember{mutableStateOf(false)}
+    var onlyLinked by remember(kind,maker,model){mutableStateOf(false)}
     val modelBrowsing=kind==VehicleKind.TRUCK&&maker!=null&&model!=null
     var showAllFamilies by remember(kind,maker,model){mutableStateOf(false)}
-    var onlyBrand by remember{mutableStateOf(false)}
+    var onlyBrand by remember(kind,maker,model){mutableStateOf(false)}
     val isScania = kind==VehicleKind.TRUCK && maker=="Scania"
     var scaniaOnly by remember(kind,maker,model){mutableStateOf(isScania)}
     var ecuPart by remember(kind,maker,model){mutableStateOf("")}
@@ -188,6 +188,8 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     }
                 }
                 HorizontalDivider()
+            }else{
+                Text("Подробные технические разделы ограничены текущим режимом доступа. Доступные коды можно открыть ниже без подключения.",style=MaterialTheme.typography.bodySmall)
             }
             Text("Ручной выбор справочника не подтверждает модель ЭБУ. Сверьте его номер, ПО и редакцию документа.")
             current.rows.firstOrNull()?.let{Text(it.scope)}
@@ -196,7 +198,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             val exactEntryQuery=exactCode.takeIf{volvoBrowsing&&it.isNotBlank()}
             val rows=remember(current,codeQuery,exactEntryQuery){MiniModelWorkshopIndex.openedFamilyRows(current,codeQuery,exactEntryQuery)}
             Text("Найдено: "+rows.size)
-            if(rows.isEmpty())MiniEmptyState("Код не найден","Проверьте код или измените поиск.")
+            if(rows.isEmpty()){
+                if(current.rows.isEmpty())MiniEmptyState("Справочник пока не наполнен","Выберите другой блок по маркировке.")
+                else MiniEmptyState("Код не найден","Проверьте код или измените поиск.")
+            }
             rows.drop(page*15).take(15).forEach{row->
                 OutlinedCard(onClick={selected=row},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp)){
@@ -219,6 +224,11 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     val refs=row.named.filter{system==TruckSystem.UNKNOWN||it.system==system}
                     refs.forEach{ref->
                         Text(ref.name+" · "+ref.scope,style=MaterialTheme.typography.bodySmall)
+                    }
+                    val scopedFamilies=families.filter{f->f.key in linked&&(system==TruckSystem.UNKNOWN||f.system==system)}
+                    if(scopedFamilies.isEmpty())Text("Карточки блока с подтверждённой связью пока нет.",style=MaterialTheme.typography.bodySmall)
+                    scopedFamilies.forEach{f->
+                        OutlinedButton(onClick={chosen=f;selected=null;technicalSection=null;codeQuery="";page=0},modifier=Modifier.fillMaxWidth()){Text(f.title)}
                     }
                     if(system==TruckSystem.UNKNOWN||system==TruckSystem.ENGINE){
                         if(row.kamazNamed.isNotEmpty())Text("Дополнительные кандидаты КАМАЗ: "+row.kamazNamed.joinToString())
@@ -285,7 +295,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 if(modelBrowsing){
                     Text("Сведения по модели: "+linked.size+" справочников · по марке/агрегатам: "+brandCandidates.size,
                         style=MaterialTheme.typography.titleSmall)
-                    if(linked.isEmpty())Text("Точная связь с моделью пока не подтверждена. Справочники марки — только кандидаты.")
+                    if(linked.isEmpty()){
+                        Text("Для выбранной модели пока нет привязанных справочников. Справочники марки — только кандидаты; сверяйте маркировку ЭБУ.")
+                        if(brandCandidates.isEmpty())TextButton(onClick={showAllFamilies=true;onlyLinked=false;onlyBrand=false;scaniaOnly=false;volvoOnly=false;system=TruckSystem.UNKNOWN;query="";ecuPart="";exactCode="";resetFamily()}){Text("Найти блок по маркировке в общем справочнике")}
+                    }
                     Row{
                         Checkbox(showAllFamilies,{all->
                             showAllFamilies=all;onlyLinked=false;onlyBrand=false
@@ -295,7 +308,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                         Text("Показать также справочники других марок и общих блоков")
                     }
                 }
-                Row{Checkbox(onlyLinked,{onlyLinked=it;if(it)onlyBrand=false;resetFamily()});Text("Только справочники, связанные с моделью")}
+                if(modelBrowsing&&linked.isNotEmpty())Row{Checkbox(onlyLinked,{onlyLinked=it;if(it)onlyBrand=false;resetFamily()});Text("Только справочники, связанные с моделью")}
                 if(brandCandidates.isNotEmpty()){
                     Text("Справочники марки и возможных агрегатов: "+brandCandidates.size+". Не подтверждают установленный блок.")
                     Row{Checkbox(onlyBrand,{onlyBrand=it;if(it)onlyLinked=false;resetFamily()});Text("Только кандидаты марки")}
@@ -321,7 +334,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     OutlinedTextField(exactCode,{exactCode=it.take(100);familyPage=0},label={Text("Полный код во всех справочниках")},singleLine=true,modifier=Modifier.fillMaxWidth())
                     if(exactCode.isNotBlank())Text("Поиск точного кода с подтипом; совпадения разных блоков показываются отдельно. Код не подтверждает применимость.",style=MaterialTheme.typography.bodySmall)
                 }
-            }else Text("Прицеп: справочник выбирается по маркировке ABS/EBS или вспомогательного блока, а не по марке прицепа.")
+            }else Text("Прицеп: "+listOfNotNull(maker,model).joinToString(" · ").ifBlank{"модель не выбрана"}+". Точной привязки нет. Выберите справочник по маркировке ABS/EBS или вспомогательного блока, не по марке прицепа.")
             OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Блок, код или описание (необязательно)")},singleLine=true,modifier=Modifier.fillMaxWidth())
             val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates,scaniaOnly,ecuPart,exactCode,volvoBrowsing,volvoOnly,modelBrowsing,showAllFamilies){
                 val pool=if(volvoBrowsing&&volvoOnly)MiniModelWorkshopIndex.volvoFamilies(families) else families
@@ -336,7 +349,13 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 }.sortedWith(compareByDescending<MiniWorkshopFamily>{it.key in linked}.thenByDescending{it.key in brandCandidates}.thenBy{it.title})
             }
             Text("Справочников: "+filtered.size+" · записей: "+filtered.sumOf{it.rows.size})
-            if(filtered.isEmpty())Text(if(volvoBrowsing)"Нет совпадений. Проверьте полный код, снимите фильтр системы, модели или Volvo." else "Нет совпадений. Проверьте код, номер ЭБУ, систему и фильтры. Отсутствие записи не означает отсутствие неисправности.")
+            if(filtered.isEmpty()){
+                if(families.isEmpty())MiniEmptyState("Справочник пока не наполнен","Для этого типа техники нет встроенных справочников.")
+                else {
+                    Text("Нет совпадений. Отсутствие записи не означает отсутствие неисправности.")
+                    TextButton(onClick={query="";system=TruckSystem.UNKNOWN;onlyLinked=false;onlyBrand=false;ecuPart="";exactCode="";scaniaOnly=false;volvoOnly=false;showAllFamilies=true;resetFamily()}){Text("Сбросить фильтры и показать все справочники")}
+                }
+            }
             filtered.drop(familyPage*12).take(12).forEach{f->
                 OutlinedCard(onClick={
                     chosen=f
@@ -390,7 +409,11 @@ private fun MiniWorkshopTechnicalContent(family:MiniWorkshopFamily,section:MiniT
     OutlinedTextField(query,{query=it.take(100)},label={Text("Датчик, контакт, провод или описание")},singleLine=true,modifier=Modifier.fillMaxWidth())
     val visible=remember(loaded,query){MiniWorkshopTechnicalIndex.search(loaded,query)}
     Text("Записей: "+visible.size+" из "+loaded.size)
-    if(visible.isEmpty())MiniEmptyState("Сведения не найдены","Измените запрос или выберите другой раздел. Неизвестные значения не подставляются.")
+    if(loaded.isEmpty())MiniEmptyState("Раздел пока не наполнен","Выберите другой раздел. Неизвестные значения не подставляются.")
+    else if(visible.isEmpty()){
+        MiniEmptyState("Сведения не найдены","Измените запрос или выберите другой раздел.")
+        TextButton(onClick={query=""}){Text("Очистить поиск")}
+    }
     visible.drop(page*12).take(12).forEach{entry->
         OutlinedCard(onClick={onSelect(entry.row)},modifier=Modifier.fillMaxWidth()){
             Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){

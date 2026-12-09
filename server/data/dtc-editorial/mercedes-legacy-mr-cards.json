@@ -1,0 +1,2810 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0101",
+      "expectedDescription": "CAN-L связи FR",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "CAN-L связи FR",
+      "titleEn": "FR CAN low line",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0101",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "CAN-L связи FR. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить наличие других блоков в сети, питание и массу соответствующих ЭБУ; CAN проверять по схеме конкретного шасси. Не перемыкать линии.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "FR CAN low line. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Save the full report; check other modules, supply and ground. Inspect CAN using the chassis-specific diagram; do not bridge lines.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0102",
+      "expectedDescription": "CAN данные FR недостоверны",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "CAN данные FR недостоверны",
+      "titleEn": "Invalid CAN data from FR",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0102",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "CAN данные FR недостоверны. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить наличие других блоков в сети, питание и массу соответствующих ЭБУ; CAN проверять по схеме конкретного шасси. Не перемыкать линии.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Invalid CAN data from FR. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Save the full report; check other modules, supply and ground. Inspect CAN using the chassis-specific diagram; do not bridge lines.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0104",
+      "expectedDescription": "CAN связь FR нарушена",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "CAN связь FR нарушена",
+      "titleEn": "FR CAN communication fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0104",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "CAN связь FR нарушена. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить наличие других блоков в сети, питание и массу соответствующих ЭБУ; CAN проверять по схеме конкретного шасси. Не перемыкать линии.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "FR CAN communication fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Save the full report; check other modules, supply and ground. Inspect CAN using the chassis-specific diagram; do not bridge lines.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0149",
+      "expectedDescription": "CAN параметризация",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "CAN параметризация",
+      "titleEn": "CAN configuration",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0149",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "CAN параметризация. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сохранить идентификаторы ПО и аппаратной версии MR/FR, проверить историю замен и совместимость конфигурации. Не кодировать по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "CAN configuration. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Save MR/FR software and hardware identifiers; check replacement history and configuration compatibility. Do not code modules based on one fault.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0204",
+      "expectedDescription": "CAN-H модуля SCR",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "CAN-H модуля SCR",
+      "titleEn": "SCR module CAN high line",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0204",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "CAN-H модуля SCR. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сохранить полный отчёт, проверить наличие других блоков в сети, питание и массу соответствующих ЭБУ; CAN проверять по схеме конкретного шасси. Не перемыкать линии.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "SCR module CAN high line. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Save the full report; check other modules, supply and ground. Inspect CAN using the chassis-specific diagram; do not bridge lines.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0308",
+      "expectedDescription": "Датчик коленвала: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик коленвала: КЗ на массу",
+      "titleEn": "Crankshaft position sensor: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0308",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик коленвала: КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Crankshaft position sensor: short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0309",
+      "expectedDescription": "Датчик коленвала: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик коленвала: обрыв",
+      "titleEn": "Crankshaft position sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0309",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик коленвала: обрыв. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Crankshaft position sensor: open circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0310",
+      "expectedDescription": "Датчик коленвала: слабый сигнал",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик коленвала: слабый сигнал",
+      "titleEn": "Crankshaft position sensor: weak signal",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0310",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик коленвала: слабый сигнал. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Crankshaft position sensor: weak signal. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0311",
+      "expectedDescription": "Датчики коленвала и распредвала: нарушение синхронизации",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчики коленвала и распредвала: нарушение синхронизации",
+      "titleEn": "Crankshaft and camshaft sensors: synchronization fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0311",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчики коленвала и распредвала: нарушение синхронизации. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Crankshaft and camshaft sensors: synchronization fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0312",
+      "expectedDescription": "Датчик коленвала: нет сигнала",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик коленвала: нет сигнала",
+      "titleEn": "Crankshaft position sensor: no signal",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0312",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик коленвала: нет сигнала. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Crankshaft position sensor: no signal. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0313",
+      "expectedDescription": "Датчик коленвала: полярность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик коленвала: полярность",
+      "titleEn": "Crankshaft position sensor: polarity fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0313",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик коленвала: полярность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Crankshaft position sensor: polarity fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0408",
+      "expectedDescription": "Датчик распредвала: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик распредвала: КЗ на массу",
+      "titleEn": "Camshaft position sensor: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0408",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик распредвала: КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Camshaft position sensor: short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0409",
+      "expectedDescription": "Датчик распредвала: обрыв",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик распредвала: обрыв",
+      "titleEn": "Camshaft position sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0409",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик распредвала: обрыв. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Camshaft position sensor: open circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0412",
+      "expectedDescription": "Датчик распредвала: нет сигнала",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик распредвала: нет сигнала",
+      "titleEn": "Camshaft position sensor: no signal",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0412",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик распредвала: нет сигнала. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Camshaft position sensor: no signal. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0413",
+      "expectedDescription": "Датчик распредвала: полярность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик распредвала: полярность",
+      "titleEn": "Camshaft position sensor: polarity fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0413",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик распредвала: полярность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Camshaft position sensor: polarity fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0530",
+      "expectedDescription": "Обороты двигателя: превышение",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Обороты двигателя: превышение",
+      "titleEn": "Engine speed: excessive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0530",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Обороты двигателя: превышение. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При реальном неконтролируемом росте оборотов действовать по аварийной процедуре изготовителя. Не запускать повторно до проверки причины.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Engine speed: excessive. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "For actual uncontrolled overspeed follow the manufacturer emergency procedure. Do not restart until investigated.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0612",
+      "expectedDescription": "Датчик оборотов вентилятора: нет сигнала",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик оборотов вентилятора: нет сигнала",
+      "titleEn": "Fan speed sensor: no signal",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0612",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик оборотов вентилятора: нет сигнала. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить заданные и фактические обороты вентилятора. Проверять разъёмы только при остановленном двигателе и исключённом запуске вентилятора.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Fan speed sensor: no signal. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare commanded and actual fan speed. Inspect connectors only with engine stopped and fan restart prevented.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0631",
+      "expectedDescription": "Вентилятор: низкие обороты",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Вентилятор: низкие обороты",
+      "titleEn": "Fan: low speed",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0631",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Вентилятор: низкие обороты. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить заданные и фактические обороты вентилятора. Проверять разъёмы только при остановленном двигателе и исключённом запуске вентилятора.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Fan: low speed. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare commanded and actual fan speed. Inspect connectors only with engine stopped and fan restart prevented.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0722",
+      "expectedDescription": "Температура после катализатора: высокая",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Температура после катализатора: высокая",
+      "titleEn": "Temperature downstream of catalyst: high",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0722",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Температура после катализатора: высокая. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Дождаться остывания системы выпуска; сопоставить температуры и связанные коды, проверить разъёмы и жгут по схеме. Не запускать принудительную регенерацию по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Temperature downstream of catalyst: high. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Allow exhaust to cool; compare temperature readings and related faults, inspect connectors and harness using the diagram. Do not force regeneration based on one fault.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0815",
+      "expectedDescription": "Датчик температуры до катализатора: обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры до катализатора: обрыв или КЗ на плюс",
+      "titleEn": "Temperature sensor upstream of catalyst: open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0815",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры до катализатора: обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Дождаться остывания системы выпуска; сопоставить температуры и связанные коды, проверить разъёмы и жгут по схеме. Не запускать принудительную регенерацию по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Temperature sensor upstream of catalyst: open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Allow exhaust to cool; compare temperature readings and related faults, inspect connectors and harness using the diagram. Do not force regeneration based on one fault.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0816",
+      "expectedDescription": "Датчик температуры до катализатора: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры до катализатора: КЗ на массу",
+      "titleEn": "Temperature sensor upstream of catalyst: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0816",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры до катализатора: КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Дождаться остывания системы выпуска; сопоставить температуры и связанные коды, проверить разъёмы и жгут по схеме. Не запускать принудительную регенерацию по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Temperature sensor upstream of catalyst: short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Allow exhaust to cool; compare temperature readings and related faults, inspect connectors and harness using the diagram. Do not force regeneration based on one fault.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0915",
+      "expectedDescription": "Датчик температуры после катализатора: обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры после катализатора: обрыв или КЗ на плюс",
+      "titleEn": "Temperature sensor downstream of catalyst: open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0915",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры после катализатора: обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Дождаться остывания системы выпуска; сопоставить температуры и связанные коды, проверить разъёмы и жгут по схеме. Не запускать принудительную регенерацию по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Temperature sensor downstream of catalyst: open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Allow exhaust to cool; compare temperature readings and related faults, inspect connectors and harness using the diagram. Do not force regeneration based on one fault.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "0916",
+      "expectedDescription": "Датчик температуры после катализатора: КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры после катализатора: КЗ на массу",
+      "titleEn": "Temperature sensor downstream of catalyst: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0916",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры после катализатора: КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Дождаться остывания системы выпуска; сопоставить температуры и связанные коды, проверить разъёмы и жгут по схеме. Не запускать принудительную регенерацию по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Temperature sensor downstream of catalyst: short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Allow exhaust to cool; compare temperature readings and related faults, inspect connectors and harness using the diagram. Do not force regeneration based on one fault.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1015",
+      "expectedDescription": "Датчик температуры масла: выше диапазона, обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры масла: выше диапазона, обрыв или КЗ на плюс",
+      "titleEn": "Oil temperature sensor: above range, open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1015",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры масла: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil temperature sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1016",
+      "expectedDescription": "Датчик температуры масла: ниже диапазона, КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры масла: ниже диапазона, КЗ на массу",
+      "titleEn": "Oil temperature sensor: below range, short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1016",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры масла: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil temperature sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1115",
+      "expectedDescription": "Датчик температуры топлива: выше диапазона, обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры топлива: выше диапазона, обрыв или КЗ на плюс",
+      "titleEn": "Fuel temperature sensor: above range, open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1115",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры топлива: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Fuel temperature sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1116",
+      "expectedDescription": "Датчик температуры топлива: ниже диапазона, КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры топлива: ниже диапазона, КЗ на массу",
+      "titleEn": "Fuel temperature sensor: below range, short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1116",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры топлива: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Fuel temperature sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1215",
+      "expectedDescription": "Канал температуры комбинированного датчика наддува: выше диапазона, обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Канал температуры комбинированного датчика наддува: выше диапазона, обрыв или КЗ на плюс",
+      "titleEn": "Combined boost sensor temperature channel: above range, open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1215",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Канал температуры комбинированного датчика наддува: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Combined boost sensor temperature channel: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1216",
+      "expectedDescription": "Канал температуры комбинированного датчика наддува: ниже диапазона, КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Канал температуры комбинированного датчика наддува: ниже диапазона, КЗ на массу",
+      "titleEn": "Combined boost sensor temperature channel: below range, short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1216",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Канал температуры комбинированного датчика наддува: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Combined boost sensor temperature channel: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1315",
+      "expectedDescription": "Датчик атмосферного давления: выше диапазона, обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик атмосферного давления: выше диапазона, обрыв или КЗ на плюс",
+      "titleEn": "Barometric pressure sensor: above range, open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1315",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик атмосферного давления: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Barometric pressure sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1316",
+      "expectedDescription": "Датчик атмосферного давления: ниже диапазона, КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик атмосферного давления: ниже диапазона, КЗ на массу",
+      "titleEn": "Barometric pressure sensor: below range, short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1316",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик атмосферного давления: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Barometric pressure sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1415",
+      "expectedDescription": "Канал давления комбинированного датчика наддува: выше диапазона, обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Канал давления комбинированного датчика наддува: выше диапазона, обрыв или КЗ на плюс",
+      "titleEn": "Combined boost sensor pressure channel: above range, open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1415",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Канал давления комбинированного датчика наддува: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Combined boost sensor pressure channel: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1416",
+      "expectedDescription": "Канал давления комбинированного датчика наддува: ниже диапазона, КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Канал давления комбинированного датчика наддува: ниже диапазона, КЗ на массу",
+      "titleEn": "Combined boost sensor pressure channel: below range, short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1416",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Канал давления комбинированного датчика наддува: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Combined boost sensor pressure channel: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1417",
+      "expectedDescription": "Датчик давления наддува: недостоверность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик давления наддува: недостоверность",
+      "titleEn": "Boost pressure sensor: implausible reading",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1417",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик давления наддува: недостоверность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Boost pressure sensor: implausible reading. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1515",
+      "expectedDescription": "Датчик температуры ОЖ: выше диапазона, обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры ОЖ: выше диапазона, обрыв или КЗ на плюс",
+      "titleEn": "Coolant temperature sensor: above range, open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1515",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры ОЖ: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о перегреве остановиться безопасно; не открывать горячую систему. После остывания сопоставить температуры, проверить уровень, разъём и цепь по руководству.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Coolant temperature sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If overheating is indicated stop safely; do not open the hot system. After cooling compare temperatures, check level, connector and circuit using the manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1516",
+      "expectedDescription": "Датчик температуры ОЖ: ниже диапазона, КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик температуры ОЖ: ниже диапазона, КЗ на массу",
+      "titleEn": "Coolant temperature sensor: below range, short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1516",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик температуры ОЖ: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о перегреве остановиться безопасно; не открывать горячую систему. После остывания сопоставить температуры, проверить уровень, разъём и цепь по руководству.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Coolant temperature sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If overheating is indicated stop safely; do not open the hot system. After cooling compare temperatures, check level, connector and circuit using the manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1615",
+      "expectedDescription": "Датчик давления масла: выше диапазона, обрыв или КЗ на плюс",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик давления масла: выше диапазона, обрыв или КЗ на плюс",
+      "titleEn": "Oil pressure sensor: above range, open circuit or short to supply",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1615",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик давления масла: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil pressure sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1616",
+      "expectedDescription": "Датчик давления масла: ниже диапазона, КЗ на массу",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик давления масла: ниже диапазона, КЗ на массу",
+      "titleEn": "Oil pressure sensor: below range, short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1616",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик давления масла: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil pressure sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1617",
+      "expectedDescription": "Датчик давления масла: недостоверность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик давления масла: недостоверность",
+      "titleEn": "Oil pressure sensor: implausible reading",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1617",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик давления масла: недостоверность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil pressure sensor: implausible reading. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1820",
+      "expectedDescription": "Давление наддува: превышение",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Давление наддува: превышение",
+      "titleEn": "Boost pressure: excessive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1820",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Давление наддува: превышение. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Boost pressure: excessive. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1822",
+      "expectedDescription": "Температура наддувочного воздуха: превышение",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Температура наддувочного воздуха: превышение",
+      "titleEn": "Charge-air temperature: excessive",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1822",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Температура наддувочного воздуха: превышение. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Charge-air temperature: excessive. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "1917",
+      "expectedDescription": "Датчик давления топлива: недостоверность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик давления топлива: недостоверность",
+      "titleEn": "Fuel pressure sensor: implausible reading",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1917",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик давления топлива: недостоверность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить фактическое давление и условия ошибки; проверить фильтры, низкую сторону подачи и разъём. Не разгерметизировать высокое давление; нормы зависят от двигателя.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Fuel pressure sensor: implausible reading. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare actual pressure and event conditions; inspect filters, low-pressure supply and connector. Do not open the high-pressure circuit; specifications depend on the engine.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "2017",
+      "expectedDescription": "Датчик давления масла: недостоверность",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Датчик давления масла: недостоверность",
+      "titleEn": "Oil pressure sensor: implausible reading",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 2017",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Датчик давления масла: недостоверность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil pressure sensor: implausible reading. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "2020",
+      "expectedDescription": "Давление масла: слишком низкое",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Давление масла: слишком низкое",
+      "titleEn": "Oil pressure: too low",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 2020",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Давление масла: слишком низкое. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil pressure: too low. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "2021",
+      "expectedDescription": "Давление масла: слишком низкое",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Давление масла: слишком низкое",
+      "titleEn": "Oil pressure: too low",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 2021",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Давление масла: слишком низкое. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil pressure: too low. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "2026",
+      "expectedDescription": "Уровень масла: вне допуска",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Уровень масла: вне допуска",
+      "titleEn": "Oil level: outside limits",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 2026",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Уровень масла: вне допуска. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Oil level: outside limits. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5026",
+      "expectedDescription": "Насосный элемент PLD цилиндра 1: клапан не открывается",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 1: клапан не открывается",
+      "titleEn": "Cylinder 1 PLD unit pump: valve does not open",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5026",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 1: клапан не открывается. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 1 PLD unit pump: valve does not open. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5027",
+      "expectedDescription": "Насосный элемент PLD цилиндра 1: сбой управления",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 1: сбой управления",
+      "titleEn": "Cylinder 1 PLD unit pump: control fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5027",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 1: сбой управления. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 1 PLD unit pump: control fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5028",
+      "expectedDescription": "Насосный элемент PLD цилиндра 1: КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 1: КЗ",
+      "titleEn": "Cylinder 1 PLD unit pump: short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5028",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 1: КЗ. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 1 PLD unit pump: short circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9044",
+      "expectedDescription": "Цилиндр 1: предел коррекции холостого хода",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 1: предел коррекции холостого хода",
+      "titleEn": "Cylinder 1: idle correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9044",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 1: предел коррекции холостого хода. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 1: idle correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9045",
+      "expectedDescription": "Цилиндр 1: предел индивидуальной коррекции",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 1: предел индивидуальной коррекции",
+      "titleEn": "Cylinder 1: individual correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9045",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 1: предел индивидуальной коррекции. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 1: individual correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5126",
+      "expectedDescription": "Насосный элемент PLD цилиндра 2: клапан не открывается",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 2: клапан не открывается",
+      "titleEn": "Cylinder 2 PLD unit pump: valve does not open",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5126",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 2: клапан не открывается. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 2 PLD unit pump: valve does not open. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5127",
+      "expectedDescription": "Насосный элемент PLD цилиндра 2: сбой управления",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 2: сбой управления",
+      "titleEn": "Cylinder 2 PLD unit pump: control fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5127",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 2: сбой управления. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 2 PLD unit pump: control fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5128",
+      "expectedDescription": "Насосный элемент PLD цилиндра 2: КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 2: КЗ",
+      "titleEn": "Cylinder 2 PLD unit pump: short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5128",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 2: КЗ. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 2 PLD unit pump: short circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9144",
+      "expectedDescription": "Цилиндр 2: предел коррекции холостого хода",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 2: предел коррекции холостого хода",
+      "titleEn": "Cylinder 2: idle correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9144",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 2: предел коррекции холостого хода. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 2: idle correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9145",
+      "expectedDescription": "Цилиндр 2: предел индивидуальной коррекции",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 2: предел индивидуальной коррекции",
+      "titleEn": "Cylinder 2: individual correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9145",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 2: предел индивидуальной коррекции. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 2: individual correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5226",
+      "expectedDescription": "Насосный элемент PLD цилиндра 3: клапан не открывается",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 3: клапан не открывается",
+      "titleEn": "Cylinder 3 PLD unit pump: valve does not open",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5226",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 3: клапан не открывается. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 3 PLD unit pump: valve does not open. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5227",
+      "expectedDescription": "Насосный элемент PLD цилиндра 3: сбой управления",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 3: сбой управления",
+      "titleEn": "Cylinder 3 PLD unit pump: control fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5227",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 3: сбой управления. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 3 PLD unit pump: control fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5228",
+      "expectedDescription": "Насосный элемент PLD цилиндра 3: КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 3: КЗ",
+      "titleEn": "Cylinder 3 PLD unit pump: short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5228",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 3: КЗ. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 3 PLD unit pump: short circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9244",
+      "expectedDescription": "Цилиндр 3: предел коррекции холостого хода",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 3: предел коррекции холостого хода",
+      "titleEn": "Cylinder 3: idle correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9244",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 3: предел коррекции холостого хода. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 3: idle correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9245",
+      "expectedDescription": "Цилиндр 3: предел индивидуальной коррекции",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 3: предел индивидуальной коррекции",
+      "titleEn": "Cylinder 3: individual correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9245",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 3: предел индивидуальной коррекции. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 3: individual correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5326",
+      "expectedDescription": "Насосный элемент PLD цилиндра 4: клапан не открывается",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 4: клапан не открывается",
+      "titleEn": "Cylinder 4 PLD unit pump: valve does not open",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5326",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 4: клапан не открывается. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 4 PLD unit pump: valve does not open. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5327",
+      "expectedDescription": "Насосный элемент PLD цилиндра 4: сбой управления",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 4: сбой управления",
+      "titleEn": "Cylinder 4 PLD unit pump: control fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5327",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 4: сбой управления. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 4 PLD unit pump: control fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5328",
+      "expectedDescription": "Насосный элемент PLD цилиндра 4: КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 4: КЗ",
+      "titleEn": "Cylinder 4 PLD unit pump: short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5328",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 4: КЗ. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 4 PLD unit pump: short circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9344",
+      "expectedDescription": "Цилиндр 4: предел коррекции холостого хода",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 4: предел коррекции холостого хода",
+      "titleEn": "Cylinder 4: idle correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9344",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 4: предел коррекции холостого хода. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 4: idle correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9345",
+      "expectedDescription": "Цилиндр 4: предел индивидуальной коррекции",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 4: предел индивидуальной коррекции",
+      "titleEn": "Cylinder 4: individual correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9345",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 4: предел индивидуальной коррекции. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 4: individual correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5426",
+      "expectedDescription": "Насосный элемент PLD цилиндра 5: клапан не открывается",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 5: клапан не открывается",
+      "titleEn": "Cylinder 5 PLD unit pump: valve does not open",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5426",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 5: клапан не открывается. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 5 PLD unit pump: valve does not open. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5427",
+      "expectedDescription": "Насосный элемент PLD цилиндра 5: сбой управления",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 5: сбой управления",
+      "titleEn": "Cylinder 5 PLD unit pump: control fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5427",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 5: сбой управления. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 5 PLD unit pump: control fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5428",
+      "expectedDescription": "Насосный элемент PLD цилиндра 5: КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 5: КЗ",
+      "titleEn": "Cylinder 5 PLD unit pump: short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5428",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 5: КЗ. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 5 PLD unit pump: short circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9444",
+      "expectedDescription": "Цилиндр 5: предел коррекции холостого хода",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 5: предел коррекции холостого хода",
+      "titleEn": "Cylinder 5: idle correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9444",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 5: предел коррекции холостого хода. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 5: idle correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9445",
+      "expectedDescription": "Цилиндр 5: предел индивидуальной коррекции",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 5: предел индивидуальной коррекции",
+      "titleEn": "Cylinder 5: individual correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9445",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 5: предел индивидуальной коррекции. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 5: individual correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5526",
+      "expectedDescription": "Насосный элемент PLD цилиндра 6: клапан не открывается",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 6: клапан не открывается",
+      "titleEn": "Cylinder 6 PLD unit pump: valve does not open",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5526",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 6: клапан не открывается. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 6 PLD unit pump: valve does not open. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5527",
+      "expectedDescription": "Насосный элемент PLD цилиндра 6: сбой управления",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 6: сбой управления",
+      "titleEn": "Cylinder 6 PLD unit pump: control fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5527",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 6: сбой управления. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 6 PLD unit pump: control fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5528",
+      "expectedDescription": "Насосный элемент PLD цилиндра 6: КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 6: КЗ",
+      "titleEn": "Cylinder 6 PLD unit pump: short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5528",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 6: КЗ. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 6 PLD unit pump: short circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9544",
+      "expectedDescription": "Цилиндр 6: предел коррекции холостого хода",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 6: предел коррекции холостого хода",
+      "titleEn": "Cylinder 6: idle correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9544",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 6: предел коррекции холостого хода. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 6: idle correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9545",
+      "expectedDescription": "Цилиндр 6: предел индивидуальной коррекции",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 6: предел индивидуальной коррекции",
+      "titleEn": "Cylinder 6: individual correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9545",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 6: предел индивидуальной коррекции. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 6: individual correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5626",
+      "expectedDescription": "Насосный элемент PLD цилиндра 7: клапан не открывается",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 7: клапан не открывается",
+      "titleEn": "Cylinder 7 PLD unit pump: valve does not open",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5626",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 7: клапан не открывается. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 7 PLD unit pump: valve does not open. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5627",
+      "expectedDescription": "Насосный элемент PLD цилиндра 7: сбой управления",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 7: сбой управления",
+      "titleEn": "Cylinder 7 PLD unit pump: control fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5627",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 7: сбой управления. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 7 PLD unit pump: control fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5628",
+      "expectedDescription": "Насосный элемент PLD цилиндра 7: КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 7: КЗ",
+      "titleEn": "Cylinder 7 PLD unit pump: short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5628",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 7: КЗ. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 7 PLD unit pump: short circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9645",
+      "expectedDescription": "Цилиндр 7: предел индивидуальной коррекции",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 7: предел индивидуальной коррекции",
+      "titleEn": "Cylinder 7: individual correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9645",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 7: предел индивидуальной коррекции. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 7: individual correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5726",
+      "expectedDescription": "Насосный элемент PLD цилиндра 8: клапан не открывается",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 8: клапан не открывается",
+      "titleEn": "Cylinder 8 PLD unit pump: valve does not open",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5726",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 8: клапан не открывается. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 8 PLD unit pump: valve does not open. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5727",
+      "expectedDescription": "Насосный элемент PLD цилиндра 8: сбой управления",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 8: сбой управления",
+      "titleEn": "Cylinder 8 PLD unit pump: control fault",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5727",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 8: сбой управления. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 8 PLD unit pump: control fault. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "5728",
+      "expectedDescription": "Насосный элемент PLD цилиндра 8: КЗ",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Насосный элемент PLD цилиндра 8: КЗ",
+      "titleEn": "Cylinder 8 PLD unit pump: short circuit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 5728",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Насосный элемент PLD цилиндра 8: КЗ. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Уточнить комплектацию и нумерацию цилиндров. При отключённом питании проверить жгут и разъём насосного элемента по заводской схеме. Не подавать внешнее напряжение и не вскрывать топливную систему под давлением.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 8 PLD unit pump: short circuit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Confirm engine configuration and cylinder numbering. With power isolated inspect pump element harness and connector using the manufacturer diagram. Do not apply external voltage or open a pressurized fuel system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9744",
+      "expectedDescription": "Цилиндр 8: предел коррекции холостого хода",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 8: предел коррекции холостого хода",
+      "titleEn": "Cylinder 8: idle correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9744",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 8: предел коррекции холостого хода. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 8: idle correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-legacy.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "MR",
+      "variant": "MB_LEGACY_MR",
+      "code": "9745",
+      "expectedDescription": "Цилиндр 8: предел индивидуальной коррекции",
+      "sourceUrl": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+      "titleRu": "Цилиндр 8: предел индивидуальной коррекции",
+      "titleEn": "Cylinder 8: individual correction limit",
+      "editorial": {
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 9745",
+        "ru": {
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "meaning": "Цилиндр 8: предел индивидуальной коррекции. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
+          "location": null,
+          "checks": "Сопоставить коррекции цилиндров при условиях изготовителя с другими кодами. Проверить механическое состояние, подачу топлива и жгут по руководству; коррекция не доказывает отказ насосного элемента.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "meaning": "Cylinder 8: individual correction limit. This is the existing reference meaning, not a proven root cause.",
+          "location": null,
+          "checks": "Compare cylinder correction readings under manufacturer-defined conditions and related faults. Inspect mechanical condition, fuel supply and harness using the manual; correction alone does not prove pump element failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
