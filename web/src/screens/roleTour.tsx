@@ -12,6 +12,7 @@ function tourSteps(mode: string, role: string): TourStep[] {
     driver: { selector: '.desktop-quick-links, main a[href="#/sos"]', title: 'Помощь для вашей машины', description: 'Выберите проблему или SOS. Если сумма выше лимита, её подтверждает владелец.' },
     master: { selector: '.work-command-hero, main a[href="#/work"]', title: 'Управляйте рабочей линией', description: 'Здесь статус доступности, активные заявки и рабочая информация. Без выхода на линию новые заявки могут не поступать.' },
     tow: { selector: '.work-command-hero, main a[href="#/work"]', title: 'Ваши эвакуации', description: 'Сверьте возможность перевозки, стоимость и маршрут до принятия новой заявки.' },
+    courier: { selector: 'main[aria-label="Рабочий кабинет курьера TrakSOS"] h1', title: 'Мои доставки', description: 'На рабочем столе откройте назначенную доставку, проверьте адрес и статус. Экскурсия не принимает рейс и не меняет статус.' },
     service: { selector: '.base-command-hero', title: 'Рабочий стол СТО', description: 'Здесь новые обращения, машины в ремонте и финансы. Каждая смета согласуется с клиентом.' },
     insurer: { selector: '.partner-workspaces', title: 'Страхование по разделам', description: 'Запросы, техосмотры, финансы и настройки отделены друг от друга.' },
     inspection: { selector: '.partner-workspaces', title: 'Технические осмотры', description: 'Здесь учёт назначенных запросов. Отметка статуса — не выдача диагностической карты.' },

@@ -22,8 +22,9 @@ function delimiter(header: string): string {
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
 }
 
-function parseRows(text: string, separator: string): string[][] {
-  const result: string[][] = [];
+function parseRows(text: string, separator: string): {cells:string[];line:number}[] {
+  const result: {cells:string[];line:number}[] = [];
+  let physicalLine=1, recordLine=1;
   let cells: string[] = [];
   let cell = '';
   let quoted = false;
@@ -37,16 +38,18 @@ function parseRows(text: string, separator: string): string[][] {
     } else if ((ch === '\n' || ch === '\r') && !quoted) {
       if (ch === '\r' && text[i + 1] === '\n') i++;
       cells.push(cell.trim());
-      if (cells.some(Boolean)) result.push(cells);
+      if (cells.some(Boolean)) result.push({cells,line:recordLine});
+      physicalLine++; recordLine=physicalLine;
       cells = []; cell = '';
       if (result.length > 10_001) throw new Error('В файле больше 10 000 строк. Разделите его на несколько файлов.');
     } else {
       cell += ch;
+      if(ch==='\r'||(ch==='\n'&&text[i-1]!=='\r'))physicalLine++;
     }
   }
   if (quoted) throw new Error('Некорректные кавычки в CSV: проверьте файл.');
   cells.push(cell.trim());
-  if (cells.some(Boolean)) result.push(cells);
+  if (cells.some(Boolean)) result.push({cells,line:recordLine});
   if (result.length > 10_001)
     throw new Error('В файле больше 10 000 строк. Разделите его на несколько файлов.');
   return result;
@@ -72,41 +75,47 @@ function validateRecord(row: CatalogCsvRow, line: number): void {
 }
 
 
-export function parseCatalogCsv(text: string, categories: Record<string, string>): CatalogCsvRow[] {
+export function parseCatalogCsv(text: string, categories: Record<string, string>, sourceLines?:number[]): CatalogCsvRow[] {
   if (text.length > 2_000_000) throw new Error('Файл слишком большой. Максимум 2 МБ текста.');
   const content = text.replace(/^\uFEFF/, '');
-  const headerLine = content.split(/\r?\n/, 1)[0];
+  const headerLine = content.split(/\r\n|\r|\n/).find(line=>line.trim())??'';
   const cells = parseRows(content, delimiter(headerLine));
-  const headers = (cells.shift() ?? []).map(normalized);
-  const position = (field: keyof CatalogCsvRow) =>
-    headers.findIndex((header) => aliases[field].includes(header));
+  const headers = (cells.shift()?.cells ?? []).map(normalized);
+  const labels:Record<keyof CatalogCsvRow,string>={brand:'бренд',article:'артикул',name:'название',category:'категория',searchTerms:'синонимы'};
+  const position = (field: keyof CatalogCsvRow) => {
+    const matches=headers.flatMap((header,i)=>aliases[field].includes(header)?[i]:[]);
+    if(matches.length>1)throw new Error(`Повторяющаяся колонка «${labels[field]}»: столбцы ${matches.map(i=>i+1).join(', ')}.`);
+    return matches[0]??-1;
+  };
   const brand = position('brand'), article = position('article'),
     name = position('name'), category = position('category'), searchTerms = position('searchTerms');
-  if ([brand, article, name, category].some((index) => index < 0))
-    throw new Error('Не найдены обязательные колонки: бренд, артикул, название, категория.');
+  const missing=([['brand',brand],['article',article],['name',name],['category',category]] as const).filter(([,index])=>index<0).map(([field])=>labels[field]);
+  if(missing.length)throw new Error('Не найдены обязательные колонки: '+missing.join(', ')+'.');
   if (!cells.length) throw new Error('Файл не содержит деталей.');
 
   const keys = new Set<string>();
   const result: CatalogCsvRow[] = [];
+  const parsedLines:number[]=[];
   for (let i = 0; i < cells.length; i++) {
-    const line = cells[i];
+    const {cells:line,line:sourceLine} = cells[i];
     const rawCategory = (line[category] ?? '').trim();
     const key = Object.keys(categories).find((k) => k === rawCategory ||
       categories[k].toLocaleLowerCase('ru-RU') === rawCategory.toLocaleLowerCase('ru-RU'));
-    if (!key) throw new Error(`Строка ${i + 2}: неизвестная категория «${rawCategory}».`);
+    if (!key) throw new Error(`Строка ${sourceLine}: неизвестная категория «${rawCategory}».`);
     const item = {
       brand: (line[brand] ?? '').trim(), article: (line[article] ?? '').trim(),
       name: (line[name] ?? '').trim(), category: key,
       searchTerms: searchTerms < 0 ? '' : (line[searchTerms] ?? '').trim(),
     };
     if (!item.brand || item.article.length < 2 || item.name.length < 2)
-      throw new Error(`Строка ${i + 2}: укажите бренд, артикул и название.`);
-    validateRecord(item, i + 2);
+      throw new Error(`Строка ${sourceLine}: укажите бренд, артикул и название.`);
+    validateRecord(item, sourceLine);
     const identity = JSON.stringify([item.brand.toLocaleUpperCase('ru-RU').replace(/\s+/g, ' '),
       item.article.toLocaleUpperCase('ru-RU').replace(/\s+/g, ' ')]);
-    if (keys.has(identity)) throw new Error(`Строка ${i + 2}: артикул повторяется в файле.`);
+    if (keys.has(identity)) throw new Error(`Строка ${sourceLine}: артикул повторяется в файле.`);
     keys.add(identity);
-    result.push(item);
+    result.push(item); parsedLines.push(sourceLine);
   }
+  if(sourceLines)sourceLines.splice(0,sourceLines.length,...parsedLines);
   return result;
 }
