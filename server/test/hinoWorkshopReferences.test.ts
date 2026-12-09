@@ -43,6 +43,8 @@ test('held references are excluded by default and cannot attach to candidate row
  assert.ok(query(h.ecu!,h.variant,'P0753',true).some(r=>r.id===h.id));
  const conflicted=index.find(r=>r.observation.id==='cmp-600-power')!;
  assert.equal(conflicted.reviewStatus,'held');assert.ok(conflicted.links.every(l=>l.status==='held'&&l.candidate===null));
+ assert.ok(!findHinoWorkshopReferences(index,{variant:conflicted.variant}).some(r=>r.id===conflicted.id));
+ assert.ok(findHinoWorkshopReferences(index,{variant:conflicted.variant,includeHeld:true}).some(r=>r.id===conflicted.id));
 });
 test('no links for missing, ambiguous or different-source DTC; non-allowlisted files ignored',()=>{
  const file='hino-n04c-e13c-20261207.json',doc=JSON.parse(files.get(file)!);

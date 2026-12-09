@@ -102,12 +102,13 @@ export function buildHinoWorkshopReferences(files:ReadonlyMap<string,string>):Hi
  }
  return index;
 }
-export function findHinoWorkshopReferences(index:readonly HinoWorkshopReference[],query:{ecu:string;variant:string;code?:string;includeHeld?:boolean}):HinoWorkshopReference[]{
- const ecu=norm(str(query.ecu,'query ECU')),variant=norm(str(query.variant,'query variant'));
+export function findHinoWorkshopReferences(index:readonly HinoWorkshopReference[],query:{ecu?:string;variant:string;code?:string;includeHeld?:boolean}):HinoWorkshopReference[]{
+ const ecu=query.ecu===undefined?null:norm(str(query.ecu,'query ECU')),variant=norm(str(query.variant,'query variant'));
  const code=query.code===undefined?null:norm(str(query.code,'query code'));
  if(code!==null&&!oemCode(code))throw Error('Invalid query OEM code');
  return index.filter(r=>{
   if(r.variant!==variant||(!query.includeHeld&&r.reviewStatus==='held')||(code!==null&&!r.codes.includes(code)))return false;
+  if(ecu===null)return true; // Exact variant browse; unresolved ECU remains visible as null.
   if(r.ecu!==null)return r.ecu===ecu;
   // Only surface missing-ECU observations through an exact source-row link;
   // they remain explicitly marked ECU-unspecified in the result.
