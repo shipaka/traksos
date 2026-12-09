@@ -20,6 +20,7 @@ import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx'
 import { ApprovedOrderTruck } from '../approvedOrderTruck.tsx';
 import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import {decodeCollaborators,previousCallService,confirmedCollaborator,type CollaborationRow} from './clientPerformerRecovery20261209.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 import { readTrakbotConsultation, clearTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
@@ -509,10 +510,10 @@ function NewOrderForAccount({service}:{service:string}) {
   const pricing=usePrivateRead<any>(()=>get('/api/pricing'),'order-price:'+scope);
   const vehicles=usePrivateRead<any[]>(()=>get('/api/vehicles'),'order-vehicles:'+scope);
   const trailers=usePrivateRead<{items:{id:string,brand:string,model:string,plate:string,archived_at:string|null,truck_id:string|null}[]}>(()=>get('/api/me/mini-trailers'),'order-trailers:'+scope);
-  const pastPerformers=usePrivateRead<any[]>(()=>preferredPerformerId
-    ?get('/api/my-performers'):Promise.resolve([]),
+  const pastPerformers=usePrivateRead<CollaborationRow[]>(()=>preferredPerformerId
+    ?get('/api/my-performers').then(decodeCollaborators):Promise.resolve([]),
     'order-performers:'+scope+':'+preferredPerformerId);
-  const selectedPerformer=(pastPerformers.data??[]).find((p:any)=>p.id===preferredPerformerId);
+  const selectedPerformer=confirmedCollaborator(pastPerformers.data,preferredPerformerId);
   const consult=usePrivateRead<any>(()=>fromConsult
     ?get(`/api/orders/${fromConsult}`):Promise.resolve(null),
     'order-consult:'+scope+':'+(fromConsult??''));
@@ -662,6 +663,7 @@ function NewOrderForAccount({service}:{service:string}) {
   }, [methods?.online, methods?.invoice, methods?.cash, method]);
 
   async function submit() {
+    if(preferredPerformerId&&!selectedPerformer)return;
     if (!methods?.[method] || plannedTime || geoState==='wait'||geoState==='confirm'||(roadside&&!validRoadKm(roadKm))) return;
     const r = await run(() => postOrder( {
       service, isSos: !!sos, problem: sos?.id, description: description || undefined, address: address || undefined,
@@ -803,11 +805,13 @@ function NewOrderForAccount({service}:{service:string}) {
       </div>}
       {preferredPerformerId && <div className="card stack">
         <b>Повторный вызов знакомого исполнителя</b>
-        <span className="note">{selectedPerformer
+        <span className="note" role="status">{selectedPerformer
           ? 'Первым пригласим '+(selectedPerformer.name??'вашего специалиста')+'. Если он занят, не подходит или откажется — общий поиск продолжится автоматически.'
+          : pastPerformers.error ? 'Не удалось проверить историю сотрудничества. Вызов с предпочтением пока недоступен.'
           : pastPerformers.data
-            ? 'Специалист не найден в вашей истории. Вернитесь к списку своих мастеров или вызовите без предпочтения.'
+            ? 'Специалист не найден в доступной истории. Вернитесь к списку своих мастеров или вызовите без предпочтения.'
             : 'Проверяем историю сотрудничества…'}</span>
+        {pastPerformers.error&&<button type="button" className="btn ghost small" onClick={()=>void pastPerformers.reload()}>Повторить проверку мастера</button>}
         <a className="btn ghost small" href={'#/new/'+service}>Вызвать без предпочтения</a>
       </div>}
       {!isTow && !sos && (
@@ -1057,7 +1061,7 @@ function NewOrderForAccount({service}:{service:string}) {
 
       {regionId !== 'other' && <CallBar busy={busy} missing={missing}
         price={est ? `предварительно: ${isTow ? 'перевозка' : 'выезд'} ${rub(est.callOut)}` : ''}
-        label={isTow ? 'Вызвать эвакуатор' : 'Вызвать мастера'}
+        label={preferredPerformerId&&!selectedPerformer?'Сначала проверьте мастера':isTow ? 'Вызвать эвакуатор' : 'Вызвать мастера'}
         onGo={() => { setTried(true); if (missing.length) jump(missing[0].id); else submit(); }} />}
     </main>
   );
@@ -1154,17 +1158,31 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
 /** «Мои мастера»: кто уже был у вас — в избранное (предлагаем первым), «не предлагать», вызвать снова */
 function MyPerformers({ black }: { black: boolean }) {
   const {me}=useMe();
-  const list=usePrivateRead<any[]>(()=>get('/api/my-performers'),
+  const list=usePrivateRead<CollaborationRow[]>(()=>get('/api/my-performers').then(decodeCollaborators),
     'my-performers:'+(me?.id??'guest'));
   const { busy, run } = useAction();
-  if(!list.data)return <div className="stack"><Loading error={list.error}/>
-    {list.error&&<button className="btn ghost small" type="button"
-      onClick={()=>{void list.reload();}}>Повторить загрузку мастеров</button>}</div>;
-  const rows = list.data.filter((p: any) => black ? p.pref === 'hide' : p.pref !== 'hide');
-  const set = async (id: string, pref: string | null, msg: string) => { if (await run(() => put(`/api/my-performers/${id}`, { pref }), msg)) list.reload(); };
-  if (!rows.length) return <div className="empty">{black ? 'Список пуст. «Не предлагать» — в карточке мастера во вкладке «Мои мастера».' : 'Здесь появятся мастера и эвакуаторщики, которые у вас уже были.'}</div>;
+  const [checking,setChecking]=useState(false);
+  const [uncertain,setUncertain]=useState(false);
+  const locked=useRef(false);
+  const heading=useRef<HTMLHeadingElement>(null);
+  const rows = (list.data??[]).filter(p => black ? p.pref === 'hide' : p.pref !== 'hide');
+  const set = async (id: string, pref: string | null, msg: string) => {
+    if(locked.current)return;
+    locked.current=true;setChecking(true);setUncertain(false);
+    heading.current?.focus({preventScroll:true});
+    try{
+      const result=await run(()=>put(`/api/my-performers/${encodeURIComponent(id)}`,{pref}),msg);
+      setUncertain(result===undefined);
+      await list.reload();
+    }finally{locked.current=false;setChecking(false);}
+  };
   return (
     <div className="stack">
+      <h2 tabIndex={-1} ref={heading}>{black?'Не предлагать':'Знакомые исполнители'}</h2>
+      {checking&&<span role="status" className="note">Проверяем состояние списка…</span>}
+      {uncertain&&<p role="status" className="note">Ответ на изменение не подтверждён. Сверьте текущее состояние списка перед новым действием.</p>}
+      {!list.data&&<><Loading error={list.error}/>{list.error&&<button type="button" className="btn ghost small" onClick={()=>void list.reload()}>Повторить загрузку мастеров</button>}</>}
+      {list.data&&!rows.length&&<div className="empty">{black?'Список пуст. «Не предлагать» — в карточке мастера во вкладке «Мои мастера».':'Здесь появятся мастера и эвакуаторщики, которые у вас уже были.'}</div>}
       {!black && <span className="note">Мастера, которые уже у вас были. Избранных предлагаем первыми.</span>}
       {rows.map((p: any) => (
         <div key={p.id} className="card" style={{ gap: 8 }}>
@@ -1172,13 +1190,18 @@ function MyPerformers({ black }: { black: boolean }) {
             <div style={{ minWidth: 0 }}><b>{p.name ?? 'Исполнитель'}</b><div className="note">{p.kind === 'tow' ? 'Эвакуатор' : 'Мастер'}{p.rating ? ` · ★ ${p.rating.toFixed(1)}` : ''}{p.jobs ? ` · у вас ${p.jobs} раз` : ''}{p.last_at ? ` · последний ${fmtTime(p.last_at)}` : ''}</div></div>
             <span className={`pill ${p.line_status === 'online' ? 'good' : ''}`}>{p.line_status === 'online' ? 'на линии' : p.line_status === 'on_job' ? 'на выезде' : 'не на линии'}</span>
           </div>
-          {black ? <button className="btn ghost small" disabled={busy} onClick={() => set(p.id, null, 'Снова будем предлагать')}>Убрать из чёрного списка</button> : (
+          {black ? <button className="btn ghost small" disabled={busy||checking} onClick={() => set(p.id, null, 'Снова будем предлагать')}>Убрать из чёрного списка</button> : (
             <>
               <div className="row">
-                <button className="chip" disabled={busy} aria-pressed={p.pref === 'fav'} onClick={() => set(p.id, p.pref === 'fav' ? null : 'fav', p.pref === 'fav' ? 'Убрано из избранного' : 'В избранном — предлагаем первым')}>{p.pref === 'fav' ? '★ В избранном' : '☆ В избранное'}</button>
-                <button className="chip" disabled={busy} onClick={() => set(p.id, 'hide', 'Больше не предлагаем — он в чёрном списке')}>Не предлагать</button>
+                <button className="chip" disabled={busy||checking} aria-pressed={p.pref === 'fav'} onClick={() => set(p.id, p.pref === 'fav' ? null : 'fav', p.pref === 'fav' ? 'Убрано из избранного' : 'В избранном — предлагаем первым')}>{p.pref === 'fav' ? '★ В избранном' : '☆ В избранное'}</button>
+                <button className="chip" disabled={busy||checking} onClick={() => set(p.id, 'hide', 'Больше не предлагаем — он в чёрном списке')}>Не предлагать</button>
               </div>
-              <button className="btn small" disabled={!p.jobs} onClick={() => go(`new/${p.kind === 'tow' ? 'tow' : p.last_service && p.last_service !== 'consult' ? p.last_service : 'electric'}?preferred=${encodeURIComponent(p.id)}`)}>{p.jobs ? 'Пригласить снова' : 'Нет завершённых выездов'}</button>
+              {!p.jobs?<button className="btn small" disabled>Нет завершённых выездов</button>:previousCallService(p)?<button className="btn small" disabled={checking} onClick={()=>go(`new/${previousCallService(p)}?preferred=${encodeURIComponent(p.id)}`)}>Пригласить снова · {SERVICES[previousCallService(p)!]?.name??previousCallService(p)}</button>:<details>
+                <summary>Выбрать услугу для повторного вызова</summary>
+                <p className="note">{p.last_service==='consult'?'Последняя услуга — консультация. Выбор конкретного консультанта в телефонной заявке недоступен.':'Предыдущая услуга не определена.'} Выберите нужное направление.</p>
+                <div className="row">{['electric','air','autonomy','tyre','diag'].map(service=><a key={service} className="chip" href={`#/new/${service}?preferred=${encodeURIComponent(p.id)}`}>{SERVICES[service]?.name??service}</a>)}</div>
+                <a className="btn ghost small" href="#/new/consult">Консультация без выбора мастера</a>
+              </details>}
             </>
           )}
         </div>
