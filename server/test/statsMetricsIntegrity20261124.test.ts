@@ -92,7 +92,7 @@ test('admin live orders prioritize SOS and show newest working orders first',
       'SOS and newer orders first when none needs attention');
     await t.db.query("update orders set dispatch_started_at=now()-interval '2 hours' where id=$1",[ids[0]]);
     const priority=ok(await t.api('GET','/api/admin/live',undefined,admin.token));
-    assert.equal(priority[0].id,ids[0],'known overdue stage outranks ordinary SOS before limit');
+    assert.deepEqual(priority.slice(0,2).map((x:any)=>x.id),[ids[1],ids[0]],'approved SOS-first monitoring; overdue stages remain first within each priority group');
     assert.ok(priority[0].active_total>=3);
     assert.ok(priority[0].dispatch_started_at);
     await t.db.query('update orders set case_root_id=$1 where id=$2',[ids[0],ids[2]]);

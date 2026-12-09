@@ -190,6 +190,9 @@ export class VehicleServiceRequests {
         throw forbidden('Можно изменять только назначенные вам страховые заявки');
       }
       if (!current) throw notFound('Заявка не найдена');
+      // Inspection forwarding is atomic with partner assignment, never a generic status edit.
+      if (current.kind === 'inspection' && status === 'sent_to_partner')
+        throw bad('inspection_assignment_required', 'Передайте техосмотр через назначение оператора');
       // New manual quote workflow only completes after selected offer + encrypted PDF.
       if (current.insurance_stage && status === 'completed')
         throw bad('quote_workflow_required', 'Готовый полис отправляется через страховую переписку');
@@ -326,13 +329,14 @@ export class VehicleServiceRequests {
     return result;
   }
 
-  async adminPage(user:AuthUser,kind:VehicleServiceKind|null,view:'active'|'history'|'all',page:number,search='') {
+  async adminPage(user:AuthUser,kind:VehicleServiceKind|null,view:'active'|'history'|'all',page:number,search='',assignment:'all'|'assigned'|'unassigned'='all',partner:string|null=null,needsAction=false) {
     if(!user.roles?.includes('admin'))throw forbidden('Нет доступа');
-    return this.serviceQueuePage(user,true,kind,view,page,search);
+    return this.serviceQueuePage(user,true,kind,view,page,search,null,assignment,partner,needsAction);
   }
 
   private async serviceQueuePage(user:AuthUser,staff:boolean,kind:VehicleServiceKind|null,
-      view:'active'|'history'|'all',page:number,rawSearch:string,group:'action'|'working'|null=null) {
+      view:'active'|'history'|'all',page:number,rawSearch:string,group:'action'|'working'|null=null,
+      assignment:'all'|'assigned'|'unassigned'='all',partner:string|null=null,needsAction=false) {
     if(!['active','history','all'].includes(view)||(group!==null&&(view!=='active'||!['action','working'].includes(group)))||!Number.isSafeInteger(page)||page<1||page>1_000_000)
       throw bad('invalid_queue_page','Некорректная страница заявок');
     const pageSize=30;
@@ -342,6 +346,10 @@ export class VehicleServiceRequests {
     // Static projections: a partner never receives full staff/insurance details.
     const projection=staff
       ? `r.*,v.brand,v.model,v.plate,
+          (select u.name from users u where u.id=r.assigned_to) as assigned_name,
+          case when r.kind='inspection' then coalesce((select json_agg(json_build_object(
+            'status',e.status,'note',e.note,'changed_at',e.changed_at) order by e.changed_at,e.id)
+            from vehicle_service_request_events e where e.request_id=r.id),'[]'::json) else '[]'::json end as events,
           exists(select 1 from partner_finance_entries p where p.request_id=r.id and p.entry_type='accrual') as has_partner_accrual`
       : kind==='inspection'
         ? `r.id,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,v.brand,v.model,v.plate`
@@ -354,21 +362,28 @@ export class VehicleServiceRequests {
             (($3::text='insurance' and 'insurer'=any(roles)) or
              ($3::text='inspection' and roles && '{insurer,inspection_operator}'::text[]))))
       ), scoped as (
-        select r.id,r.status,r.kind,r.insurance_stage,r.created_at
+        select r.id,r.status,r.kind,r.insurance_stage,r.created_at,
+          case when $2::boolean and $5::text='history' then coalesce((select max(e.changed_at)
+            from vehicle_service_request_events e where e.request_id=r.id and e.status in ('completed','rejected','cancelled')),r.updated_at)
+            else r.created_at end as sort_at
           from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
           where exists(select 1 from actor)
             and ($2::boolean or (r.assigned_to=$1 and r.kind=$3::text))
             and ($3::text is null or r.kind=$3)
+            and ($8::text='all' or (r.assigned_to is not null)=($8::text='assigned'))
+            and ($9::uuid is null or r.assigned_to=$9)
+            and (not $10::boolean or (r.status not in ('completed','rejected','cancelled') and
+              (r.assigned_to is null or r.status in ('submitted','in_review','need_documents') or r.insurance_stage in ('received','selected'))))
             and ($4::text='' or r.id::text ilike '%'||$4||'%'
               or coalesce(v.plate,'') ilike '%'||$4||'%'
               or coalesce(v.brand,'') ilike '%'||$4||'%'
               or coalesce(v.model,'') ilike '%'||$4||'%'
               or (not $2::boolean and coalesce(r.comment,'') ilike '%'||$4||'%'))
       ), selected as (
-        select id from scoped where ($5::text='all' or (status in ('completed','rejected','cancelled'))=($5::text='history'))
+        select id,sort_at from scoped where ($5::text='all' or (status in ('completed','rejected','cancelled'))=($5::text='history'))
           and ($7::text is null or (status not in ('completed','rejected','cancelled') and
             (coalesce(insurance_stage,'') in ('','received','selected'))=($7::text='action')))
-        order by created_at desc,id desc limit 30 offset $6
+        order by sort_at desc,id desc limit 30 offset $6
       ), stage_counts as (
         select coalesce(insurance_stage,'unclassified') as stage,count(*)::int as n from scoped
         where kind='insurance' and status not in ('completed','rejected','cancelled') group by 1
@@ -380,11 +395,11 @@ export class VehicleServiceRequests {
         (select count(*)::int from scoped where status not in ('completed','rejected','cancelled') and coalesce(insurance_stage,'') not in ('','received','selected')) as working,
         (select count(*)::int from scoped where status='completed') as completed,
         coalesce((select json_object_agg(stage,n) from stage_counts),'{}'::json) as stages,
-        coalesce((select json_agg(p order by p.created_at desc,p.id desc) from (
-          select ${projection} from selected s join vehicle_service_requests r on r.id=s.id
+        coalesce((select json_agg(to_jsonb(p)-'sort_at' order by p.sort_at desc,p.id desc) from (
+          select ${projection},s.sort_at from selected s join vehicle_service_requests r on r.id=s.id
             join vehicles v on v.id=r.vehicle_id
         ) p),'[]'::json) as items`,
-      [user.id,staff,kind,search,view,(page-1)*pageSize,group]);
+      [user.id,staff,kind,search,view,(page-1)*pageSize,group,assignment,partner,needsAction]);
     if(!result?.allowed)throw forbidden('Нет доступа');
     return {active:result.active,history:result.history,action:result.action,working:result.working,completed:result.completed,stages:result.stages,items:result.items,page,pageSize};
   }
@@ -397,7 +412,8 @@ export class VehicleServiceRequests {
       if (!partner) throw notFound('Партнёр техосмотра не найден');
       const request = await q.one<any>(
         `update vehicle_service_requests set assigned_to=$3, status='sent_to_partner', updated_at=now()
-         where id=$1 and kind='inspection' and status in ('submitted','in_review')
+         where id=$1 and kind='inspection' and (status in ('submitted','in_review')
+           or (status='sent_to_partner' and assigned_to is null))
            and exists(select 1 from users where id=$2 and roles && '{admin,moderator}'::text[])
          returning *`, [requestId,staff.id,partnerId]);
       if (!request) throw bad('inspection_not_assignable','Техосмотр нельзя назначить на этом этапе');

@@ -1,3 +1,4 @@
+import {needsCompletionTimestamp} from './orderStageEvidence20261209.ts';
 const LABELS: Record<string, string> = {
   created: 'Заявка создана',
   owner_approval_requested: 'Запрошено подтверждение владельца',
@@ -19,6 +20,13 @@ const LABELS: Record<string, string> = {
   cancelled: 'Заявка отменена',
   retry: 'Поиск исполнителя запущен повторно',
   performer_dropped: 'Исполнитель отказался от выезда',
+  no_performer: 'Исполнитель не найден',
+  resolved_complete: 'Площадка приняла решение о завершении заявки',
+  resolved_cancel: 'Площадка приняла решение об отмене заявки',
+  emergency_work_submitted: 'Исполнитель передал работу на согласование',
+  emergency_disputed: 'Открыто разбирательство по аварийной сдаче',
+  emergency_client_accepted: 'Клиент подтвердил аварийную сдачу',
+  emergency_manual_review: 'Передано на ручную проверку',
 };
 type Event = { type: string; created_at: string; actor_id?: string | null; data?: unknown };
 export function OrderTimeline({ events, createdAt, acceptedAt, arrivedAt, completedAt, isAdmin }: {
@@ -34,13 +42,12 @@ export function OrderTimeline({ events, createdAt, acceptedAt, arrivedAt, comple
     { label: 'Время создания из статуса', at: createdAt, event: 'created' },
     { label: 'Время принятия из статуса', at: acceptedAt, event: 'accepted' },
     { label: 'Время прибытия из статуса', at: arrivedAt, event: 'arrive' },
-    { label: 'Время завершения из статуса', at: completedAt, event: 'amount_confirmed' },
+    { label: 'Время завершения из статуса', at: completedAt, event: 'completed' },
   ];
   for (const item of legacy) {
-    const matching = item.event === 'amount_confirmed'
-      ? ['amount_confirmed', 'completed', 'confirm'] : [item.event];
-    if (item.at && !Number.isNaN(Date.parse(item.at)) && !(events ?? []).some(e => e && matching.includes(e.type) &&
-      typeof e.created_at === 'string' && !Number.isNaN(Date.parse(e.created_at)))) {
+    const matching = [item.event];
+    if (item.at && !Number.isNaN(Date.parse(item.at)) && (item.event==='completed'?needsCompletionTimestamp(item.at,events??[]):!(events ?? []).some(e => e && matching.includes(e.type) &&
+      typeof e.created_at === 'string' && !Number.isNaN(Date.parse(e.created_at))))) {
       entries.push({ label: item.label.includes('из статуса') ? item.label : item.label + ' · время из статуса', at: item.at, source: 'status' });
     }
   }

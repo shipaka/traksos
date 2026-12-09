@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { get, getToken } from '../api.ts';
+import { ApiError, get, getToken } from '../api.ts';
 import { OrderPartsRecommendationEditor } from './orderPartsRecommendationEditor.tsx';
 import { decodePartsView, isPartsViewId, type PartsView } from './orderPartsRecommendationView.ts';
 
@@ -19,8 +19,8 @@ function BoundPanel({orderId,vehicleId,role}:{orderId:string;vehicleId:string;ro
   const [revoked,setRevoked]=useState(false);
   useEffect(()=>{
     const changed=()=>setRevoked(true);
-    window.addEventListener('traksos-auth-external-change',changed);
-    return ()=>window.removeEventListener('traksos-auth-external-change',changed);
+    window.addEventListener('traksos-auth-session-change',changed);
+    return ()=>window.removeEventListener('traksos-auth-session-change',changed);
   },[]);
   // Do not bind old order/account props to a newly installed bearer token.
   // Reopen the order after a session change.
@@ -30,36 +30,43 @@ function BoundPanel({orderId,vehicleId,role}:{orderId:string;vehicleId:string;ro
 function ReadPanel({orderId,vehicleId,token,role}:{orderId:string;vehicleId:string;token:string;role:'client'|'master'}){
   const [generation,setGeneration]=useState(0);
   const [locked,setLocked]=useState(false);
-  const refresh=()=>{setLocked(false);setGeneration(n=>n+1);};
+  const refresh=()=>{setGeneration(n=>n+1);};
   const [state,setState]=useState<State|null>(null);
+  const [hadReady,setHadReady]=useState(false);
   useEffect(()=>{
     let alive=true;
     if(getToken()!==token)return;
-    setState({generation,token,status:'loading',data:null});
+    setState(previous=>({generation,token,status:'loading',data:previous?.data??null}));
     void (async()=>{
       try{
         const response=await get('/api/orders/'+orderId+'/parts-recommendation');
         const data=decodePartsView(response,orderId,vehicleId);
-        if(alive&&getToken()===token)setState({generation,token,status:'ready',data});
-      }catch{
-        if(alive&&getToken()===token)setState({generation,token,status:'error',data:null});
+        if(alive&&getToken()===token){setState({generation,token,status:'ready',data});setHadReady(true);}
+      }catch(error){
+        if(alive&&getToken()===token){
+          // Only transient transport failures preserve an already authorized editor.
+          const transient=error instanceof ApiError&&(error.status===429||error.status>=500||error.status===0);
+          setState(previous=>({generation,token,status:'error',data:transient?previous?.data??null:null}));
+          if(!transient){setLocked(false);setHadReady(false);}
+        }
       }
     })();
     return ()=>{alive=false;};
   },[generation,orderId,vehicleId,token]);
   if(getToken()!==token)return null;
-  const current=state?.generation===generation&&state.token===token?state:null;
+  const current=state?.token===token?state:null;
+  const status=current?.generation===generation?current.status:'loading';
   const data=current?.data;
   const decisions=new Map(data?.decisions?.map(row=>[row.id,row.decision]));
   return <section className="card stack" aria-label="Рекомендованные запчасти">
     <div className="row">
       <b>Рекомендованные запчасти</b>
       <button type="button" className="btn ghost small" onClick={refresh}
-        disabled={locked||!current||current.status==='loading'}>Обновить</button>
+        disabled={locked||status==='loading'}>Обновить</button>
     </div>
     <span className="note">Список рекомендаций. Цена, наличие, применяемость, покупка и установка не подтверждены.</span>
-    {!current||current.status==='loading'?<span role="status" className="note">Загружаем актуальный список…</span>:
-      current.status==='error'?<span role="alert">Не удалось получить актуальный список. Повторите загрузку.</span>:
+    {status==='loading'?<span role="status" className="note">Загружаем актуальный список…</span>:
+      status==='error'?<span role="alert">Не удалось получить актуальный список. Повторите загрузку.</span>:
       !data?<span className="note">Мастер ещё не отправил список запчастей.</span>:
       <>
         <span className="note">Редакция №{data.recommendation.revision} · {data.decisions===null?'Ожидает решения клиента':'Решение клиента сохранено'}</span>
@@ -71,7 +78,7 @@ function ReadPanel({orderId,vehicleId,token,role}:{orderId:string;vehicleId:stri
           <span className="note">{decisions.get(row.id)==='accept'?'Согласовано клиентом':decisions.get(row.id)==='reject'?'Отклонено клиентом':'Решение не принято'}</span>
         </div>)}
       </>}
-    {current?.status==='ready'&&<OrderPartsRecommendationEditor key={generation} current={data??null}
+    {hadReady&&<OrderPartsRecommendationEditor current={data??null} readStatus={status} readGeneration={generation}
       role={role} orderId={orderId} vehicleId={vehicleId} token={token} onLock={setLocked} onRefresh={refresh}/>}
   </section>;
 }

@@ -103,7 +103,16 @@ test('real delivery: courier verifies, then buyer separately confirms receiving 
   const completed=ok(await t.api('POST',`/api/shop/orders/${order.id}/confirm-received`,{},buyer.token));
   assert.equal(completed.customerConfirmed,true);
   assert.equal(ok(await t.api('GET',`/api/courier/jobs/${d.id}`,undefined,courier.token)).status,'received');
-  assert.equal(ok(await t.api('GET','/api/shop/orders',undefined,buyer.token)).find((o:any)=>o.id===order.id).status,'done');
+  const receiptHistory=ok(await t.api('GET','/api/shop/orders',undefined,buyer.token)).find((o:any)=>o.id===order.id);
+  assert.equal(receiptHistory.status,'done');
+  assert.equal(receiptHistory.courierStatus,'received');
+  assert.ok(Number.isFinite(Date.parse(receiptHistory.courierReceivedAt)));
+  const exactReceipt=ok(await t.api('GET','/api/shop/orders/'+order.id,undefined,buyer.token));
+  assert.equal(exactReceipt.courierReceivedAt,receiptHistory.courierReceivedAt);
+  const historyReceipt=ok(await t.api('GET','/api/shop/history',undefined,buyer.token)).items.find((o:any)=>o.id===order.id);
+  assert.equal(historyReceipt.courierReceivedAt,receiptHistory.courierReceivedAt);
+  assert.ok(!('code' in exactReceipt)&&!('code_nonce' in exactReceipt));
+  assert.equal((await t.api('GET','/api/shop/orders/'+order.id,undefined,stranger.token)).status,404);
   ok(await t.api('POST',`/api/shop/orders/${order.id}/confirm-received`,{},buyer.token));
   const events=await t.db.query<{action:string}>(`select action from audit_log where target=$1`,[d.id]);
   assert.equal(events.filter(e=>e.action==='courier.customer_received').length,1,'idempotent buyer confirmation');

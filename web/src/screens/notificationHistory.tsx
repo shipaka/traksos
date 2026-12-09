@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {get,post,fmtTime,onEvent} from '../api.ts';
 import {Back,go,Loading,useMe} from '../ui.tsx';
+import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
 
 type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string;shopOrderId?:string;courierDeliveryId?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
@@ -115,6 +116,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
           else setReadError('Доставка не найдена в доступном списке. Откройте «Мои доставки» и проверьте историю.');
         }catch{if(alive.current)setReadError('Не удалось открыть доставку. Возможно, назначение изменилось или нет связи. Проверьте «Мои доставки».');}
       }
+      else if(shopNoticeRoute(n.kind,n.data?.shopOrderId))go(shopNoticeRoute(n.kind,n.data?.shopOrderId)!);
       else if(n.data?.orderId)go('order/'+n.data.orderId);
       else if(n.data?.ticketId)go('support/'+n.data.ticketId);
       else if(n.kind==='verification')go('work/docs');

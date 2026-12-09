@@ -34,7 +34,7 @@ export class OpsService {
 
   async demand(days = 7, waitMinutes = 15) {
     const since = new Date(this.now().getTime() - Math.min(365, Math.max(1, days)) * 86_400_000);
-    const [summary, hourly, byService, byServiceZone, incidents] = await Promise.all([
+    const [summary, hourly, byService, byServiceZone, incidents, unresolvedPreview] = await Promise.all([
       this.db.one<any>(`select count(*)::int as total,
           count(*) filter (where status='completed')::int as completed,
           count(*) filter (where status='no_performer' or exists
@@ -94,8 +94,15 @@ export class OpsService {
         order by case when o.status='searching' then 0 when o.status='no_performer' then 1 else 2 end,
           o.is_sos desc, o.created_at desc limit 250`,
         [since, this.now(), waitMinutes]),
+      // Independent, bounded projection; unrelated incident rows cannot hide this queue.
+      this.db.query<any>(`select o.id,o.number,o.service,o.status,o.is_sos,o.address,o.zone_id,
+        r.state as review_state,count(*) over()::int as total
+        from orders o left join order_ops_reviews r on r.order_id=o.id
+        where o.created_at >= $1 and o.status='no_performer' and r.state is distinct from 'resolved'
+        order by o.is_sos desc,o.created_at desc,o.id limit 5`,[since]),
     ]);
-    return { days, waitMinutes, timezone: 'Europe/Moscow', summary, hourly, byService, byServiceZone, incidents };
+    return { days, waitMinutes, timezone: 'Europe/Moscow', summary, hourly, byService, byServiceZone, incidents,
+      unresolvedNoPerformer:{total:unresolvedPreview[0]?.total??0,items:unresolvedPreview.map(({total,...row})=>row)} };
   }
 
   async review(actor: AuthUser, orderId: string, state: 'open' | 'investigating' | 'resolved', note: string) {

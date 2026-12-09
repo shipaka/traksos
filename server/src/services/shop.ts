@@ -385,7 +385,7 @@ export class ShopService {
     const where = filters.join(' and ');
     const take = 20;
     const rows = await this.db.query<any>(
-      `select s.*, d.status as courier_status
+      `select s.*, d.status as courier_status,d.received_at as courier_received_at
          from shop_orders s left join shop_courier_deliveries d on d.shop_order_id=s.id
         where ${where} order by s.created_at desc, s.id desc
         limit $${params.length + 1} offset $${params.length + 2}`,
@@ -393,6 +393,7 @@ export class ShopService {
     return { items: rows.slice(0, take).map((o: any) => ({
       ...this.orderView(o),
       courierStatus: o.courier_status ?? null,
+      courierReceivedAt:o.courier_status==='received'?o.courier_received_at??null:null,
       canConfirmCourierReceipt: !!o.courier_status && o.created_by === user.id
     })), hasMore: rows.length > take, page: safePage };
   }
@@ -503,24 +504,26 @@ export class ShopService {
 
   async myOrders(user: AuthUser) {
     const rows = await this.db.query(
-      `select s.*,d.status as courier_status
+      `select s.*,d.status as courier_status,d.received_at as courier_received_at
          from shop_orders s left join shop_courier_deliveries d on d.shop_order_id=s.id
         where s.client_id=$1 and ${SHOP_ORDER_READ_ACL}
         order by s.created_at desc limit 50`,
       [user.owner_id??user.id,user.id]);
     return rows.map((o: any) => ({...this.orderView(o),courierStatus:o.courier_status??null,
+      courierReceivedAt:o.courier_status==='received'?o.courier_received_at??null:null,
       canConfirmCourierReceipt:!!o.courier_status&&o.created_by===user.id}));
   }
 
   /** Exact notification target using precisely the same live read ACL as history. */
   async myOrder(user: AuthUser, id: string) {
     const o = await this.db.one<any>(
-      `select s.*,d.status as courier_status
+      `select s.*,d.status as courier_status,d.received_at as courier_received_at
          from shop_orders s left join shop_courier_deliveries d on d.shop_order_id=s.id
         where s.client_id=$1 and ${SHOP_ORDER_READ_ACL} and s.id=$3`,
       [user.owner_id??user.id,user.id,id]);
     if(!o)throw notFound('Заказ не найден или недоступен');
     return {...this.orderView(o),courierStatus:o.courier_status??null,
+      courierReceivedAt:o.courier_status==='received'?o.courier_received_at??null:null,
       canConfirmCourierReceipt:!!o.courier_status&&o.created_by===user.id};
   }
 

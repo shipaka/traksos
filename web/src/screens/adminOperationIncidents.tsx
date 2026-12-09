@@ -19,9 +19,10 @@ function IncidentSession({token}:{token:string}){
   const [list,setList]=useState<List|null>(null),[detail,setDetail]=useState<Detail|null>(null);
   const [selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [fetchedAt,setFetchedAt]=useState(''),[active,setActive]=useState(true);
+  const [uuidError,setUuidError]=useState(''),[copyStatus,setCopyStatus]=useState('');const uuidInput=useRef<HTMLInputElement>(null);
   const mounted=useRef(false),generation=useRef(0),request=useRef<AbortController|null>(null);
   const cancel=()=>{generation.current++;request.current?.abort();request.current=null;};
-  const reset=()=>{cancel();setList(null);setDetail(null);setSelected('');setBusy(false);setError('');setFetchedAt('');};
+  const reset=()=>{cancel();setList(null);setDetail(null);setSelected('');setBusy(false);setError('');setFetchedAt('');setUuidError('');setCopyStatus('');};
   useLayoutEffect(()=>{
     mounted.current=true;
     const invalidate=()=>{reset();setActive(false);mounted.current=false;};
@@ -34,18 +35,20 @@ function IncidentSession({token}:{token:string}){
   const update=(patch:Partial<IncidentFilters>)=>{reset();setFilters(f=>({...f,...patch}));};
   const load=async(correlationId?:string)=>{
     if(!mounted.current||getToken()!==token)return;
-    cancel();setError('');setBusy(true);setDetail(null);setSelected(correlationId??'');
+    let query='';
+    if(!correlationId){try{query=incidentQuery(filters);}catch(reason){setUuidError(reason instanceof Error?reason.message:'Проверьте фильтры');uuidInput.current?.focus();return;}}
+    cancel();setError('');setUuidError('');setCopyStatus('');setBusy(true);setDetail(null);setSelected(correlationId??'');
     if(!correlationId){setList(null);setFetchedAt('');}
     const ticket=generation.current,controller=new AbortController();request.current=controller;
     const current=()=>mounted.current&&generation.current===ticket&&getToken()===token&&!controller.signal.aborted;
     try{
-      const url=correlationId?path+'/'+encodeURIComponent(correlationId)+'?limit=100':path+'?'+incidentQuery(filters);
+      const url=correlationId?path+'/'+encodeURIComponent(correlationId)+'?limit=100':path+'?'+query;
       const raw=await api<unknown>('GET',url,undefined,{signal:controller.signal});
       if(!current())return;
       if(correlationId)setDetail(parseIncidentDetail(raw,correlationId));
       else {setList(parseIncidentList(raw,filters));setFetchedAt(new Date().toISOString());}
     }catch{
-      if(current())setError('Не удалось получить достоверные данные. Проверьте UUID, доступ и подключение; повторите запрос.');
+      if(current())setError(correlationId?'Не удалось загрузить историю этой операции. Повторите чтение.':'Не удалось получить достоверные данные. Проверьте доступ и подключение; повторите запрос.');
     }finally{if(current()){setBusy(false);request.current=null;}}
   };
   if(!active||getToken()!==token)return null;
@@ -58,13 +61,13 @@ function IncidentSession({token}:{token:string}){
       <label>Подсистема<select className="field" value={filters.component} onChange={e=>update({component:e.target.value as IncidentFilters['component']})}>
         <option value="">Все</option>{Object.entries(componentNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}
       </select></label>
-      <label>UUID операции<input className="field" value={filters.correlationId} maxLength={40} onChange={e=>update({correlationId:e.target.value})}/></label>
+      <label>UUID операции<input ref={uuidInput} className="field" value={filters.correlationId} maxLength={40} aria-invalid={!!uuidError} aria-describedby="incident-uuid-help" onChange={e=>update({correlationId:e.target.value})}/><small id="incident-uuid-help">Полный UUID операции, 36 символов (не код HTTP-запроса).</small>{uuidError&&<span role="alert">{uuidError}</span>}</label>
       <label>Лимит записей<select className="field" value={filters.limit} onChange={e=>update({limit:Number(e.target.value)})}>
         {[25,50,100,200].map(n=><option key={n} value={n}>{n}</option>)}
       </select></label>
     </div>
     <button type="button" className="btn ghost" onClick={()=>void load()} disabled={busy}>{busy&&!selected?'Загрузка…':'Обновить список инцидентов'}</button>
-    {error&&<div className="banner warn" role="alert">{error}</div>}
+    {error&&!selected&&<div className="banner warn" role="alert">{error}</div>}
     {list&&<p className="note" role="status">Показано: {list.items.length}. Всего зарегистрированных инцидентов по выбранным фильтрам: {list.matchingCount===null?'Не определено':list.matchingCount}. {list.truncated?'Есть ещё записи; уточните фильтры.':'Лимит не превышен.'} Запрос: {time(fetchedAt)}.</p>}
     {list&&<div className="card stack">
       <b>Контроль сроков операций</b>
@@ -79,9 +82,13 @@ function IncidentSession({token}:{token:string}){
     {list&&!list.items.length&&<p className="note">Для этих фильтров зарегистрированных инцидентов не найдено.</p>}
     {list?.items.map(op=><div className="card stack" key={op.correlationId}>
       <OperationSummary op={op}/>
+      <button type="button" className="btn ghost small" onClick={async()=>{try{await navigator.clipboard.writeText(op.correlationId);if(mounted.current&&getToken()===token)setCopyStatus(op.correlationId);}catch{if(mounted.current&&getToken()===token)setCopyStatus('error');}}}>Скопировать UUID операции</button>
+      {copyStatus===op.correlationId&&<small role="status">UUID скопирован</small>}
+      {copyStatus==='error'&&<small role="status">Не удалось скопировать. Выделите UUID в строке вручную.</small>}
       <button type="button" className="btn ghost" disabled={busy} onClick={()=>void load(op.correlationId)}>
         {selected===op.correlationId&&busy?'Загрузка истории…':'Открыть историю операции'}
       </button>
+      {selected===op.correlationId&&error&&<div role="alert" className="banner warn">{error} <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void load(op.correlationId)}>Повторить загрузку истории</button></div>}
       {selected===op.correlationId&&detail&&<div className="stack">
         <b>Текущее состояние при запросе истории</b><OperationSummary op={detail.operation}/>
         <b>События (новые сверху)</b>

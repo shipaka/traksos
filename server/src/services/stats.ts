@@ -33,7 +33,8 @@ export class StatsService {
       throw bad('bad_stats_period','Период статистики должен быть от 1 до 365 суток');
     return this.db.tx(async q => {
       await q.query('set transaction isolation level repeatable read read only');
-    const since = new Date(this.now().getTime() - days * 86_400_000);
+    const asOf = this.now();
+    const since = new Date(asOf.getTime() - days * 86_400_000);
     const p = [since];
     const [totals, byDay, byService, cancels, speed, money, people, top, repeat, zones, brands] = await Promise.all([
       q.one(
@@ -126,7 +127,7 @@ export class StatsService {
     const t = totals!;
     const closed = t.completed + t.cancelled + t.no_performer;
     return {
-      days, since,
+      days, since, asOf,
       incidents: { ...incidents, multistageShare: incidents.total ? Math.round(incidents.multistage * 1000 / incidents.total) / 1000 : 0 },
       totals: t,
       rates: {
@@ -177,7 +178,8 @@ export class StatsService {
               (select coalesce(sum(d), 0)::float8 from (select -sum(amount) as d from ledger_entries where kind in ('cash_commission','cash_commission_paid') group by performer_id) x where d > 0) as cash_debts,
               (select percentile_cont(0.5) within group (order by extract(epoch from arrived_at - accepted_at)) from orders where arrived_at is not null and created_at >= $2) as arrive_median_s,
               (select count(*)::int from orders where service='consult' and status='completed' and created_at >= $2) as consults,
-              (select count(distinct consult_of)::int from orders where consult_of is not null and created_at >= $2) as consults_to_visit,
+              (select count(*)::int from orders c where c.service='consult' and c.status='completed' and c.created_at >= $2
+                and exists (select 1 from orders v where v.consult_of=c.id and v.created_at >= $2)) as consults_to_visit,
               (select count(*)::int from users where created_at >= $2 and owner_id is null and roles @> '{client}') as new_clients,
               (select count(*)::int from order_events where type='performer_dropped' and created_at >= $2) as drops_month,
               (select count(*)::int from orders where status='completed' and completed_at >= $2) as completed_month,
@@ -214,7 +216,7 @@ export class StatsService {
       `select o.id, o.number, o.service, o.status, o.is_sos, o.created_at, o.address, o.estimate->>'zoneName' as zone,
               o.accepted_at,o.arrived_at,o.dispatch_started_at,o.case_root_id,
               e.owner_approval_at, count(*) over()::int as active_total,
-              cl.name as client_name, pf.name as performer_name
+              cl.name as client_name, pf.name as performer_name, (o.performer_id is not null) as performer_assigned
          from orders o left join users cl on cl.id=o.client_id left join users pf on pf.id=o.performer_id
          left join lateral (
            select max(created_at) as last_event_at,
@@ -225,7 +227,7 @@ export class StatsService {
              from order_events where order_id=o.id
          ) e on true
         where o.status in ('awaiting_owner','searching','accepted','en_route','arrived','working','awaiting_confirmation')
-        order by coalesce(case o.status
+        order by o.is_sos desc, coalesce(case o.status
           when 'searching' then coalesce(o.dispatch_started_at,e.search_event_at) <= now()-case when o.is_sos then interval '3 minutes' else interval '10 minutes' end
           when 'awaiting_owner' then e.owner_approval_at <= now()-interval '10 minutes'
           when 'accepted' then coalesce(o.accepted_at,e.accepted_event_at) <= now()-interval '10 minutes'
@@ -234,7 +236,7 @@ export class StatsService {
           when 'working' then e.last_event_at <= now()-interval '90 minutes'
           when 'awaiting_confirmation' then e.last_event_at <= now()-interval '25 minutes'
           else false end,false) desc,
-          o.is_sos desc, o.created_at desc, o.id limit 100`);
+          o.created_at desc, o.id limit 100`);
     const ids = rows.map((r: any) => r.id);
     const ev = ids.length ? await q.query<{ order_id: string; type: string; created_at: Date }>(
       `select order_id, type, created_at from (select e.*, row_number() over (partition by order_id order by created_at desc) rn from order_events e where order_id = any($1::uuid[])) x where rn <= 5 order by created_at desc`, [ids]) : [];

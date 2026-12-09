@@ -128,7 +128,7 @@ try {
           throw Error('Approved PC workspace artwork missing: ' + JSON.stringify(truck));
         if (!await page.locator('.approved-pc-three').isVisible())
           throw Error('Approved PC three-column workspace missing');
-        for (const route of ['#/sos', '#/new/tow', '#/services', '#/orders']) {
+        for (const route of ['#/sos', '#/new/tow', '#/services', '#/orders/history']) {
           if (!(await page.locator('.approved-pc-client a[href="' + route + '"]').count()))
             throw Error('Approved PC workspace missing working destination ' + route);
         }

@@ -322,7 +322,9 @@ await m.locator('.card:has-text("Закрыть выезд") input[inputmode=num
 await m.locator('input[placeholder^="Что сделали"]').fill('Зачистил массу, заменил клемму');
 await shot(m, '08-master-close');
 await m.getByRole('button', { name: 'Отправить клиенту' }).click();
-await k.getByText(/К оплате:/).waitFor({ timeout: 10000 });
+await k.getByText(/Предложено к согласованию:/).waitFor({ timeout: 10000 });
+// A proposal is not a confirmed amount or proof of payment.
+if(await k.getByText(/К оплате:/).count())throw Error('Unconfirmed proposal presented as payable');
 await shot(k, '09-client-confirm');
 await k.getByRole('button', { name: /Подтверждаю/ }).click();
 await k.getByText('Как отработал мастер?').waitFor({ timeout: 10000 });
