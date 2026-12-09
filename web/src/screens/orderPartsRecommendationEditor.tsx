@@ -3,12 +3,12 @@ import {ApiError,getToken,post} from '../api.ts';
 import {type PartsView} from './orderPartsRecommendationView.ts';
 import {proposalPayload,reviewPayload,verifyMutationReply,matchesPartsMutation,samePartsRevision,validPartsQuantity,type DraftRow,type Mutation} from './orderPartsRecommendationActions.ts';
 
-type Props={current:PartsView|null;readStatus:'loading'|'error'|'ready';orderId:string;vehicleId:string;token:string;role:'client'|'master';onRefresh:()=>void;onLock:(locked:boolean)=>void};
+type Props={current:PartsView|null;readStatus:'loading'|'error'|'ready';readGeneration:number;orderId:string;vehicleId:string;token:string;role:'client'|'master';onRefresh:()=>void;onLock:(locked:boolean)=>void};
 function newId(){return globalThis.crypto.randomUUID();}
 function initialRows(current:PartsView|null):DraftRow[]{
   return current?.recommendation.rows.map(row=>({id:row.id,name:row.name,article:row.article??'',quantity:String(row.quantity),purpose:row.purpose}))??[];
 }
-export function OrderPartsRecommendationEditor({current,readStatus,orderId,vehicleId,token,role,onRefresh,onLock}:Props){
+export function OrderPartsRecommendationEditor({current,readStatus,readGeneration,orderId,vehicleId,token,role,onRefresh,onLock}:Props){
   const [base,setBase]=useState(current);
   const [online,setOnline]=useState(()=>navigator.onLine!==false);
   const [confirmed,setConfirmed]=useState(false);
@@ -19,13 +19,14 @@ export function OrderPartsRecommendationEditor({current,readStatus,orderId,vehic
   const [pending,setPending]=useState<Mutation|null>(null);
   const [busy,setBusy]=useState(false);
   const [blocked,setBlocked]=useState(false);
+  const [blockedAt,setBlockedAt]=useState(-1);
   const inFlight=useRef(false);
   const frozen=useRef<Mutation|null>(null);
   const alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
   const authorized=()=>alive.current&&getToken()===token;
   const changed=!samePartsRevision(base,current);
-  const editable=!pending&&!busy&&!blocked&&!changed&&readStatus==='ready';
+  const editable=!pending&&!busy&&!blocked&&!changed&&readStatus==='ready'&&(role==='master'||!!current&&current.decisions===null);
   useEffect(()=>{const update=()=>setOnline(navigator.onLine!==false);window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
   useEffect(()=>{
     if(readStatus!=='ready'||busy)return;
@@ -37,7 +38,7 @@ export function OrderPartsRecommendationEditor({current,readStatus,orderId,vehic
     }else if(!pending&&!open&&changed){setBase(current);setDraft(initialRows(current));setChoices({});}
   },[current,readStatus,busy,pending,changed,open,confirmed]);
   function rebase(){
-    if(readStatus!=='ready'||busy||!authorized())return;
+    if(readStatus!=='ready'||busy||!authorized()||blocked&&readGeneration<=blockedAt)return;
     if(!window.confirm(role==='master'?'Сопоставьте свой черновик с актуальным списком выше. Перенести черновик в новую редакцию?':'Сбросить прежние решения и выбрать их для актуальной редакции?'))return;
     frozen.current=null;setPending(null);setBlocked(false);setConfirmed(false);setBase(current);if(role==='client')setChoices({});onLock(false);setMessage('Черновик не отправлен. Проверьте позиции перед новой отправкой.');
   }
@@ -58,7 +59,8 @@ export function OrderPartsRecommendationEditor({current,readStatus,orderId,vehic
       if(error instanceof ApiError&&error.status===429){
         setMessage('Слишком много запросов. После паузы повторите тот же запрос или проверьте список.');
       }else if(error instanceof ApiError&&error.status>=400&&error.status<500){
-        setBlocked(true);
+        setBlocked(true);setBlockedAt(readGeneration);
+        if([401,403,404].includes(error.status))onRefresh();
         setMessage('Сервер не принял отправку. Обновите список и проверьте актуальную редакцию.');
       }else{
         setMessage('Результат отправки неизвестен. Повторите тот же запрос или проверьте актуальный список.');
@@ -115,7 +117,7 @@ export function OrderPartsRecommendationEditor({current,readStatus,orderId,vehic
     {busy?<span role="status">Отправляем…</span>:pending?<>
       {!blocked&&!confirmed&&!changed&&<button type="button" className="btn" disabled={!online||readStatus==='loading'} onClick={()=>void send(pending)}>Повторить тот же запрос</button>}
       <button type="button" className="btn ghost small" disabled={!online||readStatus==='loading'} onClick={onRefresh}>Проверить актуальный список</button>
-    {(blocked||changed)&&readStatus==='ready'&&<button type="button" className="btn ghost small" onClick={rebase}>Сопоставить с актуальной редакцией</button>}
+    {(blocked||changed)&&readStatus==='ready'&&(!blocked||readGeneration>blockedAt)&&<button type="button" className="btn ghost small" onClick={rebase}>Сопоставить с актуальной редакцией</button>}
     </>:<>
       {changed&&readStatus==='ready'&&<button type="button" className="btn ghost small" onClick={rebase}>Сопоставить с актуальной редакцией</button>}
       <button type="button" className="btn" onClick={prepare} disabled={!editable||!online||(role==='master'?draft.length===0||draft.some(row=>!validPartsQuantity(row.quantity)):!current||current.decisions!==null||current.recommendation.rows.some(row=>!['accept','reject'].includes(choices[row.id])))}>
