@@ -72,6 +72,11 @@ test('insurer and admin queues count all scoped rows and do not hide older activ
   assert.equal(staffLiteral.active,0);
   assert.equal(staffLiteral.history,0);
   assert.deepEqual(staffLiteral.items,[]);
+  const combinedName=await get(endpoint+'?q='+encodeURIComponent('DAF XF'));
+  assert.equal(combinedName.active,2);
+  assert.deepEqual(new Set(combinedName.items.map((x:any)=>x.id)),new Set([old,preparing]));
+  const archiveRows=await get(endpoint+'?view=history');
+  assert.ok(archiveRows.items.every((x:any)=>x.closed_at));
   const noForeign=await get(endpoint+'?q='+outsider);
   assert.equal(noForeign.active,0);assert.deepEqual(noForeign.items,[]);
   const ownOther=await get(endpoint,other.token);

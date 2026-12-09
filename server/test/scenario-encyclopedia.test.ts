@@ -429,3 +429,10 @@ test('support queue course prioritizes the nearest first-response deadline for s
   assert.equal(step.choices[0].recommended,true);
   assert.match(step.choices[0].feedback,/не меняет правила эскалации/);
 });
+
+ test('insurance training explains readback after an uncertain submission',()=>{
+  const scenario=allowedScenario('insurer','insurance-docs');
+  assert.ok(scenario);
+  assert.ok(JSON.stringify(scenario.steps).includes('Перечитать состояние того же дела перед повтором'));
+  assert.equal(allowedScenario('driver','insurance-docs'),null);
+});

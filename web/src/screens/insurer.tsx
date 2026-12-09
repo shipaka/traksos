@@ -41,8 +41,11 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
     if(!enabled)return ()=>{serial.current++;};
     get<T>(path).then(data=>{
       if(serial.current!==request||scopeRef.current!==currentScope)return;
-      if(data==null || (path==='/api/insurer/finance'
-          ? !(Array.isArray((data as any).entries)&&Array.isArray((data as any).totals))
+      if(data==null || (path.startsWith('/api/insurer/finance')
+          ? !(Array.isArray((data as any).entries)&&Array.isArray((data as any).totals)&&
+              ((data as any).page===undefined?!path.includes('?page='):
+                (data as any).page===Number(new URLSearchParams(path.split('?')[1]).get('page')??1)&&
+                (data as any).pageSize===200&&typeof (data as any).hasMore==='boolean'&&(data as any).entries.length<=200))
           : path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?') ? !readQueueForPath(data,path)
           : path.startsWith('/api/insurer/inspections/') ? !(typeof data==='object' && (data as any).kind==='inspection' && (data as any).id===decodeURIComponent(path.split('/').at(-1)??'')) : !Array.isArray(data)))
         throw new Error('Некорректный ответ от сервера');
@@ -148,8 +151,10 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const currentDraft=draftScope===accessScope;
   const identityRef=useRef(accessScope);
   identityRef.current=accessScope;
-  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null}[];totals:{kind:string;accrued:string;paid:string;balance:string}[]}>(
-    '/api/insurer/finance',accessScope+':finance',canInspect,true);
+  const [financePage,setFinancePage]=useState(1);
+  const financePath='/api/insurer/finance'+(financePage>1?'?page='+financePage:'');
+  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null}[];totals:{kind:string;accrued:string;paid:string;balance:string}[];page?:number;hasMore?:boolean;pageSize?:number}>(
+    financePath,accessScope+':finance:'+financePath,canInspect&&currentDraft,true);
   // PostgreSQL monetary counters are text integers in kopecks. Avoid losing
   // precision or printing "NaN ₽" for missing/malformed backend totals.
   const money=(value:string|number|bigint|undefined|null)=>{
@@ -200,11 +205,18 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const requests=usePartnerResource<ServiceQueuePage<any>>(queueUrl,
     accessScope+':requests:'+queueUrl,!inspectionOnly&&canInsure&&currentDraft,true);
   const [actionError,setActionError]=useState('');
+  const [caseErrors,setCaseErrors]=useState<Record<string,string>>({});
+  const [uncertain,setUncertain]=useState<Record<string,'completed'|'rejected'>>({});
+  const [checking,setChecking]=useState<string|null>(null);
+  const decisionLock=useRef(new Set<string>());
+  const noteRefs=useRef<Record<string,HTMLTextAreaElement|null>>({});
+  const reportCase=(id:string,message:string)=>setCaseErrors(old=>({...old,[id]:message}));
+  const clearCase=(id:string)=>{setCaseErrors(old=>{const next={...old};delete next[id];return next;});};
   useEffect(()=>{
     // This may be the same mounted component with a different login or a
     // switched insurer/inspection workspace. Reset all case-specific input.
     setDraftScope(accessScope);setCheckedSteps({});setNotes({});
-    setInspectionNotes({});setExpires({});setActionError('');
+    setInspectionNotes({});setExpires({});setActionError('');setCaseErrors({});setUncertain({});setChecking(null);decisionLock.current.clear();setFinancePage(1);
     const saved=inspectionOnly?null:takeInsuranceReturn(returnScope,listRoute);
     setSearch(saved?.search??'');setPage(saved?.page??1);setInspectionView('active');setInspectionPage(1);setInspectionSearch('');
     setWorkspace(inspectionOnly?'inspection':'insurance');
@@ -212,30 +224,59 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     setFilter(restoredFilter==='all'||restoredFilter==='active'||restoredFilter==='closed'||restoredFilter==='action'
       ?restoredFilter:route[1]==='requests'?'all':'action');
   },[accessScope]);
+  const clearDecisionDraft=(id:string)=>{
+    setNotes(old=>{const next={...old};delete next[id];return next;});
+    setExpires(old=>{const next={...old};delete next[id];return next;});
+  };
   async function update(id: string, status: 'completed' | 'rejected') {
+    if(inspectionOnly||!canInsure||!currentDraft||busy||decisionLock.current.has(id)||uncertain[id])return;
     const startedAs=accessScope;
-    const note = (currentDraft?(notes[id]??''):'').trim();
-    const policyExpiresOn = currentDraft?expires[id]:undefined;
-    if (status === 'rejected' && !note) {
-      setActionError('Укажите причину отказа — клиент должен её видеть.');
-      return;
+    const note=(notes[id]??'').trim();
+    const policyExpiresOn=expires[id];
+    if(status==='rejected'&&!note){
+      reportCase(id,'Укажите причину отказа — клиент должен её видеть.');
+      noteRefs.current[id]?.focus();return;
     }
     if(status==='completed'&&!futureDate(policyExpiresOn??'')){
-      setActionError('Укажите корректную будущую дату окончания полиса.');
-      return;
+      reportCase(id,'Укажите корректную будущую дату окончания полиса.');return;
     }
-    if(inspectionOnly||!canInsure||!currentDraft)return;
-    setActionError('');
-    const result = await run(() => patch(`/api/insurer/requests/${id}`, {
-      status, note: note || undefined,
-      policyExpiresOn: status === 'completed' ? policyExpiresOn : undefined,
-    }), 'Заявка обновлена');
+    decisionLock.current.add(id);clearCase(id);
+    const result=await run(async()=>{
+      const reply=await patch<{id:string;status:string}>('/api/insurer/requests/'+encodeURIComponent(id),{
+        status,note:note||undefined,policyExpiresOn:status==='completed'?policyExpiresOn:undefined});
+      if(reply?.id!==id||reply?.status!==status)throw new Error('Сервер не подтвердил решение по этому делу');
+      return reply;
+    },'Заявка обновлена');
     if(identityRef.current!==startedAs)return;
-    if(result){
-      setNotes(old=>{const value={...old};delete value[id];return value;});
-      setExpires(old=>{const value={...old};delete value[id];return value;});
+    decisionLock.current.delete(id);
+    if(result){clearDecisionDraft(id);requests.reload();}
+    else{
+      setUncertain(old=>({...old,[id]:status}));
+      reportCase(id,'Решение не подтверждено. Проверьте состояние дела перед повторной отправкой.');
+    }
+  }
+  async function checkDecision(id:string){
+    const expected=uncertain[id];
+    if(!expected||checking||!currentDraft||!canInsure||decisionLock.current.has(id))return;
+    const startedAs=accessScope;
+    decisionLock.current.add(id);setChecking(id);
+    try{
+      const path=queuePath('/api/insurer/requests','all',1,id);
+      const data=readQueueForPath<any>(await get(path),path);
+      if(identityRef.current!==startedAs)return;
+      const row=data?.items.find(r=>r.id===id);
+      if(!row)throw new Error('Не удалось подтвердить состояние назначенного дела');
+      if(row.status===expected){clearDecisionDraft(id);clearCase(id);}
+      else if(row.status==='sent_to_partner'&&!row.insurance_stage)
+        reportCase(id,'Дело ещё ожидает решения. Проверьте черновик и при необходимости отправьте его вручную.');
+      else {clearCase(id);}
+      setUncertain(old=>{const next={...old};delete next[id];return next;});
       requests.reload();
-    }else setActionError('Изменение заявки не подтверждено. Обновите очередь перед повторной отправкой.');
+    }catch{
+      if(identityRef.current===startedAs)reportCase(id,'Состояние не подтверждено. Повторите проверку, не отправляя решение заново.');
+    }finally{
+      if(identityRef.current===startedAs){decisionLock.current.delete(id);setChecking(null);}
+    }
   }
   async function decideInspection(id:string,status:'completed'|'rejected') {
     if(!canInspect||!currentInspectionDraft)return;
@@ -264,6 +305,13 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const inspectionCount=inspectionQueue?(inspectionView==='active'?inspectionQueue.active:inspectionQueue.history):0;
   const inspectionPages=inspectionQueue?pageCount(inspectionCount,inspectionQueue.pageSize):1;
   const financeData=finance.data;
+  const [priorityChoice,setPriorityChoice]=useState<{scope:string;id:string}|null>(null);
+  const priorityScope=accessScope+':'+queueUrl;
+  const eligiblePriority=(rows??[]).filter(r=>insuranceQueueGroup(r.insurance_stage,r.status)!=='closed');
+  const insurerPriority=(priorityChoice?.scope===priorityScope?eligiblePriority.find(r=>r.id===priorityChoice.id):undefined)
+    ??eligiblePriority.find(r=>insuranceQueueGroup(r.insurance_stage,r.status)==='action')??eligiblePriority[0];
+  const priorityId=insurerPriority?.id;
+  useEffect(()=>{if(priorityId)setPriorityChoice(old=>old?.scope===priorityScope&&old.id===priorityId?old:{scope:priorityScope,id:priorityId});},[priorityScope,priorityId]);
   const visible=rows??[];
   // A direct case read is independent of the current list window.
   if(inspectionId) {
@@ -327,8 +375,6 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       </section>}
     </main>;
   }
-  const insurerPriority = (rows??[]).find(r=>insuranceQueueGroup(r.insurance_stage,r.status)==='action')
-    ??(rows??[]).find(r=>insuranceQueueGroup(r.insurance_stage,r.status)==='active');
   return (
     <main className="cabinet-page">
       <header className="cabinet-heading">
@@ -363,7 +409,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             <small>{label}</small><strong>{value??'—'}</strong>
           </div>)}
         </div>
-        {insurerPriority&&<a className="and20-insurer-focus" href={'#/insurance/request/'+encodeURIComponent(insurerPriority.id)}
+        {insurerPriority&&<a key={insurerPriority.id} className="and20-insurer-focus" href={'#/insurance/request/'+encodeURIComponent(insurerPriority.id)}
           onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:listRoute,caseId:insurerPriority.id,filter,search,page})}>
           <span className="and20-card-heading">Дело №{partnerCaseDisplayNumber(insurerPriority)} · {insurerPriority.brand||'Грузовой автомобиль'} {insurerPriority.model||''}</span>
           <span className="and20-state">{insurancePresentation(insurerPriority.insurance_stage,insurerPriority.status,'partner').label}</span>
@@ -440,7 +486,12 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             </div>
           </div>
           <h2>История операций</h2>
-          {financeData.entries.length===0?<div className="empty">Подтверждённых операций пока нет.</div>:
+          <p className="note">Страница {financePage} · до 200 проводок. Итоги выше рассчитаны по всему реестру.</p>
+          <div className="row" aria-label="Страницы финансового реестра">
+            <button type="button" className="btn ghost small" disabled={financePage===1} onClick={()=>setFinancePage(p=>p-1)}>Предыдущие</button>
+            <button type="button" className="btn ghost small" disabled={!financeData.hasMore} onClick={()=>setFinancePage(p=>p+1)}>Более ранние</button>
+          </div>
+          {financeData.entries.length===0?<div className="empty">{financePage===1?'Подтверждённых операций пока нет.':'На этой странице больше нет проводок. Вернитесь к предыдущей.'}</div>:
             financeData.entries.map(entry=><article className="card between" key={entry.id}>
               <div className="stack"><b>{entry.kind==='insurance'?'Страхование':'Техосмотр'} · {entry.entry_type==='accrual'?'Начисление':entry.entry_type==='payout'?'Выплата':'Корректировка'}</b>
                 <small>{fmtTime(entry.created_at)}</small>
@@ -502,7 +553,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
                   <span className="insurance-step-title">СТРАХОВОЕ ДЕЛО · {r.plate || 'БЕЗ НОМЕРА'}</span>
                   <strong>{r.brand} {r.model ?? ''}</strong>
                   <span className="insurer-case-next">{state.next}</span>
-                  <small>Поступила {fmtTime(r.created_at)} · нажмите для подробностей</small>
+                  <small>Поступила {fmtTime(r.created_at)}{filter==='closed'&&r.closed_at?' · Закрыта '+fmtTime(r.closed_at):''} · нажмите для подробностей</small>
                 </span>
                 <span className={'insurer-case-state tone-'+state.tone}>
                   <span className="insurer-case-state-dot" aria-hidden="true">●</span><span>{state.label}</span>
@@ -528,12 +579,15 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
                        min={new Date(Date.now()+86400000).toISOString().slice(0,10)}
                       onChange={(e) => setExpires((old) => ({ ...old, [r.id]: e.target.value }))} />
                   </label>
-                  <textarea className="field" aria-label="Комментарий страховщика" maxLength={2000}
+                  <textarea ref={el=>{noteRefs.current[r.id]=el;}} className="field" aria-label="Комментарий страховщика" maxLength={2000}
+                    aria-invalid={!!caseErrors[r.id]&&!uncertain[r.id]||undefined} aria-describedby={caseErrors[r.id]?"insurance-error-"+r.id:undefined}
                     placeholder="Комментарий или причина отказа"
                     value={currentDraft?(notes[r.id]??''):''} onChange={(e) => setNotes((old) => ({ ...old, [r.id]: e.target.value }))} />
+                  {caseErrors[r.id]&&<p id={'insurance-error-'+r.id} className="banner warn" role="alert">{caseErrors[r.id]}</p>}
+                  {uncertain[r.id]&&<button type="button" className="btn ghost small" disabled={!!checking||busy} onClick={()=>void checkDecision(r.id)}>Проверить состояние</button>}
                   <div className="grid2">
-                    <button type="button" className="btn small" disabled={busy||!currentDraft||!futureDate(expires[r.id]??'')} onClick={() => update(r.id, 'completed')}>Полис оформлен</button>
-                    <button type="button" className="btn ghost small" disabled={busy} onClick={() => update(r.id, 'rejected')}>Отказать</button>
+                    <button type="button" className="btn small" disabled={busy||!!uncertain[r.id]||!currentDraft||!futureDate(expires[r.id]??'')} onClick={() => update(r.id, 'completed')}>Полис оформлен</button>
+                    <button type="button" className="btn ghost small" disabled={busy||!!uncertain[r.id]} onClick={() => update(r.id, 'rejected')}>Отказать</button>
                   </div>
                 </>}
               </div>

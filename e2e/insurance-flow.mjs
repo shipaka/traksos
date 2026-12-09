@@ -324,14 +324,30 @@ try{
     assert(await amount.getAttribute('aria-invalid')==='true',
       'Invalid premium '+invalidPrice+' must be rejected and marked invalid');
   }
+  assert(await inboxPage.locator('[data-insurance-offer-field="0-company"]').getAttribute('maxlength')==='140','Company field must match the server limit');
+  assert(await inboxPage.locator('[data-insurance-offer-field="0-product"]').getAttribute('maxlength')==='140','Product field must match the server limit');
   await amount.fill('32 500,75');
   assert(await amount.getAttribute('aria-invalid')!=='true',
     'Valid Russian decimal amount should be accepted without rounding');
+  await inboxPage.getByRole('button',{name:'+ Ещё предложение',exact:true}).click();
+  await inboxPage.locator('[data-insurance-offer-field="1-company"]').fill('Страховая Б');
+  await inboxPage.locator('[data-insurance-offer-field="1-product"]').fill('ОСАГО грузовика');
+  await inboxPage.locator('[data-insurance-offer-field="1-price"]').fill('35600');
+  const offersPath='**/api/insurance/requests/'+requestId+'/offers';
+  let offerWrites=0;
+  const lostOffersAck=async route=>{
+    if(route.request().method()!=='POST')return route.continue();
+    offerWrites++;
+    const response=await route.fetch();
+    assert(response.ok(),'Fixture offer write did not commit');
+    await route.abort();
+  };
+  await inboxPage.route(offersPath,lostOffersAck);
+  await inboxPage.getByRole('button',{name:'Отправить 2 предложений клиенту'}).click();
+  await inboxPage.getByText('Страховая Б',{exact:true}).waitFor();
+  assert(offerWrites===1,'Offer recovery repeated the write');
+  await inboxPage.unroute(offersPath,lostOffersAck);
   await inboxPage.goto(BASE+'/#/insurance');
-  const one={company:'Страховая А',product:'ОСАГО грузовика',premiumKopecks:3250000,
-    description:'Цена агентом рассчитана вручную',coverage:'Условия согласовываются'};
-  await api('POST','/api/insurance/requests/'+requestId+'/offers',
-    {offers:[one,{...one,company:'Страховая Б',premiumKopecks:3560000}]},partner.token);
   await inboxPage.reload();
   await inboxPage.getByRole('tab',{name:/^В работе/}).click();
   await inboxPage.locator('.approved-pc-case').getByText('Предложения отправлены клиенту',{exact:true}).waitFor();
@@ -396,10 +412,24 @@ try{
     name:'policy.pdf',mimeType:'',
     buffer:Buffer.from('%PDF-1.4\n'+'TrakSOS synthetic test '.repeat(20)),
   });
+  const uploadPath='**/api/insurance/requests/'+requestId+'/policy';
+  let policyWrites=0;
+  const lostPolicyAck=async route=>{
+    if(route.request().method()!=='POST')return route.continue();
+    policyWrites++;
+    const response=await route.fetch();
+    assert(response.ok(),'Fixture policy write did not commit');
+    await route.abort();
+  };
+  await agentPage.route(uploadPath,lostPolicyAck);
   await agentPage.getByRole('button',{name:'Отправить готовый полис клиенту'}).click();
   await agentPage.getByText('Готовый страховой полис').first().waitFor();
+  await agentPage.getByText('Действует до: 31.12.2030',{exact:true}).waitFor();
+  assert(policyWrites===1,'Policy recovery repeated the write');
+  await agentPage.unroute(uploadPath,lostPolicyAck);
   await clientPage.reload();
   await clientPage.getByRole('button',{name:'Скачать PDF-полис'}).waitFor();
+  await clientPage.getByText('Действует до: 31.12.2030',{exact:true}).waitFor();
   // Reject a non-PDF response even with HTTP 200; never download private
   // HTML/error content as a trusted "insurance-policy.pdf".
   const policyPath='**/api/insurance/requests/'+requestId+'/policy';
