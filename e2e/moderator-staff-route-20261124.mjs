@@ -11,6 +11,8 @@ const stubs={
     'export function get(){return Promise.resolve({});}',
     'export function post(){return Promise.resolve({});}',
     'export function getToken(){return "synthetic-staff-session";}',
+    'export function getSessionEpoch(){return window.__staffSessionEpoch??0;}',
+    'export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}',
     'export function onEvent(){return ()=>{};}'
   ].join('\n'),
   '../dict.ts': 'export const SERVICES={};',
