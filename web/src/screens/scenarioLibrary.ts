@@ -3,6 +3,7 @@
  * No API calls, no orders, no mediation verdicts, no guarantees of payouts.
  * Shared pure data for the role-scoped help encyclopedia and regression tests.
  */
+import {normalizeLearningQuery} from './trainingPresentation20261209.ts';
 export type CourseRole = 'owner'|'driver'|'master'|'tow'|'service'|'insurer'|'inspection'|'courier'|'moderator'|'admin';
 export type ScenarioChoice = {
   label:string;
@@ -1105,9 +1106,9 @@ export const scenarioLibrary:readonly Scenario[] = [
 ];
 
 export function scenariosForRole(role:CourseRole, query=''):Scenario[] {
-  const q=query.trim().toLocaleLowerCase('ru');
+  const q=normalizeLearningQuery(query);
   return scenarioLibrary.filter(s=>s.roles.includes(role) &&
-    (!q || [s.title,s.summary,s.category,s.difficulty,...s.steps.map(x=>x.situation)].join(' ').toLocaleLowerCase('ru').includes(q)));
+    (!q || normalizeLearningQuery([s.title,s.summary,s.category,s.difficulty,...s.steps.map(x=>x.situation)].join(' ')).includes(q)));
 }
 export function allowedScenario(role:CourseRole,id:string):Scenario|null {
   return scenariosForRole(role).find(s=>s.id===id)??null;

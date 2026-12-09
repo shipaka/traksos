@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import {towingPracticeStage} from './trainingPresentation20261209.ts';
 import { customerStageFor, nextPracticeStage, practiceKindFor, practiceStages, type PracticeInput } from './trainingDemoModel.ts';
 
 const services = ['Выездной мастер', 'Эвакуатор', 'СТО', 'Консультация по телефону'] as const;
@@ -20,9 +21,10 @@ function RoleTrainingPractice({role,onBack}:{role:string;onBack:()=>void}) {
   const [service,setService]=useState<string>('Выездной мастер');
   const [problem,setProblem]=useState('');
   const [error,setError]=useState('');
+  const problemRef=useRef<HTMLTextAreaElement>(null);
   const [chatOpen,setChatOpen]=useState(false);
   const [helpOpen,setHelpOpen]=useState(true);
-  const stage=kind==='customer'?customerStageFor(service,index):stages[index];
+  const stage=kind==='customer'?customerStageFor(service,index):towingPracticeStage(stages[index],role,index);
   const isCustomer=kind==='customer';
   const isPerformer=kind==='performer';
   const isCourier=kind==='courier';
@@ -32,6 +34,7 @@ function RoleTrainingPractice({role,onBack}:{role:string;onBack:()=>void}) {
     const next=nextPracticeStage(kind,index,input);
     if(next===index) {
       setError('Для учебной заявки укажите автомобиль и опишите проблему хотя бы в пяти символах.');
+      problemRef.current?.focus();
       return;
     }
     setIndex(next);
@@ -94,10 +97,11 @@ function RoleTrainingPractice({role,onBack}:{role:string;onBack:()=>void}) {
             </select>
           </label>
           <label className="stack" htmlFor="demo-problem"><b>Что случилось?</b>
-            <textarea id="demo-problem" className="field" rows={3} maxLength={220}
+            <textarea ref={problemRef} id="demo-problem" className="field" rows={3} maxLength={220} aria-invalid={!!error} aria-describedby={error?'demo-problem-error':undefined}
               placeholder="Например: не запускается двигатель, нужен выездной мастер"
               value={problem} onChange={e=>{setProblem(e.target.value);setError('');}} />
           </label>
+          {error&&<p id="demo-problem-error" role="alert" className="note">{error}</p>}
           <p className="note">Это тренировочный ввод. Не пишите здесь свои номера телефонов, адреса или настоящие данные транспорта.</p>
         </div>}
         {orderExample && (isCustomer?index>=2:true) && <section className="training-demo-order" aria-label="Карточка учебной заявки">
@@ -139,7 +143,7 @@ function RoleTrainingPractice({role,onBack}:{role:string;onBack:()=>void}) {
             onClick={()=>{setIndex(v=>Math.max(v-1,0));setError('');setChatOpen(false);}}>← Предыдущий шаг</button>
           <button className="btn" type="button" onClick={advance}>{stage.button}</button>
         </div>
-        {error && <p role="alert" className="note">{error}</p>}
+        {error&&!(isCustomer&&index===1)&&<p role="alert" className="note">{error}</p>}
         {index===stages.length-1 && <div className="training-demo-complete">
           <strong>Готово — вы прошли учебный сценарий.</strong>
           <span>Никаких настоящих заявок не создавалось. Теперь можно возвращаться к урокам или пройти пример ещё раз.</span>

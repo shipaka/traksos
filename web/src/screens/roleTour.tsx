@@ -22,7 +22,7 @@ function tourSteps(mode: string, role: string): TourStep[] {
   const menuSelector = window.matchMedia('(max-width:899px)').matches
     ? '.tabbar a[href="#/menu"]' : '.account-menu > summary';
   start.push(
-    { selector: menuSelector, title: 'Все функции — в Меню', description: 'В Android нижняя кнопка «Меню» открывает рабочие разделы, документы, обучение, настройки и выход. На ПК то же находится в верхнем меню.' },
+    { selector: menuSelector, title: 'Все функции — в Меню', description: 'На телефоне нижняя кнопка «Меню» открывает рабочие разделы, документы, обучение, настройки и выход. На ПК то же находится в верхнем меню.' },
     { selector: '.tr-context-help > summary', title: 'Подсказка именно для этого экрана', description: '«Что здесь делать?» объясняет ближайший шаг и показывает ссылки на обучение и условия.' },
   );
   return start;
