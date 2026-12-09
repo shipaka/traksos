@@ -212,6 +212,16 @@ export class ShopCourierDeliveries {
       from page_rows p`,[courier.id,view,number,size,(page-1)*size]);
     return {view,page,pageSize:size,total:result?.total??0,totalUnits:result?.total_units??0,items:(result?.rows??[]).map(d=>this.view(d))};
   }
+  /** Resolve a push's shop-order ID under the existing current courier ACL. */
+  async resolveShopOrder(courier:AuthUser,shopOrderId:string){
+    const row=await this.db.one<{id:string}>(`
+      select d.id from shop_courier_deliveries d
+      where d.shop_order_id=$1 and d.courier_id=$2 and exists(
+        select 1 from users u where u.id=$2 and u.status='active'
+          and u.deleted_at is null and 'courier'=any(u.roles))`,[shopOrderId,courier.id]);
+    if(!row)throw notFound('Доставка не назначена этому курьеру');
+    return {id:row.id};
+  }
   async one(courier:AuthUser,id:string){
     const d=await this.db.one<any>(
       `select d.*,o.number as order_number,o.items,o.address,o.vehicle_snapshot

@@ -71,7 +71,15 @@ export function vehicleDtc(records: PublishedDtc[], v: VehicleFilter) {
 export interface DtcSearchScope {
   audience:'driver'|'master';
   code?:string;
-  vehicle?:{kind:DtcApplicability['vehicle_kind'];make:string;model:string};
+  vehicle?:VehicleFilter;
+}
+/** Model browsing may return candidates; every explicit extra constraint requires evidence. */
+export function matchesDtcSearchAssociation(a:DtcApplicability,v:VehicleFilter):boolean {
+  const eq=(x:string,y:string)=>x.toLowerCase()===y.toLowerCase();
+  return !!a.evidence_url.trim()&&a.vehicle_kind===v.kind&&eq(a.vehicle_make,v.make)&&eq(a.vehicle_model,v.model)
+    &&(!v.generation||eq(a.generation,v.generation))
+    &&(!v.variant||eq(a.component_variant,v.variant))
+    &&(v.year===undefined||(a.year_from!==null&&a.year_to!==null&&v.year>=a.year_from&&v.year<=a.year_to));
 }
 export async function readPublishedDtc(db: Queryable, roles: string[], scope?:DtcSearchScope): Promise<PublishedDtc[]> {
   if (techBaseAudience(roles).length === 0) return [];

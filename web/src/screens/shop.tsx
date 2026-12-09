@@ -466,6 +466,18 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
   </main>;
 }
 
+/** Exact private order opened from a native notification, not a vehicle ID. */
+export function ShopNoticeOrder({orderId}:{orderId:string}){
+  const c=useShopPrivateLoad<any>(()=>get('/api/shop?light=1'),[]);
+  const order=useShopPrivateLoad<any>(()=>get('/api/shop/orders/'+encodeURIComponent(orderId)),[orderId],e=>e.type==='shop');
+  return <main className="stack">
+    <Back to="shop/history" label="История покупок"/>
+    <h1>Заказ запчастей из уведомления</h1>
+    {!order.data?<><Loading error={order.error}/>{order.error&&<button type="button" className="btn ghost small" onClick={order.reload}>Повторить загрузку заказа</button>}</>:
+      <MyShopOrders orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
+  </main>;
+}
+
 export function ShopCart() {
   const contextParams = partsContext();
   const contextSuffix = partsContextSuffix(contextParams);
