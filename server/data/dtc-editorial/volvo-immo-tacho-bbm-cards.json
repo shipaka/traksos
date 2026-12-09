@@ -1,0 +1,2645 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 PID224 FMI2",
+      "expectedDescription": "Согласование иммобилайзера с ЭБУ двигателя: Ответ блока двигателя не соответствует ожидаемому.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "Согласование иммобилайзера с ЭБУ двигателя",
+      "titleEn": "Immobilizer and engine ECU authorization",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 PID 224 FMI 2; secondary table section PID 224",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Согласование иммобилайзера с ЭБУ двигателя: Ответ блока двигателя не соответствует ожидаемому. Исходное отображение: MID 163 PID 224 FMI 2.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить питание, состояние штатного ключа, разъёмы и обмен блоков; при необходимости обратиться в авторизованный сервис с подтверждением права на автомобиль. Без обхода защиты. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Immobilizer and engine ECU authorization: Engine ECU response does not match expected response. Original display: MID 163 PID 224 FMI 2.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Check condition of the authorized key and external supply/connectors according to documentation; refer authorization issues to an authorized workshop with proof of ownership. No bypass or key programming instructions. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 PID224 FMI12",
+      "expectedDescription": "Согласование иммобилайзера с ЭБУ двигателя: Отсутствует обмен с ЭБУ двигателя.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "Согласование иммобилайзера с ЭБУ двигателя",
+      "titleEn": "Immobilizer and engine ECU authorization",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 PID 224 FMI 12; secondary table section PID 224",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Согласование иммобилайзера с ЭБУ двигателя: Отсутствует обмен с ЭБУ двигателя. Исходное отображение: MID 163 PID 224 FMI 12.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить питание, состояние штатного ключа, разъёмы и обмен блоков; при необходимости обратиться в авторизованный сервис с подтверждением права на автомобиль. Без обхода защиты. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Immobilizer and engine ECU authorization: No communication with engine ECU. Original display: MID 163 PID 224 FMI 12.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Check condition of the authorized key and external supply/connectors according to documentation; refer authorization issues to an authorized workshop with proof of ownership. No bypass or key programming instructions. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 SID1 FMI12",
+      "expectedDescription": "Антенна иммобилайзера: Нет сигнала антенны.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "Антенна иммобилайзера",
+      "titleEn": "Immobilizer antenna",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 SID 1 FMI 12; secondary table section SID 1",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Антенна иммобилайзера: Нет сигнала антенны. Исходное отображение: MID 163 SID 1 FMI 12.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить питание, состояние штатного ключа, разъёмы и обмен блоков; при необходимости обратиться в авторизованный сервис с подтверждением права на автомобиль. Без обхода защиты. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Immobilizer antenna: No antenna signal. Original display: MID 163 SID 1 FMI 12.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Check condition of the authorized key and external supply/connectors according to documentation; refer authorization issues to an authorized workshop with proof of ownership. No bypass or key programming instructions. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 SID2 FMI2",
+      "expectedDescription": "Транспондер ключа: Ключ не распознан корректно.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "Транспондер ключа",
+      "titleEn": "Key transponder",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 SID 2 FMI 2; secondary table section SID 2",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Транспондер ключа: Ключ не распознан корректно. Исходное отображение: MID 163 SID 2 FMI 2.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить питание, состояние штатного ключа, разъёмы и обмен блоков; при необходимости обратиться в авторизованный сервис с подтверждением права на автомобиль. Без обхода защиты. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Key transponder: Key not recognized correctly. Original display: MID 163 SID 2 FMI 2.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Check condition of the authorized key and external supply/connectors according to documentation; refer authorization issues to an authorized workshop with proof of ownership. No bypass or key programming instructions. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 SID2 FMI12",
+      "expectedDescription": "Транспондер ключа: Нет ответа транспондера.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "Транспондер ключа",
+      "titleEn": "Key transponder",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 SID 2 FMI 12; secondary table section SID 2",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Транспондер ключа: Нет ответа транспондера. Исходное отображение: MID 163 SID 2 FMI 12.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить питание, состояние штатного ключа, разъёмы и обмен блоков; при необходимости обратиться в авторизованный сервис с подтверждением права на автомобиль. Без обхода защиты. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Key transponder: No transponder response. Original display: MID 163 SID 2 FMI 12.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Check condition of the authorized key and external supply/connectors according to documentation; refer authorization issues to an authorized workshop with proof of ownership. No bypass or key programming instructions. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 SID250 FMI2",
+      "expectedDescription": "J1708 иммобилайзера: Конфликт сообщений.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "J1708 иммобилайзера",
+      "titleEn": "Immobilizer J1708",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 SID 250 FMI 2; secondary table section SID 250",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1708 иммобилайзера: Конфликт сообщений. Исходное отображение: MID 163 SID 250 FMI 2.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Immobilizer J1708: Message conflict. Original display: MID 163 SID 250 FMI 2.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 SID250 FMI12",
+      "expectedDescription": "J1708 иммобилайзера: Нарушение работы информационного канала.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "J1708 иммобилайзера",
+      "titleEn": "Immobilizer J1708",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 SID 250 FMI 12; secondary table section SID 250",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1708 иммобилайзера: Нарушение работы информационного канала. Исходное отображение: MID 163 SID 250 FMI 12.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Immobilizer J1708: Data channel fault. Original display: MID 163 SID 250 FMI 12.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 SID253 FMI2",
+      "expectedDescription": "Память иммобилайзера: Ошибка памяти или программирования.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "Память иммобилайзера",
+      "titleEn": "Immobilizer memory",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 SID 253 FMI 2; secondary table section SID 253",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Память иммобилайзера: Ошибка памяти или программирования. Исходное отображение: MID 163 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить питание, состояние штатного ключа, разъёмы и обмен блоков; при необходимости обратиться в авторизованный сервис с подтверждением права на автомобиль. Без обхода защиты. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Immobilizer memory: Memory or programming error. Original display: MID 163 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Check condition of the authorized key and external supply/connectors according to documentation; refer authorization issues to an authorized workshop with proof of ownership. No bypass or key programming instructions. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "IMMO",
+      "variant": "VOLVO_MID163_IMMO_SECONDARY",
+      "code": "MID163 SID253 FMI13",
+      "expectedDescription": "Память иммобилайзера: Ошибка данных ключа или памяти.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-163/",
+      "titleRu": "Память иммобилайзера",
+      "titleEn": "Immobilizer memory",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID163_IMMO_SECONDARY / MID 163 SID 253 FMI 13; secondary table section SID 253",
+        "ru": {
+          "scope": "Volvo IMMO MID 163, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Память иммобилайзера: Ошибка данных ключа или памяти. Исходное отображение: MID 163 SID 253 FMI 13.",
+          "location": null,
+          "checks": "Сохранить отчёт и подтвердить установленный блок. Только штатная диагностика с разрешения владельца; не обходить противоугонную защиту. Проверить питание, состояние штатного ключа, разъёмы и обмен блоков; при необходимости обратиться в авторизованный сервис с подтверждением права на автомобиль. Без обхода защиты. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo IMMO MID 163, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Immobilizer memory: Key data or memory error. Original display: MID 163 SID 253 FMI 13.",
+          "location": null,
+          "checks": "Save the report and confirm installed ECU. Authorized diagnosis only; do not bypass anti-theft protection. Check condition of the authorized key and external supply/connectors according to documentation; refer authorization issues to an authorized workshop with proof of ownership. No bypass or key programming instructions. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid163-immo.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 SID231 FMI2",
+      "expectedDescription": "J1939 тахографа: Неисправность сети.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "J1939 тахографа",
+      "titleEn": "Tachograph J1939",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 SID 231 FMI 2; secondary table section SID 231",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1939 тахографа: Неисправность сети. Исходное отображение: MID 220 SID 231 FMI 2.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Tachograph J1939: Network fault. Original display: MID 220 SID 231 FMI 2.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 SID231 FMI12",
+      "expectedDescription": "J1939 тахографа: Нет ответа VECU.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "J1939 тахографа",
+      "titleEn": "Tachograph J1939",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 SID 231 FMI 12; secondary table section SID 231",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1939 тахографа: Нет ответа VECU. Исходное отображение: MID 220 SID 231 FMI 12.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Tachograph J1939: No VECU response. Original display: MID 220 SID 231 FMI 12.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 SID240 FMI2",
+      "expectedDescription": "Программная память: Внутренний отказ тахографа.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Программная память",
+      "titleEn": "Software memory",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 SID 240 FMI 2; secondary table section SID 240",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Программная память: Внутренний отказ тахографа. Исходное отображение: MID 220 SID 240 FMI 2.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сохранить журнал и обратиться в уполномоченную мастерскую; не изменять время, калибровку или записи самостоятельно. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Software memory: Internal tachograph failure. Original display: MID 220 SID 240 FMI 2.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve records and contact an authorized workshop. Do not change time, calibration or records yourself. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 SID251 FMI3",
+      "expectedDescription": "Питание тахографа: Питание вне допустимого диапазона либо прерывается.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Питание тахографа",
+      "titleEn": "Tachograph supply",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 SID 251 FMI 3; secondary table section SID 251",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание тахографа: Питание вне допустимого диапазона либо прерывается. Исходное отображение: MID 220 SID 251 FMI 3.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить внешнее питание и контакты по утверждённой схеме; пломбированные цепи и вскрытие — только уполномоченной мастерской. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Tachograph supply: Supply outside permitted range or interrupted. Original display: MID 220 SID 251 FMI 3.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check only accessible external power connections using the approved diagram. Sealed circuits and opening the device are reserved for an authorized workshop. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 SID251 FMI4",
+      "expectedDescription": "Питание тахографа: Питание вне допустимого диапазона либо прерывается.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Питание тахографа",
+      "titleEn": "Tachograph supply",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 SID 251 FMI 4; secondary table section SID 251",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание тахографа: Питание вне допустимого диапазона либо прерывается. Исходное отображение: MID 220 SID 251 FMI 4.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить внешнее питание и контакты по утверждённой схеме; пломбированные цепи и вскрытие — только уполномоченной мастерской. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Tachograph supply: Supply outside permitted range or interrupted. Original display: MID 220 SID 251 FMI 4.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check only accessible external power connections using the approved diagram. Sealed circuits and opening the device are reserved for an authorized workshop. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 SID251 FMI12",
+      "expectedDescription": "Питание тахографа: Питание вне допустимого диапазона либо прерывается.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Питание тахографа",
+      "titleEn": "Tachograph supply",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 SID 251 FMI 12; secondary table section SID 251",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание тахографа: Питание вне допустимого диапазона либо прерывается. Исходное отображение: MID 220 SID 251 FMI 12.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить внешнее питание и контакты по утверждённой схеме; пломбированные цепи и вскрытие — только уполномоченной мастерской. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Tachograph supply: Supply outside permitted range or interrupted. Original display: MID 220 SID 251 FMI 12.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check only accessible external power connections using the approved diagram. Sealed circuits and opening the device are reserved for an authorized workshop. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 SID252 FMI12",
+      "expectedDescription": "Калибровка тахографа: Ошибка калибровки или связи с сервисным прибором.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Калибровка тахографа",
+      "titleEn": "Tachograph calibration",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 SID 252 FMI 12; secondary table section SID 252",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Калибровка тахографа: Ошибка калибровки или связи с сервисным прибором. Исходное отображение: MID 220 SID 252 FMI 12.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сохранить журнал и обратиться в уполномоченную мастерскую; не изменять время, калибровку или записи самостоятельно. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Tachograph calibration: Calibration or service tool communication error. Original display: MID 220 SID 252 FMI 12.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve records and contact an authorized workshop. Do not change time, calibration or records yourself. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 SID253 FMI2",
+      "expectedDescription": "Память калибровок: Внутренний отказ памяти.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Память калибровок",
+      "titleEn": "Calibration memory",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 SID 253 FMI 2; secondary table section SID 253",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Память калибровок: Внутренний отказ памяти. Исходное отображение: MID 220 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сохранить журнал и обратиться в уполномоченную мастерскую; не изменять время, калибровку или записи самостоятельно. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Calibration memory: Internal memory failure. Original display: MID 220 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve records and contact an authorized workshop. Do not change time, calibration or records yourself. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID1 FMI8",
+      "expectedDescription": "Сигнал скорости при выключенном зажигании: Регистрируются импульсы скорости при выключенном зажигании.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Сигнал скорости при выключенном зажигании",
+      "titleEn": "Speed signal with ignition off",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 1 FMI 8; secondary table section PSID 1",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Сигнал скорости при выключенном зажигании: Регистрируются импульсы скорости при выключенном зажигании. Исходное отображение: MID 220 PSID 1 FMI 8.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed signal with ignition off: Speed pulses recorded with ignition off. Original display: MID 220 PSID 1 FMI 8.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID2 FMI2",
+      "expectedDescription": "Регистрация данных: Ошибка записи или прерывание сервисной связи.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Регистрация данных",
+      "titleEn": "Data recording",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 2 FMI 2; secondary table section PSID 2",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Регистрация данных: Ошибка записи или прерывание сервисной связи. Исходное отображение: MID 220 PSID 2 FMI 2.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сохранить журнал и обратиться в уполномоченную мастерскую; не изменять время, калибровку или записи самостоятельно. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Data recording: Recording error or interrupted service communication. Original display: MID 220 PSID 2 FMI 2.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve records and contact an authorized workshop. Do not change time, calibration or records yourself. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID3 FMI2",
+      "expectedDescription": "Часы тахографа: Ошибка времени.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Часы тахографа",
+      "titleEn": "Tachograph clock",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 3 FMI 2; secondary table section PSID 3",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Часы тахографа: Ошибка времени. Исходное отображение: MID 220 PSID 3 FMI 2.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сохранить журнал и обратиться в уполномоченную мастерскую; не изменять время, калибровку или записи самостоятельно. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Tachograph clock: Time error. Original display: MID 220 PSID 3 FMI 2.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve records and contact an authorized workshop. Do not change time, calibration or records yourself. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID4 FMI2",
+      "expectedDescription": "Сигнал скорости: Нет импульсов или нарушена цепь.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Сигнал скорости",
+      "titleEn": "Speed signal",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 4 FMI 2; secondary table section PSID 4",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Сигнал скорости: Нет импульсов или нарушена цепь. Исходное отображение: MID 220 PSID 4 FMI 2.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed signal: No pulses or circuit fault. Original display: MID 220 PSID 4 FMI 2.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID6 FMI2",
+      "expectedDescription": "Обмен датчика скорости: Нарушена связь.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Обмен датчика скорости",
+      "titleEn": "Speed sensor communication",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 6 FMI 2; secondary table section PSID 6",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Обмен датчика скорости: Нарушена связь. Исходное отображение: MID 220 PSID 6 FMI 2.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed sensor communication: Communication fault. Original display: MID 220 PSID 6 FMI 2.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID6 FMI9",
+      "expectedDescription": "Обмен датчика скорости: Нет ожидаемых данных.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Обмен датчика скорости",
+      "titleEn": "Speed sensor communication",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 6 FMI 9; secondary table section PSID 6",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Обмен датчика скорости: Нет ожидаемых данных. Исходное отображение: MID 220 PSID 6 FMI 9.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed sensor communication: Expected data not received. Original display: MID 220 PSID 6 FMI 9.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID6 FMI12",
+      "expectedDescription": "Обмен датчика скорости: Отказ датчика.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Обмен датчика скорости",
+      "titleEn": "Speed sensor communication",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 6 FMI 12; secondary table section PSID 6",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Обмен датчика скорости: Отказ датчика. Исходное отображение: MID 220 PSID 6 FMI 12.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed sensor communication: Sensor failure. Original display: MID 220 PSID 6 FMI 12.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID6 FMI14",
+      "expectedDescription": "Обмен датчика скорости: Недостоверные или отсутствующие импульсы.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Обмен датчика скорости",
+      "titleEn": "Speed sensor communication",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 6 FMI 14; secondary table section PSID 6",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Обмен датчика скорости: Недостоверные или отсутствующие импульсы. Исходное отображение: MID 220 PSID 6 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed sensor communication: Invalid or missing pulses. Original display: MID 220 PSID 6 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID7 FMI7",
+      "expectedDescription": "Кнопки: Залипание или длительное нажатие.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Кнопки",
+      "titleEn": "Buttons",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 7 FMI 7; secondary table section PSID 7",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Кнопки: Залипание или длительное нажатие. Исходное отображение: MID 220 PSID 7 FMI 7.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Осмотреть кнопки без вскрытия корпуса, проверить их возврат; при повторении ошибки обратиться в мастерскую. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Buttons: Stuck button or prolonged press. Original display: MID 220 PSID 7 FMI 7.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Inspect accessible buttons for free return without opening the unit; refer repeat faults to an authorized workshop. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID8 FMI12",
+      "expectedDescription": "Принтер: Ошибка питания или температуры печатающего узла.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Принтер",
+      "titleEn": "Printer",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 8 FMI 12; secondary table section PSID 8",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Принтер: Ошибка питания или температуры печатающего узла. Исходное отображение: MID 220 PSID 8 FMI 12.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить наличие подходящей бумаги и дать принтеру остыть. При повторном отказе — мастерская, без разборки. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Printer: Printer supply or temperature fault. Original display: MID 220 PSID 8 FMI 12.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check approved paper and allow printer to cool. Refer repeat failure to a workshop without disassembly. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID8 FMI14",
+      "expectedDescription": "Принтер: Нет бумаги.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Принтер",
+      "titleEn": "Printer",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 8 FMI 14; secondary table section PSID 8",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Принтер: Нет бумаги. Исходное отображение: MID 220 PSID 8 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить наличие подходящей бумаги и дать принтеру остыть. При повторном отказе — мастерская, без разборки. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Printer: No paper. Original display: MID 220 PSID 8 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check approved paper and allow printer to cool. Refer repeat failure to a workshop without disassembly. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID9 FMI12",
+      "expectedDescription": "Дисплей: Ошибка дисплея или внутренней связи.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Дисплей",
+      "titleEn": "Display",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 9 FMI 12; secondary table section PSID 9",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Дисплей: Ошибка дисплея или внутренней связи. Исходное отображение: MID 220 PSID 9 FMI 12.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сохранить журнал и обратиться в уполномоченную мастерскую; не изменять время, калибровку или записи самостоятельно. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Display: Display or internal communication fault. Original display: MID 220 PSID 9 FMI 12.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve records and contact an authorized workshop. Do not change time, calibration or records yourself. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID10 FMI12",
+      "expectedDescription": "Считыватель карты 1: Ошибка чтения карты.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Считыватель карты 1",
+      "titleEn": "Card reader 1",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 10 FMI 12; secondary table section PSID 10",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Считыватель карты 1: Ошибка чтения карты. Исходное отображение: MID 220 PSID 10 FMI 12.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить срок действия и состояние собственной карты, использовать её штатно по инструкции; при ошибке обратиться в мастерскую. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Card reader 1: Card read error. Original display: MID 220 PSID 10 FMI 12.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check validity and condition of your own card; use as instructed. Refer persistent errors to an authorized workshop. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID11 FMI12",
+      "expectedDescription": "Считыватель карты 2: Ошибка чтения или механизма карты.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Считыватель карты 2",
+      "titleEn": "Card reader 2",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 11 FMI 12; secondary table section PSID 11",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Считыватель карты 2: Ошибка чтения или механизма карты. Исходное отображение: MID 220 PSID 11 FMI 12.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить срок действия и состояние собственной карты, использовать её штатно по инструкции; при ошибке обратиться в мастерскую. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Card reader 2: Card reading or card mechanism fault. Original display: MID 220 PSID 11 FMI 12.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check validity and condition of your own card; use as instructed. Refer persistent errors to an authorized workshop. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID12 FMI3",
+      "expectedDescription": "Питание датчика скорости: Нарушено питание датчика скорости.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Питание датчика скорости",
+      "titleEn": "Speed sensor supply",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 12 FMI 3; secondary table section PSID 12",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание датчика скорости: Нарушено питание датчика скорости. Исходное отображение: MID 220 PSID 12 FMI 3.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed sensor supply: Speed sensor supply fault. Original display: MID 220 PSID 12 FMI 3.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID12 FMI4",
+      "expectedDescription": "Питание датчика скорости: Нарушено питание датчика скорости.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Питание датчика скорости",
+      "titleEn": "Speed sensor supply",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 12 FMI 4; secondary table section PSID 12",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание датчика скорости: Нарушено питание датчика скорости. Исходное отображение: MID 220 PSID 12 FMI 4.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed sensor supply: Speed sensor supply fault. Original display: MID 220 PSID 12 FMI 4.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID12 FMI5",
+      "expectedDescription": "Питание датчика скорости: Нарушено питание датчика скорости.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Питание датчика скорости",
+      "titleEn": "Speed sensor supply",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 12 FMI 5; secondary table section PSID 12",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Питание датчика скорости: Нарушено питание датчика скорости. Исходное отображение: MID 220 PSID 12 FMI 5.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сопоставить сообщения скорости с другими блоками, передать проверку датчика и согласования в уполномоченную мастерскую. Не вмешиваться в пломбированную цепь. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed sensor supply: Speed sensor supply fault. Original display: MID 220 PSID 12 FMI 5.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Compare recorded speed messages from related controllers; refer sensor and pairing checks to an authorized tachograph workshop. Do not interfere with sealed circuits. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID13 FMI14",
+      "expectedDescription": "Карта водителя: Отсутствует действительная карта при движении.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Карта водителя",
+      "titleEn": "Driver card",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 13 FMI 14; secondary table section PSID 13",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Событие, не подтверждённый отказ компонента. Карта водителя: Отсутствует действительная карта при движении. Исходное отображение: MID 220 PSID 13 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Это запись события; соблюдать применимый режим труда и отдыха и ограничения скорости. Не удалять записи и не считать событие отказом детали. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Event, not a confirmed component failure. Driver card: No valid card while driving. Original display: MID 220 PSID 13 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve the event record. Observe applicable driving/rest and speed requirements; do not erase records or treat an event as a failed component. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID14 FMI14",
+      "expectedDescription": "Карта водителя 1: Ошибка проверки или установки карты.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Карта водителя 1",
+      "titleEn": "Driver card 1",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 14 FMI 14; secondary table section PSID 14",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Карта водителя 1: Ошибка проверки или установки карты. Исходное отображение: MID 220 PSID 14 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить срок действия и состояние собственной карты, использовать её штатно по инструкции; при ошибке обратиться в мастерскую. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Driver card 1: Card validation or insertion error. Original display: MID 220 PSID 14 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check validity and condition of your own card; use as instructed. Refer persistent errors to an authorized workshop. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID15 FMI14",
+      "expectedDescription": "Карта водителя 2: Ошибка проверки или установки карты.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Карта водителя 2",
+      "titleEn": "Driver card 2",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 15 FMI 14; secondary table section PSID 15",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Карта водителя 2: Ошибка проверки или установки карты. Исходное отображение: MID 220 PSID 15 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Проверить срок действия и состояние собственной карты, использовать её штатно по инструкции; при ошибке обратиться в мастерскую. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Driver card 2: Card validation or insertion error. Original display: MID 220 PSID 15 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Check validity and condition of your own card; use as instructed. Refer persistent errors to an authorized workshop. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID22 FMI14",
+      "expectedDescription": "Согласование датчика скорости: Датчик не согласован с тахографом.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Согласование датчика скорости",
+      "titleEn": "Speed sensor pairing",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 22 FMI 14; secondary table section PSID 22",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Согласование датчика скорости: Датчик не согласован с тахографом. Исходное отображение: MID 220 PSID 22 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Сохранить журнал и обратиться в уполномоченную мастерскую; не изменять время, калибровку или записи самостоятельно. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Speed sensor pairing: Sensor not paired with tachograph. Original display: MID 220 PSID 22 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve records and contact an authorized workshop. Do not change time, calibration or records yourself. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID24 FMI14",
+      "expectedDescription": "Лоток тахографа: Лоток остался открытым.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Лоток тахографа",
+      "titleEn": "Tachograph tray",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 24 FMI 14; secondary table section PSID 24",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Лоток тахографа: Лоток остался открытым. Исходное отображение: MID 220 PSID 24 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Закрыть отсек по инструкции изготовителя; не вскрывать пломбированный корпус. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Tachograph tray: Tray remained open. Original display: MID 220 PSID 24 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Close tray per manufacturer instructions; do not open sealed housing. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID25 FMI14",
+      "expectedDescription": "Отсек бумаги: Отсек открыт при операции с картой или печати.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Отсек бумаги",
+      "titleEn": "Paper compartment",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 25 FMI 14; secondary table section PSID 25",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Отсек бумаги: Отсек открыт при операции с картой или печати. Исходное отображение: MID 220 PSID 25 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Закрыть отсек по инструкции изготовителя; не вскрывать пломбированный корпус. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Paper compartment: Compartment open during card or printing operation. Original display: MID 220 PSID 25 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Close tray per manufacturer instructions; do not open sealed housing. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID26 FMI14",
+      "expectedDescription": "Предупреждение о длительности движения: Событие, а не отказ компонента.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Предупреждение о длительности движения",
+      "titleEn": "Driving duration warning",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 26 FMI 14; secondary table section PSID 26",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Событие, не подтверждённый отказ компонента. Предупреждение о длительности движения: Событие, а не отказ компонента. Исходное отображение: MID 220 PSID 26 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Это запись события; соблюдать применимый режим труда и отдыха и ограничения скорости. Не удалять записи и не считать событие отказом детали. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Event, not a confirmed component failure. Driving duration warning: Event, not component failure. Original display: MID 220 PSID 26 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve the event record. Observe applicable driving/rest and speed requirements; do not erase records or treat an event as a failed component. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID27 FMI14",
+      "expectedDescription": "Предупреждение о длительности движения: Событие, а не отказ компонента.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Предупреждение о длительности движения",
+      "titleEn": "Driving duration warning",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 27 FMI 14; secondary table section PSID 27",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Событие, не подтверждённый отказ компонента. Предупреждение о длительности движения: Событие, а не отказ компонента. Исходное отображение: MID 220 PSID 27 FMI 14.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Это запись события; соблюдать применимый режим труда и отдыха и ограничения скорости. Не удалять записи и не считать событие отказом детали. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Event, not a confirmed component failure. Driving duration warning: Event, not component failure. Original display: MID 220 PSID 27 FMI 14.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve the event record. Observe applicable driving/rest and speed requirements; do not erase records or treat an event as a failed component. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "TACHO",
+      "variant": "VOLVO_MID220_TACHO_SECONDARY",
+      "code": "MID220 PSID28 FMI2",
+      "expectedDescription": "Событие превышения скорости: Превышение настроенного ограничения.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-220/",
+      "titleRu": "Событие превышения скорости",
+      "titleEn": "Overspeed event",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID220_TACHO_SECONDARY / MID 220 PSID 28 FMI 2; secondary table section PSID 28",
+        "ru": {
+          "scope": "Volvo TACHO MID 220, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Событие, не подтверждённый отказ компонента. Событие превышения скорости: Превышение настроенного ограничения. Исходное отображение: MID 220 PSID 28 FMI 2.",
+          "location": null,
+          "checks": "Сохранить учётные записи и пломбы. Ремонт, согласование и калибровка только в уполномоченной мастерской; не изменять данные. Это запись события; соблюдать применимый режим труда и отдыха и ограничения скорости. Не удалять записи и не считать событие отказом детали. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo TACHO MID 220, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Event, not a confirmed component failure. Overspeed event: Configured speed limit exceeded. Original display: MID 220 PSID 28 FMI 2.",
+          "location": null,
+          "checks": "Preserve records and seals. Repair, pairing and calibration only by an authorized workshop; do not alter records. Preserve the event record. Observe applicable driving/rest and speed requirements; do not erase records or treat an event as a failed component. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid220-tacho.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PPID29 FMI3",
+      "expectedDescription": "Дополнительная педаль акселератора: Высокий сигнал или замыкание к плюсу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Дополнительная педаль акселератора",
+      "titleEn": "Auxiliary accelerator pedal",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PPID 29 FMI 3; secondary table section PPID 29",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Дополнительная педаль акселератора: Высокий сигнал или замыкание к плюсу. Исходное отображение: MID 249 PPID 29 FMI 3.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить сигнал дополнительного акселератора и состояние выключателя. Исключить непредсказуемое управление тягой; проверить питание, массу и проводку. Числовые пороги архивной таблицы не являются рабочими нормами и не перенесены без сверки оригинала. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Auxiliary accelerator pedal: High signal or short to positive. Original display: MID 249 PPID 29 FMI 3.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Prevent unexpected traction; compare auxiliary pedal and idle switch states using approved diagnostic readout. Inspect external connections against exact documentation. Numerical thresholds in the archive are not operating limits and are withheld until original source verification. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PPID29 FMI4",
+      "expectedDescription": "Дополнительная педаль акселератора: Низкий сигнал или замыкание к массе.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Дополнительная педаль акселератора",
+      "titleEn": "Auxiliary accelerator pedal",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PPID 29 FMI 4; secondary table section PPID 29",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Дополнительная педаль акселератора: Низкий сигнал или замыкание к массе. Исходное отображение: MID 249 PPID 29 FMI 4.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить сигнал дополнительного акселератора и состояние выключателя. Исключить непредсказуемое управление тягой; проверить питание, массу и проводку. Числовые пороги архивной таблицы не являются рабочими нормами и не перенесены без сверки оригинала. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Auxiliary accelerator pedal: Low signal or short to ground. Original display: MID 249 PPID 29 FMI 4.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Prevent unexpected traction; compare auxiliary pedal and idle switch states using approved diagnostic readout. Inspect external connections against exact documentation. Numerical thresholds in the archive are not operating limits and are withheld until original source verification. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 SID230 FMI7",
+      "expectedDescription": "Выключатель холостого хода дополнительной педали: Несогласованное состояние выключателя.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Выключатель холостого хода дополнительной педали",
+      "titleEn": "Auxiliary pedal idle switch",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 SID 230 FMI 7; secondary table section SID 230",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Выключатель холостого хода дополнительной педали: Несогласованное состояние выключателя. Исходное отображение: MID 249 SID 230 FMI 7.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить сигнал дополнительного акселератора и состояние выключателя. Исключить непредсказуемое управление тягой; проверить питание, массу и проводку. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Auxiliary pedal idle switch: Inconsistent switch state. Original display: MID 249 SID 230 FMI 7.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Prevent unexpected traction; compare auxiliary pedal and idle switch states using approved diagnostic readout. Inspect external connections against exact documentation. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 SID231 FMI2",
+      "expectedDescription": "J1939 BBM: Недостоверные или отсутствующие сообщения.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "J1939 BBM",
+      "titleEn": "BBM J1939",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 SID 231 FMI 2; secondary table section SID 231",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1939 BBM: Недостоверные или отсутствующие сообщения. Исходное отображение: MID 249 SID 231 FMI 2.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM J1939: Invalid or missing messages. Original display: MID 249 SID 231 FMI 2.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 SID240 FMI2",
+      "expectedDescription": "Программная память BBM: Ошибка программы или памяти.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Программная память BBM",
+      "titleEn": "BBM software memory",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 SID 240 FMI 2; secondary table section SID 240",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Программная память BBM: Ошибка программы или памяти. Исходное отображение: MID 249 SID 240 FMI 2.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сохранить отчёт и проверить питание, массу, ревизию ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM software memory: Software or memory error. Original display: MID 249 SID 240 FMI 2.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save the report and confirm supply, ground, software revision and related faults; no programming or replacement without qualified confirmation. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 SID250 FMI2",
+      "expectedDescription": "J1708 BBM: Недостоверные или отсутствующие сообщения.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "J1708 BBM",
+      "titleEn": "BBM J1708",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 SID 250 FMI 2; secondary table section SID 250",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1708 BBM: Недостоверные или отсутствующие сообщения. Исходное отображение: MID 249 SID 250 FMI 2.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM J1708: Invalid or missing messages. Original display: MID 249 SID 250 FMI 2.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 SID253 FMI2",
+      "expectedDescription": "Память калибровок BBM: Ошибка программирования или памяти.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Память калибровок BBM",
+      "titleEn": "BBM calibration memory",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 SID 253 FMI 2; secondary table section SID 253",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Память калибровок BBM: Ошибка программирования или памяти. Исходное отображение: MID 249 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сохранить отчёт и проверить питание, массу, ревизию ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM calibration memory: Programming or memory error. Original display: MID 249 SID 253 FMI 2.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save the report and confirm supply, ground, software revision and related faults; no programming or replacement without qualified confirmation. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 SID253 FMI14",
+      "expectedDescription": "Память калибровок BBM: Ошибка сохранённых данных.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Память калибровок BBM",
+      "titleEn": "BBM calibration memory",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 SID 253 FMI 14; secondary table section SID 253",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Память калибровок BBM: Ошибка сохранённых данных. Исходное отображение: MID 249 SID 253 FMI 14.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сохранить отчёт и проверить питание, массу, ревизию ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM calibration memory: Stored data error. Original display: MID 249 SID 253 FMI 14.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save the report and confirm supply, ground, software revision and related faults; no programming or replacement without qualified confirmation. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID1 FMI3",
+      "expectedDescription": "Выход реле 1: Высокий сигнал или замыкание к плюсу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Выход реле 1",
+      "titleEn": "Relay output 1",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 1 FMI 3; secondary table section PSID 1",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Выход реле 1: Высокий сигнал или замыкание к плюсу. Исходное отображение: MID 249 PSID 1 FMI 3.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Уточнить оборудование надстройки по схеме, проверить реле и жгут. Исключить запуск механизмов; не перемыкать выходы. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Relay output 1: High signal or short to positive. Original display: MID 249 PSID 1 FMI 3.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Identify body equipment against its diagram; prevent unexpected mechanism movement before inspecting relay and harness. Do not bridge outputs. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID1 FMI4",
+      "expectedDescription": "Выход реле 1: Низкий сигнал или замыкание к массе.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Выход реле 1",
+      "titleEn": "Relay output 1",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 1 FMI 4; secondary table section PSID 1",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Выход реле 1: Низкий сигнал или замыкание к массе. Исходное отображение: MID 249 PSID 1 FMI 4.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Уточнить оборудование надстройки по схеме, проверить реле и жгут. Исключить запуск механизмов; не перемыкать выходы. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Relay output 1: Low signal or short to ground. Original display: MID 249 PSID 1 FMI 4.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Identify body equipment against its diagram; prevent unexpected mechanism movement before inspecting relay and harness. Do not bridge outputs. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID2 FMI3",
+      "expectedDescription": "Выход реле 2: Высокий сигнал или замыкание к плюсу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Выход реле 2",
+      "titleEn": "Relay output 2",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 2 FMI 3; secondary table section PSID 2",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Выход реле 2: Высокий сигнал или замыкание к плюсу. Исходное отображение: MID 249 PSID 2 FMI 3.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Уточнить оборудование надстройки по схеме, проверить реле и жгут. Исключить запуск механизмов; не перемыкать выходы. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Relay output 2: High signal or short to positive. Original display: MID 249 PSID 2 FMI 3.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Identify body equipment against its diagram; prevent unexpected mechanism movement before inspecting relay and harness. Do not bridge outputs. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID2 FMI4",
+      "expectedDescription": "Выход реле 2: Низкий сигнал или замыкание к массе.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Выход реле 2",
+      "titleEn": "Relay output 2",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 2 FMI 4; secondary table section PSID 2",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Выход реле 2: Низкий сигнал или замыкание к массе. Исходное отображение: MID 249 PSID 2 FMI 4.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Уточнить оборудование надстройки по схеме, проверить реле и жгут. Исключить запуск механизмов; не перемыкать выходы. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Relay output 2: Low signal or short to ground. Original display: MID 249 PSID 2 FMI 4.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Identify body equipment against its diagram; prevent unexpected mechanism movement before inspecting relay and harness. Do not bridge outputs. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID9 FMI2",
+      "expectedDescription": "Отбор мощности 2: Команда и обратная связь не совпадают.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Отбор мощности 2",
+      "titleEn": "Power take-off 2",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 9 FMI 2; secondary table section PSID 9",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Отбор мощности 2: Команда и обратная связь не совпадают. Исходное отображение: MID 249 PSID 9 FMI 2.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить команду отбора мощности и обратную связь. Зафиксировать автомобиль, исключить запуск надстройки; не обходить блокировки. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Power take-off 2: Command and feedback disagree. Original display: MID 249 PSID 9 FMI 2.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Secure vehicle and isolate body machinery against unexpected start. Compare PTO request and feedback using read-only diagnosis; do not bypass interlocks. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID9 FMI3",
+      "expectedDescription": "Отбор мощности 2: Высокий сигнал или замыкание к плюсу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Отбор мощности 2",
+      "titleEn": "Power take-off 2",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 9 FMI 3; secondary table section PSID 9",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Отбор мощности 2: Высокий сигнал или замыкание к плюсу. Исходное отображение: MID 249 PSID 9 FMI 3.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить команду отбора мощности и обратную связь. Зафиксировать автомобиль, исключить запуск надстройки; не обходить блокировки. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Power take-off 2: High signal or short to positive. Original display: MID 249 PSID 9 FMI 3.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Secure vehicle and isolate body machinery against unexpected start. Compare PTO request and feedback using read-only diagnosis; do not bypass interlocks. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID9 FMI4",
+      "expectedDescription": "Отбор мощности 2: Низкий сигнал или замыкание к массе.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Отбор мощности 2",
+      "titleEn": "Power take-off 2",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 9 FMI 4; secondary table section PSID 9",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Отбор мощности 2: Низкий сигнал или замыкание к массе. Исходное отображение: MID 249 PSID 9 FMI 4.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить команду отбора мощности и обратную связь. Зафиксировать автомобиль, исключить запуск надстройки; не обходить блокировки. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Power take-off 2: Low signal or short to ground. Original display: MID 249 PSID 9 FMI 4.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Secure vehicle and isolate body machinery against unexpected start. Compare PTO request and feedback using read-only diagnosis; do not bypass interlocks. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID10 FMI2",
+      "expectedDescription": "Отбор мощности 3: Команда и обратная связь не совпадают.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Отбор мощности 3",
+      "titleEn": "Power take-off 3",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 10 FMI 2; secondary table section PSID 10",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Отбор мощности 3: Команда и обратная связь не совпадают. Исходное отображение: MID 249 PSID 10 FMI 2.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить команду отбора мощности и обратную связь. Зафиксировать автомобиль, исключить запуск надстройки; не обходить блокировки. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Power take-off 3: Command and feedback disagree. Original display: MID 249 PSID 10 FMI 2.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Secure vehicle and isolate body machinery against unexpected start. Compare PTO request and feedback using read-only diagnosis; do not bypass interlocks. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID10 FMI3",
+      "expectedDescription": "Отбор мощности 3: Высокий сигнал или замыкание к плюсу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Отбор мощности 3",
+      "titleEn": "Power take-off 3",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 10 FMI 3; secondary table section PSID 10",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Отбор мощности 3: Высокий сигнал или замыкание к плюсу. Исходное отображение: MID 249 PSID 10 FMI 3.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить команду отбора мощности и обратную связь. Зафиксировать автомобиль, исключить запуск надстройки; не обходить блокировки. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Power take-off 3: High signal or short to positive. Original display: MID 249 PSID 10 FMI 3.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Secure vehicle and isolate body machinery against unexpected start. Compare PTO request and feedback using read-only diagnosis; do not bypass interlocks. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID10 FMI4",
+      "expectedDescription": "Отбор мощности 3: Низкий сигнал или замыкание к массе.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Отбор мощности 3",
+      "titleEn": "Power take-off 3",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 10 FMI 4; secondary table section PSID 10",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Отбор мощности 3: Низкий сигнал или замыкание к массе. Исходное отображение: MID 249 PSID 10 FMI 4.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сопоставить команду отбора мощности и обратную связь. Зафиксировать автомобиль, исключить запуск надстройки; не обходить блокировки. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Power take-off 3: Low signal or short to ground. Original display: MID 249 PSID 10 FMI 4.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Secure vehicle and isolate body machinery against unexpected start. Compare PTO request and feedback using read-only diagnosis; do not bypass interlocks. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID11 FMI3",
+      "expectedDescription": "Внешний сигнал управления: Высокий сигнал или замыкание к плюсу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Внешний сигнал управления",
+      "titleEn": "External control signal",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 11 FMI 3; secondary table section PSID 11",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Внешний сигнал управления: Высокий сигнал или замыкание к плюсу. Исходное отображение: MID 249 PSID 11 FMI 3.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Уточнить оборудование надстройки по схеме, проверить реле и жгут. Исключить запуск механизмов; не перемыкать выходы. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "External control signal: High signal or short to positive. Original display: MID 249 PSID 11 FMI 3.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Identify body equipment against its diagram; prevent unexpected mechanism movement before inspecting relay and harness. Do not bridge outputs. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID11 FMI4",
+      "expectedDescription": "Внешний сигнал управления: Низкий сигнал или замыкание к массе.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Внешний сигнал управления",
+      "titleEn": "External control signal",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 11 FMI 4; secondary table section PSID 11",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Внешний сигнал управления: Низкий сигнал или замыкание к массе. Исходное отображение: MID 249 PSID 11 FMI 4.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Уточнить оборудование надстройки по схеме, проверить реле и жгут. Исключить запуск механизмов; не перемыкать выходы. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "External control signal: Low signal or short to ground. Original display: MID 249 PSID 11 FMI 4.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Identify body equipment against its diagram; prevent unexpected mechanism movement before inspecting relay and harness. Do not bridge outputs. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID12 FMI3",
+      "expectedDescription": "Выход предупреждения о неисправности двигателя: Высокий сигнал или замыкание к плюсу.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Выход предупреждения о неисправности двигателя",
+      "titleEn": "Engine fault warning output",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 12 FMI 3; secondary table section PSID 12",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Выход предупреждения о неисправности двигателя: Высокий сигнал или замыкание к плюсу. Исходное отображение: MID 249 PSID 12 FMI 3.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Уточнить оборудование надстройки по схеме, проверить реле и жгут. Исключить запуск механизмов; не перемыкать выходы. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Engine fault warning output: High signal or short to positive. Original display: MID 249 PSID 12 FMI 3.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Identify body equipment against its diagram; prevent unexpected mechanism movement before inspecting relay and harness. Do not bridge outputs. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID12 FMI4",
+      "expectedDescription": "Выход предупреждения о неисправности двигателя: Низкий сигнал или замыкание к массе.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Выход предупреждения о неисправности двигателя",
+      "titleEn": "Engine fault warning output",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 12 FMI 4; secondary table section PSID 12",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Выход предупреждения о неисправности двигателя: Низкий сигнал или замыкание к массе. Исходное отображение: MID 249 PSID 12 FMI 4.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Уточнить оборудование надстройки по схеме, проверить реле и жгут. Исключить запуск механизмов; не перемыкать выходы. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Engine fault warning output: Low signal or short to ground. Original display: MID 249 PSID 12 FMI 4.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Identify body equipment against its diagram; prevent unexpected mechanism movement before inspecting relay and harness. Do not bridge outputs. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID14 FMI2",
+      "expectedDescription": "Вход ШИМ надстройки: Скважность вне ожидаемого диапазона или сигнал не распознан.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Вход ШИМ надстройки",
+      "titleEn": "Body equipment PWM input",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 14 FMI 2; secondary table section PSID 14",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Вход ШИМ надстройки: Скважность вне ожидаемого диапазона или сигнал не распознан. Исходное отображение: MID 249 PSID 14 FMI 2.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сверить конфигурацию входа и сигнальный интерфейс оборудования. Проверить форму сигнала штатным измерительным адаптером; не подавать внешний сигнал. Числовые пороги архивной таблицы не являются рабочими нормами и не перенесены без сверки оригинала. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Body equipment PWM input: Duty cycle outside expected range or signal not recognized. Original display: MID 249 PSID 14 FMI 2.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Confirm configured input and signal interface. Qualified inspection only with approved measuring adapter; do not inject external signals. Numerical thresholds in the archive are not operating limits and are withheld until original source verification. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID14 FMI8",
+      "expectedDescription": "Вход ШИМ надстройки: Сигнал отсутствует или нарушен.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Вход ШИМ надстройки",
+      "titleEn": "Body equipment PWM input",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 14 FMI 8; secondary table section PSID 14",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Вход ШИМ надстройки: Сигнал отсутствует или нарушен. Исходное отображение: MID 249 PSID 14 FMI 8.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сверить конфигурацию входа и сигнальный интерфейс оборудования. Проверить форму сигнала штатным измерительным адаптером; не подавать внешний сигнал. Числовые пороги архивной таблицы не являются рабочими нормами и не перенесены без сверки оригинала. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Body equipment PWM input: Signal missing or disrupted. Original display: MID 249 PSID 14 FMI 8.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Confirm configured input and signal interface. Qualified inspection only with approved measuring adapter; do not inject external signals. Numerical thresholds in the archive are not operating limits and are withheld until original source verification. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID200 FMI9",
+      "expectedDescription": "Связь BBM с EECU MID 128: Нет ожидаемых сообщений J1939.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Связь BBM с EECU MID 128",
+      "titleEn": "BBM communication with EECU MID 128",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 200 FMI 9; secondary table section PSID 200",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь BBM с EECU MID 128: Нет ожидаемых сообщений J1939. Исходное отображение: MID 249 PSID 200 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM communication with EECU MID 128: Expected J1939 messages not received. Original display: MID 249 PSID 200 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID201 FMI9",
+      "expectedDescription": "Связь BBM с VECU MID 144: Нет ожидаемых сообщений J1939.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Связь BBM с VECU MID 144",
+      "titleEn": "BBM communication with VECU MID 144",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 201 FMI 9; secondary table section PSID 201",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь BBM с VECU MID 144: Нет ожидаемых сообщений J1939. Исходное отображение: MID 249 PSID 201 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM communication with VECU MID 144: Expected J1939 messages not received. Original display: MID 249 PSID 201 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID202 FMI9",
+      "expectedDescription": "Связь BBM с панель MID 140: Нет ожидаемых сообщений J1939.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Связь BBM с панель MID 140",
+      "titleEn": "BBM communication with cluster MID 140",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 202 FMI 9; secondary table section PSID 202",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь BBM с панель MID 140: Нет ожидаемых сообщений J1939. Исходное отображение: MID 249 PSID 202 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM communication with cluster MID 140: Expected J1939 messages not received. Original display: MID 249 PSID 202 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID204 FMI9",
+      "expectedDescription": "Связь BBM с EBS MID 136: Нет ожидаемых сообщений J1939.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Связь BBM с EBS MID 136",
+      "titleEn": "BBM communication with EBS MID 136",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 204 FMI 9; secondary table section PSID 204",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь BBM с EBS MID 136: Нет ожидаемых сообщений J1939. Исходное отображение: MID 249 PSID 204 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM communication with EBS MID 136: Expected J1939 messages not received. Original display: MID 249 PSID 204 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID205 FMI9",
+      "expectedDescription": "Связь BBM с TECU MID 130: Нет ожидаемых сообщений J1939.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Связь BBM с TECU MID 130",
+      "titleEn": "BBM communication with TECU MID 130",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 205 FMI 9; secondary table section PSID 205",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь BBM с TECU MID 130: Нет ожидаемых сообщений J1939. Исходное отображение: MID 249 PSID 205 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM communication with TECU MID 130: Expected J1939 messages not received. Original display: MID 249 PSID 205 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID207 FMI9",
+      "expectedDescription": "Связь BBM с селектор MID 223: Нет ожидаемых сообщений J1939.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Связь BBM с селектор MID 223",
+      "titleEn": "BBM communication with selector MID 223",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 207 FMI 9; secondary table section PSID 207",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь BBM с селектор MID 223: Нет ожидаемых сообщений J1939. Исходное отображение: MID 249 PSID 207 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM communication with selector MID 223: Expected J1939 messages not received. Original display: MID 249 PSID 207 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID208 FMI9",
+      "expectedDescription": "Связь BBM с ECS MID 150: Нет ожидаемых сообщений J1939.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Связь BBM с ECS MID 150",
+      "titleEn": "BBM communication with ECS MID 150",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 208 FMI 9; secondary table section PSID 208",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь BBM с ECS MID 150: Нет ожидаемых сообщений J1939. Исходное отображение: MID 249 PSID 208 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM communication with ECS MID 150: Expected J1939 messages not received. Original display: MID 249 PSID 208 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID227 FMI9",
+      "expectedDescription": "Связь BBM с APM: Нет ожидаемых сообщений J1939.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Связь BBM с APM",
+      "titleEn": "BBM communication with APM",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 227 FMI 9; secondary table section PSID 227",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Связь BBM с APM: Нет ожидаемых сообщений J1939. Исходное отображение: MID 249 PSID 227 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM communication with APM: Expected J1939 messages not received. Original display: MID 249 PSID 227 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID232 FMI2",
+      "expectedDescription": "J1939 оборудования надстройки: Нарушение обмена.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "J1939 оборудования надстройки",
+      "titleEn": "Body equipment J1939",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 232 FMI 2; secondary table section PSID 232",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1939 оборудования надстройки: Нарушение обмена. Исходное отображение: MID 249 PSID 232 FMI 2.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Body equipment J1939: Communication fault. Original display: MID 249 PSID 232 FMI 2.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID232 FMI9",
+      "expectedDescription": "J1939 оборудования надстройки: Нет ожидаемых сообщений.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "J1939 оборудования надстройки",
+      "titleEn": "Body equipment J1939",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 232 FMI 9; secondary table section PSID 232",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "J1939 оборудования надстройки: Нет ожидаемых сообщений. Исходное отображение: MID 249 PSID 232 FMI 9.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Проверить источник сообщения и ошибки связанных блоков, питание, разъёмы и соответствующую сеть. Не смешивать J1939 и J1708. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "Body equipment J1939: Expected messages not received. Original display: MID 249 PSID 232 FMI 9.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save a complete report, identify the named message source, check related controllers and correct network. Do not mix J1939 and J1708. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID249 FMI4",
+      "expectedDescription": "Программное обеспечение BBM: Сбой ПО или питания.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Программное обеспечение BBM",
+      "titleEn": "BBM software",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 249 FMI 4; secondary table section PSID 249",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Программное обеспечение BBM: Сбой ПО или питания. Исходное отображение: MID 249 PSID 249 FMI 4.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сохранить отчёт и проверить питание, массу, ревизию ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM software: Software or supply fault. Original display: MID 249 PSID 249 FMI 4.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save the report and confirm supply, ground, software revision and related faults; no programming or replacement without qualified confirmation. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID249 FMI5",
+      "expectedDescription": "Программное обеспечение BBM: Нарушение питания.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Программное обеспечение BBM",
+      "titleEn": "BBM software",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 249 FMI 5; secondary table section PSID 249",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Программное обеспечение BBM: Нарушение питания. Исходное отображение: MID 249 PSID 249 FMI 5.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сохранить отчёт и проверить питание, массу, ревизию ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM software: Supply fault. Original display: MID 249 PSID 249 FMI 5.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save the report and confirm supply, ground, software revision and related faults; no programming or replacement without qualified confirmation. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "volvo-immo-tacho-bbm.json",
+      "protocol": "J1587",
+      "make": "VOLVO",
+      "ecu": "BBM",
+      "variant": "VOLVO_MID249_BBM_SECONDARY",
+      "code": "MID249 PSID249 FMI12",
+      "expectedDescription": "Программное обеспечение BBM: Внутренний отказ или ошибка ПО.",
+      "sourceUrl": "https://www.truck-manuals.net/volvo-fault-codes/mid-249/",
+      "titleRu": "Программное обеспечение BBM",
+      "titleEn": "BBM software",
+      "editorial": {
+        "sourceLocator": "VolvoAuxiliaryReference.kt / VOLVO_MID249_BBM_SECONDARY / MID 249 PSID 249 FMI 12; secondary table section PSID 249",
+        "ru": {
+          "scope": "Volvo BBM MID 249, вторичная архивная таблица; модель, комплектация, редакция и права не подтверждены.",
+          "meaning": "Программное обеспечение BBM: Внутренний отказ или ошибка ПО. Исходное отображение: MID 249 PSID 249 FMI 12.",
+          "location": null,
+          "checks": "Безопасно зафиксировать автомобиль, изолировать надстройку и исключить случайный запуск механизмов. Не обходить блокировки и не активировать выходы принудительно. Сохранить отчёт и проверить питание, массу, ревизию ПО и связанные ошибки. Программирование или замена только после подтверждения штатным инструментом. Один код не подтверждает поломку детали.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — функциональный указатель групп кодов, не схема подключения."
+        },
+        "en": {
+          "scope": "Volvo BBM MID 249, secondary archive table; model, configuration, revision and rights unconfirmed.",
+          "meaning": "BBM software: Internal failure or software error. Original display: MID 249 PSID 249 FMI 12.",
+          "location": null,
+          "checks": "Secure vehicle, isolate body equipment and prevent accidental mechanism start. No interlock bypass or forced actuation. Save the report and confirm supply, ground, software revision and related faults; no programming or replacement without qualified confirmation. A single code does not establish component failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/volvo-mid249-bbm.svg — functional code-group index, not a wiring diagram."
+        }
+      }
+    }
+  ]
+}
