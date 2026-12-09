@@ -19,6 +19,7 @@ function Bound({accountId,orderId,sharingAvailable}:{accountId:string;orderId:st
   const revoked=useRef(false);
   const [status,setStatus]=useState<'checking'|'unavailable'|'error'|'ready'>('checking');
   const [generation,setGeneration]=useState(0);
+  const statusRef=useRef(status);statusRef.current=status;
   const [bound,setBound]=useState<{cap:RoadCapability;storageKey:CryptoKey;session:RoadLocalSession}|null>(null);
   const path='/api/orders/'+orderId+'/road-connectivity';
   const current=()=>live.current&&!revoked.current&&!!token.current&&getToken()===token.current;
@@ -26,7 +27,9 @@ function Bound({accountId,orderId,sharingAvailable}:{accountId:string;orderId:st
     live.current=true;
     const controller=new AbortController();
     const invalidate=()=>{revoked.current=true;controller.abort();setBound(null);setStatus('unavailable');};
-    const reconnect=()=>{if(current())setGeneration(n=>n+1);};
+    // Keep an already authorized local editor mounted: its own online handler
+    // is responsible for checking receipts and honoring opt-in automatic sending.
+    const reconnect=()=>{if(current()&&statusRef.current!=='ready'&&statusRef.current!=='unavailable')setGeneration(n=>n+1);};
     window.addEventListener('online',reconnect);
     if(current())setStatus('checking');
     window.addEventListener('traksos-auth-session-change',invalidate);
