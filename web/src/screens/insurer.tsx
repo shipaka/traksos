@@ -1,5 +1,5 @@
 // Кабинет партнёра-страховщика: только назначенные администратором страховые заявки.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, patch, fmtTime, onEvent } from '../api.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
 import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
@@ -22,6 +22,13 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
     scope:'',data:null,error:'',loading:true,
   });
   const serial=useRef(0);
+  const pendingFocus=useRef<{scope:string;element:HTMLElement}|null>(null);
+  useLayoutEffect(()=>{
+    const previous=pendingFocus.current;
+    pendingFocus.current=null;
+    if(previous&&enabled&&previous.scope===scope&&previous.element.isConnected&&document.activeElement===document.body)
+      previous.element.focus({preventScroll:true});
+  },[state,scope,enabled]);
   const scopeRef=useRef(scope);
   scopeRef.current=scope;
   const reload=()=>setVersion(v=>({n:v.n+1,background:false}));
@@ -39,6 +46,8 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
           : path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?') ? !readQueueForPath(data,path)
           : path.startsWith('/api/insurer/inspections/') ? !(typeof data==='object' && (data as any).kind==='inspection' && (data as any).id===decodeURIComponent(path.split('/').at(-1)??'')) : !Array.isArray(data)))
         throw new Error('Некорректный ответ от сервера');
+      if(version.background&&path.startsWith('/api/insurer/requests/page?')&&document.activeElement instanceof HTMLElement&&document.activeElement!==document.body)
+        pendingFocus.current={scope:currentScope,element:document.activeElement};
       setState({scope:currentScope,data,error:'',loading:false});
     }).catch(e=>{
       if(serial.current!==request||scopeRef.current!==currentScope)return;
@@ -89,7 +98,7 @@ export function InsurerChats() {
   return <main className="and19-chats and19-workspace and20-insurer-chats">
     <h1>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
-    {allowed&&ready&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" placeholder="Номер дела, марка, модель или госномер" value={selected.search}
+    {allowed&&ready&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" placeholder="Номер дела (или его начало), марка, модель, госномер" value={selected.search}
       onSearch={search=>setSelection({...selected,search,page:1})}/>
     <div className="row" role="group" aria-label="Фильтр чатов">
       {([['all','Все'],['active','Активные'],['history','История']] as const).map(([view,label])=>
@@ -112,7 +121,7 @@ export function InsurerChats() {
       href={'#/insurance/request/'+encodeURIComponent(r.id)}
       onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:'#/insurance/chats',caseId:r.id,filter:selected.view,search:selected.search,page:selected.page})}>
       <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
-        <small>Дело №{partnerCaseDisplayNumber(r)} · {fmtTime(r.created_at)}</small>
+        <small title={String(r.id)}>Дело №{partnerCaseDisplayNumber(r)} · {fmtTime(r.created_at)}</small>
         <small>{insurancePresentation(r.insurance_stage,r.status,'partner').label}</small>
       </span>
       <span>{r.status==='rejected'||r.status==='cancelled'?'Переписка · только чтение':'Чат ›'}</span>
