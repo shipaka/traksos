@@ -42,5 +42,8 @@ test('MID136 extraction preserves 382 scoped archive identities without ABS/EBS 
  assert.notEqual(find('ABS','MID136 SID7 FMI3').titleRu,find('EBS','MID136 SID7 FMI3').titleRu);
  assert.equal(find('ABS','MID136 SID11 FMI3'),undefined);
  assert.ok(find('WHEEL','MID136 SID1 FMI1').editorial.ru.checks.includes('механическую'));
- assert.ok(find('EBS','MID136 SID66 FMI3')===undefined||find('EBS','MID136 SID66 FMI3').editorial.ru.checks.includes('не считать этот код кодом блока TEBS'));
+ assert.ok(find('EBS','MID136 SID66 FMI3').editorial.ru.checks.includes('не считать этот код кодом блока TEBS'));
+ assert.equal(packet.cards.filter((c:any)=>c.variant==='VOLVO_MID136_EBS_ACU').length,262);
+ assert.equal(packet.cards.filter((c:any)=>c.variant==='VOLVO_MID136_ABS_ACU').length,30);
+ assert.equal(packet.cards.filter((c:any)=>c.variant==='VOLVO_MID136_WHEEL_ACU').length,90);
 });
