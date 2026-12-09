@@ -1,6 +1,7 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken,post} from '../api.ts';
 import {useMe} from '../ui.tsx';
+import {requireMatchingRecord,requireMatchingLedgerCase} from './ledgerShopHistoryPresentation20261209.ts';
 
 const scans='/api/admin/payment-ledger-scans';
 const exceptions='/api/admin/payment-ledger-exceptions';
@@ -56,6 +57,8 @@ function LedgerPanel(){
   const [registry,setRegistry]=useState<Registry|null>(null);
   const [pageCursor,setPageCursor]=useState<string|null>(null);
   const [detail,setDetail]=useState<Detail|null>(null);
+  const [paymentId,setPaymentId]=useState('');
+  const [copyStatus,setCopyStatus]=useState('');
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const [uncertain,setUncertain]=useState(false);
   const mounted=useRef(true),flight=useRef(false);
@@ -83,16 +86,17 @@ function LedgerPanel(){
     try{input=pending??{runId:newId(),fromDate:from,untilDate:until,batchSize:25};}
     catch{setError('Не удалось создать идентификатор запуска.');return;}
     setPending(input);setResumeId(input.runId);
-    void request(()=>post<{run:Run}>(scans,input),r=>{setRun(r.run);setPending(null);setUncertain(false);setRegistry(null);});
+    void request(async()=>requireMatchingRecord(input.runId,(await post<{run:Run}>(scans,input)).run),r=>{setRun(r);setPending(null);setUncertain(false);setRegistry(null);setDetail(null);});
   }
   function read(id:string){
-    if(!uuid.test(id))return;
-    void request(()=>get<Run>(scans+'/'+id),r=>{setRun(r);setPending(null);setUncertain(false);setResumeId(r.id);});
+    if(flight.current||!uuid.test(id)||(pending&&id!==pending.runId)||(uncertain&&run?.id!==id))return;
+    if(!pending&&!uncertain){setRun(null);setDetail(null);}
+    void request(async()=>requireMatchingRecord(id,await get<Run>(scans+'/'+id)),r=>{setRun(r);setPending(null);setUncertain(false);setResumeId(r.id);setDetail(null);});
   }
   function advance(){
     if(!run||run.state==='exhausted'||uncertain)return;
     const id=run.id,version=run.pageVersion;
-    void request(()=>post<{run:Run}>(scans+'/'+id+'/advance',{expectedPageVersion:version}),r=>{setRun(r.run);setUncertain(false);setCases(null);setDetail(null);setRegistry(null);},()=>setUncertain(true));
+    void request(async()=>requireMatchingRecord(id,(await post<{run:Run}>(scans+'/'+id+'/advance',{expectedPageVersion:version})).run),r=>{setRun(r);setUncertain(false);setCases(null);setDetail(null);setRegistry(null);},()=>setUncertain(true));
   }
   function loadRegistry(state:RunFilter,before:string|null){
     if(flight.current||pending)return;
@@ -102,11 +106,20 @@ function LedgerPanel(){
     void request(()=>get<Registry>(scans+'?'+query.toString()),setRegistry);
   }
   function choose(saved:SavedRun){
-    if(flight.current||pending||!uuid.test(saved.id))return;
+    if(flight.current||pending||uncertain||!uuid.test(saved.id))return;
     // A list is not a checkpoint: discard the selected snapshot until
     // the server returns current progress for that specific run.
-    setRun(null);setUncertain(true);setResumeId(saved.id);
+    setRun(null);setDetail(null);setResumeId(saved.id);
     read(saved.id);
+  }
+  function readCase(id:string){
+    if(flight.current||!uuid.test(id))return;
+    setDetail(null);setPaymentId(id);setCopyStatus('');
+    void request(async()=>requireMatchingLedgerCase(id,await get<Detail>(exceptions+'/'+id+'?limit=100')),setDetail);
+  }
+  function otherRun(){
+    if(flight.current||pending||uncertain)return;
+    setRun(null);setResumeId('');setError('');setDetail(null);
   }
   if(getToken()!==token.current)return null;
   return <div className="stack">
@@ -116,9 +129,10 @@ function LedgerPanel(){
       <label className="stack">До даты (не включая)<input type="date" className="field" value={until} disabled={busy||!!pending||!!run} onChange={e=>setUntil(e.target.value)}/></label>
     </div>
     <button type="button" className="btn small" disabled={busy||uncertain||!!run||!validPeriod(from,until)} onClick={start}>{pending?'Повторить тот же запуск':'Создать запуск сверки'}</button>
-    <label className="stack">ID запуска для восстановления<input className="field" value={resumeId} disabled={busy||!!pending} onChange={e=>setResumeId(e.target.value)} placeholder="UUID запуска"/></label>
+    <label className="stack">ID запуска для восстановления<input className="field" value={resumeId} disabled={busy||!!pending||uncertain} onChange={e=>setResumeId(e.target.value)} placeholder="UUID запуска"/></label>
     <button type="button" className="btn ghost small" disabled={busy||!uuid.test(resumeId)} onClick={()=>read(resumeId)}>Получить сохранённый прогресс</button>
     {pending&&<p className="note">Ответ запуска не подтверждён. Сохраните ID и повторите тот же запуск или получите его состояние.</p>}
+    {!run&&resumeId&&!pending&&!uncertain&&<button type="button" className="btn ghost small" disabled={busy} onClick={otherRun}>Другой запуск</button>}
     <div className="stack">
       <b>Сохранённые запуски</b>
       <label className="stack">Статус запуска
@@ -132,7 +146,7 @@ function LedgerPanel(){
       {registry&&<>
         <p className="note">Сохранённые состояния на момент загрузки. Для продолжения будет получен актуальный прогресс.</p>
         {!registry.items.length&&<p className="note">Запусков с таким статусом нет.</p>}
-        {registry.items.map(saved=><button type="button" className="opt" key={saved.id} disabled={busy||!!pending}
+        {registry.items.map(saved=><button type="button" className="opt" key={saved.id} disabled={busy||!!pending||uncertain}
           onClick={()=>choose(saved)}>
           <span>{saved.fromDate} — {saved.untilDate}</span>
           <small>{runLabels[saved.state]} · Пакетов: {saved.pageVersion}</small>
@@ -155,18 +169,26 @@ function LedgerPanel(){
       <p role="status">{run.state==='exhausted'?'Обход завершён. Это не подтверждение банковских платежей.':run.state==='pending'?'Запуск создан':'Обход не завершён'}</p>
       {uncertain&&<p className="banner warn">Ответ пакета не подтверждён. Получите сохранённый прогресс по ID перед продолжением.</p>}
       <button type="button" className="btn small" disabled={busy||uncertain||run.state==='exhausted'} onClick={advance}>Проверить следующий пакет</button>
-      <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setRun(null);setPending(null);setUncertain(false);setResumeId('');}}>Другой запуск</button>
+      <button type="button" className="btn ghost small" disabled={busy||uncertain||!!pending} onClick={otherRun}>Другой запуск</button>
     </div>}
-    <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setCases(null);setDetail(null);void request(()=>get<Cases>(exceptions+'?limit=100'),setCases);}}>Загрузить историю расхождений</button>
+    <section className="stack" aria-label="Общая история расхождений">
+    <b>Общая история расхождений · все запуски</b>
+    <p className="note">Этот реестр не относится только к выбранному запуску. Последние 100 случаев или поиск по точному ID платежа.</p>
+    <label className="stack">ID платежа<input className="field" placeholder="UUID платежа" value={paymentId} disabled={busy} onChange={e=>{setPaymentId(e.target.value.trim());setDetail(null);setCopyStatus('');}}/></label>
+    {paymentId&&!uuid.test(paymentId)&&<span className="note" role="status">Введите полный UUID платежа.</span>}
+    <button type="button" className="btn ghost small" disabled={busy||!uuid.test(paymentId)} onClick={()=>readCase(paymentId)}>Найти случай по ID</button>
+    <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setCases(null);setDetail(null);setCopyStatus('');void request(()=>get<Cases>(exceptions+'?limit=100'),setCases);}}>Загрузить историю расхождений</button>
     {cases&&<>
       {cases.truncated&&<p className="note">Показаны последние 100 случаев, список неполный.</p>}
       {!cases.items.length&&<p className="note">Зарегистрированных случаев нет. Это не доказательство отсутствия расхождений.</p>}
-      {cases.items.map(c=><button type="button" className="opt" key={c.paymentId} disabled={busy} onClick={()=>{setDetail(null);void request(()=>get<Detail>(exceptions+'/'+c.paymentId+'?limit=100'),setDetail);}}>
+      {cases.items.map(c=><button type="button" className="opt" key={c.paymentId} disabled={busy} onClick={()=>readCase(c.paymentId)}>
         <span style={{overflowWrap:'anywhere'}}>{c.paymentId}</span><small>Вариантов расхождения: {c.distinctEvidence}</small>
       </button>)}
     </>}
     {detail&&<div className="stack">
-      <b>История наблюдений</b><span style={{overflowWrap:'anywhere'}}>{detail.paymentId}</span>
+      <b>История наблюдений · общая, не результат выбранного запуска</b><span style={{overflowWrap:'anywhere'}}>{detail.paymentId}</span>
+      <button type="button" className="btn ghost small" disabled={busy} onClick={async()=>{const id=detail.paymentId;try{await navigator.clipboard.writeText(id);if(mounted.current&&getToken()===token.current)setCopyStatus('ID скопирован');}catch{if(mounted.current&&getToken()===token.current)setCopyStatus('Автокопирование недоступно. Выделите ID вручную.');}}}>Скопировать ID платежа</button>
+      {copyStatus&&<span className="note" role="status">{copyStatus}</span>}
       <p className="note">Исторические данные. Случаи не закрываются автоматически.</p>
       {detail.evidence.map(e=><div className="stack" key={e.id}>
         <span>{e.reason==='invalid_recorded_total'?'Некорректная сумма':'Несогласованные проводки'}</span>
@@ -177,6 +199,7 @@ function LedgerPanel(){
       {detail.truncated&&<span className="note">История показана не полностью.</span>}
       <button type="button" className="btn ghost small" disabled={busy} onClick={()=>setDetail(null)}>Закрыть историю</button>
     </div>}
+    </section>
     {busy&&<p role="status">Запрос выполняется…</p>}
     {error&&<p role="alert" className="banner warn">{error}</p>}
   </div>;
