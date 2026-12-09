@@ -1,16 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {decodePeriodResult,decodeOrderPage,periodLabel,referenceQuery,type Movements,type Report,type Comparison,type OrderPage} from './performerPeriodPresentation20261209.ts';
 import { get, getToken } from '../api.ts';
 import { Field, Loading } from '../ui.tsx';
-
-type Movements = {
-  earnings:string; payouts:string; adjustments:string; refundCharges:string; points:string;
-  legacyCashCommission:string; legacyCashCommissionPaid:string; other:string; net:string;
-  entries:string; otherEntries:string;
-};
-type Report = { fromDate:string; untilDate:string; movements:Movements };
-type Comparison = { current:Report; reference:Report; periodsOverlap:boolean };
-type Group = Movements & {orderId:string|null};
-type OrderPage = {totalOrderGroups:string; unallocated:Group|null; groups:Group[]; nextAfterOrderId:string|null};
 
 const fields: [keyof Movements,string][] = [
   ['earnings','Начисления'], ['payouts','Проводки выплат'], ['refundCharges','Возвраты и удержания'],
@@ -52,20 +43,22 @@ function readQuery(from:string,to:string,refFrom:string,refTo:string) {
 
 // Each report/page is keyed by its request and unmounted on account switches.
 // Ignore late responses, including responses started under a different token.
-function usePrivateRead<T>(path:string) {
-  const [state,setState]=useState<{data:T|null;error:string|null}>({data:null,error:null});
+function usePrivateRead<T>(path:string,query:string,decode:(raw:unknown,query:string)=>T) {
+  const [state,setState]=useState<{data:T|null;error:string|null;readAt:number|null}>({data:null,error:null,readAt:null});
   const [token]=useState(getToken);
   useEffect(()=>{
     let active=true;
-    if(!token) {setState({data:null,error:'Войдите в кабинет'});return;}
-    get<T>(path).then(data=>{
-      if(active && getToken()===token) setState({data,error:null});
+    if(!token) {setState({data:null,error:'Войдите в кабинет',readAt:null});return;}
+    get<unknown>(path).then(raw=>{
+      if(!active||getToken()!==token)return;
+      try{setState({data:decode(raw,query),error:null,readAt:Date.now()});}
+      catch{setState({data:null,error:'Ответ не соответствует запрошенному периоду или содержит некорректные данные. Повторите чтение.',readAt:null});}
     }).catch(()=>{
-      if(active && getToken()===token) setState({data:null,error:'Не удалось загрузить статистику. Повторите запрос.'});
+      if(active && getToken()===token) setState({data:null,error:'Не удалось загрузить статистику. Повторите запрос.',readAt:null});
     });
     return ()=>{active=false;};
-  },[path,token]);
-  return getToken()===token?state:{data:null,error:'Сессия изменилась. Откройте раздел заново.'};
+  },[path,query,decode,token]);
+  return getToken()===token?state:{data:null,error:'Сессия изменилась. Откройте раздел заново.',readAt:null};
 }
 function MovementRows({value}:{value:Movements}) {
   if(value.entries==='0')return <p className="note" role="status">За этот период проводок нет.</p>;
@@ -73,39 +66,50 @@ function MovementRows({value}:{value:Movements}) {
     <span className="note">Проводок: {value.entries}. Прочих: {value.otherEntries}.</span></>;
 }
 function OrderGroups({query}:{query:string}) {
-  const [after,setAfter]=useState<string|null>(null);
+  const [cursors,setCursors]=useState<(string|null)[]>([null]);
   const [revision,setRevision]=useState(0);
   const p=new URLSearchParams(query);
   p.delete('referenceFromDate');p.delete('referenceUntilDate');p.set('limit','20');
+  const after=cursors[cursors.length-1];
   if(after)p.set('afterOrderId',after);
-  return <OrderGroupPage key={p.toString()+':'+revision} query={p.toString()} first={()=>setAfter(null)}
-    next={setAfter} isFirst={!after} retry={()=>setRevision(v=>v+1)}/>;
+  return <OrderGroupPage key={p.toString()+':'+revision} query={p.toString()} page={cursors.length}
+    first={()=>setCursors([null])} previous={()=>setCursors(xs=>xs.length>1?xs.slice(0,-1):xs)}
+    next={id=>setCursors(xs=>xs.includes(id)?xs:[...xs,id])} retry={()=>setRevision(v=>v+1)}/>;
 }
-function OrderGroupPage({query,first,next,isFirst,retry}:{query:string;first:()=>void;next:(id:string)=>void;isFirst:boolean;retry:()=>void}) {
-  const {data,error}=usePrivateRead<OrderPage>('/api/performer/ledger/period/orders?'+query);
-  if(!data)return <><Loading error={error}/>{error&&<button className="btn ghost small" onClick={retry}>Повторить</button>}</>;
+function ReadStatus({error,retry}:{error:string|null;retry:()=>void}) {
+  return error?<div className="stack"><p role="alert">{error}</p><button className="btn ghost small" onClick={retry}>Повторить</button></div>:<div role="status"><Loading error={null}/></div>;
+}
+function OrderGroupPage({query,first,previous,next,page,retry}:{query:string;first:()=>void;previous:()=>void;next:(id:string)=>void;page:number;retry:()=>void}) {
+  const {data,error}=usePrivateRead<OrderPage>('/api/performer/ledger/period/orders?'+query,query,decodeOrderPage);
+  if(!data)return <><ReadStatus error={error} retry={retry}/>{page>1&&<button className="btn ghost small" onClick={previous}>Предыдущая страница</button>}</>;
   return <div className="stack">
-    <span className="note">Заявок с проводками: {data.totalOrderGroups}. Страницы отражают данные на момент запроса.</span>
-    {isFirst&&data.unallocated&&<div className="card"><b>Операции без привязки к заявке</b><MovementRows value={data.unallocated}/></div>}
+    <span className="note">Заявок с проводками: {data.totalOrderGroups}. Страница {page}, групп на странице: {data.groups.length}. Страницы отражают данные на момент запроса, а не замороженную выгрузку.</span>
+    {page===1&&data.unallocated&&<div className="card"><b>Операции без привязки к заявке</b><MovementRows value={data.unallocated}/></div>}
     {!data.groups.length&&<span className="note">На этой странице нет проводок по заявкам.</span>}
-    {data.groups.map(g=><div className="card" key={g.orderId}><a href={'#/order/'+g.orderId}>Открыть заявку →</a><MovementRows value={g}/></div>)}
-    {!isFirst&&<button className="btn ghost small" onClick={first}>Первая страница</button>}
+    {data.groups.map(g=><div className="card" key={g.orderId}><a href={'#/order/'+g.orderId} aria-label={'Открыть заявку '+g.orderId}>Открыть заявку · {g.orderId?.slice(0,8)} →</a><MovementRows value={g}/></div>)}
+    {page>1&&<><button className="btn ghost small" onClick={previous}>Предыдущая страница</button><button className="btn ghost small" onClick={first}>Первая страница</button></>}
     {data.nextAfterOrderId&&<button className="btn ghost small" onClick={()=>next(data.nextAfterOrderId!)}>Следующая страница</button>}
   </div>;
 }
-function PeriodResult({query,retry}:{query:string;retry:()=>void}) {
-  const {data,error}=usePrivateRead<Report|Comparison>('/api/performer/ledger/period?'+query);
-  const [details,setDetails]=useState(false);
-  if(!data)return <><Loading error={error}/>{error&&<button className="btn ghost small" onClick={retry}>Повторить</button>}</>;
+function PeriodDetails({query,label}:{query:string;label:string}) {
+  const [open,setOpen]=useState(false),[visited,setVisited]=useState(false);
+  return <><button className="btn ghost small" aria-expanded={open} onClick={()=>{setVisited(true);setOpen(v=>!v);}}>{open?'Скрыть детализацию — '+label:'Проводки по заявкам — '+label}</button>
+    {visited&&<div hidden={!open} style={!open?{display:'none'}:undefined}><OrderGroups query={query}/></div>}</>;
+}
+function PeriodResult({query,retry,settled,revision}:{query:string;retry:()=>void;settled:(revision:number)=>void;revision:number}) {
+  const {data,error,readAt}=usePrivateRead<Report|Comparison>('/api/performer/ledger/period?'+query,query,decodePeriodResult);
+  useEffect(()=>{if(data||error)settled(revision);},[data,error,revision,settled]);
+  if(!data)return <ReadStatus error={error} retry={retry}/>;
   const comparison='current' in data;
   const main=comparison?data.current:data;
   return <div className="stack">
-    <b>Выбранный период</b><MovementRows value={main.movements}/>
-    {comparison&&<><b>Период сравнения</b><MovementRows value={data.reference.movements}/>
+    {readAt!==null&&<span className="note">Последнее успешное чтение: {new Date(readAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})} МСК. Не дата банковской сверки.</span>}
+    <b>Выбранный период</b><span className="note">{periodLabel(main)}</span><MovementRows value={main.movements}/>
+    {comparison&&<><b>Период сравнения</b><span className="note">{periodLabel(data.reference)}</span><MovementRows value={data.reference.movements}/>
       {data.periodsOverlap&&<span className="note">Периоды пересекаются: не складывайте их итоги.</span>}</>}
     <span className="note">Это движения внутреннего реестра, не подтверждение поступления в банк, не баланс и не прибыль. Расходы не подтверждены.</span>
-    <button className="btn ghost small" onClick={()=>setDetails(v=>!v)}>{details?'Скрыть детализацию':'Проводки по заявкам выбранного периода'}</button>
-    {details&&<OrderGroups query={query}/>}
+    <PeriodDetails query={query} label="выбранный период"/>
+    {comparison&&<PeriodDetails query={referenceQuery(query)} label="период сравнения"/>}
   </div>;
 }
 
@@ -122,19 +126,29 @@ function PeriodForm() {
   const [from,setFrom]=useState(today.slice(0,8)+'01'),[to,setTo]=useState(today);
   const [refFrom,setRefFrom]=useState(''),[refTo,setRefTo]=useState('');
   const [submitted,setSubmitted]=useState<{query:string;revision:number}|null>(null);
+  const [pending,setPending]=useState(false);
+  const request=useRef<{query:string;revision:number;pending:boolean}|null>(null);
   const query=readQuery(from,to,refFrom,refTo);
+  const invalidMain=!readQuery(from,to,'','');
+  const invalidRef=!!refFrom&&!!refTo&&!readQuery(refFrom,refTo,'','');
+  const settled=useCallback((revision:number)=>{if(request.current?.revision===revision){request.current.pending=false;setPending(false);}},[]);
+  function submit(value:string){
+    if(request.current?.pending&&request.current.query===value)return;
+    const revision=(request.current?.revision??0)+1;
+    request.current={query:value,revision,pending:true};setPending(true);setSubmitted({query:value,revision});
+  }
   return <div className="stack">
     <span className="note">Даты по Москве, обе даты включительно. Сравнение — по желанию.</span>
-    <Field label="С"><input className="field" type="date" value={from} onChange={e=>setFrom(e.target.value)}/></Field>
-    <Field label="По"><input className="field" type="date" value={to} onChange={e=>setTo(e.target.value)}/></Field>
-    <Field label="Сравнение: с"><input className="field" type="date" value={refFrom} onChange={e=>setRefFrom(e.target.value)}/></Field>
-    <Field label="Сравнение: по"><input className="field" type="date" value={refTo} onChange={e=>setRefTo(e.target.value)}/></Field>
+    <Field label="С"><input className="field" type="date" aria-invalid={invalidMain} aria-describedby={invalidMain?"period-main-error":undefined} value={from} onChange={e=>setFrom(e.target.value)}/></Field>
+    <Field label="По"><input className="field" type="date" aria-invalid={invalidMain} aria-describedby={invalidMain?"period-main-error":undefined} value={to} onChange={e=>setTo(e.target.value)}/></Field>
+    <Field label="Сравнение: с"><input className="field" type="date" aria-invalid={invalidRef} value={refFrom} onChange={e=>setRefFrom(e.target.value)}/></Field>
+    <Field label="Сравнение: по"><input className="field" type="date" aria-invalid={invalidRef} value={refTo} onChange={e=>setRefTo(e.target.value)}/></Field>
     {!!refFrom!==!!refTo&&<p role="status" className="note">Укажите {refFrom?'конечную':'начальную'} дату сравнения или уберите сравнение.</p>}
-    {!!refFrom&&!!refTo&&!readQuery(from,to,'','')&&<p className="note">Проверьте даты основного периода.</p>}
-    {!query&&!!refFrom===!!refTo&&<p className="note">Проверьте порядок дат: каждый период не длиннее 366 дней.</p>}
+    {invalidMain&&<p id="period-main-error" role="status" className="note">Основной период: начальная дата не позже конечной, от 1 до 366 дней.</p>}
+    {invalidRef&&<p role="status" className="note">Период сравнения: начальная дата не позже конечной, от 1 до 366 дней.</p>}
     {(refFrom||refTo)&&<button type="button" className="btn ghost small" onClick={()=>{setRefFrom('');setRefTo('');}}>Убрать сравнение</button>}
-    <button className="btn small" disabled={!query} onClick={()=>query&&setSubmitted(s=>({query,revision:(s?.revision??0)+1}))}>Показать статистику</button>
-    {submitted&&submitted.query===query&&<PeriodResult key={submitted.query+':'+submitted.revision}
-      query={submitted.query} retry={()=>setSubmitted(s=>s&&({...s,revision:s.revision+1}))}/>}
+    <button className="btn small" disabled={!query||(pending&&submitted?.query===query)} onClick={()=>query&&submit(query)}>{pending&&submitted?.query===query?'Загрузка статистики…':'Показать статистику'}</button>
+    {submitted&&submitted.query!==query&&<p role="status" className="note">Даты фильтра изменены. Ниже показан результат предыдущего запроса; для новых дат нажмите «Показать статистику».</p>}
+    {submitted&&<PeriodResult key={submitted.query+':'+submitted.revision} query={submitted.query} revision={submitted.revision} settled={settled} retry={()=>submit(submitted.query)}/>}
   </div>;
 }
