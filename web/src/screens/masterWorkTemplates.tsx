@@ -96,7 +96,7 @@ function ForSession({token}:{token:string}){
   async function loadRows(){const data=list(await get<unknown>(path));if(valid())setRows(data);}
   async function load(){
     if(pending||running.current||!canDiscard()||!begin())return;
-    try{await loadRows();if(valid()){reset();setHistory(null);setHistoryRetry(null);}}
+    try{await loadRows();if(valid()){setRefreshNeeded(false);reset();setHistory(null);setHistoryRetry(null);}}
     catch{if(valid()){setRows(null);setArchivePage(null);setHistory(null);reset();setError('Не удалось загрузить шаблоны. Повторите запрос.');}}
     finally{end();}
   }
@@ -220,7 +220,7 @@ function ForSession({token}:{token:string}){
           <b>Конфликт версий · черновик не отправлен повторно</b>
           <span>Ваш черновик: версия {edit?.revision}, поля ниже.</span>
           {rows?.find(r=>r.templateId===revisionConflict)?(()=>{
-            const latest=rows.find(r=>r.templateId===revisionConflict)!;
+            const latest=rows!.find(r=>r.templateId===revisionConflict)!;
             return <><b>Актуальная версия {latest.revision}: {latest.title}</b><span>{caption(latest)}</span>
               <button type="button" className="btn ghost" disabled={disabled} onClick={()=>{setEdit(latest);setRevisionConflict(null);setError('');setNotice('Черновик сохранён для ручной правки. Сравните поля и отдельно нажмите «Сохранить шаблон».');}}>Использовать эту версию как основу черновика</button></>;
           })():<span>{rows===null?'Актуальная версия ещё не получена.':'Шаблон больше не активен. Перезапись недоступна.'}</span>}
