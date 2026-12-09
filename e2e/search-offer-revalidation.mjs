@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 const stubs={
- '../api.ts': 'export const getToken=()=>window.fixture.token;export const get=path=>new Promise((resolve,reject)=>window.fixture.reads.push({path,resolve,reject}));export const post=path=>new Promise((resolve,reject)=>window.fixture.writes.push({path,resolve,reject}));export const del=()=>Promise.resolve(null);export const rub=n=>Math.round(n/100)+" ₽";export const onEvent=fn=>{window.fixture.listener=fn;return ()=>{if(window.fixture.listener===fn)window.fixture.listener=null;};};',
+ '../api.ts': 'export const getToken=()=>window.fixture.token;export const get=path=>new Promise((resolve,reject)=>window.fixture.reads.push({path,resolve,reject}));export const post=(path,body)=>new Promise((resolve,reject)=>window.fixture.writes.push({path,body,resolve,reject}));export const del=()=>Promise.resolve(null);export const rub=n=>Math.round(n/100)+" ₽";export const onEvent=fn=>{window.fixture.listener=fn;return ()=>{if(window.fixture.listener===fn)window.fixture.listener=null;};};',
  '../ui.tsx':'export const useAction=()=>({busy:false,run:async fn=>{try{return await fn()}catch{return undefined}}});export const useToast=()=>message=>window.fixture.toasts.push(message);',
  './roadsideMap.tsx':'export const RoadsideMap=()=>null;'
 };
@@ -19,9 +19,13 @@ const bundle=await build({
    b.onLoad({filter:/./,namespace:'stub'},a=>({contents:stubs[a.path],loader:'js'}));
  }}]
 });
-const browser=await chromium.launch();
+const browser=await chromium.launch({
+ ...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),
+ ...(process.env.CHROMIUM_ARGS_JSON?{args:JSON.parse(process.env.CHROMIUM_ARGS_JSON)}:{}),
+});
 try{
- const page=await browser.newPage({viewport:{width:390,height:844}});
+ const [width,height]=(process.env.SEARCH_TEST_VIEWPORT??'390x844').split('x').map(Number);
+ const page=await browser.newPage({viewport:{width,height}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  // A synthetic intercepted origin provides genuine localStorage, unlike about:blank.
  await page.route('http://search-fixture.test/**',route=>route.fulfill({
@@ -36,8 +40,10 @@ try{
    };
  });
  await page.addScriptTag({content:bundle.outputFiles[0].text});
- const offer={id:'offer-one',name:'Тестовый мастер',price:500000,diffPct:0,eta_minutes:20};
- const choose=page.getByRole('button',{name:'Выбрать за 5000 ₽'});
+ const offer={id:'offer-one',name:'Тестовый мастер',price:500000,hour_price:200000,status:'active',diffPct:0,eta_minutes:20};
+ const choose=page.getByRole('button',{name:'Посмотреть условия'});
+ const dialog=page.getByRole('dialog',{name:'Условия отклика'});
+ const confirm=dialog.getByRole('button',{name:'Подтвердить выбор'});
  const reads=n=>page.waitForFunction(n=>window.fixture.reads.length===n,n);
  const resolve=(i,offers)=>page.evaluate(({i,offers})=>window.fixture.reads[i].resolve({offers}),{i,offers});
  const event=type=>page.evaluate(type=>window.fixture.listener({type,orderId:'synthetic-A'}),type);
@@ -65,16 +71,36 @@ try{
  await page.evaluate(()=>window.tickSearch());
  await reads(5);await resolve(4,[offer]);
  await page.waitForFunction(()=>!document.querySelector('.offer button')?.disabled);
- // Two rapid clicks cannot launch two write callbacks.
- await choose.evaluate(el=>{el.click();el.click();});
+ // Opening and canceling never write, and Escape restores the opener.
+ await choose.click();
+ await dialog.waitFor();
+ assert.equal(await page.evaluate(()=>window.fixture.writes.length),0);
+ await page.keyboard.press('Escape');
+ await dialog.waitFor({state:'detached'});
+ assert.equal(await choose.evaluate(el=>document.activeElement===el),true);
+ await choose.click();
+ await reads(5);
+ await event('order');await reads(6);
+ assert.equal(await confirm.isDisabled(),true);
+ await resolve(5,[{...offer,price:650000}]);
+ await dialog.getByRole('button',{name:'Посмотреть обновлённые условия'}).waitFor();
+ assert.equal(await confirm.isDisabled(),true);
+ assert.equal(await dialog.getByText('5000 ₽',{exact:true}).isVisible(),true,'old terms stay stable in review');
+ await dialog.getByRole('button',{name:'Посмотреть обновлённые условия'}).click();
+ assert.equal(await dialog.getByText('6500 ₽',{exact:true}).isVisible(),true);
+ assert.equal(await page.evaluate(()=>window.fixture.writes.length),0);
+ // Two rapid confirmations cannot launch two writes.
+ await confirm.evaluate(el=>{el.click();el.click();});
  await page.waitForFunction(()=>window.fixture.writes.length===1);
+ assert.deepEqual(await page.evaluate(()=>window.fixture.writes[0].body),
+   {reviewed:{price:650000,hourPrice:200000,etaMinutes:20}});
  assert.equal(await page.evaluate(()=>window.fixture.writes[0].path),'/api/orders/synthetic-A/offers/offer-one/choose');
  // Change the account/order while the write is pending; old success cannot
  // notify the new workspace or trigger its parent reload.
  await page.evaluate(()=>{localStorage.setItem('traksos.prio','cheap');window.changeOrder('synthetic-B','consult','session-B');});
- await reads(6);
- assert.equal(await page.evaluate(()=>window.fixture.reads[5].path),'/api/orders/synthetic-B/offers?sort=recommended');
- await resolve(5,[]);
+ await reads(7);
+ assert.equal(await page.evaluate(()=>window.fixture.reads[6].path),'/api/orders/synthetic-B/offers?sort=recommended');
+ await resolve(6,[]);
  await choose.waitFor({state:'detached'});
  await page.evaluate(()=>window.fixture.writes[0].resolve({ok:true}));
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -109,5 +135,5 @@ try{
    assert.equal(await page.locator('.search-card .progress').count(),0);
  }
  assert.deepEqual(errors,[]);
- console.log('PASS Search: stale offers, recovery, retry, single choose, session fence and authoritative deadline');
+ console.log('PASS Search: stale offers, recovery, retry, single choose, session fence and authoritative deadline',width+'×'+height);
 }finally{await browser.close();}
