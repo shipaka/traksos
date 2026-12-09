@@ -142,7 +142,7 @@ try{
       await calendar.getByRole('button',{name:'День →',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-10/day');
       await calendar.getByText('Подтверждено',{exact:true}).waitFor();
-      await calendar.getByRole('button',{name:'Неделя',exact:true}).click();
+      await calendar.getByRole('button',{name:'7 дней',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-10');
 
     }finally{await ctx.close()}
