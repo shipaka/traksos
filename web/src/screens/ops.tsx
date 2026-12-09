@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { get, post, put } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useAction, Loading, useMe } from '../ui.tsx';
+import {slaReviewMatches,validSlaNote} from './slaFinancePresentation20261209.ts';
 
 const labels: Record<string,string> = {
   master:'Выездные мастера', tow:'Эвакуаторщики', service:'СТО', all_workers:'Все исполнители',
@@ -45,31 +46,32 @@ const mskTime = (iso:string) => new Date(iso).toLocaleString('ru-RU', {
  * response on failure and can commit old filter/account responses out of order.
  * Never show stale demand metrics, private notices or commission campaign data.
  */
-function useOpsRead<T>(load:()=>Promise<T>,scope:string){
+function useOpsRead<T>(load:()=>Promise<T>,scope:string,retain=false){
   const loader=useRef(load);
   loader.current=load;
   const sequence=useRef(0);
-  const [snapshot,setSnapshot]=useState<{scope:string;data:T|null;error:string|null}>(
-    {scope,data:null,error:null});
+  const [snapshot,setSnapshot]=useState<{scope:string;data:T|null;error:string|null;loading:boolean}>(
+    {scope,data:null,error:null,loading:true});
   const reload=useCallback(async()=>{
     const request=++sequence.current;
-    setSnapshot({scope,data:null,error:null});
+    setSnapshot(old=>({scope,data:retain&&old.scope===scope?old.data:null,error:null,loading:true}));
     try{
       const data=await loader.current();
-      if(request===sequence.current)setSnapshot({scope,data,error:null});
+      if(request===sequence.current){setSnapshot({scope,data,error:null,loading:false});return data;}
     }catch(error){
-      if(request===sequence.current)setSnapshot({
-        scope,data:null,error:error instanceof Error?error.message:'Не удалось загрузить данные',
-      });
+      if(request===sequence.current)setSnapshot(old=>({
+        scope,data:retain&&old.scope===scope?old.data:null,error:error instanceof Error?error.message:'Не удалось загрузить данные',loading:false,
+      }));
     }
-  },[scope]);
+    return null;
+  },[scope,retain]);
   useEffect(()=>{
     void reload();
     return ()=>{sequence.current++;};
   },[reload]);
   // Hide stale scope before the next effect, even during a fast role switch.
   const current=snapshot.scope===scope?snapshot:null;
-  return {data:current?.data??null,error:current?.error??null,reload};
+  return {data:current?.data??null,error:current?.error??null,loading:current?.loading??true,reload};
 }
 
 function Metric({name,value,hint}:{name:string;value:number|string;hint:string}) {
@@ -91,7 +93,7 @@ function AdminOpsDashboard({userId}:{userId:string}) {
   const report = useOpsRead<any>(()=>get('/api/admin/demand?days='+days+'&wait='+wait),
     'demand:'+userId+':'+days+':'+wait);
   const sla = useOpsRead<any>(()=>get('/api/admin/order-sla?days='+days),
-    'sla:'+userId+':'+days);
+    'sla:'+userId+':'+days,true);
   const {busy,run}=useAction();
   const d=report.data;
   const incidents=(d?.incidents??[]).filter((x:any)=>
@@ -157,14 +159,18 @@ function AdminOpsDashboard({userId}:{userId:string}) {
               </tr>)}</tbody>
             </table></div>}
       </div>}
+    </>}
       {admin && <div className="card stack">
         <b>Контроль зависших этапов · третий табличный блок</b>
         <span className="note">Поиск, ожидание выезда, дорога, работа, подтверждение. Контрольный интервал — не доказательство вины. Выезд далеко за КАД требует отдельной проверки времени маршрута. Указанная причина остаётся в журнале.</span>
-        <button className="btn ghost small" style={{alignSelf:'flex-start'}} onClick={()=>sla.reload()}>Обновить нарушения этапов</button>
-        {!sla.data ? <Loading error={sla.error}/> : <>
+        <button className="btn ghost small" style={{alignSelf:'flex-start'}} disabled={sla.loading} onClick={()=>sla.reload()}>Обновить нарушения этапов</button>
+        {sla.loading&&<p role="status" className="note">Проверяем актуальные нарушения…</p>}
+        {sla.error&&<p role="alert" className="err">Не удалось обновить нарушения: {sla.error}. Повторите чтение.</p>}
+        {!sla.data ? (!sla.error&&<Loading/>) : <>
+          <span className="note">Показано {sla.data.incidents.length} из не более 250 записей.{sla.data.incidents.length>=250?' Достигнут предел отчёта, более ранние нарушения могут отсутствовать.':''} {sla.loading||sla.error?'Предыдущий срез: сохранение недоступно до успешного чтения.':''}</span>
           <div className="scroll-x"><table><thead><tr><th>Заявка / этап</th><th>Начало этапа</th><th>Контрольная дата</th><th>Текущий статус</th><th>Разбор</th></tr></thead>
             <tbody>{sla.data.incidents.length ? sla.data.incidents.map((i:any)=>
-              <SlaIncidentRow key={i.id+':'+(i.reviewed_at??'')+':'+(i.review_state??'')} incident={i} onSaved={()=>sla.reload()}/>) :
+              <SlaIncidentRow key={i.id+':'+(i.reviewed_at??'')+':'+(i.review_state??'')} incident={i} threshold={sla.data.thresholdMinutes?.[i.stage]} blocked={sla.loading||!!sla.error} onSaved={()=>sla.reload()}/>) :
               <tr><td colSpan={5}>Зависших этапов за период нет.</td></tr>}</tbody>
           </table></div>
           <b>Повторяющиеся случаи за 30 дней</b>
@@ -178,6 +184,7 @@ function AdminOpsDashboard({userId}:{userId:string}) {
           </table></div>
         </>}
       </div>}
+    {d&&<>
       <div className="card stack">
         <b>Реестр проблемных заявок</b>
         <span className="note">Показываются до 250 последних случаев за период. Отметка «Разобрано» не удаляет заявку и не изменяет её исходный статус.</span>
@@ -196,31 +203,53 @@ function AdminOpsDashboard({userId}:{userId:string}) {
   </div>;
 }
 
-function SlaIncidentRow({incident:i,onSaved}:{incident:any;onSaved:()=>void}) {
+function SlaIncidentRow({incident:i,onSaved,threshold,blocked}:{incident:any;onSaved:()=>Promise<any>;threshold?:number;blocked:boolean}) {
   const [state,setState]=useState<'investigating'|'confirmed'|'excused'>(
     i.review_state==='confirmed'||i.review_state==='excused'?i.review_state:'investigating');
   const [note,setNote]=useState(i.review_note??'');
-  const {busy,run}=useAction();
+  const [busy,setBusy]=useState(false);
+  const [uncertain,setUncertain]=useState(false);
+  const [feedback,setFeedback]=useState('');
+  const lock=useRef(false);
+  const reconcile=async()=>{
+    const fresh=await onSaved();
+    const row=fresh?.incidents?.find((x:any)=>x.id===i.id);
+    if(!row){setUncertain(true);setFeedback('Результат не подтверждён: инцидент не найден в свежем отчёте. Не повторяйте запись.');return;}
+    if(slaReviewMatches(row,state,note)){setUncertain(false);setFeedback('Текущее решение совпадает с введённым.');}
+    else {setUncertain(false);setFeedback('Сверка выполнена. Текущее решение отличается; проверьте его перед ручным сохранением.');}
+  };
+  const save=async()=>{
+    if(lock.current||blocked||uncertain||!validSlaNote(note))return;
+    if(i.reviewed_at&&!window.confirm('Заменить существующее решение по этому инциденту?'))return;
+    lock.current=true;setBusy(true);setFeedback('');
+    try{await put('/api/admin/order-sla/'+i.id+'/review',{state,note});}
+    catch{setUncertain(true);setFeedback('Ответ о сохранении не получен. Проверяем текущее решение.');}
+    try{await reconcile();}finally{lock.current=false;setBusy(false);}
+  };
   const names:Record<string,string>={
     searching:'Поиск исполнителя',awaiting_owner:'Ждёт владельца',accepted:'Не выехал',
     en_route:'В пути',arrived:'На месте',working:'Работает',awaiting_confirmation:'Ждёт клиента',
   };
   return <tr>
-    <td><a href={'#/order/'+i.order_id}>№{i.number}</a>{i.is_sos?' · SOS':''}<div className="note">{names[i.stage]??i.stage}</div></td>
+    <td><a href={'#/order/'+i.order_id}>№{i.number}</a>{i.is_sos?' · SOS':''}<div className="note">{names[i.stage]??i.stage}{typeof threshold==='number'?' · порог '+threshold+' мин':''}</div></td>
     <td>{mskTime(i.stage_started_at)}</td>
     <td>{mskTime(i.due_at)}</td>
     <td>{STATUS[i.current_status]?.name??i.current_status}</td>
     <td><div className="stack" style={{minWidth:210,gap:5}}>
       <span className="note">{i.review_state==='confirmed'?'Подтверждено':i.review_state==='excused'?'Без вины':i.review_state==='investigating'?'Разбирается':'Ожидает разбора'}</span>
+      {i.reviewed_at&&<span className="note">Разобрано: {mskTime(i.reviewed_at)} · {i.reviewer_name||i.reviewed_by||'Автор не указан'}</span>}
       <select className="field" aria-label="Решение по инциденту" value={state}
-        disabled={busy} onChange={e=>setState(e.target.value as typeof state)}>
+        disabled={busy||blocked||uncertain} onChange={e=>setState(e.target.value as typeof state)}>
         <option value="investigating">В работе</option><option value="confirmed">Подтверждено</option>
         <option value="excused">Обоснованная задержка</option>
       </select>
       <input className="field" value={note} maxLength={1200} placeholder="Причина и доказательства"
-        aria-label="Объяснение и доказательства" onChange={e=>setNote(e.target.value)}/>
-      <button className="btn ghost small" disabled={busy||note.trim().length<10}
-        onClick={async()=>{if(await run(()=>put('/api/admin/order-sla/'+i.id+'/review',{state,note}),'Разбор сохранён'))onSaved();}}>Сохранить</button>
+        disabled={busy||blocked||uncertain} aria-label="Объяснение и доказательства, от 10 символов" onChange={e=>setNote(e.target.value)}/>
+      <span className="note">Минимум 10 символов · {note.trim().length}/1200</span>
+      {feedback&&<p role="status" className="note">{feedback}</p>}
+      {uncertain&&<button className="btn ghost small" disabled={busy||blocked} onClick={()=>void reconcile()}>Сверить решение</button>}
+      <button className="btn ghost small" disabled={busy||blocked||uncertain||!validSlaNote(note)}
+        onClick={()=>void save()}>Сохранить</button>
     </div></td>
   </tr>;
 }

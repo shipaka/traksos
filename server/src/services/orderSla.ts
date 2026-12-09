@@ -129,10 +129,10 @@ export class OrderSlaService {
     const [incidents,repeat]=await Promise.all([
       this.db.query(
         'select i.id,i.order_id,i.stage,i.stage_started_at,i.due_at,i.opened_at,' +
-        ' i.performer_id,i.review_state,i.review_note,i.reviewed_at,' +
+        ' i.performer_id,i.review_state,i.review_note,i.reviewed_at,i.reviewed_by,r.name as reviewer_name,' +
         ' o.number,o.status as current_status,o.service,o.is_sos,u.name as performer_name' +
         ' from order_sla_incidents i join orders o on o.id=i.order_id' +
-        ' left join users u on u.id=i.performer_id where i.opened_at >= $1' +
+        ' left join users u on u.id=i.performer_id left join users r on r.id=i.reviewed_by where i.opened_at >= $1' +
         " order by (i.review_state in ('open','investigating')) desc,i.opened_at desc limit 250",
         [from]),
       this.db.query(
