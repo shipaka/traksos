@@ -50,3 +50,27 @@ export function checkAction(value:unknown,expected:{id:string;intentId:string;pe
     (expected.startsAt!==undefined&&Date.parse(row.startsAt)!==Date.parse(expected.startsAt))||(expected.endsAt!==undefined&&Date.parse(row.endsAt)!==Date.parse(expected.endsAt)))return invalid();
   return row;
 }
+
+/** A cancelled or already selected replay is not a new invitation. */
+export function checkInvitation(value:unknown,expected:{intentId:string;performerId:string}):Receipt {
+  const row=checkNegotiation(value);
+  if(row.intentId!==expected.intentId||row.performerId!==expected.performerId) return invalid();
+  if(row.status!=='proposed'){
+    const error=Error(row.status==='cancelled'?'Переговоры уже отменены. Проверьте список переговоров.':'Мастер уже ответил. Проверьте список переговоров.');
+    error.name='InvitationAlreadyResolved';throw error;
+  }
+  return row;
+}
+export function selectionIssue(start:string,end:string,now=Date.now()):string|null {
+  const a=utc(start),b=utc(end);
+  if(!a||!b)return 'Укажите начало и конец интервала по МСК.';
+  if(Date.parse(a)<=now)return 'Интервал истёк. Укажите новое будущее время; это не подтверждает доступность.';
+  if(Date.parse(b)<=Date.parse(a))return 'Конец должен быть позже начала.';
+  if(Date.parse(b)-Date.parse(a)>48*3600000)return 'Интервал не должен превышать 48 часов.';
+  return null;
+}
+export function negotiationTimeLabel(row:Receipt):string {
+  if(row.status==='proposed')return 'Мастер ещё не ответил';
+  if(row.status==='cancelled')return 'Отменённое предложение — не участвует в сравнении';
+  return Date.parse(row.startsAt)===Date.parse(row.requestedStartsAt)&&Date.parse(row.endsAt)===Date.parse(row.requestedEndsAt)?'На ваше время':'Другое время';
+}

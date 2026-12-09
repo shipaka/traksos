@@ -14,12 +14,12 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
  import {ClientCalendar} from './web/src/screens/clientCalendar.tsx';
  const root='/api/planned-visits/negotiations',intentId='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002',performerId='00000000-0000-4000-8000-000000000003';
  const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
- let row=null, quote=null, scope=null, price=null, lostSelect=true;const calls=[],listeners=new Set();let negotiationReads=0;
+ let row=null, quote=null, scope=null, price=null, lostSelect=true, lostCandidates=true;const calls=[],listeners=new Set();let negotiationReads=0;
  window.__pilot={calls,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},emit(event){for(const fn of listeners)fn(event)},get negotiationReads(){return negotiationReads},async get(path){
   if(path==='/api/vehicles')return [{id:'car',brand:'DAF',model:'XF'}];
   if(path.includes('/calendar?'))return {items:[],truncated:false};
   if(path.startsWith('/api/planned-visits/intents?'))return {kind:'planned_intents',page:1,pageSize:30,hasMore:false,items:[{id:intentId,vehicle_id:'car',brand:'DAF',model:'XF',service:'diag',starts_at:startsAt,ends_at:endsAt,status:'owner_allowed',version:2,submitted_by_me:true,requested_start_passed:false}]};
-  if(path===root+'/candidates/'+intentId)return {kind:'planned_known_candidates',intentId,items:row?[]:[{id:performerId,name:'Тестовый мастер',kind:'master',favorite:true}],truncated:false,availabilityVerified:false};
+  if(path===root+'/candidates/'+intentId){if(lostCandidates){lostCandidates=false;throw Error('Временная ошибка чтения');}return {kind:'planned_known_candidates',intentId,items:row?[]:[{id:performerId,name:'Тестовый мастер',kind:'master',favorite:true}],truncated:false,availabilityVerified:false};}
   if(path.startsWith(root+'/'+id+'/checkout-readiness?'))return {kind:'planned_checkout_readiness',reservationId:id,version:row.version,priceId:price.priceId,blockers:['financial_consent_required','live_payment_unavailable','scheduled_checkout_unreleased'],driverOrigin:false,approvalReason:null,checkedAt:'2099-12-07T06:00:00Z',canCreateOrder:false,bookingConfirmed:false,orderCreated:false,financialConsent:false,livePaymentReady:false};
   if(path.startsWith(root+'/'+id+'/price?'))return price??{kind:'planned_price_empty',reservationId:id,version:row.version,scopeId:scope.scopeId,limits:{usual:100000,floor:85000,ceil:130000},hour:200000,minPrep:20};
   if(path.startsWith(root+'/'+id+'/scope?'))return scope??{kind:'planned_scope_empty',reservationId:id,version:row.version};
@@ -69,13 +69,25 @@ try{
   assert.equal(await page.getByRole('region',{name:'Согласование выездов'}).count(),0);
   await page.evaluate(()=>window.__render('owner',true));
   await page.getByRole('button',{name:'Выбрать знакомого мастера'}).click();
+  await page.getByRole('button',{name:'Повторить загрузку исполнителей'}).click();
+  await page.getByText(/Желаемый интервал:.*не бронь и не списание/).waitFor();
+  await page.getByRole('button',{name:'Закрыть выбор исполнителя'}).click();
+  await page.getByRole('button',{name:'Выбрать знакомого мастера'}).click();
   await page.getByLabel('Исполнитель',{exact:true}).selectOption({label:'Тестовый мастер · избранный'});
   await page.getByRole('button',{name:'Предложить время мастеру'}).click();
   const panel=page.getByRole('region',{name:'Согласование выездов'});
   await panel.getByText('Ожидает ответа мастера',{exact:true}).waitFor();
+  await panel.getByText('Мастер ещё не ответил',{exact:true}).waitFor();
+  await panel.getByText(/Исполнитель №/).waitFor();
+  assert.equal(await panel.getByText(/^Предложение:/).count(),0);
   await page.evaluate(()=>window.__render('performer',true));
   await panel.getByRole('heading',{name:'Запросы на плановые выезды'}).waitFor();
   await panel.getByLabel('Начало предложения (МСК)').fill('2099-12-07T12:00');
+  await panel.getByLabel('Конец предложения (МСК)').fill('2099-12-07T11:00');
+  await panel.getByText('Конец должен быть позже начала.').waitFor();
+  assert.equal(await panel.getByRole('button',{name:'Предложить это время'}).isDisabled(),true);
+  await panel.getByLabel('Конец предложения (МСК)').fill('2099-12-09T13:00');
+  await panel.getByText('Интервал не должен превышать 48 часов.').waitFor();
   await panel.getByLabel('Конец предложения (МСК)').fill('2099-12-07T14:00');
   await panel.getByRole('button',{name:'Предложить это время'}).click();
   await panel.getByRole('button',{name:'Повторить действие'}).click();
@@ -85,6 +97,7 @@ try{
   await page.evaluate(()=>window.__render('owner',true));
   await panel.getByText('Мастер предложил время — не бронь',{exact:true}).waitFor();
   assert.equal(await panel.getByRole('button',{name:'Предложить это время'}).count(),0);
+  await panel.getByText('Другое время',{exact:true}).waitFor();
   const reads=await page.evaluate(()=>window.__pilot.negotiationReads);
   await page.evaluate(()=>window.__pilot.emit({type:'reservation'}));
   await page.waitForFunction(previous=>window.__pilot.negotiationReads>previous,reads);
