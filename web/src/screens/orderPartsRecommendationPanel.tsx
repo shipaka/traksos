@@ -19,8 +19,8 @@ function BoundPanel({orderId,vehicleId,role}:{orderId:string;vehicleId:string;ro
   const [revoked,setRevoked]=useState(false);
   useEffect(()=>{
     const changed=()=>setRevoked(true);
-    window.addEventListener('traksos-auth-external-change',changed);
-    return ()=>window.removeEventListener('traksos-auth-external-change',changed);
+    window.addEventListener('traksos-auth-session-change',changed);
+    return ()=>window.removeEventListener('traksos-auth-session-change',changed);
   },[]);
   // Do not bind old order/account props to a newly installed bearer token.
   // Reopen the order after a session change.
@@ -78,7 +78,7 @@ function ReadPanel({orderId,vehicleId,token,role}:{orderId:string;vehicleId:stri
           <span className="note">{decisions.get(row.id)==='accept'?'Согласовано клиентом':decisions.get(row.id)==='reject'?'Отклонено клиентом':'Решение не принято'}</span>
         </div>)}
       </>}
-    {hadReady&&<OrderPartsRecommendationEditor current={data??null} readStatus={status}
+    {hadReady&&<OrderPartsRecommendationEditor current={data??null} readStatus={status} readGeneration={generation}
       role={role} orderId={orderId} vehicleId={vehicleId} token={token} onLock={setLocked} onRefresh={refresh}/>}
   </section>;
 }
