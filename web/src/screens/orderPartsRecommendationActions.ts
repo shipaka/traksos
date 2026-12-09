@@ -38,3 +38,18 @@ export function verifyMutationReply(value:unknown,mutation:Mutation,orderId:stri
   }).sort((a,b)=>a.id.localeCompare(b.id));
   if(JSON.stringify(normalize(received.rows))!==JSON.stringify(normalize(mutation.body.rows)))throw new Error('invalid_parts_reply');
 }
+
+/** A successful GET proves a mutation only by exact identity, revision and payload. */
+export function matchesPartsMutation(current:PartsView|null,mutation:Mutation):boolean{
+  if(!current)return false;
+  if(mutation.kind==='submit')return JSON.stringify(current.recommendation)===JSON.stringify(mutation.body);
+  if(current.recommendation.id!==mutation.body.proposalId||current.recommendation.revision!==mutation.body.revision||!current.decisions)return false;
+  const normalized=(rows:PartsViewDecision[])=>JSON.stringify([...rows].sort((a,b)=>a.id.localeCompare(b.id)));
+  return normalized(current.decisions)===normalized(mutation.body.rows);
+}
+export function samePartsRevision(a:PartsView|null,b:PartsView|null):boolean{
+  return JSON.stringify(a)===JSON.stringify(b);
+}
+export function validPartsQuantity(value:string):boolean{
+  return /^[1-9][0-9]*$/.test(value)&&Number(value)<=10000;
+}
