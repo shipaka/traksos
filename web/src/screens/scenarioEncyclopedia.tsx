@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Back, useMe } from '../ui.tsx';
 import { learningRole } from './platformIntro.tsx';
 import { allowedScenario, chooseScenarioOption, scenariosForRole,
@@ -30,8 +30,10 @@ function sortedChoiceIndexes(scenario:Scenario,stage:number):number[] {
 
 export function ScenarioEncyclopedia({query=''}:{query?:string}) {
   const {me,mode}=useMe();
-  const role=learningRole(mode,me?.roles??[]);
+  const role=learningRole(mode,me?.roles??[],me?.owner_id);
   const scope=me?progressKey(me.id,role):'';
+  const [topicChoice,setTopicChoice]=useState({scope,topic:''});
+  const topic=topicChoice.scope===scope?topicChoice.topic:'';
   const [progress,setProgress]=useState<{scope:string;done:string[]}>(()=>({
     scope,done:me?loadProgress(me.id,role):[],
   }));
@@ -52,8 +54,10 @@ export function ScenarioEncyclopedia({query=''}:{query?:string}) {
     };
   },[me?.id,role]);
   if(!me)return null;
-  const cases=scenariosForRole(role,query);
-  const total=scenariosForRole(role).length;
+  const allCases=scenariosForRole(role);
+  const topics=[...new Set(allCases.map(s=>s.category))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const cases=scenariosForRole(role,query).filter(s=>!topic||s.category===topic);
+  const total=allCases.length;
   const count=done.filter(id=>scenariosForRole(role).some(s=>s.id===id)).length;
   return <section className="scenario-encyclopedia stack" aria-label="Энциклопедия ситуаций TrakSOS">
     <div className="scenario-heading">
@@ -66,6 +70,8 @@ export function ScenarioEncyclopedia({query=''}:{query?:string}) {
         <b>{count} / {total}</b><small>пройдено</small>
       </div>
     </div>
+    <label className="stack"><span>Тема ситуаций</span><select className="field" value={topic} onChange={event=>setTopicChoice({scope,topic:event.target.value})}><option value="">Все темы</option>{topics.map(t=><option key={t} value={t}>{t}</option>)}</select></label>
+    <p className="note" role="status">Найдено ситуаций: {cases.length}</p>
     {!cases.length && <div className="empty">По запросу не найдено ситуаций для вашего кабинета. Попробуйте другое слово.</div>}
     <div className="scenario-catalog-grid">
       {cases.map(s=><a className="scenario-course-card" href={'#/help/case/'+encodeURIComponent(s.id)} key={s.id}>
@@ -87,7 +93,7 @@ export function ScenarioEncyclopedia({query=''}:{query?:string}) {
 
 export function ScenarioLesson({id}:{id:string}) {
   const {me,mode}=useMe();
-  const role=learningRole(mode,me?.roles??[]);
+  const role=learningRole(mode,me?.roles??[],me?.owner_id);
   const scenario=allowedScenario(role,id);
   if(!me||!scenario)return <main className="stack"><Back to="help" />
     <h1>Курс недоступен</h1><p>Эта ситуация не относится к вашему кабинету. Выберите другую в справке.</p>
@@ -105,17 +111,28 @@ function ScenarioLessonContent({scenario,role,userId}:{
   const [selected,setSelected]=useState<number|null>(null);
   const [finished,setFinished]=useState(false);
   const [helpOpen,setHelpOpen]=useState(true);
+  const questionRef=useRef<HTMLHeadingElement>(null);
+  const firstAnswerRef=useRef<HTMLButtonElement>(null);
+  const resultRef=useRef<HTMLHeadingElement>(null);
+  const nextFocus=useRef<'question'|'answer'|'result'|null>(null);
+  useEffect(()=>{
+    const target=nextFocus.current;
+    nextFocus.current=null;
+    if(target==='question')questionRef.current?.focus();
+    if(target==='answer')firstAnswerRef.current?.focus();
+    if(target==='result')resultRef.current?.focus();
+  },[index,selected,finished]);
   const stage=scenario.steps[index];
   const response=selected===null?null:chooseScenarioOption(scenario,index,selected);
   const options=sortedChoiceIndexes(scenario,index);
-  const restart=()=>{setIndex(0);setSelected(null);setFinished(false);};
+  const restart=()=>{nextFocus.current='question';setIndex(0);setSelected(null);setFinished(false);};
   const goNext=()=>{
     if(!response?.recommended)return;
     if(response.finished){
       saveProgress(userId,role,scenario.id);
-      setFinished(true);
+      nextFocus.current='result';setFinished(true);
     }else{
-      setIndex(response.nextStage);
+      nextFocus.current='question';setIndex(response.nextStage);
       setSelected(null);
     }
   };
@@ -132,7 +149,7 @@ function ScenarioLessonContent({scenario,role,userId}:{
     </div>
     {finished?<section className="card stack" role="status">
       <span className="label">СЦЕНАРИЙ ПРОЙДЕН</span>
-      <h2>Вы разобрали ситуацию</h2>
+      <h2 ref={resultRef} tabIndex={-1}>Вы разобрали ситуацию</h2>
       <p>{scenario.outcome}</p>
       <p className="note">На практике любой спор проверяется по конкретным обстоятельствам; обучение не гарантирует исход дела.</p>
       <div className="row" style={{gap:10,flexWrap:'wrap'}}>
@@ -152,13 +169,13 @@ function ScenarioLessonContent({scenario,role,userId}:{
       <div className="training-demo-workspace">
         <section className="card stack scenario-decision-panel" aria-label="Учебная ситуация">
           <span className="pill accent">СЛУЧАЙ · ДЕМО</span>
-          <h2>{stage.situation}</h2>
+          <h2 ref={questionRef} tabIndex={-1}>{stage.situation}</h2>
           <p className="note">Выберите действие. Мы объясним его последствия. Вопрос можно попробовать ещё раз.</p>
           <div className="scenario-answer-list">
             {options.map((optionIndex,i)=>{
               const choice=stage.choices[optionIndex];
               const active=selected===optionIndex;
-              return <button key={optionIndex} type="button"
+              return <button key={optionIndex} ref={i===0?firstAnswerRef:undefined} type="button"
                 disabled={selected!==null} aria-pressed={active}
                 className={'scenario-answer'+(active?' selected':'')}
                 onClick={()=>setSelected(optionIndex)}>
@@ -179,7 +196,7 @@ function ScenarioLessonContent({scenario,role,userId}:{
                   {response.finished?'Показать итог':'Следующая ситуация'}
                 </button>
               : response
-                ? <button className="btn" type="button" onClick={()=>setSelected(null)}>Попробовать другой вариант</button>
+                ? <button className="btn" type="button" onClick={()=>{nextFocus.current='answer';setSelected(null);}}>Попробовать другой вариант</button>
                 : <span className="note">Выберите одно из действий</span>}
           </div>
         </section>
