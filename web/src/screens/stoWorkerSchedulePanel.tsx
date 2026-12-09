@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {useRef,useState} from 'react';
+import {isUnchangedShift} from './stoResourceForm20261209.ts';
 import {formatMinute,loadLabel,minuteInput,parseIntervals,type ScheduleDay} from './stoWorkerScheduleView.ts';
 import type {ResourceView} from './stoResourceWorkspaceView.ts';
 type Props={data:ResourceView;busy:boolean;submit:(path:string,body:unknown)=>Promise<void>};
@@ -55,10 +56,13 @@ function ShiftEditor({day,busy,save}:{day:ScheduleDay;busy:boolean;save:(state:'
   const [state,setState]=useState<'work'|'off'|''>(day.state==='unknown'?'':day.state);
   const [intervals,setIntervals]=useState(day.intervals.map(i=>({from:formatMinute(i.fromMinute),until:formatMinute(i.untilMinute)})));
   const [error,setError]=useState('');
+  const addInterval=useRef<HTMLButtonElement>(null);
+  const unchanged=isUnchangedShift(day,state,intervals);
   async function apply(){
     setError('');
     try{
       if(!day.canEdit||busy||!state)throw Error();
+      if(unchanged)return;
       const parsed=state==='off'?[]:parseIntervals(intervals.map(i=>({fromMinute:minuteInput(i.from,false),untilMinute:minuteInput(i.until,true)})));
       if(state==='work'&&!parsed.length)throw Error();
       await save(state,parsed);
@@ -66,19 +70,21 @@ function ShiftEditor({day,busy,save}:{day:ScheduleDay;busy:boolean;save:(state:'
   }
   if(!day.canEdit)return <span className="note">Редактирование недоступно: период полномочий или версия графика изменились.</span>;
   return <div className="stack">
+    <b>Редактирование смены: {dateLabel(day.day)} (МСК)</b>
     <label>Тип дня<select className="field" value={state} disabled={busy} onChange={e=>{setState(e.target.value as 'work'|'off'|'');setError('');}}>
       <option value="">Не выбран</option><option value="work">Рабочий день</option><option value="off">Выходной</option>
     </select></label>
     {state==='work'&&<>
       <span className="note">Перерывы задаются промежутками между интервалами. Ночную смену внесите отдельно на каждую дату.</span>
       {intervals.map((i,n)=><div className="stack" key={n}>
-        <label>Начало (МСК)<input className="field" placeholder="09:00" maxLength={5} value={i.from} disabled={busy} onChange={e=>setIntervals(xs=>xs.map((x,j)=>j===n?{...x,from:e.target.value}:x))}/></label>
-        <label>Окончание (МСК)<input className="field" placeholder="18:00" maxLength={5} value={i.until} disabled={busy} onChange={e=>setIntervals(xs=>xs.map((x,j)=>j===n?{...x,until:e.target.value}:x))}/></label>
-        <button className="btn ghost small" disabled={busy} onClick={()=>setIntervals(xs=>xs.filter((_,j)=>j!==n))}>Удалить интервал</button>
+        <label>Начало интервала {n+1} (МСК)<input className="field" placeholder="09:00" maxLength={5} value={i.from} disabled={busy} onChange={e=>setIntervals(xs=>xs.map((x,j)=>j===n?{...x,from:e.target.value}:x))}/></label>
+        <label>Окончание интервала {n+1} (МСК)<input className="field" placeholder="18:00" maxLength={5} value={i.until} disabled={busy} onChange={e=>setIntervals(xs=>xs.map((x,j)=>j===n?{...x,until:e.target.value}:x))}/></label>
+        <button className="btn ghost small" disabled={busy} onClick={()=>{setIntervals(xs=>xs.filter((_,j)=>j!==n));addInterval.current?.focus();}}>Удалить интервал {n+1}</button>
       </div>)}
-      <button className="btn ghost small" disabled={busy||intervals.length>=8} onClick={()=>setIntervals(xs=>[...xs,{from:'',until:''}])}>Добавить интервал</button>
+      <button ref={addInterval} className="btn ghost small" disabled={busy||intervals.length>=8} onClick={()=>setIntervals(xs=>[...xs,{from:'',until:''}])}>Добавить интервал</button>
     </>}
     {error&&<span role="alert" className="note">{error}</span>}
-    <button className="btn" disabled={busy||!state} onClick={apply}>Сохранить график</button>
+    {unchanged&&<span className="note">Нет изменений графика.</span>}
+    <button className="btn" disabled={busy||!state||unchanged} onClick={apply}>Сохранить график</button>
   </div>;
 }
