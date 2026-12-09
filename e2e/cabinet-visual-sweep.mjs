@@ -10,7 +10,7 @@ if (!['127.0.0.1','localhost'].includes(new URL(BASE).hostname))
 
 const roles = [
   {name:'owner',phone:'+79990000141',password:'Test-Role-Only-2026!',mode:'client',home:'#/',inner:'#/garage'},
-  {name:'driver',phone:'+79990000142',password:'Test-Role-Only-2026!',mode:'client',home:'#/',inner:'#/orders'},
+  {name:'driver',phone:'+79990000142',password:'Test-Role-Only-2026!',mode:'client',home:'#/',inner:'#/orders/history'},
   {name:'master',phone:'+79992223344',password:'TrakSOS-Test-2026!',mode:'performer',home:'#/work',inner:'#/work/me'},
   {name:'tow',phone:'+79990000143',password:'Test-Role-Only-2026!',mode:'performer',home:'#/work',inner:'#/work/jobs'},
   {name:'service',phone:'+79990000144',password:'Test-Role-Only-2026!',mode:'service',home:'#/base',inner:'#/base/me'},
@@ -149,6 +149,16 @@ try {
       await inner.click();
       await page.waitForURL(url => url.hash === entry.inner);
       await verify('inner');
+      if(entry.name==='driver'){
+        const history=page.getByRole('tab',{name:'История',exact:true});
+        await history.waitFor();
+        if(await history.getAttribute('aria-pressed')!=='true')throw Error('Driver menu did not open the active history tab');
+        await page.getByRole('tab',{name:/^Сейчас/}).click();
+        await page.waitForURL(url=>url.hash==='#/orders');
+        await page.goBack();
+        await page.waitForURL(url=>url.hash==='#/orders/history');
+        if(await history.getAttribute('aria-pressed')!=='true')throw Error('Browser Back did not restore history');
+      }
       await page.waitForTimeout(450);
       await verify('inner-stable');
       // The approved 617 inner page has ONE accessible TrakBot in its rail.

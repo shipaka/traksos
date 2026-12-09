@@ -243,7 +243,7 @@ function CustomerDesk({owner}:{owner:boolean}){
     </>} center={selected?<RealCase o={selected} owner={owner}/>:<Pane title="Рабочий стол">
         {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:<><h3>Помощь грузовому транспорту</h3><p>{pendingOwner.length ? 'Ожидающие подтверждения заявки показаны отдельно.' : 'Активных заявок сейчас нет. Выберите необходимую услугу или откройте историю.'}</p>
         <div className="approved-pc-case-actions"><a className="approved-pc-primary" href="#/sos">Вызвать специалиста</a>
-          <a href="#/new/tow">Эвакуатор</a><a href="#/services">СТО</a><a href="#/orders">История заявок</a></div></>}
+          <a href="#/new/tow">Эвакуатор</a><a href="#/services">СТО</a><a href="#/orders/history">История заявок</a></div></>}
       </Pane>}
       right={<><Pane title={owner?'Сводка автопарка':'Быстрые переходы'}>
         {owner?<><p>Машин в автопарке: <strong>{fleet.data?cars.length:'—'}</strong></p>
@@ -282,7 +282,7 @@ function CustomerDesk({owner}:{owner:boolean}){
         </Pane>
         <Pane title="Расходы на ремонт">
           <p>Завершённые заявки, счета и подтверждённые суммы доступны в истории заказов.</p>
-          <a className="approved-pc-small-link" href="#/orders">История затрат и заказов →</a>
+          <a className="approved-pc-small-link" href="#/orders/history">История затрат и заказов →</a>
           <p className="approved-pc-caveat">Без неподтверждённых начислений и сумм из демонстрационного макета.</p>
         </Pane>
       </div>
