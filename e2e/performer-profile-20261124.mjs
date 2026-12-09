@@ -153,6 +153,18 @@ try{
  await page.waitForFunction(()=>!document.body.textContent.includes('Статистика за период')&&!document.body.textContent.includes('Скрыть статистику'));
  await page.setViewportSize({width:1440,height:900});
  await page.evaluate(()=>{window.__loadError=false;});
+ await page.evaluate(()=>{window.__users.tow={...window.__users.first,id:'tow-1',roles:['tow'],performer:{kind:'tow',extras:{takes:[]}}};});
+ await render('FilterSection','tow');
+ const mass=page.getByLabel('Максимальная масса, т');
+ await mass.fill('7,5');
+ check(await mass.inputValue()==='7,5','Decimal mass silently altered');
+ await mass.fill('7,5,0');check(await page.getByRole('alert').count()===1,'Invalid decimal must be rejected');
+ await mass.fill('7,5');
+ check(await page.getByRole('button',{name:'Сохранить всё'}).isDisabled(),'Preparation not confirmed');
+ await page.getByRole('button',{name:'Перейти к сборам'}).click();
+ await page.getByRole('checkbox').check();
+ await page.getByRole('button',{name:'Сохранить всё'}).click();
+ check((await page.evaluate(()=>window.__saves.at(-1))).body.extras.maxMass===7.5,'Decimal mass not sent as 7.5');
  await render('FilterSection','first');
  await page.getByRole('button',{name:'Цены',exact:true}).click();
  check(await page.getByText(/Коридор площадки: 1 500–7 000/).count()===0,

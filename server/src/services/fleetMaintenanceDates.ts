@@ -35,8 +35,8 @@ export class FleetMaintenanceDates {
   async record(actorId: string, vehicleId: string, kind: ManualDateKind, dueOn: string | null, expectedRevisionId?: string | null) {
     if (kind !== 'maintenance' && kind !== 'inspection')
       throw bad('bad_maintenance_kind','Укажите ТО или техосмотр');
-    if (dueOn !== null && classifyFleetDueDate({dueDate:dueOn, today:dueOn, source:'owner_confirmed', leadDays:0}).status !== 'due_today')
-      throw bad('bad_maintenance_date','Укажите существующую календарную дату или оставьте её неизвестной');
+    if (dueOn !== null && (dueOn<'1900-01-01'||dueOn>'9999-12-24'||classifyFleetDueDate({dueDate:dueOn, today:dueOn, source:'owner_confirmed', leadDays:0}).status !== 'due_today'))
+      throw bad('bad_maintenance_date','Укажите существующую дату от 01.01.1900 до 24.12.9999 или оставьте её неизвестной');
     return this.db.tx(async q => {
       // Serialize date changes with current vehicle ownership and live actor.
       await lockOwnedVehicle(q, actorId, vehicleId);
