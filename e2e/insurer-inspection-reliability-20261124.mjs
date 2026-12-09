@@ -229,6 +229,82 @@ try{
   await finish(HV,0,'resolve',{...result([{...visit('older-inspection','OLD-PLATE'),status:'completed'}]),active:1,action:1,history:105,completed:105,stages:{}});
   await page.getByText('Страница 1 из 4 · Всего: 105').waitFor();
   await page.getByText('OLD-PLATE',{exact:false}).waitFor();
+
+  // #432 INS52: same-scope live updates preserve the actual DOM and draft;
+  // account switch / failed read still remove privileged rows.
+  const beforeChats=await n(C);
+  await page.evaluate(()=>{
+    window.__partnerSetMe({id:'insurer-52',roles:['insurer']});
+    window.__partnerSetMode('insurer');
+    window.__partnerSetRoute(['insurance']);
+    window.__partnerSetView('chat');
+  });
+  const selectedCase={...caseRow('QA-052-A','Scania'),model:'R',insurance_stage:'selected'};
+  const rejectedCase={...caseRow('QA-052-B','Scania'),model:'R',status:'rejected',insurance_stage:null};
+  const chatPage={...result([selectedCase,rejectedCase]),active:1,history:1,action:1,stages:{selected:1}};
+  await wait(C,beforeChats+1);await finish(C,beforeChats,'resolve',chatPage);
+  const chatA=page.getByRole('link',{name:/QA-052-A/});
+  await chatA.waitFor();
+  await page.getByRole('link',{name:/QA-052-B.*только чтение/}).waitFor();
+  assertion((await page.getByRole('searchbox').getAttribute('placeholder')).includes('Номер дела'),'Chat search lacks case hint');
+  await chatA.focus();
+  const live=()=>page.evaluate(()=>window.__partnerMock.subscribers.forEach(fn=>fn({type:'vehicle_service'})));
+  await live();await wait(C,beforeChats+2);
+  assertion(await chatA.evaluate(el=>document.activeElement===el),'Live refresh removed focused chat');
+  await finish(C,beforeChats+1,'resolve',{...chatPage,items:[rejectedCase,selectedCase]});
+  await page.waitForFunction(()=>document.activeElement?.textContent?.includes('QA-052-A'));
+
+  const beforeAction=await n(P),beforeFinance=await n(F);
+  await page.evaluate(()=>window.__partnerSetView('cabinet'));
+  const legacy={...caseRow('QA-052-LEGACY','Scania'),model:'R',insurance_stage:null};
+  const queue52={...result([legacy,selectedCase]),stages:{selected:1,unclassified:1}};
+  await wait(P,beforeAction+1);await finish(P,beforeAction,'resolve',queue52);
+  await page.getByText('Выбор клиента',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'К заявкам',exact:true}).click();
+  assertion(await page.getByRole('heading',{name:'Рабочая очередь'}).evaluate(el=>document.activeElement===el),'Queue shortcut did not focus the list');
+  const legacyCard=page.locator('details').filter({hasText:'QA-052-LEGACY'});
+  // Legacy number is in the detail link, not necessarily in the summary.
+  await legacyCard.locator('summary').click();
+  await legacyCard.getByRole('link',{name:/QA-052-LEGACY/}).waitFor();
+  const draft=legacyCard.getByRole('textbox',{name:'Комментарий страховщика'});
+  await draft.fill('Сохранить при обновлении');
+  await draft.focus();
+  const beforeLive=await n(P);
+  await live();await wait(P,beforeLive+1);
+  assertion(await draft.evaluate(el=>document.activeElement===el),'Live refresh removed focused draft');
+  await finish(P,beforeLive,'resolve',{...queue52,items:[selectedCase,legacy]});
+  assertion(await draft.inputValue()==='Сохранить при обновлении','Live refresh lost draft');
+  const archive=Q+'/page?view=history&page=1&q=';
+  await page.getByRole('button',{name:'Закрытые',exact:true}).click();
+  await wait(archive,1);await finish(archive,0,'resolve',{...chatPage,items:[rejectedCase]});
+  const beforeReturn=await n(P);
+  await page.getByRole('button',{name:'К заявкам, требующим действий',exact:true}).click();
+  await wait(P,beforeReturn+1);await finish(P,beforeReturn,'resolve',queue52);
+  const search52=page.getByRole('searchbox',{name:'Найти автомобиль'});
+  await search52.fill('not-found-52');
+  await page.getByRole('button',{name:'Найти',exact:true}).click();
+  const noMatch=Q+'/page?view=active&page=1&q=not-found-52&group=action';
+  await wait(noMatch,1);await finish(noMatch,0,'resolve',result([]));
+  await page.getByText(/По запросу в выбранной очереди ничего не найдено/).waitFor();
+  await page.getByText('Найдено',{exact:true}).waitFor();
+  const beforeClear=await n(P);
+  await page.getByRole('button',{name:'Очистить запрос'}).click();
+  await wait(P,beforeClear+1);
+  assertion(await search52.inputValue()==='','External reset did not clear the local search');
+  await finish(P,beforeClear,'resolve',queue52);
+  // An empty ledger is a known zero; a real entry carries its linked case ID.
+  await wait(F,beforeFinance+1);
+  const lastFinance=await n(F);
+  await finish(F,lastFinance-1,'resolve',{entries:[],totals:[]});
+  await page.getByRole('button',{name:'Финансы',exact:true}).click();
+  await page.getByText('Подтверждённых операций пока нет.').waitFor();
+  assertion(await page.getByText('Операций пока нет',{exact:true}).count()===2,'Empty finance categories are ambiguous');
+  const financeNext=await n(F);
+  await live();await wait(F,financeNext+1);
+  await finish(F,financeNext,'resolve',{...finance('12050'),entries:[{id:'entry52',kind:'insurance',entry_type:'accrual',amount_kopecks:'12050',request_id:'QA-052-A',note:null,created_at:'2026-01-01'}]});
+  await page.getByText('Дело №QA-052-A',{exact:true}).waitFor();
+  console.log('PASS: INS52 queue, live focus, search and finance presentation');
+
   assertion(errors.length===0,'React exceptions: '+errors.join('; '));
   console.log('PASS: insurer finance/queues/chat isolation and actual inspector checklist');
 }finally{await browser.close();}
