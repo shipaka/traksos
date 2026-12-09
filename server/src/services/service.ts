@@ -45,6 +45,15 @@ export function openAt(hours: string | null | undefined, at: Date): boolean | nu
   return a <= b ? now >= a && now < b : now >= a || now < b;
 }
 
+/** Ordinary booking time is an optional Moscow wall-clock time, not free text. */
+export function validBookingTime(value: string): boolean {
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+function checkedBookingTime(value: string | null | undefined): string | null {
+  const time = value?.trim() || null;
+  if (time && !validBookingTime(time)) throw bad('bad_time', 'Укажите время в формате ЧЧ:ММ (00:00–23:59)');
+  return time;
+}
 export interface CenterInput {
   name?: string; address?: string; lat?: number | null; lng?: number | null; hours?: string; inn?: string | null;
   brands?: string[]; staff?: Record<string, 'own' | 'invite' | 'none'>; conditions?: string[]; accepts?: string[];
@@ -244,7 +253,7 @@ export class ServiceCenters {
 
   private async mineBooking(user: AuthUser, id: string) {
     const c = await this.mustMine(user);
-    const b = await this.db.one('select * from service_bookings where id=$1 and center_id=$2', [id, c.id]);
+    const b = await this.db.one("select *, to_char(when_day, 'YYYY-MM-DD') as booking_day from service_bookings where id=$1 and center_id=$2", [id, c.id]);
     if (!b) throw notFound('Запрос не найден');
     return { c, b };
   }
@@ -323,7 +332,7 @@ export class ServiceCenters {
   }
 
   async respond(user: AuthUser, id: string, p: { action: 'accept' | 'clarify' | 'decline' | 'undo'; time?: string; q?: string; reason?: string }) {
-    const { b } = await this.mineBooking(user, id);
+    const { c, b } = await this.mineBooking(user, id);
     if (p.action === 'undo') {
       const updated = await this.db.one<any>(
         `update service_bookings set status='new', accept_time=null, updated_at=now()
@@ -333,7 +342,15 @@ export class ServiceCenters {
     }
     const allowed = "status in ('new','clarify')";
     if (p.action === 'accept') {
-      const time = p.time?.trim() || b.when_time || null;
+      const time = checkedBookingTime(p.time?.trim() || b.when_time || null);
+      const day = b.booking_day;
+      if ((c.closed_days ?? []).some((d: any) => msk(new Date(d)) === day))
+        throw bad('closed', 'В этот день сервис не работает. Уточните другую дату.');
+      // Only enforce a clear single daily range here; free-form schedules and
+      // existing separate night-agreement flows must not be interpreted by guessing.
+      if (time && /^\s*\d{1,2}[:.]\d{2}\s*[–—-]\s*\d{1,2}[:.]\d{2}\s*$/.test(c.hours ?? '')
+          && openAt(c.hours, new Date(day + 'T' + time + ':00+03:00')) === false)
+        throw bad('outside_hours', 'Время вне опубликованного графика СТО. Уточните другое время.');
       const updated = await this.db.one<any>(
         `update service_bookings set status='expected', accept_time=$2, updated_at=now()
           where id=$1 and ${allowed} returning *, to_char(when_day, 'YYYY-MM-DD') as booking_day`, [id, time]);
@@ -663,6 +680,7 @@ export class ServiceCenters {
       throw bad('bad_day','Выберите действительную дату записи');
     if (p.day < msk(this.now())) throw bad('past', 'Выберите сегодня или позже');
     if ((c.closed_days ?? []).some((d: any) => msk(new Date(d)) === p.day)) throw bad('closed', 'В этот день сервис не работает');
+    const bookingTime = checkedBookingTime(p.time);
     const clientId = user.owner_id ?? user.id;
     if (user.owner_id) {
       const f = (await this.db.one<any>('select fleet from users where id=$1', [user.owner_id]))?.fleet;
@@ -778,7 +796,7 @@ export class ServiceCenters {
        select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,
          (select jsonb_build_object('brand',brand,'model',model,'year',year,'plate',plate) from trailer_choice)
        where $14::uuid is null or exists(select 1 from trailer_choice) returning *`,
-      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, p.time?.trim() || null, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null,p.garageTrailerId??null]
+      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, bookingTime, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null,p.garageTrailerId??null]
     ).catch((e: any) => {
       if(e?.code==='23505' && e?.constraint==='service_booking_recommendation_once')
         throw conflict('continuation_exists','Эта рекомендация уже оформлена как запись на СТО');
@@ -789,7 +807,7 @@ export class ServiceCenters {
     if(!b)throw forbidden('Прицеп недоступен или сцепка изменилась');
     const noticeVehicle=b.trailer_snapshot??vehicle;
     await this.notifier.notify([c.owner_id], { type: 'booking', bookingId: b.id, status: 'new' },
-      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${p.time ? `, к ${p.time}` : ''}`, data: { bookingId: b.id } });
+      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${bookingTime ? `, к ${bookingTime} МСК` : ''}`, data: { bookingId: b.id } });
     return this.booking(user, b.id);
   }
 

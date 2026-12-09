@@ -54,7 +54,8 @@ test('customer calendar distinguishes requests from confirmed appointments and u
   await t.db.query("update service_bookings set status='cancelled' where id=$1",[booking]);
   const cancelled = ok(await t.api('GET',path,undefined,owner.token)).items.find((x:any)=>x.id===booking);
   assert.equal(cancelled.confirmation,'cancelled');
-  assert.equal(cancelled.confirmed_time,null);
+  assert.equal(cancelled.confirmed_time,'12:00');
+  assert.equal(cancelled.requested_time,'11:00');
 });
 
 test('failed search does not appear as a live appointment; restoring a live fixture restores the calendar',async()=>{
