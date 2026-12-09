@@ -68,7 +68,7 @@ export class InsuranceQuoteFlow {
     const r=await this.case(q,id,'share');
     const permissions=await this.access(q,user,r);
     const request=await q.one(`select r.id,r.owner_id,r.requested_by,r.assigned_to,r.kind,r.status,r.insurance_stage,r.insurance_details,
-      r.insurance_choice_id,r.created_at,r.updated_at,r.policy_expires_on,r.comment,
+      r.insurance_choice_id,r.created_at,r.updated_at,r.policy_expires_on,r.policy_expires_on::text as policy_expires_on_date,r.comment,
       v.brand,v.model,v.year,v.plate,
       coalesce(nullif(agent.company_name,''),nullif(agent.name,''),'Страховой партнёр') as agent_name
       from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
