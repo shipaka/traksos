@@ -31,7 +31,7 @@ export function PlannedVisitEstimatePanel({row,disabled,onShared}:{row:Negotiati
     const path=root+'/'+encodeURIComponent(row.id)+'/scope?version='+row.version;
     try{const current=checkScope(await get(path),row);if(!alive.current)return;
       if(current.kind==='planned_scope_empty'){setSharePending(false);setNotice('Переданные условия не найдены в актуальном чтении. Можно повторить тот же запрос.');return;}
-      checkShared(current,row,exact,task);setSharePending(false);setNotice('Условия найдены на сервере.');onShared();
+      checkShared(current,row,exact,task);setSharePending(false);setError('');setNotice('Условия найдены на сервере.');onShared();
     }catch{if(alive.current){setNotice('Результат передачи не установлен. Повторите проверку, не отправляя условия заново.');}}
   }
   async function checkShare(){if(lock.current||disabled||!navigator.onLine||!quote||!sharePending)return;
@@ -69,6 +69,7 @@ export function PlannedVisitEstimatePanel({row,disabled,onShared}:{row:Negotiati
       <b>Выезд со сбором: {rub(quote.snapshot.callOutWithFee)}</b>
       {quote.snapshot.tariff.hour!==null&&<span>Ориентир за час работы: {rub(quote.snapshot.tariff.hour)} (не включён в сумму выезда)</span>}
       {quote.acknowledged&&!staleQuote?<p role="status">Ознакомление с расчётом подтверждено. Брони, заказа и оплаты нет.</p>:<button className="btn ghost" type="button" disabled={busy||disabled||!online||expired||staleQuote||sharePending} onClick={()=>void send(true)}>{ackPending?'Проверить ознакомление с тем же расчётом':'Ознакомился с расчётом'}</button>}
+      {ackPending&&<button type="button" className="btn ghost small" disabled={busy||disabled} onClick={()=>{if(window.confirm('Отказаться от проверки этого расчёта? Его ознакомление могло быть сохранено, но условия мастеру не переданы.')){setAckPending(false);setStaleQuote(true);setError('');setNotice('Получите новый расчёт перед передачей условий.');}}}>Отказаться от проверки и пересчитать</button>}
       <p className="note">При изменении времени, адреса или тарифов потребуется новый расчёт. Ознакомление не является согласием на списание.</p>
       {quote.acknowledged&&!staleQuote&&!ackPending&&<>
         <label className="stack">Описание работ<textarea className="field" rows={3} maxLength={1000} value={description} disabled={busy||disabled||ackPending||sharePending} onChange={e=>{setDescription(e.currentTarget.value);setShareConfirmed(false);}}/></label>
