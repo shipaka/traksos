@@ -121,8 +121,19 @@ test('work payment checkout link is visible to real owner, not former driver', {
         log.event.type==='payment'),false);
     assert.equal((await t.api('GET',`/api/orders/${id}/payments`,
       undefined,driver.token)).status,403);
-    assert.equal((await t.api('GET',`/api/orders/${id}/payments`,
-      undefined,owner.token)).status,200);
+    const rows=ok(await t.api('GET',`/api/orders/${id}/payments`,undefined,owner.token));
+    const payment=rows.find((p:any)=>p.kind==='work');
+    assert.ok(payment);
+    assert.equal(payment.refund_under_review,false);
+    await t.db.query(`insert into payment_refund_requests
+      (payment_id,requested_by,idempotency_key,amount,source_account,reason,status)
+      values($1,$2,$3,1,'platform','Synthetic review state','needs_review')`,[payment.id,admin.id,'test-review-'+payment.id]);
+    const after=ok(await t.api('GET',`/api/orders/${id}/payments`,undefined,owner.token));
+    const shown=after.find((p:any)=>p.id===payment.id);
+    assert.equal(shown.refund_under_review,true);
+    assert.equal(shown.refunded_amount,payment.refunded_amount);
+    assert.equal(shown.reason,undefined);
+    assert.equal((await t.api('GET',`/api/orders/${id}/payments`,undefined,driver.token)).status,403);
   } finally { await t.close(); }
 });
 
