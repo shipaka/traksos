@@ -8,6 +8,7 @@ import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
 import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, guestMapStationChoice, type GuestAction } from '../guestCatalog.ts';
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
 import { GuestAuthSupport } from './guestInfo.tsx';
+import { partnerJoinAccount, partnerJoinNeedsSpecialties, partnerJoinOffer, partnerJoinLabel, partnerJoinConfirmed, partnerJoinDestination } from './partnerJoinPresentation20261209.ts';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
 
 const HERO_SLIDES = [
@@ -203,6 +204,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const [loginBusy, setLoginBusy] = useState(false);
   const [devCode, setDevCode] = useState<string | null>(null);
   const [role, setRole] = useState<JoinRole | null>(null);
+  const joinRoleGroupRef = useRef<HTMLDivElement>(null);
+  const joinSpecialtiesRef = useRef<HTMLDetailsElement>(null);
+  const [joinFieldError, setJoinFieldError] = useState<'role' | 'specialties' | null>(null);
   const [customerType, setCustomerType] = useState<'owner' | 'driver'>('owner');
   const [specialties, setSpecialties] = useState<string[]>([]);
   const [hybridMasterService, setHybridMasterService] = useState(false);
@@ -349,27 +353,64 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     };
   }, [intent, entry]); // Browser auth routes provide their own independent dialog lifecycle.
 
-  const partnerAccountType = intent === 'join' && (role === 'master' || role === 'service') && hybridMasterService
-    ? 'master_service' : role;
+  const partnerAccountType = partnerJoinAccount(role, hybridMasterService);
+  const requiresJoinSpecialties = partnerJoinNeedsSpecialties(role, hybridMasterService);
+  const selectJoinRole = (next: JoinRole) => {
+    if (busy || smsPending.current || (intent === 'join' && role === next)) return;
+    authGeneration.current += 1;
+    setRole(next);
+    if (next !== 'master' && next !== 'service') {
+      setHybridMasterService(false);
+      setSpecialties([]);
+    }
+    setAgree(false);
+    setJoinFieldError(null);
+    setCodeError('');
+    setCodeStatus('');
+    setInsurerOnly(false);
+  };
+  const changeJoinCabinet = () => {
+    if (busy || smsPending.current) return;
+    otherAuthNumber();
+    setAgree(false);
+    setJoinFieldError(null);
+    setCodeStatus('Выберите кабинет и снова запросите код после доступного интервала.');
+    requestAnimationFrame(() => joinRoleGroupRef.current?.focus());
+  };
+  const switchToInsurer = () => {
+    if (busy || smsPending.current) return;
+    otherAuthNumber();
+    setRole('insurer');
+    setIntent('join');
+    setHybridMasterService(false);
+    setSpecialties([]);
+    setAgree(false);
+    setJoinFieldError(null);
+    requestAnimationFrame(() => joinRoleGroupRef.current?.focus());
+  };
   async function sendCode() {
     if (busy || smsPending.current || (smsDeadline?.phone === smsDigits && smsDeadline.until > Date.now())) return;
     const generation = ++authGeneration.current;
     setCodeError('');
+    setJoinFieldError(null);
     const digits = phone.replace(/\D/g, '');
     if (digits.length !== 11 || !/^[78]/.test(digits)) {
       setCodeError('Введите номер полностью: +7 и 10 цифр.');
       return;
     }
+    if (intent === 'join' && !role) {
+      setJoinFieldError('role');
+      joinRoleGroupRef.current?.focus();
+      return;
+    }
+    if (intent === 'join' && requiresJoinSpecialties && specialties.length === 0) {
+      setJoinFieldError('specialties');
+      setSpecialtiesOpen(true);
+      requestAnimationFrame(() => joinSpecialtiesRef.current?.querySelector('summary')?.focus());
+      return;
+    }
     if (needAgree && !agree) {
       setCodeError('Для продолжения подтвердите согласие с условиями и обработкой данных.');
-      return;
-    }
-    if (intent === 'join' && !role) {
-      setCodeError('Выберите, кем хотите работать с TrakSOS.');
-      return;
-    }
-    if (intent === 'join' && (role === 'master' || hybridMasterService) && specialties.length === 0) {
-      setCodeError('Выберите хотя бы одну специализацию мастера.');
       return;
     }
     setInsurerOnly(false);
@@ -403,7 +444,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     } else if (r) {
       setCodeError('Сервер не подтвердил отправку кода. Повторите попытку позже.');
     }
-    } finally { smsPending.current = false; }
+    } finally { smsPending.current = false; setCodeStatus(''); }
   }
   async function verify() {
     if (intent === 'join' && !role) return;
@@ -477,10 +518,17 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   }
   async function signedIn(r: any, generation: number) {
       if (generation !== authGeneration.current) return;
-      if (intent === 'join' && (role === 'master' || hybridMasterService)) {
-        try { sessionStorage.setItem('traksos.masterSpecialties', JSON.stringify(specialties)); } catch { /* private browsing */ }
+      const roles: string[] = Array.isArray(r.user?.roles) ? r.user.roles.filter((value: unknown) => typeof value === 'string') : [];
+      const confirmedPartner = intent !== 'join' || partnerJoinConfirmed(roles, role, hybridMasterService);
+      if (intent === 'join') {
+        try {
+          sessionStorage.removeItem('traksos.masterSpecialties');
+          if (confirmedPartner && requiresJoinSpecialties && roles.includes('master')) {
+            sessionStorage.setItem('traksos.masterSpecialties', JSON.stringify(specialties));
+          }
+        } catch { /* private browsing */ }
       }
-      toast('Вы вошли');
+      toast(confirmedPartner ? 'Вы вошли' : 'Вы вошли, но выбранный кабинет не подтверждён сервером. Открываем доступный кабинет.');
       try { localStorage.removeItem('traksos.ref'); } catch { /* */ }
       // Consume the exact service selection BEFORE publishing the new
       // authenticated identity. React may render protected navigation during
@@ -509,7 +557,6 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       if (notice) return;
       let qr: string | null = null;
       try { qr = sessionStorage.getItem('traksos.qr'); } catch { /* */ }
-      const roles: string[] = r.user?.roles ?? [];
       const customer = roles.includes('client') || roles.includes('driver');
       const selectedDestination = customer ? guestCustomerDestination(pending,pendingChoice) : null;
       // Dual-role admins may choose a preferred workspace on their own device.
@@ -518,9 +565,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       const isAdminMaster = roles.includes('admin') && roles.includes('master');
       location.hash = qr ? '#/qr/' + qr
         : selectedDestination && intent !== 'join' ? selectedDestination
-        : intent === 'join' && role === 'insurer' ? '#/insurance'
-        : intent === 'join' && role === 'service' ? '#/as/service'
-        : intent === 'join' ? '#/work/profile'
+        : intent === 'join' ? (confirmedPartner ? partnerJoinDestination(roles, role) ?? homeFor(roles, 'login') : homeFor(roles, 'login'))
         : isAdminMaster && preferredMode === 'performer' ? '#/as/performer'
         : homeFor(roles, intent ?? 'login');
   }
@@ -817,16 +862,21 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             {customerType === 'driver' && <span className="note">После входа владелец сможет привязать вас к своей машине по приглашению или QR-коду.</span>}
           </div>}
           {intent === 'join' && <div className="stack">
-            <div className="guest-partner-roles">
+            <span className="label" id="join-role-heading">Кем вы хотите работать?</span>
+            <span className="note">Если вы уже получали код и открыли форму заново, выберите кабинет и запросите код повторно. Пароль и SMS-код не сохраняются.</span>
+            <div className="guest-partner-roles" role="group" aria-labelledby="join-role-heading" tabIndex={-1} ref={joinRoleGroupRef}
+              aria-describedby={joinFieldError === 'role' ? 'join-role-error' : undefined}>
             {JOIN_ROLES.map((r) => (
               <button key={r.id} type="button" className={'opt guest-partner-role guest-partner-role-' + r.id} aria-pressed={role === r.id}
                 aria-label={r.name} aria-describedby={'join-role-hint-' + r.id}
-                onClick={() => setRole(r.id)}>
+                disabled={busy} onClick={() => selectJoinRole(r.id)}>
                 <span className="guest-partner-role-label"><TrakServiceIcon kind={r.id}/><b>{r.name}</b></span>
                 <small id={'join-role-hint-' + r.id}>{r.hint}</small>
               </button>
             ))}
             </div>
+            {joinFieldError === 'role' && <span id="join-role-error" role="alert" className="note">Выберите, кем хотите работать с TrakSOS.</span>}
+            {role === 'insurer' && <span className="note">Страховые агенты подключаются по отдельным правилам. Доступность регистрации проверяется сервером. Если подключение недоступно, обратитесь в поддержку TrakSOS.</span>}
             <div className={'guest-partner-mobile-preview partner-art-'+partnerShowcaseKey}
               role="img" aria-label={partnerShowcase.imageLabel}>
               <div className="guest-partner-mobile-preview-copy">
@@ -834,35 +884,35 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
               </div>
             </div>
             {(role === 'master' || role === 'service') && <label className="agree guest-partner-hybrid">
-              <input type="checkbox" checked={hybridMasterService} onChange={event=>setHybridMasterService(event.target.checked)}/>
+              <input type="checkbox" checked={hybridMasterService} disabled={busy} onChange={event=>{setHybridMasterService(event.target.checked);setAgree(false);setJoinFieldError(null);setCodeError('');}}/>
               <span><b>Работаю и выездным мастером, и в своей СТО</b> — открыть оба кабинета, профиль работ и режим работы каждого отдельно</span>
             </label>}
-            {(role === 'master' || (role === 'service' && hybridMasterService)) && <details className="guest-master-specialties" open={specialtiesOpen}>
+            {requiresJoinSpecialties && <details className="guest-master-specialties" ref={joinSpecialtiesRef} open={specialtiesOpen}
+              aria-describedby={joinFieldError === 'specialties' ? 'join-specialties-error' : undefined}>
               <summary onClick={event => { event.preventDefault(); setSpecialtiesOpen(v => !v); }}>
                 Специализации выездного мастера · выбрано: {specialties.length} <span aria-hidden="true">⌄</span>
               </summary>
               <span className="label">Можно выбрать несколько вариантов</span>
+              {joinFieldError === 'specialties' && <span id="join-specialties-error" role="alert" className="note">Выберите хотя бы одну специализацию мастера.</span>}
               <div className="guest-master-specialties-grid">
                 {MASTER_SPECIALTIES.map(item => <button key={item.id} type="button" className="seg"
                   aria-pressed={specialties.includes(item.id)}
-                  onClick={() => setSpecialties(current => current.includes(item.id)
-                    ? current.filter(id => id !== item.id) : [...current,item.id])}>{item.name}</button>)}
+                  disabled={busy} onClick={() => {setJoinFieldError(null);setSpecialties(current => current.includes(item.id)
+                    ? current.filter(id => id !== item.id) : [...current,item.id]);}}>{item.name}</button>)}
               </div>
             </details>}
           </div>}
           <Field label="Телефон">
-            <input className="field" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => changeAuthPhone(e.target.value)} />
+            <input className="field" type="tel" inputMode="tel" autoComplete="tel" value={phone} disabled={intent === 'join' && busy} onChange={(e) => changeAuthPhone(e.target.value)} />
           </Field>
           {insurerOnly && <div className="card stack" role="alert">
             <b>Для этого номера доступен только страховой кабинет</b>
             <span className="note">Выберите роль «Страховой агент» в разделе «Для партнёров». Другой тип аккаунта на этот номер создать нельзя.</span>
-            <button className="btn" type="button" onClick={() => {
-              setStep('phone'); setRole('insurer'); setIntent('join'); setInsurerOnly(false);
-            }}>Перейти к регистрации страхового агента</button>
+            <button className="btn" type="button" disabled={busy} onClick={switchToInsurer}>Перейти к регистрации страхового агента</button>
           </div>}
           {needAgree && <label className="row note" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ marginTop: 3 }} />
-            <span>{intent === 'activate' ? 'Согласен на ' : <>Согласен с {intent === 'join' ? <a href="#/offer/performer" target="_blank" rel="noreferrer">агентским договором</a> : <a href="#/offer/client" target="_blank" rel="noreferrer">офертой</a>} и на </>}<a href="#/offer/privacy" target="_blank" rel="noreferrer">обработку персональных данных</a></span>
+            <input type="checkbox" checked={agree} disabled={intent === 'join' && busy} onChange={(e) => setAgree(e.target.checked)} style={{ marginTop: 3 }} />
+            <span>{intent === 'activate' ? 'Согласен на ' : <>Согласен с {intent === 'join' ? <a href={partnerJoinOffer(role)} target="_blank" rel="noreferrer">агентским договором</a> : <a href="#/offer/client" target="_blank" rel="noreferrer">офертой</a>} и на </>}<a href="#/offer/privacy" target="_blank" rel="noreferrer">обработку персональных данных</a></span>
           </label>}
           {codeError && <div className="card" role="alert" style={{ borderColor: 'var(--danger, #e25b69)' }}>{codeError}</div>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
@@ -872,6 +922,10 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         </form>
       ) : (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); verify(); }}>
+          {intent === 'join' && <div className="card stack"><b>Выбранный кабинет: {partnerJoinLabel(role, hybridMasterService)}</b>
+            <button type="button" className="btn ghost" disabled={busy} onClick={changeJoinCabinet}>Изменить кабинет</button>
+            <span className="note">При смене кабинета потребуется новый запрос кода и согласие с условиями выбранного кабинета.</span>
+          </div>}
           <Field label={`Код из SMS на ${phone}`} hint={devCode ? `Тестовый режим: код ${devCode}` : undefined}>
             <input className="field" ref={smsCodeRef} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={code}
               aria-invalid={!!codeFieldError} aria-describedby={codeFieldError?'auth-code-field-error':undefined}
@@ -884,7 +938,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           {codeError && <div className="card" role="alert">{codeError}</div>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
           <button className="btn" disabled={busy || code.length < 4 || password.length < 10 || password.length > 128}>{intent === 'reset' ? 'Изменить пароль' : intent === 'activate' ? 'Активировать аккаунт' : 'Зарегистрироваться'}</button>
-          {insurerOnly && <button type="button" className="btn" onClick={() => { setStep('phone'); setCode(''); setRole('insurer'); setIntent('join'); setInsurerOnly(false); }}>Перейти к страховому кабинету</button>}
+          {insurerOnly && <button type="button" className="btn" disabled={busy} onClick={switchToInsurer}>Перейти к страховому кабинету</button>}
           <button type="button" className="btn ghost" disabled={busy || resendSeconds > 0} onClick={sendCode}>{resendSeconds > 0 ? 'Отправить код ещё раз через '+resendSeconds+' с' : 'Отправить код ещё раз'}</button>
           <button type="button" className="btn ghost" onClick={otherAuthNumber}>Другой номер</button>
         </form>
