@@ -42,7 +42,10 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
     get<T>(path).then(data=>{
       if(serial.current!==request||scopeRef.current!==currentScope)return;
       if(data==null || (path.startsWith('/api/insurer/finance')
-          ? !(Array.isArray((data as any).entries)&&Array.isArray((data as any).totals))
+          ? !(Array.isArray((data as any).entries)&&Array.isArray((data as any).totals)&&
+              ((data as any).page===undefined?!path.includes('?page='):
+                (data as any).page===Number(new URLSearchParams(path.split('?')[1]).get('page')??1)&&
+                (data as any).pageSize===200&&typeof (data as any).hasMore==='boolean'&&(data as any).entries.length<=200))
           : path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?') ? !readQueueForPath(data,path)
           : path.startsWith('/api/insurer/inspections/') ? !(typeof data==='object' && (data as any).kind==='inspection' && (data as any).id===decodeURIComponent(path.split('/').at(-1)??'')) : !Array.isArray(data)))
         throw new Error('Некорректный ответ от сервера');
@@ -488,7 +491,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             <button type="button" className="btn ghost small" disabled={financePage===1} onClick={()=>setFinancePage(p=>p-1)}>Предыдущие</button>
             <button type="button" className="btn ghost small" disabled={!financeData.hasMore} onClick={()=>setFinancePage(p=>p+1)}>Более ранние</button>
           </div>
-          {financeData.entries.length===0?<div className="empty">Подтверждённых операций пока нет.</div>:
+          {financeData.entries.length===0?<div className="empty">{financePage===1?'Подтверждённых операций пока нет.':'На этой странице больше нет проводок. Вернитесь к предыдущей.'}</div>:
             financeData.entries.map(entry=><article className="card between" key={entry.id}>
               <div className="stack"><b>{entry.kind==='insurance'?'Страхование':'Техосмотр'} · {entry.entry_type==='accrual'?'Начисление':entry.entry_type==='payout'?'Выплата':'Корректировка'}</b>
                 <small>{fmtTime(entry.created_at)}</small>
