@@ -226,7 +226,18 @@ export function Sos() {
   return <SosForAccount key={me?.id??'guest'} userId={me?.id}/>;
 }
 function SosForAccount({userId}:{userId?:string}) {
-  const [direction, setDirection] = useState<'master' | 'tow' | 'service' | null>(null);
+  type Direction = 'master' | 'tow' | 'service';
+  const [direction, setDirection] = useState<Direction|null>(null);
+  const selectedHeading=useRef<HTMLHeadingElement>(null);
+  const directionButtons=useRef<Partial<Record<Direction,HTMLButtonElement|null>>>({});
+  const returnTo=useRef<Direction|null>(null);
+  useEffect(()=>{
+    if(direction){selectedHeading.current?.focus();return;}
+    if(returnTo.current){
+      directionButtons.current[returnTo.current]?.focus();
+      returnTo.current=null;
+    }
+  },[direction]);
   const options = [
     { id: 'master', name: 'Выездной мастер', icon: '⚡', scene: 'repair', detail: 'Электрик, диагност, пневматика, отопители, шиномонтаж' },
     { id: 'tow', name: 'Эвакуатор', icon: null, scene: 'tow', detail: 'Тягач, прицеп или сцепка — перевозка и подача' },
@@ -251,7 +262,9 @@ function SosForAccount({userId}:{userId?:string}) {
       {!direction ? (
         <section className="client-sos-choices" aria-label="Направление помощи">
           {options.map((item) => (
-            <button key={item.id} type="button" className="client-sos-choice" onClick={() => setDirection(item.id)}>
+            <button key={item.id} type="button" className="client-sos-choice"
+              ref={node=>{directionButtons.current[item.id]=node;}}
+              onClick={() => setDirection(item.id)}>
               <span className="client-sos-choice-icon" aria-hidden="true">{item.icon ?? (
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M2 17v-4h11V8h5l4 5v4h-3m-4 0H8m5-4h9M4 13V7l7-3v5" />
@@ -267,8 +280,9 @@ function SosForAccount({userId}:{userId?:string}) {
       ) : (
         <section className="client-sos-selected">
           <div className="client-sos-selected-header">
-            <div><span className="label">ВЫБРАНО НАПРАВЛЕНИЕ</span><h2>{chosen?.name}</h2></div>
-            <button type="button" className="chip" onClick={() => setDirection(null)}>Изменить</button>
+            <div><span className="label">ВЫБРАНО НАПРАВЛЕНИЕ</span><h2 ref={selectedHeading} tabIndex={-1}>{chosen?.name}</h2></div>
+            <button type="button" className="chip" aria-label="Изменить направление помощи"
+              onClick={() => {returnTo.current=direction; setDirection(null);}}>Изменить</button>
           </div>
           {direction === 'master' ? <>
             <p className="note">Выберите специализацию. Описание поломки можно будет уточнить своими словами.</p>
@@ -283,7 +297,7 @@ function SosForAccount({userId}:{userId?:string}) {
             </div>
           </> : direction === 'tow' ? <>
             <p className="note">Для эвакуации укажете тип машины или сцепки, откуда и куда её везти.</p>
-            <a className="btn" href="#/new/tow?sos=accident">Оформить вызов эвакуатора →</a>
+            <a className="btn" href="#/new/tow?urgent=1">Оформить вызов эвакуатора →</a>
           </> : <>
             <p className="note">В каталоге грузовых СТО выберите подходящий сервис и отправьте запрос на запись.</p>
             <a className="btn" href="#/services">Выбрать СТО →</a>
@@ -499,6 +513,9 @@ export function NewOrder({service}:{service:string}) {
 function NewOrderForAccount({service}:{service:string}) {
   const params = new URLSearchParams(location.hash.split('?')[1] ?? '');
   const sos = SYMPTOMS.find((p) => p.id === params.get('sos'));
+  // An urgent tow is not automatically an accident. Old explicit symptom
+  // links still open their original preset; only the SOS entry is neutral.
+  const isSos = !!sos || (service==='tow' && params.get('urgent')==='1');
   const sym = sos ?? SYMPTOMS.find((p) => p.id === params.get('p'));
   const fromConsult = params.get('from');
   const parallelWith = service === 'tow' ? params.get('parallel') : null;
@@ -667,7 +684,7 @@ function NewOrderForAccount({service}:{service:string}) {
     if(preferredPerformerId&&!selectedPerformer)return;
     if (!methods?.[method] || plannedTime || geoState==='wait'||geoState==='confirm'||(roadside&&!validRoadKm(roadKm))) return;
     const r = await run(() => postOrder( {
-      service, isSos: !!sos, problem: sos?.id, description: description || undefined, address: address || undefined,
+      service, isSos, problem: sos?.id, description: description || undefined, address: address || undefined,
       lat: geo?.lat, lng: geo?.lng, regionId: regionId || undefined, zoneId: zoneId || 'phone',
       tier: service === 'tow' ? undefined : tier, vehicleId: vehicleId || undefined, garageTrailerId:garageTrailerId||undefined,
       ...carBody(vehicleId, car), groupTrip: groupAllowed && group, night: night ?? undefined, paymentMethod: method,
@@ -756,7 +773,7 @@ function NewOrderForAccount({service}:{service:string}) {
   const stageComplete = (id: string) => !missing.some(item => item.id === id);
 
   if (!pricing.data) return <main>
-    <Back to="" />
+    <Back to={isSos?'sos':''} />
     <div className="banner warn">{pricing.error ?? 'Проверяем тарифы и тарифные зоны. Без связи отправка новой заявки недоступна.'}</div>
     {pricing.error&&<button type="button" className="btn ghost small"
       onClick={()=>{void pricing.reload();}}>Повторить проверку тарифа</button>}
@@ -770,10 +787,10 @@ function NewOrderForAccount({service}:{service:string}) {
 
   return (
     <main>
-      <Back to={parallelWith ? `order/${parallelWith}` : continueFrom ? `order/${continueFrom}` : fromConsult ? `order/${fromConsult}` : sos ? 'sos' : ''} />
+      <Back to={parallelWith ? `order/${parallelWith}` : continueFrom ? `order/${continueFrom}` : fromConsult ? `order/${fromConsult}` : isSos ? 'sos' : ''} />
       <div>
         <h1>{sym ? sym.name : s?.name ?? 'Заявка'}</h1>
-        <div className="sub">{sos ? `${s?.name} · срочный вызов` : sym ? s?.name : s?.hint}</div>
+        <div className="sub">{isSos ? `${s?.name} · срочный вызов` : sym ? s?.name : s?.hint}</div>
       </div>
       <SelfOrderWarning me={me} />
       <DriverRules />
