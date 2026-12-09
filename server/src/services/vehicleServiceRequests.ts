@@ -363,7 +363,7 @@ export class VehicleServiceRequests {
              ($3::text='inspection' and roles && '{insurer,inspection_operator}'::text[]))))
       ), scoped as (
         select r.id,r.status,r.kind,r.insurance_stage,r.created_at,
-          case when $2::boolean and $5::text='history' then coalesce((select max(e.changed_at)
+          case when $5::text='history' then coalesce((select max(e.changed_at)
             from vehicle_service_request_events e where e.request_id=r.id and e.status in ('completed','rejected','cancelled')),r.updated_at)
             else r.created_at end as sort_at
           from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
@@ -378,6 +378,7 @@ export class VehicleServiceRequests {
               or coalesce(v.plate,'') ilike '%'||$4||'%'
               or coalesce(v.brand,'') ilike '%'||$4||'%'
               or coalesce(v.model,'') ilike '%'||$4||'%'
+              or concat_ws(' ',nullif(trim(v.brand),''),nullif(trim(v.model),'')) ilike '%'||$4||'%'
               or (not $2::boolean and coalesce(r.comment,'') ilike '%'||$4||'%'))
       ), selected as (
         select id,sort_at from scoped where ($5::text='all' or (status in ('completed','rejected','cancelled'))=($5::text='history'))
@@ -396,7 +397,7 @@ export class VehicleServiceRequests {
         (select count(*)::int from scoped where status='completed') as completed,
         coalesce((select json_object_agg(stage,n) from stage_counts),'{}'::json) as stages,
         coalesce((select json_agg(to_jsonb(p)-'sort_at' order by p.sort_at desc,p.id desc) from (
-          select ${projection},s.sort_at from selected s join vehicle_service_requests r on r.id=s.id
+          select ${projection},s.sort_at,case when $5::text='history' then s.sort_at else null end as closed_at from selected s join vehicle_service_requests r on r.id=s.id
             join vehicles v on v.id=r.vehicle_id
         ) p),'[]'::json) as items`,
       [user.id,staff,kind,search,view,(page-1)*pageSize,group,assignment,partner,needsAction]);
