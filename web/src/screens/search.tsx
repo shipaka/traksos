@@ -22,6 +22,17 @@ const PHRASES = [
 const CONSULT_PHRASES = ['Ищем мастеров на связи', 'Сначала — тем, кто хорошо знает вашу марку', 'Мастера смотрят заявку'];
 const TOW_PHRASES = ['Ищем эвакуаторы рядом', 'Эвакуаторщики смотрят заявку', 'Считаем подачу: сборы + дорога'];
 
+type OfferReview = { id:string; name:string; price:number; hourPrice:number|null; etaMinutes:number };
+function reviewOf(offer:any):OfferReview|null {
+  if(!offer || offer.status!=='active'||typeof offer.id!=='string'||
+    !Number.isSafeInteger(offer.price)||offer.price<0||!Number.isSafeInteger(offer.eta_minutes)||offer.eta_minutes<0||
+    (offer.hour_price!=null&&(!Number.isSafeInteger(offer.hour_price)||offer.hour_price<0)))return null;
+  return {id:offer.id,name:offer.name??'Исполнитель',price:offer.price,
+    hourPrice:offer.hour_price??null,etaMinutes:offer.eta_minutes};
+}
+const sameTerms=(a:OfferReview,b:OfferReview)=>
+  a.id===b.id&&a.price===b.price&&a.hourPrice===b.hourPrice&&a.etaMinutes===b.etaMinutes;
+
 type SearchProps = { d: any; onChosen: () => void };
 export function Search(props: SearchProps) {
   const token = getToken();
@@ -116,22 +127,56 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
     && Number.isFinite(Date.parse(data.until)) ? data.until : null;
   const left = useLeft(deadline);
   const lim = data?.limits ?? d.limits;
+  const [review,setReview]=useState<OfferReview|null>(null);
+  const [reviewError,setReviewError]=useState('');
+  const dialog=useRef<HTMLDialogElement>(null);
+  const trigger=useRef<HTMLButtonElement|null>(null);
+  const heading=useRef<HTMLElement>(null);
+  const reviewOpen=review!==null;
+  const latest=review?reviewOf(offers.find(offer=>offer.id===review.id)):null;
+  const unchanged=!!(review&&latest&&sameTerms(review,latest));
+  const cannotConfirm=busy||verifying||!!loadError||!unchanged||left===0;
+  useLayoutEffect(()=>{
+    const node=dialog.current;
+    if(!reviewOpen||!node)return;
+    const opener=trigger.current;
+    node.showModal();
+    node.querySelector('button')?.focus();
+    const back=(event:Event)=>{
+      event.preventDefault();
+      if(!choosingRef.current)setReview(null);
+    };
+    window.addEventListener('traksos-native-back',back);
+    return ()=>{
+      window.removeEventListener('traksos-native-back',back);
+      if(node.open)node.close();
+      if(currentSession()){
+        if(opener?.isConnected&&!opener.disabled)opener.focus({preventScroll:true});
+        else heading.current?.focus({preventScroll:true});
+      }
+    };
+  },[reviewOpen]);
 
-  async function choose(id: string) {
-    if (!currentSession() || choosingRef.current || busy || requestPending.current || loadError || !offers.some(offer => offer.id === id)) return;
+  async function choose(snapshot: OfferReview) {
+    if (!currentSession() || choosingRef.current || requestPending.current || cannotConfirm || !latest || !sameTerms(snapshot,latest)) return;
     choosingRef.current = true;
+    setReviewError('');
+    const {id,price,hourPrice,etaMinutes}=snapshot;
     try {
       const r = await run(async () => {
         try {
-          const result = await post(`/api/orders/${d.id}/offers/${id}/choose`);
+          const result = await post(`/api/orders/${d.id}/offers/${id}/choose`,{reviewed:{price,hourPrice,etaMinutes}});
           return currentSession() ? result : undefined;
         } catch (error) {
-          if (currentSession()) throw error;
+          if (currentSession()) {
+            setReviewError(error instanceof Error ? error.message : 'Выбор не подтверждён');
+            throw error;
+          }
           return undefined;
         }
       }, null);
       if (!currentSession()) return;
-      if (r) { toast('Исполнитель выбран'); onChosen(); }
+      if (r) { setReview(null); toast('Исполнитель выбран'); onChosen(); }
       else refreshRef.current(); // the offer could have expired remotely
     } finally { choosingRef.current = false; }
   }
@@ -145,7 +190,7 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
         <Radar dots={Math.min(d.search?.candidates ?? 0, 8)} hits={offers.length} />
         {loadError && <div className="and19-search-error" role="alert">Не удалось получить свежие отклики. <button type="button" onClick={() => refreshRef.current()}>Повторить</button><small>{loadError}</small></div>}
         <div className="stack" style={{ gap: 4, textAlign: 'center' }}>
-          <b className="search-title">{loadError ? 'Нет подтверждённых актуальных откликов' : offers.length ? `${offers.length} ${plural(offers.length, 'отклик', 'отклика', 'откликов')}` : phrase}</b>
+          <b className="search-title" tabIndex={-1} ref={heading}>{loadError ? 'Нет подтверждённых актуальных откликов' : offers.length ? `${offers.length} ${plural(offers.length, 'отклик', 'отклика', 'откликов')}` : phrase}</b>
           <span className="note">
             {loadError ? 'Повторите загрузку, чтобы увидеть актуальные предложения.'
               : offers.length
@@ -202,13 +247,42 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
                   {(o.extras?.weekendPct || o.extras?.nightPct || o.extras?.waitRate) && d.service !== 'consult' ? <span className="note">Наценки мастера: {[o.extras.weekendPct && `выходные +${o.extras.weekendPct}%`, o.extras.nightPct && `ночь +${o.extras.nightPct}%`, o.extras.waitRate && `ожидание ${rub(o.extras.waitRate)}/ч`].filter(Boolean).join(' · ')}</span> : null}
                   {o.extras?.prepay === 'always' && <span className="note" style={{ color: 'var(--warn)' }}>Берёт предоплату за работу</span>}
                   {o.car && d.service !== 'consult' && <span className="note">Приедет на: {o.car.brand}{o.car.color ? `, ${o.car.color}` : ''}</span>}
-                  <button className="btn small" style={{ width: '100%' }} disabled={busy || verifying || !!loadError} onClick={() => void choose(o.id)}>Выбрать за {rub(o.price)}</button>
+                  <button type="button" className="btn small" style={{ width: '100%' }}
+                    disabled={busy || verifying || !!loadError || !reviewOf(o)}
+                    onClick={event=>{
+                      if(requestPending.current||!currentSession())return;
+                      const snapshot=reviewOf(o);
+                      if(snapshot){trigger.current=event.currentTarget;setReviewError('');setReview(snapshot);}
+                    }}>Посмотреть условия</button>
                 </div>
               );
             })}
           </div>
         </>
       )}
+      {review && <dialog ref={dialog} className="card" aria-labelledby="review-offer-title"
+        style={{width:440,maxWidth:'calc(100% - 24px)',maxHeight:'calc(100% - 24px)',overflowY:'auto',color:'var(--fg)'}}
+        onCancel={event=>{event.preventDefault();if(!choosingRef.current)setReview(null);}}>
+        <h2 id="review-offer-title">Условия отклика</h2>
+        <b>{review.name}</b>
+        <div className="sum"><span>{d.service==='consult'?'Консультация':isTow?'Перевозка':'Выезд'}</span><b>{rub(review.price)}</b></div>
+        {d.service!=='consult' && <span className="note">Ориентировочная подача: {review.etaMinutes} мин.</span>}
+        {!isTow&&d.service!=='consult'&&<span className="note">{review.hourPrice==null
+          ? 'Почасовая ставка в отклике не указана.'
+          : 'Почасовая ставка: '+rub(review.hourPrice)+'/ч.'} Работы и запчасти согласуются отдельно.</span>}
+        {deadline&&left!==0&&<span className="note">Пока действует автоматический выбор по таймеру. Просмотр условий его не останавливает.</span>}
+        {left===0&&<span role="alert">Время выбора по таймеру истекло. Проверяем состояние заявки.</span>}
+        {reviewError&&<span className="banner warn" role="alert">{reviewError}</span>}
+        {loadError?<div role="alert">Не удалось проверить актуальность отклика.
+          <button type="button" className="btn ghost small" onClick={()=>refreshRef.current()}>Обновить отклик</button>
+        </div>:verifying?<span role="status">Проверяем актуальность отклика…</span>:!latest
+          ?<span role="alert">Этот отклик больше недоступен. Вернитесь к списку.</span>
+          :!unchanged&&<div role="alert">Цена или время подачи изменились.
+          <button type="button" className="btn ghost small" onClick={()=>{setReviewError('');setReview(latest);}}>Посмотреть обновлённые условия</button>
+        </div>}
+        <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(!choosingRef.current)setReview(null);}}>Назад к откликам</button>
+        <button type="button" className="btn small" disabled={cannotConfirm} onClick={()=>void choose(review)}>Подтвердить выбор</button>
+      </dialog>}
     </div>
   );
 }

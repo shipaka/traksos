@@ -15,6 +15,8 @@ import { rub } from '../util.ts';
 import { policyFor, withinStage, type VerifiedRoadEta, type SosSearchStage } from '../domain/progressiveSos.ts';
 import { classifyNoPerformerReason, type NoPerformerReason, type PartnerPresence } from '../domain/noPerformerReason.ts';
 
+type ReviewedOffer = { price:number; hourPrice:number|null; etaMinutes:number };
+
 export class AuctionService {
   constructor(private db: Db, private settings: SettingsService, private notifier: Notifier, private orders: OrdersService,
     private now: () => Date, readonly roadEta?: VerifiedRoadEta) {}
@@ -306,7 +308,7 @@ export class AuctionService {
   }
 
   /** Клиент (или система для SOS) выбирает отклик — исполнитель назначен, цена выезда зафиксирована */
-  async choose(user: AuthUser | null, orderId: string, offerId: string) {
+  async choose(user: AuthUser | null, orderId: string, offerId: string, reviewed?:ReviewedOffer) {
     const all=await this.settings.all();
     const pre = await this.db.one('select o.client_id, o.created_by, o.is_sos, b.performer_id from orders o join bids b on b.order_id=o.id where o.id=$1 and b.id=$2', [orderId, offerId]);
     if (!pre) throw notFound('Отклик не найден');
@@ -356,8 +358,16 @@ export class AuctionService {
       }
       if (await this.orders.hasUpcomingReservation(q, pre.performer_id))
         throw conflict('performer_reserved', 'У исполнителя есть подтверждённая запись — выберите другого');
-      const f0 = await q.one(`select * from bids where id=$1 and order_id=$2 and status='active'`, [offerId, orderId]);
+      // Bid updates acquire the performer and then order lock in this same
+      // order. Hold the bid row too, so withdrawal cannot race confirmation.
+      if (reviewed && !await q.one(`select id from orders where id=$1 and status='searching' for update`,[orderId]))
+        throw conflict('too_late','Исполнитель уже выбран или поиск завершён');
+      const f0 = await q.one(reviewed
+        ? `select * from bids where id=$1 and order_id=$2 and status='active' for update`
+        : `select * from bids where id=$1 and order_id=$2 and status='active'`, [offerId, orderId]);
       if (!f0) throw conflict('offer_gone', 'Этот отклик уже недоступен');
+      if(reviewed && (f0.price!==reviewed.price || f0.hour_price!==reviewed.hourPrice || f0.eta_minutes!==reviewed.etaMinutes))
+        throw conflict('offer_terms_changed','Условия отклика изменились. Проверьте цену и время подачи заново.');
       const upd = await q.one(
         `update orders set status='accepted', performer_id=$2, accepted_at=$3, call_out_amount=$4,
             estimate = jsonb_set(estimate, '{hour}', coalesce(to_jsonb($5::int), estimate->'hour'))
