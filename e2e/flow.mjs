@@ -494,6 +494,7 @@ await a.locator('.compose button').click();
 await k.getByText('Сейчас проверим').waitFor({ timeout: 10000 });
 await shot(k, '17-client-support');
 await a.getByRole('button', { name: 'Закрыть обращение' }).click();
+await a.getByRole('group',{name:'Подтверждение закрытия'}).getByRole('button',{name:'Подтвердить закрытие'}).click();
 await k.getByText(/Поддержка закрыла обращение/).waitFor({ timeout: 10000 });
 await a.goto(BASE + '/#/admin/section/stats');
 await a.getByRole('heading', { name: 'Статистика', exact: true }).waitFor();
