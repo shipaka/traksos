@@ -81,6 +81,7 @@ try{
  await choose.click();
  await reads(5);
  await event('order');await reads(6);
+ await dialog.getByText('Проверяем актуальность отклика…',{exact:true}).waitFor();
  assert.equal(await confirm.isDisabled(),true);
  await resolve(5,[{...offer,price:650000}]);
  await dialog.getByRole('button',{name:'Посмотреть обновлённые условия'}).waitFor();
