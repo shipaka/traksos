@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 
 const stubs={
   '../api.ts':`
+    export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
     export function get(path){
       const m=window.__techMock;
       m.calls.push({method:'GET',path});
