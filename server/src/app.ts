@@ -1445,10 +1445,12 @@ export function createApp(d: Deps) {
   r.get('/api/admin/vehicle-service-requests', ['admin'], (c: AuthedCtx) => vehicleRequests.queue(c.user));
   r.get('/api/admin/vehicle-service-requests/page', ['admin'], (c: AuthedCtx) => {
     const b=parse(z.object({kind:z.enum(['insurance','inspection']).optional(),view:z.enum(['active','history','all']).default('active'),
-      page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default(''),
+      assignment:z.enum(['all','assigned','unassigned']).default('all'),partner:z.string().uuid().optional(),needsAction:z.enum(['yes','no']).default('no')}),
       {kind:c.query.get('kind')??undefined,view:c.query.get('view')??undefined,
-        page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
-    return vehicleRequests.adminPage(c.user,b.kind??null,b.view,b.page,b.q);
+        page:c.query.get('page')??undefined,q:c.query.get('q')??undefined,assignment:c.query.get('assignment')??undefined,
+        partner:c.query.get('partner')??undefined,needsAction:c.query.get('needsAction')??undefined});
+    return vehicleRequests.adminPage(c.user,b.kind??null,b.view,b.page,b.q,b.assignment,b.partner??null,b.needsAction==='yes');
   });
   r.patch('/api/admin/vehicle-service-requests/:id', staff, async (c: AuthedCtx) => {
     const b = parse(z.object({ status: vehicleRequestStatus, note: z.string().max(2000).optional(), policyExpiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }), c.body);
