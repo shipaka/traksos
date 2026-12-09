@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { parseMiniReferenceSnapshot, parseMiniResearchExport, MINI_REFERENCE_MAX_BYTES, MINI_RESEARCH_EXPORT_MAX_BYTES, createMiniReferenceIndex } from '../src/domain/miniReferenceSnapshot.ts';
+import { parseMiniReferenceSnapshot, parseMiniResearchExport, MINI_REFERENCE_MAX_BYTES, MINI_RESEARCH_EXPORT_MAX_BYTES, createMiniReferenceIndex, partitionMiniResearchExport } from '../src/domain/miniReferenceSnapshot.ts';
 
 const row={family:'auxiliary:CARRIER_ADVANCE_REV_D',format:'display_alarm',code:'00068',
   description:'Пример "A" \\ путь\nстрока',source:'https://example.com/ref',scope:'Только пример'};
@@ -111,4 +111,17 @@ test('expanded local research export remains separate from signed package limit'
   padded.fill(0x20);v1.copy(padded);
   assert.throws(()=>parseMiniResearchExport(padded),/schema 1 payload size/);
   assert.throws(()=>parseMiniResearchExport(Buffer.alloc(MINI_RESEARCH_EXPORT_MAX_BYTES+1)),/payload size/);
+});
+
+test('research partitions preserve every exact row and enforce runtime byte limit',()=>{
+  const bytes=encode([{...row,repair},{...other,repair:null}],{schema:2});
+  const limit=Math.max(encode([{...row,repair}],{schema:2}).length,encode([{...other,repair:null}],{schema:2}).length);
+  const result=partitionMiniResearchExport(bytes,undefined,limit);
+  assert.equal(result.chunks.length,2);
+  assert.equal(result.rowCount,2);
+  assert.equal(result.sourceSha256,createHash('sha256').update(bytes).digest('hex'));
+  assert.ok(result.chunks.every(chunk=>chunk.length<=limit));
+  assert.deepEqual(result.chunks.flatMap(chunk=>parseMiniReferenceSnapshot(chunk).rows),parseMiniResearchExport(bytes).rows);
+  assert.throws(()=>partitionMiniResearchExport(bytes,undefined,10),/row exceeds/);
+  assert.throws(()=>partitionMiniResearchExport(bytes,'0'.repeat(64)),/checksum/);
 });
