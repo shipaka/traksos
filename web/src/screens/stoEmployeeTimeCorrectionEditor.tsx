@@ -1,5 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {get,getToken,post} from '../api.ts';
+import {inspectStoCorrectionDraft,stoReadFailure} from './stoEmployeeTimePresentation20261209.ts';
 import {decodeStoTimeView,formatStoClosedTime,isStoTimeViewFresh,stoTimeQuery,STO_TIME_VIEW_MAX_AGE_MS} from './stoEmployeeTimeView.ts';
 import {StoTimeCommandCoordinator,sameStoTimeContext,type StoTimeCommandContext,type StoTimeSnapshot} from './stoEmployeeTimeCommand.ts';
 import {decodeStoCorrectionBasis,makeStoCorrectionCommand,stoCorrectionDraft,
@@ -28,7 +29,7 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
   const [basis,setBasis]=useState<StoCorrectionSnapshot|null>(null);
   const [draft,setDraft]=useState<StoCorrectionDraftRow[]>([]);
   const [reason,setReason]=useState(''),[confirmed,setConfirmed]=useState(false);
-  const [status,setStatus]=useState<'idle'|'loading'|'unavailable'>('idle');
+  const [status,setStatus]=useState<'idle'|'loading'|'unavailable'|'denied'|'stale'>('idle');
   const recovering=useRef(false),[busy,setBusy]=useState(false),[recoveryResult,setRecoveryResult]=useState<StoDurableRecoveryResult|null>(null);
   const generation=useRef(0),mounted=useRef(false),loading=useRef(false);
   const latest=useRef(p);
@@ -67,12 +68,12 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
       if(!summary||!isStoTimeViewFresh(summary.receivedAt,performance.now())||
          value.revision!==summary.value.revision||value.recordedClosedMs!==summary.value.recordedClosedMs||
          value.finishedAtMs!==summary.value.finishedAtMs||value.corrections!==summary.value.corrections)
-        throw Error('refresh booking first');
+        {setStatus('stale');return;}
       const receivedAt=performance.now();
       setBasis({value,receivedAt});setDraft(stoCorrectionDraft(value));setStatus('idle');
       timer.current=setTimeout(clear,Math.max(0,Math.min(STO_TIME_VIEW_MAX_AGE_MS,
         summary.receivedAt+STO_TIME_VIEW_MAX_AGE_MS-receivedAt)));
-    }catch{if(generation.current===request&&current(p,bearer))setStatus('unavailable');}
+    }catch(error){if(generation.current===request&&current(p,bearer))setStatus(stoReadFailure(error)==='denied'?'denied':'unavailable');}
     finally{if(generation.current===request){loading.current=false;if(!current(p,bearer))clear();}}
   }
   async function send(){
@@ -107,7 +108,7 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
   const recoveryButton=<><button className="btn ghost small" type="button" disabled={busy}
     onClick={recover}>{busy?'Проверяем…':'Проверить незавершённое исправление'}</button>
     {recoveryResult&&<span className="note" role="status">{{
-      empty:'Сохранённой операции нет.',unconfirmed:'Результат не подтверждён. Повторная отправка заблокирована.',
+      empty:'Сохранённой операции по данной заявке и сотруднику нет.',unconfirmed:'Результат не подтверждён. Повторная отправка заблокирована.',
       confirmed:'Исправление подтверждено. Обновите состояние.',blocked:'Восстановление недоступно. Операция не сброшена.'
     }[recoveryResult]}</span>}</>;
   if(!allowed(p))return null;
@@ -121,35 +122,45 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
   }
   if(!p.snapshot||p.snapshot.value.state!=='finished'||!isStoTimeViewFresh(p.snapshot.receivedAt,performance.now()))return recoveryButton;
   const usable=basis&&basis.value.revision===p.snapshot.value.revision&&isStoTimeViewFresh(basis.receivedAt,performance.now());
-  let preview:number|null=null,valid=false;
+  const inspection=usable?inspectStoCorrectionDraft(basis.value,draft):null;
+  const preview=inspection?.totalMs??null;
+  let valid=false;
   if(usable){
     try{
-      const command=makeStoCorrectionCommand(p.context,basis,performance.now(),draft,reason,confirmed,
+      makeStoCorrectionCommand(p.context,basis,performance.now(),draft,reason,confirmed,
         '00000000-0000-4000-8000-000000000001');
-      preview=command.intervals.reduce((n,i)=>n+i.endMs-i.startMs,0);valid=true;
+      valid=true;
     }catch{/* Invalid draft is not a command. */}
   }
   function change(rows:StoCorrectionDraftRow[]){setDraft(rows);setConfirmed(false);}
   return <section className="stack" aria-label="Исправление рабочего времени">
     <b>Корректировка завершённой работы</b>
     {!usable?<><button className="btn ghost small" type="button" disabled={busy||status==='loading'||p.snapshot.value.revision>=10000}
-      onClick={load}>{status==='loading'?'Загрузка…':'Загрузить интервалы'}</button>
-      {status==='unavailable'&&<span role="alert" className="note">Интервалы недоступны. Обновите состояние заявки.</span>}</>:
+      onClick={load}>{status==='loading'?'Загрузка…':status==='unavailable'?'Повторить загрузку интервалов':'Загрузить интервалы'}</button>
+      {status==='unavailable'&&<span role="alert" className="note">Не удалось прочитать интервалы. Повторите загрузку при актуальном снимке.</span>}
+      {status==='denied'&&<span role="alert" className="note">Доступ к интервалам не подтверждён. Данные скрыты.</span>}
+      {status==='stale'&&<span role="alert" className="note">Состояние изменилось. Обновите заявку перед чтением интервалов.</span>}</>:
       <>
         <span>Исходное время: {formatStoClosedTime(basis.value.recordedClosedMs)}</span>
-        <span className="note">Все даты в UTC, формат YYYY-MM-DDTHH:mm:ss.SSSZ. Интервалы должны идти по порядку, без пересечений.</span>
+        <span className="note">Все даты в UTC, например 2026-12-09T08:30:00.000Z. Интервалы должны идти по порядку, без пересечений.</span>
+        <span className="note">Допустимые границы: {new Date(basis.value.allowedFromMs).toISOString()} — {new Date(basis.value.finishedAtMs).toISOString()} (UTC).</span>
         {draft.map((row,i)=><div className="stack" key={i}>
-          <label>Начало {i+1}<input value={row.start} onChange={e=>change(draft.map((v,j)=>j===i?{...v,start:e.target.value}:v))}/></label>
-          <label>Конец {i+1}<input value={row.end} onChange={e=>change(draft.map((v,j)=>j===i?{...v,end:e.target.value}:v))}/></label>
+          <label>Начало {i+1}<input aria-invalid={!!inspection?.errors[i]?.start} aria-describedby={inspection?.errors[i]?.start?'sto-start-error-'+i:undefined} value={row.start} onChange={e=>change(draft.map((v,j)=>j===i?{...v,start:e.target.value}:v))}/></label>
+          {inspection?.errors[i]?.start&&<span className="note" id={'sto-start-error-'+i}>{inspection.errors[i].start}</span>}
+          <label>Конец {i+1}<input aria-invalid={!!inspection?.errors[i]?.end} aria-describedby={inspection?.errors[i]?.end?'sto-end-error-'+i:undefined} value={row.end} onChange={e=>change(draft.map((v,j)=>j===i?{...v,end:e.target.value}:v))}/></label>
+          {inspection?.errors[i]?.end&&<span className="note" id={'sto-end-error-'+i}>{inspection.errors[i].end}</span>}
           <button className="btn ghost small" type="button" onClick={()=>change(draft.filter((_,j)=>j!==i))}>Удалить интервал</button>
         </div>)}
         <button className="btn ghost small" type="button" disabled={draft.length>=256}
           onClick={()=>change([...draft,{start:'',end:''}])}>Добавить интервал</button>
         <label>Причина исправления<textarea maxLength={1000} value={reason} onChange={e=>{setReason(e.target.value);setConfirmed(false);}}/></label>
+        {preview!==null&&<div className="stack" role="status"><span>Новое время: {formatStoClosedTime(preview)}</span>
+          <span>Разница: {preview>=basis.value.recordedClosedMs?'+':'−'}{formatStoClosedTime(Math.abs(preview-basis.value.recordedClosedMs))}</span>
+          {preview===0&&<b>Внимание: итоговое время будет обнулено.</b>}
+          {inspection?.unchanged&&<span>Интервалы не изменились.</span>}</div>}
         <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
           Подтверждаю полную замену интервалов (пустой список обнуляет время), исходные записи остаются в истории.</label>
-        {preview!==null?<span>Новое время: {formatStoClosedTime(preview)}</span>:
-          <span className="note">Измените интервалы, укажите причину и подтвердите замену.</span>}
+        {!valid&&<span className="note">{preview===null?'Исправьте ошибки интервалов.':inspection?.unchanged?'Для сохранения необходимо изменение интервалов.':!reason.trim()?'Укажите причину исправления.':'Подтвердите замену.'}</span>}
         <button className="btn" type="button" disabled={busy||!valid} onClick={send}>Сохранить исправление</button>
         <button className="btn ghost small" type="button" onClick={clear}>Отменить редактирование</button>
       </>}
