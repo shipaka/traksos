@@ -308,7 +308,7 @@ export class SupportService {
 
   /** Paged read model. Legacy array routes keep their installed-client contract.
    * Count, SLA classification and rows come from the same statement snapshot. */
-  async page(user: AuthUser, staff: boolean, status: 'open' | 'closed', page: number, number: string, overdueOnly: boolean) {
+  async page(user: AuthUser, staff: boolean, status: 'open' | 'closed', page: number, number: string, overdueOnly: boolean, assignment: 'all' | 'mine' | 'unassigned' = 'all', assigneeName = '') {
     if (staff && !isStaff(user)) throw forbidden('Недоступная очередь');
     const size = 30;
     const now = this.now();
@@ -331,7 +331,7 @@ export class SupportService {
           and exists(select 1 from users actor where actor.id=$1 and actor.status='active'
             and actor.deleted_at is null and actor.delete_requested_at is null
             ${staff ? "and actor.admin_preview_until is null and actor.roles && '{admin,moderator}'::text[]" : ''})
-          ${staff ? '' : 'and t.user_id=$1'}
+          ${staff ? "and ($8::text='all' or ($8='mine' and t.assignee_id=$1) or ($8='unassigned' and t.assignee_id is null)) and ($9::text='' or strpos(lower(coalesce(a.name,'')),lower($9::text))>0)" : 'and t.user_id=$1'}
       ), filtered as (
         select * from scoped where not $4::boolean or overdue
       ), page_rows as (
@@ -339,7 +339,7 @@ export class SupportService {
       )
       select (select count(*)::int from filtered) as total,
         coalesce(jsonb_agg(to_jsonb(p) order by ${ordering}),'[]'::jsonb) as rows from page_rows p
-    `,[user.id,status,number,overdueOnly,now,size,(page-1)*size]);
+    `,[user.id,status,number,overdueOnly,now,size,(page-1)*size,...(staff?[assignment,assigneeName]:[])]);
     return {status,page,pageSize:size,total:result?.total??0,items:result?.rows??[],serverNow:now.toISOString()};
   }
 
@@ -350,6 +350,7 @@ export class SupportService {
          from support_messages m left join users u on u.id=m.sender_id where m.ticket_id=$1 order by m.id`, [ticketId]);
     const order = t.order_id ? await this.db.one('select id, number, status, service from orders where id=$1', [t.order_id]) : null;
     const author = isStaff(user) ? await this.db.one('select id, name, phone from users where id=$1', [t.user_id]) : null;
+    const assignee = isStaff(user) && t.assignee_id ? await this.db.one('select id, name from users where id=$1', [t.assignee_id]) : null;
     // A moderator may answer a user's ticket but must not receive that user's
     // private ledger entry. The ticket owner and an administrator retain their
     // existing right to inspect the linked operation.
@@ -373,6 +374,7 @@ export class SupportService {
       createdAt: t.created_at, slaDeadlineAt: t.sla_deadline_at,
       firstStaffReplyAt: t.first_staff_reply_at, slaOverdueAt: t.sla_overdue_at,
       order, author, messages, entry,
+      ...(isStaff(user) ? { assignee } : {}),
       ...(t.delivery_number != null ? { delivery: { id: t.delivery_id, number: t.delivery_number } } : {}) };
   }
 

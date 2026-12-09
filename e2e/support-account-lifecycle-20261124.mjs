@@ -8,6 +8,7 @@ const uiStub=`
   import {onEvent} from './web/src/api.ts';
   export const TestContext=createContext({me:null,mode:'client'});
   export const useMe=()=>useContext(TestContext);
+  export const useToast=()=>()=>{};
   export const go=path=>{location.hash='#/'+path;};
   export const Back=({to})=><a href={'#/'+to}>Назад</a>;
   export const Loading=({error})=><div role="status">{error||'Загружаю…'}</div>;
@@ -99,7 +100,7 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
 const ticket=(text,status='open')=>({
   id:'ticket-1',number:45,topic:'Не работает приложение',status,
   createdAt:'2026-11-24T00:00:00Z',order:null,author:null,entry:null,
-  messages:[{id:1,sender_id:'account-A',sender_name:'Клиент',from_staff:false,body:text}],
+  messages:[{id:1,sender_id:'account-A',sender_name:'Клиент',from_staff:false,body:text,created_at:'2026-11-24T00:01:00Z'}],
 });
 const browser=await chromium.launch();
 try{
@@ -135,6 +136,8 @@ try{
   await wait('GET',thread,3);
   await finish('GET',thread,2,'resolve',ticket('PRIVATE-ACCOUNT-B'));
   await page.getByText('PRIVATE-ACCOUNT-B').waitFor();
+  assert(await page.locator('time[datetime="2026-11-24T00:01:00Z"]').count()===1,'Missing message timestamp');
+  assert(await page.getByRole('button',{name:'Отправить сообщение'}).count()===1,'Unnamed send action');
   assert((await page.evaluate(()=>window.__supportMock.listeners.length))===1,
     'A support thread must have exactly one real-time subscription');
   await page.evaluate(()=>window.__emitSupport({type:'support',ticketId:'ticket-1'}));
@@ -157,6 +160,8 @@ try{
   await page.waitForTimeout(30);
   assert(await compose.inputValue()==='Message from B','Failed POST discarded user draft');
   assert(await counts('POST',postPath)===1,'Failed POST was silently retried');
+  await page.getByRole('button',{name:'Сверить переписку'}).waitFor();
+  assert(await page.getByRole('button',{name:'Отправить сообщение'}).isDisabled(),'Uncertain message can be retried without review');
 
   await page.evaluate(()=>window.__setSupportMe({id:'account-C',roles:['client']}));
   await wait('GET',thread,5);
@@ -164,9 +169,9 @@ try{
   await page.getByText('PRIVATE-ACCOUNT-C').waitFor();
   assert(await compose.inputValue()==='', 'Draft from B leaked into account C');
   const closing=page.getByRole('button',{name:'Вопрос решён — закрыть'});
-  await closing.evaluate(button=>{
-    button.click();button.click();
-  });
+  await closing.click();
+  assert(await counts('POST','/api/support/ticket-1/close')===0,'Close confirmation performed a write');
+  await page.getByRole('button',{name:'Подтвердить закрытие'}).evaluate(button=>{button.click();button.click();});
   const closePath='/api/support/ticket-1/close';
   await wait('POST',closePath,1);
   assert(await counts('POST',closePath)===1,'Double close made duplicate POST calls');
@@ -229,7 +234,7 @@ try{
   await page.getByText('Найдено: 206 · страница 1 из 7',{exact:true}).waitFor();
   await page.getByText('Просрочено',{exact:true}).waitFor();
   await page.getByText('Первый ответ: ожидание 2 ч 30 мин',{exact:true}).waitFor();
-  await page.getByRole('checkbox',{name:'Только просроченные'}).check();
+  await page.getByRole('checkbox',{name:'Просрочен первый ответ'}).check();
   const duePath=supportPagePath(true,'open',1,'',true);
   await wait('GET',duePath,1);
   await finish('GET',duePath,0,'resolve',supportPage('open',1,1,[overdueRow]));
@@ -241,7 +246,10 @@ try{
   await page.getByRole('button',{name:'Следующая страница'}).click();
   const secondClosed=supportPagePath(true,'closed',2);
   await wait('GET',secondClosed,1);
-  await page.getByRole('searchbox',{name:'Номер обращения, заявки или доставки'}).fill('12');
+  const numberSearch=page.getByRole('searchbox',{name:'Номер обращения, заявки или доставки'});
+  await numberSearch.fill('№1234567890');
+  assert(await numberSearch.inputValue()==='1234567890','Number prefix truncated a digit');
+  await numberSearch.fill('12');
   await page.getByRole('button',{name:'Найти',exact:true}).click();
   const searchClosed=supportPagePath(true,'closed',1,'12');
   await wait('GET',searchClosed,1);
@@ -263,26 +271,31 @@ try{
   // New support request text must not cross identities.
   await page.evaluate(()=>window.__setSupportView('new'));
   await wait('GET','/api/support/topics',1);
-  await finish('GET','/api/support/topics',0,'resolve',['Другое']);
+  await finish('GET','/api/support/topics',0,'resolve',[]);
+  await page.getByText('Доступных тем обращения пока нет. Попробуйте обновить список.').waitFor();
+  assert(await page.getByRole('button',{name:'Отправить',exact:true}).isDisabled(),'Empty topics allow submission');
+  await page.getByRole('button',{name:'Повторить загрузку тем'}).click();
+  await wait('GET','/api/support/topics',2);
+  await finish('GET','/api/support/topics',1,'resolve',['Другое']);
   await page.getByRole('button',{name:'Другое'}).click();
   await page.getByRole('textbox',{name:'Описание проблемы'}).fill('Private moderator draft');
   await page.evaluate(()=>window.__setSupportMe({id:'moderator-B',roles:['moderator']}));
-  await wait('GET','/api/support/topics',2);
+  await wait('GET','/api/support/topics',3);
   assert(await page.getByRole('textbox',{name:'Описание проблемы'}).inputValue()==='',
     "A previous user's new-ticket draft survived account switch");
-  await finish('GET','/api/support/topics',1,'resolve',['Другое']);
+  await finish('GET','/api/support/topics',2,'resolve',['Другое']);
   await page.getByRole('button',{name:'Другое'}).click();
   await page.getByRole('textbox',{name:'Описание проблемы'}).fill('Late support request by B');
   await page.getByRole('button',{name:'Отправить'}).click();
   await wait('POST','/api/support',1);
   const originalHash=await page.evaluate(()=>location.hash);
   await page.evaluate(()=>window.__setSupportMe({id:'moderator-C',roles:['moderator']}));
-  await wait('GET','/api/support/topics',3);
+  await wait('GET','/api/support/topics',4);
   await finish('POST','/api/support',0,'resolve',{id:'foreign-support-ticket'});
   await page.waitForTimeout(40);
   assert(await page.evaluate(()=>location.hash)===originalHash,
     'Late previous-account ticket creation redirected the new user');
-  await finish('GET','/api/support/topics',2,'resolve',['Другое']);
+  await finish('GET','/api/support/topics',3,'resolve',['Другое']);
 
   // Standalone technical reports: unknown capability must never silently fall back.
   const capability='/api/support/technical-capability', technicalPath='/api/support/technical-report';
@@ -290,9 +303,9 @@ try{
   const reportText=page.getByRole('textbox',{name:'Описание проблемы'});
   const send=page.getByRole('button',{name:'Отправить',exact:true});
   await page.evaluate(()=>{window.__setSupportMode('client');window.__setSupportMe({id:'technical-A',roles:['client']});});
-  await wait('GET','/api/support/topics',4);
+  await wait('GET','/api/support/topics',5);
   await wait('GET',capability,4);
-  await finish('GET','/api/support/topics',3,'resolve',['Не работает приложение']);
+  await finish('GET','/api/support/topics',4,'resolve',['Не работает приложение']);
   await topicButton.click();await reportText.fill('Synthetic technical issue');
   assert(await send.isDisabled(),'Unknown capability permits unsafe fallback');
   await finish('GET',capability,3,'reject','offline');
@@ -314,11 +327,11 @@ try{
   assert(JSON.stringify(first)===JSON.stringify(second),'Retry changed the report key or text');
   const beforeSwitch=await page.evaluate(()=>location.hash);
   await page.evaluate(()=>window.__setSupportMe({id:'technical-B',roles:['client']}));
-  await wait('GET','/api/support/topics',5);await wait('GET',capability,6);
+  await wait('GET','/api/support/topics',6);await wait('GET',capability,6);
   await finish('POST',technicalPath,1,'resolve',{id:'12345678-1234-4234-8234-123456789012'});
   assert(await reportText.inputValue()==='', 'Technical draft leaked to another account');
   assert(await page.evaluate(()=>location.hash)===beforeSwitch,'Stale technical retry navigated another account');
-  await finish('GET','/api/support/topics',4,'resolve',['Не работает приложение']);
+  await finish('GET','/api/support/topics',5,'resolve',['Не работает приложение']);
   await finish('GET',capability,5,'resolve',{enabled:false});
   await topicButton.click();await reportText.fill('Legacy technical issue');await send.click();
   await wait('POST','/api/support',2);
@@ -396,8 +409,8 @@ try{
     window.__setSupportMode('courier');window.__setSupportView('new');
   },deliveryId);
   await wait('GET',deliveryPath,1);
-  await wait('GET','/api/support/topics',6);
-  await finish('GET','/api/support/topics',5,'resolve',['Проблема с доставкой','Другое']);
+  await wait('GET','/api/support/topics',7);
+  await finish('GET','/api/support/topics',6,'resolve',['Проблема с доставкой','Другое']);
   const deliveryTopic=page.getByRole('button',{name:'Проблема с доставкой',exact:true});
   await deliveryTopic.waitFor();
   assert(await deliveryTopic.getAttribute('aria-pressed')==='true','Delivery topic not preselected');

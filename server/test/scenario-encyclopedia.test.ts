@@ -424,8 +424,14 @@ test('support queue course prioritizes the nearest first-response deadline for s
   assert.equal(allowedScenario('owner','admin-escalation'),null);
   const step=course.steps.find(s=>s.situation.includes('много новых обращений'));
   assert.ok(step);
-  assert.match(step.why,/по ближайшему сроку до ограничения в 200 записей/);
+  assert.match(step.why,/по ближайшему сроку/);
+  assert.match(step.why,/Без ответственного/);
+  assert.match(step.why,/до выдачи страниц по 30 записей/);
   assert.match(step.why,/даже если просрочка ещё не отмечена/);
   assert.equal(step.choices[0].recommended,true);
   assert.match(step.choices[0].feedback,/не меняет правила эскалации/);
+  const close=course.steps.find(s=>s.situation.includes('Администратор открыл просроченный случай'));
+  assert.ok(close);
+  assert.match(close.choices[0].feedback,/Фильтр не назначает сотрудника/);
+  assert.match(close.choices[0].feedback,/сначала проверьте состояние обращения/);
 });

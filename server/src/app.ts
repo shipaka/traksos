@@ -777,10 +777,13 @@ export function createApp(d: Deps) {
     const p=parse(z.object({status:z.enum(['open','closed']).default('open'),
       page:z.coerce.number().int().min(1).max(1000000).default(1),
       q:z.string().regex(/^\d{0,10}$/).default(''),
-      overdue:z.enum(['0','1']).default('0')}),
+      overdue:z.enum(['0','1']).default('0'),
+      assignment:z.enum(['all','mine','unassigned']).default('all'),
+      assigneeName:z.string().trim().max(120).default('')}),
       {status:c.query.get('status')??undefined,page:c.query.get('page')??undefined,
-       q:c.query.get('q')??undefined,overdue:c.query.get('overdue')??undefined});
-    return support.page(c.user,true,p.status,p.page,p.q,p.overdue==='1');
+       q:c.query.get('q')??undefined,overdue:c.query.get('overdue')??undefined,
+       assignment:c.query.get('assignment')??undefined,assigneeName:c.query.get('assigneeName')??undefined});
+    return support.page(c.user,true,p.status,p.page,p.q,p.overdue==='1',p.assignment,p.assigneeName);
   });
   r.get('/api/me/referral', true, (c: AuthedCtx) => {
     const invitedPage = parse(z.coerce.number().int().min(0).max(100000), c.query.get('invitedPage') ?? '0');
