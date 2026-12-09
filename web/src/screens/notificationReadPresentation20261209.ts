@@ -1,7 +1,7 @@
 // Presentation only: the destination's normal server ACL remains authoritative.
 export type HistoryNotice = {
   id:number; title?:string; body:string; kind:string; created_at:string; read_at:string|null;
-  data?:{orderId?:string;ticketId?:string;claimId?:string;caseId?:string;handoffId?:string};
+  data?:{orderId?:string;ticketId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string};
 };
 const safeId=(value:unknown):value is string=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(value);
 export function additionalNoticeDestination(n:HistoryNotice,roles:readonly string[]):{path:string|null;unavailable?:string}{

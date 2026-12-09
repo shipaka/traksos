@@ -279,6 +279,21 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
   reloadJobs?: () => void; todayCount?: number; pendingReview?: number; reviewOnly?:boolean; accountRating?:OwnRating|null;
 }) {
   const tow = performer.kind === 'tow';
+  const [notificationStatus,setNotificationStatus]=useState(()=>native.isApp?native.notificationStatus():'unknown');
+  useEffect(()=>{
+    if(!native.isApp||reviewOnly)return;
+    const refresh=()=>setNotificationStatus(native.notificationStatus());
+    const changed=(event:Event)=>{if((event as CustomEvent).detail?.name==='notificationStatus')refresh()};
+    refresh();
+    window.addEventListener('focus',refresh);
+    window.addEventListener('traksos-native',changed);
+    document.addEventListener('visibilitychange',refresh);
+    return ()=>{
+      window.removeEventListener('focus',refresh);
+      window.removeEventListener('traksos-native',changed);
+      document.removeEventListener('visibilitychange',refresh);
+    };
+  },[online,reviewOnly]);
   const current=active[0];
   const { busy: stageBusy, run: runStage } = useAction();
   const stepForStatus: Record<string, {action:'depart'|'arrive'|'start_work';label:string}> = {
@@ -305,6 +320,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <a className="note" href="#/work/me/schedule">Настройки графика →</a>
       </div> : <PcPerformerAvailability mobile onChanged={reloadAuctions}/>}
     </div>
+    {native.isApp&&!reviewOnly&&online&&notificationStatus!=='enabled'&&<section className="and19-panel" role="status">
+      <strong>Уведомления о заявках</strong>
+      <p>{notificationStatus==='permission'?'Не выдано разрешение на уведомления.':notificationStatus==='disabled'?'Уведомления приложения отключены.':notificationStatus==='channel'?'Канал входящих вызовов отключён.':'Не удалось проверить разрешения уведомлений.'} Проверьте системные настройки, иначе можно пропустить заявку.</p>
+      <button type="button" className="btn secondary" onClick={()=>native.openNotificationSettings()}>Настройки уведомлений</button>
+    </section>}
     <div className="and19-cover"><h1>Рабочий стол</h1></div>
     {active.length ? <section className="and19-panel and19-main-order">
       <div className="and19-order-open">
@@ -348,7 +368,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
     </section> : <section className="and19-panel and19-empty">
       <strong>{online ? 'Ожидаем подходящую заявку' : 'Вы не на линии'}</strong>
       <ApprovedEmptyScene kind="shift" />
-      <p>{online ? 'Когда заявка поступит, вы получите входящий вызов. Приложение не нужно держать открытым.' : 'Включите статус «На линии», чтобы получать заявки. При необходимости настройте график.'}</p>
+      <p>{online ? 'При доступных уведомлениях приложение может сообщить о новой заявке, даже когда оно не открыто.' : 'Включите статус «На линии», чтобы получать заявки. При необходимости настройте график.'}</p>
       <a href="#/work/filter" className="and19-link">Настройки заявок ›</a>
     </section>}
     <div className="and19-metrics">

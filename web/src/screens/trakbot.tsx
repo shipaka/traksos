@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { get, post, del } from '../api.ts';
 import { Back, useMe } from '../ui.tsx';
+import { prepareTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
 import { BOT_REACTIONS, botReactionFor, TrakBotMascot, TrakBotReactionGallery } from '../trakbotMascot.tsx';
 
 interface BotMessage { id: string; role: 'user'|'bot'; body: string; created_at: string; action_path?: string|null; action_label?: string|null; }
@@ -16,8 +17,8 @@ interface CodeRecord {
 const initialGreeting = 'Здорово! Что с машиной? Напиши код ошибки или просто расскажи, что происходит. По порядку разберёмся.';
 
 /** Only real bot messages receive the technician character; other chats stay untouched. */
-function BotBubble({ message, newest = false, onNavigate, canConsult = false, canUseTech = false, canUseFieldDocs = false, canUseInsurance = false }: {
-  message: BotMessage; newest?: boolean; onNavigate?: () => void; canConsult?: boolean; canUseTech?: boolean; canUseFieldDocs?: boolean; canUseInsurance?: boolean;
+function BotBubble({ message, newest = false, onNavigate, onConsult, canConsult = false, canUseTech = false, canUseFieldDocs = false, canUseInsurance = false }: {
+  message: BotMessage; newest?: boolean; onNavigate?: () => void; onConsult?: () => void; canConsult?: boolean; canUseTech?: boolean; canUseFieldDocs?: boolean; canUseInsurance?: boolean;
 }) {
   const reaction = botReactionFor(message.body);
   const label = BOT_REACTIONS.find((entry) => entry.id === reaction)?.label || 'Помогу разобраться';
@@ -34,7 +35,11 @@ function BotBubble({ message, newest = false, onNavigate, canConsult = false, ca
           (message.action_path === '/tech/codes' && canUseTech) ||
           (message.action_path === '/work/docs' && canUseFieldDocs) ||
           (message.action_path === '/insurance/requests' && canUseInsurance)) &&
-          <a className="btn ghost small trakbot-direction" href={'#' + message.action_path} onClick={onNavigate}>
+          <a className="btn ghost small trakbot-direction" href={message.action_path === '/new/consult' ? '#/new/consult?from=trakbot' : '#' + message.action_path}
+            onClick={event => {
+              if (message.action_path === '/new/consult') { event.preventDefault(); onConsult?.(); }
+              else onNavigate?.();
+            }}>
             {message.action_label || 'Открыть раздел'}
           </a>}
       </div>
@@ -58,10 +63,36 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const [historyAttempt, setHistoryAttempt] = useState(0);
   const submissionPending = useRef(false);
   const [text, setText] = useState('');
-  const [make, setMake] = useState('');
-  const [ecu, setEcu] = useState('');
-  const [model, setModel] = useState('');
-  const [year, setYear] = useState('');
+  // Keep optional vehicle context only in this tab, for this account, with
+  // explicit user consent. Do not retain prompts, tokens or history in storage.
+  const contextKey = me?.id ? 'traksos.trakbotVehicle:' + me.id : '';
+  const [savedVehicle] = useState(() => {
+    try {
+      const value = contextKey ? JSON.parse(sessionStorage.getItem(contextKey) || 'null') : null;
+      return value && ['make','model','year','ecu'].every(key => typeof value[key] === 'string') ? {
+        make: value.make.slice(0,60), model: value.model.slice(0,60),
+        year: value.year.replace(/\D/g,'').slice(0,4), ecu: value.ecu.slice(0,60),
+      } : null;
+    } catch { return null; }
+  });
+  const [rememberVehicle, setRememberVehicle] = useState(!!savedVehicle);
+  const [make, setMake] = useState(savedVehicle?.make ?? '');
+  const [ecu, setEcu] = useState(savedVehicle?.ecu ?? '');
+  const [model, setModel] = useState(savedVehicle?.model ?? '');
+  const [year, setYear] = useState(savedVehicle?.year ?? '');
+  useEffect(() => {
+    if (!contextKey) return;
+    try {
+      if (rememberVehicle) sessionStorage.setItem(contextKey, JSON.stringify({make,model,year,ecu}));
+      else sessionStorage.removeItem(contextKey);
+    } catch { /* No storage in private mode. */ }
+  }, [contextKey, rememberVehicle, make, model, year, ecu]);
+  useEffect(() => {
+    const clear = () => { try { if (contextKey) sessionStorage.removeItem(contextKey); } catch { /* */ } };
+    const events = ['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
+    events.forEach(event => window.addEventListener(event, clear));
+    return () => events.forEach(event => window.removeEventListener(event, clear));
+  }, [contextKey]);
   const [aiAvailable, setAiAvailable] = useState(false);
   const [aiTransport, setAiTransport] = useState<'api'|'local'>('api');
   const [aiConsent, setAiConsent] = useState(false);
@@ -94,6 +125,8 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   };
   useEffect(() => () => speechRef.current?.abort(), []);
   const [error, setError] = useState('');
+  const [deliveryNotice, setDeliveryNotice] = useState('');
+  const [uncertainDelivery, setUncertainDelivery] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const msgBox = useRef<HTMLDivElement>(null);
   const isTech = !!me?.roles.some((role) => ['master','service','admin','moderator'].includes(role));
@@ -127,6 +160,10 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const send = async () => {
     if (submissionPending.current || working || !historyLoaded || !text.trim()) return;
     const body = text.trim();
+    if (uncertainDelivery && !window.confirm('Предыдущая отправка не подтверждена. Проверьте переписку. Повторить вручную?')) return;
+    const knownIds = new Set(messages.map(message => message.id));
+    setDeliveryNotice('');
+    setUncertainDelivery(false);
     submissionPending.current = true;
     setWorking(true);
     setError('');
@@ -144,8 +181,21 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       setError((e.message || 'Ошибка связи') + ' Проверь историю перед ручной повторной отправкой.');
       try {
         const history = await get<BotHistory>('/api/trakbot/messages');
-        setMessages(Array.isArray(history.messages) ? history.messages : []);
+        const refreshed = Array.isArray(history.messages) ? history.messages : [];
+        setMessages(refreshed);
+        // A newly visible identical question and following answer are enough
+        // to avoid a default resend, but not proof of request identity if
+        // another tab sent the same question. Never claim transport delivery.
+        const appeared = refreshed.some((entry, index) => entry.role === 'user' &&
+          entry.body === body && !knownIds.has(entry.id) &&
+          refreshed[index + 1]?.role === 'bot' && !knownIds.has(refreshed[index + 1].id));
+        if (appeared) {
+          setText('');
+          setError('');
+          setDeliveryNotice('В истории появился такой же вопрос и ответ. Проверьте переписку — повторная отправка не нужна.');
+        } else setUncertainDelivery(true);
       } catch {
+        setUncertainDelivery(true);
         setError('Не удалось подтвердить отправку и перечитать историю. Текст сохранён в поле; сначала восстанови связь и проверь историю.');
       }
     } finally {
@@ -164,6 +214,8 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       setMessages([]);
       setJustAnsweredId(null);
       setText('');
+      setDeliveryNotice('');
+      setUncertainDelivery(false);
     } catch (e: any) {
       setError(e.message || 'Не получилось очистить историю. Попробуй ещё раз.');
     } finally {
@@ -190,6 +242,9 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
         <input className="field" inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Год выпуска" aria-label="Год выпуска" />
         <input className="field" maxLength={60} value={ecu} onChange={(e) => setEcu(e.target.value)} placeholder="Блок, например EDC" aria-label="Блок управления" />
       </div>
+      {contextKey && <label className="note"><input type="checkbox" checked={rememberVehicle} onChange={event => setRememberVehicle(event.target.checked)}/> Запомнить эти данные машины только в этой вкладке</label>}
+      {messages.length > 0 && !make.trim() && !model.trim() && !year.trim() && !ecu.trim() &&
+        <span className="note" role="status">Следующий вопрос будет без привязки к машине. При необходимости заполните данные заново.</span>}
       <span className="note">Общий OBD-II справочник — не заводская диагностика. Если кода или достоверных данных нет, TrakBot скажет об этом прямо.</span>
       {aiAvailable && <label className="note" style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <input type="checkbox" checked={aiConsent} onChange={(e) => setAiConsent(e.target.checked)} />
@@ -204,8 +259,18 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       <div className="msgs" ref={msgBox} aria-live="polite" style={{ minHeight: compact ? 0 : 240, maxHeight: compact ? undefined : '50vh', overflowY: 'auto' }}>
         {historyLoading && <div className="note" role="status">Загружаю личную переписку…</div>}
         {historyLoaded && !messages.length && <BotBubble message={{ id: 'initial', role: 'bot', body: initialGreeting, created_at: '' }} onNavigate={onNavigate} />}
-        {historyLoaded && messages.map((message) => message.role === 'bot'
-          ? <BotBubble key={message.id} message={message} newest={message.id === justAnsweredId} onNavigate={onNavigate} canConsult={canConsult} canUseTech={canUseTech} canUseFieldDocs={canUseFieldDocs} canUseInsurance={canUseInsurance} />
+        {historyLoaded && messages.map((message, index) => message.role === 'bot'
+          ? <BotBubble key={message.id} message={message} newest={message.id === justAnsweredId} onNavigate={onNavigate}
+              onConsult={() => {
+                if (!canConsult || !me?.id) return;
+                const previous = messages[index - 1];
+                const question = previous?.role === 'user' ? previous.body : '';
+                if (!window.confirm('Открыть форму консультации? Перенесём исходный вопрос, если он есть в истории. Машину выберите сами. Заявка не будет отправлена.')) return;
+                prepareTrakbotConsultation(me.id, question);
+                onNavigate?.();
+                location.hash = '#/new/consult?from=trakbot';
+              }}
+              canConsult={canConsult} canUseTech={canUseTech} canUseFieldDocs={canUseFieldDocs} canUseInsurance={canUseInsurance} />
           : <div key={message.id} className="msg me trakbot-message--user">
             <span className="b" style={{ whiteSpace: 'pre-wrap' }}>{message.body}</span>
           </div>)}
@@ -222,6 +287,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
           onClick={() => setHistoryAttempt((n) => n + 1)}>Повторить загрузку переписки</button>
       </div>}
       {error && <div role="alert" className="note" style={{ color: 'var(--danger, #b42318)' }}>{error}</div>}
+      {deliveryNotice && <div role="status" className="note">{deliveryNotice}</div>}
       <form className="compose" onSubmit={(event) => { event.preventDefault(); void send(); onComposerSubmit?.(); }}>
         <input className="field" maxLength={700} disabled={!historyLoaded || working} value={text} onChange={(e) => setText(e.target.value)} placeholder="Например: Iveco, ошибка P0087..." aria-label="Сообщение TrakBot" />
         {speechAvailable && <button type="button" className="btn ghost small" aria-label={listening ? 'Остановить запись голоса' : 'Надиктовать вопрос'} title="Надиктовать вопрос — ответ придёт текстом" onClick={startDictation}>{listening ? 'Стоп' : '🎙'}</button>}

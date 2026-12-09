@@ -161,6 +161,13 @@ try{
  assert.equal(await page.evaluate(()=>window.mock.routes.at(-1)),'admin/case/case-1');
  await settle('posts',endpoint+'/300/read',0,'offline',true);
  await page.waitForFunction(()=>window.mock.toasts.some(x=>x.includes('Не удалось отметить')));
+ await page.evaluate(()=>{window.mock.roles=['courier'];window.switchAccount('courier');});
+ await wait('gets',endpoint,11);
+ await settle('gets',endpoint,10,{unread:0,items:[{...notice(301,'Назначена доставка','2026-11-25'),kind:'shop',data:{shopOrderId:'shop-A',courierDeliveryId:'delivery-A'}}],nextBefore:null});
+ await button(/Уведомление: Назначена доставка/).click();
+ await wait('gets','/api/courier/jobs/delivery-A',1);
+ await settle('gets','/api/courier/jobs/delivery-A',0,{id:'delivery-A',shopOrderId:'shop-A'});
+ await page.waitForFunction(()=>window.mock.routes.includes('courier/jobs/delivery-A'));
  assert.deepEqual(errors,[]);
  console.log('notification history pagination: PASS');
 }finally{await browser.close();}

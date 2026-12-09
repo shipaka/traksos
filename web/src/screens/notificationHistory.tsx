@@ -92,7 +92,8 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
     if(readLock.current||navigationLock.current||loadingRef.current||busy||error)return;
     readLock.current=true;setOpeningId(n.id);setReadError('');
     const additional=additionalNoticeDestination(n,me?.roles??[]);
-    const destination=additional.path??legacyNoticeDestination(n);
+    const courierNotice=n.kind==='shop'&&me?.roles.includes('courier')&&!!n.data?.shopOrderId;
+    const destination=additional.path??(courierNotice?null:legacyNoticeDestination(n));
     const epoch=getSessionEpoch();
     const readFailure='Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.';
     // Navigation must not depend on the latency of this independent write.
@@ -119,7 +120,19 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
         }
       }
       if(!alive.current)return;
-      if(additional.unavailable)toast(additional.unavailable);
+      if(n.kind==='shop'&&me?.roles.includes('courier')&&n.data?.shopOrderId){
+        // Old inbox entries contain only a shop order ID. Never treat it as a
+        // delivery ID; resolve against the existing courier-scoped read.
+        try{
+          const explicit=n.data.courierDeliveryId;
+          const jobs=explicit?[await get('/api/courier/jobs/'+encodeURIComponent(explicit))]:await get<{id:string;shopOrderId:string}[]>('/api/courier/jobs');
+          if(!alive.current)return;
+          const job=jobs.find(j=>j.shopOrderId===n.data?.shopOrderId&&typeof j.id==='string'&&j.id);
+          if(job)go('courier/jobs/'+encodeURIComponent(job.id));
+          else setReadError('Доставка не найдена в доступном списке. Откройте «Мои доставки» и проверьте историю.');
+        }catch{if(alive.current)setReadError('Не удалось открыть доставку. Возможно, назначение изменилось или нет связи. Проверьте «Мои доставки».');}
+      }
+      else if(additional.unavailable)toast(additional.unavailable);
     }finally{
       readLock.current=false;
       if(alive.current)setOpeningId(null);
