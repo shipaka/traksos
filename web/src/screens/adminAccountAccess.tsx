@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { post, fmtPhone } from '../api.ts';
 import { useAction, useMe, useToast } from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
+import {manualPhone,manualRoleError,validManualReceipt,validInviteReceipt,moscowAccessTime} from './adminAccountPresentation20261209.ts';
 import { InsuranceAccessAdmin } from './insuranceAccessAdmin.tsx';
 
 // Only non-staff accounts are manually provisioned here. Staff privileges
@@ -26,6 +27,8 @@ const REPORT_TOPICS = [
 type ReportTopic = typeof REPORT_TOPICS[number]['value'];
 type AccountResult = { user: { id: string; phone: string; name: string | null; roles: string[] }; activation: 'sms_reset' };
 type InsurerInvite = {user: {id:string;phone:string}; temporaryPassword:string; expiresAt:string};
+type InviteDisplay=Omit<InsurerInvite,'temporaryPassword'>&{temporaryPassword:string|null};
+const roleLabel=(id:string)=>ROLE_OPTIONS.find(x=>x.id===id)?.label??id;
 type DevReport = { id: string; user_id: string | null; phone: string | null; category: string;
   details: string; status: string; created_at: string; user_name: string | null;
   delivery_configured: boolean; delivery_sent_at: string | null; delivery_attempts: number;
@@ -53,7 +56,11 @@ export function AdminAccountAccess() {
   const [roles, setRoles] = useState<string[]>(['client']);
   const [reason, setReason] = useState('');
   const [created, setCreated] = useState<AccountResult | null>(null);
-  const [insurerInvite,setInsurerInvite]=useState<InsurerInvite|null>(null);
+  const [insurerInvite,setInsurerInvite]=useState<InviteDisplay|null>(null);
+  const [insurerMode,setInsurerMode]=useState<'invite'|'sms'>('invite');
+  const [registrationUncertain,setRegistrationUncertain]=useState(false);
+  const normalized=manualPhone(phone),roleError=manualRoleError(roles),soleInsurer=roles.length===1&&roles[0]==='insurer';
+  const manualMode=!soleInsurer||insurerMode==='sms';
   const [reportPhone, setReportPhone] = useState('');
   const [category, setCategory] = useState<ReportTopic>('registration');
   const [details, setDetails] = useState('');
@@ -62,40 +69,40 @@ export function AdminAccountAccess() {
   const [error,setError]=useState('');
   const currentDraft=draftScope===scope;
   useEffect(()=>{
-    setPhone('');setName('');setRoles(['client']);setReason('');setCreated(null);setInsurerInvite(null);
+    setPhone('');setName('');setRoles(['client']);setReason('');setCreated(null);setInsurerInvite(null);setInsurerMode('invite');setRegistrationUncertain(false);
     setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);
     setError('');setDraftScope(scope);
   },[scope]);
 
   async function createAccount() {
-    if(!admin||busy||!currentDraft)return;
-    if(roles.length<1||roles.length>3||reason.trim().length<10){
+    if(!admin||busy||!currentDraft||created||registrationUncertain||!manualMode)return;
+    if(!normalized||roleError||reason.trim().length<10){
       setError('Для регистрации нужно от одной до трёх ролей и причина не короче 10 символов.');return;
     }
-    if(!window.confirm('Создать новую учётную запись с указанными ролями? Пароль устанавливает сам владелец номера.'))return;
+    if(!window.confirm('Создать аккаунт '+normalized+'? Роли: '+roles.map(roleLabel).join(', ')+'. Активация через SMS: пароль устанавливает владелец номера.'))return;
     const startedAs=scope;
     setError('');
     const result=await run(()=>post<AccountResult>('/api/admin/users/manual',{
-      phone:phone.trim(),name:name.trim(),roles,reason:reason.trim(),
+      phone:normalized,name:name.trim(),roles,reason:reason.trim(),
     }),null);
     if(scopeRef.current!==startedAs)return;
-    if(result?.user?.id){
+    if(result&&validManualReceipt(result,normalized,roles)){
       setCreated(result);setReportPhone(result.user.phone);
       toast('Учётная запись создана. Передайте инструкцию для активации.');
-    }else setError('Создание не подтверждено. Проверьте существующие аккаунты перед повтором, чтобы не создать дубль.');
+    }else {setRegistrationUncertain(true);setError('Создание не подтверждено. Проверьте существующие аккаунты перед повтором, чтобы не создать дубль.');}
   }
 
   async function createInsurerInvite() {
-    if(!admin||busy||!currentDraft||reason.trim().length<10||roles.length!==1||roles[0]!=='insurer')return;
-    if(!window.confirm('Подтверждаете личность страхового агента вне SMS? Создать одноразовый пароль на 24 часа для закреплённого номера? Если приглашение уже выдавалось, прежний временный пароль перестанет действовать.'))return;
+    if(!admin||busy||!currentDraft||registrationUncertain||!normalized||reason.trim().length<10||!soleInsurer||insurerMode!=='invite')return;
+    if(!window.confirm('Номер '+normalized+'. Роль: '+roleLabel('insurer')+'. Подтверждаете личность страхового агента вне SMS? Создать одноразовый пароль на 24 часа для закреплённого номера? Если приглашение уже выдавалось, прежний временный пароль перестанет действовать.'))return;
     const startedAs=scope;
     setInsurerInvite(null);setError('');
     const result=await run(()=>post<InsurerInvite>('/api/admin/users/primary-insurer-invite',{
-      phone:phone.trim(),name:name.trim(),reason:reason.trim()
+      phone:normalized,name:name.trim(),reason:reason.trim()
     }),null);
     if(scopeRef.current!==startedAs)return;
-    if(result?.temporaryPassword) {setInsurerInvite(result);setCreated(null);}
-    else setError('Выдача не подтверждена. Проверьте номер, права и существующую учётную запись.');
+    if(result&&validInviteReceipt(result,normalized,Date.now())) {setInsurerInvite(result);setCreated(null);}
+    else {setRegistrationUncertain(true);setError('Выдача не подтверждена или квитанция неполна. Проверьте аккаунт и действующий допуск; не повторяйте автоматически.');}
   }
 
   async function fileReport() {
@@ -135,48 +142,59 @@ export function AdminAccountAccess() {
         <span className="note">Для семьи, партнёров и обращений в поддержку. Аккаунт создаётся без пароля; человек подтвердит свой номер через SMS и сам установит пароль.</span>
       </div>
       <label className="stack"><span className="label">Номер телефона</span>
-        <input className="field" type="tel" autoComplete="off" placeholder="+7 999 123-45-67" value={phone}
+        <input className="field" type="tel" autoComplete="off" placeholder="+7 999 123-45-67" value={phone} disabled={busy||!!created||!!insurerInvite||registrationUncertain} aria-invalid={!!phone&&!normalized}
           onChange={e => { setPhone(e.target.value); setCreated(null); setInsurerInvite(null); }} />
+        <span className="note">Номер РФ: +7 или 8 и 10 цифр, либо мобильный номер из 10 цифр на 9.</span>
+        {phone&&!normalized&&<span role="alert" className="note">Проверьте длину и формат номера.</span>}
       </label>
       <label className="stack"><span className="label">Имя (необязательно)</span>
-        <input className="field" maxLength={120} placeholder="Имя пользователя" value={name}
+        <input className="field" maxLength={120} placeholder="Имя пользователя" value={name} disabled={busy||!!created||!!insurerInvite||registrationUncertain}
           onChange={e => setName(e.target.value)} />
       </label>
       <div className="stack" role="group" aria-label="Назначаемые роли">
         <span className="label">Какие кабинеты получит пользователь?</span>
         <div className="row" style={{ flexWrap: 'wrap' }}>
           {ROLE_OPTIONS.map(option => <button type="button" key={option.id} className="chip"
-            aria-pressed={roles.includes(option.id)}
+            aria-pressed={roles.includes(option.id)} disabled={busy||!!created||!!insurerInvite||registrationUncertain}
             onClick={() => { setRoles(current => current.includes(option.id) ? current.filter(x => x !== option.id) : [...current, option.id]); setCreated(null); setInsurerInvite(null); }}>
             {option.label}
           </button>)}
         </div>
         <span className="note">Допустимо совмещать мастер + СТО, не более трёх ролей. Несовместимые роли будут отклонены сервером. Администратора и модератора здесь создать нельзя.</span>
-        {roles.length>3&&<span className="note" role="alert">Выберите максимум три роли.</span>}
+        {roleError&&<span className="note" role="alert">{roleError}</span>}
       </div>
       <label className="stack"><span className="label">Почему регистрируем вручную?</span>
         <textarea className="field" rows={2} maxLength={500}
           placeholder="Например: регистрация по обращению, помощь родственнику, сбой SMS"
-          value={reason} onChange={e => setReason(e.target.value)} />
+          value={reason} disabled={busy||!!created||registrationUncertain} onChange={e => setReason(e.target.value)} />
       </label>
-      <button className="btn" type="button" disabled={busy||!currentDraft||roles.length<1||roles.length>3||reason.trim().length<10||phone.replace(/\D/g,'').length<10}
-        onClick={createAccount}>Создать учётную запись</button>
-      {roles.length===1&&roles[0]==='insurer'&&<div className="card stack">
+      {soleInsurer&&<fieldset className="stack" disabled={busy||!!created||!!insurerInvite||registrationUncertain}><legend>Способ регистрации страхового агента</legend>
+        <label><input type="radio" name="insurer-registration-mode" checked={insurerMode==='invite'} onChange={()=>setInsurerMode('invite')}/> Приглашение для закреплённого номера</label>
+        <label><input type="radio" name="insurer-registration-mode" checked={insurerMode==='sms'} onChange={()=>setInsurerMode('sms')}/> Обычная регистрация через SMS (не закреплённый номер)</label>
+      </fieldset>}
+      {registrationUncertain&&<div className="stack"><a href="#/admin/section/registry" className="note">Сверьте аккаунт в реестре участников перед повтором.</a><button type="button" className="btn ghost" disabled={busy} onClick={()=>{if(window.confirm('Вы проверили реестр и действующие приглашения?')){setRegistrationUncertain(false);setError('');}}}>Я сверил результат</button></div>}
+      {manualMode&&!created&&<button className="btn" type="button" disabled={busy||!currentDraft||registrationUncertain||!!roleError||!normalized||reason.trim().length<10}
+        onClick={createAccount}>Создать учётную запись</button>}
+      {soleInsurer&&insurerMode==='invite'&&<div className="card stack">
         <b>Закреплённый страховой агент без SMS</b>
         <span className="note">Только для номера, заданного на VPS. Подтвердите личность вне SMS. При первом входе агент обязан создать собственный пароль; временный действует 24 часа. Действующий аккаунт не перезаписывается.</span>
-        <button className="btn ghost" type="button" disabled={busy||!currentDraft||reason.trim().length<10||phone.replace(/\D/g,'').length<10} onClick={createInsurerInvite}>Создать страхового агента / перевыпустить приглашение</button>
+        <button className="btn ghost" type="button" disabled={busy||!currentDraft||registrationUncertain||!normalized||reason.trim().length<10} onClick={createInsurerInvite}>{insurerInvite?'Перевыпустить приглашение':'Выдать приглашение'}</button>
         {insurerInvite&&currentDraft&&<div className="card stack" role="status">
           <span>Логин: {fmtPhone(insurerInvite.user.phone)}</span>
-          <span>Временный пароль: <strong style={{overflowWrap:'anywhere'}}>{insurerInvite.temporaryPassword}</strong></span>
-          <span className="note">Действует до {new Date(insurerInvite.expiresAt).toLocaleString('ru-RU')}. Передайте лично по защищённому каналу. Не сохраняйте в обращениях или журнале.</span>
-          <button type="button" className="btn ghost small" onClick={()=>setInsurerInvite(null)}>Скрыть пароль</button>
+          <b>Приглашение выдано</b>
+          {insurerInvite.temporaryPassword!==null?<span>Временный пароль: <strong style={{overflowWrap:'anywhere'}}>{insurerInvite.temporaryPassword}</strong></span>:<span className="note">Пароль скрыт; для нового пароля требуется отдельный перевыпуск.</span>}
+          <span className="note">Действует до {moscowAccessTime(insurerInvite.expiresAt)}. Передайте лично по защищённому каналу. Не сохраняйте в обращениях или журнале.</span>
+          {insurerInvite.temporaryPassword!==null&&<button type="button" className="btn ghost small" onClick={()=>setInsurerInvite(v=>v?{...v,temporaryPassword:null}:null)}>Скрыть пароль</button>}
+          <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setInsurerInvite(null);setPhone('');setName('');setReason('');setRoles(['client']);setInsurerMode('invite');}}>Завершить и создать ещё</button>
         </div>}
       </div>}
       {created&&currentDraft&&<div className="card stack" role="status">
         <b>Создан аккаунт: {created.user.name ?? fmtPhone(created.user.phone)}</b>
-        <span className="note">Роли: {created.user.roles.join(', ')}. Пользователь ещё не получил пароль и не вошёл.</span>
+        <span className="note">Роли: {created.user.roles.map(roleLabel).join(', ')}. Пользователь ещё не получил пароль и не вошёл.</span>
         <a className="btn ghost small" href={'#/admin/user/' + created.user.id}>Открыть карточку и управлять ролями</a>
         <span className="note">Для первого входа отправьте человеку адрес вашего сайта с разделом <strong>#/activate</strong>. Он вводит свой номер, получает SMS-код и создаёт собственный пароль.</span>
+        <button type="button" className="btn ghost small" onClick={async()=>{try{const url=new URL(window.location.href);url.search='';url.hash='/activate';await navigator.clipboard.writeText(url.href);toast('Ссылка активации скопирована');}catch{toast('Не удалось скопировать ссылку');}}}>Скопировать ссылку для активации</button>
+        <button type="button" className="btn" disabled={busy} onClick={()=>{setCreated(null);setPhone('');setName('');setReason('');setRoles(['client']);setInsurerMode('invite');setError('');}}>Создать ещё</button>
       </div>}
     </div>
 
