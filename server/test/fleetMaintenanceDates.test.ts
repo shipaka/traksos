@@ -24,6 +24,8 @@ test('manual dates retain changes, clear unknown, and keep maintenance and inspe
       where owner_id=$1 and vehicle_id=$2 and kind='maintenance' order by id`,[owner.id,car.id]);
     assert.deepEqual(history.map(r=>r.due),['2027-01-15','2027-01-20',null]);
     await assert.rejects(()=>dates.record(owner.id,car.id,'inspection','2027-02-29'));
+    await assert.rejects(()=>dates.record(owner.id,car.id,'inspection','1899-12-31'));
+    await assert.rejects(()=>dates.record(owner.id,car.id,'inspection','9999-12-25'));
     await assert.rejects(()=>dates.record(owner.id,car.id,'insurance' as any,'2027-01-01'));
   } finally {await t.close();}
 });

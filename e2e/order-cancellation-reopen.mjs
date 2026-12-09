@@ -50,6 +50,7 @@ try{
         assert.equal(await confirm.isEnabled(),true);
         assert.equal(await first.getAttribute('aria-pressed'),'true');
         await dismiss.click();
+        assert.equal(await open.evaluate(el=>el===document.activeElement),true,'Focus must return to cancellation trigger');
         await open.click();
         assert.equal(await confirm.isDisabled(),true,'Dismissed reason must not arm a new confirmation');
         assert.equal(await first.getAttribute('aria-pressed'),'false');
