@@ -1,9 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
-import {put} from '../api.ts';
+import {get,put} from '../api.ts';
 import {useAction,useMe} from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
 
-type InsuranceAccess={registrationOpen:boolean;primaryConfigured:boolean;registeredCount:number};
+import {validInsuranceAccess,type InsuranceAccessSnapshot as InsuranceAccess} from './adminAccountPresentation20261209.ts';
 
 /** Admin-only switch; private partner phone is never sent to the web UI. */
 export function InsuranceAccessAdmin() {
@@ -14,12 +14,23 @@ export function InsuranceAccessAdmin() {
   latestScope.current=scope;
   const state=useAdminScopedResource<InsuranceAccess>('/api/admin/insurance-access',scope,admin);
   const {busy,run}=useAction();
-  const [toggleError,setToggleError]=useState('');
-  useEffect(()=>setToggleError(''),[scope]);
+  const [toggleError,setToggleError]=useState(''),[checking,setChecking]=useState(false),[needsRead,setNeedsRead]=useState(false),[notice,setNotice]=useState('');
+  const lock=useRef(false),request=useRef(0);
+  useEffect(()=>{request.current++;lock.current=false;setToggleError('');setChecking(false);setNeedsRead(false);setNotice('');return ()=>{request.current++;};},[scope,admin]);
+  async function verify(expected?:boolean){
+    if(!admin||lock.current)return;
+    const n=++request.current,startedAs=scope;lock.current=true;setChecking(true);setNotice('');
+    try{const x=await get<unknown>('/api/admin/insurance-access');if(request.current!==n||latestScope.current!==startedAs)return;
+      if(!validInsuranceAccess(x))throw Error();
+      if(expected!==undefined&&x.registrationOpen!==expected){setToggleError('Ответ записи и актуальная настройка различаются. Сверьте допуск перед новым изменением.');setNeedsRead(true);}
+      else{setNeedsRead(false);setToggleError('');setNotice(expected===undefined?'Действующий допуск сверён.':'Изменение подтверждено повторным чтением.');}
+      state.reload();
+    }catch{if(request.current===n&&latestScope.current===startedAs){setNeedsRead(true);setToggleError('Не удалось сверить допуск. Повторите только чтение.');}}
+    finally{if(request.current===n&&latestScope.current===startedAs){lock.current=false;setChecking(false);}}
+  }
 
   const value=state.data;
-  const valid=!!value&&typeof value.registrationOpen==='boolean'&&
-    typeof value.primaryConfigured==='boolean'&&Number.isSafeInteger(value.registeredCount);
+  const valid=validInsuranceAccess(value);
   if(!admin)return <section className="card stack">
     <b>Страховые партнёры</b><p role="alert">Управление допуском страховых агентов доступно только администратору.</p>
   </section>;
@@ -40,26 +51,25 @@ export function InsuranceAccessAdmin() {
       Этот номер не может использоваться для регистрации клиента, мастера или другого кабинета.</span>
     <span className="note">Основной агент: {value.primaryConfigured?'номер закреплён':'номер ещё не задан'}.
       Активных страховых партнёров: {value.registeredCount}.</span>
-    {toggleError&&<div className="banner warn" role="alert">{toggleError}</div>}
+    {toggleError&&<div className="banner warn" role="alert">{toggleError}</div>}{notice&&<p role="status">{notice}</p>}{checking&&<p role="status">Проверяем действующий допуск…</p>}
     <button type="button" className="opt" aria-pressed={value.registrationOpen}
-      disabled={busy||(next&&!value.primaryConfigured)}
+      disabled={busy||checking||needsRead||state.loading||(next&&!value.primaryConfigured)}
       onClick={async()=>{
-        const startedAs=scope;
-        setToggleError('');
-        const result=await run(()=>put('/api/admin/settings/insurancePartners',
-          {registrationOpen:next}),
-          next?'Регистрация страховых партнёров разрешена':'Регистрация новых страховых партнёров закрыта');
-        if(latestScope.current!==startedAs)return;
-        if(result)state.reload();
-        else setToggleError('Изменение допуска не подтверждено. Проверьте действующую настройку перед повтором.');
+        if(lock.current||needsRead)return;
+        const startedAs=scope;const n=++request.current;lock.current=true;setChecking(true);setNeedsRead(true);setToggleError('');setNotice('');
+        const result=await run(()=>put('/api/admin/settings/insurancePartners',{registrationOpen:next}),null);
+        if(request.current!==n||latestScope.current!==startedAs)return;
+        lock.current=false;setChecking(false);
+        if(result)await verify(next);
+        else setToggleError('Изменение допуска не подтверждено. Сначала нажмите «Сверить текущий допуск».');
       }}>
-      <b>{value.registrationOpen?'✓ Регистрация новых партнёров разрешена':'Регистрация новых партнёров закрыта'}</b>
+      <b>{value.registrationOpen?'Настройка: регистрация разрешена':'Настройка: регистрация закрыта'}</b>
       <small>Нажмите, чтобы {next?'разрешить новые регистрации':'запретить новые регистрации'}.
         Существующие страховые кабинеты продолжат работать.</small>
     </button>
-    <button type="button" className="btn ghost small" disabled={busy} onClick={state.reload}>
+    <button type="button" className="btn ghost small" disabled={busy||checking||state.loading} onClick={()=>void verify()}>
       Сверить текущий допуск
     </button>
-    {!value.primaryConfigured&&<span className="note">Сначала укажите номер первого агента через защищённую команду на VPS. До этого регистрация страховщиков закрыта.</span>}
+    {!value.primaryConfigured&&<span className="note">{value.registrationOpen?'Настройка разрешает регистрацию, но закреплённый номер отсутствует: фактически регистрация недоступна. ':'Регистрация недоступна. '}Сначала укажите номер первого агента через защищённую команду на VPS.</span>}
   </section>;
 }
