@@ -1522,7 +1522,7 @@ export function createApp(d: Deps) {
     centers.availability(c.user, parse(z.object({paused:z.boolean()}).strict(), c.body).paused));
   r.get('/api/base', true, (c: AuthedCtx) => centers.cabinet(c.user));
   r.put('/api/base', true, (c: AuthedCtx) => centers.save(c.user, parse(centerSchema, c.body)));
-  r.post('/api/base/confirm-accepts', ['service'], (c: AuthedCtx) => centers.confirmAccepts(c.user));
+  r.post('/api/base/confirm-accepts', ['service'], (c: AuthedCtx) => centers.confirmAccepts(c.user,parse(z.object({expected:z.array(z.string().max(40)).max(20).optional()}).strict(),c.body??{}).expected));
   r.post('/api/base/bookings/:id/respond', ['service'], (c: AuthedCtx) => centers.respond(c.user, c.params.id, parse(z.object({
     action: z.enum(['accept', 'clarify', 'decline', 'undo']), time: z.string().max(20).optional(), q: z.string().max(300).optional(), reason: z.string().max(200).optional(),
   }), c.body)));
