@@ -1,0 +1,1820 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "3:1",
+      "expectedDescription": "Цепь NE",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Цепь NE",
+      "titleEn": "NE signal circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Цепь NE",
+          "checks": "Сопоставить обороты при прокрутке с признаками синхронизации, проверить доступные разъёмы и жгут; зазор только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "NE signal circuit",
+          "checks": "Compare cranking speed and synchronization status; inspect accessible connectors and harness. Use the exact manual for sensor clearance.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "3:2",
+      "expectedDescription": "Цепь TDC",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Цепь TDC",
+      "titleEn": "TDC signal circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Цепь TDC",
+          "checks": "Сопоставить обороты при прокрутке с признаками синхронизации, проверить доступные разъёмы и жгут; зазор только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "TDC signal circuit",
+          "checks": "Compare cranking speed and synchronization status; inspect accessible connectors and harness. Use the exact manual for sensor clearance.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "3:1&2",
+      "expectedDescription": "Отказ обоих сигналов",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Отказ обоих сигналов",
+      "titleEn": "Both signals failed",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Отказ обоих сигналов. Эффект по исходной записи: остановка двигателя.",
+          "checks": "Сопоставить обороты при прокрутке с признаками синхронизации, проверить доступные разъёмы и жгут; зазор только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Both signals failed. Source-reported effect: engine stops.",
+          "checks": "Compare cranking speed and synchronization status; inspect accessible connectors and harness. Use the exact manual for sensor clearance.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "4:1",
+      "expectedDescription": "Цепь температуры ОЖ",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Цепь температуры ОЖ",
+      "titleEn": "Coolant temperature circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Цепь температуры ОЖ",
+          "checks": "После холодной выдержки сравнить температуры с окружающей средой; измерения только по точному артикулу и температуре.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Coolant temperature circuit",
+          "checks": "After a cold soak compare temperatures with ambient; measurements require exact part and temperature specifications.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "4:2",
+      "expectedDescription": "Цепь температуры топлива",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Цепь температуры топлива",
+      "titleEn": "Fuel temperature circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Цепь температуры топлива",
+          "checks": "После холодной выдержки сравнить температуры с окружающей средой; измерения только по точному артикулу и температуре.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Fuel temperature circuit",
+          "checks": "After a cold soak compare temperatures with ambient; measurements require exact part and temperature specifications.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "6:1",
+      "expectedDescription": "Вход стартера",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Вход стартера",
+      "titleEn": "Starter input",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Вход стартера",
+          "checks": "На неподвижной машине сопоставить положение выключателя с параметром ЭБУ; не перемыкать цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Starter input",
+          "checks": "With the vehicle stationary compare switch state with ECU data; do not bridge circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "6:3",
+      "expectedDescription": "Выключатель остановки",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Выключатель остановки",
+      "titleEn": "Stop switch",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Выключатель остановки",
+          "checks": "На неподвижной машине сопоставить положение выключателя с параметром ЭБУ; не перемыкать цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Stop switch",
+          "checks": "With the vehicle stationary compare switch state with ECU data; do not bridge circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "7:1",
+      "expectedDescription": "Датчик давления впуска",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Датчик давления впуска",
+      "titleEn": "Intake pressure sensor",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Датчик давления впуска",
+          "checks": "На остывшем двигателе осмотреть впуск и соединения, сравнить доступные показания давления; не считать датчик причиной без проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Intake pressure sensor",
+          "checks": "With engine cool inspect intake and connections, compare available pressure data; do not assume sensor failure.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "8:1",
+      "expectedDescription": "Канал педали 1",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Канал педали 1",
+      "titleEn": "Accelerator channel 1",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Канал педали 1",
+          "checks": "На стоянке сравнить плавность и взаимосвязь каналов, проверить доступные разъёмы; не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Accelerator channel 1",
+          "checks": "While stationary compare channel smoothness and correlation; inspect accessible connectors; do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "8:2",
+      "expectedDescription": "Канал педали 2",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Канал педали 2",
+      "titleEn": "Accelerator channel 2",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Канал педали 2",
+          "checks": "На стоянке сравнить плавность и взаимосвязь каналов, проверить доступные разъёмы; не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Accelerator channel 2",
+          "checks": "While stationary compare channel smoothness and correlation; inspect accessible connectors; do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "8:1&2",
+      "expectedDescription": "Отказ обоих каналов",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Отказ обоих каналов",
+      "titleEn": "Both accelerator channels failed",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Отказ обоих каналов",
+          "checks": "На стоянке сравнить плавность и взаимосвязь каналов, проверить доступные разъёмы; не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Both accelerator channels failed",
+          "checks": "While stationary compare channel smoothness and correlation; inspect accessible connectors; do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "8:3",
+      "expectedDescription": "Фиксированный выход одного канала",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Фиксированный выход одного канала",
+      "titleEn": "Fixed output of one accelerator channel",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Фиксированный выход одного канала",
+          "checks": "На стоянке сравнить плавность и взаимосвязь каналов, проверить доступные разъёмы; не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Fixed output of one accelerator channel",
+          "checks": "While stationary compare channel smoothness and correlation; inspect accessible connectors; do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "9:2",
+      "expectedDescription": "Регулятор холостого хода",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Регулятор холостого хода",
+      "titleEn": "Idle speed control",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Регулятор холостого хода",
+          "checks": "На стоянке сравнить плавность и взаимосвязь каналов, проверить доступные разъёмы; не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Idle speed control",
+          "checks": "While stationary compare channel smoothness and correlation; inspect accessible connectors; do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "11:1",
+      "expectedDescription": "Сигнал скорости автомобиля",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Сигнал скорости автомобиля",
+      "titleEn": "Vehicle speed signal",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Сигнал скорости автомобиля",
+          "checks": "Сопоставить показания с фактическим состоянием на безопасно зафиксированной машине, сверить цепь по точной схеме; не подавать внешнее питание.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Vehicle speed signal",
+          "checks": "Compare readings with actual conditions on a secured vehicle; use the exact wiring diagram; do not apply external power.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "12:1",
+      "expectedDescription": "Клапан FSV",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Клапан FSV",
+      "titleEn": "FSV valve",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Клапан FSV",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "FSV valve",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "12:2",
+      "expectedDescription": "Клапан CBCS1",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Клапан CBCS1",
+      "titleEn": "CBCS1 valve",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Клапан CBCS1",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "CBCS1 valve",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "12:3",
+      "expectedDescription": "Клапан CBCS2",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Клапан CBCS2",
+      "titleEn": "CBCS2 valve",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Клапан CBCS2",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "CBCS2 valve",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "13:1",
+      "expectedDescription": "Соленоид выпускного тормоза",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Соленоид выпускного тормоза",
+      "titleEn": "Exhaust brake solenoid",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Соленоид выпускного тормоза",
+          "checks": "При отказе тормозной функции прекратить эксплуатацию, исключить движение; проверить зарегистрированные статусы и доступные соединения. Не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Exhaust brake solenoid",
+          "checks": "If braking function fails, stop operation and secure the vehicle; inspect recorded status and accessible connections. Do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "13:2",
+      "expectedDescription": "Реле моторного замедлителя",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Реле моторного замедлителя",
+      "titleEn": "Engine retarder relay",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Реле моторного замедлителя",
+          "checks": "При отказе тормозной функции прекратить эксплуатацию, исключить движение; проверить зарегистрированные статусы и доступные соединения. Не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Engine retarder relay",
+          "checks": "If braking function fails, stop operation and secure the vehicle; inspect recorded status and accessible connections. Do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "13:3",
+      "expectedDescription": "Трансмиссионный замедлитель",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Трансмиссионный замедлитель",
+      "titleEn": "Transmission retarder",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Трансмиссионный замедлитель",
+          "checks": "При отказе тормозной функции прекратить эксплуатацию, исключить движение; проверить зарегистрированные статусы и доступные соединения. Не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Transmission retarder",
+          "checks": "If braking function fails, stop operation and secure the vehicle; inspect recorded status and accessible connections. Do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "13:4",
+      "expectedDescription": "Реле связи с акселератором",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Реле связи с акселератором",
+      "titleEn": "Accelerator interlock relay",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Реле связи с акселератором",
+          "checks": "При отказе тормозной функции прекратить эксплуатацию, исключить движение; проверить зарегистрированные статусы и доступные соединения. Не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Accelerator interlock relay",
+          "checks": "If braking function fails, stop operation and secure the vehicle; inspect recorded status and accessible connections. Do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "14:1",
+      "expectedDescription": "PCV1: замыкание на плюс",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "PCV1: замыкание на плюс",
+      "titleEn": "PCV1 short to positive",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "PCV1: замыкание на плюс",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "PCV1 short to positive",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "14:2",
+      "expectedDescription": "PCV1: замыкание на массу",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "PCV1: замыкание на массу",
+      "titleEn": "PCV1 short to ground",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "PCV1: замыкание на массу",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "PCV1 short to ground",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "14:3",
+      "expectedDescription": "PCV2: замыкание на плюс",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "PCV2: замыкание на плюс",
+      "titleEn": "PCV2 short to positive",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "PCV2: замыкание на плюс",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "PCV2 short to positive",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "14:4",
+      "expectedDescription": "PCV2: замыкание на массу",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "PCV2: замыкание на массу",
+      "titleEn": "PCV2 short to ground",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "PCV2: замыкание на массу",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "PCV2 short to ground",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "14:1&3",
+      "expectedDescription": "Оба PCV: плюс",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Оба PCV: плюс",
+      "titleEn": "Both PCVs short to positive",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Оба PCV: плюс. Эффект по исходной записи: остановка.",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Both PCVs short to positive. Source-reported effect: stop.",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "14:2&4",
+      "expectedDescription": "Оба PCV: масса",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Оба PCV: масса",
+      "titleEn": "Both PCVs short to ground",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Оба PCV: масса. Эффект по исходной записи: остановка.",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Both PCVs short to ground. Source-reported effect: stop.",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "14:6",
+      "expectedDescription": "Реле PCV",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Реле PCV",
+      "titleEn": "PCV relay",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Реле PCV",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "PCV relay",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "16:1",
+      "expectedDescription": "Цепь датчика рампы",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Цепь датчика рампы",
+      "titleEn": "Rail pressure sensor circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Цепь датчика рампы",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Rail pressure sensor circuit",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "16:2",
+      "expectedDescription": "Неизменный сигнал давления",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Неизменный сигнал давления",
+      "titleEn": "Unchanging pressure signal",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Неизменный сигнал давления",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Unchanging pressure signal",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "16:3",
+      "expectedDescription": "Чрезмерная подача насоса",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Чрезмерная подача насоса",
+      "titleEn": "Excessive pump delivery",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Чрезмерная подача насоса",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Excessive pump delivery",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "16:4",
+      "expectedDescription": "Регулирование давления",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Регулирование давления",
+      "titleEn": "Pressure regulation",
+      "editorial": {
+        "sourceLocator": "printed p. 26",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Регулирование давления",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Pressure regulation",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "17:1",
+      "expectedDescription": "Сработал ограничитель потока цилиндра 1",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Сработал ограничитель потока цилиндра 1",
+      "titleEn": "Cylinder 1 flow limiter activated",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Сработал ограничитель потока цилиндра 1. Эффект по исходной записи: отключение впрыска цилиндра.",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cylinder 1 flow limiter activated. Source-reported effect: cylinder injection disabled.",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "17:2",
+      "expectedDescription": "Сработал ограничитель потока цилиндра 2",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Сработал ограничитель потока цилиндра 2",
+      "titleEn": "Cylinder 2 flow limiter activated",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Сработал ограничитель потока цилиндра 2. Эффект по исходной записи: отключение впрыска цилиндра.",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cylinder 2 flow limiter activated. Source-reported effect: cylinder injection disabled.",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "17:3",
+      "expectedDescription": "Сработал ограничитель потока цилиндра 3",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Сработал ограничитель потока цилиндра 3",
+      "titleEn": "Cylinder 3 flow limiter activated",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Сработал ограничитель потока цилиндра 3. Эффект по исходной записи: отключение впрыска цилиндра.",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cylinder 3 flow limiter activated. Source-reported effect: cylinder injection disabled.",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "17:4",
+      "expectedDescription": "Сработал ограничитель потока цилиндра 4",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Сработал ограничитель потока цилиндра 4",
+      "titleEn": "Cylinder 4 flow limiter activated",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Сработал ограничитель потока цилиндра 4. Эффект по исходной записи: отключение впрыска цилиндра.",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cylinder 4 flow limiter activated. Source-reported effect: cylinder injection disabled.",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "17:5",
+      "expectedDescription": "Сработал ограничитель потока цилиндра 5",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Сработал ограничитель потока цилиндра 5",
+      "titleEn": "Cylinder 5 flow limiter activated",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены. Только J08C, не J05C.",
+          "meaning": "Сработал ограничитель потока цилиндра 5. Эффект по исходной записи: отключение впрыска цилиндра.",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed. J08C only, not J05C.",
+          "meaning": "Cylinder 5 flow limiter activated. Source-reported effect: cylinder injection disabled.",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "17:6",
+      "expectedDescription": "Сработал ограничитель потока цилиндра 6",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Сработал ограничитель потока цилиндра 6",
+      "titleEn": "Cylinder 6 flow limiter activated",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены. Только J08C, не J05C.",
+          "meaning": "Сработал ограничитель потока цилиндра 6. Эффект по исходной записи: отключение впрыска цилиндра.",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed. J08C only, not J05C.",
+          "meaning": "Cylinder 6 flow limiter activated. Source-reported effect: cylinder injection disabled.",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "18:1",
+      "expectedDescription": "Обрыв управления форсункой цилиндра 1",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Обрыв управления форсункой цилиндра 1",
+      "titleEn": "Cylinder 1 injector control open circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Обрыв управления форсункой цилиндра 1",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cylinder 1 injector control open circuit",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "18:2",
+      "expectedDescription": "Обрыв управления форсункой цилиндра 2",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Обрыв управления форсункой цилиндра 2",
+      "titleEn": "Cylinder 2 injector control open circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Обрыв управления форсункой цилиндра 2",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cylinder 2 injector control open circuit",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "18:3",
+      "expectedDescription": "Обрыв управления форсункой цилиндра 3",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Обрыв управления форсункой цилиндра 3",
+      "titleEn": "Cylinder 3 injector control open circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Обрыв управления форсункой цилиндра 3",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cylinder 3 injector control open circuit",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "18:4",
+      "expectedDescription": "Обрыв управления форсункой цилиндра 4",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Обрыв управления форсункой цилиндра 4",
+      "titleEn": "Cylinder 4 injector control open circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Обрыв управления форсункой цилиндра 4",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cylinder 4 injector control open circuit",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "18:5",
+      "expectedDescription": "Обрыв управления форсункой цилиндра 5",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Обрыв управления форсункой цилиндра 5",
+      "titleEn": "Cylinder 5 injector control open circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены. Только J08C, не J05C.",
+          "meaning": "Обрыв управления форсункой цилиндра 5",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed. J08C only, not J05C.",
+          "meaning": "Cylinder 5 injector control open circuit",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "18:6",
+      "expectedDescription": "Обрыв управления форсункой цилиндра 6",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Обрыв управления форсункой цилиндра 6",
+      "titleEn": "Cylinder 6 injector control open circuit",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены. Только J08C, не J05C.",
+          "meaning": "Обрыв управления форсункой цилиндра 6",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed. J08C only, not J05C.",
+          "meaning": "Cylinder 6 injector control open circuit",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "19:1",
+      "expectedDescription": "Общая цепь форсунок 1: плюс",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Общая цепь форсунок 1: плюс",
+      "titleEn": "Injector common circuit 1: short to positive",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Общая цепь форсунок 1: плюс",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Injector common circuit 1: short to positive",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "19:2",
+      "expectedDescription": "Общая цепь форсунок 1: масса",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Общая цепь форсунок 1: масса",
+      "titleEn": "Injector common circuit 1: short to ground",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Общая цепь форсунок 1: масса",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Injector common circuit 1: short to ground",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "19:3",
+      "expectedDescription": "Общая цепь форсунок 2: плюс",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Общая цепь форсунок 2: плюс",
+      "titleEn": "Injector common circuit 2: short to positive",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Общая цепь форсунок 2: плюс",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Injector common circuit 2: short to positive",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "19:4",
+      "expectedDescription": "Общая цепь форсунок 2: масса",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Общая цепь форсунок 2: масса",
+      "titleEn": "Injector common circuit 2: short to ground",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Общая цепь форсунок 2: масса",
+          "checks": "Проверить сохранённые коды и доступные коррекции, осмотреть отключённые разъёмы по точной схеме. Не подавать питание на форсунку и не вскрывать тракт высокого давления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Injector common circuit 2: short to ground",
+          "checks": "Review stored codes and available corrections; inspect disconnected connectors using the exact diagram. Do not energize injectors or open the high-pressure circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "21:1",
+      "expectedDescription": "Нет подачи насоса",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Нет подачи насоса",
+      "titleEn": "No pump delivery",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нет подачи насоса",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "No pump delivery",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "21:2",
+      "expectedDescription": "Нет подачи либо сработал ограничитель давления",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Нет подачи либо сработал ограничитель давления",
+      "titleEn": "No delivery or pressure limiter activated",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нет подачи либо сработал ограничитель давления",
+          "checks": "При утечке остановить двигатель; проверить доступные данные давления и подачи, фильтр и разъёмы. Не вскрывать тракт высокого давления и не подавать питание на клапаны.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "No delivery or pressure limiter activated",
+          "checks": "Stop the engine if leaking; inspect available pressure and supply data, filter and connectors. Do not open the high-pressure circuit or energize valves.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "22:1",
+      "expectedDescription": "Внутренняя ошибка ЭБУ",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Внутренняя ошибка ЭБУ",
+      "titleEn": "Internal ECU fault",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Внутренняя ошибка ЭБУ",
+          "checks": "Сохранить коды, проверить питание, массы и соединения по точной схеме; не заменять блок без исключения внешних причин.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Internal ECU fault",
+          "checks": "Save codes, verify supply, grounds and connections using the exact diagram; rule out external causes before replacing the ECU.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "22:2",
+      "expectedDescription": "Система CBCS",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Система CBCS",
+      "titleEn": "CBCS system",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Система CBCS",
+          "checks": "Сохранить коды, проверить питание, массы и соединения по точной схеме; не заменять блок без исключения внешних причин.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "CBCS system",
+          "checks": "Save codes, verify supply, grounds and connections using the exact diagram; rule out external causes before replacing the ECU.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "22:3",
+      "expectedDescription": "Встроенный бародатчик",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Встроенный бародатчик",
+      "titleEn": "Integrated barometric sensor",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Встроенный бародатчик",
+          "checks": "Сохранить коды, проверить питание, массы и соединения по точной схеме; не заменять блок без исключения внешних причин.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Integrated barometric sensor",
+          "checks": "Save codes, verify supply, grounds and connections using the exact diagram; rule out external causes before replacing the ECU.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "23:1",
+      "expectedDescription": "Превышение оборотов",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Превышение оборотов",
+      "titleEn": "Overspeed",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Превышение оборотов",
+          "checks": "Безопасно остановить машину; при перегреве не открывать горячую систему. Дальнейшая диагностика по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Overspeed",
+          "checks": "Stop the vehicle safely; do not open the hot cooling system. Continue diagnosis using exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-j05c-j08c-blink-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "DENSO CRS REFERENCE",
+      "variant": "J05C/J08C CRS TWO-LAMP TABLE PP26-27; EXACT ECU UNRESOLVED",
+      "code": "24:1",
+      "expectedDescription": "Перегрев",
+      "sourceUrl": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J08C%20J05C%20Type%20Engine.pdf",
+      "titleRu": "Перегрев",
+      "titleEn": "Overheating",
+      "editorial": {
+        "sourceLocator": "printed p. 27",
+        "ru": {
+          "scope": "Только таблица Denso J05C/J08C CRS, две лампы; точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Перегрев",
+          "checks": "Безопасно остановить машину; при перегреве не открывать горячую систему. Дальнейшая диагностика по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Denso J05C/J08C CRS two-lamp table only; exact ECU, year and VIN unconfirmed.",
+          "meaning": "Overheating",
+          "checks": "Stop the vehicle safely; do not open the hot cooling system. Continue diagnosis using exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
