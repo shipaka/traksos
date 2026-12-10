@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.ts';
 
 /** Read-only public pages; legal documents are served from the active server version. */
@@ -52,7 +52,9 @@ export function GuestOffers() {
 export function GuestAuthSupport() {
   const [open,setOpen]=useState(false);
   const [attempt,setAttempt]=useState(0);
+  const retryFocus=useRef(false),summaryRef=useRef<HTMLElement>(null);
   const [result,setResult]=useState<{status:'loading'|'ready'|'error';phone?:string;email?:string}>({status:'loading'});
+  useEffect(()=>{if(retryFocus.current&&result.status!=='loading'){retryFocus.current=false;summaryRef.current?.focus();}},[result.status]);
   useEffect(()=>{
     if(!open)return;
     const controller=new AbortController();
@@ -71,15 +73,16 @@ export function GuestAuthSupport() {
   const validEmail=!!result.email&&/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(result.email);
   return <details className="guest-auth-support" open={open}
     onToggle={event=>setOpen(event.currentTarget.open)}>
-    <summary className="note">Не удаётся войти?</summary>
+    <summary ref={summaryRef} className="note">Не удаётся войти?</summary>
     <div className="stack note" style={{overflowWrap:'anywhere',marginTop:8}}>
       <span>Для обращений по заявкам нужен вход в личный кабинет. Если забыли пароль, воспользуйтесь восстановлением по SMS.</span>
       <span>Если восстановить доступ не получается, используйте опубликованные контакты площадки. Не сообщайте пароль или SMS-код.</span>
       {result.status==='loading'?<span role="status">Загружаем контакты…</span>:
         result.status==='error'?<>
           <span role="status">Не удалось загрузить контакты.</span>
-          <button type="button" className="btn ghost" onClick={()=>setAttempt(n=>n+1)}>Повторить загрузку контактов</button>
+          <button type="button" className="btn ghost" onClick={()=>{retryFocus.current=true;setAttempt(n=>n+1);}}>Повторить загрузку контактов</button>
         </>:<>
+          <span role="status">Контакты проверены.</span>
           {result.phone&&<span>Телефон: {validPhone?<a href={'tel:'+dial}>{result.phone}</a>:result.phone}</span>}
           {result.email&&<span>Почта: {validEmail?<a href={'mailto:'+result.email}>{result.email}</a>:result.email}</span>}
           {!result.phone&&!result.email&&<span role="status">Контакты поддержки пока не опубликованы.</span>}
