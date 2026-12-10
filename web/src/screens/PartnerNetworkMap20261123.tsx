@@ -112,7 +112,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const drag=useRef<{x:number;y:number;pointerId:number;view:View}|null>(null);
   function restoreMarkerFocus(marker:HTMLButtonElement|null){
     requestAnimationFrame(()=>{
-      (marker?.isConnected?marker:closeRef.current)?.focus();
+      (marker?.isConnected&&marker.tabIndex>=0&&marker.getClientRects().length?marker:closeRef.current)?.focus();
     });
   }
   function dismissPartnerList(){
@@ -158,7 +158,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       }
       if(event.key==='Tab' && modal.current){
         const nodes=[...modal.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]),a[href],input:not([disabled]),[tabindex="0"]'
+          'button:not([disabled]):not([tabindex="-1"]),a[href],input:not([disabled]),[tabindex="0"]'
         )].filter(node=>node.getClientRects().length);
         if(!nodes.length)return;
         const first=nodes[0],last=nodes[nodes.length-1];
@@ -267,6 +267,15 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   }
   useLayoutEffect(refreshTileFailure,[tiles]);
   const clusters=useMemo(()=>clusterPoints(points,view,size.width,size.height),[points,view,size]);
+  useLayoutEffect(()=>{
+    const node=surface.current;if(!node)return;const area=node.getBoundingClientRect();
+    const left=area.left+node.clientLeft,top=area.top+node.clientTop,right=left+node.clientWidth,bottom=top+node.clientHeight;
+    for(const marker of node.querySelectorAll<HTMLButtonElement>('.tr-network-marker')){
+      const rect=marker.getBoundingClientRect();const visible=rect.right>left&&rect.left<right&&rect.bottom>top&&rect.top<bottom;
+      if(!visible&&document.activeElement===marker)node.focus();
+      marker.tabIndex=visible?0:-1;if(visible)marker.removeAttribute('aria-hidden');else marker.setAttribute('aria-hidden','true');
+    }
+  });
   function pan(px:number,py:number){
     setView(v=>{
       const p=world(v.lat,v.lng,v.zoom);
@@ -376,7 +385,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
               {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
             </div>
           </aside>}
-        {clusters.filter(cluster=>cluster.x>=0&&cluster.x<=size.width&&cluster.y>=0&&cluster.y<=size.height).map(cluster=><button key={cluster.key} type="button"
+        {clusters.map(cluster=><button key={cluster.key} type="button"
           className={'tr-network-marker'+(cluster.members.length>1?' is-cluster':'')}
           style={{left:cluster.x,top:cluster.y}}
           aria-label={cluster.members.length>1
