@@ -186,6 +186,8 @@ function App() {
   const [ready, setReady] = useState(false);
   const [profileUnverified, setProfileUnverified] = useState(false);
   const [revisionRetry, setRevisionRetry] = useState(0);
+  const revisionRetryButton=useRef<HTMLButtonElement|null>(null);
+  const restoreRevisionRetryFocus=useRef(false);
   const [revisionUpdating, setRevisionUpdating] = useState(false);
   const [revisionUpdateError, setRevisionUpdateError] = useState('');
   // A stale PWA/service-worker bundle must NEVER quietly render yesterday's
@@ -209,6 +211,11 @@ function App() {
       .finally(() => clearTimeout(timer));
     return () => { active = false; clearTimeout(timer); abort.abort(); };
   }, [browserRevision, revisionRetry]);
+  useLayoutEffect(()=>{
+    if(browserRevision==='checking'||!restoreRevisionRetryFocus.current)return;
+    restoreRevisionRetryFocus.current=false;
+    if(browserRevision==='unverified')revisionRetryButton.current?.focus();
+  },[browserRevision]);
   useEffect(() => {
     if (browserRevision !== 'unverified') return;
     const retry = () => { setBrowserRevision('checking'); setRevisionRetry(n=>n+1); };
@@ -401,7 +408,7 @@ function App() {
     return <div className="traksos-start-loading" role="status" aria-label="Проверка версии интерфейса">
       <span className="traksos-start-loading-line" aria-hidden="true" />
     </div>;
-  if (browserRevision === 'unverified') return <main className="stack" role="status"><h1>Версия интерфейса не проверена</h1><p>Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.</p><button className="btn" onClick={()=>{setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button></main>;
+  if (browserRevision === 'unverified') return <main className="stack" role="status"><h1>Версия интерфейса не проверена</h1><p>Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.</p><button ref={revisionRetryButton} className="btn" onClick={()=>{restoreRevisionRetryFocus.current=true;setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button></main>;
   if (browserRevision === 'stale') return <div className="app" style={{minHeight:'100vh',padding:'10vh 16px 24px'}}> 
     <main className="stack" style={{margin:'0 auto',maxWidth:590,padding:24,
       background:'linear-gradient(145deg,#163849,#081e2c)',border:'1px solid #4e8190',borderRadius:18,
