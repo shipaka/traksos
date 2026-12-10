@@ -124,7 +124,8 @@ export function AdminServiceFinance() {
   const scope=(me?.id??'signed-out')+':service-finance-admin';
   const scopeRef=useRef(scope);
   scopeRef.current=scope;
-  const d=useAdminScopedResource<any[]>('/api/admin/service-finance',scope,admin);
+  const [page,setPage]=useState(1);
+  const d=useAdminScopedResource<any[]>('/api/admin/service-finance?page='+page,scope,admin);
   const {busy,run}=useAction();
   const [selected,setSelected]=useState<string|null>(null);
   const [payoutRefs,setPayoutRefs]=useState<Record<string,string>>({});
@@ -132,7 +133,7 @@ export function AdminServiceFinance() {
   const [actionError,setActionError]=useState('');
   const [uncertainPayouts,setUncertainPayouts]=useState<Record<string,boolean>>({});
   useEffect(()=>{
-    setSelected(null);setPayoutRefs({});setFilter('all');setActionError('');setUncertainPayouts({});
+    setSelected(null);setPage(1);setPayoutRefs({});setFilter('all');setActionError('');setUncertainPayouts({});
   },[scope]);
   const items:any[]=Array.isArray(d.data)?d.data:[];
   const shown=items.filter(x=>
@@ -172,6 +173,7 @@ export function AdminServiceFinance() {
           aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}
       <button type="button" className="btn ghost small" onClick={()=>d.reload()}>Обновить</button>
     </div>
+    <div className="row" aria-label="Страницы реестра"><button className="btn ghost small" disabled={busy||!!selected||page===1} onClick={()=>setPage(p=>p-1)}>Назад</button><span role="status">Страница {page} · фильтр применяется к текущим счетам</span><button className="btn ghost small" disabled={busy||!!selected||items.length<300} onClick={()=>setPage(p=>p+1)}>Далее</button></div>
     {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
     {!Array.isArray(d.data) ? <div className="card stack" role={d.error||d.data?'alert':'status'}>
       {d.error?'Не удалось загрузить финансовый реестр: '+d.error:
