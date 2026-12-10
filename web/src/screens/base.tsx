@@ -1,6 +1,7 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
+import './deskHistoryReadability20261210.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, put, rub, fmtTime, onEvent, getToken } from '../api.ts';
+import { get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
 import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { WorkerNotices } from './ops.tsx';
@@ -205,19 +206,43 @@ function StationAvailabilitySession({token}:{token:string|null}){
 }
 
 type StationTab = 'req' | 'cars' | 'expected' | 'ready' | 'done';
+type StoHistoryReturn={marker:number;scope:string;route:string;id:string;query:string;page:number};
+let historyVisit=0;
+// The search may contain a name or plate: keep it in memory, never in the URL
+// or persistent browser history. Only an opaque matching marker is stored there.
+let recentHistoryReturn:StoHistoryReturn|null=null;
+function readHistoryReturn(scope:string){
+  const state=window.history.state;
+  return recentHistoryReturn?.scope===scope&&recentHistoryReturn.route===location.hash&&
+    recentHistoryReturn.marker===state?.stoHistoryReturn?recentHistoryReturn:null;
+}
 export function BaseHome({ initialTab='req' }: { initialTab?: StationTab } = {}) {
   const { me } = useMe();
   const returnId=query().get('returnId');
   const tab=query().get('tab')==='expected'?'expected':initialTab;
-  return <BaseHomePanel key={(me?.id ?? 'guest')+':'+tab+':'+(returnId??'')} initialTab={tab} returnId={returnId} />;
+  const scope=(me?.id??'guest')+':'+getSessionEpoch();
+  return <BaseHomePanel key={scope+':'+tab+':'+(returnId??'')} initialTab={tab} returnId={returnId} scope={scope} />;
 }
-function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnId:string|null }) {
+function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;returnId:string|null;scope:string }) {
   const { me } = useMe();
   const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
-  const [tab, setTab] = useState<'req' | 'cars' | 'expected' | 'ready' | 'done'>(initialTab);
+  const [backToHistory]=useState(()=>readHistoryReturn(scope));
+  const [tab, setTab] = useState<StationTab>(backToHistory?'done':initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
-  const history=useStoRecentHistory<any>(cab.data?.groups?.done??[]);
-  const restored=useRef(false);
+  const history=useStoRecentHistory<any>(cab.data?.groups?.done??[],undefined,backToHistory);
+  const restored=useRef(false),historyRestored=useRef(false);
+  const [missingHistoryEntry,setMissingHistoryEntry]=useState(false);
+  const missingNotice=useRef<HTMLParagraphElement>(null);
+  const restorePage=backToHistory?history.pageFor(row=>row.id===backToHistory.id):null;
+  useLayoutEffect(()=>{
+    if(!backToHistory||!cab.data||historyRestored.current||tab!=='done')return;
+    if(restorePage!==null&&restorePage!==history.current){history.restorePage(restorePage);return;}
+    historyRestored.current=true;
+    const el=document.getElementById('sto-history-'+backToHistory.id);
+    if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'auto'});}
+    else setMissingHistoryEntry(true);
+  },[backToHistory,cab.data,tab,restorePage,history.current,history.restorePage]);
+  useLayoutEffect(()=>{if(missingHistoryEntry&&tab==='done')missingNotice.current?.focus();},[missingHistoryEntry,tab]);
   useEffect(()=>{if(!returnId||restored.current||tab!=='expected'||!cab.data)return;const frame=requestAnimationFrame(()=>{const el=document.getElementById('sto-expected-'+returnId);if(el){restored.current=true;el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}});return ()=>cancelAnimationFrame(frame);},[returnId,tab,cab.data]);
   const { busy, run } = useAction();
   if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} reload={cab.reload} /></main>;
@@ -351,11 +376,18 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
         </div> : <div className="empty">В выбранном состоянии машин пока нет.</div>}
       </>}
       {tab === 'done' && <>
+        {missingHistoryEntry&&<p ref={missingNotice} className="note" role="status" tabIndex={-1}>Открытой записи больше нет в недавней истории с этим поиском.</p>}
         {history.controls}
         {history.rows.length ? (
         <div className="rows">
           {history.rows.map((b: any) => (
-            <a key={b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item">
+            <a key={b.id} id={'sto-history-'+b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item sto-recent-history-entry"
+              onClick={e=>{
+                if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+                const marker=++historyVisit;
+                recentHistoryReturn={marker,scope,route:location.hash,id:b.id,query:history.query,page:history.current};
+                window.history.replaceState({...window.history.state,stoHistoryReturn:marker},'');
+              }}>
               <div className="stack" style={{ gap: 2 }}><b>{carName(b.vehicle)} · {b.vehicle?.plate ?? ''}</b><span className="note">{fmtTime(b.createdAt)} · {b.needName}{b.amount ? ` · ${rub(b.amount)}` : ''}</span></div>
               <span className={`pill ${TONE[b.status]}`}>{b.statusName}</span>
             </a>

@@ -1,0 +1,8 @@
+/* Keep status and currency readable on a narrow work desk. Let the whole
+   badge or value move to a new line rather than breaking a short label. */
+.base-workspace .sto-recent-history-entry { flex-wrap:wrap; }
+.base-workspace .sto-recent-history-entry > .stack { flex:1 1 12rem; min-width:0; overflow-wrap:anywhere; }
+.base-workspace .sto-recent-history-entry > .pill { flex:0 0 auto; white-space:nowrap; }
+.performer-period-movement { flex-wrap:wrap; column-gap:10px; row-gap:3px; }
+.performer-period-movement > span { flex:1 1 10rem; min-width:0; }
+.performer-period-movement > b { flex:0 0 auto; margin-inline-start:auto; white-space:nowrap; }

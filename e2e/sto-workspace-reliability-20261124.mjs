@@ -10,6 +10,7 @@ const apiStub=`
 export const requests=()=>window.__sto.pending;
 // The mounted night-agreement component shares this same synthetic session.
 export const getToken=()=>window.__sto.me?'ci-sto:'+window.__sto.me.id:null;
+export const getSessionEpoch=()=>0;
 export function get(path) {
   // Availability is a separate read; keep it independent of the queued
   // station snapshot responses exercised below.

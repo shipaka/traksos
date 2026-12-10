@@ -1,3 +1,4 @@
+import './deskHistoryReadability20261210.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {decodePeriodResult,decodeOrderPage,periodLabel,referenceQuery,type Movements,type Report,type Comparison,type OrderPage} from './performerPeriodPresentation20261209.ts';
 import { get, getToken } from '../api.ts';
@@ -62,7 +63,7 @@ function usePrivateRead<T>(path:string,query:string,decode:(raw:unknown,query:st
 }
 function MovementRows({value}:{value:Movements}) {
   if(value.entries==='0')return <p className="note" role="status">За этот период проводок нет.</p>;
-  return <>{fields.map(([key,label])=><div className="sum" key={key}><span>{label}</span><b>{exactRub(value[key])}</b></div>)}
+  return <>{fields.map(([key,label])=><div className="sum performer-period-movement" key={key}><span>{label}</span><b>{exactRub(value[key])}</b></div>)}
     <span className="note">Проводок: {value.entries}. Прочих: {value.otherEntries}.</span></>;
 }
 function OrderGroups({query}:{query:string}) {
