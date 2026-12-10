@@ -315,7 +315,7 @@ function People() {
             <a href={`#/admin/user/${u.id}`}><b>{u.name ?? 'Без имени'} · {fmtPhone(u.phone)}</b></a>
             {u.status === 'blocked' && <span className="pill bad">Заблокирован</span>}
           </div>
-          <span className="note">{u.roles.map((role:string)=>({client:'Клиент',driver:'Водитель',master:'Мастер',tow:'Эвакуатор',service:'Сервис / рембаза',insurer:'Страховой партнёр',inspection_operator:'Оператор техосмотра',moderator:'Модератор',admin:'Админ'} as Record<string,string>)[role]??role).join(', ')}{u.kind ? ` · ${LINE[u.line_status] ?? ''} · проверка: ${u.verification}` : ''}{u.rating ? ` · ★ ${u.rating.toFixed(2)}` : ''}</span>
+          <span className="note">{u.roles.join(', ')}{u.kind ? ` · ${LINE[u.line_status] ?? ''} · проверка: ${u.verification}` : ''}{u.rating ? ` · ★ ${u.rating.toFixed(2)}` : ''}</span>
           <div className="row">
             {u.kind && u.verification !== 'approved' && <button className="btn small" disabled={busy} onClick={() => act(`/api/admin/performers/${u.id}/verify`, { decision: 'approved' }, 'Проверка пройдена')}>Одобрить</button>}
             {u.kind && u.verification === 'pending' && <a className="btn ghost small" href="#/admin/section/verify">Проверить документы / отказать с причиной</a>}
@@ -624,7 +624,7 @@ function Search() {
           <a key={u.id} href={`#/admin/user/${u.id}`} className="list-item">
             <div className="stack" style={{ gap: 2 }}>
               <b>{u.name ?? 'Без имени'}{u.company_name ? ` · ${u.company_name}` : ''}</b>
-              <span className="note">{fmtPhone(u.phone)} · {u.roles.join(', ')}{u.kind ? ` · проверка: ${u.verification}` : ''}</span>
+              <span className="note">{fmtPhone(u.phone)} · {u.roles.map((role:string)=>({client:'Клиент',driver:'Водитель',master:'Мастер',tow:'Эвакуатор',service:'Сервис / рембаза',insurer:'Страховой партнёр',inspection_operator:'Оператор техосмотра',moderator:'Модератор',admin:'Админ'} as Record<string,string>)[role]??role).join(', ')}{u.kind ? ` · проверка: ${u.verification}` : ''}</span>
             </div>
             {u.status === 'blocked' ? <span className="pill bad">Заблокирован</span> : <span className="note">→</span>}
           </a>
