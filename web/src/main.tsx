@@ -1096,7 +1096,7 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
       {req && <span className="note">{req}</span>}
       {l?.address && <span className="note">{l.address}</span>}
       {(tel||mail)&&<span className="note">Поддержка: {tel&&<a href={'tel:'+tel}>{phone}</a>}{tel&&mail&&' · '}{mail&&<a href={'mailto:'+encodeURIComponent(mail).replace(/%40/g,'@')}>{mail}</a>}</span>}
-      {legalError&&<span className="note" role="status">{l?'Не удалось обновить реквизиты. Показаны последние полученные данные.':'Не удалось загрузить реквизиты и контакты.'} <button type="button" className="btn ghost small" onClick={()=>setLegalRetry(n=>n+1)}>Повторить</button></span>
+      {legalError&&<span className="note" role="status">{l?'Не удалось обновить реквизиты. Показаны последние полученные данные.':'Не удалось загрузить реквизиты и контакты.'} <button type="button" className="btn ghost small" onClick={()=>setLegalRetry(n=>n+1)}>Повторить</button></span>}
       <span className="row note" style={{ gap: 12 }}>
         <a href="#/company">Компания</a><a href="#/offers">Оферты</a><a href="#/offer/privacy">Персональные данные</a><a href="#/rules">Правила площадки</a>
       </span>
