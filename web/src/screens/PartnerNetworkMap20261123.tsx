@@ -64,6 +64,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const [view,setView]=useState<View>({lat:60,lng:93,zoom:3});
   const [size,setSize]=useState({width:850,height:490});
   const [points,setPoints]=useState<PartnerPoint[]>([]);
+  const [omittedPoints,setOmittedPoints]=useState(0);
   const [state,setState]=useState<'loading'|'ready'|'error'>('loading');
   // Expose an explicit retry after a transient API failure; no fake pins.
   const [retryCount,setRetryCount]=useState(0);
@@ -171,14 +172,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   },[onClose,selected,expandedCluster,partnerListOpen]);
   useEffect(()=>{
     let current:AbortController|null=null;
+    let deadline:number|undefined;
     setState('loading');
+    const fail=()=>{
+      if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
+      selectedFromList.current=null;setState('error');setPoints([]);setOmittedPoints(0);setSelected(null);setExpandedCluster(null);
+    };
     // A partner can withdraw public-map consent while a visitor keeps this
     // modal open. Re-fetch verified data on return to the tab and periodically;
     // never leave a revoked point or its cached partner card on the screen.
     const refresh=()=>{
+      window.clearTimeout(deadline);
       current?.abort();
       const controller=new AbortController();
       current=controller;
+      const timer=window.setTimeout(()=>{if(current===controller&&!controller.signal.aborted){controller.abort();fail();}},10000);
+      deadline=timer;
       fetch('/api/public/partner-map',{cache:'no-store',signal:controller.signal})
         .then(async res=>{
           if(!res.ok)throw Error('http '+res.status);
@@ -186,10 +195,11 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           if(data?.source!=='verified_stationary_opt_in' || !Array.isArray(data?.points))
             throw Error('public map contract mismatch');
           const safe:PartnerPoint[]=data.points.filter((p:any)=>
-            p.kind==='service'&&typeof p.name==='string'&&
+            p!=null&&p.kind==='service'&&typeof p.name==='string'&&
             typeof p.id==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
             Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0));
-          if(controller.signal.aborted)return;
+          if(controller.signal.aborted||current!==controller)return;
+          setOmittedPoints(data.points.length-safe.length);
           setPoints(safe);
           // Keep React state identity when verified data did not change.
           // Replacing the selected object on every focus/interval refresh
@@ -216,14 +226,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           });
           setState('ready');
         }).catch(()=>{
-          if(controller.signal.aborted)return;
-          if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
-          selectedFromList.current=null;
-          setState('error');
-          setPoints([]);
-          setSelected(null);
-          setExpandedCluster(null);
-        });
+          if(controller.signal.aborted||current!==controller)return;
+          fail();
+        }).finally(()=>window.clearTimeout(timer));
     };
     refresh();
     const onReturn=()=>{if(!document.hidden)refresh();};
@@ -232,6 +237,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     const interval=window.setInterval(()=>{if(!document.hidden)refresh();},60_000);
     return ()=>{
       window.clearInterval(interval);
+      window.clearTimeout(deadline);
       window.removeEventListener('focus',onReturn);
       document.removeEventListener('visibilitychange',onReturn);
       current?.abort();
@@ -348,7 +354,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         <div className="tr-network-zoom" aria-label="Масштаб карты">
           <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
           <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
-          <button type="button" aria-label="Показать Россию" onClick={()=>{selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
+          <button type="button" aria-label="Показать Россию и сбросить поиск" onClick={()=>{setPartnerQuery('');selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
         </div>
         {state==='ready'&&points.length>0&&<button type="button" className="tr-network-list-trigger"
           ref={partnerListTrigger} hidden={!!selected||!!expandedCluster}
@@ -429,11 +435,12 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           {state==='error'&&<button type="button" className="tr-network-retry"
             onClick={()=>{closeRef.current?.focus();setRetryCount(n=>n+1);}}>Повторить загрузку</button>}
         </div>}
-        {state==='ready'&&points.length===0&&<div className="tr-network-notice" role="status">
+        {state==='ready'&&points.length===0&&omittedPoints===0&&<div className="tr-network-notice" role="status">
           Пока нет СТО, разрешивших показывать проверенное местоположение на публичной карте.
           Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.
         </div>}
         <div className="tr-network-attribution">
+          {state==='ready'&&omittedPoints>0&&<div className="tr-network-tile-status" role="status">Часть точек недоступна: {omittedPoints}. Показаны только корректные координаты.</div>}
           {state==='ready'&&tileFailure!=='none'&&
             <div className="tr-network-tile-status" role="status">
               {tileFailure==='unavailable'?'Подложка карты не загрузилась.':'Часть подложки карты не загрузилась.'}

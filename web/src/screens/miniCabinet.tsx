@@ -46,7 +46,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const retryHistory=()=>{void load(failedCursor??undefined).catch(()=>{});};
   function changeFilter(v:string){if(v===vehicleId)return;historySeq.current++;filterRef.current=v;setVehicleId(v);setRows([]);setNext(null);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');setFailedCursor(null);}
   useEffect(()=>{alive.current=true;void refreshSub();void refreshGarage();return()=>{alive.current=false;subSeq.current++;garageSeq.current++;historySeq.current++;};},[]);
-  useEffect(()=>{if(allowed)void load(undefined,vehicleId).catch(()=>{});else{historySeq.current++;setRows([]);setNext(null);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');}},[vehicleId,allowed]);
+  useEffect(()=>{if(allowed){if(!garageBusy)void load(undefined,vehicleId).catch(()=>{});}else{historySeq.current++;setRows([]);setNext(null);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');}},[vehicleId,allowed,garageBusy]);
   const historyStatus=miniHistoryStatus(historyBusy,historyError,historyLoaded,rows.length);
   async function removeReport(id:string){
     if(uncertainDelete||!confirm('Удалить этот отчёт из личного кабинета? Переданная сводка также будет отозвана.'))return;
@@ -56,7 +56,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     });
   }
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
-    <button disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();void refreshGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и историю</button>
+    <button disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();void refreshGarage();}}>Обновить подписку и историю</button>
     <div className="card"><h2>Подписка</h2>{subBusy?<p role="status">Загружаем подписку…</p>:subError?<div role="alert">{subError} <button onClick={()=>void refreshSub()}>Повторить загрузку подписки</button></div>:subLoaded&& (sub?<><p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>
       {sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
         const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});

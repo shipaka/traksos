@@ -41,6 +41,7 @@ export function RepairCases() {
   const identityRef=useRef(identity);
   identityRef.current=identity;
   const requestSerial=useRef(0);
+  const successfulQuery=useRef<{identity:string;term:string}|null>(null);
   // Never render another account's approved technical cases while the new
   // bearer or verification status is still loading.
   const currentItems=permitted&&visibleIdentity===identity?items:[];
@@ -49,15 +50,19 @@ export function RepairCases() {
   const load = async (searchTerm:string) => {
     const requestId=++requestSerial.current;
     const requestedBy=identity;
+    if(successfulQuery.current?.term!==caseSearchTerm(searchTerm)){successfulQuery.current=null;setItems([]);}
     setLoading(true);setError('');
     try {
       const result=await get<{items:RepairCase[]}>('/api/tech/repair-cases?q='+encodeURIComponent(caseSearchTerm(searchTerm)));
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
       if(!Array.isArray(result?.items))throw new Error('Некорректный ответ каталога ремонтов');
+      successfulQuery.current={identity:requestedBy,term:caseSearchTerm(searchTerm)};
       setItems(result.items);
     } catch(e:any) {
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
-      setItems([]);
+      const previous=successfulQuery.current;
+      const transient=e instanceof ApiError&&e.status>=500&&e.status<600;
+      if(!transient||previous?.identity!==requestedBy||previous.term!==caseSearchTerm(searchTerm)){successfulQuery.current=null;setItems([]);}
       setError(e?.message||'Не удалось загрузить кейсы');
     } finally {
       if(requestId===requestSerial.current&&identityRef.current===requestedBy)setLoading(false);
@@ -66,6 +71,7 @@ export function RepairCases() {
   useEffect(()=>{
     // Invalidate a previous user's in-flight GET and any private editor data.
     requestSerial.current++;
+    successfulQuery.current=null;
     setVisibleIdentity(identity);
     setItems([]);setTerm('');setAppliedTerm('');setValue(empty);setEditor(false);
     setError('');setNotice('');setSubmitting(false);setSubmitError('');setUncertainSubmit(false);submitLock.current=false;setValidation(false);
@@ -90,6 +96,7 @@ export function RepairCases() {
         Повторить загрузку кейсов
       </button>
     </div>}
+    {error&&currentItems.length>0&&<p className="note" role="status">Последняя подтверждённая выборка по этому запросу. Не удалось обновить.</p>}
     {notice && <p className="note" role="status">{notice}</p>}
     {currentItems.map((item)=><details key={item.id} className="card">
       <summary><b>{item.make} {item.model}</b> · {caseIdentityLabel(item)}</summary>

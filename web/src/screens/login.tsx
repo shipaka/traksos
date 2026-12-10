@@ -334,7 +334,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         const dialog = document.querySelector<HTMLElement>('.tr-auth-panel');
         if (!dialog) return;
         const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
         )).filter(el => el.getClientRects().length > 0);
         if (!controls.length) return;
         const first = controls[0], last = controls[controls.length - 1];
