@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {get,post,getToken,onEvent} from '../api.ts';
+import {get,post,getToken,onEvent,ApiError} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
 import {uncertainStaffWrite,staffDate} from './staffRecovery20261209.ts';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
@@ -110,7 +110,7 @@ function Owner({context,token}:{context:Context;token:string}){
     if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
     lock.current=true;setBusy(true);setError('');
     try{await post(p+path,body);if(alive.current&&getToken()===token){if(path==='/invite'){setPhone('');setInviteUncertain(false);}if(path.endsWith('/vehicles')){setMember('');setVehicle('');}await read.reload();}}
-    catch{if(alive.current&&getToken()===token){if(path==='/invite')setInviteUncertain(true);setError(uncertainStaffWrite);await read.reload();}}
+    catch(e){if(alive.current&&getToken()===token){if(path==='/invite'&&e instanceof ApiError&&e.status===400){setError(e.message);setInviteUncertain(false);}else{if(path==='/invite')setInviteUncertain(true);setError(uncertainStaffWrite);await read.reload();}}}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <section className="card stack"><h2>{context.name} · Сотрудники</h2>
