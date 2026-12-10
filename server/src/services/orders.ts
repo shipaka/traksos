@@ -1421,8 +1421,14 @@ export class OrdersService {
           `select (select count(*)::int from order_dispatch where order_id=$1 and status in ('bidding','ringing','queued')) as candidates,
                   (select count(*)::int from bids where order_id=$1 and status='active') as offers`, [orderId])
       : null;
+    const preferredDispatch=actor==='client'&&o.status==='searching'&&o.preferred_performer_id
+      ?await this.db.one<{status:string}>(`select status from order_dispatch where order_id=$1 and performer_id=$2`,[orderId,o.preferred_performer_id]):null;
+    const preferredSearchState=actor==='client'&&o.status==='searching'&&o.preferred_performer_id
+      ?preferredDispatch&&['queued','ringing','bidding'].includes(preferredDispatch.status)&&events.some((e:any)=>e.type==='preferred_invited')?'preferred_pending'
+      :events.some((e:any)=>e.type==='dispatch_started')?'general_search':null:null;
     return {
       id: o.id, number: o.number, status: o.status as OrderStatus,
+      preferredSearchState,
       absenceReason: o.status === 'no_performer' && actor === 'client' ? absenceReason : undefined,
       statusLabel: unilateral?.status==='pending_client' ? 'Работа сдана · ожидаем клиента'
         : unilateral?.status==='disputed' ? 'Работа сдана · разбирательство'

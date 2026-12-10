@@ -22,7 +22,7 @@ const PHRASES = [
 const CONSULT_PHRASES = ['Ищем мастеров на связи', 'Сначала — тем, кто хорошо знает вашу марку', 'Мастера смотрят заявку'];
 const TOW_PHRASES = ['Ищем эвакуаторы рядом', 'Эвакуаторщики смотрят заявку', 'Считаем подачу: сборы + дорога'];
 
-type OfferReview = { id:string; name:string; price:number; hourPrice:number|null; etaMinutes:number; prepay:string|null; weekendPct:number|null; nightPct:number|null; waitRate:number|null };
+export type OfferReview = { id:string; name:string; price:number; hourPrice:number|null; etaMinutes:number; prepay:string|null; weekendPct:number|null; nightPct:number|null; waitRate:number|null };
 function reviewOf(offer:any):OfferReview|null {
   if(!offer || offer.status!=='active'||typeof offer.id!=='string'||
     !Number.isSafeInteger(offer.price)||offer.price<0||!Number.isSafeInteger(offer.eta_minutes)||offer.eta_minutes<0||
@@ -35,12 +35,12 @@ function reviewOf(offer:any):OfferReview|null {
 const sameTerms=(a:OfferReview,b:OfferReview)=>
   a.id===b.id&&a.price===b.price&&a.hourPrice===b.hourPrice&&a.etaMinutes===b.etaMinutes&&a.prepay===b.prepay&&a.weekendPct===b.weekendPct&&a.nightPct===b.nightPct&&a.waitRate===b.waitRate;
 
-type SearchProps = { d: any; onChosen: () => void };
+type SearchProps = { d: any; onChosen: () => void; reviewResume?:{current:OfferReview|null} };
 export function Search(props: SearchProps) {
   const token = getToken();
   return <SearchForSession key={JSON.stringify([props.d.id, token])} {...props} sessionToken={token} />;
 }
-function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { sessionToken: string | null }) {
+function SearchForSession({ d, onChosen, sessionToken, reviewResume }: SearchProps & { sessionToken: string | null }) {
   const toast = useToast();
   const { busy, run } = useAction();
   // Приоритет из формы вызова: «Ближе / Дешевле / Быстрее» — сразу сортирует отклики
@@ -129,7 +129,8 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
     && Number.isFinite(Date.parse(data.until)) ? data.until : null;
   const left = useLeft(deadline);
   const lim = data?.limits ?? d.limits;
-  const [review,setReview]=useState<OfferReview|null>(null);
+  const [review,setLocalReview]=useState<OfferReview|null>(()=>reviewResume?.current??null);
+  const setReview=(value:OfferReview|null)=>{if(reviewResume)reviewResume.current=value;setLocalReview(value);};
   const [reviewError,setReviewError]=useState('');
   const dialog=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement|null>(null);
@@ -163,11 +164,11 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
     if (!currentSession() || choosingRef.current || requestPending.current || cannotConfirm || !latest || !sameTerms(snapshot,latest)) return;
     choosingRef.current = true;
     setReviewError('');
-    const {id,price,hourPrice,etaMinutes}=snapshot;
+    const {id,price,hourPrice,etaMinutes,prepay,weekendPct,nightPct,waitRate}=snapshot;
     try {
       const r = await run(async () => {
         try {
-          const result = await post(`/api/orders/${d.id}/offers/${id}/choose`,{reviewed:{price,hourPrice,etaMinutes}});
+          const result = await post(`/api/orders/${d.id}/offers/${id}/choose`,{reviewed:{price,hourPrice,etaMinutes,extras:{prepay,weekendPct,nightPct,waitRate}}});
           return currentSession() ? result : undefined;
         } catch (error) {
           if (currentSession()) {
@@ -203,6 +204,8 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
           </span>
         </div>
         <span className="note and19-radar-note">Радар — анимация ожидания, не карта перемещения мастеров. Количество откликов обновляется сервером.</span>
+        {d.preferredSearchState==='preferred_pending'&&<p role="status" className="note">Пригласили знакомого исполнителя. Ждём его ответа.</p>}
+        {d.preferredSearchState==='general_search'&&<p role="status" className="note">Перешли к общему поиску исполнителя.</p>}
         {d.searchStage && !loadError && <div className="note" role="status">
           Ищем исполнителей: этап {d.searchStage.wave} из {d.searchStage.waves}.
           Приглашаем только тех, для кого дорожное время подачи подтверждено маршрутизатором

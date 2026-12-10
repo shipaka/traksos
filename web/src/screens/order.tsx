@@ -11,7 +11,7 @@ import { go } from '../ui.tsx';
 import { saveOrderPrefill } from '../orderPrefill.ts';
 import { useLoad, useAction, useMe, Loading, Back, RubInput, Field, useToast, VehicleFields } from '../ui.tsx';
 import { onEvent } from '../api.ts';
-import { Search, OfferForm } from './search.tsx';
+import { Search, OfferForm, type OfferReview } from './search.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { projectPerformerTracking, acceptPerformerLocationEvent, type PerformerLocationEvent } from './performerTracking.ts';
 import { AdminRouteMap } from './AdminRouteMap.tsx';
@@ -54,6 +54,8 @@ function OrderForSession({id,initialTab,userId}:{
   const [emergency,setEmergency]=useState(emptyEmergency);
   const [decisionNotice,setDecisionNotice]=useState('');
   const decisionLock=useRef(false);
+  const searchReview=useRef<OfferReview|null>(null);
+  useEffect(()=>{if(o.error||(o.data&&o.data.status!=='searching')){if(searchReview.current)setDecisionNotice('Поиск или доступ к заявке изменился. Прежний выбор исполнителя больше не подтверждается.');searchReview.current=null;}},[o.error,o.data?.status]);
   useEffect(()=>{
     if(o.error){setConfirmation(emptyConfirmation());setEmergency(emptyEmergency());return;}
     if(o.data&&o.data.status!=='awaiting_confirmation'){
@@ -226,7 +228,7 @@ function OrderForSession({id,initialTab,userId}:{
               completedAt={d.completedAt} isAdmin={false} />
         : <>
       {d.status === 'awaiting_owner' && <OwnerApproval d={d} onDone={o.reload} />}
-      {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} />}
+      {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} reviewResume={searchReview} />}
       {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
@@ -263,7 +265,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you==='client' && d.status === 'awaiting_confirmation' && (
         d.unilateralClosure
           ? <EmergencyClientResponse d={d} onDone={o.reload} draft={emergency} setDraft={setEmergency} lock={decisionLock} />
-          : isConsult ? <ConsultConfirm d={d} onDone={o.reload} /> : <ConfirmAmount d={d} onDone={o.reload} draft={confirmation} setDraft={setConfirmation} lock={decisionLock} />
+          : isConsult ? <ConsultConfirm d={d} onDone={o.reload} /> : <ConfirmAmount d={d} onDone={o.reload} onNotice={setDecisionNotice} draft={confirmation} setDraft={setConfirmation} lock={decisionLock} />
       )}
       {d.recommendedCenter && !isPerformer && d.you !== 'candidate' && (
         <div className="banner good col">
@@ -914,7 +916,7 @@ function ClientTab({ id, canEdit, historyOnly = false }: { id: string; canEdit: 
   );
 }
 
-function ConfirmAmount({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<void>;draft:ConfirmationDraft;setDraft:(fn:(old:ConfirmationDraft)=>ConfirmationDraft)=>void;lock:{current:boolean}}) {
+function ConfirmAmount({d,onDone,onNotice,draft,setDraft,lock}:{d:any;onDone:()=>Promise<void>;onNotice:(text:string)=>void;draft:ConfirmationDraft;setDraft:(fn:(old:ConfirmationDraft)=>ConfirmationDraft)=>void;lock:{current:boolean}}) {
   const {busy:localBusy,run}=useAction();
   const busy=localBusy||!!draft.pending;
   const {mode,reasons,usePts,pts}=draft;
@@ -937,7 +939,7 @@ function ConfirmAmount({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<
   const send=async(path:string,body:any,ok:string)=>{
     if(lock.current||busy)return;
     lock.current=true;setDraft(old=>({...old,pending:path}));
-    try{await run(()=>post('/api/orders/'+d.id+'/'+path,body),ok);await onDone();}
+    try{const result=await run(()=>post('/api/orders/'+d.id+'/'+path,body),ok);onNotice(result===undefined?'Ответ не подтверждён. Сверяем состояние заявки; прежнюю сумму автоматически не подтверждаем.':'Ответ получен. Проверяем актуальное состояние заявки.');await onDone();}
     finally{lock.current=false;setDraft(old=>({...old,pending:''}));}
   };
   return (

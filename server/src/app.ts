@@ -1723,6 +1723,7 @@ export function createApp(d: Deps) {
     const {reviewed}=parse(z.object({reviewed:z.object({
       price:money.max(2147483647),hourPrice:money.max(2147483647).nullable(),
       etaMinutes:z.number().int().min(0).max(2147483647),
+      extras:z.object({prepay:z.string().max(80).nullable(),weekendPct:z.number().nonnegative().nullable(),nightPct:z.number().nonnegative().nullable(),waitRate:z.number().nonnegative().nullable()}).strict().optional(),
     }).strict().optional()}), c.body??{});
     return auction.choose(c.user,c.params.id,c.params.offerId,reviewed);
   });

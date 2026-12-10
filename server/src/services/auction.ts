@@ -15,7 +15,7 @@ import { rub } from '../util.ts';
 import { policyFor, withinStage, type VerifiedRoadEta, type SosSearchStage } from '../domain/progressiveSos.ts';
 import { classifyNoPerformerReason, type NoPerformerReason, type PartnerPresence } from '../domain/noPerformerReason.ts';
 
-type ReviewedOffer = { price:number; hourPrice:number|null; etaMinutes:number };
+type ReviewedOffer = { price:number; hourPrice:number|null; etaMinutes:number; extras?:{prepay:string|null;weekendPct:number|null;nightPct:number|null;waitRate:number|null} };
 
 export class AuctionService {
   constructor(private db: Db, private settings: SettingsService, private notifier: Notifier, private orders: OrdersService,
@@ -368,6 +368,12 @@ export class AuctionService {
       if (!f0) throw conflict('offer_gone', 'Этот отклик уже недоступен');
       if(reviewed && (f0.price!==reviewed.price || f0.hour_price!==reviewed.hourPrice || f0.eta_minutes!==reviewed.etaMinutes))
         throw conflict('offer_terms_changed','Условия отклика изменились. Проверьте цену и время подачи заново.');
+      if(reviewed?.extras){
+        const profile=await q.one<{extras:Record<string,unknown>|null}>(`select extras from performer_profiles where user_id=$1 for update`,[f0.performer_id]);
+        const fields=['prepay','weekendPct','nightPct','waitRate'] as const;
+        if(!profile||fields.some(field=>(profile.extras?.[field]??null)!==reviewed.extras![field]))
+          throw conflict('offer_terms_changed','Дополнительные условия отклика изменились. Проверьте их заново.');
+      }
       const upd = await q.one(
         `update orders set status='accepted', performer_id=$2, accepted_at=$3, call_out_amount=$4,
             estimate = jsonb_set(estimate, '{hour}', coalesce(to_jsonb($5::int), estimate->'hour'))
