@@ -7,6 +7,7 @@ export function readTechDraft<T>(key:string,validate:(v:any)=>v is T):T|null{
  try{const raw=sessionStorage.getItem(key);if(!raw)return null;const v=JSON.parse(raw);return validate(v)?v:null;}catch{return null;}
 }
 export function saveTechDraft(key:string,value:unknown){try{sessionStorage.setItem(key,JSON.stringify(value));}catch{/* optional tab-local storage */}}
+export function clearTechDrafts(){try{for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(key?.startsWith('traksos.techbase.v1:'))sessionStorage.removeItem(key);}}catch{/* optional tab-local storage */}}
 const str=(v:unknown,max=120)=>typeof v==='string'&&v.length<=max;
 export function validTechPage(v:any):v is TechPageDraft{
  return !!v&&['materials','codes'].includes(v.view)&&['all','truck','trailer','component'].includes(v.kind)&&
