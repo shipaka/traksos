@@ -628,8 +628,8 @@ try{
         }
         if(role==='service' && (width===390 || width===960)){
           // Real authenticated service UI against disposable Postgres. The
-          // location is test-only and must be erasable without a second
-          // confirmation step or a misleading cosmetic field reset.
+          // location is test-only. Cancellation must preserve it; explicit
+          // confirmation must remove it on the server and public map.
           const prepared=await page.evaluate(async()=>{
             const token=localStorage.getItem('traksos.token');
             if(!token)throw Error('No sandbox service auth token');
@@ -645,8 +645,36 @@ try{
           await page.goto(base+'/#/base/me',{waitUntil:'domcontentloaded'});
           const clear=page.getByRole('button',{name:'Удалить GPS-координаты и скрыть точку'});
           await clear.waitFor({state:'visible',timeout:15000});
-          await clear.click(); // real DOM pointer event; protected PUT /api/base
-          await clear.waitFor({state:'detached',timeout:15000});
+          const confirmRemoval=async(accept)=>{
+            const dialogPromise=page.waitForEvent('dialog',{timeout:10000});
+            const clickPromise=clear.click();
+            const dialog=await dialogPromise;
+            const message=dialog.message(),type=dialog.type();
+            if(accept)await dialog.accept();else await dialog.dismiss();
+            await clickPromise;
+            if(type!=='confirm'||!message.includes('Удалить координаты и скрыть СТО с публичной карты'))
+              throw Error('GPS removal must explicitly confirm public location revocation');
+          };
+          let removalWrites=0;
+          const countRemoval=request=>{
+            if(request.method()==='PUT'&&new URL(request.url()).pathname==='/api/base')removalWrites++;
+          };
+          page.on('request',countRemoval);
+          try{
+            await confirmRemoval(false);
+            if(!await clear.isVisible())throw Error('Cancelled removal hid the GPS control');
+            const preserved=await page.evaluate(async()=>{
+              const token=localStorage.getItem('traksos.token');
+              const r=await fetch('/api/base',{headers:{authorization:'Bearer '+token},cache:'no-store'});
+              if(!r.ok)throw Error('Cannot verify GPS after cancellation');
+              return (await r.json()).center;
+            });
+            if(removalWrites!==0||Number(preserved?.lat)!==59.97||Number(preserved?.lng)!==30.31)
+              throw Error('Cancelled GPS removal changed the saved location or sent a write');
+            await confirmRemoval(true);
+            await clear.waitFor({state:'detached',timeout:15000});
+            if(removalWrites!==1)throw Error('Confirmed GPS removal must send exactly one protected PUT');
+          }finally{page.off('request',countRemoval);}
           const verified=await page.evaluate(async()=>{
             const token=localStorage.getItem('traksos.token');
             const headers={authorization:'Bearer '+token};

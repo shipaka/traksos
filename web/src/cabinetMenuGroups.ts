@@ -12,7 +12,7 @@ function isSettings(path:string) {
     '/work/filter','/base/me','/admin/section/settings'].includes(path);
 }
 function isWorkTool(path:string) {
-  return path==='/shop'||path.startsWith('/techbase/');
+  return path==='/shop'||path==='/mini-diagnostic'||path.startsWith('/techbase/');
 }
 
 /** Group only existing, role-filtered routes; never grant access here.
@@ -35,7 +35,7 @@ export function groupCabinetMenu(account:CabinetMenuLink[],help:CabinetMenuLink[
     if(isDocument(path))documents.push(entry);
     else if(isFinance(path))finance.push(entry);
     else if(isSettings(path))settings.push(entry);
-    else if(['/orders','/work/jobs','/reviews'].includes(path))history.push(entry);
+    else if(['/orders','/orders/history','/work/jobs','/reviews'].includes(path))history.push(entry);
     else if(isWorkTool(path))tools.push(entry);
     else if(helpPaths.has(path))guidance.push(entry);
     else work.push(entry);

@@ -1,0 +1,1028 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 02 11",
+      "expectedDescription": "Недостоверный сигнал ABS/BS",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "ABS/BS: недостоверный сигнал",
+      "titleEn": "ABS/BS: signal invalid",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 02 11",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: неверный сигнал от ABS/BS. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 0 02 11 со всеми группами и сверить сохранённые события ABS/BS по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith reports invalid information from ABS/BS. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 0 02 11 and compare stored ABS/BS events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 02 12",
+      "expectedDescription": "Нет сообщения ABS/BS",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "ABS/BS: нет сообщения",
+      "titleEn": "ABS/BS: message absent",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 02 12",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: не получено сообщение от ABS/BS. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 0 02 12 со всеми группами и сверить сохранённые события ABS/BS по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith did not receive a message from ABS/BS. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 0 02 12 and compare stored ABS/BS events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 03 11",
+      "expectedDescription": "Недостоверный сигнал FR",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "FR: недостоверный сигнал",
+      "titleEn": "FR: signal invalid",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 03 11",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: неверный сигнал от FR. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 0 03 11 со всеми группами и сверить сохранённые события FR по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith reports invalid information from FR. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 0 03 11 and compare stored FR events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 03 12",
+      "expectedDescription": "Нет сообщения FR",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "FR: нет сообщения",
+      "titleEn": "FR: message absent",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 03 12",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: не получено сообщение от FR. Похожие записи FR остаются разными номерами; содержание отдельных кадров не установлено.",
+          "checks": "Сохранить 0 03 12 со всеми группами и сверить сохранённые события FR по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith did not receive a message from FR. Similar FR entries remain separate; individual payload identifiers are not established.",
+          "checks": "Preserve complete code 0 03 12 and compare stored FR events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 04 12",
+      "expectedDescription": "Нет сообщения FR",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "FR: нет сообщения",
+      "titleEn": "FR: message absent",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 04 12",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: не получено сообщение от FR. Похожие записи FR остаются разными номерами; содержание отдельных кадров не установлено.",
+          "checks": "Сохранить 0 04 12 со всеми группами и сверить сохранённые события FR по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith did not receive a message from FR. Similar FR entries remain separate; individual payload identifiers are not established.",
+          "checks": "Preserve complete code 0 04 12 and compare stored FR events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 05 11",
+      "expectedDescription": "Недостоверный сигнал GS/FR",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "GS/FR: недостоверный сигнал",
+      "titleEn": "GS/FR: signal invalid",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 05 11",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: неверный сигнал от GS/FR. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 0 05 11 со всеми группами и сверить сохранённые события GS/FR по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith reports invalid information from GS/FR. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 0 05 11 and compare stored GS/FR events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 05 12",
+      "expectedDescription": "Нет сообщения GS/FR",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "GS/FR: нет сообщения",
+      "titleEn": "GS/FR: message absent",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 05 12",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: не получено сообщение от GS/FR. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 0 05 12 со всеми группами и сверить сохранённые события GS/FR по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith did not receive a message from GS/FR. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 0 05 12 and compare stored GS/FR events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 06 12",
+      "expectedDescription": "Нет сообщения FR",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "FR: нет сообщения",
+      "titleEn": "FR: message absent",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 06 12",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: не получено сообщение от FR. Похожие записи FR остаются разными номерами; содержание отдельных кадров не установлено.",
+          "checks": "Сохранить 0 06 12 со всеми группами и сверить сохранённые события FR по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith did not receive a message from FR. Similar FR entries remain separate; individual payload identifiers are not established.",
+          "checks": "Preserve complete code 0 06 12 and compare stored FR events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 07 11",
+      "expectedDescription": "Недостоверный сигнал INS",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "INS: недостоверный сигнал",
+      "titleEn": "INS: signal invalid",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 07 11",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: неверный сигнал от INS. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 0 07 11 со всеми группами и сверить сохранённые события INS по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith reports invalid information from INS. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 0 07 11 and compare stored INS events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 07 12",
+      "expectedDescription": "Нет сообщения INS",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "INS: нет сообщения",
+      "titleEn": "INS: message absent",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/22 / 0 07 12",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: не получено сообщение от INS. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 0 07 12 со всеми группами и сверить сохранённые события INS по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith did not receive a message from INS. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 0 07 12 and compare stored INS events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 11 05",
+      "expectedDescription": "Цепь рычага: КЗ на плюс",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Рычаг: КЗ на плюс",
+      "titleEn": "Lever circuit short to supply",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/23 / 0 11 05",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Электрическая запись о сигнале рычага; не свидетельствует об отказе ретардера в сборе.",
+          "checks": "Сохранить положение рычага из отчёта, отделить от 0 11 40; сверить исполнение и передать сервису.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "An electrical lever input fault, not proof of failure of the complete retarder.",
+          "checks": "Record lever position from the original report, keep it distinct from 0 11 40 and pass build details to service.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 11 40",
+      "expectedDescription": "Рычаг: механическая неисправность, обрыв или КЗ на массу",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Рычаг: механика, обрыв или КЗ на массу",
+      "titleEn": "Lever: mechanism, open or short to ground",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/23 / 0 11 40",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Номер объединяет три альтернативы и не позволяет выбрать одну.",
+          "checks": "Сохранить симптом без испытания торможением. Сервису отдельно проверить механическое состояние и целостность цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "The code leaves three possibilities; the number alone does not choose one.",
+          "checks": "Record the symptom without a braking test. Have service assess mechanism and circuit separately.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 15 07",
+      "expectedDescription": "Цепь датчика температуры ОЖ: КЗ на массу",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "ОЖ: цепь КЗ на массу",
+      "titleEn": "Coolant input short to ground",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/23 / 0 15 07",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Ошибка цепи датчика температуры (ОЖ), а не доказанный перегрев. Сохранить ведущую группу кода 0 или 1.",
+          "checks": "Сохранить показание и ошибки. Перед измерениями специалисту сверить исполнение по заводской документации; контакты здесь не подтверждены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "A coolant temperature circuit fault, not proven overheating. Retain the leading 0 or 1 group.",
+          "checks": "Preserve the reading and fault status. Confirm the fitted version against OEM documentation before any service measurements; no terminals are specified here.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 15 41",
+      "expectedDescription": "Цепь датчика температуры ОЖ: КЗ на плюс или обрыв",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "ОЖ: цепь КЗ на плюс или обрыв",
+      "titleEn": "Coolant input open or short to supply",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/23 / 0 15 41",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Ошибка цепи датчика температуры (ОЖ), а не доказанный перегрев. Сохранить ведущую группу кода 0 или 1.",
+          "checks": "Сохранить показание и ошибки. Перед измерениями специалисту сверить исполнение по заводской документации; контакты здесь не подтверждены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "A coolant temperature circuit fault, not proven overheating. Retain the leading 0 or 1 group.",
+          "checks": "Preserve the reading and fault status. Confirm the fitted version against OEM documentation before any service measurements; no terminals are specified here.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 16 07",
+      "expectedDescription": "Цепь датчика температуры масла: КЗ на массу",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "масло: цепь КЗ на массу",
+      "titleEn": "Oil input short to ground",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/23 / 0 16 07",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Ошибка цепи датчика температуры (масло), а не доказанный перегрев. У исполнения A датчик масла отдельно от центрального разъёма; в B его цепь есть в центральном разъёме.",
+          "checks": "Сохранить показание и ошибки. Перед измерениями специалисту сверить исполнение по заводской документации; контакты здесь не подтверждены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "A oil temperature circuit fault, not proven overheating. Variant A has a separate oil sensor connection; B includes the circuit at the central connector.",
+          "checks": "Preserve the reading and fault status. Confirm the fitted version against OEM documentation before any service measurements; no terminals are specified here.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "0 16 41",
+      "expectedDescription": "Цепь датчика температуры масла: КЗ на плюс или обрыв",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "масло: цепь КЗ на плюс или обрыв",
+      "titleEn": "Oil input open or short to supply",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/23 / 0 16 41",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Ошибка цепи датчика температуры (масло), а не доказанный перегрев. У исполнения A датчик масла отдельно от центрального разъёма; в B его цепь есть в центральном разъёме.",
+          "checks": "Сохранить показание и ошибки. Перед измерениями специалисту сверить исполнение по заводской документации; контакты здесь не подтверждены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "A oil temperature circuit fault, not proven overheating. Variant A has a separate oil sensor connection; B includes the circuit at the central connector.",
+          "checks": "Preserve the reading and fault status. Confirm the fitted version against OEM documentation before any service measurements; no terminals are specified here.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 01 10",
+      "expectedDescription": "Нарушение обмена CAN ретардера",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Ретардер не получает данные CAN автомобиля",
+      "titleEn": "Retarder missing vehicle CAN traffic",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/24 / 1 01 10",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Не получены данные шины на стороне ретардера; это не сообщение от одного конкретного ЭБУ.",
+          "checks": "Сопоставить время события с отчётами других блоков, не менять ретардер по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Vehicle bus data is absent at the retarder; the code is not specific to one transmitting unit.",
+          "checks": "Compare timestamps in other module reports; do not replace the retarder from this code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 01 13",
+      "expectedDescription": "Обрыв связи между RS и узлом распределения CAN",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Нарушена связь от RS до узла CAN",
+      "titleEn": "RS to CAN distribution link fault",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/24 / 1 01 13",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Источник выделяет ветвь между управлением ретардера и узлом распределения, а не недостоверные данные ABS/BS.",
+          "checks": "Зафиксировать точный код и комплектацию. Расположение узла и контакты не следуют из кода.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "The source narrows the area to the link between retarder control and CAN distribution rather than invalid ABS/BS data.",
+          "checks": "Record the exact code and build details. The code does not locate the junction or identify terminals.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 02 11",
+      "expectedDescription": "Недостоверный сигнал ABS/BS",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "ABS/BS: недостоверный сигнал",
+      "titleEn": "ABS/BS: signal invalid",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/24 / 1 02 11",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: неверный сигнал от ABS/BS. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 1 02 11 со всеми группами и сверить сохранённые события ABS/BS по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith reports invalid information from ABS/BS. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 1 02 11 and compare stored ABS/BS events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 02 12",
+      "expectedDescription": "Нет сообщения ABS/BS",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "ABS/BS: нет сообщения",
+      "titleEn": "ABS/BS: message absent",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/24 / 1 02 12",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: не получено сообщение от ABS/BS. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 1 02 12 со всеми группами и сверить сохранённые события ABS/BS по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith did not receive a message from ABS/BS. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 1 02 12 and compare stored ABS/BS events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 03 11",
+      "expectedDescription": "Недостоверный сигнал FR",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "FR: недостоверный сигнал",
+      "titleEn": "FR: signal invalid",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/24 / 1 03 11",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: неверный сигнал от FR. Это не прямой диагноз передающего блока.",
+          "checks": "Сохранить 1 03 11 со всеми группами и сверить сохранённые события FR по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith reports invalid information from FR. It does not prove a failure of the sending controller.",
+          "checks": "Preserve complete code 1 03 11 and compare stored FR events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 03 12",
+      "expectedDescription": "Нет сообщения FR",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "FR: нет сообщения",
+      "titleEn": "FR: message absent",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/24 / 1 03 12",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Voith сообщает: не получено сообщение от FR. Похожие записи FR остаются разными номерами; содержание отдельных кадров не установлено.",
+          "checks": "Сохранить 1 03 12 со всеми группами и сверить сохранённые события FR по времени. При ошибках тормозов нужна оценка сервиса, не дорожная проба.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Voith did not receive a message from FR. Similar FR entries remain separate; individual payload identifiers are not established.",
+          "checks": "Preserve complete code 1 03 12 and compare stored FR events by timestamp. If brake faults are present, seek professional assessment rather than a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 08 20",
+      "expectedDescription": "Внутренний сбой ЭБУ ретардера",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Внутренний сбой управления Voith",
+      "titleEn": "Voith controller internal fault",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/24 / 1 08 20",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Таблица не локализует неисправный электронный элемент внутри блока.",
+          "checks": "Сохранить идентификатор блока и сопутствующие ошибки питания. Передать полный отчёт сервису.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "The table does not localize a failed internal electronic component.",
+          "checks": "Keep controller identification and accompanying supply faults. Pass the full report to service.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 09 02",
+      "expectedDescription": "Клемма 30: низкое напряжение или обрыв",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Клемма 30: низкое питание или обрыв",
+      "titleEn": "Terminal 30 low or open",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/24 / 1 09 02",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Возможны просадка или нарушение цепи постоянного питания.",
+          "checks": "Сопоставить время с другими кодами питания. Проверка только по документации точного блока, без подбора порога.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "The entry allows either a low supply or an interrupted unswitched circuit.",
+          "checks": "Compare timing with other supply faults. Use documentation for the fitted controller; do not infer a limit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 10 01",
+      "expectedDescription": "Клемма 15: повышенное напряжение",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Клемма 15: повышенное питание",
+      "titleEn": "Terminal 15 overvoltage",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/25 / 1 10 01",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Отклонение вверх на коммутируемой цепи, не понижение из 1 10 02.",
+          "checks": "Сохранить условия события, в том числе использование зарядного или внешнего питания, если было.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "This is high switched supply, not the low supply or open circuit under 1 10 02.",
+          "checks": "Record the event conditions, including any charging or external supply.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 10 02",
+      "expectedDescription": "Клемма 15: низкое напряжение или обрыв",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Клемма 15: низкое питание или обрыв",
+      "titleEn": "Terminal 15 low or open",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/25 / 1 10 02",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Низкое напряжение или обрыв коммутируемой цепи, не постоянное питание клеммы 30.",
+          "checks": "Сопоставить с зажиганием и сохранённым статусом ошибки; без перемычек.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "Low supply or interruption on the switched circuit; distinguish it from unswitched terminal 30.",
+          "checks": "Correlate with ignition switching and stored status. Do not jumper the circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 13 30",
+      "expectedDescription": "Выходы пропорционального клапана: КЗ на плюс или между выходами",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Выходы клапана: КЗ на плюс или между выходами",
+      "titleEn": "Valve outputs short to supply or one another",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/25 / 1 13 30",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Две электрические альтернативы в выходной паре клапана, ни одна не доказывает механическое заклинивание.",
+          "checks": "Сохранить код и комплектацию. Не подавать внешнее питание и не активировать клапан ради воспроизведения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "The output pair has two candidate electrical fault paths; neither establishes mechanical sticking.",
+          "checks": "Retain the code and build details. Do not apply external power or actuate the valve to reproduce the fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 13 31",
+      "expectedDescription": "Выходы пропорционального клапана: обрыв или КЗ на массу",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Выходы клапана: обрыв либо КЗ на массу",
+      "titleEn": "Valve outputs open or short to ground",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/25 / 1 13 31",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Этот номер не различает обрыв и контакт с массой; направления неисправности из 1 13 30 сюда не переносятся.",
+          "checks": "Передать сервису исходный отчёт. Не замыкать выход на массу и не разбирать под питанием.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "This code does not distinguish an open from contact to ground. Do not apply the 1 13 30 paths to it.",
+          "checks": "Give service the original report. Do not bridge an output to ground or dismantle under power.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 13 32",
+      "expectedDescription": "Неисправность выходного каскада пропорционального клапана",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "Сбой выходного каскада клапана",
+      "titleEn": "Valve output stage fault",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/25 / 1 13 32",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Отмечена неисправность выходного каскада в таблице Voith, не конкретный внешний провод.",
+          "checks": "Сохранить 1 13 30 и 1 13 31, если они присутствуют. Нужна проверка сервиса, не принудительное управление клапаном.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "This Voith entry points to the output stage rather than a specified conductor.",
+          "checks": "Keep any related 1 13 30 and 1 13 31 records. Request professional assessment rather than commanding the valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 15 07",
+      "expectedDescription": "Цепь датчика температуры ОЖ: КЗ на массу",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "ОЖ: цепь КЗ на массу",
+      "titleEn": "Coolant input short to ground",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/26 / 1 15 07",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Ошибка цепи датчика температуры (ОЖ), а не доказанный перегрев. Сохранить ведущую группу кода 0 или 1.",
+          "checks": "Сохранить показание и ошибки. Перед измерениями специалисту сверить исполнение по заводской документации; контакты здесь не подтверждены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "A coolant temperature circuit fault, not proven overheating. Retain the leading 0 or 1 group.",
+          "checks": "Preserve the reading and fault status. Confirm the fitted version against OEM documentation before any service measurements; no terminals are specified here.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-voith-r115h-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RS",
+      "variant": "VOITH_R115H_ACTROS_53.2693.10_00-07",
+      "code": "1 15 41",
+      "expectedDescription": "Цепь датчика температуры ОЖ: КЗ на плюс или обрыв",
+      "sourceUrl": "https://pdfcoffee.com/voith-retarder-115-actors-after-sales-service-manual-pdf-free.html",
+      "titleRu": "ОЖ: цепь КЗ на плюс или обрыв",
+      "titleEn": "Coolant input open or short to supply",
+      "editorial": {
+        "sourceLocator": "53.2693.10 / p4/26 / 1 15 41",
+        "ru": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET в более ранних версиях из этого руководства). Не WSK, не редакции Axor/Eaton. VIN, год и проводка машины не подтверждены.",
+          "meaning": "Ошибка цепи датчика температуры (ОЖ), а не доказанный перегрев. Сохранить ведущую группу кода 0 или 1.",
+          "checks": "Сохранить показание и ошибки. Перед измерениями специалисту сверить исполнение по заводской документации; контакты здесь не подтверждены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Voith R115H Actros, 53.2693.10 cbtd 00-07, RS (RET on earlier versions in this manual). Not WSK or the Axor/Eaton editions. No year, VIN or vehicle wiring confirmed.",
+          "meaning": "A coolant temperature circuit fault, not proven overheating. Retain the leading 0 or 1 group.",
+          "checks": "Preserve the reading and fault status. Confirm the fitted version against OEM documentation before any service measurements; no terminals are specified here.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

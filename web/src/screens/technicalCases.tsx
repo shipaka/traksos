@@ -24,6 +24,8 @@ export function RepairCases() {
   const [submitError,setSubmitError]=useState('');
   const [uncertainSubmit,setUncertainSubmit]=useState(false);
   const submitLock=useRef(false);
+  const requestId=useRef<string|null>(null);
+  const supportsRetry=useRef(false);
   const editorTrigger=useRef<HTMLButtonElement>(null);
   const editorHeading=useRef<HTMLElement>(null);
   const editorFocus=useRef(false);
@@ -51,9 +53,10 @@ export function RepairCases() {
     const requestedBy=identity;
     setLoading(true);setError('');
     try {
-      const result=await get<{items:RepairCase[]}>('/api/tech/repair-cases?q='+encodeURIComponent(caseSearchTerm(searchTerm)));
+      const result=await get<{items:RepairCase[];requestIdentity?:boolean}>('/api/tech/repair-cases?q='+encodeURIComponent(caseSearchTerm(searchTerm)));
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
       if(!Array.isArray(result?.items))throw new Error('Некорректный ответ каталога ремонтов');
+      supportsRetry.current=result.requestIdentity===true;
       setItems(result.items);
     } catch(e:any) {
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
@@ -66,6 +69,7 @@ export function RepairCases() {
   useEffect(()=>{
     // Invalidate a previous user's in-flight GET and any private editor data.
     requestSerial.current++;
+    requestId.current=null;supportsRetry.current=false;
     setVisibleIdentity(identity);
     setItems([]);setTerm('');setAppliedTerm('');setValue(empty);setEditor(false);
     setError('');setNotice('');setSubmitting(false);setSubmitError('');setUncertainSubmit(false);submitLock.current=false;setValidation(false);
@@ -108,24 +112,29 @@ export function RepairCases() {
       </button>
       {editor && <form id="repair-case-editor" className="stack" onSubmit={async(e)=>{
         e.preventDefault();
-        if(submitLock.current||submitting||uncertainSubmit)return;
+        if(submitLock.current||submitting||(uncertainSubmit&&!requestId.current))return;
         setValidation(true);setSubmitError('');
         if(fields.make||fields.year){(fields.make?makeField:yearField).current?.focus();return;}
         const submittedBy=identity;
+        const wasUncertain=uncertainSubmit;
+        if(!requestId.current&&supportsRetry.current&&typeof globalThis.crypto?.randomUUID==='function')requestId.current=globalThis.crypto.randomUUID();
+        const key=requestId.current;
         submitLock.current=true;setSubmitting(true);setNotice('');
         try{
-          const receipt=await post('/api/tech/repair-cases',{
+          const receipt=await post(key?'/api/tech/repair-cases/retryable':'/api/tech/repair-cases',{
             ...value,
             productionYear:value.productionYear?Number(value.productionYear):undefined,
+            ...(key?{requestId:key}:{}),
           });
           if(identityRef.current!==submittedBy)return;
-          if(!caseSubmissionReceipt(receipt)){setUncertainSubmit(true);setSubmitError('Квитанция не подтверждена. Возможно, кейс принят. Повторная отправка заблокирована; уточните результат в поддержке.');return;}
-          setNotice('Кейс №'+receipt.id+' отправлен на техническую проверку и ещё не опубликован.');
+          if(!caseSubmissionReceipt(receipt)||(key&&(receipt as {requestId?:string}).requestId!==key)){setUncertainSubmit(true);setSubmitError(key?'Квитанция не подтверждена. Можно повторить ту же отправку с прежним идентификатором.':'Квитанция не подтверждена. Возможно, кейс принят. Повторная отправка заблокирована; уточните результат в поддержке.');return;}
+          requestId.current=null;setUncertainSubmit(false);
+          setNotice('Получена квитанция отправки кейса №'+receipt.id+' на техническую проверку. Текущий статус публикации проверяется отдельно.');
           setValue(empty);setValidation(false);editorFocus.current=true;setEditor(false);
         }catch(e:any){
           if(identityRef.current===submittedBy){
-            if(e instanceof ApiError&&[400,401,403,422].includes(e.status))setSubmitError(e.message);
-            else {setUncertainSubmit(true);setSubmitError('Ответ об отправке не подтверждён. Не отправляйте этот кейс повторно. Уточните результат в поддержке.');}
+            if(!wasUncertain&&e instanceof ApiError&&[400,401,403,422].includes(e.status)){requestId.current=null;setSubmitError(e.message);}
+            else {if(e instanceof ApiError&&e.status===409&&e.code==='repair_case_request_conflict')requestId.current=null;setUncertainSubmit(true);setSubmitError(requestId.current?'Ответ об отправке не подтверждён. Повторите только эту же отправку с прежним идентификатором.':'Ответ об отправке не подтверждён. Не отправляйте этот кейс повторно. Уточните результат в поддержке.');}
           }
         }finally{
           if(identityRef.current===submittedBy){submitLock.current=false;setSubmitting(false);}
@@ -150,6 +159,7 @@ export function RepairCases() {
         <textarea className="field" maxLength={800} rows={2} placeholder="Источник: своя практика, дата, особенности (без личных данных)" aria-label="Источник" value={value.provenanceNote} onChange={e=>change('provenanceNote',e.target.value)} />
         <button className="btn" disabled={submitting||uncertainSubmit}>{submitting?'Отправляем…':'Отправить на проверку'}</button>
         </fieldset>
+        {uncertainSubmit&&requestId.current&&<button type="submit" className="btn ghost" disabled={submitting}>Повторить ту же отправку</button>}
       </form>}
     </div>
   </main>;

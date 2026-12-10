@@ -1,0 +1,467 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X011F00",
+      "expectedDescription": "Напряжение электропитания прицепного блока выше допустимого.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Питание блока: напряжение выше допустимого",
+      "titleEn": "Module supply voltage above permitted range",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.18; blink 6-1; J1587 SID 251 FMI 3; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Питание блока: напряжение выше допустимого. Внутренний HEX 0x011F00, лампа 6-1, J1587 SID 251/FMI 3; MID в таблице не указан.",
+          "checks": "Отличать верхний предел от кода 6–2 и от двух причин общей группы 6–3.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Module supply voltage above permitted range. Internal HEX 0x011F00, blink 6-1, J1587 SID 251/FMI 3; the source table does not specify MID.",
+          "checks": "Distinguish the upper limit from blink 6–2 and the two separate entries grouped under 6–3.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X012000",
+      "expectedDescription": "Напряжение питания блока прицепа ниже допустимого.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Питание блока: напряжение ниже допустимого",
+      "titleEn": "Module supply voltage below permitted range",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.18; blink 6-2; J1587 SID 251 FMI 4; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Питание блока: напряжение ниже допустимого. Внутренний HEX 0x012000, лампа 6-2, J1587 SID 251/FMI 4; MID в таблице не указан.",
+          "checks": "Сохранить отметку о моменте появления. Коды 6–3 отдельно описывают сопротивление и событие на кабеле; этот код не указывает место падения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Module supply voltage below permitted range. Internal HEX 0x012000, blink 6-2, J1587 SID 251/FMI 4; the source table does not specify MID.",
+          "checks": "Keep the event status and time. The 6–3 entries cover resistance and a supply-cable event; this code does not locate the voltage loss.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X018500",
+      "expectedDescription": "Повышенное сопротивление в цепи питания прицепа.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Повышенное сопротивление линии питания",
+      "titleEn": "Excessive resistance in the supply path",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.18; blink 6-3; J1587 SID 251 FMI 13; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Повышенное сопротивление линии питания. Внутренний HEX 0x018500, лампа 6-3, J1587 SID 251/FMI 13; MID в таблице не указан.",
+          "checks": "Лампа 6–3 и SID 251/FMI 13 не отличают эту запись от 0x000900. Не утверждать неисправность конкретного кабеля без полного внутреннего кода.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Excessive resistance in the supply path. Internal HEX 0x018500, blink 6-3, J1587 SID 251/FMI 13; the source table does not specify MID.",
+          "checks": "Blink 6–3 and SID 251/FMI 13 cannot distinguish this entry from 0x000900. Do not assign a specific cable fault from those aliases alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X000900",
+      "expectedDescription": "Электрическая неисправность питающего кабеля блока.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Событие питающего кабеля при самопроверке включения",
+      "titleEn": "Supply cable electrical event during startup self-check",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.18; blink 6-3; J1587 SID 251 FMI 13; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Событие питающего кабеля при самопроверке включения. Внутренний HEX 0x000900, лампа 6-3, J1587 SID 251/FMI 13; MID в таблице не указан.",
+          "checks": "Возможны сопротивление или просадка при начальной внутренней самопроверке. Не сливать с 0x018500 по совпадающим лампе и SID/FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Supply cable electrical event during startup self-check. Internal HEX 0x000900, blink 6-3, J1587 SID 251/FMI 13; the source table does not specify MID.",
+          "checks": "The startup self-check can flag resistance or supply sag. Do not merge this identity with 0x018500 on the shared blink and SID/FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00EE00",
+      "expectedDescription": "Показание внутреннего датчика давления управляющего порта P4 выходит за допустимый диапазон.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Внутреннее измерение давления: управляющий порт P4",
+      "titleEn": "Internal pressure reading: service control port P4",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.19; blink 7-1; J1587 SID 77 FMI 12; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Внутреннее измерение давления: управляющий порт P4. Внутренний HEX 0x00EE00, лампа 7-1, J1587 SID 77/FMI 12; MID в таблице не указан.",
+          "checks": "P4 относится к управляющему сигналу торможения, а не к питанию воздухом P1 и не к выходам P21/P22. Код диапазона не определяет причину отклонения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — назначение пяти портов; не монтажная схема."
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Internal pressure reading: service control port P4. Internal HEX 0x00EE00, blink 7-1, J1587 SID 77/FMI 12; the source table does not specify MID.",
+          "checks": "P4 refers to the service application input rather than P1 supply or P21/P22 delivery. A range code does not establish the cause of the deviation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — function of five pressure ports, not a plumbing diagram."
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00F000",
+      "expectedDescription": "Показание датчика давления нагрузки P42 выходит за допустимый диапазон.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Внутреннее измерение давления: нагрузочный порт P42",
+      "titleEn": "Internal pressure reading: suspension-load port P42",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.19; blink 7-2; J1587 SID 69 FMI 12; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Внутреннее измерение давления: нагрузочный порт P42. Внутренний HEX 0x00F000, лампа 7-2, J1587 SID 69/FMI 12; MID в таблице не указан.",
+          "checks": "P42 относится к давлению, используемому для определения нагрузки; не путать с управляющим входом торможения P4. Допуск зависит от конкретной подвески.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — назначение пяти портов; не монтажная схема."
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Internal pressure reading: suspension-load port P42. Internal HEX 0x00F000, blink 7-2, J1587 SID 69/FMI 12; the source table does not specify MID.",
+          "checks": "P42 refers to pressure used for the load input, not the P4 brake control input. The applicable range depends on the specific suspension.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — function of five pressure ports, not a plumbing diagram."
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00F200",
+      "expectedDescription": "Показание датчика выходного давления P21 вне допустимого диапазона.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Внутреннее измерение давления: выход P21",
+      "titleEn": "Internal pressure reading: P21 delivery",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.19; blink 7-3; J1587 SID 59 FMI 12; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Внутреннее измерение давления: выход P21. Внутренний HEX 0x00F200, лампа 7-3, J1587 SID 59/FMI 12; MID в таблице не указан.",
+          "checks": "Код указывает на диапазон P21, а не P22. Ось/сторону, трубку и монтаж по одному P21 не определять.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — назначение пяти портов; не монтажная схема."
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Internal pressure reading: P21 delivery. Internal HEX 0x00F200, blink 7-3, J1587 SID 59/FMI 12; the source table does not specify MID.",
+          "checks": "The range indication is for P21 rather than P22. Do not infer the axle, side, tubing or installation from P21 alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — function of five pressure ports, not a plumbing diagram."
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00F400",
+      "expectedDescription": "Показание датчика выходного давления P22 вне допустимого диапазона.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Внутреннее измерение давления: выход P22",
+      "titleEn": "Internal pressure reading: P22 delivery",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.19; blink 7-4; J1587 SID 62 FMI 12; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Внутреннее измерение давления: выход P22. Внутренний HEX 0x00F400, лампа 7-4, J1587 SID 62/FMI 12; MID в таблице не указан.",
+          "checks": "Код указывает на диапазон P22, а не P21. Ось/сторону, трубку и монтаж по одному P22 не определять.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — назначение пяти портов; не монтажная схема."
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Internal pressure reading: P22 delivery. Internal HEX 0x00F400, blink 7-4, J1587 SID 62/FMI 12; the source table does not specify MID.",
+          "checks": "The range indication is for P22 rather than P21. Do not infer the axle, side, tubing or installation from P22 alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — function of five pressure ports, not a plumbing diagram."
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00EC00",
+      "expectedDescription": "Показание датчика давления питания P1 вне допустимого диапазона.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Внутреннее измерение давления: питание воздухом P1",
+      "titleEn": "Internal pressure reading: P1 air supply",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.19; blink 7-5; J1587 SID 151 FMI 12; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Внутреннее измерение давления: питание воздухом P1. Внутренний HEX 0x00EC00, лампа 7-5, J1587 SID 151/FMI 12; MID в таблице не указан.",
+          "checks": "P1 — давление питающего воздуха; это не напряжение питания ЭБУ и не команда торможения на P4.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — назначение пяти портов; не монтажная схема."
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Internal pressure reading: P1 air supply. Internal HEX 0x00EC00, blink 7-5, J1587 SID 151/FMI 12; the source table does not specify MID.",
+          "checks": "P1 refers to air supply pressure, not ECU electrical supply or the P4 service control input.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/bendix-tabs6-advanced-mc-ports.svg — function of five pressure ports, not a plumbing diagram."
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X015000",
+      "expectedDescription": "Не обнаружен сигнал датчика поперечного ускорения.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Нет сигнала поперечного ускорения; исполнение датчика уточняется",
+      "titleEn": "Lateral acceleration signal missing; sensor configuration unresolved",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.21; blink 8-4; J1587 SID 99 FMI 14; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Нет сигнала поперечного ускорения; исполнение датчика уточняется. Внутренний HEX 0x015000, лампа 8-4, J1587 SID 99/FMI 14; MID в таблице не указан.",
+          "checks": "Отличать 8–4 от 8–5. Внешний датчик в этой строке обсуждается условно, если так настроен ЭБУ; SID 99/FMI 14 сам не выбирает нужную строку.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Lateral acceleration signal missing; sensor configuration unresolved. Internal HEX 0x015000, blink 8-4, J1587 SID 99/FMI 14; the source table does not specify MID.",
+          "checks": "Separate 8–4 from 8–5. The external sensor is only conditional in this entry, depending on ECU setup; SID 99/FMI 14 is not a unique identifier.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X01B000",
+      "expectedDescription": "Недоступен сигнал внешнего датчика поперечного ускорения.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Недоступен сигнал внешнего датчика поперечного ускорения",
+      "titleEn": "External lateral acceleration sensor signal unavailable",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.21; blink 8-5; J1587 SID 99 FMI 14; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Недоступен сигнал внешнего датчика поперечного ускорения. Внутренний HEX 0x01B000, лампа 8-5, J1587 SID 99/FMI 14; MID в таблице не указан.",
+          "checks": "Про внешний датчик сказано явно; та же пара SID 99/FMI 14 есть в 8–4. Нужен внутренний HEX или отличающийся ламповый индекс, плюс версия блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "External lateral acceleration sensor signal unavailable. Internal HEX 0x01B000, blink 8-5, J1587 SID 99/FMI 14; the source table does not specify MID.",
+          "checks": "This entry specifically names the external source; 8–4 shares SID 99/FMI 14. Use the internal HEX or distinguishing blink together with the verified module family.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X012D00",
+      "expectedDescription": "Неправдоподобное состояние клапана при длительном торможении.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Контроль правдоподобия клапана при длительном торможении",
+      "titleEn": "Valve plausibility during sustained brake application",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.22; blink 9-1; J1587 SID 57 FMI 7; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Контроль правдоподобия клапана при длительном торможении. Внутренний HEX 0x012D00, лампа 9-1, J1587 SID 57/FMI 7; MID в таблице не указан.",
+          "checks": "Общее обозначение SID 57/FMI 7 не различает эту запись, чрезмерную активность ABS и TRSP. Не трактовать как подтверждение физического отказа клапана.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Valve plausibility during sustained brake application. Internal HEX 0x012D00, blink 9-1, J1587 SID 57/FMI 7; the source table does not specify MID.",
+          "checks": "SID 57/FMI 7 groups this item with excessive ABS and TRSP activity. It does not confirm that the valve has physically failed.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X018E00",
+      "expectedDescription": "Блок зарегистрировал чрезмерную активность ABS.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Зафиксирована чрезмерная активность ABS прицепа",
+      "titleEn": "Excessive trailer ABS activity recorded",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.22; blink 9-2; J1587 SID 57 FMI 7; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Зафиксирована чрезмерная активность ABS прицепа. Внутренний HEX 0x018E00, лампа 9-2, J1587 SID 57/FMI 7; MID в таблице не указан.",
+          "checks": "Это событие контроля ABS, не TRSP 9–3 и не правдоподобие клапана 9–1; факт срабатывания не определяет состояние отдельного колеса.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Excessive trailer ABS activity recorded. Internal HEX 0x018E00, blink 9-2, J1587 SID 57/FMI 7; the source table does not specify MID.",
+          "checks": "This is an ABS activity monitor, not 9–3 TRSP or 9–1 valve plausibility. The event does not identify a wheel fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "bendix-tabs6-advanced-mc.json",
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X015100",
+      "expectedDescription": "Блок зарегистрировал чрезмерную активность системы предотвращения опрокидывания TRSP.",
+      "sourceUrl": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "titleRu": "Зафиксирована чрезмерная активность TRSP",
+      "titleEn": "Excessive TRSP activity recorded",
+      "editorial": {
+        "sourceLocator": "SD-13-47672A, p.22; blink 9-3; J1587 SID 57 FMI 7; MID not specified",
+        "ru": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel · ABS/TRSP прицепа · SD-13-47672A. Не стандартный TABS-6 и не Advanced Single Channel. Год/VIN и конкретное исполнение прицепа не подтверждены.",
+          "meaning": "Зафиксирована чрезмерная активность TRSP. Внутренний HEX 0x015100, лампа 9-3, J1587 SID 57/FMI 7; MID в таблице не указан.",
+          "checks": "Не подменять стабилизацию поперечной динамики обычным ABS 9–2. Запись об активности не доказывает, что прицеп действительно опрокидывался.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Bendix TABS-6 Advanced Multi-Channel trailer ABS/TRSP · SD-13-47672A. Not standard TABS-6 or Advanced Single Channel. Trailer year, VIN and installation are unverified.",
+          "meaning": "Excessive TRSP activity recorded. Internal HEX 0x015100, blink 9-3, J1587 SID 57/FMI 7; the source table does not specify MID.",
+          "checks": "Do not substitute ordinary ABS 9–2 for roll-stability activity. This entry does not establish that the trailer actually rolled over.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

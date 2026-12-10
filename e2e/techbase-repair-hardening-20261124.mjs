@@ -236,7 +236,7 @@ try{
   await page.getByRole('button',{name:'Отправить на проверку'}).click();
   await pending('POST','/api/tech/repair-cases',2);
   await settle('POST','/api/tech/repair-cases',1,'resolve',{id:'12345',reviewState:'pending',published:false});
-  await page.getByText(/Кейс №12345 отправлен на техническую проверку/).waitFor();
+  await page.getByText(/Получена квитанция отправки кейса №12345 на техническую проверку\. Текущий статус публикации проверяется отдельно\./).waitFor();
   // An uncertain transport failure is NOT a definitive rejection. Keep the
   // draft and forbid a second write rather than creating duplicate cases.
   await page.getByRole('button',{name:'Добавить случай ремонта'}).click();
