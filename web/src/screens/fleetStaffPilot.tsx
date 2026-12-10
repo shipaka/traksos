@@ -52,24 +52,27 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
   const token=getToken();if(!token)return null;
   return <Session key={accountId+':'+token} token={token}/>;
 }
+type MechanicSelection={scopeId:string;after:string|null};
 function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
+  const selection=useRef(new Map<string,MechanicSelection>());
   useLayoutEffect(()=>{
-    const reset=()=>setEpoch(v=>v+1);
-    const invalidate=()=>setInvalid(true);
+    const focusRefresh=()=>setEpoch(v=>v+1);
+    const reset=()=>{selection.current.clear();setEpoch(v=>v+1);};
+    const invalidate=()=>{selection.current.clear();setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='fleet_staff')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
-    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
+    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',focusRefresh);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
     const timer=window.setInterval(()=>setPulse(n=>n+1),20000);
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
-      window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
+      window.removeEventListener('focus',focusRefresh);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||getToken()!==token)return null;
   if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice title="Рабочее пространство автопарка"/>:null;
-  return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token}/></StaffRefreshBoundary>;
+  return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token} selection={selection.current}/></StaffRefreshBoundary>;
 }
-function Workspace({token}:{token:string}){
+function Workspace({token,selection}:{token:string;selection:Map<string,MechanicSelection>}){
   const read=useStaffRead(()=>get<Snapshot>(root),'staff',true);
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
@@ -93,7 +96,7 @@ function Workspace({token}:{token:string}){
       </section>)}
       {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} token={token}/>:
         c.role==='accountant'?<Accountant key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>:
-        <Mechanic key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
+        <Mechanic key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} selection={selection} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
     </div>}
     {error&&<p role="alert">{error}</p>}
   </div>;
@@ -146,11 +149,24 @@ function Owner({context,token}:{context:Context;token:string}){
     {error&&<p role="alert">{error}</p>}
   </section>;
 }
-function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
-  const [after,setAfter]=useState<string|null>(null);
-  const [selected,setSelected]=useState<string|null>(null);
+function Mechanic({context,leave,busy,selection}:{context:Context;leave:()=>void;busy:boolean;selection:Map<string,MechanicSelection>}){
+  const selectionKey=JSON.stringify([context.organizationId,context.membershipId]);
+  const [after,setAfter]=useState<string|null>(()=>selection.get(selectionKey)?.after??null);
+  const [selected,setSelectedState]=useState<string|null>(()=>selection.get(selectionKey)?.scopeId??null);
+  const setSelected=(scopeId:string|null)=>{
+    if(scopeId)selection.set(selectionKey,{scopeId,after});
+    else selection.delete(selectionKey);
+    setSelectedState(scopeId);
+  };
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{vehicles:(Vehicle&{scopeId:string})[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
+  useEffect(()=>{
+    if(read.loading)return;
+    if(read.error||!read.data||!read.data.vehicles.some(v=>v.scopeId===selected)){
+      selection.delete(selectionKey);
+      setSelectedState(null);
+    }
+  },[read.loading,read.error,read.data,selected,selection,selectionKey]);
   return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
     {read.loading&&<p role="status">Загружаем технику…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:
@@ -160,7 +176,7 @@ function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:bool
           <button className="btn ghost" type="button" aria-expanded={selected===v.scopeId} onClick={()=>setSelected(selected===v.scopeId?null:v.scopeId)}>{selected===v.scopeId?'Закрыть карточку':'Открыть карточку техники'}</button>
           {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId} reloadVehicles={()=>{setSelected(null);void read.reload();}}/>}
         </div>)}
-        {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
+        {read.data.nextCursor&&<button className="btn ghost" onClick={()=>{setSelected(null);setAfter(read.data!.nextCursor);}}>Следующая страница</button>}
       </div>}
     {after&&<button className="btn ghost" onClick={()=>{setSelected(null);setAfter(null);}}>К первой странице</button>}
     <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Внутренние задания не являются актом ремонта или допуском машины к эксплуатации. Дефектные ведомости и финансовые действия пока не подключены.</p>
