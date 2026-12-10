@@ -44,7 +44,7 @@ export function decodeStoTimeHistory(raw:unknown,scope:StoTimeScope,summary:StoT
     return {...e,before,after};
   });
   if(entries.length&&entries[entries.length-1].afterMs!==s.recordedClosedMs)throw Error('history total differs from summary');
-  return {...scope,revision:h.revision,corrections:h.corrections,entries};
+  return {stationId:scope.stationId,employeeId:scope.employeeId,bookingId:scope.bookingId,revision:h.revision,corrections:h.corrections,entries};
 }
 export function currentStoTimeHistory(h:StoTimeHistorySnapshot|null,s:Summary|null,scope:StoTimeScope,now:number){
   if(!h||!s||!isStoTimeViewFresh(h.receivedAt,now)||!isStoTimeViewFresh(s.receivedAt,now)||

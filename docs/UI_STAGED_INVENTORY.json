@@ -291,7 +291,7 @@
     },
     {
       "path": "screens/stoEmployeeTimeCard.tsx",
-      "blob": "9d4a95f9416502c49c59836c9022d65c419ff52f",
+      "blob": "d53170009939a0bf8e13bb96e62f3859cab1db28",
       "group": "sto-employee-time",
       "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
       "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
@@ -305,7 +305,7 @@
     },
     {
       "path": "screens/stoEmployeeTimeControls.tsx",
-      "blob": "48e07657c675d6afab4fe6cd5e64df1040408fe3",
+      "blob": "644f13b915e528f48aa6ef2c4d1e0115e6a70682",
       "group": "sto-employee-time",
       "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
       "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
@@ -319,7 +319,7 @@
     },
     {
       "path": "screens/stoEmployeeTimeCorrectionEditor.tsx",
-      "blob": "a2a02c72cc9c873e90ff7c594104c5f72ae5e79c",
+      "blob": "aacb66a36ec4af597075d926a6d8b507544a7dec",
       "group": "sto-employee-time",
       "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
       "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
@@ -333,14 +333,21 @@
     },
     {
       "path": "screens/stoEmployeeTimeHistoryPanel.tsx",
-      "blob": "6ae1b1168a312af746c7a79465fc0c04a339cb20",
+      "blob": "8ca7ce5b18a1f786862e477c9099afdc71849cd8",
       "group": "sto-employee-time",
       "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
       "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
     },
     {
       "path": "screens/stoEmployeeTimeHistoryView.ts",
-      "blob": "166c06e3a63ca0a4308929e85b9146a240d2ff0a",
+      "blob": "7efe040eebf9434080054e105a1dc854fd888e55",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimePresentation20261209.ts",
+      "blob": "f9529ba0931ed53f9394c253fc61b35fa1835282",
       "group": "sto-employee-time",
       "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
       "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."

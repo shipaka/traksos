@@ -34,6 +34,7 @@ export function StoEmployeeTimeControls(p:Props){
   const latest=useRef(p),mounted=useRef(false),recovering=useRef(false);
   const [recoveryResult,setRecoveryResult]=useState<StoDurableRecoveryResult|null>(null);
   const [busy,setBusy]=useState(false);
+  const [finishIntent,setFinishIntent]=useState<{receivedAt:number;revision:number}|null>(null);
   useLayoutEffect(()=>{latest.current=p;},[p]);
   useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const stillCurrent=(bearer:string|null)=>mounted.current&&bearer!==null&&getToken()===bearer&&
@@ -43,6 +44,8 @@ export function StoEmployeeTimeControls(p:Props){
   const own=!!pending&&sameStoTimeContext(pending.context,p.context);
   const fresh=p.snapshot&&isStoTimeViewFresh(p.snapshot.receivedAt,performance.now())?p.snapshot:null;
   async function send(action:StoTimeAction){
+    if(action==='finish'&&(!finishIntent||!p.snapshot||finishIntent.receivedAt!==p.snapshot.receivedAt||finishIntent.revision!==p.snapshot.value.revision))return;
+    setFinishIntent(null);
     if(!allowed(p)||recovering.current||!p.snapshot)return;
     const bearer=getToken(),snapshot=p.snapshot;
     let attempt;
@@ -72,7 +75,7 @@ export function StoEmployeeTimeControls(p:Props){
   const recoveryButton=<><button className="btn ghost small" type="button" disabled={busy}
     onClick={recover}>{busy?'Проверяем…':'Проверить незавершённую операцию'}</button>
     {recoveryResult&&<span className="note" role="status">{{
-      empty:'Сохранённой операции нет.',unconfirmed:'Результат не подтверждён. Повторная отправка заблокирована.',
+      empty:'Сохранённой операции по данной заявке и сотруднику нет.',unconfirmed:'Результат не подтверждён. Повторная отправка заблокирована.',
       confirmed:'Операция подтверждена. Обновите состояние.',blocked:'Восстановление недоступно. Операция не сброшена.'
     }[recoveryResult]}</span>}</>;
   if(pending&&!own)return <span className="note">Сначала разрешите незавершённую операцию учёта времени.</span>;
@@ -89,7 +92,12 @@ export function StoEmployeeTimeControls(p:Props){
   if(!actions.length)return recoveryButton;
   return <div className="stack" aria-label="Управление рабочим временем">
     {actions.map(action=><button key={action} type="button" className="btn ghost small" disabled={busy}
-      onClick={()=>send(action)}>{labels[action]}</button>)}
+      onClick={()=>action==='finish'?setFinishIntent({receivedAt:fresh.receivedAt,revision:fresh.value.revision}):void send(action)}>{labels[action]}</button>)}
+    {finishIntent&&finishIntent.receivedAt===fresh.receivedAt&&finishIntent.revision===fresh.value.revision&&actions.includes('finish')&&<div className="card stack" role="group" aria-label="Подтверждение завершения работы">
+      <span>Окончательно завершить работу по заявке {p.context.bookingId}? Это не пауза.</span>
+      <button className="btn" type="button" disabled={busy} onClick={()=>void send('finish')}>Подтвердить завершение</button>
+      <button className="btn ghost small" type="button" onClick={()=>setFinishIntent(null)}>Отмена</button>
+    </div>}
     {recoveryButton}
   </div>;
 }
