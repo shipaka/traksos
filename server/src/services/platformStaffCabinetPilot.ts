@@ -36,14 +36,16 @@ export class PlatformStaffCabinetPilot {
       return {enabled:true,canManage:false,assignments:items.map(view)};
     });
   }
-  async list(actor:AuthUser){
+  async list(actor:AuthUser,page=1,viewKind:'current'|'expired'='current'){
+    if(!Number.isSafeInteger(page)||page<1||page>100000||!['current','expired'].includes(viewKind))throw bad('invalid_staff_page');
     return this.db.tx(async q=>{
       if(!owner((await accounts(q,actor.id)).get(actor.id)))throw forbidden();
       const items=await q.query<Assignment&{name:string|null}>(`select s.id,s.subject_id,s.issuer_id,s.staff_role,s.accepted_at,s.ended_at,s.expires_at,s.expires_at<=clock_timestamp() as expired,u.name
         from platform_staff_cabinet_assignments s join users u on u.id=s.subject_id where s.issuer_id=$1 and s.ended_at is null
-        order by s.invited_at desc limit 101`,[actor.id]);
-      if(items.length>100)throw conflict('staff_list_limit');
-      return {items:items.map(a=>({...view(a),name:a.name??'Сотрудник'}))};
+          and (case when $2::text='expired' then s.accepted_at is null and s.expires_at<=clock_timestamp()
+            else s.accepted_at is not null or s.expires_at>clock_timestamp() end)
+        order by s.invited_at desc,s.id desc limit 101 offset $3`,[actor.id,viewKind,(page-1)*100]);
+      return {items:items.slice(0,100).map(a=>({...view(a),name:a.name??'Сотрудник'})),page,view:viewKind,hasMore:items.length>100};
     });
   }
   async invite(actor:AuthUser,phoneInput:string,role:PlatformStaffRole){
