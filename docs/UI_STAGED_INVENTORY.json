@@ -410,7 +410,14 @@
     },
     {
       "path": "screens/stoResourceWorkspacePanel.tsx",
-      "blob": "45a94603c408af6fce873e68c275e80e4bbe7206",
+      "blob": "9ee5464dd30633259b010e539e72ed87969bc160",
+      "group": "sto-resources",
+      "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
+      "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
+    },
+    {
+      "path": "screens/stoResourceForm20261209.ts",
+      "blob": "2b8464279fb8242fc306e5bffb1249c03776dace",
       "group": "sto-resources",
       "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
       "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
@@ -424,7 +431,7 @@
     },
     {
       "path": "screens/stoWorkerSchedulePanel.tsx",
-      "blob": "5bf633bf3957f6dbf2b1b890df66f76cd92e50f2",
+      "blob": "2062dc4018f0fb69dcb324749ec9814554aa9d3b",
       "group": "sto-resources",
       "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
       "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
