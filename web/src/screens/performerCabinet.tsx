@@ -2,11 +2,12 @@ import {InnInput,validInnLength} from '../innInput.tsx';
 // Кабинет исполнителя по разделам: профиль — отдельно, фильтр заявок — отдельно, деньги — отдельно.
 // Каждый раздел — своя короткая страница со своей кнопкой «Сохранить», ничего не листается до конца.
 
-import { useState } from 'react';
-import {validWholeExtra,tariffHint,performerKindLabel,scheduleTimeOptions,adjustScheduleStart,adjustScheduleEnd,hasWorkingDay,carRemovalPrompt} from './performerProfilePresentation20261209.ts';
+import { useEffect, useRef, useState } from 'react';
+import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
 import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
+import {validWholeExtra,tariffHint,performerKindLabel,scheduleTimeOptions,adjustScheduleStart,adjustScheduleEnd,hasWorkingDay,carRemovalPrompt} from './performerProfilePresentation20261209.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
 
@@ -397,7 +398,7 @@ function TaxSectionForUser() {
 /** Что за операция — простыми словами */
 const KIND: Record<string, [string, string]> = {
   earning: ['Начислено за заявку', 'Сумма работы и выезда за вычетом комиссии TrakSOS'],
-  payout: ['Выплата вам', 'Перевод на ваш счёт'],
+  payout: ['Проводка выплаты', 'Запись в учёте; не подтверждение поступления на банковский счёт'],
   adjustment: ['Корректировка', 'Начисление или списание администратором — причина в комментарии'],
   refund_charge: ['Удержание за возврат', 'Клиенту вернули деньги по заявке — ваша доля удержана'],
   cash_commission: ['Расчёт по наличной заявке', 'Общая сумма TrakSOS к перечислению после принятой наличной оплаты'],
@@ -413,7 +414,7 @@ function PointsPref() {
   const ex = me?.performer?.extras ?? {};
   const on = ex.pointsAuto !== false;
   const [max, setMax] = useState<number | null>(ex.pointsMax ?? null);
-  if (!pts.data) return <div className="note" role={pts.error ? 'alert' : undefined}>{pts.error ? 'Не удалось загрузить баланс баллов. Повторите попытку позднее.' : 'Загружаем баланс баллов…'}</div>;
+  if (pts.error||!pts.data) return <div className="stack"><div className="note" role={pts.error?'alert':'status'}>{pts.error?'Не удалось загрузить баланс баллов.':'Загружаем баланс баллов…'}</div>{pts.error&&<button type="button" className="btn ghost small" onClick={()=>void pts.reload()}>Повторить загрузку баллов</button>}</div>;
   const save = (body: any, ok: string) => run(() => put('/api/performer/extras', body), ok).then((r) => r && reload());
   return (
     <div className="card">
@@ -442,6 +443,15 @@ function MoneySectionForUser() {
   const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
   const ledger = useLoad(() => get('/api/performer/ledger'), [], (e) => e.type === 'balance' || e.type === 'order');
   const [ask, setAsk] = useState<number | null>(null);
+  const [operationQuery,setOperationQuery]=useState('');
+  const returnFocus=useRef<number|null>(null);
+  useEffect(()=>{
+    if(ask===null&&returnFocus.current!==null){
+      document.getElementById('ledger-question-'+returnFocus.current)?.focus();returnFocus.current=null;
+    }
+  },[ask]);
+  const entries=Array.isArray(ledger.data)?ledger.data:[];
+  const visibleEntries=entries.filter((e:any)=>ledgerOperationMatches(e,operationQuery));
   return (
     <main>
       <Back to="work/me" label="Профиль" />
@@ -449,7 +459,8 @@ function MoneySectionForUser() {
       {balance.error ? <div className="stack" role="alert"><Loading error={balance.error}/><button type="button" className="btn ghost small" onClick={()=>void balance.reload()}>Повторить загрузку баланса</button></div> : !balance.data ? <Loading /> : (
         <div className="card">
           <div className="sum total"><span>К выплате</span><span>{rub(balance.data.to_pay)}</span></div>
-          <div className="sum"><span>Уже выплачено</span><span>{rub(balance.data.paid)}</span></div>
+          <div className="sum"><span>Проводки выплат</span><span>{rub(balance.data.paid)}</span></div>
+          <span className="note">Сумма проводок не подтверждает поступление денег на банковский счёт.</span>
           {balance.data.cash_debt > 0 && <>
             <div className="sum"><span>Исторические обязательства по прежним заказам</span><span>{rub(balance.data.cash_debt)}</span></div>
             <span className="note">Новые наличные заказы отключены. Этот остаток относится только к ранее оформленным обязательствам. Финансовые данные клиента здесь не раскрываются.</span>
@@ -465,8 +476,12 @@ function MoneySectionForUser() {
       <span className="label">Операции</span>
       {ledger.error ? <div className="stack" role="alert"><Loading error={ledger.error}/><button type="button" className="btn ghost small" onClick={()=>void ledger.reload()}>Повторить загрузку операций</button></div> : !ledger.data ? <Loading /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
         <div className="stack">
-          {ledger.data.map((e: any) => {
-            const [title, hint] = KIND[e.kind] ?? [e.kind, ''];
+          <label className="stack"><span>Поиск в загруженных операциях</span><input className="field" disabled={ask!==null} value={operationQuery} onChange={event=>setOperationQuery(event.target.value)} placeholder="Номер операции, заявки или дата"/></label>
+          <span className="note">Загружено {entries.length} из не более 300 последних операций. Поиск только в этом списке; более ранние операции могут отсутствовать.</span>
+          <span className="note" role="status">Найдено: {visibleEntries.length}</span>
+          {ask!==null&&<span className="note">Чтобы открыть вопрос по другой операции, сначала завершите или отмените текущий вопрос.</span>}
+          {visibleEntries.map((e: any) => {
+            const [title, hint] = KIND[e.kind] ?? ['Прочая операция', ''];
             return (
               <div key={e.id} className="card" style={{ gap: 6 }}>
                 <div className="between">
@@ -478,9 +493,10 @@ function MoneySectionForUser() {
                   {e.order_number ? <> · <a href={`#/order/${e.order_id}`}>заявка №{e.order_number}{e.service ? ` · ${SERVICES[e.service]?.name ?? ''}` : ''}</a></> : null}
                 </span>
                 <span className="note" style={{ color: 'var(--fg-2)' }}>{e.note || hint}</span>
+                {e.kind==='payout'&&e.note&&<span className="note">{hint}</span>}
                 {e.ticket_id ? <a className="btn ghost small" href={`#/support/${e.ticket_id}`}>Ваш вопрос по операции →</a>
-                  : ask === e.id ? <AskAbout entryId={e.id} onDone={(id) => go(`support/${id}`)} onCancel={() => setAsk(null)} />
-                  : <button className="btn ghost small" onClick={() => setAsk(e.id)}>Вопрос по операции</button>}
+                  : ask === e.id ? <AskAbout entryId={e.id} onDone={(id) => go(`support/${id}`)} onCancel={() => {returnFocus.current=e.id;setAsk(null);}} />
+                  : <button id={'ledger-question-'+e.id} className="btn ghost small" disabled={ask!==null} onClick={() => setAsk(e.id)}>Вопрос по операции</button>}
               </div>
             );
           })}
@@ -493,15 +509,17 @@ function MoneySectionForUser() {
 function AskAbout({ entryId, onDone, onCancel }: { entryId: number; onDone: (ticketId: string) => void; onCancel: () => void }) {
   const { busy, run } = useAction();
   const [text, setText] = useState('');
+  const field=useRef<HTMLTextAreaElement>(null);
+  useEffect(()=>{field.current?.focus();},[entryId]);
   return (
     <div className="stack" style={{ gap: 8 }}>
-      <textarea className="field" placeholder="Что непонятно: за что списали, почему такая сумма…" value={text} onChange={(e) => setText(e.target.value)} />
+      <label className="stack"><span>Вопрос по операции №{entryId}</span><textarea ref={field} disabled={busy} className="field" placeholder="Что непонятно: за что списали, почему такая сумма…" value={text} onChange={(e) => setText(e.target.value)} /></label>
       <div className="grid2">
         <button className="btn small" disabled={busy || text.trim().length < 3} onClick={async () => {
           const r = await run(() => post('/api/support', { topic: 'Вопрос по операции', text, ledgerEntryId: entryId }), 'Вопрос отправлен — поддержка видит эту операцию');
           if (r) onDone(r.id);
         }}>Отправить</button>
-        <button className="btn ghost small" onClick={onCancel}>Отмена</button>
+        <button className="btn ghost small" disabled={busy} onClick={()=>{if(!text.trim()||window.confirm('Отменить вопрос и удалить набранный текст?'))onCancel();}}>Отмена</button>
       </div>
     </div>
   );
