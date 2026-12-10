@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
@@ -43,6 +43,15 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [model,setModel] = useState('');
   const [year,setYear] = useState('');
   const [view,setView] = useState<'materials'|'codes'>('materials');
+  const codesEntry = useRef<HTMLDivElement>(null);
+  const moveToCodes = useRef(false);
+  useEffect(()=>{
+    if(view!=='codes'||!moveToCodes.current)return;
+    moveToCodes.current=false;
+    const target=codesEntry.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'start',behavior:'instant'});
+  },[view]);
   const [modelFocus,setModelFocus] = useState(0);
   const [system,setSystem] = useState('');
   const [documentType,setDocumentType] = useState('');
@@ -224,7 +233,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <div className="row" style={{flexWrap:'wrap',gap:8}}>
         <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Отдельные агрегаты</button>}
-        {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>setView('codes')}>Коды для выбранной техники</button>}
+        {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>{moveToCodes.current=true;setView('codes');}}>Коды для выбранной техники</button>}
       </div>
       {kind==='component'&&<p className="note">Это самостоятельный справочник агрегатов. Проверяйте маркировку установленного блока; совместимость с машиной не установлена.</p>}
       {chosen && <div className="techbase-context">Выбрано из гаража: {chosen.brand} {chosen.model||''} {chosen.year||''}.
@@ -262,7 +271,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </details>)}
     </div>}
     </div>
-    <div hidden={view!=='codes'}>
+    <div hidden={view!=='codes'} ref={codesEntry} className="techbase-codes-entry" role="group" aria-label="Поиск кодов для техники" tabIndex={-1}>
       {payload?.audiences.includes(audience) ? <TechBaseDtc key={JSON.stringify([me?.id,audience])}
         audience={audience} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
         scope={{kind:dtcKind,make:selectedMake,model:selectedModel,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :

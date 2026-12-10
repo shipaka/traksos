@@ -9,6 +9,7 @@ import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGu
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
 import { GuestAuthSupport } from './guestInfo.tsx';
 import { partnerJoinAccount, partnerJoinNeedsSpecialties, partnerJoinOffer, partnerJoinLabel, partnerJoinConfirmed, partnerJoinDestination } from './partnerJoinPresentation20261209.ts';
+import { readPartnerMapReturn } from './partnerMapReturn20261210.ts';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
 
 const HERO_SLIDES = [
@@ -122,7 +123,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
-  const [partnerMapOpen, setPartnerMapOpen] = useState(false);
+  const [partnerMapOpen, setPartnerMapOpen] = useState(()=>!native.isApp&&!driver&&!entry&&!window.matchMedia('(min-width: 900px)').matches&&!!readPartnerMapReturn());
   const partnerMapTrigger = useRef<HTMLButtonElement>(null);
   const restorePartnerMapFocus = useRef(false);
   const showMobilePartnerMap = partnerMapOpen && !intent && !desktopPublic && !native.isApp;

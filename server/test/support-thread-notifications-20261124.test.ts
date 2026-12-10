@@ -103,7 +103,7 @@ test('support UI guard: real topics and 60-minute policy; unread state resets pe
   const code = readFileSync(new URL('../../web/src/screens/support.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(code, /обычно за 15 минут|отвечаем круглосуточно/i,
     'never advertise an invented 15-minute staffed response guarantee');
-  assert.match(code, /get\('\/api\/support\/topics'\)/);
+  assert.match(code, /get(?:<unknown>)?\('\/api\/support\/topics'\)/);
   assert.match(code, /Повторить загрузку тем/);
   assert.match(code, /maxLength=\{2000\}/,
     'UI must match the server 2000-character limit');

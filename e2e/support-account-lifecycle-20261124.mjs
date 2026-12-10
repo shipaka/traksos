@@ -32,6 +32,8 @@ const uiStub=`
   }
 `;
 const apiStub=`
+  export class ApiError extends Error {constructor(status,code,message){super(message);this.status=status;this.code=code;}}
+  window.__makeSupportApiError=(status,message)=>new ApiError(status,'validation',message);
   function call(method,path,body) {
     const m=window.__supportMock;
     const rec={method,path,body};
@@ -120,7 +122,7 @@ try{
   const finish=(method,path,index,what,data)=>page.evaluate(({method,path,index,what,data})=>{
     const rec=window.__supportMock.pending.filter(x=>x.method===method&&x.path===path)[index];
     if(!rec)throw Error('Missing '+method+' '+path+' index '+index);
-    rec[what](what==='reject'?Error(data):data);
+    rec[what](what==='reject'?(typeof data==='object'?window.__makeSupportApiError(data.status,data.message):Error(data)):data);
   },{method,path,index,what,data});
   const thread='/api/support/ticket-1';
   await wait('GET',thread,1);
@@ -429,6 +431,85 @@ try{
   await finish('GET',thread,11,'resolve',deliveryTicket);
   await page.getByText(/доставка №721/).waitFor();
   assert(await page.getByRole('link',{name:'Вернуться к доставке'}).count()===0,'Staff offered courier-only route');
+  // QA24H: stale read disables closure, keeps draft on external closure,
+  // and a malformed successful response remains a local retryable error.
+  let threadIndex=await counts('GET',thread);
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await wait('GET',thread,threadIndex+1);
+  await finish('GET',thread,threadIndex,'resolve',{...deliveryTicket,messages:null});
+  await page.getByText('Не удалось обновить переписку.',{exact:false}).waitFor();
+  assert(await page.getByRole('button',{name:'Закрыть обращение'}).isDisabled(),'Stale thread permits close');
+  await compose.fill('Неотправленный текст');
+  threadIndex=await counts('GET',thread);
+  await page.getByRole('button',{name:'Повторить обновление переписки'}).click();
+  await wait('GET',thread,threadIndex+1);
+  await finish('GET',thread,threadIndex,'resolve',{...deliveryTicket,status:'closed'});
+  const preserved=page.getByRole('textbox',{name:'Неотправленный черновик'});
+  await preserved.waitFor();
+  assert(await preserved.inputValue()==='Неотправленный текст','External close discarded draft');
+
+  // Retain focus and rows during background reads; the same tab is a no-op.
+  await page.evaluate(()=>{window.__setSupportView('list');});
+  let listIndex=await counts('GET',personalOpen);
+  await wait('GET',personalOpen,listIndex||1);
+  // Wait for this newly mounted list; its preceding fixture requests are complete.
+  if(listIndex===2){await wait('GET',personalOpen,3);listIndex=3;}
+  await finish('GET',personalOpen,listIndex-1,'resolve',supportPage('open',1,65,[overdueRow]));
+  const row=page.getByRole('link',{name:/OLD-OVERDUE/});
+  await row.waitFor();await row.focus();
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await wait('GET',personalOpen,listIndex+1);
+  assert(await row.count()===1&&await row.evaluate(el=>document.activeElement===el),'Background read removed focused row');
+  await finish('GET',personalOpen,listIndex,'resolve',supportPage('open',1,65,[overdueRow]));
+  await page.waitForFunction(()=>!document.body.textContent.includes('Обновляем список'));
+  assert(await row.evaluate(el=>document.activeElement===el),'Unchanged row lost focus after refresh');
+  await page.getByRole('checkbox',{name:'Только просроченные'}).check();
+  const personalDue=supportPagePath(false,'open',1,'',true);
+  await wait('GET',personalDue,1);
+  await finish('GET',personalDue,0,'resolve',supportPage('open',1,65,[overdueRow]));
+  await page.getByText('Найдено: 65 · страница 1 из 3').waitFor();
+  await page.getByRole('button',{name:'Открытые',exact:true}).click();
+  assert(await page.getByRole('checkbox',{name:'Только просроченные'}).isChecked(),'Same tab reset overdue filter');
+  await page.getByRole('button',{name:'Следующая страница'}).click();
+  const personalDue2=supportPagePath(false,'open',2,'',true);
+  await wait('GET',personalDue2,1);
+  await finish('GET',personalDue2,0,'reject','unavailable page');
+  await page.getByText('Не удалось загрузить обращения',{exact:true}).waitFor();
+  assert(await page.getByText('Не удалось загрузить обращения',{exact:true}).evaluate(el=>document.activeElement===el),'Page failure left focus on body');
+  await page.getByRole('button',{name:'Предыдущая страница'}).click();
+  await wait('GET',personalDue,2);
+  await finish('GET',personalDue,1,'resolve',supportPage('open',1,65,[overdueRow]));
+  await page.getByText('Найдено: 65 · страница 1 из 3').waitFor();
+  const search=page.getByRole('searchbox',{name:'Номер обращения, заявки или доставки'});
+  await search.fill('00012');await page.getByRole('button',{name:'Найти',exact:true}).click();
+  const normalized=supportPagePath(false,'open',1,'12',true);
+  await wait('GET',normalized,1);
+  await finish('GET',normalized,0,'resolve',supportPage('open',1,1,[overdueRow]));
+  await page.getByText('Найдено: 1 · страница 1 из 1').waitFor();
+  await search.fill('');
+  await wait('GET',personalDue,3);
+  await finish('GET',personalDue,2,'resolve',supportPage('open',1,65,[overdueRow]));
+  await page.getByText('Найдено: 65 · страница 1 из 3').waitFor();
+
+  // A malformed topics response offers local recovery; definitive 400 unlocks
+  // a technical report while an ambiguous response keeps its original key.
+  let topicsIndex=await counts('GET','/api/support/topics');
+  let capabilityIndex=await counts('GET',capability);
+  await page.evaluate(()=>{location.hash='#/support/new';window.__setSupportMe({id:'qa24h-client',roles:['client']});window.__setSupportMode('client');window.__setSupportView('new');});
+  await wait('GET','/api/support/topics',topicsIndex+1);
+  await wait('GET',capability,capabilityIndex+1);
+  await finish('GET','/api/support/topics',topicsIndex,'resolve',{invalid:true});
+  await finish('GET',capability,capabilityIndex,'resolve',{enabled:true});
+  await page.getByRole('button',{name:'Повторить загрузку тем'}).click();
+  await wait('GET','/api/support/topics',topicsIndex+2);
+  await finish('GET','/api/support/topics',topicsIndex+1,'resolve',['Не работает приложение']);
+  await topicButton.click();await reportText.fill('Исправляемый учебный отчёт');
+  let reportIndex=await counts('POST',technicalPath);
+  await send.click();await wait('POST',technicalPath,reportIndex+1);
+  await finish('POST',technicalPath,reportIndex,'reject',{status:400,message:'Invalid report'});
+  await page.getByText('Запрос отклонён. Исправьте данные и отправьте снова.').waitFor();
+  assert(!await reportText.isDisabled()&&!await topicButton.isDisabled(),'Definitive rejection locked draft');
+  assert(await reportText.inputValue()==='Исправляемый учебный отчёт','Definitive rejection discarded draft');
   assert(errors.length===0,'React runtime errors: '+errors.join('; '));
   console.log('PASS: support thread, drafts, status filter, notifications and double POST scoped to account');
 } finally {await browser.close();}
