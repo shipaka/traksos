@@ -70,6 +70,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const [selected,setSelected]=useState<PartnerPoint|null>(null);
   const [partnerListOpen,setPartnerListOpen]=useState(false);
   const [partnerQuery,setPartnerQuery]=useState('');
+  const [onlyVisible,setOnlyVisible]=useState(false);
+  const clusterReturn=useRef<{ids:string[];key:string;x:number;y:number;selectedId:string}|null>(null);
+  const clusterReturnFocus=useRef<string|null>(null);
   const partnerListTrigger=useRef<HTMLButtonElement|null>(null);
   const partnerListSearch=useRef<HTMLInputElement|null>(null);
   const selectedFromList=useRef<string|null>(null);
@@ -77,9 +80,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const normalize=(value:string)=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[-‐‑‒–—−\s]+/g,' ').trim();
   const filteredPartners=useMemo(()=>{
     const q=normalize(partnerQuery);
-    return points.filter(p=>normalize(p.name).includes(q))
+    return points.filter(p=>{const pos=pointInViewport(p,view,size.width,size.height);return normalize(p.name).includes(q)&&(!onlyVisible||(pos.x>=0&&pos.x<=size.width&&pos.y>=0&&pos.y<=size.height));})
       .sort((a,b)=>a.name.localeCompare(b.name,'ru')||a.id.localeCompare(b.id));
-  },[points,partnerQuery]);
+  },[points,partnerQuery,onlyVisible,view,size]);
   useLayoutEffect(()=>{if(partnerListOpen){const id=listResultFocus.current;listResultFocus.current=null;const target=id?[...document.querySelectorAll<HTMLButtonElement>('[data-partner-list-id]')].find(el=>el.dataset.partnerListId===id):null;(target??partnerListSearch.current)?.focus();}},[partnerListOpen]);
   const [expandedCluster,setExpandedCluster]=useState<Cluster|null>(null);
   const clusterTrigger=useRef<HTMLButtonElement|null>(null);
@@ -89,7 +92,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   useLayoutEffect(()=>{if(selected)selectedDismiss.current?.focus();},[selected]);
   // Moving focus into a list makes its choices reachable immediately, even
   // when many other markers precede the expanded cluster in Tab order.
-  useLayoutEffect(()=>{if(expandedCluster)firstClusterOption.current?.focus();},[expandedCluster]);
+  useLayoutEffect(()=>{if(expandedCluster){const id=clusterReturnFocus.current;clusterReturnFocus.current=null;const button=id?[...document.querySelectorAll<HTMLButtonElement>('[data-cluster-partner-id]')].find(el=>el.dataset.clusterPartnerId===id):null;(button??firstClusterOption.current)?.focus();}},[expandedCluster]);
   const modal=useRef<HTMLElement|null>(null);
   const surface=useRef<HTMLDivElement|null>(null);
   const closeRef=useRef<HTMLButtonElement|null>(null);
@@ -131,6 +134,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     setSelected(null);
     if(selectedFromList.current&&state==='ready'&&points.length){listResultFocus.current=selectedFromList.current;selectedFromList.current=null;setPartnerListOpen(true);return;}
     selectedFromList.current=null;
+    const group=clusterReturn.current;clusterReturn.current=null;
+    if(group&&state==='ready'){const members=group.ids.map(id=>points.find(p=>p.id===id)).filter((p):p is PartnerPoint=>!!p);if(members.length===group.ids.length&&members.length>1){clusterReturnFocus.current=group.selectedId;setExpandedCluster({key:group.key,x:group.x,y:group.y,members});return;}}
     restoreMarkerFocus(selectedTrigger.current);
   }
 
@@ -145,7 +150,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   useEffect(()=>{
     const onKey=(event:KeyboardEvent)=>{
       if(event.key==='Escape'){
-        event.preventDefault();
+        event.preventDefault();event.stopPropagation();
         if(partnerListOpen){
           dismissPartnerList();
         }else if(expandedCluster){
@@ -166,8 +171,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus();}
       }
     };
-    document.addEventListener('keydown',onKey);
-    return ()=>document.removeEventListener('keydown',onKey);
+    document.addEventListener('keydown',onKey,true);
+    return ()=>document.removeEventListener('keydown',onKey,true);
   },[onClose,selected,expandedCluster,partnerListOpen]);
   useEffect(()=>{
     let current:AbortController|null=null;
@@ -218,7 +223,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         }).catch(()=>{
           if(controller.signal.aborted)return;
           if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
-          selectedFromList.current=null;
+          selectedFromList.current=null;clusterReturn.current=null;
           setState('error');
           setPoints([]);
           setSelected(null);
@@ -367,11 +372,12 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
               <input ref={partnerListSearch} type="search" value={partnerQuery}
                 onChange={event=>setPartnerQuery(event.target.value)} />
             </label>
+            <label><input type="checkbox" checked={onlyVisible} onChange={e=>setOnlyVisible(e.target.checked)}/> Только в видимой области карты</label>
             <span className="tr-network-list-count" aria-live="polite">Найдено: {filteredPartners.length}</span>
             <div className="tr-network-cluster-options">
               {filteredPartners.map(p=><button type="button" key={p.id} data-partner-list-id={p.id}
                 onClick={()=>selectListedPartner(p)}>{p.name}</button>)}
-              {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
+              {!filteredPartners.length&&<small>СТО по выбранному названию и области не найдены.</small>}
             </div>
           </aside>}
         {clusters.map(cluster=><button key={cluster.key} type="button"
@@ -383,7 +389,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           title={cluster.members.length>1
             ?'Проверенных СТО: '+cluster.members.length:cluster.members[0].name}
           onClick={event=>{
-            selectedFromList.current=null;
+            selectedFromList.current=null;clusterReturn.current=null;
             setPartnerListOpen(false);
             if(cluster.members.length>1){
               if(mustExpandCluster(cluster.members,view.zoom,MAX_ZOOM)){
@@ -411,8 +417,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             }}>✕</button></div>
           <div className="tr-network-cluster-options">
             {expandedCluster.members.map((p,index)=><button type="button" key={p.id}
-              ref={index===0?firstClusterOption:undefined}
-              onClick={()=>{selectedTrigger.current=clusterTrigger.current;
+              ref={index===0?firstClusterOption:undefined} data-cluster-partner-id={p.id}
+              onClick={()=>{clusterReturn.current={ids:expandedCluster.members.map(member=>member.id),key:expandedCluster.key,x:expandedCluster.x,y:expandedCluster.y,selectedId:p.id};selectedTrigger.current=clusterTrigger.current;
                 setExpandedCluster(null);setSelected(p);}}>
               СТО {p.name}</button>)}
           </div>
