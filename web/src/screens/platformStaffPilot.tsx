@@ -88,7 +88,7 @@ function Desk({token}:{token:string}){
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
         <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
-        <button className="btn" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
+        <button className="btn" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button><p className="note">Приглашение можно оставить без ответа. Пока оно не принято, рабочий доступ не выдан; после указанной даты приглашение истечёт.</p>
       </section>:a.state==='active'?<Workspace key={a.id+':'+a.role} assignment={a} busy={busy}
         leave={()=>void run('/'+a.id+'/end',{},access.reload)}/>:null)}
     </div>}
