@@ -112,8 +112,8 @@ const GUEST_SERVICE_NAMES: Record<string,string> = {
   air:'Эфир водителей',club:'Клуб TrakSOS',tech:'ТехБаза',
   garage:'Мой гараж',training:'Обучение',trakbot:'TrakBot'
 };
-export function Login({ driver, entry, serviceContext, mapStationId }: {
-  driver?: boolean; entry?: Intent; serviceContext?: string; mapStationId?:string;
+export function Login({ driver, entry, serviceContext, mapStationId, qrContext }: {
+  driver?: boolean; entry?: Intent; serviceContext?: string; mapStationId?:string; qrContext?:string;
 } = {}) {
   const { reload } = useMe();
   const { busy, run } = useAction();
@@ -392,8 +392,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const switchToInsurer = () => {
     if (busy || smsPending.current) return;
     otherAuthNumber();
-    if(!driver){go('join/insurer');return;}
     setRole('insurer');
+    if(!driver){go('join/insurer');}
     setIntent('join');
     setHybridMasterService(false);
     setSpecialties([]);
@@ -824,6 +824,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         {serviceContext && GUEST_SERVICE_NAMES[serviceContext] &&
           <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[serviceContext]}</span>}
         <h1 id="tr-auth-title">{title}</h1>
+        {driver&&qrContext&&<p className="note">Вход по QR: {qrContext}. Привязка только после отдельного подтверждения.</p>}
         <div className="sub">{serviceContext === 'sos' && intent === 'login'
           ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
           : serviceContext==='sto' && guestMapStationChoice(mapStationId)
