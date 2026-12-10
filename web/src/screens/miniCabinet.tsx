@@ -12,9 +12,10 @@ const time=(x:string|number)=>new Date(x).toLocaleString('ru-RU');
 export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [sub,setSub]=useState<Sub>(null),[subLoaded,setSubLoaded]=useState(false),[subBusy,setSubBusy]=useState(true),[subError,setSubError]=useState('');
   const [token,setToken]=useState(''),[rows,setRows]=useState<Report[]>([]),[next,setNext]=useState<Cursor|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
-  const [vehicles,setVehicles]=useState<GarageVehicle[]>([]),[vehicleId,setVehicleId]=useState(initialVehicleId);
-  const [target,setTarget]=useState(()=>miniReportTarget(location.hash));
+  const [vehicles,setVehicles]=useState<GarageVehicle[]>([]),[vehicleId]=useState(initialVehicleId);
+  const [target]=useState(()=>miniReportTarget(location.hash));
   const [expanded,setExpanded]=useState<Set<string>>(()=>new Set());
+  const [mapConsent,setMapConsent]=useState<Set<string>>(()=>new Set());
   const [focusId,setFocusId]=useState(''),[pageNotice,setPageNotice]=useState('');
   const pages=useRef(0), targetRef=useRef(target), focusedTarget=useRef('');
   targetRef.current=target;
@@ -72,7 +73,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     finally{if(alive.current&&n===historySeq.current)setHistoryBusy(false);}
   }
   const retryHistory=()=>{void load(failedCursor??undefined).catch(()=>{});};
-  function changeFilter(v:string){if(v===filterRef.current)return;historySeq.current++;filterRef.current=v;pages.current=0;focusedTarget.current='';setTarget(null);setExpanded(new Set());setFocusId('');setPageNotice('');setVehicleId(v);setRows([]);setNext(null);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');setFailedCursor(null);history.replaceState(history.state,'',miniHistoryHref(v));}
+  function changeFilter(v:string){if(v===filterRef.current)return;historySeq.current++;filterRef.current=v;location.replace(miniHistoryHref(v));}
   useEffect(()=>{alive.current=true;void refreshSub();void refreshGarage();return()=>{alive.current=false;subSeq.current++;garageSeq.current++;historySeq.current++;};},[]);
   useEffect(()=>{if(allowed)void load(undefined,vehicleId).catch(()=>{});else{historySeq.current++;setHistoryBusy(false);if(scope==='unavailable'){pages.current=0;setRows([]);setNext(null);setExpanded(new Set());setHistoryLoaded(false);setHistoryError('');}}},[vehicleId,scope]);
   useEffect(()=>{if(!focusId||!allowed||historyBusy)return;const node=document.getElementById('mini-personal-'+focusId)?.querySelector('summary');if(node instanceof HTMLElement){node.focus();node.scrollIntoView({block:'nearest'});}setFocusId('');},[focusId,allowed,historyBusy,rows]);
@@ -108,7 +109,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       {r.garage_trailer_id&&<p>Привязано к отдельной карточке прицепа. {trailers.some(t=>t.id===r.garage_trailer_id&&!t.archived_at)?<a href={'#/garage/trailer-'+encodeURIComponent(r.garage_trailer_id)}>Карточка прицепа</a>:trailers.some(t=>t.id===r.garage_trailer_id&&t.archived_at)?'Прицеп в архиве.':'Карточка не подтверждена.'}</p>}
       {r.diagnostic_order_id&&<p>Связано с заявкой при загрузке. <a href={'#/order/'+encodeURIComponent(r.diagnostic_order_id)}>Открыть заявку</a> (если доступна)</p>}
       <p>Подключение: {miniRouteLabel(r.payload.route)}. Результат офлайн-разбора: {miniOutcomeLabel(r.payload.outcome)}. APK {r.payload.apkVersion} · получено сервером {time(r.received_at)}</p><p className="note" style={{overflowWrap:'anywhere'}}>Технический формат: {r.payload.route} · {r.payload.outcome}. Это разбор сохранённых данных, не подтверждение текущего состояния ЭБУ.</p>
-      {r.payload.location&&<p>Место: {r.payload.location.lat.toFixed(5)}, {r.payload.location.lon.toFixed(5)} · точность около {Math.round(r.payload.location.accuracyM)} м · {time(r.payload.location.capturedAt)} <a href={'https://yandex.ru/maps/?pt='+r.payload.location.lon+','+r.payload.location.lat+'&z=14&l=map'} target="_blank" rel="noopener noreferrer" onClick={e=>{if(!confirm('Открыть карту? Координаты будут переданы сервису карт.'))e.preventDefault();}}>Открыть карту</a></p>}
+      {r.payload.location&&<p>Место: {r.payload.location.lat.toFixed(5)}, {r.payload.location.lon.toFixed(5)} · точность около {Math.round(r.payload.location.accuracyM)} м · {time(r.payload.location.capturedAt)} {mapConsent.has(r.id)?<a href={'https://yandex.ru/maps/?pt='+r.payload.location.lon+','+r.payload.location.lat+'&z=14&l=map'} target="_blank" rel="noopener noreferrer">Перейти на карту (новая вкладка)</a>:<button onClick={()=>{if(confirm('Разрешить открытие карты? Координаты будут переданы сервису карт при переходе по ссылке.'))setMapConsent(old=>new Set([...old,r.id]));}}>Открыть карту</button>}</p>}
       {r.payload.details.map((d,i)=><p key={i} style={{overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>{d}</p>)}
       {r.diagnostic_order_id&&<ShareMiniReport key={r.id} id={r.id} details={r.payload.details} shared={r.shared} hasFaults={!!r.payload.diagnosticEvidence} suspended={historyBusy||!!historyError||busy} onChanged={()=>load(undefined,vehicleId)}/> }
       <button disabled={busy||historyBusy||!!historyError||!!uncertainDelete} onClick={()=>void removeReport(r.id)}>Удалить отчёт</button>
