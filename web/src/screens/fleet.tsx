@@ -309,7 +309,7 @@ function FleetVehicleDetails({ car,scope,returnEntry }: { car:any;scope:string;r
       {tabs.map(([id,name])=><button key={id} type="button" className="chip"
         aria-pressed={tab===id} onClick={()=>setTab(id)}>{name}</button>)}
     </nav>
-    {tab==='spec'&&<div className="fleet-vehicle-spec">
+    <div className="fleet-vehicle-spec" hidden={tab!=='spec'} style={tab!=='spec'?{display:'none'}:undefined}>
       <div><span>Марка</span><b>{car.brand}</b></div>
       <div><span>Модель</span><b>{car.model||'Не заполнена'}</b></div>
       <div><span>Год выпуска</span><b>{car.year||'Не указан'}</b></div>
@@ -319,7 +319,7 @@ function FleetVehicleDetails({ car,scope,returnEntry }: { car:any;scope:string;r
       <p className="note">Марку, модель и год выбирают в «Моём гараже». Важные технические сведения должны подтверждаться по документам автомобиля.</p>
       <a className="btn ghost small" href={`#/garage/${encodeURIComponent(car.id)}?section=details`}>Мой гараж · изменить транспорт</a>
       <FleetMaintenanceDatesPanel vehicleId={car.id}/>
-    </div>}
+    </div>
     {tab==='history'&&<div className="fleet-repair-history stack">
       {!history.data?<div className="stack"><Loading error={history.error}/>{history.error&&<button type="button" className="btn ghost small" onClick={()=>void history.reload()}>Повторить загрузку истории ремонтов</button>}</div>:history.data.items.length===0
         ?<div className="empty">По этой машине пока нет обращений.</div>
