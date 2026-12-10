@@ -624,7 +624,7 @@ export function createApp(d: Deps) {
 
   r.delete('/api/trakbot/messages', true, (c: AuthedCtx) => trakbot.clearHistory(c.user));
   r.get('/api/trakbot/messages', true, async (c: AuthedCtx) => ({
-    ...(await trakbot.history(c.user)),
+    ...(await trakbot.history(c.user, c.query.get('before')??undefined)),
     aiAvailable: providerReady({
       enabled: config.trakbot.llmEnabled,
       apiKey: config.trakbot.llmApiKey,
