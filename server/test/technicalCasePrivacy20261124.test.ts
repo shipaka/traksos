@@ -148,3 +148,35 @@ test('technical cases recheck verification and admin role for a previously authe
     assert.equal((await svc.approved(capturedExpert,'Scania')).items.length,1);
   }finally{await t.close();}
 });
+
+test('repair case multi-field search, multiline persistence and bounded results',
+  {timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const {admin,expert}=await specialist(t);
+    const symptoms='Двигатель работает неровно\n  При нагрузке падает давление';
+    const checksPerformed='Проверены  датчики\n  Сверено питание';
+    const a=ok(await t.api('POST','/api/tech/repair-cases',{...base,symptoms,checksPerformed},expert.token));
+    ok(await t.api('POST',`/api/admin/tech/repair-cases/${a.id}/review`,
+      {approve:true,note:'Проверены измерения и подтверждена применимость'},admin.token));
+    const search=ok(await t.api('GET','/api/tech/repair-cases?q=Scania%20R%20P0420',undefined,expert.token));
+    assert.equal(search.items.length,1);
+    assert.equal(search.items[0].symptoms,'Двигатель работает неровно\nПри нагрузке падает давление');
+    assert.equal(search.items[0].checks_performed,'Проверены датчики\nСверено питание');
+    assert.equal(search.hasMore,false);
+    const missing=ok(await t.api('GET','/api/tech/repair-cases?q=Scania%20unmatched',undefined,expert.token));
+    assert.equal(missing.items.length,0);
+    const blocked=await t.api('POST','/api/tech/repair-cases',{...base,verifiedFix:'Клиенту звонить +7 (921)\n123-45-67'},expert.token);
+    assert.equal(blocked.status,400);
+    assert.equal(blocked.body.error,'personal_data');
+    for(let i=0;i<30;i++){
+      const row=ok(await t.api('POST','/api/tech/repair-cases',{...base,model:'R '+i},expert.token));
+      ok(await t.api('POST',`/api/admin/tech/repair-cases/${row.id}/review`,
+        {approve:true,note:'Проверены измерения и результаты диагностики'},admin.token));
+    }
+    const limited=ok(await t.api('GET','/api/tech/repair-cases?q=Scania',undefined,expert.token));
+    assert.equal(limited.items.length,30);
+    assert.equal(limited.hasMore,true);
+    assert.equal(limited.limit,30);
+  }finally{await t.close();}
+});

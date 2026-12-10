@@ -15,6 +15,7 @@ export function RepairCases() {
   const { me } = useMe();
   const [term, setTerm] = useState('');
   const [items, setItems] = useState<RepairCase[]>([]);
+  const [hasMore,setHasMore]=useState(false);
   const [value, setValue] = useState(empty);
   const [editor, setEditor] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -38,13 +39,13 @@ export function RepairCases() {
     const requestedBy=identity;
     setLoading(true);setError('');
     try {
-      const result=await get<{items:RepairCase[]}>('/api/tech/repair-cases?q='+encodeURIComponent(searchTerm.trim().slice(0,80)));
+      const result=await get<{items:RepairCase[];hasMore?:boolean}>('/api/tech/repair-cases?q='+encodeURIComponent(searchTerm.trim().slice(0,80)));
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
       if(!Array.isArray(result?.items))throw new Error('Некорректный ответ каталога ремонтов');
-      setItems(result.items);
+      setItems(result.items);setHasMore(result.hasMore===true||result.hasMore===undefined&&result.items.length===30);
     } catch(e:any) {
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
-      setItems([]);
+      setItems([]);setHasMore(false);
       setError(e?.message||'Не удалось загрузить кейсы');
     } finally {
       if(requestId===requestSerial.current&&identityRef.current===requestedBy)setLoading(false);
@@ -54,7 +55,7 @@ export function RepairCases() {
     // Invalidate a previous user's in-flight GET and any private editor data.
     requestSerial.current++;
     setVisibleIdentity(identity);
-    setItems([]);setTerm('');setValue(empty);setEditor(false);
+    setItems([]);setHasMore(false);setTerm('');setValue(empty);setEditor(false);
     setError('');setNotice('');setSubmitting(false);
     if(permitted)void load('');
     else setLoading(false);
@@ -75,6 +76,7 @@ export function RepairCases() {
       </button>
     </div>}
     {notice && <p className="note" role="status">{notice}</p>}
+    {!loading&&!error&&visibleIdentity===identity&&hasMore&&<p className="note" role="status">Показано не более 30 кейсов. Уточните марку, модель, блок или код, чтобы сузить поиск.</p>}
     {currentItems.map((item)=><details key={item.id} className="card">
       <summary><b>{item.make} {item.model}</b> · {item.code || item.ecu || 'Неисправность'} {item.production_year || ''}</summary>
       <div className="stack">
