@@ -105,6 +105,13 @@ async function verifyMobileBrowserHome(page,suffix,width,mobile){
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'detached' });
       await verifyPage(page, suffix + ':map-escape-return');
+      const homeUrl=page.url();
+      await opener.click();
+      await dialog.getByText(/Пока нет СТО, разрешивших/).waitFor();
+      await page.goBack();
+      await dialog.waitFor({state:'detached'});
+      check(page.url()===homeUrl,suffix+': browser Back must close the map before changing routes');
+      await verifyPage(page,suffix+':map-back-return');
     } finally {
       await page.unroute('**/api/public/partner-map');
       await page.unroute('https://tile.openstreetmap.org/**');

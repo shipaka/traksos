@@ -23,6 +23,14 @@ class MiniConnectionStatusTest {
         assertEquals("Не подключён",ui(completed,opened=true,selected=false,retained=true).link)
         assertFalse(completed.liveEcuAllowed())
     }
+    @Test fun pairedSearchReportsNotFoundOnlyAfterSuccessfulEnumeration(){
+        val ready=MiniBluetoothHealth.READY
+        assertTrue(miniPairedSearchLabel(MiniBluetoothHealth.PERMISSION_REQUIRED,false,false,false).contains("нужно разрешение"))
+        assertFalse(miniPairedSearchLabel(ready,true,false,false).contains("не найден"))
+        assertFalse(miniPairedSearchLabel(MiniBluetoothHealth.OFF,true,true,false).contains("не найден"))
+        assertEquals("Выберите диагностический адаптер",miniPairedSearchLabel(ready,true,true,true))
+        assertEquals("Адаптер не найден среди сопряжённых устройств",miniPairedSearchLabel(ready,true,true,false))
+    }
     @Test fun pastSuccessfulProbeIsNotConnected(){
         val running=ready.begin()
         val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))

@@ -1051,11 +1051,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }else{
                     val name=selected?.let{runCatching{it.name}.getOrNull()}
                     Text(if(selected!=null)name?.take(100)?.ifBlank{"Выбранный адаптер"}?:"Выбранный адаптер"
-                        else if(!allowed() || bluetoothHealth==MiniBluetoothHealth.PERMISSION_REQUIRED) "Поиск ещё не выполнялся: нужно разрешение Bluetooth"
-                        else if(bluetoothHealth!=MiniBluetoothHealth.READY) "Поиск недоступен: проверьте Bluetooth"
-                        else if(!pairedSearchCompleted) "Поиск не подтверждён: проверьте сопряжённые устройства"
-                        else if(devices.isNotEmpty()) "Выберите диагностический адаптер"
-                        else "Адаптер не найден среди сопряжённых устройств",style=MaterialTheme.typography.titleMedium)
+                        else miniPairedSearchLabel(bluetoothHealth,allowed(),pairedSearchCompleted,devices.isNotEmpty()),style=MaterialTheme.typography.titleMedium)
                     Text(if(manualSelection)"Ручной выбор" else "Автоматический выбор Autocom / CDP+",style=MaterialTheme.typography.bodySmall)
                     if(busy){
                         MiniProbeActivity(sppOpened)
