@@ -110,6 +110,7 @@ function MiniSubscriptionEditor({id,epoch}:{id:string;epoch:ReturnType<typeof ge
   }
   function changePending(p:SubPending|null){remember(days,p);if(current())setPending(p);}
   async function read(operation:SubPending|null=pending){
+    if(!current())return;
     try{
       const value=await api<unknown>('GET',endpoint);
       if(!isAdminMiniSub(value))throw Error('response');
