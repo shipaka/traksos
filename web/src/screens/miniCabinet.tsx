@@ -1,5 +1,6 @@
 import {useState,useEffect,useRef} from 'react';
-import {api} from '../api.ts';
+import {api,getSessionEpoch} from '../api.ts';
+import {isAdminMiniSub,miniAdminMsk,subOperationConfirmed,type AdminMiniSub,type SubPending} from './miniAdminRecovery20261210.ts';
 import {ShareMiniReport,ReceivedMiniReports} from './miniReportSharing.tsx';
 import {miniFilterState,mergeMiniPage,miniHistoryStatus} from './miniJournalRecovery20261209.ts';
 type Sub={accountId:string,expiresAt:number,active:boolean,hasKey:boolean}|null;
@@ -88,20 +89,69 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     {msg&&<p>{msg}</p>}
   </main>;
 }
+// In-memory only: retain day drafts and unresolved writes for this admin session/target.
+let adminSubEpoch:ReturnType<typeof getSessionEpoch>|null=null;
+const adminSubDrafts=new Map<string,{days:string;pending:SubPending|null}>();
 export function MiniSubscriptionAdmin({id}:{id:string}){
-  const [sub,setSub]=useState<Sub>(null),[days,setDays]=useState('365'),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+  const epoch=getSessionEpoch();
+  if(adminSubEpoch!==epoch){adminSubDrafts.clear();adminSubEpoch=epoch;}
+  return <MiniSubscriptionEditor key={epoch+':'+id} id={id} epoch={epoch}/>;
+}
+function MiniSubscriptionEditor({id,epoch}:{id:string;epoch:ReturnType<typeof getSessionEpoch>}){
+  const saved=adminSubDrafts.get(id);
+  const [sub,setSub]=useState<AdminMiniSub>(null),[days,setDays]=useState(saved?.days??'365'),[pending,setPending]=useState<SubPending|null>(saved?.pending??null);
+  const [busy,setBusy]=useState(false),[msg,setMsg]=useState(''),[readState,setReadState]=useState<'unread'|'confirmed'|'error'>('unread'),[mismatch,setMismatch]=useState(false);
+  const lock=useRef(false),alive=useRef(true);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+  const current=()=>alive.current&&getSessionEpoch()===epoch;
   const endpoint='/api/admin/mini-subscriptions/'+encodeURIComponent(id);
-  async function run(fn:()=>Promise<void>){setBusy(true);setMsg('');try{await fn();}catch{setMsg('Операция не выполнена');}finally{setBusy(false);}}
-  return <div className="card"><h2>Подписка Mini Diagnostic</h2>
-    <button disabled={busy} onClick={()=>void run(async()=>setSub(await api<Sub>('GET',endpoint)))}>Проверить подписку</button>
-    {sub&&<p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>}
-    <label>Срок от сегодня, дней <input type="number" min={1} max={730} value={days} onChange={e=>setDays(e.target.value)}/></label>
-    <button disabled={busy||!Number.isInteger(Number(days))||Number(days)<1||Number(days)>730} onClick={()=>{if(confirm('Установить срок подписки от сегодняшней даты?'))void run(async()=>{
-      setSub(await api<Sub>('POST',endpoint,{expiresAt:Date.now()+Number(days)*86400000}));setMsg('Срок установлен');
-    });}}>Выдать / изменить срок</button>
-    {sub&&<button disabled={busy} onClick={()=>{if(confirm('Отозвать подписку и ключ? История останется.'))void run(async()=>{
-      await api('POST',endpoint+'/revoke',{});setSub(await api<Sub>('GET',endpoint));
-    });}}>Отозвать</button>}
-    <p>Ручная выдача после подтверждения покупки. Оплата пока не интегрирована.</p>{msg&&<p>{msg}</p>}
+  function remember(d:string,p:SubPending|null){
+    if(getSessionEpoch()===epoch&&adminSubEpoch===epoch)adminSubDrafts.set(id,{days:d,pending:p});
+  }
+  function changePending(p:SubPending|null){remember(days,p);if(current())setPending(p);}
+  async function read(operation:SubPending|null=pending){
+    try{
+      const value=await api<unknown>('GET',endpoint);
+      if(!isAdminMiniSub(value))throw Error('response');
+      if(!current())return;
+      setSub(value);setReadState('confirmed');setMismatch(false);
+      if(operation){
+        if(subOperationConfirmed(value,operation)){changePending(null);setMsg(operation.kind==='grant'?'Установленный срок подтверждён сервером.':'Отзыв подтверждён сервером.');}
+        else {setMismatch(true);setMsg('Состояние прочитано, но не совпадает с запрошенным изменением. Сверьте результат, прежде чем начать новую операцию.');}
+      }
+    }catch{if(current()){setReadState('error');setMismatch(false);setMsg(operation?'Результат изменения не подтверждён. Повторите только чтение.':'Не удалось проверить подписку.');}}
+  }
+  async function run(fn:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);try{await fn();}finally{lock.current=false;if(current())setBusy(false);}}
+  const validDays=/^\d{1,3}$/.test(days)&&Number(days)>=1&&Number(days)<=730;
+  async function grant(){
+    if(lock.current||pending||!validDays||!confirm('Установить срок подписки от сегодняшней даты?'))return;
+    const operation:SubPending={kind:'grant',expiresAt:Date.now()+Number(days)*86400000};
+    await run(async()=>{changePending(operation);setReadState('unread');setMsg('Проверяем выдачу…');
+      try{
+        const value=await api<unknown>('POST',endpoint,{expiresAt:operation.expiresAt});
+        if(current()&&isAdminMiniSub(value)&&subOperationConfirmed(value,operation)){setSub(value);setReadState('confirmed');changePending(null);setMsg('Срок установлен и подтверждён сервером.');return;}
+      }catch{/* An uncertain response requires a read, not a second write. */}
+      await read(operation);
+    });
+  }
+  async function revoke(){
+    if(lock.current||pending||!sub||sub.revokedAt!==null||readState!=='confirmed'||!confirm('Отозвать подписку и ключ? История останется.'))return;
+    const operation:SubPending={kind:'revoke'};
+    await run(async()=>{changePending(operation);setReadState('unread');setMsg('Проверяем отзыв…');
+      try{const r=await api('POST',endpoint+'/revoke',{});if(current()&&r?.ok===true)setMsg('Сервер подтвердил отзыв. Уточняем время.');}catch{/* reconcile below */}
+      await read(operation);
+    });
+  }
+  return <div className="card stack"><h2>Подписка Mini Diagnostic</h2>
+    <button className="btn ghost small" disabled={busy} onClick={()=>void run(()=>read())}>{pending?'Сверить результат изменения':'Проверить подписку'}</button>
+    {readState==='unread'&&<p role="status">Подписка ещё не проверена{pending?' · ожидает сверки':''}.</p>}
+    {readState==='error'&&<p role="alert">Текущее состояние не подтверждено. Повторите чтение.</p>}
+    {readState==='confirmed'&&(sub?<p>{sub.revokedAt!==null?'Отозвана '+miniAdminMsk(sub.revokedAt):sub.active?'Действует':'Неактивна'} · срок до {miniAdminMsk(sub.expiresAt)}</p>:<p>Подписка отсутствует.</p>)}
+    {pending&&<div className="stack"><p className="note">Ожидает сверки: {pending.kind==='grant'?'срок до '+miniAdminMsk(pending.expiresAt):'отзыв'}. Повторная запись заблокирована.</p>
+      {mismatch&&readState==='confirmed'&&<button className="btn ghost small" disabled={busy} onClick={()=>{if(confirm('Вы сверили текущее состояние? Завершить сверку без повторной записи?')){changePending(null);setMismatch(false);setMsg('Сверка завершена без новой записи.');}}}>Завершить сверку</button>}</div>}
+    <label className="stack">Срок от сегодня, дней <input className="field" type="number" min={1} max={730} value={days} disabled={busy||!!pending} onChange={e=>{setDays(e.target.value);remember(e.target.value,pending);}}/></label>
+    <button className="btn small" disabled={busy||!!pending||!validDays} onClick={()=>void grant()}>Выдать / изменить срок</button>
+    {readState==='confirmed'&&sub&&sub.revokedAt===null&&<button className="btn ghost small" disabled={busy||!!pending} onClick={()=>void revoke()}>Отозвать</button>}
+    <p>Ручная выдача после подтверждения покупки. Оплата пока не интегрирована.</p>{msg&&<p role="status">{msg}</p>}
   </div>;
 }
