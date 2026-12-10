@@ -12,6 +12,7 @@ const api=`
      path,user:window.__clientMock.user?.id,resolve,reject
    }));
  }
+ export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
  export async function api(method,path){
    if(method==='GET')return get(path);
    throw Error('No real write in UI regression: '+method+' '+path);
@@ -24,7 +25,9 @@ const api=`
  export function rub(v){return Math.round((v??0)/100)+' ₽';}
  export function fmtTime(v){return String(v??'');}
  export function fmtPhone(v){return String(v??'');}
- export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
+ // Synthetic session identity changes with the selected account; no real token or write.
+ export function getToken(){return window.__clientMock.user?.id ?? null;}
+ export function getSessionEpoch(){return 0;}
  export function setToken(){}
  export function disconnectWs(){}
 `;
