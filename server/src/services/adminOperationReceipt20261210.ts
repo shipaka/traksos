@@ -13,3 +13,8 @@ export async function readAdminReceipt<T>(q:Queryable,actor:string,operation:Ope
 export async function writeAdminReceipt(q:Queryable,actor:string,operation:Operation,requestId:string|undefined,hash:string,response:unknown){
   if(requestId)await q.query('insert into admin_operation_receipts(actor_id,operation,request_id,intent_hash,response) values ($1,$2,$3,$4,$5)',[actor,operation,requestId,hash,response]);
 }
+
+export async function lookupAdminReceipt(q:Queryable,actor:string,operation:Operation,requestId:string){
+  const row=await q.one<{response:unknown}>('select response from admin_operation_receipts where actor_id=$1 and operation=$2 and request_id=$3',[actor,operation,requestId]);
+  return {receipt:row?.response??null};
+}
