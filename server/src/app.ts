@@ -1974,8 +1974,8 @@ export function createApp(d: Deps) {
   r.get('/api/admin/cases/:id', ['admin'], (c: AuthedCtx) =>
     adminCases.detail(c.user, c.params.id));
   r.post('/api/admin/cases/:id/notes', ['admin'], (c: AuthedCtx) => {
-    const input = parse(z.object({ comment: z.string().trim().min(5).max(1500) }), c.body);
-    return adminCases.note(c.user,c.params.id,input.comment);
+    const input = parse(z.object({ comment: z.string().trim().min(5).max(1500), operationId:z.string().uuid().optional() }), c.body);
+    return adminCases.note(c.user,c.params.id,input.comment,input.operationId);
   });
   r.post('/api/admin/payments/:id/refund', ['admin'], (c: AuthedCtx) => admin.refund(c.user, c.params.id, parse(z.object({
     amount: money.positive(), from: z.enum(['platform', 'performer']), reason: z.string().min(3).max(300),
