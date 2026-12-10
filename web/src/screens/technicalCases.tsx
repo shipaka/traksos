@@ -50,6 +50,7 @@ export function RepairCases() {
   const load = async (searchTerm:string) => {
     const requestId=++requestSerial.current;
     const requestedBy=identity;
+    if(successfulQuery.current?.term!==caseSearchTerm(searchTerm)){successfulQuery.current=null;setItems([]);}
     setLoading(true);setError('');
     try {
       const result=await get<{items:RepairCase[]}>('/api/tech/repair-cases?q='+encodeURIComponent(caseSearchTerm(searchTerm)));
