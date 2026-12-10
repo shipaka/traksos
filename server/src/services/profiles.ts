@@ -69,7 +69,7 @@ export class ProfilesService {
     return p;
   }
 
-  async upsertPerformer(user: AuthUser, p: PerformerInput, extras?: Record<string, unknown>) {
+  async upsertPerformer(user: AuthUser, p: PerformerInput, extras?: Record<string, unknown>, expectedTow?:Record<string,unknown>) {
     const corridor = (await this.settings.get('pricing')).corridor;
     const inRange = (v: number | null | undefined, min: number, max: number, label: string) => {
       if (v != null && (v < min || v > max)) throw bad('price_out_of_corridor', `${label}: от ${min / 100} до ${max / 100} ₽`);
@@ -99,6 +99,16 @@ export class ProfilesService {
         `update users set roles = (select array(select distinct unnest(roles || $2::text[]))), name = coalesce($3, name) where id=$1`,
         [user.id, [role], p.name ?? null],
       );
+      if(expectedTow!==undefined){
+        if(p.kind!=='tow'||extras===undefined)throw bad('tow_expected','Проверка версии допустима только для настроек эвакуатора');
+        const locked=await q.one<any>('select kind,km_rate,prep_minutes,extras from performer_profiles where user_id=$1 for update',[user.id]);
+        if(!locked||locked.kind!=='tow')throw conflict('tow_changed','Профиль эвакуатора изменился');
+        const profileKeys:Record<string,string>={kmRate:'km_rate',prepMinutes:'prep_minutes'};
+        const extraKeys=['weekendPct','nightPct','holidayPct','waitRate','takes','towType','maxMass','prepAck'];
+        const changed=[...Object.keys(p).filter(k=>k!=='kind'),...Object.keys(extras)];
+        if(changed.some(k=>!Object.prototype.hasOwnProperty.call(expectedTow,k)||(!Object.hasOwn(profileKeys,k)&&!extraKeys.includes(k))))throw bad('tow_expected','Нужны исходные значения изменяемых полей');
+        for(const k of changed){const actual=Object.hasOwn(profileKeys,k)?locked[profileKeys[k]]:locked.extras?.[k];if(JSON.stringify(actual??null)!==JSON.stringify(expectedTow[k]??null))throw conflict('tow_changed','Настройки изменились: '+k+'. Сверьте текущие данные.');}
+      }
       await q.query(
         `insert into performer_profiles(user_id, kind, specialties, brands, tier, call_out_price, hour_price, km_rate,
             prep_minutes, accepts_group, tax_status, inn, car, cars)
