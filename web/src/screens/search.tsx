@@ -22,23 +22,25 @@ const PHRASES = [
 const CONSULT_PHRASES = ['Ищем мастеров на связи', 'Сначала — тем, кто хорошо знает вашу марку', 'Мастера смотрят заявку'];
 const TOW_PHRASES = ['Ищем эвакуаторы рядом', 'Эвакуаторщики смотрят заявку', 'Считаем подачу: сборы + дорога'];
 
-type OfferReview = { id:string; name:string; price:number; hourPrice:number|null; etaMinutes:number };
+export type OfferReview = { id:string; name:string; price:number; hourPrice:number|null; etaMinutes:number; prepay:string|null; weekendPct:number|null; nightPct:number|null; waitRate:number|null };
 function reviewOf(offer:any):OfferReview|null {
   if(!offer || offer.status!=='active'||typeof offer.id!=='string'||
     !Number.isSafeInteger(offer.price)||offer.price<0||!Number.isSafeInteger(offer.eta_minutes)||offer.eta_minutes<0||
     (offer.hour_price!=null&&(!Number.isSafeInteger(offer.hour_price)||offer.hour_price<0)))return null;
+  const extras=offer.extras??{};
+  if(['weekendPct','nightPct','waitRate'].some(k=>extras[k]!=null&&(!Number.isFinite(extras[k])||extras[k]<0))||(extras.prepay!=null&&typeof extras.prepay!=='string'))return null;
   return {id:offer.id,name:offer.name??'Исполнитель',price:offer.price,
-    hourPrice:offer.hour_price??null,etaMinutes:offer.eta_minutes};
+    hourPrice:offer.hour_price??null,etaMinutes:offer.eta_minutes,prepay:extras.prepay??null,weekendPct:extras.weekendPct??null,nightPct:extras.nightPct??null,waitRate:extras.waitRate??null};
 }
 const sameTerms=(a:OfferReview,b:OfferReview)=>
-  a.id===b.id&&a.price===b.price&&a.hourPrice===b.hourPrice&&a.etaMinutes===b.etaMinutes;
+  a.id===b.id&&a.price===b.price&&a.hourPrice===b.hourPrice&&a.etaMinutes===b.etaMinutes&&a.prepay===b.prepay&&a.weekendPct===b.weekendPct&&a.nightPct===b.nightPct&&a.waitRate===b.waitRate;
 
-type SearchProps = { d: any; onChosen: () => void };
+type SearchProps = { d: any; onChosen: () => void; reviewResume?:{current:OfferReview|null} };
 export function Search(props: SearchProps) {
   const token = getToken();
   return <SearchForSession key={JSON.stringify([props.d.id, token])} {...props} sessionToken={token} />;
 }
-function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { sessionToken: string | null }) {
+function SearchForSession({ d, onChosen, sessionToken, reviewResume }: SearchProps & { sessionToken: string | null }) {
   const toast = useToast();
   const { busy, run } = useAction();
   // Приоритет из формы вызова: «Ближе / Дешевле / Быстрее» — сразу сортирует отклики
@@ -127,7 +129,8 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
     && Number.isFinite(Date.parse(data.until)) ? data.until : null;
   const left = useLeft(deadline);
   const lim = data?.limits ?? d.limits;
-  const [review,setReview]=useState<OfferReview|null>(null);
+  const [review,setLocalReview]=useState<OfferReview|null>(()=>reviewResume?.current??null);
+  const setReview=(value:OfferReview|null)=>{if(reviewResume)reviewResume.current=value;setLocalReview(value);};
   const [reviewError,setReviewError]=useState('');
   const dialog=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement|null>(null);
@@ -161,11 +164,11 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
     if (!currentSession() || choosingRef.current || requestPending.current || cannotConfirm || !latest || !sameTerms(snapshot,latest)) return;
     choosingRef.current = true;
     setReviewError('');
-    const {id,price,hourPrice,etaMinutes}=snapshot;
+    const {id,price,hourPrice,etaMinutes,prepay,weekendPct,nightPct,waitRate}=snapshot;
     try {
       const r = await run(async () => {
         try {
-          const result = await post(`/api/orders/${d.id}/offers/${id}/choose`,{reviewed:{price,hourPrice,etaMinutes}});
+          const result = await post(`/api/orders/${d.id}/offers/${id}/choose`,{reviewed:{price,hourPrice,etaMinutes,extras:{prepay,weekendPct,nightPct,waitRate}}});
           return currentSession() ? result : undefined;
         } catch (error) {
           if (currentSession()) {
@@ -201,6 +204,8 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
           </span>
         </div>
         <span className="note and19-radar-note">Радар — анимация ожидания, не карта перемещения мастеров. Количество откликов обновляется сервером.</span>
+        {d.preferredSearchState==='preferred_pending'&&<p role="status" className="note">Пригласили знакомого исполнителя. Ждём его ответа.</p>}
+        {d.preferredSearchState==='general_search'&&<p role="status" className="note">Перешли к общему поиску исполнителя.</p>}
         {d.searchStage && !loadError && <div className="note" role="status">
           Ищем исполнителей: этап {d.searchStage.wave} из {d.searchStage.waves}.
           Приглашаем только тех, для кого дорожное время подачи подтверждено маршрутизатором
@@ -211,12 +216,12 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
         {lim && <div className="sum" style={{ justifyContent: 'center', gap: 6 }}><span>{d.service === 'consult' ? 'Стоимость консультации' : `Обычная цена ${isTow ? 'перевозки' : 'выезда'}`}</span><b>{rub(lim.usual)}</b></div>}
       </div>
 
+      <div className="scroll-x" role="group" aria-label="Сортировка откликов">
+        {SORTS.filter((s) => d.service !== 'consult' || s.id === 'recommended').map((s) => <button type="button" key={s.id} className="chip" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.name}</button>)}
+      </div>
+      {verifying && <span className="note" role="status">Проверяем актуальность откликов…</span>}
       {offers.length > 0 && (
         <>
-          <div className="scroll-x">
-            {SORTS.filter((s) => d.service !== 'consult' || s.id === 'recommended').map((s) => <button type="button" key={s.id} className="chip" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.name}</button>)}
-          </div>
-          {verifying && <span className="note" role="status">Проверяем актуальность откликов…</span>}
           <div className="stack">
             {offers.map((o, i) => {
               const fresh = !seen.current.has(o.id);
@@ -270,6 +275,8 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
         {!isTow&&d.service!=='consult'&&<span className="note">{review.hourPrice==null
           ? 'Почасовая ставка в отклике не указана.'
           : 'Почасовая ставка: '+rub(review.hourPrice)+'/ч.'} Работы и запчасти согласуются отдельно.</span>}
+        {review.prepay==='always'&&<p className="note">Исполнитель берёт предоплату за работу.</p>}
+        {d.service!=='consult'&&<p className="note">Условия доплат: {review.weekendPct?`выходные +${review.weekendPct}% · `:''}{review.nightPct?`ночь +${review.nightPct}% · `:''}{review.waitRate?`ожидание ${rub(review.waitRate)}/ч`:!review.weekendPct&&!review.nightPct?'Доплаты в отклике не указаны.':''}</p>}
         {deadline&&left!==0&&<span className="note">Пока действует автоматический выбор по таймеру. Просмотр условий его не останавливает.</span>}
         {left===0&&<span role="alert">Время выбора по таймеру истекло. Проверяем состояние заявки.</span>}
         {reviewError&&<span className="banner warn" role="alert">{reviewError}</span>}
@@ -277,7 +284,7 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
           <button type="button" className="btn ghost small" onClick={()=>refreshRef.current()}>Обновить отклик</button>
         </div>:verifying?<span role="status">Проверяем актуальность отклика…</span>:!latest
           ?<span role="alert">Этот отклик больше недоступен. Вернитесь к списку.</span>
-          :!unchanged&&<div role="alert">Цена или время подачи изменились.
+          :!unchanged&&<div role="alert">Цена, время подачи или дополнительные условия изменились.
           <button type="button" className="btn ghost small" onClick={()=>{setReviewError('');setReview(latest);}}>Посмотреть обновлённые условия</button>
         </div>}
         <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(!choosingRef.current)setReview(null);}}>Назад к откликам</button>

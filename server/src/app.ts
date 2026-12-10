@@ -1337,8 +1337,8 @@ export function createApp(d: Deps) {
     return out;
   });
   r.post('/api/insurance/requests/:id/messages',true,async(c:AuthedCtx)=>{
-    const b=parse(z.object({message:z.string().trim().min(1).max(2000)}),c.body);
-    const out=await insuranceFlow.message(c.user,c.params.id,b.message);
+    const b=parse(z.object({message:z.string().trim().min(1).max(2000),requestKey:z.string().uuid().optional()}),c.body);
+    const out=await insuranceFlow.message(c.user,c.params.id,b.message,b.requestKey);
     const item=await insuranceFlow.detail(c.user,c.params.id);
     notifier.live([item.request.owner_id,item.request.assigned_to].filter(Boolean),
       {type:'vehicle_service',requestId:c.params.id});
@@ -1723,6 +1723,7 @@ export function createApp(d: Deps) {
     const {reviewed}=parse(z.object({reviewed:z.object({
       price:money.max(2147483647),hourPrice:money.max(2147483647).nullable(),
       etaMinutes:z.number().int().min(0).max(2147483647),
+      extras:z.object({prepay:z.string().max(80).nullable(),weekendPct:z.number().nonnegative().nullable(),nightPct:z.number().nonnegative().nullable(),waitRate:z.number().nonnegative().nullable()}).strict().optional(),
     }).strict().optional()}), c.body??{});
     return auction.choose(c.user,c.params.id,c.params.offerId,reviewed);
   });

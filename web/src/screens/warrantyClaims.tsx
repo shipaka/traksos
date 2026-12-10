@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {get,post} from '../api.ts';
+import {ApiError,get,post} from '../api.ts';
 import {useAction,useMe,go,Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {actorCaption,eventMatches,warrantyActions,warrantyDate,warrantyNext,type WarrantyAction,type WarrantyEvent} from './warrantyClaimPresentation20261209.ts';
@@ -95,9 +95,11 @@ export function WarrantyClaimPage({id}:{id:string}){
     setReceipt('');
     const endpoint=selected==='decide'?'/api/admin/warranty-claims/'+encodeURIComponent(id)+'/decide':url+'/'+selected;
     const payload=selected==='respond'?{position,note}:selected==='appeal'?{reason:note}:selected==='decide'?{decision,note}:{note};
-    const result=await run(()=>post(endpoint,payload),'Запись сохранена');
+    let refused=false;
+    const result=await run(async()=>{try{return await post(endpoint,payload);}catch(e){refused=e instanceof ApiError&&e.status===400;throw e;}},'Запись сохранена');
     if(result){setDrafts(old=>({...old,[selected]:''}));setAction('evidence');await info.reload();}
-    else{setPending(frozen);await info.reload();}
+    else if(!refused){setPending(frozen);await info.reload();}
+    else setReceipt('Запись отклонена. Исправьте текст или выбранное действие и повторите.');
   };
   return <main className="stack"><a href="#/notifications">← Уведомления</a><a href={'#/'+back}>В рабочий раздел</a><h1>Претензия №{c.number}</h1>
     <section className="card stack"><b>{statusText[c.status]??'Уточняется'}</b>
@@ -108,9 +110,10 @@ export function WarrantyClaimPage({id}:{id:string}){
       {c.performerPosition&&<p>Позиция исполнителя: {positions[c.performerPosition]??'Уточняется'} — {c.performerExplanation}</p>}
       {c.decision&&<p>{c.status==='decision_recorded'?'Актуальное решение':'Предыдущее решение (идёт повторная проверка)'}: {decisions[c.decision]??'Уточняется'} — {c.decisionNote} · {warrantyDate(c.decidedAt)}</p>}
       <h2>История претензии</h2>
-      {c.events.filter(e=>['evidence_added','decision_appealed','decision_recorded'].includes(e.event)).map((e,i)=><article className="card stack" key={i}>
-        <b>{e.event==='evidence_added'?'Дополнение к доказательствам':e.event==='decision_appealed'?'Обжалование':(c.events.filter(x=>x.event==='decision_recorded').indexOf(e)===0?'Первое решение':'Повторное решение')}</b>
+      {c.events.filter(e=>['review_started','performer_responded','evidence_added','decision_appealed','decision_recorded'].includes(e.event)).map((e,i)=><article className="card stack" key={i}>
+        <b>{e.event==='review_started'?'Начата проверка':e.event==='performer_responded'?'Ответ исполнителя':e.event==='evidence_added'?'Дополнение к доказательствам':e.event==='decision_appealed'?'Обжалование':(c.events.filter(x=>x.event==='decision_recorded').indexOf(e)===0?'Первое решение':'Повторное решение')}</b>
         <span className="note">{actorCaption(e.actorRole??(e.actorId===c.clientId?'customer':e.actorId===c.performerId?'performer':undefined))} · {warrantyDate(e.createdAt)}</span>
+        {e.data?.position&&<span>{positions[e.data.position]??'Уточняется'}</span>}
         {e.data?.decision&&<span>{decisions[e.data.decision]??'Уточняется'}</span>}
         <p>{e.data?.note??e.data?.reason}</p>
       </article>)}

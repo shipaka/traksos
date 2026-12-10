@@ -5,6 +5,7 @@ const LABELS: Record<string, string> = {
   owner_approved: 'Владелец подтвердил заявку',
   owner_rejected: 'Владелец отклонил заявку',
   dispatch_started: 'Начался поиск исполнителя',
+  preferred_invited: 'Приглашён знакомый исполнитель',
   ringing: 'Исполнителю отправлен вызов',
   accepted: 'Исполнитель принял заявку',
   depart: 'Исполнитель отметил выезд',

@@ -84,6 +84,13 @@ test('SOS: таймер поиска не назначает мастера, к�
   await assert.rejects(t.app.auction.choose(null,o.id,list.offers[0].id),{code:'sos_client_choice_required'});
   // The timer is not a fabricated validity limit on these offers.
   ok(await t.api('POST', `/api/orders/${o.id}/offers`, {}, m1.token));
+  const freshOffers=ok(await t.api('GET',`/api/orders/${o.id}/offers`,undefined,client.token));
+  const reviewedRow=freshOffers.offers.find((offer:any)=>offer.id===list.offers[0].id);
+  const reviewed={price:reviewedRow.price,hourPrice:reviewedRow.hour_price??null,etaMinutes:reviewedRow.eta_minutes,extras:{prepay:reviewedRow.extras?.prepay??null,weekendPct:reviewedRow.extras?.weekendPct??null,nightPct:reviewedRow.extras?.nightPct??null,waitRate:reviewedRow.extras?.waitRate??null}};
+  await t.db.query("update performer_profiles set extras=coalesce(extras,'{}'::jsonb)||jsonb_build_object('nightPct',$2::int) where user_id=$1",[m2.id,reviewed.extras.nightPct===30?35:30]);
+  const changed=await t.api('POST',`/api/orders/${o.id}/offers/${reviewedRow.id}/choose`,{reviewed},client.token);
+  assert.equal(changed.status,409);assert.equal(changed.body.error,'offer_terms_changed');
+  assert.equal((await t.db.one<{status:string}>('select status from orders where id=$1',[o.id]))?.status,'searching');
   const chosen=ok(await t.api('POST',`/api/orders/${o.id}/offers/${list.offers[0].id}/choose`,{},client.token));
   assert.equal(chosen.status,'accepted');
   assert.equal(chosen.performer.id,m2.id);

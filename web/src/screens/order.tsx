@@ -11,7 +11,7 @@ import { go } from '../ui.tsx';
 import { saveOrderPrefill } from '../orderPrefill.ts';
 import { useLoad, useAction, useMe, Loading, Back, RubInput, Field, useToast, VehicleFields } from '../ui.tsx';
 import { onEvent } from '../api.ts';
-import { Search, OfferForm } from './search.tsx';
+import { Search, OfferForm, type OfferReview } from './search.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { projectPerformerTracking, acceptPerformerLocationEvent, type PerformerLocationEvent } from './performerTracking.ts';
 import { AdminRouteMap } from './AdminRouteMap.tsx';
@@ -54,6 +54,8 @@ function OrderForSession({id,initialTab,userId}:{
   const [emergency,setEmergency]=useState(emptyEmergency);
   const [decisionNotice,setDecisionNotice]=useState('');
   const decisionLock=useRef(false);
+  const searchReview=useRef<OfferReview|null>(null);
+  useEffect(()=>{if(o.error||(o.data&&o.data.status!=='searching')){if(searchReview.current)setDecisionNotice('Поиск или доступ к заявке изменился. Прежний выбор исполнителя больше не подтверждается.');searchReview.current=null;}},[o.error,o.data?.status]);
   useEffect(()=>{
     if(o.error){setConfirmation(emptyConfirmation());setEmergency(emptyEmergency());return;}
     if(o.data&&o.data.status!=='awaiting_confirmation'){
@@ -186,6 +188,7 @@ function OrderForSession({id,initialTab,userId}:{
         {!d.cancellationPayment&&d.you!=='performer'&&d.paymentMethod!=='cash'&&<p className="note">Состояние резерва или возврата пока не подтверждено.</p>}
       </section>}
       {d.you==='client'&&d.status==='awaiting_owner'&&<p role="status" className="banner warn">Ждём решения владельца. Поиск ещё не запущен.</p>}
+      {d.you==='client'&&d.status==='awaiting_confirmation'&&!d.unilateralClosure&&!isConsult&&<button type="button" className="btn ghost small" onClick={()=>{const target=document.getElementById('order-client-amount');target?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});}}>Проверить итог</button>}
       {d.you==='admin'&&d.status==='awaiting_confirmation'&&<a className="btn ghost small" href="#order-admin-resolution" onClick={e=>{e.preventDefault();document.getElementById('order-admin-resolution')?.scrollIntoView({block:'start'});}}>К разбору заявки</a>}
       {d.you==='client'&&!!d.performer&&!done&&!['searching','no_performer','awaiting_owner'].includes(d.status)&&
         <button className="btn ghost small" type="button" onClick={()=>{setChatOpen(true);requestAnimationFrame(()=>document.getElementById('order-chat')?.scrollIntoView({block:'start'}));}}>Связаться по заявке</button>}
@@ -225,7 +228,7 @@ function OrderForSession({id,initialTab,userId}:{
               completedAt={d.completedAt} isAdmin={false} />
         : <>
       {d.status === 'awaiting_owner' && <OwnerApproval d={d} onDone={o.reload} />}
-      {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} />}
+      {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} reviewResume={searchReview} />}
       {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
@@ -242,7 +245,7 @@ function OrderForSession({id,initialTab,userId}:{
       {/* A failed search is not a booked call-out. Preserve actual payment history
           below, but never advertise an estimated future visit as "Цена". */}
       {d.you !== 'candidate' && !['searching','no_performer'].includes(d.status)
-        && !isPerformer && <Money d={d} />}
+        && !isPerformer && <section id="order-client-amount" tabIndex={-1} aria-label="Сумма заявки"><Money d={d} /></section>}
 
       {d.you === 'admin' && <AdminPanel d={d} onDone={o.reload} />}
       {d.you === 'admin' && !isConsult && <AdminRouteMap orderId={id} />}
@@ -262,7 +265,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you==='client' && d.status === 'awaiting_confirmation' && (
         d.unilateralClosure
           ? <EmergencyClientResponse d={d} onDone={o.reload} draft={emergency} setDraft={setEmergency} lock={decisionLock} />
-          : isConsult ? <ConsultConfirm d={d} onDone={o.reload} /> : <ConfirmAmount d={d} onDone={o.reload} draft={confirmation} setDraft={setConfirmation} lock={decisionLock} />
+          : isConsult ? <ConsultConfirm d={d} onDone={o.reload} /> : <ConfirmAmount d={d} onDone={o.reload} onNotice={setDecisionNotice} draft={confirmation} setDraft={setConfirmation} lock={decisionLock} />
       )}
       {d.recommendedCenter && !isPerformer && d.you !== 'candidate' && (
         <div className="banner good col">
@@ -301,9 +304,9 @@ function OwnerApproval({ d, onDone }: { d: any; onDone: () => void }) {
       <span className="note">{d.ownerNote} · выезд {rub(d.money?.callOut ?? d.estimate?.callOut)}</span>
       <div className="grid2">
         <button className="btn" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: true }), 'Подтверждено — ищем исполнителя')) onDone(); }}>Подтвердить</button>
-        <button className="btn ghost" disabled={busy} onClick={async () => { if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: false, reason: why || undefined }), 'Отклонено — водитель увидит в чате')) onDone(); }}>Отклонить</button>
+        <button className="btn ghost" disabled={busy} onClick={async () => { if(!confirm(`Отклонить заявку №${d.number??d.id}? Водитель увидит отказ и указанный комментарий.`))return; if (await run(() => post(`/api/orders/${d.id}/owner-decision`, { approve: false, reason: why || undefined }), 'Отклонено — водитель увидит в чате')) onDone(); }}>Отклонить</button>
       </div>
-      <input className="field" placeholder="Причина отказа — водитель увидит (по желанию)" value={why} onChange={(e) => setWhy(e.target.value)} />
+      <label className="stack">Причина отказа — водитель увидит (по желанию)<input className="field" value={why} disabled={busy} maxLength={300} onChange={(e) => setWhy(e.target.value)} /><span className="note">{why.length}/300</span></label>{busy&&<p role="status">Отправляем решение владельца.</p>}
     </div>
   );
 }
@@ -716,10 +719,10 @@ function WorkInProgress({ d }: { d: any }) {
       {(waiting||b.waitMinutes>0)&&<span className="note">Работа по предварительному расчёту: {dur(b.minutes)} · ожидание для расчёта: {b.waitMinutes} мин{waiting?' (текущий таймер показывает ожидание)':''}.</span>}
       {b.hour != null && <>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 22 }}>{rub(due)}</div>
-        <span className="note">{waiting?'Предварительный расчёт':'Сейчас к оплате'}: выезд {rub(d.money.callOut)} + работа {hrs(b.units, b.step)} × {rub(b.hour)}{b.waitMinutes>0 ? ` + ожидание ${rub(b.wait)}` : ''}. Расходники и запчасти добавляются отдельными строками; итог подтверждается отдельно.</span>
+        <span className="note">Предварительный расчёт: выезд {rub(d.money.callOut)} + работа {hrs(b.units, b.step)} × {rub(b.hour)}{b.waitMinutes>0 ? ` + ожидание ${rub(b.wait)}` : ''}. Расходники и запчасти добавляются отдельными строками; итог подтверждается отдельно.</span>
         <span className="note">{billingRule(d.billingStep)}</span>
       </>}
-      {d.service !== 'tow' && <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>}
+      {d.service !== 'tow' && <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: если та же поломка повторилась, подайте претензию. Бесплатный повторный выезд возможен по результатам проверки.</span></div>}
     </div>
   );
 }
@@ -913,7 +916,7 @@ function ClientTab({ id, canEdit, historyOnly = false }: { id: string; canEdit: 
   );
 }
 
-function ConfirmAmount({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<void>;draft:ConfirmationDraft;setDraft:(fn:(old:ConfirmationDraft)=>ConfirmationDraft)=>void;lock:{current:boolean}}) {
+function ConfirmAmount({d,onDone,onNotice,draft,setDraft,lock}:{d:any;onDone:()=>Promise<void>;onNotice:(text:string)=>void;draft:ConfirmationDraft;setDraft:(fn:(old:ConfirmationDraft)=>ConfirmationDraft)=>void;lock:{current:boolean}}) {
   const {busy:localBusy,run}=useAction();
   const busy=localBusy||!!draft.pending;
   const {mode,reasons,usePts,pts}=draft;
@@ -936,7 +939,7 @@ function ConfirmAmount({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<
   const send=async(path:string,body:any,ok:string)=>{
     if(lock.current||busy)return;
     lock.current=true;setDraft(old=>({...old,pending:path}));
-    try{await run(()=>post('/api/orders/'+d.id+'/'+path,body),ok);await onDone();}
+    try{const result=await run(()=>post('/api/orders/'+d.id+'/'+path,body),ok);onNotice(result===undefined?'Ответ не подтверждён. Сверяем состояние заявки; прежнюю сумму автоматически не подтверждаем.':'Ответ получен. Проверяем актуальное состояние заявки.');await onDone();}
     finally{lock.current=false;setDraft(old=>({...old,pending:''}));}
   };
   return (
@@ -976,6 +979,7 @@ function ConfirmAmount({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<
         <button className="btn" disabled={busy} onClick={() => setMode('not_done')} >{d.service === 'tow' ? 'Эвакуация не выполнена — указать причину' : 'Работа не выполнена — указать причину'}</button>
         <button className="btn good" disabled={busy} onClick={() => send('confirm', { total: d.money.total, points: spend }, 'Сумма подтверждена')}>Подтвердить {rub(d.money.total - spend)}{spend?' с баллами':''}</button>
         <button className="btn bad small" disabled={busy} onClick={() => send('nonpayment', { kind: 'refuse' }, 'Поддержка подключена')}>Всё равно отказываюсь — позвать поддержку</button>
+        <button type="button" className="btn ghost small" disabled={busy} onClick={()=>setMode('menu')}>Назад</button>
       </div>}
     </div>
   );

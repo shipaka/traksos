@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {authedImage,fmtTime,get,post,rub} from '../api.ts';
+import {ApiError,authedImage,fmtTime,get,getToken,post,rub} from '../api.ts';
+import {usePrivateRead} from './privateRead20261124.ts';
 import {go,useAction,useLoad,useMe,Loading} from '../ui.tsx';
 import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
 import { INSURANCE_STAGES, insurancePresentation, insuranceStepIndex } from '../insurancePresentation.ts';
@@ -21,7 +22,7 @@ type VehicleKey=typeof VEHICLE_FIELDS[number][0];
 type Offer={id:string;company:string;product:string;premium_kopecks:number;description:string;coverage:string};
 type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:string;insurance_stage:string|null;insurance_details?:any;
   insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null},
-  proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'system'}[];
+  proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'client'|'system';request_key?:string|null}[];
   hasPolicy:boolean;isClient:boolean;isPartner:boolean};
 const stepLabels:Record<string,string>={
   received:'Получено',preparing:'Принято в работу · расчёт',
@@ -254,10 +255,17 @@ function InsuranceStageTimeline({ stage, activeIndex }: { stage: string; activeI
 }
 
 export function InsuranceThread({requestId}:{requestId:string}){
+  const {me,mode}=useMe();
+  return <InsuranceThreadForSession key={JSON.stringify([me?.id,mode,getToken(),requestId])} requestId={requestId}/>;
+}
+function InsuranceThreadForSession({requestId}:{requestId:string}){
   const {me,mode}=useMe();const {busy,run}=useAction();
-  const source=useLoad(()=>get<CaseData>('/api/insurance/requests/'+requestId),
-    [requestId],e=>e.type==='vehicle_service'&&e.requestId===requestId);
+  const source=usePrivateRead<CaseData>(()=>get<CaseData>('/api/insurance/requests/'+requestId),
+    JSON.stringify(['insurance-thread',me?.id,mode,getToken(),requestId]),e=>e.type==='connection_restored'||(e.type==='vehicle_service'&&e.requestId===requestId));
   const [message,setMessage]=useState('');
+  const [pendingMessage,setPendingMessage]=useState<{key:string;text:string}|null>(null);
+  const [messageNotice,setMessageNotice]=useState('');
+  const messageLock=useRef(false);
   const [chatExpanded,setChatExpanded]=useState(false);
   const [drafts,setDrafts]=useState([{company:'',product:'',price:'',description:'',coverage:''}]);
   const [choice,setChoice]=useState('');
@@ -273,12 +281,13 @@ export function InsuranceThread({requestId}:{requestId:string}){
   // Router may reuse this component for another case: never carry private
   // message, offer selection or PDF from the previous request.
   useEffect(()=>{
-    setMessage('');setChatExpanded(false);
+    setMessage('');setPendingMessage(null);setMessageNotice('');setChatExpanded(false);
     setDrafts([{company:'',product:'',price:'',description:'',coverage:''}]);
     setChoice('');setExpiresOn('');setPdf(null);setActionError(null);
     if(policyFileRef.current)policyFileRef.current.value='';
   },[requestId]);
   const d=source.data?.request?.id===requestId?source.data:null,r=d?.request;
+  useEffect(()=>{if(pendingMessage&&d?.messages.some(m=>m.sender==='you'&&m.request_key===pendingMessage.key)){setMessage('');setPendingMessage(null);setMessageNotice('Отправка подтверждена в переписке.');}},[d,pendingMessage]);
   const stage=r?.insurance_stage||'';
   const selected=d?.proposals.find(p=>p.id===r?.insurance_choice_id);
   const isAgent=!!d?.isPartner;
@@ -295,9 +304,17 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const activeIndex=insuranceStepIndex(stage);
   const notify=()=>source.reload();
   const send=async()=>{
-    const m=message.trim();if(!m||!canSendMessage)return;
-    const v=await run(()=>post('/api/insurance/requests/'+requestId+'/messages',{message:m}),'Сообщение отправлено');
-    if(v){setMessage('');notify();}
+    const m=message.trim();if(!m||!canSendMessage||busy||messageLock.current)return;
+    if(!pendingMessage&&typeof crypto?.randomUUID!=='function'){setMessageNotice('Для безопасной отправки обновите браузер.');return;}
+    const exact=pendingMessage??{key:crypto.randomUUID(),text:m};messageLock.current=true;setPendingMessage(exact);setMessageNotice('Проверяем отправку сообщения.');
+    try{
+    let definitive=false;
+    const v=await run(async()=>{try{return await post('/api/insurance/requests/'+requestId+'/messages',{message:exact.text,requestKey:exact.key});}catch(e){definitive=e instanceof ApiError&&e.status===400;throw e;}},'Сообщение отправлено');
+    if(v){setMessage('');setPendingMessage(null);setMessageNotice('Сообщение сохранено. Обновляем переписку.');}
+    else if(definitive){setPendingMessage(null);setMessageNotice('Сообщение отклонено. Исправьте текст или проверьте состояние заявки.');}
+    else setMessageNotice('Ответ не подтверждён. Сверяем переписку; повтор использует тот же ключ.');
+    await notify();
+    }finally{messageLock.current=false;}
   };
   const publish=async()=>{
     const data=drafts.map(o=>({company:o.company.trim(),product:o.product.trim(),
@@ -313,7 +330,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
     }
     setActionError(null);
     const v=await run(()=>post('/api/insurance/requests/'+requestId+'/offers',{offers:data}),'Предложения отправлены клиенту');
-    if(v)notify();
+    await notify();
   };
   const upload=async()=>{
     const file=pdf;
@@ -372,7 +389,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const updateDraft=(i:number,key:string,value:string)=>setDrafts(prev=>prev.map((q,n)=>n===i?{...q,[key]:value}:q));
   return <main ref={threadRef} className="insurance-workflow stack">
     <a className="insurance-back" href={backHref}>← {backLabel}</a>
-    {!d?<Loading error={source.error}/>:
+    {!d?<><Loading error={source.error}/>{source.error&&<button type="button" className="btn ghost" onClick={()=>void source.reload()}>Повторить проверку страхового дела</button>}</>:
     <>
       <section className="insurance-workflow-hero">
         <span>TRAKSOS · СТРАХОВАЯ ПЕРЕПИСКА</span>
@@ -442,18 +459,20 @@ export function InsuranceThread({requestId}:{requestId:string}){
             {chatExpanded&&<>
               {d.messages.length===0&&<div className="empty">Сообщений пока нет.</div>}
               {d.messages.map(m=><div key={m.id} className={'insurance-message '+(m.sender==='you'?'mine':'')}>
-                <small>{m.sender==='you'?'Вы':m.sender==='agent'?'Страховой агент':'Система'} · {fmtTime(m.created_at)}</small>
+                <small>{m.sender==='you'?'Вы':m.sender==='agent'?'Страховой агент':m.sender==='client'?'Клиент':'Система'} · {fmtTime(m.created_at)}</small>
                 <div>{m.body}</div>
               </div>)}
             </>}
           </section>
           {canSendMessage?<div className="insurance-chat-editor">
             <label>Сообщение агенту / клиенту
-              <textarea className="field" maxLength={2000} rows={3} value={message}
+              <textarea className="field" maxLength={2000} rows={3} value={message} disabled={busy||!!pendingMessage}
                 onChange={e=>setMessage(e.target.value)}
                 placeholder="Уточнить сведения, запросить документы или ответить…" /></label>
             <button type="button" className="btn small" disabled={busy||!message.trim()}
-              onClick={send}>Отправить сообщение</button>
+              onClick={send}>{pendingMessage?'Повторить ту же отправку':'Отправить сообщение'}</button>
+            {messageNotice&&<p role="status">{messageNotice}</p>}
+            {pendingMessage&&!busy&&<button type="button" className="btn ghost small" onClick={()=>void source.reload()}>Сверить переписку без отправки</button>}
           </div>:<div className="note" role="status">
             {isStaffViewer?'Только просмотр: отправлять сообщения могут заявитель и назначенный страховой агент.'
               :'Заявка закрыта. История переписки доступна только для чтения.'}
@@ -487,7 +506,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
               'Клиент выбрал вариант. Примите его в работу и оформите полис у страховой компании.'}</p>
             <button className="btn" type="button" disabled={busy}
               onClick={async()=>{const v=await run(()=>post('/api/insurance/requests/'+requestId+'/accept'),
-                'Принято в работу');if(v)notify();}}>Принято в работу</button>
+                'Принято в работу');await notify();}}>Принято в работу</button>
           </section>}
           {isAgent&&stage==='preparing'&&<section className="card stack">
             <b>Предложения от страховых компаний</b>
@@ -498,17 +517,17 @@ export function InsuranceThread({requestId}:{requestId:string}){
               <b>Предложение {i+1}</b>
               {([['company','Страховая компания'],['product','Название полиса'],['price','Стоимость, ₽'],
                 ['coverage','Покрытие / условия'],['description','Примечание']] as const).map(([key,label])=>
-                <label key={key}>{label}<input className="field" value={o[key]}
+                <label key={key}>{label}<input className="field" value={o[key]} disabled={busy}
                   inputMode={key==='price'?'decimal':'text'} maxLength={key==='price'?16:240}
                   data-insurance-offer-field={i+'-'+key}
                   aria-invalid={actionError?.scope==='offers'&&
                     ((!o.company.trim()&&key==='company')||(!o.product.trim()&&key==='product')||
                     (key==='price'&&!Number.isFinite(quoteKopecks(o.price))))||undefined}
                   onChange={e=>{updateDraft(i,key,e.target.value);setActionError(null);}}/></label>)}
-              {drafts.length>1&&<button type="button" className="btn ghost small"
+              {drafts.length>1&&<button type="button" className="btn ghost small" disabled={busy}
                 onClick={()=>setDrafts(old=>old.filter((_,n)=>n!==i))}>Удалить вариант</button>}
             </div>)}
-            {drafts.length<20&&<button className="btn ghost" type="button" onClick={()=>
+            {drafts.length<20&&<button className="btn ghost" type="button" disabled={busy} onClick={()=>
               setDrafts(old=>[...old,{company:'',product:'',price:'',description:'',coverage:''}])}>+ Ещё предложение</button>}
             <button className="btn" disabled={busy} type="button" onClick={publish}>Отправить {drafts.length} предложений клиенту</button>
           </section>}

@@ -558,7 +558,10 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
   const pastPerformers=usePrivateRead<CollaborationRow[]>(()=>preferredPerformerId
     ?get('/api/my-performers').then(decodeCollaborators):Promise.resolve([]),
     'order-performers:'+scope+':'+preferredPerformerId);
-  const selectedPerformer=confirmedCollaborator(pastPerformers.data,preferredPerformerId);
+  const candidatePerformer=confirmedCollaborator(pastPerformers.data,preferredPerformerId);
+  const selectedPerformer=candidatePerformer&&(service==='tow'?candidatePerformer.kind==='tow':service!=='consult'&&candidatePerformer.kind==='master')?candidatePerformer:null;
+  const ordinaryParams=new URLSearchParams(params);ordinaryParams.delete('preferred');
+  const ordinaryHref='#/new/'+service+(ordinaryParams.size?'?'+ordinaryParams.toString():'');
   const consult=usePrivateRead<any>(()=>fromConsult
     ?get(`/api/orders/${fromConsult}`):Promise.resolve(null),
     'order-consult:'+scope+':'+(fromConsult??''));
@@ -869,10 +872,10 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
           ? 'Первым пригласим '+(selectedPerformer.name??'вашего специалиста')+'. Если он занят, не подходит или откажется — общий поиск продолжится автоматически.'
           : pastPerformers.error ? 'Не удалось проверить историю сотрудничества. Вызов с предпочтением пока недоступен.'
           : pastPerformers.data
-            ? 'Специалист не найден в доступной истории. Вернитесь к списку своих мастеров или вызовите без предпочтения.'
+            ? 'Специалист не найден или не подходит по типу услуги. Вернитесь к списку своих мастеров или вызовите без предпочтения.'
             : 'Проверяем историю сотрудничества…'}</span>
         {pastPerformers.error&&<button type="button" className="btn ghost small" onClick={()=>void pastPerformers.reload()}>Повторить проверку мастера</button>}
-        <a className="btn ghost small" href={'#/new/'+service}>Вызвать без предпочтения</a>
+        <a className="btn ghost small" href={ordinaryHref}>Вызвать без предпочтения</a>
       </div>}
       {(!isTow && !sos || canSwitchSpecialty) && (
         <div className="stack">

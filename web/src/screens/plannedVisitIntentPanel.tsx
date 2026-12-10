@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {get,post} from '../api.ts';
+import {ApiError,get,post} from '../api.ts';
 import {SERVICES} from '../dict.ts';
 import {Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
@@ -24,7 +24,11 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
   const requestRef=useRef<{vehicleId:string;service:string;startsAt:string;endsAt:string;requestKey:string}|null>(null);
   const lock=useRef(false),alive=useRef(true);
   useEffect(()=>{alive.current=true;const sync=()=>setOnline(navigator.onLine);window.addEventListener('online',sync);window.addEventListener('offline',sync);sync();return()=>{alive.current=false;window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};},[]);
+  const listHeading=useRef<HTMLHeadingElement>(null),focusPage=useRef(false);
+  useEffect(()=>{if(focusPage.current&&!list.loading){focusPage.current=false;listHeading.current?.focus();}},[list.loading,page]);
+  useEffect(()=>{if(!decision||list.loading||!list.data)return;const item=list.data.items.find(x=>x.id===decision.id);if(item&&(item.version!==decision.version||item.status!=='awaiting_owner')){setDecision(null);setNotice('Обращение уже изменилось: '+labels[item.status]+'. Прежнее решение повторять нельзя.');}},[decision,list.data,list.loading]);
   const startUtc=utc(start),endUtc=utc(end);
+  const intervalError=start&&end&&startUtc&&endUtc&&Date.parse(endUtc)<=Date.parse(startUtc)?'Конец интервала должен быть позже начала.':'';
   const valid=!!vehicle&&!!cars.data?.some(x=>x.id===vehicle)&&!!startUtc&&!!endUtc&&
     Date.parse(startUtc)>Date.now()&&Date.parse(endUtc)>Date.parse(startUtc)&&Date.parse(endUtc)-Date.parse(startUtc)<=48*3600000;
   async function send(){
@@ -41,7 +45,7 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
       requestRef.current=null;setPending(false);setStart('');setEnd('');
       setNotice('Предварительное обращение сохранено. Выезд ещё не согласован.');
       await list.reload();
-    }catch(e){if(alive.current){setError(e instanceof Error?e.message:'Результат не подтверждён. Повторите тот же запрос.');await list.reload();}}
+    }catch(e){if(alive.current){if(e instanceof ApiError&&e.status===400){requestRef.current=null;setPending(false);}setError(e instanceof Error?e.message:'Результат не подтверждён. Повторите тот же запрос.');await list.reload();}}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
   async function decide(item?:Item,allow?:boolean){
@@ -65,12 +69,13 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
           <option value="">Выберите машину из гаража</option>
           {(cars.data??[]).map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}
         </select></label>
-        {cars.error&&<p role="alert">Не удалось загрузить машины</p>}
+        {cars.error&&<div role="alert">Не удалось загрузить машины <button type="button" className="btn ghost small" onClick={()=>void cars.reload()}>Повторить загрузку машин</button></div>}
         <label className="stack">Специалист<select className="field" value={service} onChange={e=>setService(e.currentTarget.value)}>
           {supported.map(id=><option value={id} key={id}>{SERVICES[id]?.name??id}</option>)}
         </select></label>
         <label className="stack">Начало желаемого интервала (МСК)<input className="field" type="datetime-local" value={start} onChange={e=>setStart(e.currentTarget.value)} required style={{minWidth:0,maxWidth:'100%'}}/></label>
-        <label className="stack">Конец желаемого интервала (МСК)<input className="field" type="datetime-local" value={end} onChange={e=>setEnd(e.currentTarget.value)} required style={{minWidth:0,maxWidth:'100%'}}/></label>
+        <label className="stack">Конец желаемого интервала (МСК)<input className="field" type="datetime-local" value={end} onChange={e=>setEnd(e.currentTarget.value)} aria-invalid={!!intervalError} aria-describedby={intervalError?'planned-interval-error':undefined} required style={{minWidth:0,maxWidth:'100%'}}/></label>
+        {intervalError&&<p id="planned-interval-error" role="alert">{intervalError}</p>}
         <p className="note">Укажите будущий интервал до 48 часов. Это желаемое окно, не подтверждённая длительность работ.</p>
       </fieldset>
       <button className="btn" type="submit" disabled={busy||!online||!!decision||(!valid&&!pending)}>{pending?'Повторить тот же запрос':'Сохранить предварительное обращение'}</button>
@@ -79,7 +84,7 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
     {!online&&<p role="status">Нет сети. Отправка станет доступна после восстановления соединения.</p>}
     {decision&&!busy&&<div className="stack"><p className="note">Результат решения не подтверждён. Повтор отправит тот же вариант и версию обращения.</p><button className="btn" type="button" disabled={!online} onClick={()=>void decide()}>Повторить то же решение</button><button className="btn ghost small" type="button" onClick={()=>{setDecision(null);setError('Решение не подтверждено. Проверьте текущий статус перед новым действием.');void list.reload();}}>Проверить статус без повтора</button></div>}
     {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
-    <h3>Мои плановые обращения</h3>
+    <h3 ref={listHeading} tabIndex={-1}>Мои плановые обращения · страница {page}</h3>
     <label className="stack">Статус<select className="field" value={filter} disabled={busy} onChange={e=>{setFilter(e.currentTarget.value as Filter);setPage(1);}}>
       <option value="all">Все</option>{Object.entries(labels).map(([v,label])=><option value={v} key={v}>{label}</option>)}
     </select></label>
@@ -98,9 +103,9 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
         </div>}
       </article>)}
       <div className="row" style={{flexWrap:'wrap'}}>
-        <button type="button" className="btn ghost small" disabled={busy||page===1} onClick={()=>setPage(p=>p-1)}>Назад</button>
+        <button type="button" className="btn ghost small" disabled={busy||page===1} onClick={()=>{focusPage.current=true;setPage(p=>p-1);}}>Назад</button>
         <span>Страница {page}</span>
-        <button type="button" className="btn ghost small" disabled={busy||page>=10000||!list.data.hasMore} onClick={()=>setPage(p=>p+1)}>Далее</button>
+        <button type="button" className="btn ghost small" disabled={busy||page>=10000||!list.data.hasMore} onClick={()=>{focusPage.current=true;setPage(p=>p+1);}}>Далее</button>
       </div>
     </>}
   </section>;

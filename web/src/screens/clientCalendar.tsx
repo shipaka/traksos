@@ -69,7 +69,7 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
   const calendar=usePrivateRead<CalendarResponse>(
     ()=>get('/api/'+as+'/calendar?from='+from+'&to='+to),
     'calendar:'+as+':'+userId+':'+from+':'+to,
-    e=>['order','booking','fleet','reservation'].includes(e.type));
+    e=>['order','booking','fleet','reservation','connection_restored'].includes(e.type));
   const select=(day:string)=>{if(validDay(day))go(pathFor(day));};
   const items=calendar.data?.items??[];
   const maintenance=performer?[]:(calendar.data?.maintenanceDates?.items??[]);
@@ -86,8 +86,6 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
       <button className="chip" role="tab" aria-selected={false} aria-pressed={false} onClick={()=>go(root)}>{performer?'История':'Сейчас'}</button>
       <button className="chip" role="tab" aria-selected={true} aria-pressed={true}>Календарь</button>
     </div>
-    {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner} onNegotiated={plannedVisitNegotiationEnabled&&plannedVisitOwner?()=>setNegotiationRevision(x=>x+1):undefined}/>}
-    {plannedVisitNegotiationEnabled&&(performer||plannedVisitOwner)&&<PlannedNegotiationPanel key={userId+':'+as} userId={userId} side={performer?'performer':'owner'} revision={negotiationRevision}/>}
     <section className="card stack" aria-label="Календарь заявок">
       <h2>Календарь</h2>
       <span className="note">{performer?'Ваши связанные с заявками интервалы выездов.':'Записи на СТО, согласуемые выезды и подтверждённые владельцем сроки ТО и техосмотра.'} Все даты и время — московские. Отсутствие записей не означает доступность мастера.</span>
@@ -135,6 +133,8 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
         </section>)}
       </>}
     </section>
+    {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner} onNegotiated={plannedVisitNegotiationEnabled&&plannedVisitOwner?()=>setNegotiationRevision(x=>x+1):undefined}/>}
+    {plannedVisitNegotiationEnabled&&(performer||plannedVisitOwner)&&<PlannedNegotiationPanel key={userId+':'+as} userId={userId} side={performer?'performer':'owner'} revision={negotiationRevision}/>}
     <a className="btn ghost" href={'#/'+root}>К списку заявок и истории</a>
   </main>;
 }
