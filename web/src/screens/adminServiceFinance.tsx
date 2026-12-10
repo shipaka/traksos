@@ -128,12 +128,17 @@ export function AdminServiceFinance() {
   const d=useAdminScopedResource<any[]>('/api/admin/service-finance?page='+page,scope,admin);
   const {busy,run}=useAction();
   const [selected,setSelected]=useState<string|null>(null);
+  const registryHeading=useRef<HTMLHeadingElement>(null);
+  const openers=useRef(new Map<string,HTMLButtonElement>());
+  const pendingReturn=useRef<{scope:string;id:string}|null>(null);
+  function closeBank(id:string){pendingReturn.current={scope,id};setSelected(null);}
+  useEffect(()=>{const target=pendingReturn.current;if(!admin||!target||target.scope!==scope||selected||d.loading)return;pendingReturn.current=null;const button=openers.current.get(target.id);(button?.isConnected?button:registryHeading.current)?.focus();},[admin,scope,selected,d.loading,d.data]);
   const [payoutRefs,setPayoutRefs]=useState<Record<string,string>>({});
   const [filter,setFilter]=useState<'all'|'awaiting'|'ready'|'disputed'|'recovery'>('all');
   const [actionError,setActionError]=useState('');
   const [uncertainPayouts,setUncertainPayouts]=useState<Record<string,boolean>>({});
   useEffect(()=>{
-    setSelected(null);setPage(1);setPayoutRefs({});setFilter('all');setActionError('');setUncertainPayouts({});
+    pendingReturn.current=null;setSelected(null);setPage(1);setPayoutRefs({});setFilter('all');setActionError('');setUncertainPayouts({});
   },[scope]);
   const items:any[]=Array.isArray(d.data)?d.data:[];
   const shown=items.filter(x=>
@@ -164,7 +169,7 @@ export function AdminServiceFinance() {
     <p role="alert">Реестр банковской сверки доступен только администратору.</p>
   </div>;
   return <div className="stack">
-    <h3>Сверка оплаты и выплат СТО</h3>
+    <h3 ref={registryHeading} tabIndex={-1}>Сверка оплаты и выплат СТО</h3>
     <p className="note">Два независимых сбора: клиентский сверху и комиссия СТО внутри суммы работ. Ниже показаны сохранённые суммы каждого счёта; тариф и итог старых счетов не пересчитываются.</p>
     <p className="note">В этой версии регистрация поступлений и возвратов ведётся по фактической выписке вручную. Это не платёжный шлюз. Подтверждение работ клиентом ещё не означает поступление оплаты.</p>
     <div className="row">
@@ -201,7 +206,7 @@ export function AdminServiceFinance() {
           <p className="note">Выплата заблокирована до подтверждения полного поступления.</p>}
         {x.paid_out_at && <span className="note">Выплата отмечена {new Date(x.paid_out_at).toLocaleDateString('ru-RU')}{x.payout_reference?' · перевод '+x.payout_reference:''}.</span>}
         <div className="row">
-          <button type="button" className="btn ghost small" onClick={()=>setSelected(selected===x.id?null:x.id)}>
+          <button type="button" className="btn ghost small" ref={el=>{if(el)openers.current.set(x.id,el);else openers.current.delete(x.id);}} aria-expanded={selected===x.id} onClick={()=>{if(selected===x.id)closeBank(x.id);else setSelected(x.id);}}>
             {selected===x.id?'Скрыть сверку':'Сверить оплату / возврат'}
           </button>
           {x.payoutReady && <>
@@ -216,7 +221,7 @@ export function AdminServiceFinance() {
           </>}
         </div>
         {selected===x.id && <BankMovements key={scope+':'+x.id} id={x.id}
-          close={()=>setSelected(null)} reload={d.reload}/>}
+          close={()=>closeBank(x.id)} reload={d.reload}/>}
       </div>)}
     <p className="note">Полная история сверки доступна только администратору. Платёжные документы и банковские переводы подтверждаются вне TrakSOS; внутреннее действие не отправляет реальные деньги.</p>
   </div>;

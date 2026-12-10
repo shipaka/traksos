@@ -156,7 +156,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const financeRetryFocus=useRef(false);
   const [financePage,setFinancePage]=useState(1);
   useEffect(()=>setFinancePage(1),[accessScope]);
-  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null}[];totals:{kind:string;accrued:string;paid:string;balance:string}[];page?:number;hasMore?:boolean}>(
+  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null;request_number?:string|null;case_accessible?:boolean}[];totals:{kind:string;accrued:string;paid:string;balance:string}[];page?:number;hasMore?:boolean}>(
     '/api/insurer/finance?page='+financePage,accessScope+':finance:'+financePage,canInspect,true);
   // PostgreSQL monetary counters are text integers in kopecks. Avoid losing
   // precision or printing "NaN ₽" for missing/malformed backend totals.
@@ -409,7 +409,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           inspectionRows.length===0 ?
           <div className="empty">{inspectionSearch.trim()?'По выбранным условиям техосмотров нет':inspectionView==='history'?'История техосмотров пока пуста':'Активных техосмотров сейчас нет'}</div> :
           inspectionRows.map(r=><article className="card stack" key={r.id}>
-            <b>{r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
+            <b title={String(r.id)}>Техосмотр №{partnerCaseDisplayNumber(r)} · {r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
             {inspectionOnly&&<a className="btn" href={'#/inspections/'+encodeURIComponent(r.id)}>Открыть техосмотр и этапы →</a>}
             <span className="pill">{inspectionStatusLabel(r.status)}</span>
             {r.comment&&<p>{r.comment}</p>}{r.staff_note&&<p className="note">{r.staff_note}</p>}
@@ -454,7 +454,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             financeData.entries.map(entry=><article className="card between" key={entry.id}>
               <div className="stack"><b>{entry.kind==='insurance'?'Страхование':'Техосмотр'} · {entry.entry_type==='accrual'?'Начисление':entry.entry_type==='payout'?'Выплата':'Корректировка'}</b>
                 <small>{fmtTime(entry.created_at)}</small>
-                 {entry.request_id&&<small>Дело №{partnerCaseDisplayNumber({id:entry.request_id})}</small>}
+                 {entry.request_id&&(entry.case_accessible===true&&((entry.kind==='insurance'&&canInsure)||(entry.kind==='inspection'&&canInspect))?<a href={(entry.kind==='insurance'?'#/insurance/request/':'#/inspections/')+encodeURIComponent(entry.request_id)}>Открыть дело №{partnerCaseDisplayNumber({number:entry.request_number,id:entry.request_id})}</a>:<small>Дело {entry.request_id} · подробности недоступны или назначение не подтверждено.</small>)}
                  {entry.note&&<small>{entry.note}</small>}</div>
               <b>{entry.entry_type==='accrual'?'+':'−'}{money(entry.amount_kopecks)}</b>
             </article>)}

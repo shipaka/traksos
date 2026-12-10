@@ -45,6 +45,10 @@ test('partner can see only own ledger',async()=>{
   await new PartnerFinance(db).mine(partner);
   assert.equal(queries.length,2);
   assert.ok(queries.every(q=>q.params[0]==='partner'));
+  assert.match(queries[0].sql,/r\.number::text as request_number/);
+  assert.match(queries[0].sql,/r\.assigned_to=e\.partner_id/);
+  assert.match(queries[0].sql,/r\.kind=e\.kind/);
+  assert.match(queries[0].sql,/r\.id is not null\) as case_accessible/);
 });
 
 test('confirmed payout cannot exceed the request balance',async()=>{

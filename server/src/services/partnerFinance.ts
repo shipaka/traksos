@@ -86,9 +86,13 @@ export class PartnerFinance {
     if(!user.roles?.some(role=>['insurer','inspection_operator'].includes(role)))throw forbidden('Нет доступа к финансам партнёра');
     const entries=await this.db.query<{
       id:string;kind:'insurance'|'inspection';entry_type:'accrual'|'reversal'|'payout';
-      amount_kopecks:string|number;request_id:string;note:string|null;created_at:string
-    }>(`select id,kind,entry_type,amount_kopecks::text as amount_kopecks,request_id,note,created_at
-        from partner_finance_entries where partner_id=$1 and ($2::boolean or kind='inspection') order by created_at desc,id desc limit 201 offset $3`,[user.id,user.roles.includes('insurer'),(page-1)*200]);
+      amount_kopecks:string|number;request_id:string;request_number:string|null;case_accessible:boolean;note:string|null;created_at:string
+    }>(`select e.id,e.kind,e.entry_type,e.amount_kopecks::text as amount_kopecks,e.request_id,e.note,e.created_at,
+          r.number::text as request_number,(r.id is not null) as case_accessible
+        from partner_finance_entries e left join vehicle_service_requests r on r.id=e.request_id and r.kind=e.kind and r.assigned_to=e.partner_id
+          and exists(select 1 from users u where u.id=$1 and u.status='active' and u.deleted_at is null
+            and ((r.kind='insurance' and 'insurer'=any(u.roles)) or (r.kind='inspection' and u.roles && '{insurer,inspection_operator}'::text[])))
+        where e.partner_id=$1 and ($2::boolean or e.kind='inspection') order by e.created_at desc,e.id desc limit 201 offset $3`,[user.id,user.roles.includes('insurer'),(page-1)*200]);
     // Aggregate over the full ledger, not just the last 200 rows shown in history.
     const totals=await this.db.query<{kind:string;accrued:string;paid:string;balance:string}>(`
       select kind,
