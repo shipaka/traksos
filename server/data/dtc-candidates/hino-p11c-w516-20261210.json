@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "origin": "Hino R9 P11C W5-16 source P sample; rights and exact ECU unresolved",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "P11C ENGINE ECU REFERENCE",
+      "variant": "P11C W5-16 SAMPLE; EXACT ECU UNRESOLVED",
+      "code": "P0088",
+      "description": "Избыточное давление рампы либо чрезмерная подача насоса",
+      "source": "https://krutilvertel.com/pdf/demo/motorist/service-manual-hino-p11c-demo.pdf",
+      "locator": "W5-16-33 (PDF p14)",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r9-20261207.json",
+      "source_key": "P",
+      "monitor_code": 76,
+      "source_evidence": "visual_candidate"
+    }
+  ]
+}

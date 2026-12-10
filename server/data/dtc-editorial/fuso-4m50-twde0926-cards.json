@@ -1,0 +1,2018 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0107",
+      "expectedDescription": "Датчик атмосферного давления: низкий сигнал. Блинк-код 19.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик атмосферного давления: низкий сигнал",
+      "titleEn": "Barometric pressure sensor: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик атмосферного давления: низкий сигнал. Ламповый код этой таблицы: 19.",
+          "checks": "Сопоставить тип параметра в сохранённом отчёте: атмосферное давление, наддув и температура впуска не взаимозаменяемы. «Низкий сигнал» не означает низкое физическое давление или температуру.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — примеры, почему ламповый код не равен одному P-коду."
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Barometric pressure sensor: low signal. Lamp-code reference in this index: 19.",
+          "checks": "Distinguish barometric pressure, boost pressure and intake temperature in the saved report. A low signal is not proof of low physical pressure or temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — examples of lamp codes that do not identify a unique P-code."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0108",
+      "expectedDescription": "Датчик атмосферного давления: высокий сигнал. Блинк-код 19.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик атмосферного давления: высокий сигнал",
+      "titleEn": "Barometric pressure sensor: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик атмосферного давления: высокий сигнал. Ламповый код этой таблицы: 19.",
+          "checks": "Сопоставить тип параметра в сохранённом отчёте: атмосферное давление, наддув и температура впуска не взаимозаменяемы. «Низкий сигнал» не означает низкое физическое давление или температуру.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — примеры, почему ламповый код не равен одному P-коду."
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Barometric pressure sensor: high signal. Lamp-code reference in this index: 19.",
+          "checks": "Distinguish barometric pressure, boost pressure and intake temperature in the saved report. A low signal is not proof of low physical pressure or temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — examples of lamp codes that do not identify a unique P-code."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0112",
+      "expectedDescription": "Температура впуска: низкий сигнал. Блинк-код 44.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик температуры воздуха на впуске: низкий сигнал",
+      "titleEn": "Intake air temperature sensor: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик температуры воздуха на впуске: низкий сигнал. Ламповый код этой таблицы: 44.",
+          "checks": "Сопоставить тип параметра в сохранённом отчёте: атмосферное давление, наддув и температура впуска не взаимозаменяемы. «Низкий сигнал» не означает низкое физическое давление или температуру.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Intake air temperature sensor: low signal. Lamp-code reference in this index: 44.",
+          "checks": "Distinguish barometric pressure, boost pressure and intake temperature in the saved report. A low signal is not proof of low physical pressure or temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0113",
+      "expectedDescription": "Температура впуска: высокий сигнал. Блинк-код 44.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик температуры воздуха на впуске: высокий сигнал",
+      "titleEn": "Intake air temperature sensor: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик температуры воздуха на впуске: высокий сигнал. Ламповый код этой таблицы: 44.",
+          "checks": "Сопоставить тип параметра в сохранённом отчёте: атмосферное давление, наддув и температура впуска не взаимозаменяемы. «Низкий сигнал» не означает низкое физическое давление или температуру.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Intake air temperature sensor: high signal. Lamp-code reference in this index: 44.",
+          "checks": "Distinguish barometric pressure, boost pressure and intake temperature in the saved report. A low signal is not proof of low physical pressure or temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0117",
+      "expectedDescription": "Температура ОЖ: низкий сигнал. Блинк-код 21.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик температуры охлаждающей жидкости: низкий сигнал",
+      "titleEn": "Coolant temperature sensor: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик температуры охлаждающей жидкости: низкий сигнал. Ламповый код этой таблицы: 21.",
+          "checks": "Сигнал датчика и действительная температура жидкости — разные величины. Не трактовать этот код как подтверждение перегрева.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Coolant temperature sensor: low signal. Lamp-code reference in this index: 21.",
+          "checks": "The sensor signal and actual coolant temperature are different quantities; this code does not establish overheating.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0118",
+      "expectedDescription": "Температура ОЖ: высокий сигнал. Блинк-код 21.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик температуры охлаждающей жидкости: высокий сигнал",
+      "titleEn": "Coolant temperature sensor: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик температуры охлаждающей жидкости: высокий сигнал. Ламповый код этой таблицы: 21.",
+          "checks": "Сигнал датчика и действительная температура жидкости — разные величины. Не трактовать этот код как подтверждение перегрева.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Coolant temperature sensor: high signal. Lamp-code reference in this index: 21.",
+          "checks": "The sensor signal and actual coolant temperature are different quantities; this code does not establish overheating.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0121",
+      "expectedDescription": "Рассогласование датчиков педали. Блинк-код 58.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Сигналы педали акселератора: рассогласование",
+      "titleEn": "Accelerator pedal signals: plausibility fault",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Сигналы педали акселератора: рассогласование. Ламповый код этой таблицы: 58.",
+          "checks": "Сверить канал 1, канал 2, выключатель и проверку согласованности по полному P-коду, а не по общему названию педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Accelerator pedal signals: plausibility fault. Lamp-code reference in this index: 58.",
+          "checks": "Use the full P-code to distinguish channel 1, channel 2, the switch and the plausibility monitor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0122",
+      "expectedDescription": "Педаль 1: низкий сигнал. Блинк-код 24.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик акселератора 1: низкий сигнал",
+      "titleEn": "Accelerator pedal sensor 1: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик акселератора 1: низкий сигнал. Ламповый код этой таблицы: 24.",
+          "checks": "Сверить канал 1, канал 2, выключатель и проверку согласованности по полному P-коду, а не по общему названию педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Accelerator pedal sensor 1: low signal. Lamp-code reference in this index: 24.",
+          "checks": "Use the full P-code to distinguish channel 1, channel 2, the switch and the plausibility monitor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0123",
+      "expectedDescription": "Педаль 1: высокий сигнал. Блинк-код 24.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик акселератора 1: высокий сигнал",
+      "titleEn": "Accelerator pedal sensor 1: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик акселератора 1: высокий сигнал. Ламповый код этой таблицы: 24.",
+          "checks": "Сверить канал 1, канал 2, выключатель и проверку согласованности по полному P-коду, а не по общему названию педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Accelerator pedal sensor 1: high signal. Lamp-code reference in this index: 24.",
+          "checks": "Use the full P-code to distinguish channel 1, channel 2, the switch and the plausibility monitor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0192",
+      "expectedDescription": "Датчик давления рампы: низкий сигнал. Блинк-код 11.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик давления рампы: низкий сигнал",
+      "titleEn": "Rail pressure sensor: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик давления рампы: низкий сигнал. Ламповый код этой таблицы: 11.",
+          "checks": "Разделить сигнал датчика P0192/P0193, контроль давления P0251/P0253/P0254 и электрический контроль клапана P1251/P1255/P1256. Код не предписывает замену узла.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Rail pressure sensor: low signal. Lamp-code reference in this index: 11.",
+          "checks": "Separate P0192/P0193 sensor input, P0251/P0253/P0254 pressure monitoring and P1251/P1255/P1256 valve-driver faults. A code is not a replacement instruction.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0193",
+      "expectedDescription": "Датчик давления рампы: высокий сигнал. Блинк-код 11.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик давления рампы: высокий сигнал",
+      "titleEn": "Rail pressure sensor: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик давления рампы: высокий сигнал. Ламповый код этой таблицы: 11.",
+          "checks": "Разделить сигнал датчика P0192/P0193, контроль давления P0251/P0253/P0254 и электрический контроль клапана P1251/P1255/P1256. Код не предписывает замену узла.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Rail pressure sensor: high signal. Lamp-code reference in this index: 11.",
+          "checks": "Separate P0192/P0193 sensor input, P0251/P0253/P0254 pressure monitoring and P1251/P1255/P1256 valve-driver faults. A code is not a replacement instruction.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0200",
+      "expectedDescription": "Цепь форсунок 1 и 4. Блинк-код 82.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Общая цепь форсунок цилиндров 1 и 4",
+      "titleEn": "Shared injector circuit for cylinders 1 and 4",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Общая цепь форсунок цилиндров 1 и 4. Ламповый код этой таблицы: 82.",
+          "checks": "Сверить полный код: P0200/P1200 обозначают общие группы; диагностика отдельного канала не равна диагнозу по группе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — примеры, почему ламповый код не равен одному P-коду."
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Shared injector circuit for cylinders 1 and 4. Lamp-code reference in this index: 82.",
+          "checks": "Check the full code: P0200/P1200 designate shared groups; a single-channel entry is not equivalent to a group fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — examples of lamp codes that do not identify a unique P-code."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0201",
+      "expectedDescription": "Цепь форсунки 1. Блинк-код 37.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Цепь электромагнита форсунки цилиндра 1",
+      "titleEn": "Cylinder 1 injector solenoid circuit",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Цепь электромагнита форсунки цилиндра 1. Ламповый код этой таблицы: 37.",
+          "checks": "Сверить полный код: P0200/P1200 обозначают общие группы; диагностика отдельного канала не равна диагнозу по группе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Cylinder 1 injector solenoid circuit. Lamp-code reference in this index: 37.",
+          "checks": "Check the full code: P0200/P1200 designate shared groups; a single-channel entry is not equivalent to a group fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0202",
+      "expectedDescription": "Цепь форсунки 2. Блинк-код 38.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Канал форсунки P0202: цилиндр требует сверки",
+      "titleEn": "Injector channel P0202: cylinder mapping disputed",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Канал форсунки P0202: цилиндр требует сверки. Ламповый код этой таблицы: 38. Сводка называет цилиндр 2, описание неисправности и ссылка на его цепь — цилиндр 3. Ни один вариант не принят как привязка.",
+          "checks": "Номера цилиндров в заголовке и в описании условий расходятся. Проверить редакцию по номеру блока и получить подтверждение OEM; запись не использовать для выбора форсунки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Injector channel P0202: cylinder mapping disputed. Lamp-code reference in this index: 38. The index names cylinder 2, whereas the fault description and circuit reference name cylinder 3. Neither is accepted as the cylinder assignment.",
+          "checks": "The heading and the diagnostic conditions disagree on cylinder numbers. Confirm the ECU revision with OEM documentation; do not use this entry to identify an injector.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0203",
+      "expectedDescription": "Цепь форсунки 3. Блинк-код 39.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Канал форсунки P0203: цилиндр требует сверки",
+      "titleEn": "Injector channel P0203: cylinder mapping disputed",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Канал форсунки P0203: цилиндр требует сверки. Ламповый код этой таблицы: 39. Сводка называет цилиндр 3, описание неисправности и ссылка на его цепь — цилиндр 4. Ни один вариант не принят как привязка.",
+          "checks": "Номера цилиндров в заголовке и в описании условий расходятся. Проверить редакцию по номеру блока и получить подтверждение OEM; запись не использовать для выбора форсунки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Injector channel P0203: cylinder mapping disputed. Lamp-code reference in this index: 39. The index names cylinder 3, whereas the fault description and circuit reference name cylinder 4. Neither is accepted as the cylinder assignment.",
+          "checks": "The heading and the diagnostic conditions disagree on cylinder numbers. Confirm the ECU revision with OEM documentation; do not use this entry to identify an injector.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0204",
+      "expectedDescription": "Цепь форсунки 4. Блинк-код 8.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Канал форсунки P0204: цилиндр требует сверки",
+      "titleEn": "Injector channel P0204: cylinder mapping disputed",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Канал форсунки P0204: цилиндр требует сверки. Ламповый код этой таблицы: 08. Сводка называет цилиндр 4, описание неисправности и ссылка на его цепь — цилиндр 2. Ни один вариант не принят как привязка.",
+          "checks": "Номера цилиндров в заголовке и в описании условий расходятся. Проверить редакцию по номеру блока и получить подтверждение OEM; запись не использовать для выбора форсунки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Injector channel P0204: cylinder mapping disputed. Lamp-code reference in this index: 08. The index names cylinder 4, whereas the fault description and circuit reference name cylinder 2. Neither is accepted as the cylinder assignment.",
+          "checks": "The heading and the diagnostic conditions disagree on cylinder numbers. Confirm the ECU revision with OEM documentation; do not use this entry to identify an injector.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0219",
+      "expectedDescription": "Превышение оборотов двигателя. Блинк-код 7.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Превышение оборотов двигателя",
+      "titleEn": "Engine overspeed indication",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Превышение оборотов двигателя. Ламповый код этой таблицы: 07.",
+          "checks": "В отчёте отличить обороты, распознавание положения и одновременную потерю сигналов. Эти коды сами по себе не доказывают механическое смещение.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Engine overspeed indication. Lamp-code reference in this index: 07.",
+          "checks": "Distinguish engine speed, recognition/position and simultaneous signal loss in the report. These codes alone do not prove a mechanical timing shift.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0222",
+      "expectedDescription": "Датчик педали 2. Блинк-код 16.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик акселератора 2: низкий сигнал",
+      "titleEn": "Accelerator pedal sensor 2: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик акселератора 2: низкий сигнал. Ламповый код этой таблицы: 16.",
+          "checks": "Сверить канал 1, канал 2, выключатель и проверку согласованности по полному P-коду, а не по общему названию педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Accelerator pedal sensor 2: low signal. Lamp-code reference in this index: 16.",
+          "checks": "Use the full P-code to distinguish channel 1, channel 2, the switch and the plausibility monitor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0223",
+      "expectedDescription": "Датчик педали 2. Блинк-код 16.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик акселератора 2: высокий сигнал",
+      "titleEn": "Accelerator pedal sensor 2: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик акселератора 2: высокий сигнал. Ламповый код этой таблицы: 16.",
+          "checks": "Сверить канал 1, канал 2, выключатель и проверку согласованности по полному P-коду, а не по общему названию педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Accelerator pedal sensor 2: high signal. Lamp-code reference in this index: 16.",
+          "checks": "Use the full P-code to distinguish channel 1, channel 2, the switch and the plausibility monitor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0234",
+      "expectedDescription": "Избыточный наддув. Блинк-код 54.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Избыточное давление наддува",
+      "titleEn": "Overboost indication",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Избыточное давление наддува. Ламповый код этой таблицы: 54.",
+          "checks": "Сопоставить тип параметра в сохранённом отчёте: атмосферное давление, наддув и температура впуска не взаимозаменяемы. «Низкий сигнал» не означает низкое физическое давление или температуру.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Overboost indication. Lamp-code reference in this index: 54.",
+          "checks": "Distinguish barometric pressure, boost pressure and intake temperature in the saved report. A low signal is not proof of low physical pressure or temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0237",
+      "expectedDescription": "Датчик наддува: низкий сигнал. Блинк-код 32.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик давления наддува: низкий сигнал",
+      "titleEn": "Boost pressure sensor: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик давления наддува: низкий сигнал. Ламповый код этой таблицы: 32.",
+          "checks": "Сопоставить тип параметра в сохранённом отчёте: атмосферное давление, наддув и температура впуска не взаимозаменяемы. «Низкий сигнал» не означает низкое физическое давление или температуру.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Boost pressure sensor: low signal. Lamp-code reference in this index: 32.",
+          "checks": "Distinguish barometric pressure, boost pressure and intake temperature in the saved report. A low signal is not proof of low physical pressure or temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0238",
+      "expectedDescription": "Датчик наддува: высокий сигнал. Блинк-код 32.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Датчик давления наддува: высокий сигнал",
+      "titleEn": "Boost pressure sensor: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Датчик давления наддува: высокий сигнал. Ламповый код этой таблицы: 32.",
+          "checks": "Сопоставить тип параметра в сохранённом отчёте: атмосферное давление, наддув и температура впуска не взаимозаменяемы. «Низкий сигнал» не означает низкое физическое давление или температуру.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Boost pressure sensor: high signal. Lamp-code reference in this index: 32.",
+          "checks": "Distinguish barometric pressure, boost pressure and intake temperature in the saved report. A low signal is not proof of low physical pressure or temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0251",
+      "expectedDescription": "Регулирование давления рампы. Блинк-код 36.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Контроль регулирования давления рампы",
+      "titleEn": "Rail pressure regulation monitor",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Контроль регулирования давления рампы. Ламповый код этой таблицы: 36. ЭБУ может записать этот код как при низком питании управляющего клапана, так и при расхождении задания и фактического давления.",
+          "checks": "Разделить сигнал датчика P0192/P0193, контроль давления P0251/P0253/P0254 и электрический контроль клапана P1251/P1255/P1256. Код не предписывает замену узла.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Rail pressure regulation monitor. Lamp-code reference in this index: 36. Low valve supply or a target-to-actual pressure deviation can set this code.",
+          "checks": "Separate P0192/P0193 sensor input, P0251/P0253/P0254 pressure monitoring and P1251/P1255/P1256 valve-driver faults. A code is not a replacement instruction.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0253",
+      "expectedDescription": "Недостаточное давление рампы. Блинк-код 22.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Контроль недостаточного давления рампы",
+      "titleEn": "Low rail pressure monitor",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Контроль недостаточного давления рампы. Ламповый код этой таблицы: 22. В этой редакции код относится к контролю давления, а не означает низкий сигнал датчика P0192.",
+          "checks": "Разделить сигнал датчика P0192/P0193, контроль давления P0251/P0253/P0254 и электрический контроль клапана P1251/P1255/P1256. Код не предписывает замену узла.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Low rail pressure monitor. Lamp-code reference in this index: 22. In this revision this is a pressure-monitor fault, not the P0192 sensor-low condition.",
+          "checks": "Separate P0192/P0193 sensor input, P0251/P0253/P0254 pressure monitoring and P1251/P1255/P1256 valve-driver faults. A code is not a replacement instruction.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0254",
+      "expectedDescription": "Избыточное давление рампы. Блинк-код 23.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Контроль избыточного давления рампы",
+      "titleEn": "High rail pressure monitor",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Контроль избыточного давления рампы. Ламповый код этой таблицы: 23. В этой редакции код относится к контролю давления, а не означает высокий сигнал датчика P0193.",
+          "checks": "Разделить сигнал датчика P0192/P0193, контроль давления P0251/P0253/P0254 и электрический контроль клапана P1251/P1255/P1256. Код не предписывает замену узла.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "High rail pressure monitor. Lamp-code reference in this index: 23. In this revision this is a pressure-monitor fault, not the P0193 sensor-high condition.",
+          "checks": "Separate P0192/P0193 sensor input, P0251/P0253/P0254 pressure monitoring and P1251/P1255/P1256 valve-driver faults. A code is not a replacement instruction.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0335",
+      "expectedDescription": "Датчик оборотов двигателя. Блинк-код 15.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Сигнал частоты вращения двигателя",
+      "titleEn": "Engine speed sensor signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Сигнал частоты вращения двигателя. Ламповый код этой таблицы: 15.",
+          "checks": "В отчёте отличить обороты, распознавание положения и одновременную потерю сигналов. Эти коды сами по себе не доказывают механическое смещение.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Engine speed sensor signal. Lamp-code reference in this index: 15.",
+          "checks": "Distinguish engine speed, recognition/position and simultaneous signal loss in the report. These codes alone do not prove a mechanical timing shift.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0340",
+      "expectedDescription": "Датчик распредвала. Блинк-код 12.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Сигнал положения распредвала",
+      "titleEn": "Camshaft position signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Сигнал положения распредвала. Ламповый код этой таблицы: 12.",
+          "checks": "В отчёте отличить обороты, распознавание положения и одновременную потерю сигналов. Эти коды сами по себе не доказывают механическое смещение.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Camshaft position signal. Lamp-code reference in this index: 12.",
+          "checks": "Distinguish engine speed, recognition/position and simultaneous signal loss in the report. These codes alone do not prove a mechanical timing shift.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0380",
+      "expectedDescription": "Реле накаливания. Блинк-код 26.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Управление реле свечей накаливания",
+      "titleEn": "Glow relay control",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Управление реле свечей накаливания. Ламповый код этой таблицы: 26.",
+          "checks": "Разделить цепь индикации и реле накаливания. Группа 54 указана в сводке, конкретная проводка здесь не подтверждена.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Glow relay control. Lamp-code reference in this index: 26.",
+          "checks": "Separate the indicator from relay control. The index refers to group 54; exact harness applicability is unverified.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0381",
+      "expectedDescription": "Индикатор накаливания. Блинк-код 89.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Индикатор накаливания",
+      "titleEn": "Glow indication lamp",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Индикатор накаливания. Ламповый код этой таблицы: 89.",
+          "checks": "Разделить цепь индикации и реле накаливания. Группа 54 указана в сводке, конкретная проводка здесь не подтверждена.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Glow indication lamp. Lamp-code reference in this index: 89.",
+          "checks": "Separate the indicator from relay control. The index refers to group 54; exact harness applicability is unverified.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0403",
+      "expectedDescription": "Цепь привода EGR 1. Блинк-код 67.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Цепь исполнительного механизма EGR 1",
+      "titleEn": "EGR 1 actuator circuit",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Цепь исполнительного механизма EGR 1. Ламповый код этой таблицы: 67.",
+          "checks": "Раздельно смотреть P0403 (привод), P1625 (питание EDU) и P1630 (обмен). Сверить группу 17 этой редакции, не подставлять Fuso 4P10.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "EGR 1 actuator circuit. Lamp-code reference in this index: 67.",
+          "checks": "Separate P0403 actuator, P1625 EDU supply and P1630 messaging. Use group 17 of this revision, not the Fuso 4P10 package.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0500",
+      "expectedDescription": "Датчик скорости. Блинк-код 25.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Сигнал скорости автомобиля",
+      "titleEn": "Vehicle speed signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Сигнал скорости автомобиля. Ламповый код этой таблицы: 25.",
+          "checks": "ЭБУ двигателя оценивает сигнал скорости автомобиля; код не обозначает отдельный колёсный датчик ABS.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Vehicle speed signal. Lamp-code reference in this index: 25.",
+          "checks": "The engine ECU monitors the vehicle speed signal; the code does not identify an individual ABS wheel sensor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0506",
+      "expectedDescription": "Регулирование холостого хода. Блинк-код 31.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Потенциометр холостого хода: низкий сигнал",
+      "titleEn": "Idle adjustment potentiometer: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Потенциометр холостого хода: низкий сигнал. Ламповый код этой таблицы: 31.",
+          "checks": "Индекс «31» общий для двух направлений отклонения сигнала; нужен полный P-код. Это не сравнение фактических оборотов с целевыми.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Idle adjustment potentiometer: low signal. Lamp-code reference in this index: 31.",
+          "checks": "Blink 31 covers both signal directions; use the full P-code. This is not a comparison of actual and requested idle rpm.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0507",
+      "expectedDescription": "Регулирование холостого хода. Блинк-код 31.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Потенциометр холостого хода: высокий сигнал",
+      "titleEn": "Idle adjustment potentiometer: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Потенциометр холостого хода: высокий сигнал. Ламповый код этой таблицы: 31.",
+          "checks": "Индекс «31» общий для двух направлений отклонения сигнала; нужен полный P-код. Это не сравнение фактических оборотов с целевыми.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Idle adjustment potentiometer: high signal. Lamp-code reference in this index: 31.",
+          "checks": "Blink 31 covers both signal directions; use the full P-code. This is not a comparison of actual and requested idle rpm.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0510",
+      "expectedDescription": "Выключатель педали. Блинк-код 65.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Выключатель педали акселератора: несогласованное состояние",
+      "titleEn": "Accelerator pedal switch: implausible state",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Выключатель педали акселератора: несогласованное состояние. Ламповый код этой таблицы: 65.",
+          "checks": "Сверить канал 1, канал 2, выключатель и проверку согласованности по полному P-коду, а не по общему названию педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Accelerator pedal switch: implausible state. Lamp-code reference in this index: 65.",
+          "checks": "Use the full P-code to distinguish channel 1, channel 2, the switch and the plausibility monitor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0560",
+      "expectedDescription": "Питание электромагнитных клапанов. Блинк-код 79.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Общее питание электромагнитных клапанов: низкое напряжение",
+      "titleEn": "Solenoid supply: low voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Общее питание электромагнитных клапанов: низкое напряжение. Ламповый код этой таблицы: 79.",
+          "checks": "Речь о контроле питания клапанов; не подменять код общей трактовкой напряжения бортовой сети.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Solenoid supply: low voltage. Lamp-code reference in this index: 79.",
+          "checks": "This is solenoid supply monitoring, not a generic system-voltage diagnosis.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0605",
+      "expectedDescription": "Аппаратная неисправность ECM. Блинк-код 33.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Внутренний аппаратный контроль ЭБУ",
+      "titleEn": "ECU internal hardware monitor",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Внутренний аппаратный контроль ЭБУ. Ламповый код этой таблицы: 33.",
+          "checks": "Индекс 33 не разделяет аппаратный контроль, EEPROM и программный контроль. Не приговаривать ЭБУ по одному индексу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "ECU internal hardware monitor. Lamp-code reference in this index: 33.",
+          "checks": "Blink 33 cannot distinguish hardware, EEPROM and software monitors. It is not a basis for condemning the ECU.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0615",
+      "expectedDescription": "Реле стартера: перегрузка. Блинк-код 48.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Защитное реле стартера: перегрузка",
+      "titleEn": "Starter safety relay: overload",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Защитное реле стартера: перегрузка. Ламповый код этой таблицы: 48.",
+          "checks": "Индекс 48 общий для трёх состояний. Сводка относит их к группе 54; разводку стартера или способ обхода защиты эта карточка не задаёт.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Starter safety relay: overload. Lamp-code reference in this index: 48.",
+          "checks": "Blink 48 groups three conditions. The index refers to group 54; this card provides neither a starter wiring map nor a way to bypass protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0616",
+      "expectedDescription": "Реле стартера: низкий сигнал. Блинк-код 48.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Защитное реле стартера: низкий уровень",
+      "titleEn": "Starter safety relay: low level",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Защитное реле стартера: низкий уровень. Ламповый код этой таблицы: 48.",
+          "checks": "Индекс 48 общий для трёх состояний. Сводка относит их к группе 54; разводку стартера или способ обхода защиты эта карточка не задаёт.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Starter safety relay: low level. Lamp-code reference in this index: 48.",
+          "checks": "Blink 48 groups three conditions. The index refers to group 54; this card provides neither a starter wiring map nor a way to bypass protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P0617",
+      "expectedDescription": "Реле стартера: высокий сигнал. Блинк-код 48.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Защитное реле стартера: высокий уровень",
+      "titleEn": "Starter safety relay: high level",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Защитное реле стартера: высокий уровень. Ламповый код этой таблицы: 48.",
+          "checks": "Индекс 48 общий для трёх состояний. Сводка относит их к группе 54; разводку стартера или способ обхода защиты эта карточка не задаёт.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Starter safety relay: high level. Lamp-code reference in this index: 48.",
+          "checks": "Blink 48 groups three conditions. The index refers to group 54; this card provides neither a starter wiring map nor a way to bypass protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1171",
+      "expectedDescription": "Резистор коррекции подачи: низкий сигнал. Блинк-код 34.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Резистор коррекции подачи: низкий сигнал",
+      "titleEn": "Fuel quantity correction resistor: low signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Резистор коррекции подачи: низкий сигнал. Ламповый код этой таблицы: 34.",
+          "checks": "Сверить полярность отклонения в сохранённом P-коде. Это цепь коррекции подачи, а не датчик давления рампы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Fuel quantity correction resistor: low signal. Lamp-code reference in this index: 34.",
+          "checks": "Use the saved P-code to distinguish low from high. This is a quantity correction circuit, not the rail pressure sensor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1172",
+      "expectedDescription": "Резистор коррекции подачи: высокий сигнал. Блинк-код 34.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Резистор коррекции подачи: высокий сигнал",
+      "titleEn": "Fuel quantity correction resistor: high signal",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Резистор коррекции подачи: высокий сигнал. Ламповый код этой таблицы: 34.",
+          "checks": "Сверить полярность отклонения в сохранённом P-коде. Это цепь коррекции подачи, а не датчик давления рампы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Fuel quantity correction resistor: high signal. Lamp-code reference in this index: 34.",
+          "checks": "Use the saved P-code to distinguish low from high. This is a quantity correction circuit, not the rail pressure sensor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1200",
+      "expectedDescription": "Цепь форсунок 2 и 3. Блинк-код 82.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Общая цепь форсунок цилиндров 2 и 3",
+      "titleEn": "Shared injector circuit for cylinders 2 and 3",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Общая цепь форсунок цилиндров 2 и 3. Ламповый код этой таблицы: 82.",
+          "checks": "Сверить полный код: P0200/P1200 обозначают общие группы; диагностика отдельного канала не равна диагнозу по группе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — примеры, почему ламповый код не равен одному P-коду."
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Shared injector circuit for cylinders 2 and 3. Lamp-code reference in this index: 82.",
+          "checks": "Check the full code: P0200/P1200 designate shared groups; a single-channel entry is not equivalent to a group fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — examples of lamp codes that do not identify a unique P-code."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1251",
+      "expectedDescription": "Клапан регулирования давления рампы. Блинк-код 63.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Клапан регулирования давления рампы 1: превышение тока",
+      "titleEn": "Rail pressure control valve 1: overcurrent",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Клапан регулирования давления рампы 1: превышение тока. Ламповый код этой таблицы: 63.",
+          "checks": "Разделить сигнал датчика P0192/P0193, контроль давления P0251/P0253/P0254 и электрический контроль клапана P1251/P1255/P1256. Код не предписывает замену узла.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Rail pressure control valve 1: overcurrent. Lamp-code reference in this index: 63.",
+          "checks": "Separate P0192/P0193 sensor input, P0251/P0253/P0254 pressure monitoring and P1251/P1255/P1256 valve-driver faults. A code is not a replacement instruction.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1255",
+      "expectedDescription": "Клапан регулирования давления рампы. Блинк-код 63.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Цепь клапана давления рампы 1: возможны обрыв или замыкание на массу",
+      "titleEn": "Rail pressure control valve 1 circuit: possible open or ground short",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Цепь клапана давления рампы 1: возможны обрыв или замыкание на массу. Ламповый код этой таблицы: 63.",
+          "checks": "Разделить сигнал датчика P0192/P0193, контроль давления P0251/P0253/P0254 и электрический контроль клапана P1251/P1255/P1256. Код не предписывает замену узла.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Rail pressure control valve 1 circuit: possible open or ground short. Lamp-code reference in this index: 63.",
+          "checks": "Separate P0192/P0193 sensor input, P0251/P0253/P0254 pressure monitoring and P1251/P1255/P1256 valve-driver faults. A code is not a replacement instruction.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1256",
+      "expectedDescription": "Клапан регулирования давления рампы. Блинк-код 63.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Цепь клапана давления рампы 1: высокий или недостоверный уровень",
+      "titleEn": "Rail pressure control valve 1 circuit: high or abnormal drive level",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Цепь клапана давления рампы 1: высокий или недостоверный уровень. Ламповый код этой таблицы: 63.",
+          "checks": "Разделить сигнал датчика P0192/P0193, контроль давления P0251/P0253/P0254 и электрический контроль клапана P1251/P1255/P1256. Код не предписывает замену узла.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Rail pressure control valve 1 circuit: high or abnormal drive level. Lamp-code reference in this index: 63.",
+          "checks": "Separate P0192/P0193 sensor input, P0251/P0253/P0254 pressure monitoring and P1251/P1255/P1256 valve-driver faults. A code is not a replacement instruction.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1335",
+      "expectedDescription": "Датчики оборотов и положения. Блинк-код 14.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Одновременно нет сигналов оборотов и распознавания цилиндров",
+      "titleEn": "Engine speed and cylinder recognition signals both absent",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Одновременно нет сигналов оборотов и распознавания цилиндров. Ламповый код этой таблицы: 14.",
+          "checks": "В отчёте отличить обороты, распознавание положения и одновременную потерю сигналов. Эти коды сами по себе не доказывают механическое смещение.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Engine speed and cylinder recognition signals both absent. Lamp-code reference in this index: 14.",
+          "checks": "Distinguish engine speed, recognition/position and simultaneous signal loss in the report. These codes alone do not prove a mechanical timing shift.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1460",
+      "expectedDescription": "Клапан вспомогательного тормоза. Блинк-код 93.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Электроклапан заслонки выпускного тормоза: превышение тока",
+      "titleEn": "Exhaust shutter solenoid: overcurrent",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Электроклапан заслонки выпускного тормоза: превышение тока. Ламповый код этой таблицы: 93.",
+          "checks": "Здесь выпускной вспомогательный тормоз; к ABS/EBS и контурам рабочих тормозов код не относится. Раздельно читать ток, обрыв/массу и питание.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Exhaust shutter solenoid: overcurrent. Lamp-code reference in this index: 93.",
+          "checks": "This is the auxiliary exhaust brake, not ABS/EBS or service brake circuits. Distinguish current, open/ground and supply faults.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1462",
+      "expectedDescription": "Клапан вспомогательного тормоза. Блинк-код 93.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Цепь клапана выпускного тормоза: возможны обрыв или замыкание на массу",
+      "titleEn": "Exhaust shutter solenoid circuit: possible open or ground short",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Цепь клапана выпускного тормоза: возможны обрыв или замыкание на массу. Ламповый код этой таблицы: 93.",
+          "checks": "Здесь выпускной вспомогательный тормоз; к ABS/EBS и контурам рабочих тормозов код не относится. Раздельно читать ток, обрыв/массу и питание.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Exhaust shutter solenoid circuit: possible open or ground short. Lamp-code reference in this index: 93.",
+          "checks": "This is the auxiliary exhaust brake, not ABS/EBS or service brake circuits. Distinguish current, open/ground and supply faults.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1463",
+      "expectedDescription": "Клапан вспомогательного тормоза. Блинк-код 93.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Цепь клапана выпускного тормоза: признак замыкания на питание",
+      "titleEn": "Exhaust shutter solenoid circuit: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Цепь клапана выпускного тормоза: признак замыкания на питание. Ламповый код этой таблицы: 93.",
+          "checks": "Здесь выпускной вспомогательный тормоз; к ABS/EBS и контурам рабочих тормозов код не относится. Раздельно читать ток, обрыв/массу и питание.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Exhaust shutter solenoid circuit: short-to-supply indication. Lamp-code reference in this index: 93.",
+          "checks": "This is the auxiliary exhaust brake, not ABS/EBS or service brake circuits. Distinguish current, open/ground and supply faults.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1562",
+      "expectedDescription": "Питание датчиков 1. Блинк-код 81.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Питание датчиков, группа 1: низкий уровень",
+      "titleEn": "Sensor supply group 1: low voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Питание датчиков, группа 1: низкий уровень. Ламповый код этой таблицы: 81.",
+          "checks": "Общий блинк-код не определяет ветвь; сначала сверить полный P-код и группу. Числа групп не обозначают номера контактов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — примеры, почему ламповый код не равен одному P-коду."
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Sensor supply group 1: low voltage. Lamp-code reference in this index: 81.",
+          "checks": "A common blink number does not identify the branch; use the complete P-code and group. Group labels are not terminal numbers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — examples of lamp codes that do not identify a unique P-code."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1563",
+      "expectedDescription": "Питание датчиков 1. Блинк-код 81.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Питание датчиков, группа 1: высокий уровень",
+      "titleEn": "Sensor supply group 1: high voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Питание датчиков, группа 1: высокий уровень. Ламповый код этой таблицы: 81.",
+          "checks": "Общий блинк-код не определяет ветвь; сначала сверить полный P-код и группу. Числа групп не обозначают номера контактов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — примеры, почему ламповый код не равен одному P-коду."
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Sensor supply group 1: high voltage. Lamp-code reference in this index: 81.",
+          "checks": "A common blink number does not identify the branch; use the complete P-code and group. Group labels are not terminal numbers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/fuso-4m50-blink-disambiguation.svg — examples of lamp codes that do not identify a unique P-code."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1567",
+      "expectedDescription": "Питание датчиков 2. Блинк-код 81.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Питание датчиков, группа 2: низкий уровень",
+      "titleEn": "Sensor supply group 2: low voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Питание датчиков, группа 2: низкий уровень. Ламповый код этой таблицы: 81.",
+          "checks": "Общий блинк-код не определяет ветвь; сначала сверить полный P-код и группу. Числа групп не обозначают номера контактов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Sensor supply group 2: low voltage. Lamp-code reference in this index: 81.",
+          "checks": "A common blink number does not identify the branch; use the complete P-code and group. Group labels are not terminal numbers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1568",
+      "expectedDescription": "Питание датчиков 2. Блинк-код 81.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Питание датчиков, группа 2: высокий уровень",
+      "titleEn": "Sensor supply group 2: high voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Питание датчиков, группа 2: высокий уровень. Ламповый код этой таблицы: 81.",
+          "checks": "Общий блинк-код не определяет ветвь; сначала сверить полный P-код и группу. Числа групп не обозначают номера контактов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Sensor supply group 2: high voltage. Lamp-code reference in this index: 81.",
+          "checks": "A common blink number does not identify the branch; use the complete P-code and group. Group labels are not terminal numbers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1572",
+      "expectedDescription": "Питание датчиков 3. Блинк-код 81.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Питание датчиков, группа 3: низкий уровень",
+      "titleEn": "Sensor supply group 3: low voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Питание датчиков, группа 3: низкий уровень. Ламповый код этой таблицы: 81.",
+          "checks": "Общий блинк-код не определяет ветвь; сначала сверить полный P-код и группу. Числа групп не обозначают номера контактов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Sensor supply group 3: low voltage. Lamp-code reference in this index: 81.",
+          "checks": "A common blink number does not identify the branch; use the complete P-code and group. Group labels are not terminal numbers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1573",
+      "expectedDescription": "Питание датчиков 3. Блинк-код 81.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Питание датчиков, группа 3: высокий уровень",
+      "titleEn": "Sensor supply group 3: high voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Питание датчиков, группа 3: высокий уровень. Ламповый код этой таблицы: 81.",
+          "checks": "Общий блинк-код не определяет ветвь; сначала сверить полный P-код и группу. Числа групп не обозначают номера контактов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Sensor supply group 3: high voltage. Lamp-code reference in this index: 81.",
+          "checks": "A common blink number does not identify the branch; use the complete P-code and group. Group labels are not terminal numbers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1577",
+      "expectedDescription": "Питание датчика распознавания цилиндров. Блинк-код 81.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Питание датчика распознавания цилиндров: низкий уровень",
+      "titleEn": "Cylinder recognition sensor supply: low voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Питание датчика распознавания цилиндров: низкий уровень. Ламповый код этой таблицы: 81.",
+          "checks": "Общий блинк-код не определяет ветвь; сначала сверить полный P-код и группу. Числа групп не обозначают номера контактов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Cylinder recognition sensor supply: low voltage. Lamp-code reference in this index: 81.",
+          "checks": "A common blink number does not identify the branch; use the complete P-code and group. Group labels are not terminal numbers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1578",
+      "expectedDescription": "Питание датчика распознавания цилиндров. Блинк-код 81.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Питание датчика распознавания цилиндров: высокий уровень",
+      "titleEn": "Cylinder recognition sensor supply: high voltage",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Питание датчика распознавания цилиндров: высокий уровень. Ламповый код этой таблицы: 81.",
+          "checks": "Общий блинк-код не определяет ветвь; сначала сверить полный P-код и группу. Числа групп не обозначают номера контактов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "Cylinder recognition sensor supply: high voltage. Lamp-code reference in this index: 81.",
+          "checks": "A common blink number does not identify the branch; use the complete P-code and group. Group labels are not terminal numbers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1605",
+      "expectedDescription": "Память EEPROM ECM. Блинк-код 33.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Ошибка обращения к EEPROM блока управления",
+      "titleEn": "ECU EEPROM access fault",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Ошибка обращения к EEPROM блока управления. Ламповый код этой таблицы: 33.",
+          "checks": "Индекс 33 не разделяет аппаратный контроль, EEPROM и программный контроль. Не приговаривать ЭБУ по одному индексу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "ECU EEPROM access fault. Lamp-code reference in this index: 33.",
+          "checks": "Blink 33 cannot distinguish hardware, EEPROM and software monitors. It is not a basis for condemning the ECU.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1606",
+      "expectedDescription": "Программная неисправность ECM. Блинк-код 33.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Программный контроль блока управления",
+      "titleEn": "ECU software monitor",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Программный контроль блока управления. Ламповый код этой таблицы: 33.",
+          "checks": "Индекс 33 не разделяет аппаратный контроль, EEPROM и программный контроль. Не приговаривать ЭБУ по одному индексу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "ECU software monitor. Lamp-code reference in this index: 33.",
+          "checks": "Blink 33 cannot distinguish hardware, EEPROM and software monitors. It is not a basis for condemning the ECU.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1625",
+      "expectedDescription": "Реле EDU. Блинк-код 84.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Реле питания драйвера EDU",
+      "titleEn": "EDU power relay",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Реле питания драйвера EDU. Ламповый код этой таблицы: 84.",
+          "checks": "Раздельно смотреть P0403 (привод), P1625 (питание EDU) и P1630 (обмен). Сверить группу 17 этой редакции, не подставлять Fuso 4P10.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "EDU power relay. Lamp-code reference in this index: 84.",
+          "checks": "Separate P0403 actuator, P1625 EDU supply and P1630 messaging. Use group 17 of this revision, not the Fuso 4P10 package.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+      "code": "P1630",
+      "expectedDescription": "Связь CAN с EGR 1. Блинк-код 95.",
+      "sourceUrl": "https://www.scribd.com/document/932564459/FUSO-4M50",
+      "titleRu": "Обмен CAN с узлом EGR 1",
+      "titleEn": "CAN communication with EGR 1",
+      "editorial": {
+        "sourceLocator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+        "ru": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Австралия/Новая Зеландия · TWDE0926, 11.2009 · управление двигателем. Не переносить на российский Euro 3, 4P10 или другой блок. VIN и год конкретного шасси не подтверждены.",
+          "meaning": "Обмен CAN с узлом EGR 1. Ламповый код этой таблицы: 95.",
+          "checks": "Раздельно смотреть P0403 (привод), P1625 (питание EDU) и P1630 (обмен). Сверить группу 17 этой редакции, не подставлять Fuso 4P10.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Fuso Canter FE/FG · 4M50T7/T8 EPA04 Australia/New Zealand · TWDE0926, November 2009 · engine control. Not transferable to Russian Euro 3, 4P10 or other ECUs; VIN and chassis year are unverified.",
+          "meaning": "CAN communication with EGR 1. Lamp-code reference in this index: 95.",
+          "checks": "Separate P0403 actuator, P1625 EDU supply and P1630 messaging. Use group 17 of this revision, not the Fuso 4P10 package.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="798" viewBox="0 0 640 798" role="img" aria-labelledby="name detail">
+<title id="name">Обратная связь и привод четырёх заслонок Iveco LA CLC</title>
+<desc id="detail">Обдув ног: обратная связь 41901, мотор 41910. Обдув стекла: 41902 и 41911. Двухуровневая подача: 41903 и 41912. Рециркуляция: 41904 и 41913. FMI 04/05 относятся к обратной связи, 03/04/07 к приводу. Не схема проводки или воздуховодов.</desc>
+<rect width="640" height="798" rx="22" fill="#121d31"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="34" y="58" font-size="29" fill="#91ebd4" font-weight="700">IVECO LA · CLC</text>
+<text x="34" y="110" font-size="38" fill="#fff" font-weight="700">Сигнал или привод?</text>
+<text x="34" y="154" font-size="26" fill="#d2e0ed">Четыре заслонки · два вида контроля</text>
+<rect x="34" y="184" width="572" height="383" rx="15" fill="#28374d"/>
+<g font-size="25" fill="#ffd396" font-weight="700">
+<text x="319" y="225">Сигнал</text><text x="472" y="225">Привод</text>
+</g>
+<g fill="#fff" font-size="27">
+<text x="53" y="296">Обдув ног</text><text x="319" y="296">41901</text><text x="472" y="296">41910</text>
+<text x="53" y="367">Обдув стекла</text><text x="319" y="367">41902</text><text x="472" y="367">41911</text>
+<text x="53" y="438" font-size="23">Два уровня подачи</text><text x="319" y="438">41903</text><text x="472" y="438">41912</text>
+<text x="53" y="509">Рециркуляция</text><text x="319" y="509">41904</text><text x="472" y="509">41913</text>
+</g>
+<path d="M56 248H583M56 319H583M56 390H583M56 461H583" fill="none" stroke="#71819c" stroke-width="2"/>
+<text x="34" y="622" font-size="26" fill="#fff">FMI сигнала: 04, 05</text>
+<text x="34" y="659" font-size="26" fill="#fff">FMI привода: 03, 04, 07</text>
+<text x="34" y="724" font-size="26" fill="#91ebd4" font-weight="700">Карта кодов, не схема воздуховодов</text>
+<text x="34" y="762" font-size="24" fill="#c6d5e4">ET-TN-440-24v32 · стр. 4–5</text>
+</g>
+</svg>

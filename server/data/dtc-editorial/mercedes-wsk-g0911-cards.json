@@ -1,0 +1,1292 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0202",
+      "expectedDescription": "Рычаг моторного тормоза/ретардера: несогласованное состояние",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Несогласованный сигнал рычага",
+      "titleEn": "Continuous brake lever signal implausible",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0202",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "WSK получил несогласованное состояние входа от рычага; не путать с питанием в 0804/0805.",
+          "checks": "Сохранить исходные показания и положение рычага; сопоставить с 0804/0805 без дорожной пробы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "WSK sees an implausible lever state, distinct from lever supply faults 0804/0805.",
+          "checks": "Retain report values and the recorded lever position; correlate 0804/0805 without a road test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0303",
+      "expectedDescription": "Неисправность ретардера",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "WSK сообщает о неисправности ретардера",
+      "titleEn": "WSK reports a retarder malfunction",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0303",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Общее сообщение WSK не превращается в конкретный локальный код Voith.",
+          "checks": "Разделить записи WSK и собственные записи блока ретардера, если он имеется, и сопоставить по времени.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "The generic WSK report does not identify a particular Voith fault code.",
+          "checks": "Keep WSK and native retarder records separate where available and compare their timestamps.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0404",
+      "expectedDescription": "Выход клапана наполнения аккумулятора: КЗ на массу",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Выход клапана наполнения аккумулятора: КЗ на массу",
+      "titleEn": "Reservoir charge valve output: short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0404",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Выход клапана наполнения аккумулятора — КЗ на массу. Не путать наполнение аккумулятора с блокировкой гидротрансформатора.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Reservoir charge valve output — short to ground. Do not confuse reservoir charge with converter lockup.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0405",
+      "expectedDescription": "Выход клапана наполнения аккумулятора: КЗ на плюс",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Выход клапана наполнения аккумулятора: КЗ на плюс",
+      "titleEn": "Reservoir charge valve output: short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0405",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Выход клапана наполнения аккумулятора — КЗ на плюс. Не путать наполнение аккумулятора с блокировкой гидротрансформатора.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Reservoir charge valve output — short to positive. Do not confuse reservoir charge with converter lockup.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0406",
+      "expectedDescription": "Выход клапана наполнения аккумулятора: обрыв",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Выход клапана наполнения аккумулятора: обрыв",
+      "titleEn": "Reservoir charge valve output: open circuit",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0406",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Выход клапана наполнения аккумулятора — обрыв. Не путать наполнение аккумулятора с блокировкой гидротрансформатора.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Reservoir charge valve output — open circuit. Do not confuse reservoir charge with converter lockup.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0504",
+      "expectedDescription": "Клапан блокировки гидротрансформатора: КЗ на массу",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Цепь клапана блокировки гидротрансформатора: КЗ на массу",
+      "titleEn": "Converter lockup solenoid circuit: short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0504",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Цепь клапана блокировки гидротрансформатора — КЗ на массу. Сравнить с отдельной обратной цепью 1004/1005.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Converter lockup solenoid circuit — short to ground. Compare the distinct return codes 1004/1005.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0505",
+      "expectedDescription": "Клапан блокировки гидротрансформатора: КЗ на плюс",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Цепь клапана блокировки гидротрансформатора: КЗ на плюс",
+      "titleEn": "Converter lockup solenoid circuit: short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0505",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Цепь клапана блокировки гидротрансформатора — КЗ на плюс. Сравнить с отдельной обратной цепью 1004/1005.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Converter lockup solenoid circuit — short to positive. Compare the distinct return codes 1004/1005.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0506",
+      "expectedDescription": "Клапан блокировки гидротрансформатора: обрыв",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Цепь клапана блокировки гидротрансформатора: обрыв",
+      "titleEn": "Converter lockup solenoid circuit: open circuit",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0506",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Цепь клапана блокировки гидротрансформатора — обрыв. Сравнить с отдельной обратной цепью 1004/1005.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Converter lockup solenoid circuit — open circuit. Compare the distinct return codes 1004/1005.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0604",
+      "expectedDescription": "Выход пропорционального клапана ретардера: КЗ на массу",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Выход пропорционального клапана ретардера: КЗ на массу",
+      "titleEn": "Retarder proportioning valve output: short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0604",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Выход пропорционального клапана ретардера — КЗ на массу. Сравнить с отдельной обратной цепью 0904/0905; код не даёт номинал сопротивления.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Retarder proportioning valve output — short to ground. Compare the distinct return codes 0904/0905; no resistance limit is supplied.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0605",
+      "expectedDescription": "Выход пропорционального клапана ретардера: КЗ на плюс",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Выход пропорционального клапана ретардера: КЗ на плюс",
+      "titleEn": "Retarder proportioning valve output: short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0605",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Выход пропорционального клапана ретардера — КЗ на плюс. Сравнить с отдельной обратной цепью 0904/0905; код не даёт номинал сопротивления.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Retarder proportioning valve output — short to positive. Compare the distinct return codes 0904/0905; no resistance limit is supplied.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0606",
+      "expectedDescription": "Выход пропорционального клапана ретардера: обрыв",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Выход пропорционального клапана ретардера: обрыв",
+      "titleEn": "Retarder proportioning valve output: open circuit",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0606",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Выход пропорционального клапана ретардера — обрыв. Сравнить с отдельной обратной цепью 0904/0905; код не даёт номинал сопротивления.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Retarder proportioning valve output — open circuit. Compare the distinct return codes 0904/0905; no resistance limit is supplied.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0607",
+      "expectedDescription": "Недопустимое сопротивление цепи пропорционального клапана ретардера",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Выход пропорционального клапана ретардера: сопротивление вне диапазона",
+      "titleEn": "Retarder proportioning valve output: resistance fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0607",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Выход пропорционального клапана ретардера — сопротивление вне диапазона. Сравнить с отдельной обратной цепью 0904/0905; код не даёт номинал сопротивления.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Retarder proportioning valve output — resistance fault. Compare the distinct return codes 0904/0905; no resistance limit is supplied.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0701",
+      "expectedDescription": "Внутренний сбой ЭБУ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Внутренний сбой WSK (0701)",
+      "titleEn": "WSK internal fault (0701)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0701",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Код 0701 — отдельная запись; источник не локализует внутренний узел.",
+          "checks": "Сохранить ИД блока, полный код и сопутствующие события питания/связи. Не менять блок по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Code 0701 is distinct; the source does not localize an internal component.",
+          "checks": "Retain module ID, exact code and related supply or communication faults. Do not replace the module from this label alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0804",
+      "expectedDescription": "Питание рычага ретардера: КЗ на массу",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Питание рычага ретардера: КЗ на массу",
+      "titleEn": "Retarder lever supply: short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0804",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Питание рычага ретардера — КЗ на массу. Это питание рычага, а не его некорректное положение по 0202.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Retarder lever supply — short to ground. This is the lever supply, not the implausible lever state in 0202.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0805",
+      "expectedDescription": "Питание рычага ретардера: КЗ на плюс",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Питание рычага ретардера: КЗ на плюс",
+      "titleEn": "Retarder lever supply: short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0805",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Питание рычага ретардера — КЗ на плюс. Это питание рычага, а не его некорректное положение по 0202.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Retarder lever supply — short to positive. This is the lever supply, not the implausible lever state in 0202.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0806",
+      "expectedDescription": "Внутренний сбой ЭБУ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Питание рычага ретардера: обрыв",
+      "titleEn": "Retarder lever supply: open circuit",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0806",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Питание рычага ретардера — обрыв. Это питание рычага, а не его некорректное положение по 0202.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Retarder lever supply — open circuit. This is the lever supply, not the implausible lever state in 0202.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0904",
+      "expectedDescription": "Обратная цепь пропорционального клапана: КЗ на массу",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Обратная цепь пропорционального клапана: КЗ на массу",
+      "titleEn": "Proportioning valve return: short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0904",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Обратная цепь пропорционального клапана — КЗ на массу. Это обратная цепь, не выход из 06xx. Не считать её точкой массы кузова.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Proportioning valve return — short to ground. This is a return, not the 06xx output. Do not assume it should connect to chassis ground.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "0905",
+      "expectedDescription": "Обратная цепь пропорционального клапана: КЗ на плюс",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Обратная цепь пропорционального клапана: КЗ на плюс",
+      "titleEn": "Proportioning valve return: short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 0905",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Обратная цепь пропорционального клапана — КЗ на плюс. Это обратная цепь, не выход из 06xx. Не считать её точкой массы кузова.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Proportioning valve return — short to positive. This is a return, not the 06xx output. Do not assume it should connect to chassis ground.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1004",
+      "expectedDescription": "Обратная цепь клапана блокировки гидротрансформатора: КЗ на массу",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Обратная цепь клапана блокировки гидротрансформатора: КЗ на массу",
+      "titleEn": "Converter lockup solenoid return: short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1004",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Обратная цепь клапана блокировки гидротрансформатора — КЗ на массу. Это обратная цепь, отдельная от группы 05xx, не точка массы кузова.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Converter lockup solenoid return — short to ground. This is a return distinct from 05xx, not an identified chassis ground.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1005",
+      "expectedDescription": "Обратная цепь клапана блокировки гидротрансформатора: КЗ на плюс",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Обратная цепь клапана блокировки гидротрансформатора: КЗ на плюс",
+      "titleEn": "Converter lockup solenoid return: short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1005",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Обратная цепь клапана блокировки гидротрансформатора — КЗ на плюс. Это обратная цепь, отдельная от группы 05xx, не точка массы кузова.",
+          "checks": "Сохранить сопутствующие коды и комплектацию. Передать сервису для проверки нужной ветви, без перемычек, активации клапанов и внешнего питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Converter lockup solenoid return — short to positive. This is a return distinct from 05xx, not an identified chassis ground.",
+          "checks": "Retain related codes and the fitted configuration. Refer the correct branch to service; do not jumper, actuate or externally power a valve.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1101",
+      "expectedDescription": "Внутренний сбой ЭБУ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Внутренний сбой WSK (1101)",
+      "titleEn": "WSK internal fault (1101)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1101",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Код 1101 — отдельная запись; источник не локализует внутренний узел. Не путать с GS II 1101.",
+          "checks": "Сохранить ИД блока, полный код и сопутствующие события питания/связи. Не менять блок по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Code 1101 is distinct; the source does not localize an internal component. Do not apply the GS II 1101 interpretation.",
+          "checks": "Retain module ID, exact code and related supply or communication faults. Do not replace the module from this label alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1106",
+      "expectedDescription": "Датчик температуры масла ретардера: обрыв",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Обрыв датчика температуры масла ретардера",
+      "titleEn": "Retarder oil temperature input open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1106",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "WSK сообщает об обрыве, не о фактическом перегреве масла.",
+          "checks": "Сохранить показание и идентификацию блока; не переносить датчик, разъёмы и нормы из таблицы Voith.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "WSK reports an open input, not confirmed oil overheating.",
+          "checks": "Retain the reading and controller ID. Do not transfer sensor, connector or test limits from Voith.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1109",
+      "expectedDescription": "Датчик температуры масла ретардера: КЗ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "КЗ датчика температуры масла ретардера",
+      "titleEn": "Retarder oil temperature input short",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1109",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Полярность замыкания в строке WSK не указана; не уточнять её по аналогии с Voith.",
+          "checks": "Зафиксировать код и показание; проверка по точному исполнению у специалиста.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "The WSK row does not state short polarity; do not infer it from Voith.",
+          "checks": "Keep the exact code and reading. Have service assess the circuit against the specific build.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1201",
+      "expectedDescription": "Внутренний сбой ЭБУ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Внутренний сбой WSK (1201)",
+      "titleEn": "WSK internal fault (1201)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1201",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Код 1201 — отдельная запись; источник не локализует внутренний узел.",
+          "checks": "Сохранить ИД блока, полный код и сопутствующие события питания/связи. Не менять блок по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Code 1201 is distinct; the source does not localize an internal component.",
+          "checks": "Retain module ID, exact code and related supply or communication faults. Do not replace the module from this label alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1208",
+      "expectedDescription": "Клемма 15: повышенное напряжение",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Питание клеммы 15 выше нормы",
+      "titleEn": "Terminal 15 high supply",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1208",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Коммутируемое питание WSK выше нормы, числовой максимум не установлен.",
+          "checks": "Сопоставить запись с зарядкой и другими событиями питания; не угадывать порог.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "The WSK switched supply is above normal; a numerical limit is not supplied.",
+          "checks": "Compare with charging and other power events; do not infer a limit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1212",
+      "expectedDescription": "Клемма 15: низкое напряжение",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Питание клеммы 15 ниже нормы",
+      "titleEn": "Terminal 15 low supply",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1212",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Пониженное коммутируемое питание, не сообщение о клемме 30.",
+          "checks": "Сопоставить с зажиганием и питанием других ЭБУ в исходной записи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Low switched supply rather than a terminal 30 event.",
+          "checks": "Compare with ignition and other controller supply events in the original log.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1410",
+      "expectedDescription": "Нет достоверного сообщения ABS/BS",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "ABS/BS: сообщение отсутствует или неверно",
+      "titleEn": "ABS/BS: message absent or invalid",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1410",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Это приём данных со стороны WSK. Код не доказывает неисправность передающего блока.",
+          "checks": "Сохранить статус и сверить журнал ABS/BS по времени. Не додумывать идентификатор сообщения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "This concerns reception by WSK. The sending controller is not necessarily faulty.",
+          "checks": "Preserve fault status and compare the ABS/BS log by timestamp. Do not infer frame identifiers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1510",
+      "expectedDescription": "Нет сообщения GS",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "GS: нет сообщения",
+      "titleEn": "GS: no message",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1510",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Это приём данных со стороны WSK. 1510 и 1610 имеют одинаковое краткое описание, но остаются разными кодами.",
+          "checks": "Сохранить статус и сверить журнал GS по времени. Не додумывать идентификатор сообщения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "This concerns reception by WSK. 1510 and 1610 have the same short description but remain distinct codes.",
+          "checks": "Preserve fault status and compare the GS log by timestamp. Do not infer frame identifiers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1610",
+      "expectedDescription": "Нет сообщения GS",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "GS: нет сообщения",
+      "titleEn": "GS: no message",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1610",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Это приём данных со стороны WSK. 1510 и 1610 имеют одинаковое краткое описание, но остаются разными кодами.",
+          "checks": "Сохранить статус и сверить журнал GS по времени. Не додумывать идентификатор сообщения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "This concerns reception by WSK. 1510 and 1610 have the same short description but remain distinct codes.",
+          "checks": "Preserve fault status and compare the GS log by timestamp. Do not infer frame identifiers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1710",
+      "expectedDescription": "Нет сообщения FR",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "FR: нет сообщения",
+      "titleEn": "FR: no message",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1710",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Это приём данных со стороны WSK. Код не доказывает неисправность передающего блока.",
+          "checks": "Сохранить статус и сверить журнал FR по времени. Не додумывать идентификатор сообщения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "This concerns reception by WSK. The sending controller is not necessarily faulty.",
+          "checks": "Preserve fault status and compare the FR log by timestamp. Do not infer frame identifiers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1810",
+      "expectedDescription": "Нет сообщения INS",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "INS: нет сообщения",
+      "titleEn": "INS: no message",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1810",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Это приём данных со стороны WSK. Код не доказывает неисправность передающего блока.",
+          "checks": "Сохранить статус и сверить журнал INS по времени. Не додумывать идентификатор сообщения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "This concerns reception by WSK. The sending controller is not necessarily faulty.",
+          "checks": "Preserve fault status and compare the INS log by timestamp. Do not infer frame identifiers.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "1911",
+      "expectedDescription": "Не удаётся отправить сообщение WSK",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Не удалось отправить сообщение WSK",
+      "titleEn": "WSK message could not be transmitted",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 1911",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Ошибка передачи сообщения муфты гидротрансформатора, а не получения данных GS.",
+          "checks": "Отделить от 1510/1610 и сравнить с общей ошибкой CAN 2100 по времени.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Transmission of the converter clutch message failed, not reception of GS data.",
+          "checks": "Keep separate from 1510/1610 and compare timing with overall CAN failure 2100.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "2011",
+      "expectedDescription": "Не удаётся отправить сообщение ретардера",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Не удалось отправить сообщение ретардера",
+      "titleEn": "Retarder message could not be transmitted",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 2011",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "WSK фиксирует ошибку отправки сообщения ретардера, отдельно от 1911.",
+          "checks": "Сохранить обе записи при совместном появлении, не объединять их в один ключ.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "WSK reports retarder-message transmission failure, separate from 1911.",
+          "checks": "Keep both entries if they occur together; do not collapse them to one key.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "2100",
+      "expectedDescription": "Полный отказ CAN",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "WSK: общий отказ CAN",
+      "titleEn": "WSK total CAN failure",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 2100",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Отказ CAN с точки зрения WSK, не указание на один передающий ЭБУ.",
+          "checks": "Сопоставить отчёты нескольких блоков и питание; не выводить по этой записи распиновку.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: раздельные справочники и границы, не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Overall CAN failure as seen by WSK, not a fault assigned to a specific transmitting controller.",
+          "checks": "Compare reports across modules and supply history; do not infer terminals from this code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "voith-wsk-edition-map.svg: separate catalog scopes; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "2201",
+      "expectedDescription": "Внутренний сбой ЭБУ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Внутренний сбой WSK (2201)",
+      "titleEn": "WSK internal fault (2201)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 2201",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Код 2201 — отдельная запись; источник не локализует внутренний узел.",
+          "checks": "Сохранить ИД блока, полный код и сопутствующие события питания/связи. Не менять блок по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Code 2201 is distinct; the source does not localize an internal component.",
+          "checks": "Retain module ID, exact code and related supply or communication faults. Do not replace the module from this label alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "2301",
+      "expectedDescription": "Внутренний сбой ЭБУ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Внутренний сбой WSK (2301)",
+      "titleEn": "WSK internal fault (2301)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 2301",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Код 2301 — отдельная запись; источник не локализует внутренний узел.",
+          "checks": "Сохранить ИД блока, полный код и сопутствующие события питания/связи. Не менять блок по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Code 2301 is distinct; the source does not localize an internal component.",
+          "checks": "Retain module ID, exact code and related supply or communication faults. Do not replace the module from this label alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "2401",
+      "expectedDescription": "Внутренний сбой ЭБУ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Внутренний сбой WSK (2401)",
+      "titleEn": "WSK internal fault (2401)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 2401",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Код 2401 — отдельная запись; источник не локализует внутренний узел.",
+          "checks": "Сохранить ИД блока, полный код и сопутствующие события питания/связи. Не менять блок по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Code 2401 is distinct; the source does not localize an internal component.",
+          "checks": "Retain module ID, exact code and related supply or communication faults. Do not replace the module from this label alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "2501",
+      "expectedDescription": "Внутренний сбой ЭБУ",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Внутренний сбой WSK (2501)",
+      "titleEn": "WSK internal fault (2501)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 2501",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Код 2501 — отдельная запись; источник не локализует внутренний узел.",
+          "checks": "Сохранить ИД блока, полный код и сопутствующие события питания/связи. Не менять блок по одной строке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "Code 2501 is distinct; the source does not localize an internal component.",
+          "checks": "Retain module ID, exact code and related supply or communication faults. Do not replace the module from this label alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wsk-ad9031ga-w36.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "WSK",
+      "variant": "AD00.19-N-9031GA_BM930_932_933_934",
+      "code": "2612",
+      "expectedDescription": "Клемма 30: низкое напряжение или отсутствие питания",
+      "sourceUrl": "https://ru.scribd.com/document/665922347/torque-converter-clutch-WSK-control-unit",
+      "titleRu": "Клемма 30: низкое или отсутствующее питание",
+      "titleEn": "Terminal 30 low or absent supply",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9031GA / G/09/11 / p1 / 2612",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Сверить наличие и редакцию WSK; не GS II и не локальные коды Voith. Год, VIN, контакты не подтверждены.",
+          "meaning": "Отклонение касается постоянного питания WSK, а не коммутируемой клеммы 15.",
+          "checks": "Сравнить время события с 1212 и питанием других блоков. Не обходить защиту цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, WSK, AD00.19-N-9031GA G/09/11. Confirm installed WSK controller and edition; not GS II or Voith native codes. No confirmed year, VIN or pinout.",
+          "meaning": "The WSK unswitched supply is affected; this differs from terminal 15 faults.",
+          "checks": "Compare timing with 1212 and other modules' power faults. Do not bypass circuit protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

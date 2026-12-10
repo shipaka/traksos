@@ -38,7 +38,7 @@ const pageCopy: Record<string, RouteMeta> = {
 };
 
 const roleCopy: Record<string,{name:string;home:string;actions:[string,string][]}> = {
-  client:{name:'Кабинет клиента',home:'/',actions:[['/orders','Мои заявки'],['/garage','Моя техника'],['/support','Поддержка']]},
+  client:{name:'Личный кабинет',home:'/',actions:[['/orders','Мои заявки'],['/garage','Моя техника'],['/support','Поддержка']]},
   owner:{name:'Кабинет владельца автопарка',home:'/',actions:[['/orders','Мои заявки'],['/garage','Моя техника'],['/fleet','Мой автопарк']]},
   driver:{name:'Кабинет водителя автопарка',home:'/',actions:[['/orders','Мои заявки'],['/garage','Моя техника'],['/support','Поддержка']]},
   performer:{name:'Кабинет специалиста',home:'/work',actions:[['/work/jobs','Мои заявки'],['/work/me/schedule','График'],['/work/me','Профиль']]},

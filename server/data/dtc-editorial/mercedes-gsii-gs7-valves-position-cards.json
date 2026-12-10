@@ -1,0 +1,2513 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3020",
+      "expectedDescription": "MS1 / Y29: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MS1 (Y29) · обрыв цепи",
+      "titleEn": "MS1 (Y29) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3020",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; делитель · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MS1 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the splitter · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MS1, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3021",
+      "expectedDescription": "MS2 / Y30: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MS2 (Y30) · обрыв цепи",
+      "titleEn": "MS2 (Y30) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3021",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; делитель · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MS2 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the splitter · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MS2, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3022",
+      "expectedDescription": "MS1 / Y29: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MS1 (Y29) · замыкание на массу",
+      "titleEn": "MS1 (Y29) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3022",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; делитель · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MS1 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the splitter · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MS1, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3023",
+      "expectedDescription": "MS2 / Y30: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MS2 (Y30) · замыкание на массу",
+      "titleEn": "MS2 (Y30) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3023",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; делитель · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MS2 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the splitter · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MS2, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3024",
+      "expectedDescription": "MS1 / Y29: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MS1 (Y29) · замыкание на плюс",
+      "titleEn": "MS1 (Y29) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3024",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; делитель · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MS1 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the splitter · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MS1, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3025",
+      "expectedDescription": "MS2 / Y30: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MS2 (Y30) · замыкание на плюс",
+      "titleEn": "MS2 (Y30) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3025",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; делитель · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MS2 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the splitter · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MS2, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3120",
+      "expectedDescription": "MUB / Y35: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MUB (Y35) · обрыв цепи",
+      "titleEn": "MUB (Y35) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3120",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; подача воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MUB сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the odd-gear air admission. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MUB, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3121",
+      "expectedDescription": "MGB / Y36: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MGB (Y36) · обрыв цепи",
+      "titleEn": "MGB (Y36) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3121",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; подача воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MGB сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the even-gear air admission. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MGB, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3122",
+      "expectedDescription": "MUB / Y35: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MUB (Y35) · замыкание на массу",
+      "titleEn": "MUB (Y35) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3122",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; подача воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MUB сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the odd-gear air admission. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MUB, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3123",
+      "expectedDescription": "MGB / Y36: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MGB (Y36) · замыкание на массу",
+      "titleEn": "MGB (Y36) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3123",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; подача воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MGB сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the even-gear air admission. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MGB, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3124",
+      "expectedDescription": "MUB / Y35: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MUB (Y35) · замыкание на плюс",
+      "titleEn": "MUB (Y35) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3124",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; подача воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MUB сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the odd-gear air admission. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MUB, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3125",
+      "expectedDescription": "MGB / Y36: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MGB (Y36) · замыкание на плюс",
+      "titleEn": "MGB (Y36) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3125",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; подача воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MGB сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the even-gear air admission. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MGB, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3220",
+      "expectedDescription": "MUE / Y37: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MUE (Y37) · обрыв цепи",
+      "titleEn": "MUE (Y37) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3220",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; выпуск воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MUE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the odd-gear air exhaust. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MUE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3221",
+      "expectedDescription": "MGE / Y38: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MGE (Y38) · обрыв цепи",
+      "titleEn": "MGE (Y38) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3221",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; выпуск воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MGE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the even-gear air exhaust. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MGE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3222",
+      "expectedDescription": "MUE / Y37: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "MUE (Y37) · замыкание на массу",
+      "titleEn": "MUE (Y37) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 3222",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; выпуск воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MUE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the odd-gear air exhaust. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MUE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3223",
+      "expectedDescription": "MGE / Y38: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MGE (Y38) · замыкание на массу",
+      "titleEn": "MGE (Y38) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3223",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; выпуск воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MGE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the even-gear air exhaust. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MGE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3224",
+      "expectedDescription": "MUE / Y37: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MUE (Y37) · замыкание на плюс",
+      "titleEn": "MUE (Y37) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3224",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; выпуск воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MUE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the odd-gear air exhaust. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MUE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3225",
+      "expectedDescription": "MGE / Y38: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MGE (Y38) · замыкание на плюс",
+      "titleEn": "MGE (Y38) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3225",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; выпуск воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
+          "checks": "Для MGE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the even-gear air exhaust. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
+          "checks": "For MGE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3320",
+      "expectedDescription": "MG1 / Y33: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MG1 (Y33) · обрыв цепи",
+      "titleEn": "MG1 (Y33) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3320",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; модуль выбора передачи · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MG1 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the gear selection module · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MG1, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3321",
+      "expectedDescription": "MG2 / Y34: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MG2 (Y34) · обрыв цепи",
+      "titleEn": "MG2 (Y34) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3321",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; модуль выбора передачи · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MG2 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the gear selection module · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MG2, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3322",
+      "expectedDescription": "MG1 / Y33: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MG1 (Y33) · замыкание на массу",
+      "titleEn": "MG1 (Y33) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3322",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; модуль выбора передачи · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MG1 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the gear selection module · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MG1, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3323",
+      "expectedDescription": "MG2 / Y34: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MG2 (Y34) · замыкание на массу",
+      "titleEn": "MG2 (Y34) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3323",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; модуль выбора передачи · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MG2 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the gear selection module · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MG2, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3324",
+      "expectedDescription": "MG1 / Y33: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MG1 (Y33) · замыкание на плюс",
+      "titleEn": "MG1 (Y33) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3324",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; модуль выбора передачи · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MG1 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the gear selection module · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MG1, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3325",
+      "expectedDescription": "MG2 / Y34: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MG2 (Y34) · замыкание на плюс",
+      "titleEn": "MG2 (Y34) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3325",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; модуль выбора передачи · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
+          "checks": "Для MG2 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the gear selection module · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
+          "checks": "For MG2, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3420",
+      "expectedDescription": "MR1 / Y31: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MR1 (Y31) · обрыв цепи",
+      "titleEn": "MR1 (Y31) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3420",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; демультипликатор · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль диапазона (Range). Место на шасси и контакты не установлены.",
+          "checks": "Для MR1 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the range group · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: range module. Chassis location and terminals are not established.",
+          "checks": "For MR1, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3421",
+      "expectedDescription": "MR2 / Y32: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MR2 (Y32) · обрыв цепи",
+      "titleEn": "MR2 (Y32) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3421",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; демультипликатор · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль диапазона (Range). Место на шасси и контакты не установлены.",
+          "checks": "Для MR2 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the range group · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: range module. Chassis location and terminals are not established.",
+          "checks": "For MR2, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3422",
+      "expectedDescription": "MR1 / Y31: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MR1 (Y31) · замыкание на массу",
+      "titleEn": "MR1 (Y31) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3422",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; демультипликатор · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль диапазона (Range). Место на шасси и контакты не установлены.",
+          "checks": "Для MR1 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the range group · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: range module. Chassis location and terminals are not established.",
+          "checks": "For MR1, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3423",
+      "expectedDescription": "MR2 / Y32: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MR2 (Y32) · замыкание на массу",
+      "titleEn": "MR2 (Y32) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3423",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; демультипликатор · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль диапазона (Range). Место на шасси и контакты не установлены.",
+          "checks": "Для MR2 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the range group · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: range module. Chassis location and terminals are not established.",
+          "checks": "For MR2, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3424",
+      "expectedDescription": "MR1 / Y31: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MR1 (Y31) · замыкание на плюс",
+      "titleEn": "MR1 (Y31) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3424",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; демультипликатор · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль диапазона (Range). Место на шасси и контакты не установлены.",
+          "checks": "Для MR1 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the range group · valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: range module. Chassis location and terminals are not established.",
+          "checks": "For MR1, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3425",
+      "expectedDescription": "MR2 / Y32: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MR2 (Y32) · замыкание на плюс",
+      "titleEn": "MR2 (Y32) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3425",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; демультипликатор · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: модуль диапазона (Range). Место на шасси и контакты не установлены.",
+          "checks": "Для MR2 сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the range group · valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: range module. Chassis location and terminals are not established.",
+          "checks": "For MR2, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3520",
+      "expectedDescription": "MKUB1 / Y39.1: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUB1 (Y39.1) · обрыв цепи",
+      "titleEn": "MKUB1 (Y39.1) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3520",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; клапан подачи воздуха сцепления, линия 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB1/MKUE1. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUB1 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the clutch air admission valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB1/MKUE1 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUB1, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3521",
+      "expectedDescription": "MKUB2 / Y39.2: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUB2 (Y39.2) · обрыв цепи",
+      "titleEn": "MKUB2 (Y39.2) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3521",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; клапан подачи воздуха сцепления, линия 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB2/MKUE2. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUB2 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the clutch air admission valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB2/MKUE2 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUB2, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3522",
+      "expectedDescription": "MKUB1 / Y39.1: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUB1 (Y39.1) · замыкание на массу",
+      "titleEn": "MKUB1 (Y39.1) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3522",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; клапан подачи воздуха сцепления, линия 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB1/MKUE1. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUB1 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the clutch air admission valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB1/MKUE1 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUB1, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3523",
+      "expectedDescription": "MKUB2 / Y39.2: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUB2 (Y39.2) · замыкание на массу",
+      "titleEn": "MKUB2 (Y39.2) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3523",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; клапан подачи воздуха сцепления, линия 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB2/MKUE2. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUB2 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the clutch air admission valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB2/MKUE2 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUB2, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3524",
+      "expectedDescription": "MKUB1 / Y39.1: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUB1 (Y39.1) · замыкание на плюс",
+      "titleEn": "MKUB1 (Y39.1) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3524",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; клапан подачи воздуха сцепления, линия 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB1/MKUE1. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUB1 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the clutch air admission valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB1/MKUE1 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUB1, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3525",
+      "expectedDescription": "MKUB2 / Y39.2: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUB2 (Y39.2) · замыкание на плюс",
+      "titleEn": "MKUB2 (Y39.2) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3525",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; клапан подачи воздуха сцепления, линия 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB2/MKUE2. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUB2 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the clutch air admission valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB2/MKUE2 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUB2, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3620",
+      "expectedDescription": "MKUE1 / Y39.3: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUE1 (Y39.3) · обрыв цепи",
+      "titleEn": "MKUE1 (Y39.3) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3620",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; клапан выпуска воздуха сцепления, линия 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB1/MKUE1. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUE1 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the clutch air exhaust valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB1/MKUE1 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUE1, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3621",
+      "expectedDescription": "MKUE2 / Y39.4: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUE2 (Y39.4) · обрыв цепи",
+      "titleEn": "MKUE2 (Y39.4) · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3621",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: обрыв цепи; клапан выпуска воздуха сцепления, линия 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB2/MKUE2. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUE2 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at the clutch air exhaust valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB2/MKUE2 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUE2, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3622",
+      "expectedDescription": "MKUE1 / Y39.3: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUE1 (Y39.3) · замыкание на массу",
+      "titleEn": "MKUE1 (Y39.3) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3622",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; клапан выпуска воздуха сцепления, линия 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB1/MKUE1. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUE1 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the clutch air exhaust valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB1/MKUE1 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUE1, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3623",
+      "expectedDescription": "MKUE2 / Y39.4: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUE2 (Y39.4) · замыкание на массу",
+      "titleEn": "MKUE2 (Y39.4) · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3623",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на массу; клапан выпуска воздуха сцепления, линия 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB2/MKUE2. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUE2 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at the clutch air exhaust valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB2/MKUE2 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUE2, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3624",
+      "expectedDescription": "MKUE1 / Y39.3: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUE1 (Y39.3) · замыкание на плюс",
+      "titleEn": "MKUE1 (Y39.3) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3624",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; клапан выпуска воздуха сцепления, линия 1. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB1/MKUE1. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUE1 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the clutch air exhaust valve 1. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB1/MKUE1 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUE1, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3625",
+      "expectedDescription": "MKUE2 / Y39.4: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "MKUE2 (Y39.4) · замыкание на плюс",
+      "titleEn": "MKUE2 (Y39.4) · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3625",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "GS II сообщает: замыкание на плюс; клапан выпуска воздуха сцепления, линия 2. Это электрическая запись, а не доказанная неисправность пневматики.",
+          "location": "По функциональному делению: ветвь MKUB2/MKUE2. Место на шасси и контакты не установлены.",
+          "checks": "Для MKUE2 сначала сохранить сопряжённые коды (370x/390x для соответствующего контура сцепления); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at the clutch air exhaust valve 2. This electrical record does not establish a pneumatic fault.",
+          "location": "Functional group: MKUB2/MKUE2 branch. Chassis location and terminals are not established.",
+          "checks": "For MKUE2, preserve accompanying codes (370x/390x for the applicable clutch branch); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3703",
+      "expectedDescription": "Общая обратная цепь MKUE1/MKUB1: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 37xx · обрыв цепи",
+      "titleEn": "Shared return 37xx · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3703",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MKUE1 / MKUB1. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не замыкать общую обратную цепь напрямую на массу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MKUE1 / MKUB1. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not jumper the shared return directly to ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3704",
+      "expectedDescription": "Общая обратная цепь MKUE1/MKUB1: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 37xx · замыкание на массу",
+      "titleEn": "Shared return 37xx · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3704",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MKUE1 / MKUB1. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не замыкать общую обратную цепь напрямую на массу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MKUE1 / MKUB1. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not jumper the shared return directly to ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3705",
+      "expectedDescription": "Общая обратная цепь MKUE1/MKUB1: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 37xx · замыкание на плюс",
+      "titleEn": "Shared return 37xx · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3705",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MKUE1 / MKUB1. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не замыкать общую обратную цепь напрямую на массу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MKUE1 / MKUB1. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not jumper the shared return directly to ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3803",
+      "expectedDescription": "Общая обратная цепь клапанов КПП: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 38xx · обрыв цепи",
+      "titleEn": "Shared return 38xx · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3803",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. MG1/MG2 в перечень 38xx не включены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. MG1/MG2 are not listed in this return group.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3804",
+      "expectedDescription": "Общая обратная цепь клапанов КПП: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 38xx · замыкание на массу",
+      "titleEn": "Shared return 38xx · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3804",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. MG1/MG2 в перечень 38xx не включены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. MG1/MG2 are not listed in this return group.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3805",
+      "expectedDescription": "Общая обратная цепь клапанов КПП: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 38xx · замыкание на плюс",
+      "titleEn": "Shared return 38xx · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3805",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. MG1/MG2 в перечень 38xx не включены.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. MG1/MG2 are not listed in this return group.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3903",
+      "expectedDescription": "Общая обратная цепь MKUE2/MKUB2: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 39xx · обрыв цепи",
+      "titleEn": "Shared return 39xx · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3903",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MKUE2 / MKUB2. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не замыкать общую обратную цепь напрямую на массу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MKUE2 / MKUB2. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not jumper the shared return directly to ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3904",
+      "expectedDescription": "Общая обратная цепь MKUE2/MKUB2: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 39xx · замыкание на массу",
+      "titleEn": "Shared return 39xx · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3904",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MKUE2 / MKUB2. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не замыкать общую обратную цепь напрямую на массу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MKUE2 / MKUB2. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not jumper the shared return directly to ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "3905",
+      "expectedDescription": "Общая обратная цепь MKUE2/MKUB2: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "Общая обратная цепь 39xx · замыкание на плюс",
+      "titleEn": "Shared return 39xx · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 3905",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "Код относится к общей обратной цепи для MKUE2 / MKUB2. Это не диагноз одного клапана.",
+          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
+          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не замыкать общую обратную цепь напрямую на массу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "This code applies to the shared return for MKUE2 / MKUB2. It does not identify a failed individual valve.",
+          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
+          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not jumper the shared return directly to ground.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4040",
+      "expectedDescription": "B62, датчик делителя: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "B62 · положение делителя · обрыв цепи",
+      "titleEn": "B62 · splitter position · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 4040",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
+          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить положение делителя и сигнал B62 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare the splitter position and B62 signal in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4041",
+      "expectedDescription": "B62, датчик делителя: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=44",
+      "titleRu": "B62 · положение делителя · замыкание на массу",
+      "titleEn": "B62 · splitter position · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 44 / 4041",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
+          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить положение делителя и сигнал B62 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare the splitter position and B62 signal in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4042",
+      "expectedDescription": "B62, датчик делителя: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B62 · положение делителя · замыкание на плюс",
+      "titleEn": "B62 · splitter position · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4042",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
+          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить положение делителя и сигнал B62 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare the splitter position and B62 signal in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4043",
+      "expectedDescription": "B62, датчик делителя: функциональный сбой",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B62 · положение делителя · функциональный сбой",
+      "titleEn": "B62 · splitter position · functional fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4043",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
+          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить положение делителя и сигнал B62. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare the splitter position and B62 signal in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4044",
+      "expectedDescription": "B62, датчик делителя: вне допустимого диапазона",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B62 · положение делителя · показание вне допустимого диапазона",
+      "titleEn": "B62 · splitter position · reading outside the accepted range",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4044",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
+          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить положение делителя и сигнал B62. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare the splitter position and B62 signal in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4140",
+      "expectedDescription": "B60, датчик передачи: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B60 · положение механизма включения передач · обрыв цепи",
+      "titleEn": "B60 · gear engagement position · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4140",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
+          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить индикацию текущей передачи и показание B60 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare indicated gear and B60 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4141",
+      "expectedDescription": "B60, датчик передачи: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B60 · положение механизма включения передач · замыкание на массу",
+      "titleEn": "B60 · gear engagement position · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4141",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
+          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить индикацию текущей передачи и показание B60 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare indicated gear and B60 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4142",
+      "expectedDescription": "B60, датчик передачи: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B60 · положение механизма включения передач · замыкание на плюс",
+      "titleEn": "B60 · gear engagement position · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4142",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
+          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить индикацию текущей передачи и показание B60 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare indicated gear and B60 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4143",
+      "expectedDescription": "B60, датчик передачи: функциональный сбой",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B60 · положение механизма включения передач · функциональный сбой",
+      "titleEn": "B60 · gear engagement position · functional fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4143",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
+          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить индикацию текущей передачи и показание B60. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare indicated gear and B60 reading in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4144",
+      "expectedDescription": "B60, датчик передачи: вне допустимого диапазона",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B60 · положение механизма включения передач · показание вне допустимого диапазона",
+      "titleEn": "B60 · gear engagement position · reading outside the accepted range",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4144",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
+          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить индикацию текущей передачи и показание B60. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare indicated gear and B60 reading in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4240",
+      "expectedDescription": "B61, датчик выбора ряда: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B61 · положение механизма выбора ряда · обрыв цепи",
+      "titleEn": "B61 · gate-selection position · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4240",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
+          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить заданный ряд и показание B61 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare requested gate and B61 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4241",
+      "expectedDescription": "B61, датчик выбора ряда: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B61 · положение механизма выбора ряда · замыкание на массу",
+      "titleEn": "B61 · gate-selection position · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4241",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
+          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить заданный ряд и показание B61 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare requested gate and B61 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4242",
+      "expectedDescription": "B61, датчик выбора ряда: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B61 · положение механизма выбора ряда · замыкание на плюс",
+      "titleEn": "B61 · gate-selection position · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4242",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
+          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить заданный ряд и показание B61 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare requested gate and B61 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4243",
+      "expectedDescription": "B61, датчик выбора ряда: функциональный сбой",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B61 · положение механизма выбора ряда · функциональный сбой",
+      "titleEn": "B61 · gate-selection position · functional fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4243",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
+          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить заданный ряд и показание B61. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare requested gate and B61 reading in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4244",
+      "expectedDescription": "B61, датчик выбора ряда: вне допустимого диапазона",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B61 · положение механизма выбора ряда · показание вне допустимого диапазона",
+      "titleEn": "B61 · gate-selection position · reading outside the accepted range",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4244",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
+          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить заданный ряд и показание B61. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare requested gate and B61 reading in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4340",
+      "expectedDescription": "B63, датчик диапазона: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B63 · положение диапазона Range · обрыв цепи",
+      "titleEn": "B63 · range-group position · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4340",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
+          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить выбранный диапазон и показание B63 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare selected range and B63 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4341",
+      "expectedDescription": "B63, датчик диапазона: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B63 · положение диапазона Range · замыкание на массу",
+      "titleEn": "B63 · range-group position · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4341",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
+          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить выбранный диапазон и показание B63 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare selected range and B63 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4342",
+      "expectedDescription": "B63, датчик диапазона: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B63 · положение диапазона Range · замыкание на плюс",
+      "titleEn": "B63 · range-group position · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4342",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
+          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить выбранный диапазон и показание B63 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare selected range and B63 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4343",
+      "expectedDescription": "B63, датчик диапазона: функциональный сбой",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B63 · положение диапазона Range · функциональный сбой",
+      "titleEn": "B63 · range-group position · functional fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4343",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
+          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить выбранный диапазон и показание B63. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare selected range and B63 reading in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4344",
+      "expectedDescription": "B63, датчик диапазона: вне допустимого диапазона",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B63 · положение диапазона Range · показание вне допустимого диапазона",
+      "titleEn": "B63 · range-group position · reading outside the accepted range",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4344",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
+          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить выбранный диапазон и показание B63. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare selected range and B63 reading in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4440",
+      "expectedDescription": "B2, датчик хода сцепления: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B2 · ход сцепления · обрыв цепи",
+      "titleEn": "B2 · clutch travel · circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4440",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
+          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить сопутствующие коды сцепления и показание B2 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare accompanying clutch codes and the B2 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4441",
+      "expectedDescription": "B2, датчик хода сцепления: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B2 · ход сцепления · замыкание на массу",
+      "titleEn": "B2 · clutch travel · short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4441",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
+          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить сопутствующие коды сцепления и показание B2 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare accompanying clutch codes and the B2 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4442",
+      "expectedDescription": "B2, датчик хода сцепления: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B2 · ход сцепления · замыкание на плюс",
+      "titleEn": "B2 · clutch travel · short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4442",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
+          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить сопутствующие коды сцепления и показание B2 в уже сохранённом отчёте.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare accompanying clutch codes and the B2 reading in the saved report before replacing components.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4443",
+      "expectedDescription": "B2, датчик хода сцепления: функциональный сбой",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B2 · ход сцепления · функциональный сбой",
+      "titleEn": "B2 · clutch travel · functional fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4443",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
+          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить сопутствующие коды сцепления и показание B2. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare accompanying clutch codes and the B2 reading in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4444",
+      "expectedDescription": "B2, датчик хода сцепления: вне допустимого диапазона",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B2 · ход сцепления · показание вне допустимого диапазона",
+      "titleEn": "B2 · clutch travel · reading outside the accepted range",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4444",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
+          "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
+          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
+          "checks": "В сохранённой записи сравнить сопутствующие коды сцепления и показание B2. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
+          "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
+          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
+          "checks": "Compare accompanying clutch codes and the B2 reading in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

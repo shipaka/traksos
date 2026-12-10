@@ -15,7 +15,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const {kind,make,model,year}=current;
   const [extra,setExtra]=useState({key:'',generation:'',variant:''});
   const resultHeading=useRef<HTMLHeadingElement>(null),groupFocus=useRef<HTMLSelectElement>(null),pendingFocus=useRef<'group'|'result'|null>(null);
-  const contextKey=JSON.stringify([kind,make,model,year]);
+  const contextKey=JSON.stringify([kind,make,model]);
   const generation=extra.key===contextKey?extra.generation:'',variant=extra.key===contextKey?extra.variant:'';
   const update=(next:TechScope)=>{if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
   const options=optionsFor?.(kind,make)??{makes:[],models:[]};
@@ -86,7 +86,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <label className="stack"><b>Год выпуска</b><input className="field" inputMode="numeric" maxLength={4} value={year} aria-invalid={!validYear} onChange={e=>update({...current,year:e.target.value})}/></label>
         <label className="stack"><b>Поколение (если известно)</b><input className="field" maxLength={120} value={generation} onChange={e=>setExtra({key:contextKey,generation:e.target.value,variant})}/></label>
         <label className="stack"><b>Вариант ЭБУ (если известен)</b><input className="field" maxLength={120} value={variant} onChange={e=>setExtra({key:contextKey,generation,variant:e.target.value})}/></label>
-        <p className="note">При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
+        <p className="note">При изменении года введённые поколение и вариант ЭБУ сохраняются; проверьте, относятся ли они к новому году. При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}
       {codeMode==='spn'&&!exactCode&&<p className="note">Введите SPN 0–524287 и FMI 0–31.</p>}
