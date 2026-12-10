@@ -79,6 +79,8 @@ export function approvedInnerSectionCopy(route:string[],title:string,mode:string
 export function ApprovedInnerHero({mode,route,title}:{mode:string;route:string[];title:string}){
   // Employee workspaces render their own compact header, not the generic illustrated hero.
   if(route[0]==='fleet-staff'||route[0]==='platform-staff')return null;
+  // Mini owns its page title and first action; the global cabinet navigation still applies.
+  if(route[0]==='mini-diagnostic')return null;
   // The actual case owns its vehicle heading and a context-aware list return.
   // Do not announce a second “Главная” heading above the opened insurance case.
   if(route[0]==='insurance'&&route[1]==='request'&&route[2])return null;
@@ -104,6 +106,7 @@ export function ApprovedInnerHero({mode,route,title}:{mode:string;route:string[]
   </header>;
 }
 export function ApprovedInnerRail({mode,route}:{mode:string;route:string[]}){
+  if(route[0]==='mini-diagnostic')return null;
   const role=roleFor(mode);
   const staff=mode==='admin'||mode==='moderator';
   const label=metaFor(route,'',mode).marker;
