@@ -1,4 +1,5 @@
 // Кабинет партнёра-страховщика: только назначенные администратором страховые заявки.
+import {inspectionRecordedTime} from './warrantyCourierQa20261210.ts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, patch, fmtTime, onEvent } from '../api.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
@@ -324,7 +325,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <span>{item.plate||'Госномер не указан'}</span>
         {item.vin&&<span>VIN: {item.vin}</span>}
         {item.customer_name&&<span>Клиент: {item.customer_name}</span>}
-        {item.comment&&<p>{item.comment}</p>}
+        {item.comment&&<p><b>Комментарий клиента:</b> {item.comment}</p>}
       </section>
       <div className="and20-inspection-stages" aria-label="Ход техосмотра">
         {inspectionStageLabels(item.status).map(step=>
@@ -359,7 +360,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       </section> : <section className="card">
         <strong>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
         {item.status==='completed'&&<p className="note">Официальная диагностическая карта оформляется отдельно уполномоченным оператором. Этот результат не является картой.</p>}
-        {item.staff_note&&<p>{item.staff_note}</p>}
+        {inspectionRecordedTime(item,fmtTime)&&<p className="note">{inspectionRecordedTime(item,fmtTime)}</p>}
+        {item.staff_note&&<p><b>Результат / причина оператора:</b> {item.staff_note}</p>}
       </section>}
     </main>;
   }

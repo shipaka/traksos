@@ -145,11 +145,11 @@ function OrderRoute({order,role}:{order:any;role:'client'|'performer'}) {
   return <div className="and19-order-route">
     <a href={href} className="and19-route-button"
       {...(openNewTab?{target:'_blank',rel:'noopener noreferrer'}:{})}
-      aria-label={external?'Открыть дорожную навигацию по адресу заявки':'Открыть расположение и маршрут в заявке'}>
-      <NavGlyph glyph="navigation"/>{role==='performer'?'Навигация':'Маршрут'}
+      aria-label={external?'Открыть дорожную навигацию по адресу заявки':'Открыть адрес в заявке; координаты не подтверждены'}>
+      <NavGlyph glyph="navigation"/>{external?(role==='performer'?'Навигация':'Маршрут'):'Адрес в заявке'}
     </a>
     <span className="and19-route-eta"><NavGlyph glyph="clock"/>
-      {Number.isFinite(eta)&&eta>0&&eta<1441
+      {!external&&<small>Маршрут не построен · </small>}{Number.isFinite(eta)&&eta>0&&eta<1441
         ? <span>ETA ≈ {Math.round(eta)} мин <small>расчёт при подборе</small></span>
         : <span>Время прибытия уточняется</span>}
     </span>
@@ -185,8 +185,8 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
             aria-label={'Открыть заявку №' + current.number}>
             <OrderTitle order={current} client />
           </a>
-          <a className="and19-row-link" href={'#/order/' + current.id}>
-            {current.status === 'searching' ? 'Открыть отклики' : 'Открыть текущую заявку'} ›
+          <a className="and19-row-link" style={{gridColumn:'1 / -1',width:'100%',boxSizing:'border-box'}} href={'#/order/' + current.id}>
+            {current.status === 'searching' ? 'Открыть отклики' : 'Открыть заявку'} ›
           </a>
           {current.service!=='consult' && <a className="and19-order-photo-link"
             href={current.vehicle_id ? '#/garage/' + current.vehicle_id : '#/order/' + current.id}
@@ -353,13 +353,9 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
           {nextStep.label}
         </button> : <a className="and19-stage-primary"
           href={'#/order/'+current.id+'/finance'}>
-          {current.status==='working'?'Оформить результат':'Проверить заявку'}
+          {current.status==='working'?'Оформить результат и расчёт':'Проверить заявку'}
         </a>}
-        {current.status==='working'
-          ? <a href={'#/order/'+current.id+'/finance'} className="and19-stage-complete">
-              <NavGlyph glyph="check"/>Завершить
-            </a>
-          : <span className="and19-stage-complete is-disabled" aria-disabled="true">
+        {current.status!=='working'&&<span className="and19-stage-complete is-disabled" aria-disabled="true">
               <NavGlyph glyph="check"/>Завершить
             </span>}
       </div>

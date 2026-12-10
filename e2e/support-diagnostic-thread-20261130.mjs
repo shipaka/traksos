@@ -34,6 +34,7 @@ const bundle=await build({
     });
     b.onLoad({filter:/./,namespace:'fixture'},a=>({loader:'jsx',resolveDir:process.cwd(),
       contents:a.path==='native'?'export const native={isApp:false};':a.path==='api'?`
+        export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
         export const getToken=()=>window.__mock.token;
         const request=(method,path,body)=>new Promise((resolve,reject)=>window.__mock.calls.push({method,path,body,token:getToken(),resolve,reject}));
         export const get=path=>path.endsWith('/diagnostic')?request('GET',path):Promise.resolve({

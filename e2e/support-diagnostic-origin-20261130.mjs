@@ -29,6 +29,7 @@ const bundle=await build({
     });
     b.onLoad({filter:/./,namespace:'fixture'},a=>({loader:'jsx',resolveDir:process.cwd(),
       contents:a.path==='native'?'export const native={isApp:false};':a.path==='api'?`
+        export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
         export const getToken=()=> 'synthetic-token';
         export const get=async path=>{
           window.mock.calls.push({method:'GET',path});
