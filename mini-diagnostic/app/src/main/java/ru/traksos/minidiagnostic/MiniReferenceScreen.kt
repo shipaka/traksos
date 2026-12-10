@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -87,7 +89,7 @@ internal fun <T> MiniReferenceFamilyPicker(options:List<T>,selected:T?,title:(T)
         if(filtered.isEmpty())MiniEmptyState("Не найдено","Уточните производителя или обозначение блока.")
         filtered.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{item->
             val active=selected==item
-            OutlinedCard(onClick={onSelect(item);choosing=false;query=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),
+            OutlinedCard(onClick={onSelect(item);choosing=false;query=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics { contentDescription=title(item) },
                 border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,
                     if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
