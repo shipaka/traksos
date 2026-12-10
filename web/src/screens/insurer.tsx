@@ -41,7 +41,7 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
     if(!enabled)return ()=>{serial.current++;};
     get<T>(path).then(data=>{
       if(serial.current!==request||scopeRef.current!==currentScope)return;
-      if(data==null || (path==='/api/insurer/finance'
+      if(data==null || (path.startsWith('/api/insurer/finance?')
           ? !(Array.isArray((data as any).entries)&&Array.isArray((data as any).totals))
           : path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?') ? !readQueueForPath(data,path)
           : path.startsWith('/api/insurer/inspections/') ? !(typeof data==='object' && (data as any).kind==='inspection' && (data as any).id===decodeURIComponent(path.split('/').at(-1)??'')) : !Array.isArray(data)))
@@ -95,6 +95,10 @@ export function InsurerChats() {
   const chats=data?.items??null;
   const count=data?(selected.view==='all'?data.active+data.history:selected.view==='active'?data.active:data.history):0;
   const pages=data?pageCount(count,data.pageSize):1;
+  const pageRef=useRef<HTMLSpanElement>(null);
+  const moveFocus=useRef(false);
+  useEffect(()=>{if(data&&moveFocus.current){moveFocus.current=false;pageRef.current?.focus();}},[data]);
+  const changePage=(page:number)=>{moveFocus.current=true;setSelection({...selected,page});};
   return <main className="and19-chats and19-workspace and20-insurer-chats">
     <h1>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
@@ -106,14 +110,14 @@ export function InsurerChats() {
           onClick={()=>setSelection({...selected,view,page:1})}>{label}</button>)}
     </div></>}
     {data&&<div className="row" aria-label="Страницы чатов">
-      <button type="button" className="btn ghost small" disabled={selected.page<=1} onClick={()=>setSelection({...selected,page:selected.page-1})}>Назад</button>
-      <span>Страница {selected.page} из {pages} · Всего: {count}</span>
-      <button type="button" className="btn ghost small" disabled={selected.page>=pages} onClick={()=>setSelection({...selected,page:selected.page+1})}>Далее</button>
-      {selected.page>pages&&<button type="button" className="btn ghost small" onClick={()=>setSelection({...selected,page:pages})}>К последней странице</button>}
+      <button type="button" className="btn ghost small" disabled={selected.page<=1} onClick={()=>changePage(selected.page-1)}>Назад</button>
+      <span role="status" tabIndex={-1} ref={pageRef}>Страница {selected.page} из {pages} · Всего: {count}</span>
+      <button type="button" className="btn ghost small" disabled={selected.page>=pages} onClick={()=>changePage(selected.page+1)}>Далее</button>
+      {selected.page>pages&&<button type="button" className="btn ghost small" onClick={()=>changePage(pages)}>К последней странице</button>}
     </div>}
     {!chats&&<div className="and19-panel" role={q.error?'alert':'status'}>{q.error
       ? <>Не удалось открыть переписку: {q.error}
-        <button type="button" className="btn ghost small" onClick={q.reload}>Повторить загрузку чатов</button></>
+        <button type="button" className="btn ghost small" onClick={()=>{moveFocus.current=true;q.reload();}}>Повторить загрузку чатов</button>{selected.page>1&&<div className="row"><span>Страница {selected.page}</span><button type="button" className="btn ghost small" onClick={()=>changePage(selected.page-1)}>На предыдущую страницу</button></div>}</>
       : allowed?'Загружаем назначенные дела…':'Страховые дела доступны назначенному страховому партнёру.'}</div>}
     {chats?.length===0&&<div className="and19-panel">{!selected.search&&selected.view==='all'&&count===0?'Назначенных страховых дел пока нет.':'По выбранным условиям дел нет.'}</div>}
     {q.loading&&chats&&<p className="note" role="status">Обновляем список чатов…</p>}
@@ -148,8 +152,12 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const currentDraft=draftScope===accessScope;
   const identityRef=useRef(accessScope);
   identityRef.current=accessScope;
-  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null}[];totals:{kind:string;accrued:string;paid:string;balance:string}[]}>(
-    '/api/insurer/finance',accessScope+':finance',canInspect,true);
+  const financeHeading=useRef<HTMLHeadingElement>(null);
+  const financeRetryFocus=useRef(false);
+  const [financePage,setFinancePage]=useState(1);
+  useEffect(()=>setFinancePage(1),[accessScope]);
+  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null;request_number?:string|null;case_accessible?:boolean}[];totals:{kind:string;accrued:string;paid:string;balance:string}[];page?:number;hasMore?:boolean}>(
+    '/api/insurer/finance?page='+financePage,accessScope+':finance:'+financePage,canInspect,true);
   // PostgreSQL monetary counters are text integers in kopecks. Avoid losing
   // precision or printing "NaN ₽" for missing/malformed backend totals.
   const money=(value:string|number|bigint|undefined|null)=>{
@@ -264,6 +272,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const inspectionCount=inspectionQueue?(inspectionView==='active'?inspectionQueue.active:inspectionQueue.history):0;
   const inspectionPages=inspectionQueue?pageCount(inspectionCount,inspectionQueue.pageSize):1;
   const financeData=finance.data;
+  useEffect(()=>{if(financeData&&financeRetryFocus.current){financeRetryFocus.current=false;financeHeading.current?.focus();}},[financeData]);
   const visible=rows??[];
   // A direct case read is independent of the current list window.
   if(inspectionId) {
@@ -400,7 +409,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           inspectionRows.length===0 ?
           <div className="empty">{inspectionSearch.trim()?'По выбранным условиям техосмотров нет':inspectionView==='history'?'История техосмотров пока пуста':'Активных техосмотров сейчас нет'}</div> :
           inspectionRows.map(r=><article className="card stack" key={r.id}>
-            <b>{r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
+            <b title={String(r.id)}>Техосмотр №{partnerCaseDisplayNumber(r)} · {r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
             {inspectionOnly&&<a className="btn" href={'#/inspections/'+encodeURIComponent(r.id)}>Открыть техосмотр и этапы →</a>}
             <span className="pill">{inspectionStatusLabel(r.status)}</span>
             {r.comment&&<p>{r.comment}</p>}{r.staff_note&&<p className="note">{r.staff_note}</p>}
@@ -422,15 +431,15 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <p className="sub">Подтверждённые финансовые проводки по двум направлениям. Заявки без начислений не считаются доходом.</p>
         {!financeData?<div className="empty" role={finance.error?'alert':'status'}>{finance.error
           ? <>Не удалось загрузить финансы: {finance.error}
-            <button type="button" className="btn ghost small" onClick={finance.reload}>Повторить загрузку финансов</button></>
+            <button type="button" className="btn ghost small" onClick={()=>{financeRetryFocus.current=true;finance.reload();}}>Повторить загрузку финансов</button></>
           : 'Загружаем финансовый реестр…'}</div>:<>
           <div className="cabinet-metrics">
             {(['insurance','inspection'] as const).map(kind=>{
               const total=financeData.totals.find(t=>t.kind===kind);
               return <div className="card tile" key={kind}>
                 <span className="label">{kind==='insurance'?'Страхование':'Техосмотры'}</span>
-                <b className="tile-value">{money(total?.balance??(financeData.entries.length===0&&financeData.totals.length===0?'0':undefined))}</b>
-                <small>{financeData.entries.length===0&&financeData.totals.length===0?'Операций пока нет':`Начислено: ${money(total?.accrued)} · Выплачено: ${money(total?.paid)}`}</small>
+                <b className="tile-value">{money(total?.balance??'0')}</b>
+                <small>{!total?'Операций пока нет':`Начислено: ${money(total?.accrued)} · Выплачено: ${money(total?.paid)}`}</small>
               </div>;
             })}
             <div className="card tile"><span className="label">Общий остаток</span>
@@ -439,12 +448,13 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
               <small>По всем подтверждённым проводкам</small>
             </div>
           </div>
-          <h2>История операций</h2>
+          <h2 ref={financeHeading} tabIndex={-1}>История операций</h2>
+          <div className="row" aria-label="Страницы финансов"><button className="btn ghost small" disabled={financePage===1} onClick={()=>{financeRetryFocus.current=true;setFinancePage(p=>p-1);}}>Назад</button><span role="status">Страница {financePage} · итог по всем операциям</span><button className="btn ghost small" disabled={!(financeData.hasMore??financeData.entries.length===200)} onClick={()=>{financeRetryFocus.current=true;setFinancePage(p=>p+1);}}>Далее</button></div>
           {financeData.entries.length===0?<div className="empty">Подтверждённых операций пока нет.</div>:
             financeData.entries.map(entry=><article className="card between" key={entry.id}>
               <div className="stack"><b>{entry.kind==='insurance'?'Страхование':'Техосмотр'} · {entry.entry_type==='accrual'?'Начисление':entry.entry_type==='payout'?'Выплата':'Корректировка'}</b>
                 <small>{fmtTime(entry.created_at)}</small>
-                 {entry.request_id&&<small>Дело №{partnerCaseDisplayNumber({id:entry.request_id})}</small>}
+                 {entry.request_id&&(entry.case_accessible===true&&((entry.kind==='insurance'&&canInsure)||(entry.kind==='inspection'&&canInspect))?<a href={(entry.kind==='insurance'?'#/insurance/request/':'#/inspections/')+encodeURIComponent(entry.request_id)}>Открыть дело №{partnerCaseDisplayNumber({number:entry.request_number,id:entry.request_id})}</a>:<small>Дело {entry.request_id} · подробности недоступны или назначение не подтверждено.</small>)}
                  {entry.note&&<small>{entry.note}</small>}</div>
               <b>{entry.entry_type==='accrual'?'+':'−'}{money(entry.amount_kopecks)}</b>
             </article>)}

@@ -20,8 +20,11 @@ export function AdminDiagnostics() {
   const [error, setError] = useState('');
   const [appliedKey,setAppliedKey]=useState('');
   const generation = useRef(0);
+  const resultRef=useRef<HTMLParagraphElement>(null);
+  const focusAfterRetry=useRef(false);
+  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone;
   const filters: DiagnosticFilters = {category,status,since,until,requestId};
-  const filterKey = JSON.stringify(filters);
+  const filterKey = JSON.stringify({...filters,requestId:requestId.trim()});
   const loaded = !!result && result.filterKey === filterKey && result.ownerId === me?.id;
   const rows = loaded && result ? result.rows : [];
   const changed=!!appliedKey&&appliedKey!==filterKey;
@@ -37,6 +40,7 @@ export function AdminDiagnostics() {
     return () => { generation.current++; };
   }, [me?.id]);
 
+  useEffect(()=>{if(loaded&&focusAfterRetry.current){focusAfterRetry.current=false;resultRef.current?.focus();}},[loaded]);
   const load = async () => {
     const ticket = ++generation.current;
     const ownerId = me?.id;
@@ -80,27 +84,27 @@ export function AdminDiagnostics() {
     <details className="card"><summary>Инциденты операций</summary><AdminOperationIncidents /></details>
     <p className="note">Ошибки входа и сервера. Без паролей, SMS-кодов и номеров телефонов. Хранение — 30 дней, затем автоматическая очистка при обращении к журналу или записи нового события.</p>
     <div className="grid2">
-      <label>Категория<select className="field" value={category} onChange={e => setCategory(e.target.value)}><option value="">Все</option><option value="http_server_error">Ошибка сервера</option><option value="auth_login_rejected">Отказ во входе</option></select></label>
+      <label>Категория<select className="field" value={category} onChange={e => setCategory(e.target.value)}><option value="">Все</option><option value="http_server_error">Ошибка сервера</option><option value="auth_login_rejected">Отказ во входе</option><option value="auth_sms_request_rejected">Отказ запроса SMS</option></select></label>
       <label>HTTP-код<input className="field" type="number" min="400" max="599" value={status} onChange={e => setStatus(e.target.value)} /></label>
-      <label>С<input className="field" type="datetime-local" value={since} onChange={e => setSince(e.target.value)} /></label>
-      <label>По<input className="field" type="datetime-local" value={until} onChange={e => setUntil(e.target.value)} /></label>
+      <label>С ({timezone})<input className="field" type="datetime-local" value={since} onChange={e => setSince(e.target.value)} /></label>
+      <label>По ({timezone})<input className="field" type="datetime-local" value={until} onChange={e => setUntil(e.target.value)} /></label>
     </div>
     <label>Код обращения<input className="field" value={requestId} onChange={e => setRequestId(e.target.value)} placeholder="UUID из сообщения об ошибке" /></label>
     <div className="row">
       <button type="button" className="btn" disabled={loading} onClick={() => void load()}>{loading?'Загружаем…':'Показать ошибки'}</button>
       <button type="button" className="btn ghost" disabled={!loaded || loading || !rows.length} onClick={download}>Скачать CSV</button>
     </div>
-    {visibleError && <div className="banner warn" role="alert">{visibleError} <button type="button" className="btn ghost small" disabled={loading} onClick={()=>void load()}>Повторить запрос</button></div>}
+    {visibleError && <div className="banner warn" role="alert">{visibleError} <button type="button" className="btn ghost small" disabled={loading} onClick={()=>{focusAfterRetry.current=true;void load();}}>Повторить запрос</button></div>}
     {!loaded && !loading && !visibleError && !changed && <p className="note">Выберите фильтры и нажмите «Показать ошибки».</p>}
     {changed&&<p className="note" role="status">Фильтры изменены. Обновите выдачу перед просмотром и выгрузкой.</p>}
-    {loaded && <p className="note" role="status">
-      Записей: {rows.length}. Показаны максимум 1000 последних подходящих записей.
+    {loaded && <p className="note" role="status" ref={resultRef} tabIndex={-1}>
+      Часовой пояс: {timezone}. Записей: {rows.length}. Показаны максимум 1000 последних подходящих записей.
       Сверено с сервером: {new Date(result!.fetchedAt).toLocaleString('ru-RU')}.
     </p>}
     {loaded && !rows.length && <p className="empty">Для выбранных фильтров событий нет.</p>}
     {rows.map((row,i) => <div className="card" key={row.request_id+'-'+row.occurred_at+'-'+i}>
       <b>{row.status} · {row.code}</b>
-      <span className="note">{new Date(row.occurred_at).toLocaleString('ru-RU')} · {row.category} · {row.method} {row.path}</span>
+      <span className="note">{new Date(row.occurred_at).toLocaleString('ru-RU')} · {({http_server_error:'Ошибка сервера',auth_login_rejected:'Отказ во входе',auth_sms_request_rejected:'Отказ запроса SMS'} as Record<string,string>)[row.category]??row.category} · {row.method} {row.path}</span>
       <small>Код обращения: {row.request_id}</small>
     </div>)}
   </section>;

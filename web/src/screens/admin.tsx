@@ -504,6 +504,7 @@ function VerifyCard({ u, onDone }: { u: any; onDone: () => void }) {
   const { busy, run } = useAction();
   const [reason, setReason] = useState('');
   const [reviewedFlags,setReviewedFlags]=useState('');
+  const [documentBusy,setDocumentBusy]=useState(false);
   const flagKey=JSON.stringify(u.flags);
   const flagsAcknowledged=!u.flags.length||reviewedFlags===flagKey;
   const allOk = u.docs.length > 0 && u.missing.length === 0 && u.docs.every((d: any) => d.status === 'approved');
@@ -520,12 +521,12 @@ function VerifyCard({ u, onDone }: { u: any; onDone: () => void }) {
       {u.flags.map((f: string) => <span key={f} className="pill bad" style={{ alignSelf: 'flex-start' }}>⚠ {f}</span>)}
       {!!u.flags.length&&<label className="row"><input type="checkbox" checked={flagsAcknowledged} onChange={e=>setReviewedFlags(e.target.checked?flagKey:'')}/> Я проверил указанные замечания</label>}
       {u.missing.length > 0 && <span className="err">Нет фото: {u.missing.join(', ')}</span>}
-      {u.docs.map((d: any) => <DocReview key={d.id} d={d} onDone={onDone} />)}
-      <input className="field" placeholder="Причина отказа — исполнитель её увидит" value={reason} onChange={(e) => setReason(e.target.value)} />
+      {u.docs.map((d: any) => <DocReview key={d.id} d={d} onDone={onDone} parentBusy={busy||documentBusy} setParentBusy={setDocumentBusy} />)}
+      <input className="field" placeholder="Причина отказа — исполнитель её увидит" maxLength={300} disabled={busy||documentBusy} value={reason} onChange={(e) => setReason(e.target.value)} />
       <div className="grid2">
-        <button className="btn bad" disabled={busy || reason.trim().length < 3} onClick={() =>
+        <button className="btn bad" disabled={busy || documentBusy || reason.trim().length < 3 || reason.trim().length>300} onClick={() =>
           run(() => post(`/api/admin/performers/${u.id}/verify`, { decision: 'rejected', note: reason.trim() }), 'Отказано').then((r) => r && onDone())}>Отказать</button>
-        <button className="btn good" disabled={busy || !allOk || !flagsAcknowledged} onClick={() =>
+        <button className="btn good" disabled={busy || documentBusy || !allOk || !flagsAcknowledged} onClick={() =>
           run(() => post(`/api/admin/performers/${u.id}/verify`, { decision: 'approved' }), 'Одобрен — может выходить на линию').then((r) => r && onDone())}>Одобрить</button>
       </div>
       {!allOk && <span className="note">«Одобрить» станет доступна, когда все фото приняты.</span>}
@@ -533,7 +534,7 @@ function VerifyCard({ u, onDone }: { u: any; onDone: () => void }) {
   );
 }
 
-function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
+function DocReview({ d, onDone, parentBusy, setParentBusy }: { d: any; onDone: () => void; parentBusy:boolean;setParentBusy:(value:boolean)=>void }) {
   const { busy, run } = useAction();
   const [src, setSrc] = useState<string | null>(null);
   const [big, setBig] = useState(false);
@@ -542,6 +543,11 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
   const [photoError,setPhotoError]=useState(false);
   const [photoReady,setPhotoReady]=useState(false);
   const [retryPhoto,setRetryPhoto]=useState(0);
+  const [uncertain,setUncertain]=useState(false);
+  const noteRef=useRef<HTMLInputElement>(null);
+  const retakeRef=useRef<HTMLButtonElement>(null);
+  const restoreFocus=useRef(false);
+  useEffect(()=>{if(retake)noteRef.current?.focus();else if(restoreFocus.current){restoreFocus.current=false;retakeRef.current?.focus();}},[retake]);
   useEffect(() => {
     let url: string | null = null;
     let active=true;
@@ -553,8 +559,15 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
     }).catch(()=>{if(active)setPhotoError(true);});
     return () => {active=false;controller.abort();if(url)URL.revokeObjectURL(url);};
   }, [d.id,retryPhoto]);
-  const review = (status: 'approved' | 'rejected') =>
-    run(() => post(`/api/admin/documents/${d.id}`, status === 'rejected' ? { status, note:note.trim() } : { status }), status === 'approved' ? 'Принято' : 'Попросили переснять').then((r) => r && onDone());
+  const review = async (status: 'approved' | 'rejected') => {
+    if(parentBusy||busy||uncertain)return;
+    setParentBusy(true);
+    try {
+      const r=await run(() => post(`/api/admin/documents/${d.id}`, status === 'rejected' ? { status, note:note.trim() } : { status }), status === 'approved' ? 'Принято' : 'Попросили переснять');
+      if(!r)setUncertain(true);
+      onDone();
+    } finally {setParentBusy(false);}
+  };
   return (
     <div className="stack" style={{ gap: 6, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
       <div className="between">
@@ -565,17 +578,19 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
       </div>
       {d.status==='rejected'&&d.note&&<span className="note">Причина: {d.note}</span>}
       {photoError?<div role="alert">Не удалось открыть документ. <button className="btn ghost small" onClick={()=>setRetryPhoto(n=>n+1)}>Повторить загрузку фото</button></div>:!photoReady&&<span role="status">Загружаем фото…</span>}
-      {src && !photoError && <img src={src} alt={d.name} onLoad={()=>setPhotoReady(true)} onError={()=>{setPhotoReady(false);setPhotoError(true);}} onClick={() => setBig(!big)} style={{ width: '100%', maxHeight: big ? 'none' : 180, objectFit: big ? 'contain' : 'cover', borderRadius: 10, cursor: 'zoom-in' }} />}
+      {src && !photoError && <img src={src} alt={d.name} onLoad={()=>setPhotoReady(true)} onError={()=>{setPhotoReady(false);setPhotoError(true);}} style={{ width: '100%', maxHeight: big ? 'none' : 180, objectFit: 'contain', borderRadius: 10, cursor: 'default' }} />}
+      {photoReady&&!photoError&&<button type="button" className="btn ghost small" aria-expanded={big} onClick={()=>setBig(!big)} onKeyDown={e=>{if(e.key==='Escape'&&big){e.preventDefault();setBig(false);}}}>{big?'Свернуть фото':'Открыть полное фото'}</button>}
+      {uncertain&&d.status==='pending'&&<div role="alert">Результат проверки не подтверждён. Сверьте состояние документа перед повторным решением. <button className="btn ghost small" onClick={()=>onDone()}>Перечитать очередь</button></div>}
       {d.status === 'pending' && (retake ? (
         <div className="compose">
-          <input className="field" placeholder="Что переснять: номер не читается…" value={note} onChange={(e) => setNote(e.target.value)} />
-          <button className="btn small" disabled={busy || note.trim().length < 3} onClick={() => review('rejected')}>Отправить</button>
-          <button className="btn ghost small" disabled={busy} onClick={()=>{setRetake(false);setNote('');}}>Отмена</button>
+          <input className="field" ref={noteRef} placeholder="Что переснять: номер не читается…" maxLength={300} disabled={parentBusy||busy||uncertain} value={note} onChange={(e) => setNote(e.target.value)} />
+          <button className="btn small" disabled={parentBusy||busy||uncertain||note.trim().length < 3||note.trim().length>300} onClick={() => review('rejected')}>Отправить</button>
+          <button className="btn ghost small" disabled={parentBusy||busy} onClick={()=>{restoreFocus.current=true;setRetake(false);setNote('');}}>Отмена</button>
         </div>
       ) : (
         <div className="grid2">
-          <button className="btn ghost small" onClick={() => setRetake(true)}>Переснять</button>
-          <button className="btn small" disabled={busy||!photoReady||photoError} onClick={() => review('approved')}>Принять</button>
+          <button className="btn ghost small" ref={retakeRef} disabled={parentBusy||busy||uncertain} onClick={() => setRetake(true)}>Переснять</button>
+          <button className="btn small" disabled={parentBusy||busy||uncertain||!photoReady||photoError||!big} onClick={() => review('approved')}>Принять</button>
         </div>
       ))}
     </div>
@@ -587,26 +602,29 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
 function Search() {
   const [q, setQ] = useState('');
   const [res, setRes] = useState<any>(null);
+  const [applied,setApplied]=useState('');
   const { busy, run } = useAction();
-  const find = async () => { const r = await run(() => get(`/api/admin/search?q=${encodeURIComponent(q)}`), null); if (r) setRes(r); };
+  const find = async () => {const term=q.trim(); if(term.length<2)return; setRes(null);setApplied(term);const r=await run(()=>get(`/api/admin/search?q=${encodeURIComponent(term)}`),null);if(r)setRes(r);};
+  const visible=res&&q.trim()===applied?res:null;
   return (
     <div className="stack">
       <form className="compose" onSubmit={(e) => { e.preventDefault(); find(); }}>
         <input className="field" autoFocus placeholder="Телефон, имя, компания, № заявки, госномер" value={q} onChange={(e) => setQ(e.target.value)} />
         <button className="btn small" disabled={busy || q.trim().length < 2}>Найти</button>
       </form>
-      {res && !res.users.length && !res.orders.length && <div className="empty">Ничего не нашлось</div>}
-      {res?.orders.map((o: any) => (
+      {res&&q.trim()!==applied&&<span role="status" className="note">Запрос изменён. Нажмите «Найти» для новой выдачи.</span>}
+      {visible && !visible.users.length && !visible.orders.length && <div className="empty">Ничего не нашлось</div>}
+      {visible?.orders.map((o: any) => (
         <a key={o.id} href={`#/order/${o.id}`} className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
           <b>Заявка №{o.number} · {SERVICES[o.service]?.name}</b><span className="note">{STATUS[o.status]?.name} · {fmtTime(o.created_at)}</span>
         </a>
       ))}
-      {res?.users.length > 0 && (
-        <div className="rows">{res.users.map((u: any) => (
+      {visible?.users.length > 0 && (
+        <div className="rows">{visible.users.map((u: any) => (
           <a key={u.id} href={`#/admin/user/${u.id}`} className="list-item">
             <div className="stack" style={{ gap: 2 }}>
               <b>{u.name ?? 'Без имени'}{u.company_name ? ` · ${u.company_name}` : ''}</b>
-              <span className="note">{fmtPhone(u.phone)} · {u.roles.join(', ')}{u.kind ? ` · проверка: ${u.verification}` : ''}</span>
+              <span className="note">{fmtPhone(u.phone)} · {u.roles.map((role:string)=>({client:'Клиент',driver:'Водитель',master:'Мастер',tow:'Эвакуатор',service:'Сервис / рембаза',insurer:'Страховой партнёр',inspection_operator:'Оператор техосмотра',moderator:'Модератор',admin:'Админ'} as Record<string,string>)[role]??role).join(', ')}{u.kind ? ` · проверка: ${u.verification}` : ''}</span>
             </div>
             {u.status === 'blocked' ? <span className="pill bad">Заблокирован</span> : <span className="note">→</span>}
           </a>

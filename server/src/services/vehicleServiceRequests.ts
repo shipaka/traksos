@@ -298,7 +298,7 @@ export class VehicleServiceRequests {
   async insurerQueue(user: AuthUser) {
     if (!user.roles?.includes('insurer')) throw forbidden('Нет доступа');
     return this.db.query(
-      `select r.id, r.kind, r.status, r.comment, r.staff_note, r.created_at, r.updated_at,
+      `select r.id, r.number::text as number, r.kind, r.status, r.comment, r.staff_note, r.created_at, r.updated_at,
               r.policy_expires_on, r.insurance_stage, v.brand, v.model, v.plate
        from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
        where r.kind='insurance' and r.assigned_to=$1
@@ -319,7 +319,7 @@ export class VehicleServiceRequests {
 
   async inspectionDetail(user:AuthUser,id:string) {
     if(!user.roles?.some(role=>['insurer','inspection_operator'].includes(role)))throw forbidden('Нет доступа');
-    const result=await this.db.one<Row>(`select r.id,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,
+    const result=await this.db.one<Row>(`select r.id,r.number::text as number,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,
       v.brand,v.model,v.plate from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
       join users u on u.id=r.assigned_to
       where r.id=$2 and r.kind='inspection' and r.assigned_to=$1
@@ -352,8 +352,8 @@ export class VehicleServiceRequests {
             from vehicle_service_request_events e where e.request_id=r.id),'[]'::json) else '[]'::json end as events,
           exists(select 1 from partner_finance_entries p where p.request_id=r.id and p.entry_type='accrual') as has_partner_accrual`
       : kind==='inspection'
-        ? `r.id,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,v.brand,v.model,v.plate`
-        : `r.id,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,
+        ? `r.id,r.number::text as number,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,v.brand,v.model,v.plate`
+        : `r.id,r.number::text as number,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,
           r.policy_expires_on,r.insurance_stage,v.brand,v.model,v.plate`;
     const result=await this.db.one<{allowed:boolean;active:number;history:number;action:number;working:number;completed:number;stages:Record<string,number>;items:Row[]}>(`
       with actor as (
@@ -375,6 +375,7 @@ export class VehicleServiceRequests {
             and (not $10::boolean or (r.status not in ('completed','rejected','cancelled') and
               (r.assigned_to is null or r.status in ('submitted','in_review','need_documents') or r.insurance_stage in ('received','selected'))))
             and ($4::text='' or r.id::text ilike '%'||$4||'%'
+              or r.number::text ilike '%'||$4||'%'
               or coalesce(v.plate,'') ilike '%'||$4||'%'
               or coalesce(v.brand,'') ilike '%'||$4||'%'
               or coalesce(v.model,'') ilike '%'||$4||'%'
@@ -448,7 +449,7 @@ export class VehicleServiceRequests {
     if (!user.roles?.some(role=>['insurer','inspection_operator'].includes(role))) throw forbidden('Нет доступа');
     // Only inspections assigned to this partner; insurance data never leaks into this workspace.
     return this.db.query(
-      `select r.id, r.kind, r.status, r.comment, r.staff_note, r.created_at, r.updated_at,
+      `select r.id, r.number::text as number, r.kind, r.status, r.comment, r.staff_note, r.created_at, r.updated_at,
               v.brand, v.model, v.plate
        from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
        where r.kind='inspection' and r.assigned_to=$1
