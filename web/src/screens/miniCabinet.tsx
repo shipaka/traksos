@@ -12,6 +12,9 @@ const time=(x:string|number)=>new Date(x).toLocaleString('ru-RU');
 export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [sub,setSub]=useState<Sub>(null),[subLoaded,setSubLoaded]=useState(false),[subBusy,setSubBusy]=useState(true),[subError,setSubError]=useState('');
   const [token,setToken]=useState(''),[rows,setRows]=useState<Report[]>([]),[next,setNext]=useState<Cursor|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+  const keyButton=useRef<HTMLButtonElement>(null),copyButton=useRef<HTMLButtonElement>(null),returnToKey=useRef(false);
+  const [copyStatus,setCopyStatus]=useState('');
+  useEffect(()=>{if(token&&!busy)copyButton.current?.focus();else if(!token&&returnToKey.current){returnToKey.current=false;keyButton.current?.focus();}},[token,busy]);
   const [vehicles,setVehicles]=useState<GarageVehicle[]>([]),[vehicleId,setVehicleId]=useState(initialVehicleId);
   const [trailers,setTrailers]=useState<Trailer[]>([]);
   const [garageBusy,setGarageBusy]=useState(true),[garageError,setGarageError]=useState(''),[garageConfirmed,setGarageConfirmed]=useState(false);
@@ -58,10 +61,10 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
     <button disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();void refreshGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и историю</button>
     <div className="card"><h2>Подписка</h2>{subBusy?<p role="status">Загружаем подписку…</p>:subError?<div role="alert">{subError} <button onClick={()=>void refreshSub()}>Повторить загрузку подписки</button></div>:subLoaded&& (sub?<><p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>
-      {sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
-        const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});
+      {sub.active&&<button ref={keyButton} disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
+        const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});if(!alive.current)return;setCopyStatus('');setToken(result.token);setSub({...sub,hasKey:true});
       });}}> {sub.hasKey?'Перевыпустить ключ':'Получить ключ'}</button>}</>:<p>Подписка ещё не оформлена. Обратитесь в TrakSOS.</p>)}
-      {token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
+      {token&&<div><p role="status">Ключ готов к использованию.</p><p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code></p><button ref={copyButton} type="button" onClick={async()=>{try{await navigator.clipboard.writeText(token);if(alive.current)setCopyStatus('Ключ скопирован.');}catch{if(alive.current)setCopyStatus('Не удалось скопировать. Выделите ключ вручную.');}}}>Скопировать ключ</button> <button type="button" onClick={()=>{returnToKey.current=true;setCopyStatus('');setToken('');}}>Скрыть</button><p role="status">{copyStatus}</p></div>}</div>
     <h2>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {garageError&&<div role="alert">{garageError} <button onClick={()=>void refreshGarage()}>Повторить загрузку гаража</button></div>}

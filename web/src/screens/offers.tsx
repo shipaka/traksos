@@ -130,8 +130,10 @@ export function OfferPage({ audience }: { audience: string }) {
 function OfferPageEdition({audience}:{audience:string}) {
   const [o, setO] = useState<any>(undefined);
   const title = documentTitles.get(audience) ?? 'Документ';
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<'content'|'network'|false>(false);
+  const headingRef=useRef<HTMLHeadingElement>(null);
   const [retry, setRetry] = useState(0);
+  useEffect(()=>{if(retry>0&&o&&!loadError)headingRef.current?.focus();},[o,loadError,retry]);
 
   useEffect(() => {
     let active = true;
@@ -143,14 +145,14 @@ function OfferPageEdition({audience}:{audience:string}) {
         // This endpoint intentionally returns JSON null for unpublished documents.
         if(value===null){setO(null);return;}
         if(!value||value.audience!==audience||typeof value.version!=='string'||!value.version.trim()||typeof value.body!=='string'||!value.body.trim()||!Number.isFinite(Date.parse(value.effective_at))) {
-          setLoadError(true);return;
+          setLoadError('content');return;
         }
         setO(value);
       })
       .catch(error => {
         if (!active) return;
         if (error instanceof ApiError && error.status === 404) setO(null);
-        else setLoadError(true);
+        else setLoadError('network');
       });
     return () => { active = false; };
   }, [audience, retry]);
@@ -162,7 +164,7 @@ function OfferPageEdition({audience}:{audience:string}) {
         <section className="offer-unpublished" role="alert">
           <h1>{title}</h1>
           <p>Не удалось загрузить документ</p>
-          <p>Сервер не ответил или произошла ошибка соединения. Это не означает, что документ не опубликован.</p>
+          <p>{loadError==='content'?'Сервер ответил, но не предоставил корректную редакцию.':'Не удалось получить ответ сервера.'} Это не означает, что документ не опубликован.</p>
           <button type="button" className="btn" onClick={() => setRetry(value => value + 1)}>Попробовать снова</button>
         </section>
       ) : o === undefined ? (
@@ -176,7 +178,9 @@ function OfferPageEdition({audience}:{audience:string}) {
         </section>
       ) : (
         <>
-          <div className="card offer-text">
+          <div className="card offer-text public-offer-document">
+            <h1 ref={headingRef} tabIndex={-1}>{title}</h1>
+            {retry>0&&<p role="status">Документ загружен.</p>}
             <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleDateString('ru-RU')}</span>
             <Markdown text={o.body ?? ''} />
           </div>
