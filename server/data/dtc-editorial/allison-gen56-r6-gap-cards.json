@@ -1,0 +1,1754 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "C1312",
+      "expectedDescription": "Запрос ретардера: низкий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Запрос ретардера: низкий сигнал.",
+      "titleEn": "Retarder request signal low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC C1312; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Запрос ретардера: низкий сигнал. Указатель R6: printed p.119 table 6–2.",
+          "checks": "При нарушении тормозной функции прекратить эксплуатацию. На зафиксированной машине сверить сохранённые статусы запроса и связанные ошибки. Не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Retarder request signal low. R6 pointer: printed p.119 table 6–2.",
+          "checks": "Stop operation if braking is impaired. With vehicle secured review recorded request states and related faults. Do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "C1313",
+      "expectedDescription": "Запрос ретардера: высокий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Запрос ретардера: высокий сигнал.",
+      "titleEn": "Retarder request signal high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC C1313; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Запрос ретардера: высокий сигнал. Указатель R6: printed p.119 table 6–2.",
+          "checks": "При нарушении тормозной функции прекратить эксплуатацию. На зафиксированной машине сверить сохранённые статусы запроса и связанные ошибки. Не обходить защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Retarder request signal high. R6 pointer: printed p.119 table 6–2.",
+          "checks": "Stop operation if braking is impaired. With vehicle secured review recorded request states and related faults. Do not bypass protections.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P060C",
+      "expectedDescription": "Сбой основного процессора.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Сбой основного процессора.",
+      "titleEn": "Main processor fault",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P060C; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Сбой основного процессора. Указатель R6: printed p.119 table 6–2.",
+          "checks": "Сохранить коды, конфигурацию и идентификаторы TCM; проверить питание, массы и связь по точной схеме до решения о замене блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Main processor fault. R6 pointer: printed p.119 table 6–2.",
+          "checks": "Save codes, configuration and TCM identifiers; check supply, grounds and communication using the exact diagram before considering replacement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0600",
+      "expectedDescription": "Нарушена связь SPI соленоидов.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Нарушена связь SPI соленоидов.",
+      "titleEn": "Solenoid SPI communication fault",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0600; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Нарушена связь SPI соленоидов. Указатель R6: printed p.119 table 6–2.",
+          "checks": "Сохранить коды, конфигурацию и идентификаторы TCM; проверить питание, массы и связь по точной схеме до решения о замене блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Solenoid SPI communication fault. R6 pointer: printed p.119 table 6–2.",
+          "checks": "Save codes, configuration and TCM identifiers; check supply, grounds and communication using the exact diagram before considering replacement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0603",
+      "expectedDescription": "Сбой сохраняемой памяти.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Сбой сохраняемой памяти.",
+      "titleEn": "Keep-alive memory fault",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0603; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Сбой сохраняемой памяти. Указатель R6: printed p.119 table 6–2.",
+          "checks": "Сохранить коды, конфигурацию и идентификаторы TCM; проверить питание, массы и связь по точной схеме до решения о замене блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Keep-alive memory fault. R6 pointer: printed p.119 table 6–2.",
+          "checks": "Save codes, configuration and TCM identifiers; check supply, grounds and communication using the exact diagram before considering replacement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0604",
+      "expectedDescription": "Сбой ОЗУ.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Сбой ОЗУ.",
+      "titleEn": "RAM fault",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0604; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Сбой ОЗУ. Указатель R6: printed p.120 table 6–2.",
+          "checks": "Сохранить коды, конфигурацию и идентификаторы TCM; проверить питание, массы и связь по точной схеме до решения о замене блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "RAM fault. R6 pointer: printed p.120 table 6–2.",
+          "checks": "Save codes, configuration and TCM identifiers; check supply, grounds and communication using the exact diagram before considering replacement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0607",
+      "expectedDescription": "Нарушение работы контроллера.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Нарушение работы контроллера.",
+      "titleEn": "Controller performance fault",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0607; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Нарушение работы контроллера. Указатель R6: printed p.120 table 6–2.",
+          "checks": "Сохранить коды, конфигурацию и идентификаторы TCM; проверить питание, массы и связь по точной схеме до решения о замене блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Controller performance fault. R6 pointer: printed p.120 table 6–2.",
+          "checks": "Save codes, configuration and TCM identifiers; check supply, grounds and communication using the exact diagram before considering replacement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0614",
+      "expectedDescription": "Несогласованность момента ECM/TCM.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Несогласованность момента ECM/TCM.",
+      "titleEn": "ECM/TCM torque mismatch",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0614; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Несогласованность момента ECM/TCM. Указатель R6: printed p.120 table 6–2.",
+          "checks": "Сравнить сохранённые ошибки ECM и TCM и доступные данные обмена. Проверить питание и соединения по точной схеме, не назначать сегмент CAN по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "ECM/TCM torque mismatch. R6 pointer: printed p.120 table 6–2.",
+          "checks": "Compare saved ECM and TCM faults and available communication data. Check supply and connections using the exact diagram; do not infer a CAN segment from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0642",
+      "expectedDescription": "Опорное питание датчиков A.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Опорное питание датчиков A.",
+      "titleEn": "Sensor reference supply A",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0642; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Опорное питание датчиков A. Указатель R6: printed p.120 table 6–2.",
+          "checks": "Сохранить коды и проверить питание, массы и доступные соединения по точной схеме конкретного TCM. Не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Sensor reference supply A. R6 pointer: printed p.120 table 6–2.",
+          "checks": "Save faults and verify supply, grounds and accessible connections using the exact TCM diagram. Do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0652",
+      "expectedDescription": "Опорное питание датчиков B.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Опорное питание датчиков B.",
+      "titleEn": "Sensor reference supply B",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0652; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Опорное питание датчиков B. Указатель R6: printed p.120 table 6–2.",
+          "checks": "Сохранить коды и проверить питание, массы и доступные соединения по точной схеме конкретного TCM. Не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Sensor reference supply B. R6 pointer: printed p.120 table 6–2.",
+          "checks": "Save faults and verify supply, grounds and accessible connections using the exact TCM diagram. Do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0658",
+      "expectedDescription": "HSD1: низкое напряжение.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "HSD1: низкое напряжение.",
+      "titleEn": "HSD1 voltage low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0658; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "HSD1: низкое напряжение. Указатель R6: printed p.120 table 6–2.",
+          "checks": "Сохранить коды и проверить питание, массы и доступные соединения по точной схеме конкретного TCM. Не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "HSD1 voltage low. R6 pointer: printed p.120 table 6–2.",
+          "checks": "Save faults and verify supply, grounds and accessible connections using the exact TCM diagram. Do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0659",
+      "expectedDescription": "HSD1: высокое напряжение.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "HSD1: высокое напряжение.",
+      "titleEn": "HSD1 voltage high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0659; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "HSD1: высокое напряжение. Указатель R6: printed p.120 table 6–2.",
+          "checks": "Сохранить коды и проверить питание, массы и доступные соединения по точной схеме конкретного TCM. Не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "HSD1 voltage high. R6 pointer: printed p.120 table 6–2.",
+          "checks": "Save faults and verify supply, grounds and accessible connections using the exact TCM diagram. Do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0702",
+      "expectedDescription": "Оборудование TCM не определено.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Оборудование TCM не определено.",
+      "titleEn": "TCM hardware unidentified",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0702; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Оборудование TCM не определено. Указатель R6: printed p.120 table 6–2.",
+          "checks": "Сохранить коды, конфигурацию и идентификаторы TCM; проверить питание, массы и связь по точной схеме до решения о замене блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "TCM hardware unidentified. R6 pointer: printed p.120 table 6–2.",
+          "checks": "Save codes, configuration and TCM identifiers; check supply, grounds and communication using the exact diagram before considering replacement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0703",
+      "expectedDescription": "Цепь выключателя тормоза.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Цепь выключателя тормоза.",
+      "titleEn": "Brake switch circuit",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0703; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Цепь выключателя тормоза. Указатель R6: printed p.120 table 6–2.",
+          "checks": "На неподвижной зафиксированной машине сверить сохранённый статус входа или селектора с фактическим положением. Не перемыкать цепи безопасности и не принуждать включение передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Brake switch circuit. R6 pointer: printed p.120 table 6–2.",
+          "checks": "With vehicle stationary and secured compare recorded input or selector state with actual position. Do not bridge safety circuits or force gear engagement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0708",
+      "expectedDescription": "Датчик диапазона: высокий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Датчик диапазона: высокий сигнал.",
+      "titleEn": "Range sensor signal high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0708; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Датчик диапазона: высокий сигнал. Указатель R6: printed p.121 table 6–2.",
+          "checks": "На неподвижной зафиксированной машине сверить сохранённый статус входа или селектора с фактическим положением. Не перемыкать цепи безопасности и не принуждать включение передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Range sensor signal high. R6 pointer: printed p.121 table 6–2.",
+          "checks": "With vehicle stationary and secured compare recorded input or selector state with actual position. Do not bridge safety circuits or force gear engagement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P070C",
+      "expectedDescription": "Уровень масла: низкий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Уровень масла: низкий сигнал.",
+      "titleEn": "Fluid level signal low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P070C; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Уровень масла: низкий сигнал. Указатель R6: printed p.121 table 6–2.",
+          "checks": "Сверить сохранённые данные уровня и температуры, проверить доступные признаки утечки. Уровень проверять только по процедуре для точной модели и условий; не открывать горячую систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Fluid level signal low. R6 pointer: printed p.121 table 6–2.",
+          "checks": "Review recorded level and temperature and inspect for accessible signs of leakage. Check level only using the exact model and conditions procedure; do not open a hot system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P070D",
+      "expectedDescription": "Уровень масла: высокий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Уровень масла: высокий сигнал.",
+      "titleEn": "Fluid level signal high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P070D; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Уровень масла: высокий сигнал. Указатель R6: printed p.121 table 6–2.",
+          "checks": "Сверить сохранённые данные уровня и температуры, проверить доступные признаки утечки. Уровень проверять только по процедуре для точной модели и условий; не открывать горячую систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Fluid level signal high. R6 pointer: printed p.121 table 6–2.",
+          "checks": "Review recorded level and temperature and inspect for accessible signs of leakage. Check level only using the exact model and conditions procedure; do not open a hot system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0715",
+      "expectedDescription": "Цепь датчика оборотов турбины.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Цепь датчика оборотов турбины.",
+      "titleEn": "Turbine speed sensor circuit",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0715; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Цепь датчика оборотов турбины. Указатель R6: printed p.121 table 6–2.",
+          "checks": "Сопоставить записанные обороты двигателя, турбины и выхода с другими параметрами; осмотреть доступные разъёмы по схеме. Не проводить дорожный тест при опасной неисправности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Turbine speed sensor circuit. R6 pointer: printed p.121 table 6–2.",
+          "checks": "Compare recorded engine, turbine and output speeds with related data; inspect accessible connectors using the diagram. Do not road-test an unsafe vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0717",
+      "expectedDescription": "Нет сигнала оборотов турбины.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Нет сигнала оборотов турбины.",
+      "titleEn": "Turbine speed signal missing",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0717; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Нет сигнала оборотов турбины. Указатель R6: printed p.121 table 6–2.",
+          "checks": "Сопоставить записанные обороты двигателя, турбины и выхода с другими параметрами; осмотреть доступные разъёмы по схеме. Не проводить дорожный тест при опасной неисправности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Turbine speed signal missing. R6 pointer: printed p.121 table 6–2.",
+          "checks": "Compare recorded engine, turbine and output speeds with related data; inspect accessible connectors using the diagram. Do not road-test an unsafe vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P071A",
+      "expectedDescription": "Вход нейтрали при остановке.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Вход нейтрали при остановке.",
+      "titleEn": "Neutral-at-stop input",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P071A; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Вход нейтрали при остановке. Указатель R6: printed p.121 table 6–2.",
+          "checks": "На неподвижной зафиксированной машине сверить сохранённый статус входа или селектора с фактическим положением. Не перемыкать цепи безопасности и не принуждать включение передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Neutral-at-stop input. R6 pointer: printed p.121 table 6–2.",
+          "checks": "With vehicle stationary and secured compare recorded input or selector state with actual position. Do not bridge safety circuits or force gear engagement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P071D",
+      "expectedDescription": "Неисправность универсального входа.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Неисправность универсального входа.",
+      "titleEn": "General-purpose input fault",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P071D; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Неисправность универсального входа. Указатель R6: printed p.121 table 6–2.",
+          "checks": "На неподвижной зафиксированной машине сверить сохранённый статус входа или селектора с фактическим положением. Не перемыкать цепи безопасности и не принуждать включение передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "General-purpose input fault. R6 pointer: printed p.121 table 6–2.",
+          "checks": "With vehicle stationary and secured compare recorded input or selector state with actual position. Do not bridge safety circuits or force gear engagement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0720",
+      "expectedDescription": "Цепь датчика выходных оборотов.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Цепь датчика выходных оборотов.",
+      "titleEn": "Output speed sensor circuit",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0720; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Цепь датчика выходных оборотов. Указатель R6: printed p.121 table 6–2.",
+          "checks": "Сопоставить записанные обороты двигателя, турбины и выхода с другими параметрами; осмотреть доступные разъёмы по схеме. Не проводить дорожный тест при опасной неисправности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Output speed sensor circuit. R6 pointer: printed p.121 table 6–2.",
+          "checks": "Compare recorded engine, turbine and output speeds with related data; inspect accessible connectors using the diagram. Do not road-test an unsafe vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0721",
+      "expectedDescription": "Недостоверные выходные обороты.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Недостоверные выходные обороты.",
+      "titleEn": "Implausible output speed",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0721; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Недостоверные выходные обороты. Указатель R6: printed p.121 table 6–2.",
+          "checks": "Сопоставить записанные обороты двигателя, турбины и выхода с другими параметрами; осмотреть доступные разъёмы по схеме. Не проводить дорожный тест при опасной неисправности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Implausible output speed. R6 pointer: printed p.121 table 6–2.",
+          "checks": "Compare recorded engine, turbine and output speeds with related data; inspect accessible connectors using the diagram. Do not road-test an unsafe vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0722",
+      "expectedDescription": "Нет сигнала выходных оборотов.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Нет сигнала выходных оборотов.",
+      "titleEn": "Output speed signal missing",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0722; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Нет сигнала выходных оборотов. Указатель R6: printed p.122 table 6–2.",
+          "checks": "Сопоставить записанные обороты двигателя, турбины и выхода с другими параметрами; осмотреть доступные разъёмы по схеме. Не проводить дорожный тест при опасной неисправности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Output speed signal missing. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Compare recorded engine, turbine and output speeds with related data; inspect accessible connectors using the diagram. Do not road-test an unsafe vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0725",
+      "expectedDescription": "Цепь датчика оборотов двигателя.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Цепь датчика оборотов двигателя.",
+      "titleEn": "Engine speed sensor circuit",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0725; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Цепь датчика оборотов двигателя. Указатель R6: printed p.122 table 6–2.",
+          "checks": "Сопоставить записанные обороты двигателя, турбины и выхода с другими параметрами; осмотреть доступные разъёмы по схеме. Не проводить дорожный тест при опасной неисправности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Engine speed sensor circuit. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Compare recorded engine, turbine and output speeds with related data; inspect accessible connectors using the diagram. Do not road-test an unsafe vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0726",
+      "expectedDescription": "Недостоверные обороты двигателя.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Недостоверные обороты двигателя.",
+      "titleEn": "Implausible engine speed",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0726; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Недостоверные обороты двигателя. Указатель R6: printed p.122 table 6–2.",
+          "checks": "Сопоставить записанные обороты двигателя, турбины и выхода с другими параметрами; осмотреть доступные разъёмы по схеме. Не проводить дорожный тест при опасной неисправности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Implausible engine speed. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Compare recorded engine, turbine and output speeds with related data; inspect accessible connectors using the diagram. Do not road-test an unsafe vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0727",
+      "expectedDescription": "Нет сигнала оборотов двигателя.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Нет сигнала оборотов двигателя.",
+      "titleEn": "Engine speed signal missing",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0727; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Нет сигнала оборотов двигателя. Указатель R6: printed p.122 table 6–2.",
+          "checks": "Сопоставить записанные обороты двигателя, турбины и выхода с другими параметрами; осмотреть доступные разъёмы по схеме. Не проводить дорожный тест при опасной неисправности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Engine speed signal missing. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Compare recorded engine, turbine and output speeds with related data; inspect accessible connectors using the diagram. Do not road-test an unsafe vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0729",
+      "expectedDescription": "Передаточное отношение 6-й передачи.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение 6-й передачи.",
+      "titleEn": "Sixth gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0729; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение 6-й передачи. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Sixth gear ratio. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0731",
+      "expectedDescription": "Передаточное отношение 1-й передачи.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение 1-й передачи.",
+      "titleEn": "First gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0731; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение 1-й передачи. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "First gear ratio. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0732",
+      "expectedDescription": "Передаточное отношение 2-й передачи.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение 2-й передачи.",
+      "titleEn": "Second gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0732; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение 2-й передачи. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Second gear ratio. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0733",
+      "expectedDescription": "Передаточное отношение 3-й передачи.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение 3-й передачи.",
+      "titleEn": "Third gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0733; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение 3-й передачи. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Third gear ratio. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0734",
+      "expectedDescription": "Передаточное отношение 4-й передачи.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение 4-й передачи.",
+      "titleEn": "Fourth gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0734; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение 4-й передачи. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Fourth gear ratio. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0735",
+      "expectedDescription": "Передаточное отношение 5-й передачи.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение 5-й передачи.",
+      "titleEn": "Fifth gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0735; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение 5-й передачи. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Fifth gear ratio. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0736",
+      "expectedDescription": "Передаточное отношение заднего хода.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение заднего хода.",
+      "titleEn": "Reverse gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0736; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение заднего хода. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Reverse gear ratio. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0741",
+      "expectedDescription": "Не включается блокировка гидротрансформатора.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Не включается блокировка гидротрансформатора.",
+      "titleEn": "Torque converter lockup does not engage",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0741; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Не включается блокировка гидротрансформатора. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Torque converter lockup does not engage. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0752",
+      "expectedDescription": "Соленоид 1 залип включённым.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Соленоид 1 залип включённым.",
+      "titleEn": "Solenoid 1 stuck on",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0752; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Соленоид 1 залип включённым. Указатель R6: printed p.122 table 6–2.",
+          "checks": "Сохранить ошибки и доступные статусы управления; на остывшем и обесточенном узле осмотреть доступные соединения. Не подавать питание на соленоид и не назначать сопротивление без точной схемы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Solenoid 1 stuck on. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Save faults and available control states; inspect accessible connections with assembly cool and isolated. Do not energize a solenoid or assign resistance without the exact diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P076F",
+      "expectedDescription": "Передаточное отношение 7-й передачи.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение 7-й передачи.",
+      "titleEn": "Seventh gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P076F; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение 7-й передачи. Указатель R6: printed p.122 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Seventh gear ratio. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0776",
+      "expectedDescription": "PCS2 залип выключенным.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "PCS2 залип выключенным.",
+      "titleEn": "PCS2 stuck off",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0776; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "PCS2 залип выключенным. Указатель R6: printed p.122 table 6–2.",
+          "checks": "Сохранить ошибки и доступные статусы управления; на остывшем и обесточенном узле осмотреть доступные соединения. Не подавать питание на соленоид и не назначать сопротивление без точной схемы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "PCS2 stuck off. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Save faults and available control states; inspect accessible connections with assembly cool and isolated. Do not energize a solenoid or assign resistance without the exact diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0777",
+      "expectedDescription": "PCS2 залип включённым.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "PCS2 залип включённым.",
+      "titleEn": "PCS2 stuck on",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0777; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "PCS2 залип включённым. Указатель R6: printed p.122 table 6–2.",
+          "checks": "Сохранить ошибки и доступные статусы управления; на остывшем и обесточенном узле осмотреть доступные соединения. Не подавать питание на соленоид и не назначать сопротивление без точной схемы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "PCS2 stuck on. R6 pointer: printed p.122 table 6–2.",
+          "checks": "Save faults and available control states; inspect accessible connections with assembly cool and isolated. Do not energize a solenoid or assign resistance without the exact diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P077F",
+      "expectedDescription": "Передаточное отношение задней 2.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Передаточное отношение задней 2.",
+      "titleEn": "Second reverse gear ratio",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P077F; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Передаточное отношение задней 2. Указатель R6: printed p.123 table 6–2.",
+          "checks": "При пробуксовке, потере тяги или неожиданном включении передачи прекратить эксплуатацию. Сопоставить сохранённые команды передачи и обороты; проверить признаки утечки. Не принуждать переключения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Second reverse gear ratio. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Stop operation if slipping, loss of drive or unexpected engagement occurs. Compare recorded gear commands and speeds and check for signs of leakage. Do not force shifts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P07CE",
+      "expectedDescription": "Не работает нейтраль при остановке.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Не работает нейтраль при остановке.",
+      "titleEn": "Neutral at stop inoperative",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P07CE; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Не работает нейтраль при остановке. Указатель R6: printed p.123 table 6–2.",
+          "checks": "На неподвижной зафиксированной машине сверить сохранённый статус входа или селектора с фактическим положением. Не перемыкать цепи безопасности и не принуждать включение передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Neutral at stop inoperative. R6 pointer: printed p.123 table 6–2.",
+          "checks": "With vehicle stationary and secured compare recorded input or selector state with actual position. Do not bridge safety circuits or force gear engagement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0796",
+      "expectedDescription": "PCS3 залип выключенным.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "PCS3 залип выключенным.",
+      "titleEn": "PCS3 stuck off",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0796; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "PCS3 залип выключенным. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сохранить ошибки и доступные статусы управления; на остывшем и обесточенном узле осмотреть доступные соединения. Не подавать питание на соленоид и не назначать сопротивление без точной схемы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "PCS3 stuck off. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Save faults and available control states; inspect accessible connections with assembly cool and isolated. Do not energize a solenoid or assign resistance without the exact diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0797",
+      "expectedDescription": "PCS3 залип включённым.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "PCS3 залип включённым.",
+      "titleEn": "PCS3 stuck on",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0797; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "PCS3 залип включённым. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сохранить ошибки и доступные статусы управления; на остывшем и обесточенном узле осмотреть доступные соединения. Не подавать питание на соленоид и не назначать сопротивление без точной схемы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "PCS3 stuck on. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Save faults and available control states; inspect accessible connections with assembly cool and isolated. Do not energize a solenoid or assign resistance without the exact diagram.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0842",
+      "expectedDescription": "Реле давления 1: низкий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Реле давления 1: низкий сигнал.",
+      "titleEn": "Pressure switch 1 signal low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0842; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Реле давления 1: низкий сигнал. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сопоставить сохранённый статус реле давления с условиями возникновения ошибки. Осмотреть доступные разъёмы; не вскрывать тракт под давлением и не назначать норму давления без точного руководства.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Pressure switch 1 signal low. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Compare recorded pressure switch status with fault conditions. Inspect accessible connectors; do not open pressurized lines or assign a pressure limit without the exact manual.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0843",
+      "expectedDescription": "Реле давления 1: высокий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Реле давления 1: высокий сигнал.",
+      "titleEn": "Pressure switch 1 signal high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0843; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Реле давления 1: высокий сигнал. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сопоставить сохранённый статус реле давления с условиями возникновения ошибки. Осмотреть доступные разъёмы; не вскрывать тракт под давлением и не назначать норму давления без точного руководства.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Pressure switch 1 signal high. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Compare recorded pressure switch status with fault conditions. Inspect accessible connectors; do not open pressurized lines or assign a pressure limit without the exact manual.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0847",
+      "expectedDescription": "Реле давления 2: низкий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Реле давления 2: низкий сигнал.",
+      "titleEn": "Pressure switch 2 signal low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0847; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Реле давления 2: низкий сигнал. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сопоставить сохранённый статус реле давления с условиями возникновения ошибки. Осмотреть доступные разъёмы; не вскрывать тракт под давлением и не назначать норму давления без точного руководства.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Pressure switch 2 signal low. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Compare recorded pressure switch status with fault conditions. Inspect accessible connectors; do not open pressurized lines or assign a pressure limit without the exact manual.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0848",
+      "expectedDescription": "Реле давления 2: высокий сигнал.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Реле давления 2: высокий сигнал.",
+      "titleEn": "Pressure switch 2 signal high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0848; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Реле давления 2: высокий сигнал. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сопоставить сохранённый статус реле давления с условиями возникновения ошибки. Осмотреть доступные разъёмы; не вскрывать тракт под давлением и не назначать норму давления без точного руководства.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Pressure switch 2 signal high. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Compare recorded pressure switch status with fault conditions. Inspect accessible connectors; do not open pressurized lines or assign a pressure limit without the exact manual.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P085D",
+      "expectedDescription": "Несогласованность направления с селектором 1.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Несогласованность направления с селектором 1.",
+      "titleEn": "Direction disagreement with selector 1",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P085D; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Несогласованность направления с селектором 1. Указатель R6: printed p.123 table 6–2.",
+          "checks": "На неподвижной зафиксированной машине сверить сохранённый статус входа или селектора с фактическим положением. Не перемыкать цепи безопасности и не принуждать включение передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Direction disagreement with selector 1. R6 pointer: printed p.123 table 6–2.",
+          "checks": "With vehicle stationary and secured compare recorded input or selector state with actual position. Do not bridge safety circuits or force gear engagement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P085E",
+      "expectedDescription": "Несогласованность направления с селектором 2.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Несогласованность направления с селектором 2.",
+      "titleEn": "Direction disagreement with selector 2",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P085E; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Несогласованность направления с селектором 2. Указатель R6: printed p.123 table 6–2.",
+          "checks": "На неподвижной зафиксированной машине сверить сохранённый статус входа или селектора с фактическим положением. Не перемыкать цепи безопасности и не принуждать включение передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "Direction disagreement with selector 2. R6 pointer: printed p.123 table 6–2.",
+          "checks": "With vehicle stationary and secured compare recorded input or selector state with actual position. Do not bridge safety circuits or force gear engagement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0880",
+      "expectedDescription": "Вход питания TCM.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Вход питания TCM.",
+      "titleEn": "TCM power input",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0880; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Вход питания TCM. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сохранить коды и проверить питание, массы и доступные соединения по точной схеме конкретного TCM. Не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "TCM power input. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Save faults and verify supply, grounds and accessible connections using the exact TCM diagram. Do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0881",
+      "expectedDescription": "Нестабильное питание TCM.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Нестабильное питание TCM.",
+      "titleEn": "TCM supply unstable",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0881; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Нестабильное питание TCM. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сохранить коды и проверить питание, массы и доступные соединения по точной схеме конкретного TCM. Не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "TCM supply unstable. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Save faults and verify supply, grounds and accessible connections using the exact TCM diagram. Do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0882",
+      "expectedDescription": "Питание TCM: низкое.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Питание TCM: низкое.",
+      "titleEn": "TCM supply low",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0882; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Питание TCM: низкое. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сохранить коды и проверить питание, массы и доступные соединения по точной схеме конкретного TCM. Не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "TCM supply low. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Save faults and verify supply, grounds and accessible connections using the exact TCM diagram. Do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "allison-3000-4000-gen5-6.json",
+      "protocol": "OEM",
+      "make": "ALLISON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "3000/4000 GEN 5/6",
+      "code": "P0883",
+      "expectedDescription": "Питание TCM: высокое.",
+      "sourceUrl": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "titleRu": "Питание TCM: высокое.",
+      "titleEn": "TCM supply high",
+      "editorial": {
+        "sourceLocator": "Table 6-2, DTC P0883; existing Mini editorial reference",
+        "ru": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; точная модель, конфигурация и применимость к автомобилю Hino не подтверждены.",
+          "meaning": "Питание TCM: высокое. Указатель R6: printed p.123 table 6–2.",
+          "checks": "Сохранить коды и проверить питание, массы и доступные соединения по точной схеме конкретного TCM. Не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Allison 3000/4000 Gen5/6 TCM; exact model, configuration and Hino fitment unconfirmed.",
+          "meaning": "TCM supply high. R6 pointer: printed p.123 table 6–2.",
+          "checks": "Save faults and verify supply, grounds and accessible connections using the exact TCM diagram. Do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
