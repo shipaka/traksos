@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {setup,ok} from './helpers.ts';
 import {PartnerFinance} from '../src/services/partnerFinance.ts';
 
 const admin={id:'admin',roles:['admin']} as any;
@@ -104,4 +105,24 @@ test('inspection-only finance access never includes insurance entries',async()=>
   assert.equal(queries.length,2);
   assert.ok(queries.every(q=>q.sql.includes("kind='inspection'")));
   assert.ok(queries.every(q=>q.params[0]==='operator'&&q.params[1]===false));
+});
+
+
+test('PG: ledger case number matches queue and detail; reassignment removes link but not own entry',{timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const adminUser=await t.login('+79990000001');const owner=await t.login('+79997809561');const agent=await t.login('+79997809562','insurer');const other=await t.login('+79997809563','insurer');
+  const v=ok(await t.api('POST','/api/vehicles',{brand:'MAN',model:'TGX',year:2019,plate:'А561АА178'},owner.token));
+  const row=await t.db.one<{id:string;number:string}>(`insert into vehicle_service_requests(owner_id,requested_by,vehicle_id,kind,assigned_to,status) values($1,$1,$2,'inspection',$3,'completed') returning id,number::text as number`,[owner.id,v.id,agent.id]);assert.ok(row);
+  await t.db.query(`insert into partner_finance_entries(partner_id,request_id,kind,amount_kopecks,entry_type,note,created_by) values($1,$2,'inspection',10000,'accrual','Fixture only',$3)`,[agent.id,row.id,adminUser.id]);
+  const read=async(path:string,token=agent.token)=>ok(await t.api('GET',path,undefined,token));
+  const queue=await read('/api/insurer/inspections/page?view=history');
+  const detail=await read('/api/insurer/inspections/'+row.id);
+  assert.equal(queue.items.find((x:any)=>x.id===row.id).number,row.number);assert.equal(detail.number,row.number);
+  let finance=await read('/api/insurer/finance');const entry=finance.entries.find((x:any)=>x.request_id===row.id);assert.equal(entry.request_number,row.number);assert.equal(entry.case_accessible,true);
+  await t.db.query('update vehicle_service_requests set assigned_to=$2 where id=$1',[row.id,other.id]);
+  finance=await read('/api/insurer/finance');const historical=finance.entries.find((x:any)=>x.request_id===row.id);assert.equal(historical.case_accessible,false);assert.equal(historical.request_number,null);assert.equal(historical.amount_kopecks,'10000');
+  assert.equal((await t.api('GET','/api/insurer/inspections/'+row.id,undefined,agent.token)).status,404);
+  assert.ok(!(await read('/api/insurer/finance',other.token)).entries.some((x:any)=>x.request_id===row.id));
+ }finally{await t.close();}
 });

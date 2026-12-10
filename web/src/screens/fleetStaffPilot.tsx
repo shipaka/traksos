@@ -241,7 +241,7 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
   const [documentStatus,setDocumentStatus]=useState('');
   const [bank,setBank]=useState('');
   const [applied,setApplied]=useState({number:'',document:'',bank:''});
-  const pageRef=useRef<HTMLHeadingElement>(null);
+  const pageRef=useRef<HTMLParagraphElement>(null);
   const focusPage=useRef(false);
   const p=endpoint(context.organizationId);
   const params=new URLSearchParams();
@@ -250,7 +250,7 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
   const query=params.toString();
   const read=useStaffRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(query?'?'+query:'')),context.membershipId+':'+query);
   useEffect(()=>{if(read.data&&focusPage.current){focusPage.current=false;pageRef.current?.focus();}},[read.data]);
-  return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3 ref={pageRef} tabIndex={-1}>Реестр счетов · страница {page}</h3>
+  return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3><p ref={pageRef} tabIndex={-1} role="status">Страница {page}</p>
     <form className="stack" onSubmit={e=>{e.preventDefault();focusPage.current=true;setAfter(null);setPage(1);setApplied({number:number.trim(),document:documentStatus,bank});}}>
       <label>Точный номер счёта<input className="field" value={number} maxLength={100} onChange={e=>setNumber(e.target.value)}/></label>
       <label>Статус документа<select className="field" value={documentStatus} onChange={e=>setDocumentStatus(e.target.value)}><option value="">Все</option>{Object.entries(documentLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>

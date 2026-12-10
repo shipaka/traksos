@@ -441,3 +441,15 @@ test('STO customer training distinguishes catalogue match and explicit booking s
   assert.match(stage.explanation,/предвыбор услуги не отправляет запись автоматически/);
   assert.match(stage.explanation,/ожидает подтверждения станции/);
 });
+
+
+test('partner finance lesson separates case access, payment and full ledger totals',()=>{
+ for(const role of ['insurer','inspection'] as const){
+  const scenario=allowedScenario(role,'partner-finance-case');assert.ok(scenario);
+  const source=JSON.stringify(scenario);
+  assert.match(source,/Внутренний номер не является номером полиса или диагностической карты/);
+  assert.match(source,/подробности дела недоступны/);
+  assert.match(source,/Итог по всем разрешённым операциям/);
+ }
+ assert.equal(allowedScenario('driver','partner-finance-case'),null);
+});
