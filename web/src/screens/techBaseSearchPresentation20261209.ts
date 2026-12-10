@@ -21,3 +21,26 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
  if(!filter&&!code.trim())return 'Введите точный код ошибки.';
  return '';
 }
+
+export function materialSearchText(s:string):string{
+ return s.toLowerCase().replace(/[‐‑‒–—−]/g,'-');
+}
+export function materialSearchMatches(query:string,d:{
+ title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
+}):boolean{
+ const needle=materialSearchText(query.trim());
+ return !needle||materialSearchText([d.title,d.system,d.source,d.vehicleMake,d.componentMake,...d.models].filter(Boolean).join(' ')).includes(needle);
+}
+export function dtcEmptyState(page:number,total:number,recordCount:number):'results'|'page_changed'|'no_codes'{
+ return recordCount>0?'results':page>1&&total>0?'page_changed':'no_codes';
+}
+export function dtcAssociationPrefix(filterVehicle:boolean,vehicleMatches:boolean,associationSystem:string,
+ group:{selected:boolean;system?:string|null}):string{
+ if(!filterVehicle)return '';
+ if(!vehicleMatches)return 'Другая применимость: ';
+ if(!group.selected)return 'Совпадает с условиями: ';
+ if(group.system===undefined)return 'Совпадает с моделью; выбранная группа недоступна: ';
+ return (associationSystem.trim()||null)===group.system
+   ? 'Совпадает с моделью и выбранной системой: '
+   : 'Совпадает с моделью; другая система: ';
+}

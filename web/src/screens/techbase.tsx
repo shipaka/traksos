@@ -1,3 +1,4 @@
+import {materialSearchMatches} from './techBaseSearchPresentation20261209.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
@@ -16,7 +17,6 @@ type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
 const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer:'Прицепы', component:'Узлы и агрегаты' };
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
-const materialSearchText=(s:string)=>s.toLowerCase().replace(/[‐‑‒–—−]/g,'-');
 const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
@@ -132,10 +132,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if (selectedModel && d.models.length && !d.models.some(m=>normalize(m)===normalize(selectedModel))) return false;
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
-    if (query) {
-      const words = materialSearchText(d.title+' '+d.system+' '+d.source+' '+d.models.join(' ')+' '+(d.componentMake||''));
-      if (!words.includes(materialSearchText(query.trim()))) return false;
-    }
+    if (!materialSearchMatches(query,d)) return false;
     return true;
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
