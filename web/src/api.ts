@@ -70,7 +70,7 @@ function assertSandboxOrigin() {
     throw new ApiError(403, 'sandbox_wrong_origin', 'Тестовые запросы не могут обращаться к другому серверу');
 }
 
-export async function api<T = any>(method: string, path: string, body?: unknown, options?: { idempotencyKey?: string; signal?: AbortSignal }): Promise<T> {
+export async function api<T = any>(method: string, path: string, body?: unknown, options?: { idempotencyKey?: string; signal?: AbortSignal; strictJson?: boolean }): Promise<T> {
   assertSandboxOrigin();
   const caller=options?.signal;
   if(caller?.aborted)throw new ApiError(409,'request_aborted','Запрос отменён');
@@ -79,6 +79,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   const requestToken = token;
   const requestEpoch = sessionEpoch;
   let r: Response, j: any;
+  let invalidJson=false;
   // The deadline includes both headers AND the complete response body.
   // A peer can send headers promptly and then stop transmitting JSON.
   const timeout = new AbortController();
@@ -99,6 +100,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
     catch (error) {
       if (timeout.signal.aborted || !(error instanceof SyntaxError)) throw error;
       j = null;
+      invalidJson=true;
     }
     if (timeout.signal.aborted) throw new Error('Response deadline exceeded');
   } catch {
@@ -131,6 +133,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
     location.hash = '#/login';
   }
   if (!r.ok) throw new ApiError(r.status, j?.error ?? 'error', j?.message ?? 'Ошибка', { ...(j?.data ?? {}), requestId: j?.requestId ?? r.headers.get('x-request-id') });
+  if(invalidJson&&options?.strictJson)throw new ApiError(502,'invalid_json','Некорректный формат ответа сервера');
   return j as T;
 }
 
