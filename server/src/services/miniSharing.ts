@@ -60,8 +60,8 @@ export function registerMiniSharing(r:Router,db:Db,enabled:()=>boolean){
     const vehicleId=c.query.has('vehicleId')?parse(z.string().uuid(),c.query.get('vehicleId')):null;
     const trailerId=c.query.has('trailerId')?parse(z.string().uuid(),c.query.get('trailerId')):null;
     if(vehicleId&&trailerId)throw bad('mini_filter');
-    const rows=await db.query<{id:string,shared_at:Date|string,summary:unknown,order_id:string}>(
-      `select s.id,s.shared_at,s.summary,s.order_id from mini_shared_reports s
+    const rows=await db.query<{id:string,shared_at:Date|string,cursor_at:string,summary:unknown,order_id:string}>(
+      `select s.id,s.shared_at,to_char(s.shared_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as cursor_at,s.summary,s.order_id from mini_shared_reports s
         join orders o on o.id::text=s.order_id and o.client_id::text=s.recipient_id
         where s.recipient_id=$1 and ($4::text is null or (s.vehicle_id=$4 and exists
           (select 1 from vehicles v where v.id::text=$4 and v.owner_id::text=$1)))
@@ -69,8 +69,9 @@ export function registerMiniSharing(r:Router,db:Db,enabled:()=>boolean){
           (select 1 from garage_trailers t where t.id=$5 and t.owner_id=$1)))
         and ($2::timestamptz is null or (s.shared_at,s.id)<($2::timestamptz,$3::uuid))
         order by s.shared_at desc,s.id desc limit 21`,[c.user.id,before,beforeId,vehicleId,trailerId]);
-    const items=rows.slice(0,20),last=items.at(-1);
-    return {items,next:rows.length>20&&last?{beforeAt:new Date(last.shared_at).toISOString(),beforeId:last.id}:null};
+    const page=rows.slice(0,20),last=page.at(-1);
+    const items=page.map(({cursor_at,...item})=>item);
+    return {items,next:rows.length>20&&last?{beforeAt:last.cursor_at,beforeId:last.id}:null};
   });
   r.delete('/api/me/mini-reports/:id/share',true,async(c:AuthedCtx)=>{
     const id=parse(z.string().uuid(),c.params.id);
