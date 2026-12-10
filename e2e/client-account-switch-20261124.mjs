@@ -12,6 +12,7 @@ const api=`
      path,user:window.__clientMock.user?.id,resolve,reject
    }));
  }
+ export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
  export async function api(method,path){
    if(method==='GET')return get(path);
    throw Error('No real write in UI regression: '+method+' '+path);
