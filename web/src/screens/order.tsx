@@ -101,7 +101,7 @@ function OrderForSession({id,initialTab,userId}:{
   const [closedDraft,setClosedDraft]=useState(false);
   useEffect(()=>{
     if(o.error){confirmDraft.current=newConfirmDraft();emergencyDraft.current=newEmergencyDraft();}
-    if(o.data&&o.data.status!=='awaiting_confirmation'){
+    if(o.data&&(o.data.status!=='awaiting_confirmation'||o.data.unilateralClosure?.status==='disputed')){
       if(confirmDraft.current.reasons.extras||confirmDraft.current.reasons.not_done||emergencyDraft.current.reason)setClosedDraft(true);
       confirmDraft.current=newConfirmDraft();emergencyDraft.current=newEmergencyDraft();
     }
@@ -922,7 +922,7 @@ function ConfirmAmount({ d, onDone,resume }: { d: any; onDone: () => void;resume
   const backFocus=useRef<ConfirmMode>(null);
   const [pending,setPending]=useState(resume.pending);
   const blocked=busy||pending;
-  const setMode=(next:ConfirmMode)=>{if(blocked)return;backFocus.current=mode;resume.mode=next;resume.focus=next==='extras'||next==='not_done';setModeLocal(next);};
+  const setMode=(next:ConfirmMode)=>{if(blocked||resume.pending)return;backFocus.current=mode;resume.mode=next;resume.focus=next==='extras'||next==='not_done';setModeLocal(next);};
   useEffect(()=>{if((mode==='extras'||mode==='not_done')&&resume.focus)field.current?.focus();else if(mode==='menu'){if(backFocus.current==='extras')extras.current?.focus();if(backFocus.current==='not_done')notDone.current?.focus();}},[mode]);
   const reason=mode==='extras'||mode==='not_done'?reasons[mode]:'';
   const setReason=(value:string)=>{if(mode==='extras'||mode==='not_done'){const next={...resume.reasons,[mode]:value};resume.reasons=next;setReasons(next);}};
@@ -930,24 +930,31 @@ function ConfirmAmount({ d, onDone,resume }: { d: any; onDone: () => void;resume
   // Баллы — по желанию: галочка и сколько списать (не больше половины сбора и остатка)
   const pmax: number = d.points?.max ?? 0;
   const [usePts, setUsePts] = useState(resume.usePts);
-  const [pts, setPts] = useState<number | null>(resume.pts??(pmax||null));
+  const [pts, setPts] = useState<number | null>(resume.pts===undefined?(pmax||null):resume.pts);
   const spend = appliedPoints(usePts,pts,pmax);
   const lock=useRef(false);
   const send = async(path:string,body:any,ok:string)=>{
     if(lock.current||resume.pending)return;
-    lock.current=true;resume.pending=true;setPending(true);
+    lock.current=true;resume.inFlight=true;resume.pending=true;setPending(true);
     try{const r=await run(()=>post(`/api/orders/${d.id}/${path}`,body),ok);
-      if(r){resume.pending=false;resume.mode=null;resume.reasons={extras:'',not_done:''};resume.focus=false;onDone();}
-      else {onDone();}
-    }finally{lock.current=false;}
+      if(r){resume.pending=false;resume.mode=null;resume.reasons={extras:'',not_done:''};resume.focus=false;}
+    }finally{lock.current=false;resume.inFlight=false;onDone();}
   };
-  const verify=()=>{resume.pending=false;setPending(false);onDone();};
+  const verify=async()=>{
+    if(resume.inFlight)return;
+    resume.inFlight=true;
+    try{
+      const latest=await get('/api/orders/'+encodeURIComponent(d.id));
+      if(latest?.id===d.id&&latest?.you==='client')resume.pending=false;
+    }catch{/* Keep the lock until a verified read succeeds. */}
+    finally{resume.inFlight=false;onDone();}
+  };
   return (
     <div className="card hi">
       <b>Предложено к согласованию: {rub(d.money.total)}</b>
       <span className="note">Разбивка — в карточке «Сумма» выше.</span>
       <span className="note">{d.service === 'tow' ? 'Выезд — по согласованной цене. Если эвакуация выполнена, можно оспорить дополнительные строки расчёта.' : 'Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана.'} {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'После подтверждения суммы оплатите эвакуаторщику.' : 'После подтверждения суммы оплатите мастеру.') : ''}</span>
-      {pending&&<div className="stack" role="status"><span>Результат действия проверяется. Не отправляйте взаимоисключающее решение.</span>{!busy&&<button type="button" className="btn ghost small" onClick={verify}>Обновить состояние заявки</button>}</div>}
+      {pending&&<div className="stack" role="status"><span>Результат действия проверяется. Не отправляйте взаимоисключающее решение.</span>{!busy&&!resume.inFlight&&<button type="button" className="btn ghost small" onClick={()=>void verify()}>Обновить состояние заявки</button>}</div>}
       {(mode === null||mode==='refuse') && pmax > 0 && (
         <div className="card flat" style={{ gap: 6 }}>
           <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={usePts} disabled={blocked} onChange={(e) => {resume.usePts=e.target.checked;setUsePts(e.target.checked);}} style={{ marginTop: 3 }} />
@@ -1052,13 +1059,20 @@ function EmergencyClientResponse({d,onDone,resume}:{d:any;onDone:()=>void;resume
   const [error,setError]=useState('');
   const answer=async(agree:boolean)=>{
     if(busy||resume.pending)return;
-    resume.pending=true;setPending(true);setBusy(true);setError('');
+    resume.pending=true;resume.inFlight=true;setPending(true);setBusy(true);setError('');
     try{
       if(agree)await post('/api/orders/'+d.id+'/confirm',{total:d.unilateralClosure.quoteTotal,points:0});
       else await post('/api/orders/'+d.id+'/emergency-dispute',{reason:reason.trim()});
-      resume.pending=false;resume.reason='';resume.open=false;resume.focus=false;onDone();
-    }catch(e:any){setError(e?.message||'Ответ не подтверждён. Сначала обновите заявку.');onDone();}
-    finally{setBusy(false);}
+      resume.pending=false;resume.reason='';resume.open=false;resume.focus=false;
+    }catch(e:any){setError(e?.message||'Ответ не подтверждён. Сначала обновите заявку.');}
+    finally{resume.inFlight=false;setBusy(false);onDone();}
+  };
+  const verify=async()=>{
+    if(resume.inFlight)return;
+    resume.inFlight=true;
+    try{const latest=await get('/api/orders/'+encodeURIComponent(d.id));if(latest?.id===d.id&&latest?.you==='client')resume.pending=false;}
+    catch{/* No verified read; keep action locked. */}
+    finally{resume.inFlight=false;onDone();}
   };
   const c=d.unilateralClosure;
   if(!c)return null;
@@ -1067,7 +1081,7 @@ function EmergencyClientResponse({d,onDone,resume}:{d:any;onDone:()=>void;resume
     <span className="note">Ваша заявка №{d.number}: исполнитель утверждает, что закончил работу. Причина: {c.note}</span>
     <div className="sum total"><span>Представлено на подтверждение</span><b>{rub(c.quoteTotal)}</b></div>
     <span className="note">Это заявленная сумма, а не подтверждение списания или выплаты. Вы можете вернуться к вопросу при восстановлении связи.</span>
-    {pending&&<div className="stack" role="status"><span>Проверяем результат ответа. Не отправляйте другое решение.</span>{!busy&&<button type="button" className="btn ghost small" onClick={()=>{resume.pending=false;setPending(false);onDone();}}>Обновить состояние заявки</button>}</div>}
+    {pending&&<div className="stack" role="status"><span>Проверяем результат ответа. Не отправляйте другое решение.</span>{!busy&&!resume.inFlight&&<button type="button" className="btn ghost small" onClick={()=>void verify()}>Обновить состояние заявки</button>}</div>}
     {c.status==='pending_client'&&d.you==='client'&&<>
       {!d.unilateralCanApprove&&<span className="note">
         Подтвердить окончательную сумму может только владелец автопарка.
@@ -1251,14 +1265,13 @@ function Review({ id, you }: { id: string; you: string }) {
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
   const [text, setText] = useState('');
-  const [sent, setSent] = useState(false);
-  const rv = useLoad(() => (you === 'admin' || you === 'candidate' ? Promise.resolve(null) : get(`/api/orders/${id}/reviews`)), [id, sent]);
+  const rv = useLoad(() => (you === 'admin' || you === 'candidate' ? Promise.resolve(null) : get(`/api/orders/${id}/reviews`)), [id]);
   const [contest, setContest] = useState(false);
   const [why, setWhy] = useState('');
   const [uncertain,setUncertain]=useState(false),[checking,setChecking]=useState(false);
   const contestField=useRef<HTMLTextAreaElement>(null),contestButton=useRef<HTMLButtonElement>(null),returnFocus=useRef(false);
   useEffect(()=>{if(contest)contestField.current?.focus();else if(returnFocus.current){returnFocus.current=false;contestButton.current?.focus();}},[contest]);
-  const checkReview=async()=>{setChecking(true);try{const fresh=await get(`/api/orders/${id}/reviews`);rv.setData(fresh);setUncertain(false);}catch{setUncertain(true);}finally{setChecking(false);}};
+  const checkReview=async()=>{setChecking(true);try{const fresh=await get(`/api/orders/${id}/reviews`);if(!fresh||typeof fresh!=='object'||!('mine' in fresh))throw new Error('Некорректный ответ');rv.setData(fresh);setUncertain(false);if(rv.error)await rv.reload();}catch{setUncertain(true);}finally{setChecking(false);}};
   if (you === 'admin' || you === 'candidate') return null;
   const all: string[] = pricing.data?.reviewTags?.[you === 'performer' ? 'aboutClient' : 'aboutPerformer'] ?? [];
   const w = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
@@ -1299,8 +1312,7 @@ function Review({ id, you }: { id: string; you: string }) {
       {rv.error&&<button className="btn ghost small" onClick={()=>void checkReview()} disabled={checking}>Повторить чтение отзыва</button>}
       <button className="btn" disabled={busy||checking||uncertain||!rv.data||!!rv.error||!stars} onClick={async () => {
         setUncertain(true);
-        const r = await run(() => post(`/api/orders/${id}/review`, { stars, tags, text: text || undefined }), 'Спасибо за отзыв');
-        if (r) setSent(true);
+        await run(() => post(`/api/orders/${id}/review`, { stars, tags, text: text || undefined }), 'Спасибо за отзыв');
         await checkReview();
       }}>Оставить отзыв</button>
     </div>
