@@ -124,6 +124,7 @@ const documentTitles = new Map([
  * A network/server failure is NOT proof a legal version is unpublished.
  */
 export function OfferPage({ audience }: { audience: string }) {
+  if(!documentTitles.has(audience))return <main className="public-offer-page"><section className="offer-unpublished" role="status"><h1>Неизвестный вид документа</h1><p>Проверьте адрес или выберите документ из каталога.</p><a href="#/offers">К офертам и документам</a></section></main>;
   return <OfferPageEdition key={audience} audience={audience}/>;
 }
 
