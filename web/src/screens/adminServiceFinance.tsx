@@ -6,6 +6,7 @@ import {parseAdminRubles} from '../adminFinanceKopecks20261124.ts';
 
 type Move = 'receipt' | 'refund';
 type Method = 'invoice' | 'online' | 'cash' | 'other';
+const methodNames:Record<string,string>={invoice:'Банковский перевод / счёт',online:'Онлайн-эквайринг',cash:'Наличные',other:'Другое подтверждённое поступление'};
 const paymentNames: Record<string,string> = {
   not_invoiced:'Нет счёта',
   legacy_not_verified:'Старый счёт: без сверки',
@@ -28,12 +29,19 @@ function BankMovements({id,close,reload}:{id:string;close:()=>void;reload:()=>vo
   const [amount,setAmount]=useState('');
   const [reference,setReference]=useState('');
   const [error,setError]=useState('');
+  const [uncertain,setUncertain]=useState(false);
+  const headingRef=useRef<HTMLElement>(null);
+  const retryFocus=useRef(false);
   useEffect(()=>{
-    setKind('receipt');setMethod('invoice');setAmount('');setReference('');setError('');
+    setKind('receipt');setMethod('invoice');setAmount('');setReference('');setError('');setUncertain(false);
   },[scope]);
   const kopecks=parseAdminRubles(amount);
+  const inv=d.data?.invoice;
+  const maxAmount=Number(kind==='receipt'?inv?.outstanding:Math.max(0,Number(inv?.received)-Number(inv?.refunded)));
+  const amountValid=kopecks!==null&&Number.isSafeInteger(maxAmount)&&kopecks>0&&kopecks<=maxAmount;
+  useEffect(()=>{if(d.data&&retryFocus.current){retryFocus.current=false;headingRef.current?.focus();}},[d.data]);
   async function save() {
-    if(busy||!admin||kopecks===null||reference.trim().length<4){
+    if(busy||uncertain||!admin||!amountValid||kopecks===null||reference.trim().length<4){
       setError('Укажите точную сумму до копейки и номер подтверждающего банковского документа.');
       return;
     }
@@ -47,20 +55,19 @@ function BankMovements({id,close,reload}:{id:string;close:()=>void;reload:()=>vo
     if(scopeRef.current!==startedAs)return;
     if(result){
       setAmount('');setReference('');d.reload();reload();
-    }else setError('Операция не подтверждена. Сверьте банковский журнал перед повторной записью.');
+    }else {setUncertain(true);setError('Операция не подтверждена. Сверьте банковский журнал и банковский документ; автоматического повтора нет.');d.reload();reload();}
   }
-  const inv=d.data?.invoice;
   const events=Array.isArray(d.data?.events)?d.data.events:null;
   const valid=inv&&events;
   return <div className="card stack">
-    <div className="between"><b>Ручная банковская сверка — счёт №{inv?.number??''}</b>
-      <button type="button" className="btn ghost small" onClick={close}>Закрыть</button></div>
+    <div className="between"><b ref={headingRef} tabIndex={-1}>Ручная банковская сверка — счёт №{inv?.number??''}</b>
+      <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if((amount||reference)&&!window.confirm('Закрыть сверку без сохранения введённых реквизитов?'))return;close();}}>Закрыть</button></div>
     <p className="note">Здесь фиксируется уже совершённая операция по реальному банковскому/кассовому документу. Кнопка ничего не списывает со счёта клиента и не отправляет банковский возврат.</p>
     {!valid ? <div className="stack" role={d.error||d.data?'alert':'status'}>
       <p>{d.error?'Не удалось загрузить банковскую сверку: '+d.error:
         d.data?'Сервер вернул неполный журнал — операции недоступны.':
         'Загружаем банковскую сверку…'}</p>
-      <button type="button" className="btn ghost small" onClick={d.reload}>
+      <button type="button" className="btn ghost small" onClick={()=>{retryFocus.current=true;d.reload();}}>
         Повторить загрузку сверки
       </button>
     </div> : <>
@@ -72,12 +79,12 @@ function BankMovements({id,close,reload}:{id:string;close:()=>void;reload:()=>vo
       {inv.paymentRequired && <>
         <div className="grid2">
           <label className="stack">Что подтверждаем
-            <select className="field" value={kind} onChange={e=>setKind(e.target.value as Move)}>
+            <select className="field" value={kind} disabled={busy||uncertain} onChange={e=>setKind(e.target.value as Move)}>
               <option value="receipt">Поступившая оплата</option><option value="refund">Уже исполненный возврат</option>
             </select>
           </label>
           <label className="stack">Способ
-            <select className="field" value={method} onChange={e=>setMethod(e.target.value as Method)}>
+            <select className="field" value={method} disabled={busy||uncertain} onChange={e=>setMethod(e.target.value as Method)}>
               <option value="invoice">Банковский перевод / счёт</option>
               <option value="online">Онлайн-эквайринг (сверен)</option>
               <option value="cash">Наличные (только сверка исторического кассового документа)</option>
@@ -86,24 +93,26 @@ function BankMovements({id,close,reload}:{id:string;close:()=>void;reload:()=>vo
           </label>
           <label className="stack">Сумма, ₽
             <input className="field" type="text" inputMode="decimal" maxLength={30}
-              value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Например, 10500" />
+              value={amount} disabled={busy||uncertain} onChange={e=>setAmount(e.target.value)} placeholder="Например, 10500" />
           </label>
           <label className="stack">Номер реальной банковской / кассовой операции
-            <input className="field" value={reference} maxLength={200} onChange={e=>setReference(e.target.value)}
+            <input className="field" value={reference} disabled={busy||uncertain} maxLength={200} onChange={e=>setReference(e.target.value)}
               placeholder="Номер транзакции / выписки / чека" />
           </label>
         </div>
         {error&&<div className="banner warn" role="alert">{error}</div>}
+        {amount&&kopecks!==null&&!amountValid&&<p role="alert" className="note">Сумма должна быть положительной и не превышать доступный остаток {rub(Number.isSafeInteger(maxAmount)?maxAmount:0)}.</p>}
+        {uncertain&&<p className="note" role="status">Повтор заблокирован в этой форме. Проверьте обновлённый журнал и банковскую выписку; при необходимости закройте и заново откройте сверку.</p>}
         {amount&&kopecks===null&&<p className="note" role="alert">Введите сумму в рублях с точностью до копейки, без экспонент и округления.</p>}
         <button className="btn" type="button"
-          disabled={busy||!admin||reference.trim().length<4||kopecks===null}
+          disabled={busy||uncertain||!admin||reference.trim().length<4||!amountValid}
           onClick={()=>void save()}>Записать {kind==='receipt'?'поступление':'исполненный возврат'}</button>
       </>}
       {!inv.paymentRequired && <span className="note">Исторический счёт не пересчитывается: новая схема платежей для него не применяется.</span>}
       <b>Журнал подтверждений</b>
       {events!.length===0?<span className="note">Подтверждённых операций пока нет.</span>:
         events!.map((x:any)=><div key={x.id} className="between">
-          <span>{x.kind==='receipt'?'Поступление':'Возврат'} · {x.method} · {x.reference}<small className="note"> · {new Date(x.created_at).toLocaleString('ru-RU')} · {x.verified_by}</small></span>
+          <span>{x.kind==='receipt'?'Поступление':'Возврат'} · {methodNames[x.method]??x.method} · {x.reference}<small className="note"> · {new Date(x.created_at).toLocaleString('ru-RU')} · {x.verified_by}</small></span>
           <b>{x.kind==='receipt'?'+':'−'}{rub(x.amount)}</b></div>)}
     </>}
   </div>;
@@ -121,8 +130,9 @@ export function AdminServiceFinance() {
   const [payoutRefs,setPayoutRefs]=useState<Record<string,string>>({});
   const [filter,setFilter]=useState<'all'|'awaiting'|'ready'|'disputed'|'recovery'>('all');
   const [actionError,setActionError]=useState('');
+  const [uncertainPayouts,setUncertainPayouts]=useState<Record<string,boolean>>({});
   useEffect(()=>{
-    setSelected(null);setPayoutRefs({});setFilter('all');setActionError('');
+    setSelected(null);setPayoutRefs({});setFilter('all');setActionError('');setUncertainPayouts({});
   },[scope]);
   const items:any[]=Array.isArray(d.data)?d.data:[];
   const shown=items.filter(x=>
@@ -130,7 +140,7 @@ export function AdminServiceFinance() {
     (filter==='ready'&&x.payoutReady)||(filter==='disputed'&&x.status==='disputed')||
     (filter==='recovery'&&x.recoveryNeeded));
   async function markPayout(id:string) {
-    if(!admin||busy)return;
+    if(!admin||busy||uncertainPayouts[id])return;
     const ref=payoutRefs[id]?.trim()??'';
     const invoice=items.find(item=>String(item.id)===id);
     if(!invoice?.payoutReady)return;
@@ -146,7 +156,7 @@ export function AdminServiceFinance() {
     if(scopeRef.current!==startedAs)return;
     if(out){
       setPayoutRefs(old=>({...old,[id]:''}));d.reload();
-    }else setActionError('Подтверждение выплаты не получено. Проверьте историю счёта перед повтором.');
+    }else {setUncertainPayouts(old=>({...old,[id]:true}));setActionError('Подтверждение выплаты не получено. Реестр перечитывается; проверьте историю счёта и банковский документ перед повтором.');d.reload();}
   }
   if(!admin)return <div className="card stack">
     <h3>Сверка оплаты и выплат СТО</h3>
@@ -154,7 +164,7 @@ export function AdminServiceFinance() {
   </div>;
   return <div className="stack">
     <h3>Сверка оплаты и выплат СТО</h3>
-    <p className="note">Два независимых сбора: клиентский 5% сверху и комиссия СТО 5% внутри суммы работ. Максимум по 5 000 ₽ с каждой стороны на счёт. Для старых счетов тариф и итог не меняются.</p>
+    <p className="note">Два независимых сбора: клиентский сверху и комиссия СТО внутри суммы работ. Ниже показаны сохранённые суммы каждого счёта; тариф и итог старых счетов не пересчитываются.</p>
     <p className="note">В этой версии регистрация поступлений и возвратов ведётся по фактической выписке вручную. Это не платёжный шлюз. Подтверждение работ клиентом ещё не означает поступление оплаты.</p>
     <div className="row">
       {([['all','Все'],['awaiting','Ожидают денег'],['ready','Можно выплатить'],['disputed','В споре'],['recovery','Нужна сверка']] as const)
@@ -193,12 +203,13 @@ export function AdminServiceFinance() {
             {selected===x.id?'Скрыть сверку':'Сверить оплату / возврат'}
           </button>
           {x.payoutReady && <>
+            {uncertainPayouts[x.id]&&<p role="status" className="note">Повтор в этой сессии заблокирован до ручной сверки.</p>}
             {x.payment_required && <label className="stack">Номер реально отправленного перевода СТО
-              <input className="field" maxLength={200} value={payoutRefs[x.id]??''}
+              <input className="field" maxLength={200} disabled={busy||!!uncertainPayouts[x.id]} value={payoutRefs[x.id]??''}
                 onChange={e=>setPayoutRefs(old=>({...old,[x.id]:e.target.value}))}
                 placeholder="Номер платёжного поручения / транзакции" />
             </label>}
-            <button type="button" className="btn small" disabled={busy||(x.payment_required&&(payoutRefs[x.id]??'').trim().length<4)}
+            <button type="button" className="btn small" disabled={busy||!!uncertainPayouts[x.id]||(x.payment_required&&(payoutRefs[x.id]??'').trim().length<4)}
               onClick={()=>markPayout(x.id)}>Отметить фактическую выплату СТО</button>
           </>}
         </div>
