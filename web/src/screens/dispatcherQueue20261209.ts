@@ -15,7 +15,7 @@ export function currentStageAt(o:QueueOrder):string|null{
     searching:o.dispatch_started_at??latestEventAt(o,['dispatch_started','retry','performer_dropped']),
     awaiting_owner:o.owner_approval_at??latestEventAt(o,['owner_approval_requested']),
     accepted:o.accepted_at??latestEventAt(o,['accepted']),
-    en_route:latestEventAt(o,['depart']),
+    en_route:o.en_route_at??latestEventAt(o,['depart']),
     arrived:o.arrived_at??latestEventAt(o,['arrive']),
     working:latestEventAt(o,['start_work']),
     awaiting_confirmation:latestEventAt(o,['amount_proposed','emergency_work_submitted']),
