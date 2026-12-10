@@ -22,16 +22,18 @@ const PHRASES = [
 const CONSULT_PHRASES = ['Ищем мастеров на связи', 'Сначала — тем, кто хорошо знает вашу марку', 'Мастера смотрят заявку'];
 const TOW_PHRASES = ['Ищем эвакуаторы рядом', 'Эвакуаторщики смотрят заявку', 'Считаем подачу: сборы + дорога'];
 
-type OfferReview = { id:string; name:string; price:number; hourPrice:number|null; etaMinutes:number };
+type OfferReview = { id:string; name:string; price:number; hourPrice:number|null; etaMinutes:number; prepay:string|null; weekendPct:number|null; nightPct:number|null; waitRate:number|null };
 function reviewOf(offer:any):OfferReview|null {
   if(!offer || offer.status!=='active'||typeof offer.id!=='string'||
     !Number.isSafeInteger(offer.price)||offer.price<0||!Number.isSafeInteger(offer.eta_minutes)||offer.eta_minutes<0||
     (offer.hour_price!=null&&(!Number.isSafeInteger(offer.hour_price)||offer.hour_price<0)))return null;
+  const extras=offer.extras??{};
+  if(['weekendPct','nightPct','waitRate'].some(k=>extras[k]!=null&&(!Number.isFinite(extras[k])||extras[k]<0))||(extras.prepay!=null&&typeof extras.prepay!=='string'))return null;
   return {id:offer.id,name:offer.name??'Исполнитель',price:offer.price,
-    hourPrice:offer.hour_price??null,etaMinutes:offer.eta_minutes};
+    hourPrice:offer.hour_price??null,etaMinutes:offer.eta_minutes,prepay:extras.prepay??null,weekendPct:extras.weekendPct??null,nightPct:extras.nightPct??null,waitRate:extras.waitRate??null};
 }
 const sameTerms=(a:OfferReview,b:OfferReview)=>
-  a.id===b.id&&a.price===b.price&&a.hourPrice===b.hourPrice&&a.etaMinutes===b.etaMinutes;
+  a.id===b.id&&a.price===b.price&&a.hourPrice===b.hourPrice&&a.etaMinutes===b.etaMinutes&&a.prepay===b.prepay&&a.weekendPct===b.weekendPct&&a.nightPct===b.nightPct&&a.waitRate===b.waitRate;
 
 type SearchProps = { d: any; onChosen: () => void };
 export function Search(props: SearchProps) {
@@ -270,6 +272,8 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
         {!isTow&&d.service!=='consult'&&<span className="note">{review.hourPrice==null
           ? 'Почасовая ставка в отклике не указана.'
           : 'Почасовая ставка: '+rub(review.hourPrice)+'/ч.'} Работы и запчасти согласуются отдельно.</span>}
+        {review.prepay==='always'&&<p className="note">Исполнитель берёт предоплату за работу.</p>}
+        {d.service!=='consult'&&<p className="note">Условия доплат: {review.weekendPct?`выходные +${review.weekendPct}% · `:''}{review.nightPct?`ночь +${review.nightPct}% · `:''}{review.waitRate?`ожидание ${rub(review.waitRate)}/ч`:!review.weekendPct&&!review.nightPct?'Доплаты в отклике не указаны.':''}</p>}
         {deadline&&left!==0&&<span className="note">Пока действует автоматический выбор по таймеру. Просмотр условий его не останавливает.</span>}
         {left===0&&<span role="alert">Время выбора по таймеру истекло. Проверяем состояние заявки.</span>}
         {reviewError&&<span className="banner warn" role="alert">{reviewError}</span>}
@@ -277,7 +281,7 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
           <button type="button" className="btn ghost small" onClick={()=>refreshRef.current()}>Обновить отклик</button>
         </div>:verifying?<span role="status">Проверяем актуальность отклика…</span>:!latest
           ?<span role="alert">Этот отклик больше недоступен. Вернитесь к списку.</span>
-          :!unchanged&&<div role="alert">Цена или время подачи изменились.
+          :!unchanged&&<div role="alert">Цена, время подачи или дополнительные условия изменились.
           <button type="button" className="btn ghost small" onClick={()=>{setReviewError('');setReview(latest);}}>Посмотреть обновлённые условия</button>
         </div>}
         <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(!choosingRef.current)setReview(null);}}>Назад к откликам</button>
