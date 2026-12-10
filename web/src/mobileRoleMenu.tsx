@@ -37,8 +37,9 @@ function MenuSection({title,caption,entries,icon,initiallyOpen=false}:{
  * All destinations are taken from the same role-filtered Shell navigation.
  * Do not create simulated sections, duplicate route logic, or expose other roles.
  */
-export function MobileRoleMenu({mode,quick,account,help,onLogout}:{
+export function MobileRoleMenu({mode,quick,account,help,onLogout,clientRole='client'}:{
   mode:string;
+  clientRole?:'client'|'owner'|'driver';
   quick:[string,string,string][];
   account:MenuLink[];
   help:MenuLink[];
@@ -52,7 +53,7 @@ export function MobileRoleMenu({mode,quick,account,help,onLogout}:{
   const groups=groupCabinetMenu(account,help,[...quick.map(([href])=>href),'/profile']);
   const entries=(links:MenuLink[])=>uniqueEntries(links,new Set());
   const roleTitle:{[key:string]:string}={
-    client:'Владелец / водитель',performer:'Выездной специалист',
+    client:clientRole==='driver'?'Водитель автопарка':clientRole==='owner'?'Владелец автопарка':'Личный кабинет',performer:'Выездной специалист',
     service:'СТО и рембаза',insurer:'Страховой партнёр',courier:'Курьер доставки',
     inspection:'Техосмотр',moderator:'Модератор',admin:'Администратор'
   };
