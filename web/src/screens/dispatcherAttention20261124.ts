@@ -3,7 +3,7 @@
 export type LiveOrderEvent = { type: string; at: string };
 export type LiveOrder = {
   id: string; number: number; service: string; status: string; is_sos: boolean;
-  created_at: string; accepted_at?: string | null; arrived_at?: string | null;
+  created_at: string; accepted_at?: string | null; en_route_at?:string|null; arrived_at?: string | null;
   dispatch_started_at?:string|null; owner_approval_at?:string|null; active_total?:number;
   case_root_id?: string | null; address?: string | null; zone?: string | null;
   client_name?: string | null; performer_name?: string | null; events: LiveOrderEvent[];
