@@ -427,6 +427,7 @@ export function createApp(d: Deps) {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
+      expectedEdo: z.object({edoOperator:z.string().max(50).nullable().optional(),edoId:z.string().max(100).nullable().optional()}).strict().optional(),
     }), c.body));
     return profileWithTemplateCapability(c);
   });
