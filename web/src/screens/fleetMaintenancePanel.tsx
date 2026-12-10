@@ -107,6 +107,10 @@ function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
   // Only dirty input is retained across the protected re-read. No stale server
   // snapshot survives it, and nothing is automatically replayed.
   const [draft,setDraft]=useState<Partial<Record<MaintenanceKind,DateDraft>>>({});
+  const heading=useRef<HTMLElement>(null),restoreFocus=useRef(false);
+  useEffect(()=>{if(!state.busy&&restoreFocus.current){restoreFocus.current=false;heading.current?.focus();}},[state.busy]);
+  const read=()=>{restoreFocus.current=true;state.reload();};
+  const save=(body:unknown)=>{restoreFocus.current=true;state.save(body);};
   useEffect(()=>{
     if(state.sessionEnded){setDraft({});return;}
     if(!state.data)return;
@@ -119,18 +123,18 @@ function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
     });
   },[state.data,state.sessionEnded]);
   return <div className="card stack">
-    <b>Плановое обслуживание</b>
+    <b ref={heading} tabIndex={-1}>Плановое обслуживание</b>
     <p className="note">Указывайте подтверждённые даты. Это не запись на обслуживание и не расчёт обязательного срока техосмотра.</p>
     {state.message&&<p role="status">{state.message}</p>}
     {state.readAt!==null&&<span className="note">Прочитано: {new Date(state.readAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})} МСК</span>}
-    {state.data&&!state.busy&&<button type="button" className="btn ghost small" onClick={state.reload}>Обновить сроки машины</button>}
+    {state.data&&!state.busy&&<button type="button" className="btn ghost small" onClick={read}>Обновить сроки машины</button>}
     {state.busy?<span role="status">Обновление данных…</span>:state.data?maintenanceKinds.map(kind=>{
       const current=state.data!.find(row=>row.kind===kind);
       return <DateEditor key={kind+':'+(current?.id??'none')} kind={kind} current={current}
         draft={draft[kind]}
         setDraft={value=>setDraft(old=>{const next={...old};if(value===undefined)delete next[kind];else next[kind]=value;return next;})}
-        onSave={state.save}/>;
-    }):!state.sessionEnded&&<button type="button" className="btn ghost small" onClick={state.reload}>Обновить данные</button>}
+        onSave={save}/>;
+    }):!state.sessionEnded&&<button type="button" className="btn ghost small" onClick={read}>Обновить данные</button>}
   </div>;
 }
 
