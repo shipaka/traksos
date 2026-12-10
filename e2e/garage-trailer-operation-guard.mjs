@@ -4,7 +4,8 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const endpoint='/api/me/mini-trailers';
 const stubs={
- '../api.ts':`export function api(method,path,body){return new Promise((resolve,reject)=>window.calls.push({method,path,body,resolve,reject}));}`,
+ '../api.ts':`export class ApiError extends Error { constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;} }
+export function api(method,path,body){return new Promise((resolve,reject)=>window.calls.push({method,path,body,resolve,reject}));}`,
  './miniTimeline.tsx':`export function TrailerTimeline(){return null;}`
 };
 const bundle=await build({stdin:{sourcefile:'garage-trailer-entry.tsx',loader:'tsx',resolveDir:process.cwd(),contents:`
