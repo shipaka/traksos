@@ -316,7 +316,10 @@ function ScheduleSectionForUser() {
   };
   return (
     <main className="performer-schedule stack">
-      <Back to="work/me" label="Профиль" />
+      <a className="note" href="#/work/me" style={{ textDecoration: 'none' }} onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        if (busy || (dirty && !window.confirm('Выйти в профиль без сохранения графика?'))) event.preventDefault();
+      }}>← Профиль</a>
       <div><h1>Распорядок</h1><div className="sub">По нему решаем, звонить ли вам. Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
       <VacationToggle />
       <button className="opt performer-schedule-enabled" disabled={busy} aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
