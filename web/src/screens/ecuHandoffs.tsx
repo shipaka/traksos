@@ -1,4 +1,4 @@
-import { useRef,useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
 import { get,post,put,rub,fmtTime } from '../api.ts';
 import { useAction,useMe,Loading,Back } from '../ui.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
@@ -70,8 +70,11 @@ function EcuStationWorkspaceInner(){
  const station=usePrivateRead<any>(()=>me?get('/api/ecu/station'):Promise.resolve(null),identity+':station');
  const [view,setView]=useState<'active'|'history'>('active');
  const [page,setPage]=useState(1);
+ const queueHeading=useRef<HTMLElement|null>(null);
+ const pageFocus=useRef(false);
  const inbox=usePrivateRead<{items:any[];hasMore:boolean}>(()=>me?get('/api/ecu/handoffs/page?view='+view+'&page='+page):Promise.resolve({items:[],hasMore:false}),
   identity+':inbox:'+view+':'+page,e=>e.type==='ecu_handoff');
+ useEffect(()=>{if(!inbox.loading&&pageFocus.current){pageFocus.current=false;queueHeading.current?.focus();}},[inbox.loading,page,view]);
  const [editAddress,setEditAddress]=useState(false);
  const [name,setName]=useState('');
  const [address,setAddress]=useState('');
@@ -79,8 +82,11 @@ function EcuStationWorkspaceInner(){
  const lock=useRef(false);
  const s=station.data?.station;
  const approved=!!s?.approved_at&&station.data?.profileVerification==='approved';
+ const loadedAddress=useRef(false);
+ useEffect(()=>{if(station.data&&!loadedAddress.current){loadedAddress.current=true;setName(s?.public_name??'');setAddress(s?.address??'');}},[station.data,s]);
+ const unchanged=!!s&&name.trim()===s.public_name&&address.trim()===s.address;
  const queue=<div className="card stack" aria-label="Очередь передач ЭБУ">
-   <div className="between"><b>Заключения для ЭБУ</b>
+   <div className="between"><b ref={node=>{queueHeading.current=node;}} tabIndex={-1}>Заключения для ЭБУ</b>
     <button className="btn ghost small" onClick={()=>inbox.reload()}>Обновить</button></div>
    <div className="grid2">
     <button type="button" className="seg" aria-pressed={view==='active'} onClick={()=>{setView('active');setPage(1);}}>В работе</button>
@@ -95,10 +101,10 @@ function EcuStationWorkspaceInner(){
       <span><b>{row.brand??'Грузовик'} {row.model??''} · после {SERVICES[row.service]?.name??row.service}</b>
        <small>{row.summary.slice(0,130)} · {row.state==='pending'?'Нужна цена диагностики':handoffState(row.state)}</small></span><span>›</span>
      </a>) : <span className="note">{view==='history'?'Закрытых передач пока нет.':approved?'Новых передач пока нет.':station.data?'Для новых передач нужна верификация профиля и адреса.':'Проверяем доступность новых передач.'}</span>}
-   {inbox.data&&(page>1||inbox.data.hasMore)&&<div className="between">
-    <button type="button" className="btn ghost small" disabled={page===1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
-    <span className="note">Страница {page}</span>
-    <button type="button" className="btn ghost small" disabled={!inbox.data.hasMore||page>=1000000} onClick={()=>setPage(p=>p+1)}>Дальше</button>
+   {(page>1||inbox.data?.hasMore)&&<div className="between">
+    <button type="button" className="btn ghost small" disabled={page===1} onClick={()=>{pageFocus.current=true;setPage(p=>Math.max(1,p-1));}}>Назад</button>
+    <span className="note" aria-live="polite">Страница {page}</span>
+    <button type="button" className="btn ghost small" disabled={!inbox.data?.hasMore||page>=1000000} onClick={()=>{pageFocus.current=true;setPage(p=>p+1);}}>Дальше</button>
    </div>}
   </div>;
  return <main className="work-live-dashboard stack">
@@ -115,20 +121,21 @@ function EcuStationWorkspaceInner(){
   </div> : <>
     <span className="note">{approved?'Профиль и адрес мастерской подтверждены':'Для новых передач нужны подтверждённые профиль и адрес мастерской.'}</span>
     {s && <span className="note">{s.public_name} · {s.address}</span>}
-    {approved&&<button type="button" className="btn ghost small" aria-expanded={editAddress} onClick={()=>setEditAddress(x=>!x)}>{editAddress?'Скрыть редактирование адреса':'Изменить адрес мастерской'}</button>}
+    {approved&&<button type="button" className="btn ghost small" aria-expanded={editAddress} onClick={()=>{if(!editAddress){setName(s?.public_name??'');setAddress(s?.address??'');}setEditAddress(x=>!x);}}>{editAddress?'Скрыть редактирование адреса':'Изменить адрес мастерской'}</button>}
     {(!approved||editAddress)&&<>
     <input className="field" placeholder="Публичное название мастерской" value={name}
-     maxLength={120} onChange={e=>setName(e.target.value)} />
+     maxLength={120} disabled={busy} onChange={e=>setName(e.target.value)} />
     <input className="field" placeholder="Адрес для приёма блоков ЭБУ (не домашний адрес)"
-     maxLength={300} value={address} onChange={e=>setAddress(e.target.value)}/>
-    <span className="note">Изменение адреса сбросит прежнее одобрение до повторной проверки.</span>
-    <button className="btn small" disabled={busy||lock.current||name.trim().length<3||address.trim().length<8}
+     maxLength={300} disabled={busy} value={address} onChange={e=>setAddress(e.target.value)}/>
+    <span className="note">Изменение названия или адреса сбросит прежнее одобрение до повторной проверки.{unchanged?' Изменений нет.':''}</span>
+    <button className="btn small" disabled={busy||lock.current||unchanged||station.loading||!!station.error||name.trim().length<3||address.trim().length<8}
      onClick={async()=>{
       if(lock.current)return;lock.current=true;
       try{
        const r=await run(()=>put('/api/ecu/station',{publicName:name,address}),
         'Адрес отправлен на проверку');
-       if(r){void station.reload();void inbox.reload();setName('');setAddress('');setEditAddress(false);}
+       if(r){setEditAddress(false);}
+       await Promise.all([station.reload(),inbox.reload()]);
       }finally{lock.current=false;}
      }}>Сохранить точку и отправить на проверку</button>
     </>}
@@ -154,6 +161,7 @@ function EcuHandoffPageInner({id}:{id:string}){
  const [quoteId,setQuoteId]=useState<string|null>(null);
  const [agreedTo,setAgreedTo]=useState<string|null>(null);
  const [message,setMessage]=useState('');
+ const [closeReason,setCloseReason]=useState('');
  const actionLock=useRef(false);
  const lockAction=async(fn:()=>Promise<any>,label:string,onSuccess:()=>void)=>{
   if(actionLock.current)return;
@@ -161,6 +169,7 @@ function EcuHandoffPageInner({id}:{id:string}){
   try{
    const result=await run(fn,label);
    if(result)onSuccess();
+   await details.reload();
   }finally{actionLock.current=false;}
  };
  const d=details.data;
@@ -170,6 +179,7 @@ function EcuHandoffPageInner({id}:{id:string}){
  // refreshing the list must never reuse consent for a changed amount.
  const confirmationKey=quote?quote.id+':'+quote.version+':'+quote.diagnosis_price:null;
  const agree=!!confirmationKey && agreedTo===confirmationKey;
+ const ownQuote=d?.actor==='candidate'?d.quotes?.[0]:null;
  const owner=d?.actor==='owner' && !me?.owner_id;
  const canChat=d?.state==='selected'&&['owner','driver','expert','admin'].includes(d?.actor);
  const selectedQuote=d?.selectedQuoteId?d.quotes?.find((q:any)=>q.id===d.selectedQuoteId):null;
@@ -225,41 +235,42 @@ function EcuHandoffPageInner({id}:{id:string}){
          </div>)}
    </div>}
    {d.actor==='candidate' && d.state==='pending' && <div className="card stack">
-    <b>Предложить цену первичной диагностики</b>
+    <b>{ownQuote?'Изменить предложение':'Предложить цену первичной диагностики'}</b>
+    {ownQuote&&<div className="stack" role="status"><b>Отправлено: {rub(ownQuote.diagnosis_price)} · версия {ownQuote.version}</b><span>{ownQuote.explanation}</span><button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setPriceRub(String(Number(ownQuote.diagnosis_price)/100));setExplanation(ownQuote.explanation);}}>Взять за основу</button></div>}
     <span className="note">Пока клиент не выбрал вас, VIN, личные контакты и чужие заключения закрыты. Укажите только стоимость диагностики, не полную цену ремонта.</span>
     <input className="field" inputMode="decimal" placeholder="Цена диагностики, ₽"
-     value={priceRub} onChange={e=>setPriceRub(e.target.value)}/>
-    <textarea className="field" rows={3} maxLength={1000} value={explanation}
+     value={priceRub} disabled={busy} onChange={e=>setPriceRub(e.target.value)}/>
+    <textarea className="field" rows={3} maxLength={1000} disabled={busy} value={explanation}
      placeholder="Что включено в диагностику и условия передачи блока"
      onChange={e=>setExplanation(e.target.value)}/>
     <button className="btn" disabled={busy||actionLock.current||price===null||explanation.trim().length<10}
      onClick={()=>void lockAction(()=>post('/api/ecu/handoffs/'+id+'/quote',
-       {diagnosisPrice:price,explanation}),'Предложение отправлено',()=>void details.reload())}>
-     Предложить диагностику</button>
+       {diagnosisPrice:price,explanation}),'Предложение отправлено',()=>{setPriceRub('');setExplanation('');})}>
+     {ownQuote?'Сохранить новую цену':'Предложить диагностику'}</button>
    </div>}
    {owner && d.state==='pending' && <div className="card stack">
     <b>Предложения стационарных специалистов</b>
     <span className="note">Цена диагностики относится только к ней. Ремонт и перепрошивка обсуждаются отдельным согласованием. Без оплаты и автосписаний.</span>
     {d.quotes?.length ? d.quotes.map((q:any)=><label key={q.id} className="opt">
-      <input type="radio" name="ecu-quote" checked={quoteId===q.id} onChange={()=>{
+      <input type="radio" name="ecu-quote" checked={quoteId===q.id} disabled={busy} onChange={()=>{
        setQuoteId(q.id);setAgreedTo(null);
       }}/>
       <b>{q.public_name} · {rub(q.diagnosis_price)}</b>
       <small>{q.address}</small><small>{q.explanation} · версия {q.version}</small>
      </label>) : <span className="note">Специалисты ещё не прислали цены.</span>}
     {quote && <>
-     <label className="agree"><input type="checkbox" checked={agree}
+     <label className="agree"><input type="checkbox" checked={agree} disabled={busy}
       onChange={e=>setAgreedTo(e.target.checked?confirmationKey:null)} />
       Я подтверждаю цену диагностики {rub(quote.diagnosis_price)} по версии {quote.version} и разрешаю выбранному специалисту увидеть VIN и технические заключения этой цепочки. Другие специалисты доступа не получат. Дополнительный ремонт отдельно.</label>
      <button className="btn" disabled={busy||actionLock.current||!agree||!quote}
       onClick={()=>void lockAction(()=>post('/api/ecu/handoffs/'+id+'/choose',
        {quoteId:quote.id,version:quote.version,price:quote.diagnosis_price,agree:true}),
        'Выбран специалист и подтверждена цена диагностики',
-       ()=>{setAgreedTo(null);setQuoteId(null);void details.reload();})}>
+       ()=>{setAgreedTo(null);setQuoteId(null);})}>
       Выбрать этого специалиста</button>
     </>}
    </div>}
-   {owner && d.state!=='closed' && <EcuClose id={id} onDone={()=>details.reload()} />}
+   {owner && d.state!=='closed' && <EcuClose id={id} reason={closeReason} setReason={setCloseReason} onDone={()=>details.reload()} />}
    {canReadNotes && <div className="card stack">
     <b>{d.state==='closed'?'Итог и история технической передачи':'Техническая переписка по выбранной передаче'}</b>
     {d.state==='closed'&&<span className="note">Передача закрыта. Новые сообщения недоступны.</span>}
@@ -267,26 +278,25 @@ function EcuHandoffPageInner({id}:{id:string}){
     {d.notes?.map((m:any)=><div key={m.id} className="stack">
      <b>{m.author_name}</b><span>{m.body}</span><small className="note">{fmtTime(m.created_at)}</small>
     </div>)}
-    {canChat&&<><textarea className="field" value={message} maxLength={1500}
+    {canChat&&<><textarea className="field" value={message} disabled={busy} maxLength={1500}
      placeholder="Информация о проверке, адрес и согласование передачи блока — без личных номеров"
      onChange={e=>setMessage(e.target.value)} />
     <button className="btn ghost small" disabled={busy||actionLock.current||message.trim().length<2}
      onClick={()=>void lockAction(()=>post('/api/ecu/handoffs/'+id+'/notes',{body:message}),
-       'Сообщение сохранено',()=>{setMessage('');void details.reload();})}>
+       'Сообщение сохранено',()=>{setMessage('');})}>
      Отправить сообщение</button></>}
    </div>}
   </>}
  </main>;
 }
 
-function EcuClose({id,onDone}:{id:string;onDone:()=>void}){
- const [reason,setReason]=useState('');
+function EcuClose({id,onDone,reason,setReason}:{id:string;onDone:()=>void;reason:string;setReason:(value:string)=>void}){
  const {busy,run}=useAction();
  const lock=useRef(false);
  return <div className="card stack">
   <b>Закрыть техническую передачу</b>
   <span className="note">Закрытие завершает только техническую передачу. Не меняет суммы, оплаты или статусы предыдущих заказов.</span>
-  <textarea className="field" rows={2} maxLength={1000} value={reason}
+  <textarea className="field" rows={2} maxLength={1000} disabled={busy} value={reason}
    onChange={e=>setReason(e.target.value)}
    placeholder="Чем закончилась диагностика или почему закрываете передачу"/>
   <button className="btn ghost small" disabled={busy||lock.current||reason.trim().length<10}
