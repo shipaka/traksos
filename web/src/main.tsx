@@ -768,7 +768,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
   const innerRole = mode === 'performer' && me?.performer?.kind === 'tow' ? 'tow' : mode;
   // Browser-only header must distinguish fleet owner and driver just as the approved dashboard does.
   const browserInnerRole = innerRole==='client'
-    ? (me?.owner_id||me?.roles.includes('driver')?'driver':me?.company_name?.trim()?'owner':'client') : innerRole;
+    ? (me?.owner_id||me?.roles.includes('driver')?'driver':'owner') : innerRole;
   const workspaceHref = mobileTabs[0]?.[0] || '/';
   const sectionPath = here.split('?')[0];
   const innerSection = !!me && native.isApp &&
