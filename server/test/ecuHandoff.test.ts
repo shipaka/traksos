@@ -86,6 +86,12 @@ test('ECU handoff: named original worker, no money, verified station, versioned 
   {decision:'approved'},admin.token));
  ok(await t.api('POST','/api/admin/ecu/stations/'+expert.id+'/verify',
   {approved:true},admin.token));
+ const approvedStation=ok(await t.api('GET','/api/ecu/station',undefined,expert.token)).station;
+ assert.ok(approvedStation.approved_at);
+ const noChange=ok(await t.api('PUT','/api/ecu/station',{
+  publicName:'Стенд ЭБУ Север',address:'Санкт-Петербург, улица Салова, 45'
+ },expert.token));
+ assert.equal(noChange.station.approved_at,approvedStation.approved_at,'unchanged address retains approval');
  const inbox=ok(await t.api('GET','/api/ecu/handoffs',undefined,expert.token));
  assert.equal(inbox.some((x:any)=>x.id===sent.id),true);
  const activePage=ok(await t.api('GET','/api/ecu/handoffs/page?view=active&page=1',undefined,expert.token));
@@ -117,6 +123,15 @@ test('ECU handoff: named original worker, no money, verified station, versioned 
   diagnosisPrice:250000,explanation:'Диагностика на стенде, проверка питания и связи ЭБУ'
  },expert.token));
  assert.equal(q1.version,1);
+ const replay=ok(await t.api('POST','/api/ecu/handoffs/'+sent.id+'/quote',{
+  diagnosisPrice:250000,explanation:'Диагностика на стенде, проверка питания и связи ЭБУ'
+ },expert.token));
+ assert.equal(replay.id,q1.id);
+ assert.equal(replay.version,1);
+ assert.equal((await t.db.one<{n:number}>(
+  "select count(*)::int as n from notifications where user_id=$1 and title='Специалист ЭБУ прислал цену диагностики' and data->>'handoffId'=$2",
+  [owner.id,sent.id]))?.n,1);
+
  const q2=ok(await t.api('POST','/api/ecu/handoffs/'+sent.id+'/quote',{
   diagnosisPrice:350000,explanation:'Диагностика на стенде с осциллографом и заключением'
  },expert.token));
