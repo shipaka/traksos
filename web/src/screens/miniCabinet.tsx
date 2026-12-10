@@ -1,4 +1,3 @@
-import './miniGarageFilter.css';
 import {useState,useEffect,useRef} from 'react';
 import {api,ApiError} from '../api.ts';
 import {ShareMiniReport,ReceivedMiniReports} from './miniReportSharing.tsx';
