@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
-import {catalogYearGroup,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {catalogYearGroup,catalogTextMatches,normalize,makeKey,isBrandOnlyMaterial,type TechScope} from './techBaseSearchPresentation20261209.ts';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
@@ -16,13 +16,6 @@ type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
 const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer:'Прицепы', component:'Узлы и агрегаты' };
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
-const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
-const MAKE_ALIASES:Record<string,string> = {
-  скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
-  мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',
-  ивеко:'iveco',камаз:'kamaz',маз:'maz',
-};
-const makeKey=(s:string)=>MAKE_ALIASES[normalize(s)]||normalize(s);
 function sourceAction(d:TechDoc) {
   if(/копи/i.test(d.source))return 'Открыть стороннюю копию';
   if(/вторич/i.test(d.source))return 'Открыть сторонний справочник';
@@ -43,6 +36,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [year,setYear] = useState('');
   const [view,setView] = useState<'materials'|'codes'>('materials');
   const [modelFocus,setModelFocus] = useState(0);
+  const [codeScopeRequest,setCodeScopeRequest]=useState(0);
+  const [manualNotice,setManualNotice]=useState('');
   const [system,setSystem] = useState('');
   const [documentType,setDocumentType] = useState('');
   const [query,setQuery] = useState('');
@@ -72,7 +67,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     setVehicleId(initialVehicleId);
     setVehicleError('');
     setMake(''); setModel(''); setYear(''); setSystem(''); setDocumentType('');
-    setKind(initialVehicleId?'truck':'all'); setQuery(''); setView('materials');
+    setKind(initialVehicleId?'truck':'all'); setQuery(''); setView('materials'); setManualNotice('');
   }, [me?.id, initialVehicleId]);
   useEffect(() => {
     if (isMaster) return;
@@ -116,23 +111,23 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if (selectedModel && d.models.length && !d.models.some(m=>normalize(m)===normalize(selectedModel))) return false;
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
-    if (query) {
-      const words = (d.title+' '+d.system+' '+d.source+' '+d.models.join(' ')+' '+(d.componentMake||'')).toLowerCase();
-      if (!words.includes(query.trim().toLowerCase())) return false;
-    }
+    if (!catalogTextMatches(query,d)) return false;
     return true;
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
   const docs=matchingScope.filter(d=>!system||d.system===system);
-  const knownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='confirmed');
-  const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
+  const brandOnly=docs.filter(d=>isBrandOnlyMaterial(selectedModel,d.models));
+  const modelDocs=docs.filter(d=>!isBrandOnlyMaterial(selectedModel,d.models));
+  const knownDocs=modelDocs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='confirmed');
+  const unknownDocs=modelDocs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
   const groups = [...new Set(knownDocs.map(d=>d.system))].sort().map(name => ({name,entries:knownDocs.filter(d=>d.system===name)}));
   if(unknownDocs.length)groups.push({name:'Год применимости не подтверждён',entries:unknownDocs});
-  const clearVehicle=()=>{setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
+  if(brandOnly.length)groups.push({name:'Общие материалы по марке — совместимость с моделью не подтверждена',entries:brandOnly});
+  const clearVehicle=()=>{setManualNotice('');setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
   const resetFilters=()=>{clearVehicle();setKind('all');setDocumentType('');setQuery('');};
   const dtcKind=kind==='component'?'component':kind==='trailer'?'trailer':'truck';
   const canSeeMaster = !!payload?.audiences.includes('master');
-  const updateCodeScope=(scope:TechScope)=>{setVehicleId('');setKind(scope.kind);setMake(scope.make);setModel(scope.model);setYear(scope.year);setSystem('');};
+  const updateCodeScope=(scope:TechScope)=>{if(chosen)setManualNotice('Переход из гаража в ручной поиск: проверьте изменённые параметры техники.');setVehicleId('');setKind(scope.kind);setMake(scope.make);setModel(scope.model);setYear(scope.year);setSystem('');};
   const codeOptions=(nextKind:TechScope['kind'],nextMake:string)=>{
     const matching=(payload?.documents??[]).filter(d=>d.kind===nextKind);
     return {makes:[...new Set(matching.map(d=>d.vehicleMake||d.componentMake||'').filter(Boolean))].sort(),models:[...new Set(matching.filter(d=>!nextMake||makeKey(d.vehicleMake||d.componentMake||'')===makeKey(nextMake)).flatMap(d=>d.models))].sort()};
@@ -180,6 +175,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
             {systems.map(s=><option key={s} value={s}>{s}</option>)}
           </select>
         </label>
+        {system&&!systems.includes(system)&&<p className="note" role="status">Эта система недоступна с текущими условиями. <button type="button" className="btn ghost small" onClick={()=>setSystem('')}>Снять фильтр системы</button></p>}
         <label className="stack"><b>Тип материала</b>
           <select className="field" value={documentType} onChange={e=>setDocumentType(e.target.value)}>
             <option value="">Любой тип документа</option>
@@ -187,13 +183,13 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           </select>
         </label>
         <label className="stack"><b>{kind==='component'?'Производитель агрегата':'Марка техники'}</b>
-          <input id="techbase-model-context" className="field" list="techbase-makes" value={selectedMake} disabled={!!chosen}
+          <input id="techbase-model-context" className="field" list="techbase-makes" value={chosen?chosen.brand:make} disabled={!!chosen}
             placeholder="Например, Scania или Скания" onChange={e=>{setMake(e.target.value);setModel('');setYear('');setSystem('');}} />
           <datalist id="techbase-makes">{makes.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
         <label className="stack"><b>Модель</b>
-          <input className="field" list="techbase-models" value={selectedModel} disabled={!!chosen}
-            placeholder="Модель или поколение" onChange={e=>{setModel(e.target.value);setSystem('');}} />
+          <input className="field" list="techbase-models" value={chosen?chosen.model||'':model} disabled={!!chosen}
+            placeholder="Модель или поколение" onChange={e=>{if(normalize(model)!==normalize(e.target.value))setYear('');setModel(e.target.value);setSystem('');}} />
           <datalist id="techbase-models">{models.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
         <label className="stack"><b>Год выпуска</b>
@@ -208,7 +204,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <div className="row" style={{flexWrap:'wrap',gap:8}}>
         <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Отдельные агрегаты</button>}
-        {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>setView('codes')}>Коды для выбранной техники</button>}
+        {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>{setCodeScopeRequest(n=>n+1);setView('codes');}}>Коды для выбранной техники</button>}
       </div>
       {kind==='component'&&<p className="note">Это самостоятельный справочник агрегатов. Проверяйте маркировку установленного блока; совместимость с машиной не установлена.</p>}
       {chosen && <div className="techbase-context">Выбрано из гаража: {chosen.brand} {chosen.model||''} {chosen.year||''}.
@@ -222,11 +218,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     </div>}
     {!payload && !error && <div className="card" role="status">Загружаем каталог производителя…</div>}
     {payload && <div className="stack">
-      <div className="between"><h2>Материалы</h2><span className="pill">{docs.length} найдено</span></div>
+      <div className="between"><h2>Материалы</h2><span className="pill">{selectedModel?`${modelDocs.length} по модели · ${brandOnly.length} общих`:docs.length+' найдено'}</span></div>
+      {selectedModel&&!modelDocs.length&&brandOnly.length>0&&<p className="note" role="status">По выбранной модели материалов не найдено. Ниже только общие справочные материалы марки.</p>}
       {selectedYear&&unknownDocs.length>0&&<p className="note">По указанному году: {knownDocs.length} с указанным диапазоном · {unknownDocs.length} с неполным или неизвестным диапазоном. Применимость последних нужно проверить отдельно.</p>}
       {docs.length===0 && <div className="card stack">
         <p>Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.</p>
-        {system&&<button type="button" className="btn ghost small" onClick={()=>setSystem('')}>Снять фильтр системы</button>}
+        {system&&systems.includes(system)&&<button type="button" className="btn ghost small" onClick={()=>setSystem('')}>Снять фильтр системы</button>}
         <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить все фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
@@ -240,6 +237,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
         <p className="techbase-warning">{d.warning}</p>
+        {d.reviewedOn&&/^\d{4}-\d{2}-\d{2}$/.test(d.reviewedOn)&&<span className="note">Источник проверен: {d.reviewedOn.split('-').reverse().join('.')}</span>}
         <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer">{sourceAction(d)} ↗</a></div>
       </article>)}
         </div>
@@ -247,9 +245,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     </div>}
     </div>
     <div hidden={view!=='codes'}>
+      {manualNotice&&<p role="status" className="note">{manualNotice}</p>}
       {payload?.audiences.includes(audience) ? <TechBaseDtc key={JSON.stringify([me?.id,audience])}
         audience={audience} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
-        scope={{kind:dtcKind,make:selectedMake,model:selectedModel,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :
+        scopeRequest={codeScopeRequest} scope={{kind:dtcKind,make:chosen?chosen.brand:make,model:chosen?chosen.model||'':model,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :
         error?<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>Повторить загрузку каталога</button></div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
     </div>
     <div className="techbase-footer-note">В этом разделе пока представлены справочные материалы и ссылки на источники, в том числе сторонние. TrakSOS не хранит копии без разрешения и не подтверждает применимость автоматически. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clearTechScope,catalogYearGroup,exactSpnFmi,techSearchHint} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
+import {clearTechScope,catalogYearGroup,exactSpnFmi,techSearchHint,catalogTextMatches,changeTechModel,isBrandOnlyMaterial} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
 import {parseDiagnosticRows} from '../../web/src/screens/adminDiagnosticsFilters20261124.ts';
 test('changing vehicle kind clears incompatible scope',()=>{
  const scope={kind:'truck' as const,make:'Scania',model:'R450',year:'2011'};
@@ -28,4 +28,21 @@ test('malformed journal rows cannot be displayed or exported',()=>{
  assert.deepEqual(parseDiagnosticRows({rows:[entry]}),[entry]);
  assert.throws(()=>parseDiagnosticRows({rows:[{...entry,occurred_at:'invalid'}]}));
  assert.throws(()=>parseDiagnosticRows({rows:[{...entry,status:'429'}]}));
+});
+
+test('material search uses make aliases, warnings and publication IDs without asserting fitment',()=>{
+ const doc={title:'WABCO EBS TP15143',system:'EBS',source:'OEM',models:['R450'],vehicleMake:'Scania',componentMake:null,warning:'Для североамериканской версии'};
+ for(const q of ['Скания','Scania','TP 15143','TP15143','североамериканской','  '])assert.equal(catalogTextMatches(q,doc),true,q);
+ assert.equal(catalogTextMatches('Volvo',doc),false);
+ assert.equal(catalogTextMatches('XT',doc),false);
+ assert.equal(isBrandOnlyMaterial('XT',[]),true);
+ assert.equal(isBrandOnlyMaterial('XT',['R450']),false);
+ assert.equal(isBrandOnlyMaterial('',[]),false);
+});
+test('changing model clears old year and returning to model does not restore it',()=>{
+ const scope={kind:'truck' as const,make:'Scania',model:'R450',year:'2022'};
+ assert.equal(changeTechModel(scope,'R450 ').year,'2022');
+ const next=changeTechModel(scope,'XT');assert.equal(next.year,'');
+ assert.equal(changeTechModel(next,'R450').year,'');
+ assert.equal(exactSpnFmi('110','100'),'');assert.equal(exactSpnFmi('1234567','10'),'');
 });
