@@ -332,7 +332,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
             <a key={b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item">
               <div className="stack" style={{ gap: 2 }}>
                 <b>{carName(b.vehicle)} · {b.vehicle?.plate ?? 'без номера'}</b>
-                <span className="note">{b.client?.name} · {b.needName} · {b.status === 'expected' ? `ожидаем ${fmtDay(b.whenDay)}${b.acceptTime ? ` к ${b.acceptTime}` : ''}` : b.daysInRepair ? `в ремонте ${b.daysInRepair} дн.` : ''}</span>
+                <span className="note">{b.client?.name} · {b.needName} · {b.status === 'expected' ? `ожидаем ${fmtDay(b.whenDay)}${stoClockLabel(b.acceptTime,b.acceptTimeInvalid)?` · ${stoClockLabel(b.acceptTime,b.acceptTimeInvalid)}`:''}` : b.daysInRepair ? `в ремонте ${b.daysInRepair} дн.` : ''}</span>
                 {b.stillHereDue && <span className="note" style={{ color: 'var(--warn)' }}>Отметьте: машина ещё у вас?</span>}
               </div>
               <span className={`pill ${TONE[b.status]}`}>{b.statusName}</span>
@@ -517,7 +517,7 @@ function BaseCarPanel({ id }: { id: string }) {
         <dl className="kv">
           <dt>Приехал</dt><dd>{d.needName}{d.comment ? ` — «${d.comment}»` : ''}</dd>
           <dt>Как</dt><dd>{d.arrival === 'tow' ? 'На эвакуаторе' : 'Своим ходом'}</dd>
-          <dt>{d.status === 'expected' ? 'Ожидаем' : 'Записан'}</dt><dd>{fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime}` : ''}</dd>
+          <dt>{d.status === 'expected' ? 'Ожидаем' : 'Записан'}</dt><dd>{fmtDay(d.whenDay)}{stoClockLabel(d.acceptTime||d.whenTime,d.acceptTimeInvalid||(!d.acceptTime&&d.whenTimeInvalid))?` · ${stoClockLabel(d.acceptTime||d.whenTime,d.acceptTimeInvalid||(!d.acceptTime&&d.whenTimeInvalid))}`:''}</dd>
           {d.arrivedAt && <><dt>В ремонте с</dt><dd>{fmtTime(d.arrivedAt)} · {d.daysInRepair} дн.</dd></>}
           <dt>Клиент</dt><dd>{d.client?.name}</dd>
         </dl>
@@ -1283,7 +1283,7 @@ function BookingPagePanel({ id }: { id: string }) {
       <div className="card hi">
         <div className="between"><b>№{d.number} · {d.needName}</b><span className={`pill ${TONE[d.status]}`}>{d.statusName}</span></div>
         {d.trailer&&<p className="note">Прицеп: {carName(d.trailer)} · {d.trailer.plate||'без номера'}</p>}
-        <span className="note">{carName(d.vehicle)} · {d.vehicle?.plate ?? ''} · {fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime}` : ''} · {d.arrival === 'tow' ? 'на эвакуаторе' : 'своим ходом'}</span>
+        <span className="note">{carName(d.vehicle)} · {d.vehicle?.plate ?? ''} · {fmtDay(d.whenDay)}{stoClockLabel(d.acceptTime||d.whenTime,d.acceptTimeInvalid||(!d.acceptTime&&d.whenTimeInvalid))?` · ${stoClockLabel(d.acceptTime||d.whenTime,d.acceptTimeInvalid||(!d.acceptTime&&d.whenTimeInvalid))}`:''} · {d.arrival === 'tow' ? 'на эвакуаторе' : 'своим ходом'}</span>
         {at >= 0 && !['declined', 'cancelled'].includes(d.status) && (
           <ol className="tl">
             {['Запрос отправлен', 'Сервис ждёт вас', 'Машина в сервисе', 'Ремонт', 'Готова', 'Работы подтверждены'].map((n, i) => (
@@ -1304,7 +1304,7 @@ function BookingPagePanel({ id }: { id: string }) {
         <b>Ответ передан, ждём подтверждения СТО</b><p>Вопрос: {d.clarifyQ}</p><p>Ваш ответ: {d.clientAnswer}</p>
       </section>}
       {d.status === 'expected' && d.center && <section className="card stack">
-        <b>Сервис ждёт вас · {fmtDay(d.whenDay)}{d.acceptTime||d.whenTime?` к ${d.acceptTime||d.whenTime}`:''}</b>
+        <b>Сервис ждёт вас · {fmtDay(d.whenDay)}{stoClockLabel(d.acceptTime||d.whenTime,d.acceptTimeInvalid||(!d.acceptTime&&d.whenTimeInvalid))?` · ${stoClockLabel(d.acceptTime||d.whenTime,d.acceptTimeInvalid||(!d.acceptTime&&d.whenTimeInvalid))}`:''}</b>
         <span className="note">Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>
         {destinationActions({lat:d.center.lat,lng:d.center.lng})
           ? <DestinationCard point={{lat:d.center.lat,lng:d.center.lng,name:d.center.name,address:d.center.address}} title="Маршрут к СТО"/>
@@ -1366,7 +1366,7 @@ function BookingPagePanel({ id }: { id: string }) {
       {['new', 'clarify', 'expected'].includes(d.status) && (
         cancelOpen ? <section className="card stack" role="group" aria-label="Подтверждение отмены записи">
           <b>Отменить запись в «{d.center.name}»?</b>
-          <p>{fmtDay(d.whenDay)}{d.acceptTime||d.whenTime?` к ${d.acceptTime||d.whenTime}`:''}</p>
+          <p>{fmtDay(d.whenDay)}{stoClockLabel(d.acceptTime||d.whenTime,d.acceptTimeInvalid||(!d.acceptTime&&d.whenTimeInvalid))?` · ${stoClockLabel(d.acceptTime||d.whenTime,d.acceptTimeInvalid||(!d.acceptTime&&d.whenTimeInvalid))}`:''}</p>
           <button type="button" className="btn ghost" disabled={busy} onClick={()=>setCancelOpen(false)}>Оставить запись</button>
           <button type="button" className="btn bad" disabled={busy} onClick={async()=>{if(await act('cancel',{},'Запись отменена'))setCancelOpen(false);}}>Да, отменить</button>
         </section> : <button className="btn ghost" disabled={busy} onClick={()=>setCancelOpen(true)}>Отменить запись</button>
