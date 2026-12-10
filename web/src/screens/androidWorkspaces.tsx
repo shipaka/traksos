@@ -1,9 +1,9 @@
 /* Android workspaces approved 19.11.2026. Only real API-backed values. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
-import { get, post, rub } from '../api.ts';
+import { get, getToken, post, rub } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
-import { useLoad, useAction } from '../ui.tsx';
+import { useLoad } from '../ui.tsx';
 import { OfferForm } from './search.tsx';
 import { insurancePresentation } from '../insurancePresentation.ts';
 
@@ -298,7 +298,21 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
     };
   },[online,reviewOnly]);
   const current=active[0];
-  const { busy: stageBusy, run: runStage } = useAction();
+  const [stageBusy,setStageBusy]=useState(false);
+  const [stageUncertain,setStageUncertain]=useState<{id:string;status:string}|null>(null);
+  const [stageNotice,setStageNotice]=useState('');
+  const stageLock=useRef(false);
+  const blockedStage=!!current&&stageUncertain?.id===current.id&&stageUncertain.status===current.status;
+  const checkStage=async(id:string,prior:string,token:ReturnType<typeof getToken>)=>{
+    try{
+      const fresh=await get('/api/orders/'+id);
+      if(getToken()!==token)return;
+      if(!fresh||fresh.id!==id||typeof fresh.status!=='string')throw new Error('Invalid order response');
+      setStageNotice('Сервер подтверждает этап: '+(STATUS[fresh.status]?.name??fresh.status)+'.');
+      if(fresh.status===prior)setStageUncertain(null);
+      reloadJobs?.();
+    }catch{if(getToken()===token)setStageNotice('Не удалось сверить этап. Проверьте его без повторной отправки.');}
+  };
   const stepForStatus: Record<string, {action:'depart'|'arrive'|'start_work';label:string}> = {
     accepted:{action:'depart',label:'Выехал'},
     en_route:{action:'arrive',label:'Я на месте'},
@@ -306,11 +320,13 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
   };
   const nextStep=current ? stepForStatus[current.status] : null;
   const confirmStep=async()=>{
-    if(!current || !nextStep || stageBusy || busy)return;
+    if(!current||!nextStep||stageLock.current||busy||blockedStage||jobsError)return;
     if(!window.confirm('Подтвердить этап «'+nextStep.label+'» по заявке №'+current.number+'?'))return;
-    const changed=await runStage(()=>post('/api/orders/'+current.id+'/step',
-      {action:nextStep.action}), 'Этап заявки обновлён');
-    if(changed)reloadJobs?.();
+    stageLock.current=true;setStageBusy(true);
+    const token=getToken(),id=current.id,prior=current.status;
+    setStageUncertain({id,status:prior});setStageNotice('Сверяем результат с сервером…');
+    try{await post('/api/orders/'+id+'/step',{action:nextStep.action});}catch{/* Read server state before permitting another write. */}
+    finally{try{if(getToken()===token)await checkStage(id,prior,token);}finally{stageLock.current=false;setStageBusy(false);}}
   };
   return <div className="and19-workspace and19-performer" aria-label="Android рабочий стол исполнителя">
     <div className="and19-role and19-line">
@@ -349,9 +365,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <OrderFacts order={current} />
         <MobileTimeline order={current}/>
       </div>
+      {stageNotice&&<p role="status">{stageNotice}</p>}
+      {blockedStage&&!stageBusy&&<button type="button" className="btn ghost small" onClick={async()=>{if(stageLock.current)return;stageLock.current=true;setStageBusy(true);try{await checkStage(current.id,current.status,getToken());}finally{stageLock.current=false;setStageBusy(false);}}}>Проверить этап без повтора</button>}
       <div className="and19-stage-actions">
         {nextStep ? <button type="button" className="and19-stage-primary"
-          disabled={stageBusy||busy} onClick={()=>{void confirmStep()}}>
+          disabled={stageBusy||busy||blockedStage} onClick={()=>{void confirmStep()}}>
           <NavGlyph glyph={current.status==='en_route'?'pin':'check'}/>
           {nextStep.label}
         </button> : <a className="and19-stage-primary"
