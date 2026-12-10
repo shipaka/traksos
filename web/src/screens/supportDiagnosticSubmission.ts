@@ -14,6 +14,7 @@ export class SupportDiagnosticSubmission{
   private pending:Readonly<ApprovedPayload>|null=null;
   private busy=false;
   private sent=false;
+  private responseUncertain=false;
   private disposed=false;
   constructor(private readonly ticketId:string,private readonly sessionKey:object,
     private readonly currentSession:()=>object|null,private readonly transport:Transport){
@@ -46,13 +47,13 @@ export class SupportDiagnosticSubmission{
     try{
       const response=await this.transport('/api/support/'+this.ticketId+'/diagnostic',payload,this.sessionKey);
       if(!this.active())return 'stale';
-      if(!response||typeof response!=='object'||(response as {attached?:unknown}).attached!==true)return 'retry_required';
+      if(!response||typeof response!=='object'||(response as {attached?:unknown}).attached!==true){this.responseUncertain=true;return 'retry_required';}
       this.sent=true;this.pending=null;
       return 'sent';
     }catch(error){
       if(!this.active())return 'stale';
-      if(error instanceof SupportDiagnosticRejected){this.pending=null;return 'rejected';}
-      return 'retry_required';
+      if(error instanceof SupportDiagnosticRejected&&!this.responseUncertain){this.pending=null;return 'rejected';}
+      this.responseUncertain=true;return 'retry_required';
     }finally{this.busy=false;}
   }
 }
