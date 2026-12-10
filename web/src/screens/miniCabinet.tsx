@@ -14,6 +14,8 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [token,setToken]=useState(''),[rows,setRows]=useState<Report[]>([]),[next,setNext]=useState<Cursor|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
   const [vehicles,setVehicles]=useState<GarageVehicle[]>([]),[vehicleId,setVehicleId]=useState(initialVehicleId);
   const [trailers,setTrailers]=useState<Trailer[]>([]);
+  const [garageNext,setGarageNext]=useState<number|null>(null),[garageMoreBusy,setGarageMoreBusy]=useState(false),[garageMoreError,setGarageMoreError]=useState('');
+  const garageMoreLock=useRef(false);
   const [garageBusy,setGarageBusy]=useState(true),[garageError,setGarageError]=useState(''),[garageConfirmed,setGarageConfirmed]=useState(false);
   const [historyBusy,setHistoryBusy]=useState(false),[historyError,setHistoryError]=useState(''),[historyLoaded,setHistoryLoaded]=useState(false),[failedCursor,setFailedCursor]=useState<Cursor|null>(null);
   const historyHeading=useRef<HTMLHeadingElement>(null);
@@ -28,11 +30,17 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     if(alive.current&&n===subSeq.current){setSub(value);setSubLoaded(true);}
   }catch{if(alive.current&&n===subSeq.current)setSubError('Не удалось загрузить подписку');}
   finally{if(alive.current&&n===subSeq.current)setSubBusy(false);}}
-  async function refreshGarage(){const n=++garageSeq.current;setGarageBusy(true);setGarageError('');setGarageConfirmed(false);try{
-    const [g,tr]=await Promise.all([api<{items:GarageVehicle[]}>('GET','/api/me/mini-garage'),api<{items:Trailer[]}>('GET','/api/me/mini-trailers')]);
-    if(alive.current&&n===garageSeq.current){setVehicles(g.items);setTrailers(tr.items);setGarageConfirmed(true);}
+  async function refreshGarage(){const n=++garageSeq.current;setGarageBusy(true);setGarageError('');setGarageConfirmed(false);setGarageNext(null);setGarageMoreError('');try{
+    const [g,tr]=await Promise.all([api<{items:GarageVehicle[],nextOffset?:number|null}>('GET','/api/me/mini-garage'),api<{items:Trailer[]}>('GET','/api/me/mini-trailers')]);
+    let items=g.items;const selected=filterRef.current;
+    if(selected&&!selected.startsWith('trailer-')&&!items.some(v=>v.id===selected)){
+      try{const exact=await api<{items:GarageVehicle[]}>('GET','/api/me/mini-garage?vehicleId='+encodeURIComponent(selected));if(exact.items.some(v=>v.id===selected))items=[...items,...exact.items.filter(v=>v.id===selected)];}
+      catch(error){if(!(error instanceof ApiError&&error.status===404))throw error;}
+    }
+    if(alive.current&&n===garageSeq.current){setVehicles(items);setTrailers(tr.items);setGarageNext(g.nextOffset??null);setGarageConfirmed(true);}
   }catch{if(alive.current&&n===garageSeq.current){setVehicles([]);setTrailers([]);setGarageError('Не удалось проверить технику из гаража');}}
   finally{if(alive.current&&n===garageSeq.current)setGarageBusy(false);}}
+  async function moreGarage(){if(garageNext===null||garageBusy||garageMoreLock.current)return;const seq=garageSeq.current,offset=garageNext;garageMoreLock.current=true;setGarageMoreBusy(true);setGarageMoreError('');try{const page=await api<{items:GarageVehicle[],nextOffset:number|null}>('GET','/api/me/mini-garage?offset='+offset);if(alive.current&&seq===garageSeq.current){setVehicles(old=>[...new Map([...old,...page.items].map(v=>[v.id,v])).values()]);setGarageNext(page.nextOffset);}}catch{if(alive.current&&seq===garageSeq.current)setGarageMoreError('Не удалось загрузить следующую страницу гаража.');}finally{garageMoreLock.current=false;if(alive.current)setGarageMoreBusy(false);}}
   async function load(cursor?:Cursor,filter=filterRef.current){
     if(filter!==filterRef.current)return;
     const n=++historySeq.current;setHistoryBusy(true);setHistoryError('');setFailedCursor(null);
@@ -68,6 +76,8 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     {garageError&&<div role="alert">{garageError} <button onClick={()=>void refreshGarage()}>Повторить загрузку гаража</button></div>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}
     <label>Техника из гаража <select value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
+    {garageMoreError&&<p role="alert">{garageMoreError}</p>}
+    {garageNext!==null&&<button type="button" disabled={garageBusy||garageMoreBusy} onClick={()=>void moreGarage()}>{garageMoreBusy?'Загружаем…':garageMoreError?'Повторить загрузку техники':'Показать ещё технику'}</button>}
     {allowed&&historyStatus==='loading'&&<p role="status">Загружаем историю диагностик…</p>}
     {allowed&&historyError&&<div role="alert">{historyError} <button disabled={historyBusy} onClick={retryHistory}>Повторить загрузку истории</button></div>}
     {uncertainDelete&&<div role="alert"><p>Удаление не подтверждено. Проверьте перечитанный список; отсутствие записи на первой странице не доказывает удаление.</p><button disabled={historyBusy||!historyLoaded||!!historyError} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
