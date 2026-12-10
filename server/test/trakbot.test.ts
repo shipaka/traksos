@@ -113,7 +113,7 @@ test('TrakBot history: numeric chronological ordering, bounded older page and ac
   assert.deepEqual(older.messages.map((m:any)=>m.body),['history fixture 1','history fixture 2']);
   assert.equal(older.nextBefore,null);
   const all=[...older.messages,...latest.messages];
-  assert.ok(all.every((m,i)=>i===0||BigInt(m.id)>BigInt(all[i-1].id)));
+  assert.ok(all.every((m:any,i:number)=>i===0||BigInt(m.id)>BigInt(all[i-1].id)));
   assert.equal(ok(await t.api('GET','/api/trakbot/messages?before='+latest.nextBefore,undefined,another.token)).messages.length,0);
   assert.equal((await t.api('GET','/api/trakbot/messages?before=99999999999999999999',undefined,owner.token)).status,400);
 });
