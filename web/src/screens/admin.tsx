@@ -19,7 +19,7 @@ import { SupportQueue } from './support.tsx';
 import { Stats } from './stats.tsx';
 import { OpsDashboard, WorkerCommunications } from './ops.tsx';
 import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
-import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
+import { get, post, put, rub, fmtPhone, fmtTime, authedImage, ApiError } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
@@ -443,12 +443,19 @@ export function Flagged() {
 function Dispatch() {
   const settings = useLoad(() => get('/api/admin/settings'), []);
   const { busy, run } = useAction();
-  const [form, setForm] = useState<{auctionMinutes:string;sosAuctionSeconds:string;floor:string;ceil:string}|null>(null);
+  const [form, setForm] = useState<Partial<{auctionMinutes:string;sosAuctionSeconds:string;floor:string;ceil:string}>>({});
+  const [original,setOriginal]=useState<Partial<{auctionMinutes:string;sosAuctionSeconds:string;floor:string;ceil:string}>>({});
+  const [conflict,setConflict]=useState('');
+  const [checkingDispatch,setCheckingDispatch]=useState(false);
+  const savingDispatch=useRef(false);
   if (!settings.data) return <div className="stack"><Loading error={settings.error}/>{settings.error&&<button className="btn ghost" onClick={settings.reload}>Повторить загрузку настроек</button>}</div>;
   const d = settings.data.dispatch;
-  const f = form ?? { auctionMinutes: String(d.auctionMinutes), sosAuctionSeconds: String(d.sosAuctionSeconds), floor: String(Math.round(d.offerFloor * 100)), ceil: String(Math.round(d.offerCeil * 100)) };
-  const save = (patch: unknown, text = 'Сохранено', clearDraft = true) => run(() => put('/api/admin/settings/dispatch', patch), text).then((r) => { if (r) { if(clearDraft)setForm(null); settings.reload(); } });
-  const num = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({...f,[k]:e.currentTarget.value});
+  const snapshot=(value:typeof d)=>({auctionMinutes:String(value.auctionMinutes),sosAuctionSeconds:String(value.sosAuctionSeconds),floor:String(Math.round(value.offerFloor*100)),ceil:String(Math.round(value.offerCeil*100))});
+  const baseline=snapshot(d);
+  const f={...baseline,...form};
+  const edited=(Object.keys(form) as (keyof typeof f)[]).filter(k=>form[k]!==original[k]);
+  const save = (patch: unknown, text = 'Сохранено', clearDraft = true) => run(() => put('/api/admin/settings/dispatch', patch), text).then((r) => { if (r) { if(clearDraft){setForm({});setOriginal({});setConflict('');} settings.reload(); } });
+  const num = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => {if(!(k in original))setOriginal(old=>({...old,[k]:baseline[k]}));const value=e.currentTarget.value;setForm(old=>({...old,[k]:value}));setConflict('');};
   const ranges={auctionMinutes:[1,Number.MAX_SAFE_INTEGER],sosAuctionSeconds:[30,Number.MAX_SAFE_INTEGER],floor:[50,100],ceil:[100,200]} as const;
   const parsed=(k:keyof typeof f)=>rawWholeNumber(f[k],ranges[k][0],ranges[k][1]);
   const valid=Object.keys(f).every(k=>parsed(k as keyof typeof f)!==null);
@@ -469,20 +476,21 @@ function Dispatch() {
         <b>Торги</b>
         <div className="grid2">
           <label className="stack" style={{ gap: 6 }}><span className="label">Обычная заявка, мин</span>
-            <input className="field" inputMode="numeric" value={f.auctionMinutes} disabled={busy} aria-invalid={fieldError('auctionMinutes')} onChange={num('auctionMinutes')} />{help('auctionMinutes')}</label>
+            <input className="field" inputMode="numeric" value={f.auctionMinutes} disabled={busy||checkingDispatch} aria-invalid={fieldError('auctionMinutes')} onChange={num('auctionMinutes')} />{help('auctionMinutes')}</label>
           <label className="stack" style={{ gap: 6 }}><span className="label">SOS, секунд</span>
-            <input className="field" inputMode="numeric" value={f.sosAuctionSeconds} disabled={busy} aria-invalid={fieldError('sosAuctionSeconds')} onChange={num('sosAuctionSeconds')} />{help('sosAuctionSeconds')}</label>
+            <input className="field" inputMode="numeric" value={f.sosAuctionSeconds} disabled={busy||checkingDispatch} aria-invalid={fieldError('sosAuctionSeconds')} onChange={num('sosAuctionSeconds')} />{help('sosAuctionSeconds')}</label>
         </div>
         <div className="grid2">
           <label className="stack" style={{ gap: 6 }}><span className="label">Пол цены, % обычной</span>
-            <input className="field" inputMode="numeric" value={f.floor} disabled={busy} aria-invalid={fieldError('floor')} onChange={num('floor')} />{help('floor')}</label>
+            <input className="field" inputMode="numeric" value={f.floor} disabled={busy||checkingDispatch} aria-invalid={fieldError('floor')} onChange={num('floor')} />{help('floor')}</label>
           <label className="stack" style={{ gap: 6 }}><span className="label">Потолок, %</span>
-            <input className="field" inputMode="numeric" value={f.ceil} disabled={busy} aria-invalid={fieldError('ceil')} onChange={num('ceil')} />{help('ceil')}</label>
+            <input className="field" inputMode="numeric" value={f.ceil} disabled={busy||checkingDispatch} aria-invalid={fieldError('ceil')} onChange={num('ceil')} />{help('ceil')}</label>
         </div>
-        {form&&!valid&&<span role="status" className="note">Исправьте выделенные поля, чтобы сохранить настройки.</span>}
+        {edited.length>0&&!valid&&<span role="status" className="note">Исправьте выделенные поля, чтобы сохранить настройки.</span>}
         <span className="note">SOS: если клиент не выбрал за это время, назначаем лучшего из «Рекомендуем». Пол не даёт цене упасть до дна.</span>
-        <button className="btn" disabled={busy || !form || !valid}
-          onClick={() => {if(valid)void save({ auctionMinutes: parsed('auctionMinutes'), sosAuctionSeconds: parsed('sosAuctionSeconds'), offerFloor: parsed('floor')!/100, offerCeil: parsed('ceil')!/100 });}}>Сохранить</button>
+        {conflict&&<div role="alert" className="banner warn">{conflict} <button type="button" className="btn ghost small" onClick={()=>{setForm({});setOriginal({});setConflict('');settings.reload();}}>Сбросить черновик и перечитать</button></div>}
+        <button className="btn" disabled={busy || checkingDispatch || !edited.length || !valid || !!conflict}
+          onClick={async()=>{if(!valid||savingDispatch.current)return;savingDispatch.current=true;setCheckingDispatch(true);try{const patch:Record<string,number>={},expected:Record<string,number>={};for(const k of edited){const key=k==='floor'?'offerFloor':k==='ceil'?'offerCeil':k;const divisor=k==='floor'||k==='ceil'?100:1;patch[key]=parsed(k)!/divisor;expected[key]=Number(original[k])/divisor;}const result=await run(async()=>{try{return await put('/api/admin/settings/dispatch/compare',{patch,expected});}catch(error){if(error instanceof ApiError&&error.code==='settings_changed')setConflict('Настройки изменились в другом сеансе. Сверьте актуальные значения перед повтором.');else setConflict('Сохранение не подтверждено. Перечитайте настройки перед повтором.');throw error;}},'Сохранено');if(result){setForm({});setOriginal({});setConflict('');settings.reload();}}catch{setConflict('Не удалось сверить настройки. Повторите чтение перед сохранением.');}finally{savingDispatch.current=false;setCheckingDispatch(false);}}}>Сохранить</button>
       </div>
     </div>
   );

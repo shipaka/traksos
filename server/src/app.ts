@@ -48,6 +48,7 @@ import { OffersService } from './services/offers.ts';
 import { AuctionService } from './services/auction.ts';
 import { DocumentsService } from './services/documents.ts';
 import { AdminService } from './services/admin.ts';
+import {lookupAdminReceipt} from './services/adminOperationReceipt20261210.ts';
 import { AdminCaseCenter } from './services/adminCaseCenter.ts';
 import { AdminRegistry } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
@@ -1862,6 +1863,18 @@ export function createApp(d: Deps) {
       registrationOpen: policy.registrationOpen, registeredCount: Number(counts?.count ?? 0) };
   });
   r.get('/api/admin/settings', ['admin'], () => settings.all());
+  const dispatchCompareFields=z.object({
+    auctionMinutes:z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    sosAuctionSeconds:z.number().int().min(30).max(Number.MAX_SAFE_INTEGER),
+    offerFloor:z.number().min(.5).max(1),
+    offerCeil:z.number().min(1).max(2)
+  }).partial().strict();
+  r.put('/api/admin/settings/dispatch/compare',['admin'],(c:AuthedCtx)=>{
+    const b=parse(z.object({patch:dispatchCompareFields,expected:dispatchCompareFields}).strict(),c.body);
+    const fields=Object.keys(b.patch).sort();
+    if(!fields.length||fields.join(',')!==Object.keys(b.expected).sort().join(','))throw bad('dispatch_compare_fields','Набор изменённых и сверяемых полей должен совпадать');
+    return settings.set('dispatch',b.patch,c.user.id,b.expected);
+  });
   r.put('/api/admin/settings/:key', ['admin'], (c: AuthedCtx) => {
     if (!(c.params.key in defaultSettings)) throw notFound('Нет такой настройки');
     if(c.params.key==='dispatch'&&c.body?.ringSeconds!==undefined&&(!Number.isSafeInteger(c.body.ringSeconds)||c.body.ringSeconds<1))
@@ -1904,14 +1917,18 @@ export function createApp(d: Deps) {
       phone: z.string().min(1).max(40), name: z.string().max(120).optional(),
       reason: z.string().trim().min(10).max(500),
     }).strict(), c.body)));
+  r.get('/api/admin/operation-receipts/:operation/:requestId',['admin'],(c:AuthedCtx)=>lookupAdminReceipt(d.db,c.user.id,parse(z.enum(['bonus','developer_report']),c.params.operation),parse(z.string().uuid(),c.params.requestId)));
   // Внутренняя очередь: не отправлять персональные данные в публичный GitHub.
   r.post('/api/admin/developer-reports', ['admin'], (c: AuthedCtx) =>
     adminAccess.fileReport(c.user, parse(z.object({
       phone: z.string().max(40).optional(), userId: z.string().uuid().optional(),
-      category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),
+      category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),requestId:z.string().uuid().optional(),
     }).strict(), c.body)));
-  r.get('/api/admin/developer-reports', ['admin'], async () =>
-    (await adminAccess.listReports()).map(report => ({ ...report, delivery_configured: developerReportDelivery.enabled })));
+  r.get('/api/admin/developer-reports', ['admin'], async (c: AuthedCtx) => {
+    const offset=parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0);
+    const id=c.query.has('id')?parse(z.string().uuid(),c.query.get('id')):null;
+    return (await adminAccess.listReports(offset,id)).map(report => ({...report,delivery_configured:developerReportDelivery.enabled}));
+  });
   r.post('/api/admin/developer-reports/:id/resolve', ['admin'], (c: AuthedCtx) =>
     adminAccess.resolveReport(c.user, c.params.id));
   // Admin-only CRM. All operational facts are read from source-of-truth tables.
@@ -1953,6 +1970,7 @@ export function createApp(d: Deps) {
   r.post('/api/admin/users/:id/roles', ['admin'], (c: AuthedCtx) =>
     admin.setRoles(c.user, c.params.id, parse(z.object({ roles: z.array(z.enum(ROLES as [string, ...string[]])).min(1) }), c.body).roles));
   r.get('/api/admin/users/:id', ['admin'], (c: AuthedCtx) => admin.userCard(c.params.id));
+  r.get('/api/admin/users/:id/orders', ['admin'], (c: AuthedCtx) => admin.userOrders(c.params.id,parse(z.enum(['client','performer']),c.query.get('role')),parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0)));
   r.get('/api/admin/search', ['admin'], (c: AuthedCtx) => admin.search(c.query.get('q') ?? ''));
   // Case centre: always admin-only. Order IDs from linked stages resolve to one root.
   r.get('/api/admin/cases', ['admin'], (c: AuthedCtx) => {
@@ -2043,8 +2061,8 @@ export function createApp(d: Deps) {
     return admin.setClientFee(c.user, c.params.id, b.pct, b.reason);
   });
   r.post('/api/admin/users/:id/bonus', ['admin'], (c: AuthedCtx) => {
-    const b = parse(z.object({ amount: z.number().int(), reason: z.string().min(3).max(300) }), c.body);
-    return admin.bonus(c.user, c.params.id, b.amount, b.reason);
+    const b = parse(z.object({ amount: z.number().int(), reason: z.string().min(3).max(300),requestId:z.string().uuid().optional() }), c.body);
+    return admin.bonus(c.user, c.params.id, b.amount, b.reason,b.requestId);
   });
   r.post('/api/admin/orders/:id/discount', ['admin'], (c: AuthedCtx) => {
     const b = parse(z.object({ amount: money, reason: z.string().min(3).max(300) }), c.body);
@@ -2057,7 +2075,7 @@ export function createApp(d: Deps) {
     stage: z.enum(['searching', 'accepted', 'en_route_first_half', 'en_route_second_half', 'arrived', 'performer_fault']).optional(),
   }), c.body)));
   r.post('/api/admin/users/:id/block', staff, async (c: AuthedCtx) => {
-    const b = parse(z.object({ blocked: z.boolean(), reason: z.string().max(300).optional() }), c.body);
+    const b = parse(z.object({ blocked: z.boolean(), reason: z.string().trim().max(300).optional() }).refine(b => !b.blocked || (b.reason?.length ?? 0) >= 3, {path:['reason'],message:'Укажите причину блокировки'}), c.body);
     // A moderator may help with abuse cases, but cannot disable a privileged account.
     if (!c.user.roles.includes('admin')) {
       const target = await d.db.one<{ roles: string[] }>('select roles from users where id=$1', [c.params.id]);

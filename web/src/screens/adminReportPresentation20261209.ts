@@ -1,5 +1,5 @@
 export function reportMsk(value:string):string{const n=Date.parse(value);return Number.isFinite(n)?new Date(n).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК':'время не подтверждено';}
-export function reportStatus(status:string):string{return status==='resolved'?'Решено':status==='open'?'Открыто':'Статус обработки не уточнён';}
+export function reportStatus(status:string):string{return status==='resolved'?'Решено':status==='queued'?'В очереди':status==='open'?'Открыто':'Статус обработки не уточнён';}
 export function reportMatches(id:string,query:string):boolean{return id.toLowerCase().includes(query.trim().replace(/^№\s*/u,'').toLowerCase());}
 export function reportDeliveryHint(r:{delivery_configured:boolean;delivery_sent_at:string|null;status:string;delivery_attempts:number;delivery_next_at:string;delivery_last_error:string|null}):string{
   if(!r.delivery_configured||r.delivery_sent_at||r.status==='resolved'||r.delivery_attempts<=0)return '';

@@ -1,8 +1,9 @@
 // Карточка пользователя для администратора: всё о человеке и все действия над ним — по разделам.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MiniSubscriptionAdmin } from './miniCabinet.tsx';
-import { post, rub, fmtPhone, fmtTime } from '../api.ts';
+import { post, rub, fmtPhone, fmtTime, ApiError, get, getSessionEpoch } from '../api.ts';
+import {readPendingAdminOperation,preparePendingAdminOperation,clearPendingAdminOperation,type PendingAdminOperation} from './adminPendingOperation20261210.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import {useAction,useMe,Back,RubInput,go} from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
@@ -76,6 +77,11 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
   const [feeReason, setFeeReason] = useState('');
   const [bonus, setBonus] = useState<number | null>(null);
   const [bonusReason, setBonusReason] = useState('');
+  const {me}=useMe();
+  const bonusScope=(me?.id??'signed-out')+':bonus:'+u.id;
+  const [pendingBonus,setPendingBonus]=useState<PendingAdminOperation|null>(()=>readPendingAdminOperation(bonusScope));
+  const [bonusChecking,setBonusChecking]=useState(false);
+  const bonusLock=useRef(false);
   const [blockReason, setBlockReason] = useState('');
   const [profileError,setProfileError]=useState('');
   const parsedFee=fee.trim()===''?null:Number(fee);
@@ -91,6 +97,37 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
     });
   };
 
+  function finishBonus(p:PendingAdminOperation){
+    clearPendingAdminOperation(bonusScope,p.id);setPendingBonus(null);setBonus(null);setBonusReason('');setProfileError('');reload();
+  }
+  async function checkBonus(){
+    if(!pendingBonus||busy||bonusLock.current)return;
+    const p=pendingBonus,epoch=getSessionEpoch();bonusLock.current=true;setBonusChecking(true);
+    try{
+      const result=await run(()=>get<{receipt:{ok:boolean;balance:number}|null}>('/api/admin/operation-receipts/bonus/'+encodeURIComponent(p.id)),null);
+      if(getSessionEpoch()!==epoch)return;
+      if(result?.receipt?.ok===true){finishBonus(p);return;}
+      setProfileError(result?'Квитанции пока нет. Это не доказательство отказа. Для повтора введите точно прежнюю сумму, направление и причину.':'Не удалось проверить квитанцию. Повторите только чтение.');
+    }finally{bonusLock.current=false;setBonusChecking(false);}
+  }
+  async function submitBonus(amount:number){
+    if(bonusLock.current||busy)return;
+    const reason=bonusReason.trim(),epoch=getSessionEpoch();
+    if(!window.confirm(pendingBonus?'Повторить исходное намерение с тем же номером операции?':'Подтвердить изменение баллов пользователя на '+rub(amount)+'?'))return;
+    bonusLock.current=true;setBonusChecking(true);setProfileError('');
+    try{
+      const intent=await preparePendingAdminOperation(bonusScope,[u.id,amount,reason],pendingBonus);
+      if(getSessionEpoch()!==epoch)return;
+      setPendingBonus(intent);
+      let rejected=false;
+      const result=await run(async()=>{try{return await post<{ok:boolean}>('/api/admin/users/'+u.id+'/bonus',{amount,reason,requestId:intent.id});}catch(error){rejected=!pendingBonus&&error instanceof ApiError&&[400,422].includes(error.status);throw error;}},null);
+      if(getSessionEpoch()!==epoch)return;
+      if(result?.ok===true)finishBonus(intent);
+      else if(rejected){clearPendingAdminOperation(bonusScope,intent.id);setPendingBonus(null);setProfileError('Операция отклонена. Проверьте сумму и причину.');}
+      else setProfileError('Ответ не подтверждён. Проверьте квитанцию или повторите только исходное намерение.');
+    }catch(error){if(getSessionEpoch()===epoch)setProfileError(error instanceof Error?error.message:'Не удалось подготовить безопасную операцию.');}
+    finally{bonusLock.current=false;setBonusChecking(false);}
+  }
   return (
     <div className="stack">
       {profileError&&<div className="banner warn" role="alert">{profileError}</div>}
@@ -123,17 +160,14 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
         <div className="between"><b>Бонусы</b><span className="pill good">{rub(c.pricing.bonus)}</span></div>
         <span className="note">Спишутся сами при подтверждении суммы следующей заявки. Минус — списать.</span>
         <div className="compose">
-          <RubInput value={bonus == null ? null : Math.abs(bonus)} onChange={(v) => setBonus(v)} placeholder="Сумма, ₽" />
+          <RubInput value={bonus == null ? null : Math.abs(bonus)} onChange={(v) => {if(!bonusChecking&&!busy)setBonus(v);}} placeholder="Сумма, ₽" />
         </div>
-        <input className="field" placeholder="За что: первый заказ, извинения за ожидание…" value={bonusReason} onChange={(e) => setBonusReason(e.target.value)} />
+        <input className="field" placeholder="За что: первый заказ, извинения за ожидание…" value={bonusReason} disabled={bonusChecking||busy} onChange={(e) => setBonusReason(e.target.value)} />
         <div className="grid2">
-          <button className="btn ghost small" disabled={busy||!validBonus||bonusReason.trim().length<3} onClick={() =>
-            act(()=>post(`/api/admin/users/${u.id}/bonus`,{amount:-Math.abs(bonus!),reason:bonusReason.trim()}),
-               'Бонусы списаны','Подтвердить списание баллов пользователя?')}>Списать</button>
-          <button className="btn small" disabled={busy||!validBonus||bonusReason.trim().length<3} onClick={() =>
-            act(()=>post(`/api/admin/users/${u.id}/bonus`,{amount:Math.abs(bonus!),reason:bonusReason.trim()}),
-               'Бонусы начислены','Подтвердить начисление баллов пользователя?')}>Начислить</button>
+          <button className="btn ghost small" disabled={busy||!validBonus||bonusReason.trim().length<3||bonusChecking} onClick={()=>void submitBonus(-Math.abs(bonus!))}>{pendingBonus?'Сверить списание':'Списать'}</button>
+          <button className="btn small" disabled={busy||!validBonus||bonusReason.trim().length<3||bonusChecking} onClick={()=>void submitBonus(Math.abs(bonus!))}>{pendingBonus?'Сверить начисление':'Начислить'}</button>
         </div>
+        {pendingBonus&&<p role="status" className="note">Номер незавершённой операции: {pendingBonus.id}. Можно проверить квитанцию без повторной записи. Для повтора введите прежние данные. <button type="button" className="btn ghost small" disabled={busy||bonusChecking} onClick={()=>void checkBonus()}>Проверить квитанцию</button></p>}
         {c.pricing.bonusEntries.length > 0 && (
           <div className="stack" style={{ gap: 4 }}>
             {c.pricing.bonusEntries.slice(0, 10).map((e: any) => (
@@ -162,12 +196,12 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
         <b>{u.status === 'blocked' ? 'Пользователь заблокирован' : 'Блокировка'}</b>
         <span className="note">Блокировка сразу выкидывает со всех устройств; заявки в работе остаются — разберите их во вкладке «Заявки».</span>
         {u.status !== 'blocked' && <input className="field" placeholder="Причина" value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />}
-        <button className={`btn ${u.status === 'blocked' ? '' : 'bad'}`} disabled={busy || (u.status !== 'blocked' && blockReason.length < 3)} onClick={() =>
+        <button className={`btn ${u.status === 'blocked' ? '' : 'bad'}`} disabled={busy || (u.status !== 'blocked' && blockReason.trim().length < 3)} onClick={() =>
           act(()=>post(`/api/admin/users/${u.id}/block`,
             {blocked:u.status!=='blocked',reason:blockReason.trim()||undefined}),
             u.status==='blocked'?'Разблокирован':'Заблокирован',
             u.status==='blocked'?'Подтвердить снятие блокировки пользователя?':
-              'Подтвердить блокировку и немедленное завершение сеансов пользователя?')}>
+              'Подтвердить блокировку и немедленное завершение сеансов пользователя? Причина: '+blockReason.trim())}>
           {u.status === 'blocked' ? 'Разблокировать' : 'Заблокировать'}
         </button>
       </div>
@@ -193,14 +227,18 @@ function OrderList({ list, empty }: { list: any[]; empty: string }) {
   );
 }
 
+function UserOrderPages({id,role}:{id:string;role:'client'|'performer'}){
+  const {me}=useMe();const [offset,setOffset]=useState(0);
+  const scope=(me?.id??'signed-out')+':user-orders:'+id+':'+role;
+  const page=useAdminScopedResource<{items:any[];total:number;nextOffset:number|null}>(`/api/admin/users/${encodeURIComponent(id)}/orders?role=${role}&offset=${offset}`,scope,!!me?.roles.includes('admin'));
+  const data=page.data;
+  return <section className="stack"><h3>{role==='client'?'Как клиент':'Как исполнитель'}</h3>
+    {page.loading?<p role="status">Загружаем заявки…</p>:page.error?<div role="alert">{page.error} <button type="button" className="btn ghost small" onClick={page.reload}>Повторить чтение</button></div>:data&&Array.isArray(data.items)?<><p className="note" role="status">Показано {data.items.length?offset+1:0}–{offset+data.items.length} из {data.total}. Сначала активные заявки, затем архив.</p><OrderList list={data.items} empty="На странице заявок нет"/></>:null}
+    <div className="row"><button type="button" className="btn ghost small" disabled={!offset||page.loading} onClick={()=>setOffset(v=>Math.max(0,v-200))}>Предыдущая страница</button><button type="button" className="btn ghost small" disabled={page.loading||!data||data.nextOffset===null} onClick={()=>{if(data?.nextOffset!=null)setOffset(data.nextOffset);}}>Следующая страница</button></div>
+  </section>;
+}
 function OrdersTab({ c }: { c: any }) {
-  return (
-    <div className="stack">
-      <span className="label">Как клиент · {c.asClient.length}</span>
-      <OrderList list={c.asClient} empty="Заявок нет" />
-      {c.performer && <><span className="label">Как исполнитель · {c.asPerformer.length}</span><OrderList list={c.asPerformer} empty="Выездов нет" /></>}
-    </div>
-  );
+  return <div className="stack"><UserOrderPages key={c.user.id+':client'} id={c.user.id} role="client"/>{c.performer&&<UserOrderPages key={c.user.id+':performer'} id={c.user.id} role="performer"/>}</div>;
 }
 
 function CarsTab({ c }: { c: any }) {

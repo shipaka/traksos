@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { get } from '../api.ts';
+import { useEffect, useRef, useState } from 'react';
+import { get, ApiError } from '../api.ts';
 import {clearTechScope,exactSpnFmi,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
@@ -14,6 +14,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const current=scope??localScope;
   const {kind,make,model,year}=current;
   const [extra,setExtra]=useState({key:'',generation:'',variant:''});
+  const resultHeading=useRef<HTMLHeadingElement>(null),groupFocus=useRef<HTMLSelectElement>(null),pendingFocus=useRef<'group'|'result'|null>(null);
   const contextKey=JSON.stringify([kind,make,model]);
   const generation=extra.key===contextKey?extra.generation:'',variant=extra.key===contextKey?extra.variant:'';
   const update=(next:TechScope)=>{if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
@@ -23,6 +24,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   useEffect(()=>{if(make.trim())setFilterVehicle(true);},[kind,make,model,year]);
   const [search,setSearch]=useState<{query:string;page:number;attempt:number;group:string}|null>(null);
   const [data,setData]=useState<Result|null>(null);
+  const [groupSnapshot,setGroupSnapshot]=useState<{query:string;groups:Group[];unfilteredTotal:number}|null>(null);
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(false);
   useEffect(()=>{
@@ -32,8 +34,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     setLoading(true);setError('');setData(null);
     get('/api/techbase/dtc?'+params.toString()).then((r:Result)=>{
       if(!r||!Array.isArray(r.records)||!Number.isInteger(r.total)||!Number.isInteger(r.page)||!Number.isInteger(r.unfilteredTotal)||!Array.isArray(r.groups)||r.groups.some(g=>!g||typeof g.id!=='string'||!Number.isInteger(g.count))||typeof r.hasMore!=='boolean'||r.records.some(x=>!x||!Array.isArray(x.applicability)||typeof x.id!=='string'))throw Error('invalid_dtc');
-      if(active)setData(r);
-    }).catch(()=>{if(active)setError('Не удалось получить расшифровки. Повторите поиск.');})
+      if(active){setData(r);setGroupSnapshot({query:search.query,groups:r.groups,unfilteredTotal:r.unfilteredTotal});}
+    }).catch(error=>{if(active){if(!(error instanceof ApiError&&error.status>=500&&error.status<600))setGroupSnapshot(null);setError('Не удалось получить расшифровки. Повторите поиск.');}})
       .finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
   },[search]);
@@ -49,6 +51,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     return p.toString();
   }
   const dirty=!!search&&search.query!==queryParams();
+  const groupData=groupSnapshot&&groupSnapshot.query===search?.query&&!dirty?groupSnapshot:null;
+  useEffect(()=>{if(data&&!dirty&&pendingFocus.current){const target=pendingFocus.current;pendingFocus.current=null;if(document.activeElement===document.body)(target==='group'?groupFocus.current??resultHeading.current:resultHeading.current)?.focus();}},[data,dirty]);
   // Keep the full published record and revision intact. Only label the
   // associations satisfying this submitted scope; other variants are separate.
   function associationMatches(a:Association){
@@ -61,10 +65,10 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       &&(!y||(a.year_from!==null&&a.year_to!==null&&Number(y)>=a.year_from&&Number(y)<=a.year_to));
   }
   function submit(){
-    setSearch(old=>({query:queryParams(),page:1,attempt:(old?.attempt??0)+1,group:''}));
+    pendingFocus.current=null;setGroupSnapshot(null);setData(null);setLoading(true);setSearch(old=>({query:queryParams(),page:1,attempt:(old?.attempt??0)+1,group:''}));
   }
-  function page(n:number){setSearch(old=>old?{...old,page:n}:null);}
-  function selectGroup(group:string){setSearch(old=>old?{...old,group,page:1}:null);}
+  function page(n:number){pendingFocus.current='result';setData(null);setLoading(true);setSearch(old=>old?{...old,page:n}:null);}
+  function selectGroup(group:string){pendingFocus.current='group';setData(null);setLoading(true);setSearch(old=>old?{...old,group,page:1}:null);}
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
   const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
   const valid=!hint&&(codeMode!=='spn'||!!exactCode);
@@ -92,17 +96,17 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     {dirty&&<p role="status" className="note">Условия изменены. Нажмите «Найти расшифровку», чтобы обновить результаты.</p>}
     {loading&&!dirty&&<p role="status">Ищем в ТехБазе…</p>}
     {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setSearch(old=>old?{...old,attempt:old.attempt+1}:null)}>Повторить поиск</button></div>}
-    {data&&!dirty&&<div className="stack">
-      <div className="between"><b>Найдено: {data.total}</b><span className="note">Страница {data.page}</span></div>
-      <p className="note">{filterVehicle?'Кандидаты по выбранной модели; проверяйте поколение, год и маркировку ЭБУ.':'Общий поиск по коду: применимость к вашей машине не подтверждена.'}</p>
-      {(data.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
-        <select className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
-          <option value="">Все коды ({data.unfilteredTotal})</option>
-          {data.groups.map(g=><option key={g.id} value={g.id}>{g.system||'Система не подтверждена'} · {g.make} · {g.ecu||'Общий код'}{g.variant?' / '+g.variant:''} · {g.protocol} ({g.count})</option>)}
-          {!!search?.group&&!data.groups.some(g=>g.id===search.group)&&<option value={search.group}>Группа больше недоступна</option>}
+      {groupData&&(groupData.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
+        <select ref={groupFocus} className="field" aria-busy={loading} value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
+          <option value="">Все коды ({groupData.unfilteredTotal})</option>
+          {groupData.groups.map(g=><option key={g.id} value={g.id}>{g.system||'Система не подтверждена'} · {g.make} · {g.ecu||'Общий код'}{g.variant?' / '+g.variant:''} · {g.protocol} ({g.count})</option>)}
+          {!!search?.group&&!groupData.groups.some(g=>g.id===search.group)&&<option value={search.group}>Группа больше недоступна</option>}
         </select>
-        <span className="note">Одна ошибка может относиться к нескольким системам. Сумма групп не равна количеству уникальных кодов.</span>
+        <span className="note">{loading||error?'Показаны варианты последнего успешного чтения. ':''}Одна ошибка может относиться к нескольким системам. Сумма групп не равна количеству уникальных кодов.</span>
       </label>}
+    {data&&!dirty&&<div className="stack">
+      <div className="between"><h3 ref={resultHeading} tabIndex={-1}>Найдено: {data.total}</h3><span className="note">Страница {data.page}</span></div>
+      <p className="note">{filterVehicle?'Кандидаты по выбранной модели; проверяйте поколение, год и маркировку ЭБУ.':'Общий поиск по коду: применимость к вашей машине не подтверждена.'}</p>
       {!data.records.length&&<p>Опубликованных расшифровок для этого запроса пока нет. Это не означает отсутствие неисправности.</p>}
       {data.records.map(r=><article key={r.id} className="card stack techbase-document">
         <h3>{r.code} — {r.title_ru||r.title_en}</h3>

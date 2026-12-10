@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reportStatus,reportMatches,reportDeliveryHint,liveCountLabel,zoneDemandLabel,sortZoneDemand,validIncidentCounts} from '../../web/src/screens/adminReportPresentation20261209.ts';
 test('report status is independent of notification delivery',()=>{
-  assert.equal(reportStatus('open'),'Открыто');assert.equal(reportStatus('resolved'),'Решено');
+  assert.equal(reportStatus('queued'),'В очереди');assert.equal(reportStatus('open'),'Открыто');assert.equal(reportStatus('resolved'),'Решено');
   assert.ok(reportMatches('ABC-123','№ abc'));assert.equal(reportMatches('ABC-123','456'),false);
   const hint=reportDeliveryHint({delivery_configured:true,delivery_sent_at:null,status:'open',delivery_attempts:3,delivery_next_at:'2026-12-09T10:00:00Z',delivery_last_error:'private raw error'});
   assert.match(hint,/13:00:00 МСК/);assert.ok(!hint.includes('private raw error'));

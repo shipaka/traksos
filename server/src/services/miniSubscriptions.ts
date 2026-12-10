@@ -60,11 +60,12 @@ async function credential(q:Queryable,c:Ctx):Promise<Subscription>{
 }
 // Same scope as ProfilesService. Never grant a master broad access to customer fleets.
 type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
-async function miniGarage(q:Queryable,userId:string):Promise<GarageVehicle[]>{
+async function miniGarage(q:Queryable,userId:string,offset=0,limit=100,vehicleId:string|null=null):Promise<GarageVehicle[]>{
   return q.query<GarageVehicle>(`select v.id,v.brand,v.model,v.plate from vehicles v join users u on u.id::text=$1
     where u.status='active' and u.deleted_at is null and
       ((u.owner_id is null and v.owner_id=u.id) or (u.owner_id=v.owner_id and v.driver_id=u.id))
-    order by v.created_at,v.id limit 100`,[userId]);
+    and ($2::text is null or v.id::text=$2)
+    order by v.created_at,v.id limit $3 offset $4`,[userId,vehicleId,limit,offset]);
 }
 async function accessibleGarageVehicle(q:Queryable,userId:string,vehicleId:string):Promise<boolean>{
   return !!await q.one(`select v.id from vehicles v join users u on u.id::text=$1
@@ -124,7 +125,12 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       return {accountId:sub.account_id,...await ownMiniHistorySummary(q,sub.owner_id,scope)};
     });
   });
-  r.get('/api/me/mini-garage',true,async(c:AuthedCtx)=>({items:await miniGarage(db,c.user.id)}));
+  r.get('/api/me/mini-garage',true,async(c:AuthedCtx)=>{
+    const vehicleId=c.query.has('vehicleId')?parse(z.string().uuid(),c.query.get('vehicleId')):null;
+    const offset=c.query.has('offset')?parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')):0;
+    if(vehicleId){const items=await miniGarage(db,c.user.id,0,1,vehicleId);if(!items.length)throw notFound('Машина недоступна');return {items,nextOffset:null};}
+    const rows=await miniGarage(db,c.user.id,offset,101);return {items:rows.slice(0,100),nextOffset:rows.length>100?offset+100:null};
+  });
   r.get('/api/mini/garage',false,async(c:Ctx)=>{
     requireEnabled();
     return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:await miniGarage(q,sub.owner_id)};});

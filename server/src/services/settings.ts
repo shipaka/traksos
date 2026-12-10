@@ -1,5 +1,6 @@
 import type { Db, Queryable } from '../db/index.ts';
 import { legacyCashFixtureEnabled, shopFixtureEnabled, mockCheckoutFixtureEnabled, isolatedSandboxMockEnabled } from '../domain/paymentPolicy.ts';
+import { conflict } from '../http/router.ts';
 import { defaultSettings, type Settings, type SettingsKey } from '../domain/defaults.ts';
 
 /** Настройки площадки: значения по умолчанию + то, что поменял админ. Кэш на 5 секунд. */
@@ -63,7 +64,7 @@ export class SettingsService {
     return (await this.all())[key];
   }
 
-  async set<K extends SettingsKey>(key: K, patch: Partial<Settings[K]>, actorId: string | null) {
+  async set<K extends SettingsKey>(key: K, patch: Partial<Settings[K]>, actorId: string | null, expected?: Partial<Settings[K]>) {
     if (!Object.hasOwn(defaultSettings, key)) throw new Error(`Нет такой настройки: ${key}`);
     // Key-level advisory lock serializes independent app instances, including
     // the first INSERT when the settings row does not exist yet. Read/merge,
@@ -73,6 +74,11 @@ export class SettingsService {
       const current = (await q.one<{ value: any }>(
         'select value from settings where key=$1 for update', [key]))?.value ?? {};
       const stored = current !== null && typeof current === 'object' && !Array.isArray(current) ? current : {};
+      if(expected){
+        const effective={...defaultSettings[key],...stored} as Record<string,unknown>;
+        for(const [field,prior] of Object.entries(expected))if(!Object.is(effective[field],prior))
+          throw conflict('settings_changed','Настройки изменились в другом сеансе. Перечитайте актуальные значения.');
+      }
       const value = { ...stored, ...patch };
       // Only these documented nested editors have member-patch semantics.
       // Preserve the existing/default siblings inside the same advisory lock.

@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {ApiError,get,getToken,getSessionEpoch} from '../api.ts';
 type State<T>={key:string;data:T[]|null;loading:boolean;error:string;readAt:number|null};
-export function useDeveloperReportRead<T>(scope:string,enabled:boolean){
-  const key=scope+'|'+getSessionEpoch();
+export function useDeveloperReportRead<T>(scope:string,enabled:boolean,offset=0,reportId=''){
+  const key=scope+'|'+getSessionEpoch()+'|'+offset+'|'+reportId;
   const live=useRef(key);live.current=key;
   const [state,setState]=useState<State<T>>({key:'',data:null,loading:false,error:'',readAt:null});
   const refresh=useRef<()=>void>(()=>{});
@@ -16,7 +16,7 @@ export function useDeveloperReportRead<T>(scope:string,enabled:boolean){
       running=true;const request=++serial;
       setState(old=>old.key===key?{...old,loading:true,error:''}:empty('',true));
       try{
-        const data=await get<T[]>('/api/admin/developer-reports');
+        const data=await get<T[]>('/api/admin/developer-reports?offset='+offset+(reportId?'&id='+encodeURIComponent(reportId):''));
         if(!Array.isArray(data)||data.length>100||data.some(x=>!x||typeof x!=='object'||typeof (x as {id?:unknown}).id!=='string'))throw Error('invalid list');
         if(valid()&&request===serial)setState({key,data,loading:false,error:'',readAt:Date.now()});
       }catch(e){
