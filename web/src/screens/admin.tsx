@@ -23,6 +23,8 @@ import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
+import {usePrivateRead} from './privateRead20261124.ts';
+import {validFlaggedId} from './modGpsQa20261210.ts';
 
 type AdminSection = 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry';
 type AdminNavItem = { id: AdminSection; name: string; description: string; symbol: string };
@@ -423,21 +425,48 @@ function Payments() {
 }
 
 export function Flagged() {
-  const list = useLoad(() => get('/api/admin/chat/flagged'), []);
-  if (!list.data) return <Loading error={list.error} />;
-  if (!list.data.length) return <div className="empty">Ничего подозрительного</div>;
-  return (
-    <div className="rows">
-      {list.data.map((m: any) => (
-        <a key={m.id} href={`#/order/${m.order_id}`} className="list-item">
-          <div className="stack" style={{ gap: 2 }}>
-            <span>{m.body}</span>
-            <span className="note">{fmtTime(m.created_at)} · {m.phone ? fmtPhone(m.phone) : ''}</span>
-          </div>
-        </a>
-      ))}
-    </div>
-  );
+  const {me,mode}=useMe();
+  return <FlaggedQueue key={JSON.stringify([me?.id,mode])}/>;
+}
+function FlaggedQueue(){
+  const [before,setBefore]=useState<number|null>(null);
+  const [history,setHistory]=useState<(number|null)[]>([]);
+  const [selected,setSelected]=useState<number|null>(null);
+  const detailRef=useRef<HTMLHeadingElement>(null);
+  const list=usePrivateRead<{items:any[];nextBefore:number|null}>(async()=>{
+    const r=await get('/api/admin/chat/flagged?page=1'+(before===null?'':'&before='+before));
+    if(!Array.isArray(r?.items)||r.items.length>200||r.items.some((m:any)=>!validFlaggedId(String(m?.id)))||(r.nextBefore!==null&&(!validFlaggedId(String(r.nextBefore))||r.nextBefore!==r.items.at(-1)?.id)))throw Error('Очередь получена не полностью');
+    return r;
+  },'flagged-page:'+String(before));
+  const detail=usePrivateRead<any>(async()=>{
+    if(selected===null)return null;
+    const r=await get('/api/admin/chat/flagged?page=1&message='+selected);
+    if(!Array.isArray(r?.items)||r.items.length>1||r.items.some((m:any)=>m.id!==selected))throw Error('Не удалось подтвердить выбранное сообщение');
+    return {item:r.items[0]??null};
+  },'flagged-message:'+String(selected));
+  useEffect(()=>{if(selected!==null&&detail.data)detailRef.current?.focus();},[selected,detail.data]);
+  function move(next:number|null,back=false){
+    setSelected(null);setHistory(old=>back?old.slice(0,-1):[...old,before]);setBefore(next);
+  }
+  return <div className="stack">
+    <h2>Подозрительные сообщения</h2>
+    <p className="note">Отмеченные сообщения, по 200 записей. Сначала новые; архив доступен следующими страницами.</p>
+    <button type="button" className="btn ghost small" disabled={list.loading} onClick={()=>{setSelected(null);if(before!==null){setHistory([]);setBefore(null);}else void list.reload();}}>Обновить с первой страницы</button>
+    {!list.data?<><Loading error={list.error}/>{list.error&&<button type="button" className="btn ghost small" onClick={()=>void list.reload()}>Повторить загрузку</button>}</>:<>
+      <p role="status">Страница {history.length+1} · показано {list.data.items.length}{list.data.nextBefore!==null?' · есть более ранние сообщения':' · конец очереди'}</p>
+      {!list.data.items.length&&<div className="empty">На этой странице сообщений нет</div>}
+      <div className="rows">{list.data.items.map(m=><button type="button" className="list-item" key={m.id} aria-expanded={selected===m.id} onClick={()=>setSelected(selected===m.id?null:m.id)}>
+        <span className="stack" style={{gap:2}}><b>Заявка №{m.order_number??'—'} · сообщение №{m.id}</b><span>{m.body}</span><span className="note">{fmtTime(m.created_at)} · {m.phone?fmtPhone(m.phone):''}</span></span>
+      </button>)}</div>
+      <div className="row">{history.length>0&&<button type="button" className="btn ghost small" onClick={()=>move(history[history.length-1],true)}>Предыдущая страница</button>}
+      {list.data.nextBefore!==null&&<button type="button" className="btn ghost small" onClick={()=>move(list.data!.nextBefore)}>Следующая страница</button>}</div>
+    </>}
+    {selected!==null&&<section className="card stack">
+      <h3 ref={detailRef} tabIndex={-1}>Отмеченное сообщение №{selected}</h3>
+      {detail.loading?<Loading/>:detail.error?<><p role="alert">{detail.error}</p><button className="btn ghost small" type="button" onClick={()=>void detail.reload()}>Повторить проверку сообщения</button></>:detail.data?.item?<><b>Заявка №{detail.data.item.order_number??'—'}</b><p>{detail.data.item.body}</p><span className="note">{fmtTime(detail.data.item.created_at)}</span><a className="btn ghost small" href={'#/order/'+encodeURIComponent(detail.data.item.order_id)+'?chat=1'}>Открыть заявку и чат</a></>:<p>Сообщение больше не отмечено или недоступно.</p>}
+      <button type="button" className="btn ghost small" onClick={()=>setSelected(null)}>Закрыть сообщение</button>
+    </section>}
+  </div>;
 }
 
 function Dispatch() {
