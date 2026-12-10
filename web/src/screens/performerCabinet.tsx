@@ -4,7 +4,8 @@ import {InnInput,validInnLength} from '../innInput.tsx';
 
 import { useEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
-import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
+import {pointsLimitMinor,questionTextValid,findLedgerTicket,financeRefreshEvent} from './financeQa20261210.ts';
+import { get, put, post, rub, fmtTime, fmtPhone, getToken, ApiError } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
@@ -402,23 +403,40 @@ function PointsPref() {
   const { me, reload } = useMe();
   const { busy, run } = useAction();
   const pts = useLoad(() => get('/api/me/referral'), [], (e) => e.type === 'points' || e.type === 'order');
-  const ex = me?.performer?.extras ?? {};
+  const [verifiedExtras,setVerifiedExtras]=useState<{pointsAuto?:boolean;pointsMax?:number|null}|null>(null);
+  const ex = verifiedExtras ?? me?.performer?.extras ?? {};
   const on = ex.pointsAuto !== false;
-  const [max, setMax] = useState<number | null>(ex.pointsMax ?? null);
+  const [maxText, setMaxText] = useState<string|null>(null);
+  const max=pointsLimitMinor(maxText??(ex.pointsMax==null?'':String(ex.pointsMax/100)));
+  const [uncertain,setUncertain]=useState(false);
+  const verify=async()=>{
+    const token=getToken(),fresh=await get('/api/me');
+    if(getToken()!==token||fresh?.id!==me?.id||!fresh?.performer)throw new Error('Настройки не подтверждены');
+    const settings=fresh.performer.extras??{};
+    setVerifiedExtras({pointsAuto:settings.pointsAuto,pointsMax:settings.pointsMax??null});
+    setUncertain(false);
+    await reload();
+  };
   if (pts.error||!pts.data) return <div className="stack"><div className="note" role={pts.error?'alert':'status'}>{pts.error?'Не удалось загрузить баланс баллов.':'Загружаем баланс баллов…'}</div>{pts.error&&<button type="button" className="btn ghost small" onClick={()=>void pts.reload()}>Повторить загрузку баллов</button>}</div>;
-  const save = (body: any, ok: string) => run(() => put('/api/performer/extras', body), ok).then((r) => r && reload());
+  const save = (body: any, _ok: string) => run(async()=>{
+    const token=getToken();setUncertain(true);
+    try{await put('/api/performer/extras',body);}finally{if(getToken()===token)await verify();}
+    if('pointsMax' in body)setMaxText(null);
+  },null);
   return (
     <div className="card">
       <div className="between"><b>Баллы за приглашения</b><a href="#/invite" className="pill accent" style={{ textDecoration: 'none' }}>{Math.round(pts.data.balance / 100).toLocaleString('ru-RU')} баллов</a></div>
-      <button type="button" className="opt" aria-pressed={on} disabled={busy} onClick={() => save({ pointsAuto: !on }, on ? 'Баллы копятся, комиссию платите деньгами' : 'Комиссия будет гаситься баллами')}>
+      {uncertain&&<div role="alert" className="stack"><span>Результат сохранения не подтверждён. Сначала проверьте настройки.</span><button className="btn ghost small" disabled={busy} onClick={()=>void run(verify,null)}>Проверить настройки</button></div>}
+      <button type="button" className="opt" aria-pressed={on} disabled={busy||uncertain} onClick={() => save({ pointsAuto: !on }, on ? 'Баллы копятся, комиссию платите деньгами' : 'Комиссия будет гаситься баллами')}>
         <b>{on ? 'Гасить комиссию баллами — включено' : 'Гасить комиссию баллами — выключено'}</b>
         <small>Сами, при подтверждении суммы клиентом: не больше {pts.data.rules.spendCapPct}% комиссии с заявки.</small>
       </button>
       {on && <>
         <Field label="Не больше с одной заявки, баллов" hint="Пусто — сколько можно">
-          <RubInput value={max} onChange={setMax} placeholder="сколько можно" />
+          <input className="field" inputMode="decimal" value={maxText??(ex.pointsMax==null?'':String(ex.pointsMax/100))} aria-invalid={max===undefined} disabled={busy||uncertain} onChange={e=>setMaxText(e.target.value)} placeholder="сколько можно" />
+          {max===undefined&&<span className="err" role="alert">Введите неотрицательное число, не более двух знаков после запятой.</span>}
         </Field>
-        {(max ?? null) !== (ex.pointsMax ?? null) && <button className="btn small" disabled={busy} onClick={() => save({ pointsMax: max }, 'Сохранено')}>Сохранить</button>}
+        {max!==undefined && max !== (ex.pointsMax ?? null) && <button className="btn small" disabled={busy||uncertain} onClick={() => save({ pointsMax: max }, 'Сохранено')}>Сохранить</button>}
       </>}
     </div>
   );
@@ -431,18 +449,32 @@ export function MoneySection() {
 }
 function MoneySectionForUser() {
   const { me } = useMe();
-  const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
-  const ledger = useLoad(() => get('/api/performer/ledger'), [], (e) => e.type === 'balance' || e.type === 'order');
+  const balance = useLoad(() => get('/api/performer/balance'), [], financeRefreshEvent);
+  const ledger = useLoad(() => get('/api/performer/ledger'), [], financeRefreshEvent);
   const [ask, setAsk] = useState<number | null>(null);
+  const [draft,setDraft]=useState('');
+  const [checking,setChecking]=useState(false);
+  const [unknown,setUnknown]=useState(false);
+  const cancelAsk=()=>{if(draft.trim()&&!window.confirm('Отменить вопрос и удалить набранный текст?'))return;returnFocus.current=ask;setAsk(null);setDraft('');setUnknown(false);};
   const [operationQuery,setOperationQuery]=useState('');
   const returnFocus=useRef<number|null>(null);
   useEffect(()=>{
     if(ask===null&&returnFocus.current!==null){
-      document.getElementById('ledger-question-'+returnFocus.current)?.focus();returnFocus.current=null;
+      (document.getElementById('ledger-question-'+returnFocus.current)??document.getElementById('ledger-operation-query'))?.focus();returnFocus.current=null;
     }
   },[ask]);
   const entries=Array.isArray(ledger.data)?ledger.data:[];
-  const visibleEntries=entries.filter((e:any)=>ledgerOperationMatches(e,operationQuery));
+  const visibleEntries=entries.filter((e:any)=>ledgerOperationMatches(e,operationQuery,fmtTime(e.created_at)));
+  const askRow=visibleEntries.find((e:any)=>e.id===ask);
+  const readQuestion=async(id:number)=>{
+    const rows=await get('/api/performer/ledger');
+    if(!Array.isArray(rows))throw new Error('Не удалось сверить операции');
+    const ticket=findLedgerTicket(rows,id);
+    void ledger.reload();
+    if(ticket){setAsk(null);setDraft('');setUnknown(false);go('support/'+ticket);}
+    else if(rows.some((e:any)=>String(e.id)===String(id)))setUnknown(false);
+    return ticket;
+  };
   return (
     <main>
       <Back to="work/me" label="Профиль" />
@@ -465,9 +497,11 @@ function MoneySectionForUser() {
       {(me?.roles.includes('master') || me?.roles.includes('tow')) && <PerformerPeriodFinance />}
       <PointsPref />
       <span className="label">Операции</span>
+      {(balance.error||ledger.error)&&<p className="note" role="status">Актуальность финансовых данных не подтверждена. Повторите чтение.</p>}
+      {ask!==null&&(!askRow||ledger.error||askRow.ticket_id)&&<div className="card" role="status"><span>Исходная операция недоступна для редактирования или вопрос уже создан. Черновик сохранён, повторная отправка не выполнялась.</span>{draft&&<textarea className="field" readOnly value={draft} aria-label="Сохранённый черновик"/>}<button className="btn ghost small" disabled={checking} onClick={cancelAsk}>Закрыть черновик</button></div>}
       {ledger.error ? <div className="stack" role="alert"><Loading error={ledger.error}/><button type="button" className="btn ghost small" onClick={()=>void ledger.reload()}>Повторить загрузку операций</button></div> : !ledger.data ? <Loading /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
         <div className="stack">
-          <label className="stack"><span>Поиск в загруженных операциях</span><input className="field" disabled={ask!==null} value={operationQuery} onChange={event=>setOperationQuery(event.target.value)} placeholder="Номер операции, заявки или дата"/></label>
+          <label className="stack"><span>Поиск в загруженных операциях</span><input id="ledger-operation-query" className="field" disabled={ask!==null} value={operationQuery} onChange={event=>setOperationQuery(event.target.value)} placeholder="Номер операции, заявки или дата"/></label>
           <span className="note">Загружено {entries.length} из не более 300 последних операций. Поиск только в этом списке; более ранние операции могут отсутствовать.</span>
           <span className="note" role="status">Найдено: {visibleEntries.length}</span>
           {ask!==null&&<span className="note">Чтобы открыть вопрос по другой операции, сначала завершите или отмените текущий вопрос.</span>}
@@ -486,8 +520,8 @@ function MoneySectionForUser() {
                 <span className="note" style={{ color: 'var(--fg-2)' }}>{e.note || hint}</span>
                 {e.kind==='payout'&&e.note&&<span className="note">{hint}</span>}
                 {e.ticket_id ? <a className="btn ghost small" href={`#/support/${e.ticket_id}`}>Ваш вопрос по операции →</a>
-                  : ask === e.id ? <AskAbout entryId={e.id} onDone={(id) => go(`support/${id}`)} onCancel={() => {returnFocus.current=e.id;setAsk(null);}} />
-                  : <button id={'ledger-question-'+e.id} className="btn ghost small" disabled={ask!==null} onClick={() => setAsk(e.id)}>Вопрос по операции</button>}
+                  : ask === e.id ? <AskAbout entryId={e.id} text={draft} setText={setDraft} unknown={unknown} setUnknown={setUnknown} setChecking={setChecking} reconcile={()=>readQuestion(e.id)} onDone={(id) => {setAsk(null);setDraft('');setUnknown(false);go(`support/${id}`);}} onCancel={cancelAsk} />
+                  : <button id={'ledger-question-'+e.id} className="btn ghost small" disabled={ask!==null} onClick={() => {setDraft('');setUnknown(false);setAsk(e.id);}}>Вопрос по операции</button>}
               </div>
             );
           })}
@@ -497,20 +531,33 @@ function MoneySectionForUser() {
   );
 }
 
-function AskAbout({ entryId, onDone, onCancel }: { entryId: number; onDone: (ticketId: string) => void; onCancel: () => void }) {
+function AskAbout({ entryId,text,setText,unknown,setUnknown,setChecking,reconcile,onDone,onCancel }: { entryId:number; text:string; setText:(v:string)=>void; unknown:boolean; setUnknown:(v:boolean)=>void; setChecking:(v:boolean)=>void; reconcile:()=>Promise<string|null>; onDone:(ticketId:string)=>void; onCancel:()=>void }) {
   const { busy, run } = useAction();
-  const [text, setText] = useState('');
   const field=useRef<HTMLTextAreaElement>(null);
   useEffect(()=>{field.current?.focus();},[entryId]);
+  const check=async()=>{setChecking(true);try{await reconcile();}finally{setChecking(false);}};
   return (
     <div className="stack" style={{ gap: 8 }}>
-      <label className="stack"><span>Вопрос по операции №{entryId}</span><textarea ref={field} disabled={busy} className="field" placeholder="Что непонятно: за что списали, почему такая сумма…" value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <label className="stack"><span>Вопрос по операции №{entryId} (до 2 000 символов)</span><textarea ref={field} disabled={busy||unknown} className="field" aria-invalid={text.length>2000} placeholder="Что непонятно: за что списали, почему такая сумма…" value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <span className="note">{text.length} / 2000</span>
+      {unknown&&<div className="stack" role="alert"><span>Отправка не подтверждена. Сначала проверьте операцию.</span><button className="btn ghost small" disabled={busy} onClick={()=>void run(check,null)}>Проверить отправку</button></div>}
       <div className="grid2">
-        <button className="btn small" disabled={busy || text.trim().length < 3} onClick={async () => {
-          const r = await run(() => post('/api/support', { topic: 'Вопрос по операции', text, ledgerEntryId: entryId }), 'Вопрос отправлен — поддержка видит эту операцию');
-          if (r) onDone(r.id);
+        <button className="btn small" disabled={busy||unknown||!questionTextValid(text)} onClick={async () => {
+          const r = await run(async()=>{
+            setChecking(true);
+            try{
+              let response;
+              try{response=await post('/api/support', { topic: 'Вопрос по операции', text, ledgerEntryId: entryId });}
+              catch(error){
+                if(error instanceof ApiError&&error.status>=400&&error.status<500)throw error;
+              }
+              if(response?.id)return response;
+              setUnknown(true);await reconcile();return undefined;
+            }finally{setChecking(false);}
+          },null);
+          if (r?.id) onDone(r.id);
         }}>Отправить</button>
-        <button className="btn ghost small" disabled={busy} onClick={()=>{if(!text.trim()||window.confirm('Отменить вопрос и удалить набранный текст?'))onCancel();}}>Отмена</button>
+        <button className="btn ghost small" disabled={busy} onClick={onCancel}>Отмена</button>
       </div>
     </div>
   );

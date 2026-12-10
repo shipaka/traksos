@@ -1,4 +1,5 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
+import {invoiceMoscowDay} from './financeQa20261210.ts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, put, rub, fmtTime, onEvent, getToken } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
@@ -58,7 +59,7 @@ const isBookingEvent = (e: any) => e.type === 'booking';
 // overwrite newer results. This scoped query makes every render depend on the
 // *current account* and the *current query*, even before effects run.
 function useBaseLoad<T = any>(
-  read: () => Promise<T>, deps: unknown[], reloadOn?: (event: any) => boolean
+  read: () => Promise<T>, deps: unknown[], reloadOn?: (event: any) => boolean, preserveSameQuery=false
 ) {
   const { me } = useMe();
   const key = JSON.stringify([me?.id ?? null, ...deps]);
@@ -73,7 +74,7 @@ function useBaseLoad<T = any>(
   const reload = useCallback(async () => {
     const request = ++nextRequest.current;
     const requestKey = activeKey.current;
-    setState({ key: requestKey, data: null, error: null, loading: true });
+    setState(existing=>({key:requestKey,data:preserveSameQuery&&existing.key===requestKey?existing.data:null,error:null,loading:true}));
     try {
       const data = await readRef.current();
       if (nextRequest.current === request && activeKey.current === requestKey)
@@ -84,7 +85,7 @@ function useBaseLoad<T = any>(
           error: reason instanceof Error ? reason.message : 'Не удалось загрузить данные',
           loading: false });
     }
-  }, []);
+  }, [preserveSameQuery]);
   useEffect(() => {
     void reload();
     return () => { ++nextRequest.current; };
@@ -1493,7 +1494,7 @@ function BaseMoneyPanel() {
   const [trail,setTrail]=useState<(string|null)[]>([null]);
   const before=trail[trail.length-1];
   const m = useBaseLoad(() => baseGet('/api/base/money'+(before?'?before='+encodeURIComponent(before):'')), [before],
-    e=>isBookingEvent(e)||e.type==='connection_restored');
+    e=>isBookingEvent(e)||e.type==='connection_restored',true);
   const pts = useBaseLoad(() => baseGet('/api/me/referral'), [], (e) => e.type === 'points');
   const [filter, setFilter] = useState<'all' | 'to_pay' | 'unpaid' | 'awaiting' | 'paid' | 'disputed'>('all');
   const first=()=>setTrail([null]);
@@ -1558,6 +1559,7 @@ function BaseMoneyPanel() {
       </details>}
 
       <span className="label">Счета</span>
+      {m.loading&&<span className="note" role="status">Обновляем счета; показан предыдущий снимок.</span>}
       {paged&&<p className="note" role="status">Всего счетов: {m.data.totalCount} · страница {trail.length} · на странице: {items.length}. Фильтр применяется к текущей странице.</p>}
       <div className="scroll-x">
         {([['all', 'Все'], ['to_pay', 'К выплате'], ['unpaid', 'Ждут оплаты'], ['awaiting', 'Ждут сверки'], ['paid', 'Выплачено'], ['disputed', 'Споры']] as const).map(([k, n]) =>
@@ -1570,19 +1572,19 @@ function BaseMoneyPanel() {
               <summary style={{ cursor: 'pointer', listStyle: 'none' }}>
                 <div className="between"><b>Счёт №{x.number}</b><b>{rub(x.payout)}</b></div>
                 <div className="between" style={{ marginTop: 4 }}>
-                  <span className="note">{x.client}{x.vehicle ? ` · ${carName(x.vehicle)}` : ''} · {fmtDay(x.closedAt ?? x.invoicedAt)}</span>
+                  <span className="note">{x.client}{x.vehicle ? ` · ${carName(x.vehicle)}` : ''} · {invoiceMoscowDay(x.closedAt ?? x.invoicedAt)}</span>
                   <span className={`pill ${MSTATE[x.state][1]}`}>{MSTATE[x.state][0]}</span>
                 </div>
               </summary>
               <div className="stack" style={{ gap: 2, marginTop: 6 }}>
                 <span className="note">Работы: {x.works.join(', ') || '—'}</span>
                 <div className="sum"><span>Сумма работ</span><span>{rub(x.amount)}</span></div>
-                {x.discount > 0 && <div className="sum"><span>Скидка клиенту по совету мастера</span><span>из комиссии</span></div>}
+                {x.discount > 0 && <div className="sum"><span>Скидка клиенту по совету мастера</span><span>{rub(x.discount)} (из комиссии)</span></div>}
                 <div className="sum"><span>Комиссия TrakSOS</span><span>−{rub(x.commissionFull)}</span></div>
                 {x.points > 0 && <div className="sum"><span>…из них погашено баллами</span><span>+{rub(x.points)}</span></div>}
                 <div className="sum total"><span>Вам</span><span>{rub(x.payout)}</span></div>
                 {x.state === 'unpaid' && <span className="note">Клиент подтвердил работы. Выплата ожидает поступления оплаты.</span>}
-                {x.paidOutAt && <span className="note">Выплачено {fmtDay(x.paidOutAt)}</span>}
+                {x.paidOutAt && <span className="note">Выплачено {invoiceMoscowDay(x.paidOutAt)}</span>}
                 <div className="row" style={{ gap: 6, marginTop: 4 }}>
                   <a className="btn ghost small" href={baseRouteHref(`base/car/${x.id}`)}>Открыть счёт</a>
                   <a className="btn ghost small" href="#/support/new">Вопрос по счёту</a>
