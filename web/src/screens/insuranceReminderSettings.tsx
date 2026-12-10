@@ -31,8 +31,8 @@ function ScopedSettings(){
    const actual=decode(await api<unknown>('GET',path,undefined,{signal:controller.signal}));
    if(!current())return;
    setEnabled(actual);
-   if(desired!==undefined)setMessage(confirmed&&actual===desired?
-    'Настройка сохранена и проверена.':
+   if(desired!==undefined)setMessage(actual===desired?
+    (confirmed?'Настройка сохранена и проверена.':'Сервер подтверждает: напоминания '+(actual?'включены':'выключены')+'. Доставка уведомлений не проверена.'):
     'Результат сохранения не подтверждён. Показана текущая настройка сервера.');
   }catch{
    if(current())setMessage(desired===undefined?'Не удалось загрузить настройку.':'Не удалось проверить результат сохранения. Обновите настройку перед повтором.');
