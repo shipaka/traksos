@@ -4,6 +4,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniPartCatalogTest {
+    @Test fun referenceCountUsesRussianInflection(){
+        for(n in listOf(1,21,101))assertEquals("справочный номер",miniPartCountLabel(n))
+        for(n in listOf(2,3,4,22,94))assertEquals("справочных номера",miniPartCountLabel(n))
+        for(n in listOf(0,5,11,12,14,25,100))assertEquals("справочных номеров",miniPartCountLabel(n))
+    }
     @Test fun uniqueAndSourceScoped() {
         val rows=MiniPartCatalog.entries
         assertEquals(174,rows.size)
