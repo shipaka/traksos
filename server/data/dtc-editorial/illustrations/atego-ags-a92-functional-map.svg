@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="title desc">
+<title id="title">AGS GE1 · группы клапанов A92 в учебном примере G60</title>
+<desc id="desc">Выбор ряда: A92y1 и y2. Включение чётных и нечётных передач: A92y3 и y4. Модуляция давления: A92y5. Размыкание сцепления: A92y6 и y7. Замыкание: A92y8 и y9. Это функциональная группировка не монтажная схема и не порядок подачи сигналов.</desc>
+<rect width="640" height="440" rx="22" fill="#121e2f"/>
+<g fill="#f3f6fa" font-family="system-ui,sans-serif">
+<text x="30" y="46" font-size="26" font-weight="700">A92 · AGS / GE1</text>
+<text x="30" y="75" font-size="18" fill="#bed1e6">Учебный пример G60 · не монтажная схема</text>
+<rect x="30" y="96" width="580" height="58" rx="13" fill="#21364c"/>
+<text x="49" y="132" font-size="21">Выбор ряда</text><text x="382" y="132" font-size="21" fill="#8addff">A92y1 / y2</text>
+<rect x="30" y="163" width="580" height="58" rx="13" fill="#21364c"/>
+<text x="49" y="199" font-size="21">Чётные и нечётные передачи</text><text x="382" y="199" font-size="21" fill="#8addff">A92y3 / y4</text>
+<rect x="30" y="230" width="580" height="58" rx="13" fill="#21364c"/>
+<text x="49" y="266" font-size="21">Модуляция давления</text><text x="382" y="266" font-size="21" fill="#f9d296">A92y5</text>
+<rect x="30" y="297" width="580" height="84" rx="13" fill="#21364c"/>
+<text x="49" y="330" font-size="21">Размыкание сцепления</text><text x="382" y="330" font-size="21" fill="#8addff">A92y6 / y7</text>
+<text x="49" y="361" font-size="21">Замыкание сцепления</text><text x="382" y="361" font-size="21" fill="#8addff">A92y8 / y9</text>
+<text x="30" y="415" font-size="16" fill="#bed1e6">Не порядок активации. Применимость по комплектации.</text>
+</g></svg>

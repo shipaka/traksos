@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="754" viewBox="0 0 640 754" role="img" aria-labelledby="name detail">
+<title id="name">Iveco EST42: недостоверная ступень, тайм-аут BC_DR и Bus-Off</title>
+<desc id="detail">4102C FMI 03: без MUX недостоверный запрос селектора; с MUX недостоверное значение ступени в сообщении BC_DR. 41051 FMI 04: не пришло сообщение BC_DR. 41036 FMI 09: Bus-Off интерфейса. Это разные диагностические события, не распиновка.</desc>
+<rect width="640" height="754" rx="22" fill="#121d31"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="34" y="58" font-size="29" fill="#91ebd4" font-weight="700">IVECO LA · ZF EST42</text>
+<text x="34" y="109" font-size="42" fill="#fff" font-weight="700">Три разных события</text>
+<g fill="#28374d">
+<rect x="34" y="151" width="572" height="173" rx="15"/>
+<rect x="34" y="339" width="572" height="121" rx="15"/>
+<rect x="34" y="475" width="572" height="120" rx="15"/>
+</g>
+<g font-size="30" fill="#ffd396" font-weight="700">
+<text x="54" y="197">4102C · FMI 03</text><text x="54" y="386">41051 · FMI 04</text><text x="54" y="522">41036 · FMI 09</text>
+</g>
+<g fill="#fff" font-size="27">
+<text x="54" y="245" font-size="24">Без MUX: неверная ступень селектора</text>
+<text x="54" y="285" font-size="24">С MUX: неверная ступень в BC_DR</text>
+<text x="54" y="433">Истекло ожидание BC_DR</text>
+<text x="54" y="569">Интерфейс в состоянии Bus-Off</text>
+</g>
+<text x="34" y="659" font-size="26" fill="#91ebd4" font-weight="700">Карта кодов, не схема проводки</text>
+<text x="34" y="703" font-size="24" fill="#c6d5e4">ET-TN-440-24v32 · стр. 5</text>
+</g>
+</svg>
