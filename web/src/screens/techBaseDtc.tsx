@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { get } from '../api.ts';
+import { canSearchModel,modelSearchParams } from './miniAdminRecovery20261210.ts';
 import {clearTechScope,exactSpnFmi,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
@@ -9,7 +10,7 @@ type Group={id:string;system:string|null;make:string;ecu:string;variant:string|n
 type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
 export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,onScopeChange,optionsFor,canonicalMake}:{audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string}){
   const [code,setCode]=useState('');
-  const [codeMode,setCodeMode]=useState<'exact'|'spn'>('exact'),[spn,setSpn]=useState(''),[fmi,setFmi]=useState('');
+  const [codeMode,setCodeMode]=useState<'exact'|'spn'|'model'>('exact'),[spn,setSpn]=useState(''),[fmi,setFmi]=useState('');
   const [localScope,setLocalScope]=useState<TechScope>({kind:initialKind,make:initialMake,model:initialModel,year:initialYear?String(initialYear):''});
   const current=scope??localScope;
   const {kind,make,model,year}=current;
@@ -18,7 +19,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const generation=extra.key===contextKey?extra.generation:'',variant=extra.key===contextKey?extra.variant:'';
   const update=(next:TechScope)=>{if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
   const options=optionsFor?.(kind,make)??{makes:[],models:[]};
-  const exactCode=codeMode==='spn'?exactSpnFmi(spn,fmi):code.trim();
+  const exactCode=codeMode==='model'?'':codeMode==='spn'?exactSpnFmi(spn,fmi):code.trim();
   const [filterVehicle,setFilterVehicle]=useState(!!initialMake);
   useEffect(()=>{if(make.trim())setFilterVehicle(true);},[kind,make,model,year]);
   const [search,setSearch]=useState<{query:string;page:number;attempt:number;group:string}|null>(null);
@@ -37,16 +38,16 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       .finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
   },[search]);
-  function queryParams(){
+  function queryParams(modelOnly=false){
     const p=new URLSearchParams({audience});
-    if(exactCode)p.set('code',exactCode);
-    if(filterVehicle){
+    if(!modelOnly&&exactCode)p.set('code',exactCode);
+    if(filterVehicle||modelOnly){
       p.set('kind',kind);p.set('make',(canonicalMake?.(make)??make).trim());p.set('model',model.trim());
       if(year.trim())p.set('year',year.trim());
       if(generation.trim())p.set('generation',generation.trim());
       if(variant.trim())p.set('variant',variant.trim());
     }
-    return p.toString();
+    return (modelOnly?modelSearchParams(p):p).toString();
   }
   const dirty=!!search&&search.query!==queryParams();
   // Keep the full published record and revision intact. Only label the
@@ -67,14 +68,20 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function selectGroup(group:string){setSearch(old=>old?{...old,group,page:1}:null);}
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
   const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
-  const valid=!hint&&(codeMode!=='spn'||!!exactCode);
+  const modelValid=canSearchModel(make,model,validYear);
+  const valid=codeMode==='model'?filterVehicle&&modelValid:!hint&&!!exactCode;
+  function searchModel(){
+    if(!modelValid)return;
+    setCodeMode('model');setFilterVehicle(true);
+    setSearch(old=>({query:queryParams(true),page:1,attempt:(old?.attempt??0)+1,group:''}));
+  }
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
     <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>
     <form className="stack" onSubmit={e=>{e.preventDefault();if(valid)submit();}}>
-      <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>setCodeMode(e.target.value as 'exact'|'spn')}><option value="exact">Точный код производителя</option><option value="spn">SPN:FMI (запись через двоеточие)</option></select></label>
-      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" inputMode="numeric" maxLength={6} value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" maxLength={2} value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p className="note">Ищем точную запись {exactCode||'SPN:FMI'}. Проверьте протокол в результате; коды производителя не преобразуются.</p></div>}
-      <label><input type="checkbox" checked={filterVehicle} onChange={e=>setFilterVehicle(e.target.checked)}/> Поиск по модели техники</label>
+      <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>{const mode=e.target.value as 'exact'|'spn'|'model';setCodeMode(mode);if(mode==='model')setFilterVehicle(true);}}><option value="exact">Точный код производителя</option><option value="spn">SPN:FMI (запись через двоеточие)</option><option value="model">Все коды по модели</option></select></label>
+      {codeMode==='model'?<p className="note">Поиск по модели без точного кода. Результаты не подтверждают установленный ЭБУ.</p>:codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" inputMode="numeric" maxLength={6} value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" maxLength={2} value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p className="note">Ищем точную запись {exactCode||'SPN:FMI'}. Проверьте протокол в результате; коды производителя не преобразуются.</p></div>}
+      <label><input type="checkbox" checked={filterVehicle} disabled={codeMode==='model'} onChange={e=>setFilterVehicle(e.target.checked)}/> Поиск по модели техники</label>
       {filterVehicle&&<div className="grid2">
         <label className="stack"><b>Тип техники</b><select className="field" value={kind} onChange={e=>update(clearTechScope(current,e.target.value as Kind))}><option value="truck">Грузовик</option><option value="trailer">Прицеп</option><option value="component">Агрегат</option></select></label>
         <label className="stack"><b>Марка</b><input className="field" list="techbase-code-makes" maxLength={120} value={make} onChange={e=>update({...current,make:e.target.value,model:'',year:''})}/><datalist id="techbase-code-makes">{options.makes.map(v=><option key={v} value={v}/>)}</datalist></label>
@@ -85,9 +92,11 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <p className="note">При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}
-      {codeMode==='spn'&&!exactCode&&<p className="note">Введите SPN 0–524287 и FMI 0–31.</p>}
+      {codeMode==='spn'&&!exactCode&&<p className="note">Введите обе части: SPN 0–524287 и FMI 0–31. Для списка по модели точный код не требуется.</p>}
+      {codeMode==='exact'&&!exactCode&&<p className="note">Введите точный код либо выберите поиск по модели.</p>}
       {filterVehicle&&exactCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
-      <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>Найти расшифровку</button>
+      <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>{codeMode==='model'?'Показать коды модели':'Найти расшифровку'}</button>
+      {codeMode!=='model'&&<button type="button" className="btn ghost" disabled={!modelValid} onClick={searchModel}>Показать коды модели</button>}
     </form>
     {dirty&&<p role="status" className="note">Условия изменены. Нажмите «Найти расшифровку», чтобы обновить результаты.</p>}
     {loading&&!dirty&&<p role="status">Ищем в ТехБазе…</p>}
