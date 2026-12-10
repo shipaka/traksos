@@ -7,6 +7,7 @@ type Point={lat:number,lon:number,capturedAt:number,accuracyM:number};
 type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
 type Trailer=GarageVehicle&{archived_at:string|null};
 type Report={id:string,observed_at:string,received_at:string,garage_vehicle_id:string|null,garage_trailer_id:string|null,diagnostic_order_id:string|null,shared:boolean,payload:{observedAt:number,kind:string,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,route:string,origin:string,outcome:string,details:string[],diagnosticEvidence?:unknown,apkVersion:number,location:Point|null}};
+type GarageStatus='loading'|'ready'|'error';
 type Cursor={beforeAt:string,beforeId:string};
 const time=(x:string|number)=>new Date(x).toLocaleString('ru-RU');
 export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
@@ -14,13 +15,14 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [token,setToken]=useState(''),[rows,setRows]=useState<Report[]>([]),[next,setNext]=useState<Cursor|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
   const [vehicles,setVehicles]=useState<GarageVehicle[]>([]),[vehicleId,setVehicleId]=useState(initialVehicleId);
   const [trailers,setTrailers]=useState<Trailer[]>([]);
-  const [garageBusy,setGarageBusy]=useState(true),[garageError,setGarageError]=useState(''),[garageConfirmed,setGarageConfirmed]=useState(false);
+  const [vehicleStatus,setVehicleStatus]=useState<GarageStatus>('loading'),[trailerStatus,setTrailerStatus]=useState<GarageStatus>('loading');
+  const garageBusy=vehicleStatus==='loading'||trailerStatus==='loading';
   const [historyBusy,setHistoryBusy]=useState(false),[historyError,setHistoryError]=useState(''),[historyLoaded,setHistoryLoaded]=useState(false),[failedCursor,setFailedCursor]=useState<Cursor|null>(null);
   const [uncertainDelete,setUncertainDelete]=useState<string|null>(null);
   const historyHeading=useRef<HTMLHeadingElement>(null);
-  const filterRef=useRef(vehicleId),historySeq=useRef(0),garageSeq=useRef(0),subSeq=useRef(0),alive=useRef(true),mutation=useRef(false);
+  const filterRef=useRef(vehicleId),historySeq=useRef(0),vehicleSeq=useRef(0),trailerSeq=useRef(0),subSeq=useRef(0),alive=useRef(true),mutation=useRef(false);
   filterRef.current=vehicleId;
-  const scope=miniFilterState(vehicleId,vehicles,trailers,garageConfirmed);
+  const scope=miniFilterState(vehicleId,vehicles,trailers,(vehicleId.startsWith('trailer-')?trailerStatus:vehicleStatus)==='ready');
   const allowed=scope==='all'||scope==='confirmed';
   async function run(fn:()=>Promise<void>){if(mutation.current)return;mutation.current=true;setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось подтвердить результат операции.');}finally{mutation.current=false;if(alive.current)setBusy(false);}}
   async function refreshSub(){const n=++subSeq.current;setSubBusy(true);setSubError('');setSubLoaded(false);try{
@@ -28,11 +30,27 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     if(alive.current&&n===subSeq.current){setSub(value);setSubLoaded(true);}
   }catch{if(alive.current&&n===subSeq.current)setSubError('Не удалось загрузить подписку');}
   finally{if(alive.current&&n===subSeq.current)setSubBusy(false);}}
-  async function refreshGarage(){const n=++garageSeq.current;setGarageBusy(true);setGarageError('');setGarageConfirmed(false);try{
-    const [g,tr]=await Promise.all([api<{items:GarageVehicle[]}>('GET','/api/me/mini-garage'),api<{items:Trailer[]}>('GET','/api/me/mini-trailers')]);
-    if(alive.current&&n===garageSeq.current){setVehicles(g.items);setTrailers(tr.items);setGarageConfirmed(true);}
-  }catch{if(alive.current&&n===garageSeq.current){setVehicles([]);setTrailers([]);setGarageError('Не удалось проверить технику из гаража');}}
-  finally{if(alive.current&&n===garageSeq.current)setGarageBusy(false);}}
+  async function refreshGarage(kind:'vehicle'|'trailer'){
+    const isTrailer=kind==='trailer';
+    const seq=isTrailer?trailerSeq:vehicleSeq;
+    const setStatus=isTrailer?setTrailerStatus:setVehicleStatus;
+    const n=++seq.current;
+    setStatus('loading');
+    try{
+      const data=await api<{items:Trailer[]}>('GET',isTrailer?'/api/me/mini-trailers':'/api/me/mini-garage');
+      if(!Array.isArray(data?.items))throw new Error('Invalid Mini garage response');
+      if(alive.current&&n===seq.current){
+        if(isTrailer)setTrailers(data.items);else setVehicles(data.items);
+        setStatus('ready');
+      }
+    }catch{
+      if(alive.current&&n===seq.current){
+        if(isTrailer)setTrailers([]);else setVehicles([]);
+        setStatus('error');
+      }
+    }
+  }
+  function refreshAllGarage(){void refreshGarage('vehicle');void refreshGarage('trailer');}
   async function load(cursor?:Cursor,filter=filterRef.current){
     if(filter!==filterRef.current)return;
     const n=++historySeq.current;setHistoryBusy(true);setHistoryError('');setFailedCursor(null);
@@ -47,7 +65,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   }
   const retryHistory=()=>{void load(failedCursor??undefined).catch(()=>{});};
   function changeFilter(v:string){if(v===vehicleId)return;historySeq.current++;filterRef.current=v;setVehicleId(v);setRows([]);setNext(null);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');setFailedCursor(null);}
-  useEffect(()=>{alive.current=true;void refreshSub();void refreshGarage();return()=>{alive.current=false;subSeq.current++;garageSeq.current++;historySeq.current++;};},[]);
+  useEffect(()=>{alive.current=true;void refreshSub();refreshAllGarage();return()=>{alive.current=false;subSeq.current++;vehicleSeq.current++;trailerSeq.current++;historySeq.current++;};},[]);
   useEffect(()=>{if(allowed)void load(undefined,vehicleId).catch(()=>{});else{historySeq.current++;setRows([]);setNext(null);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');}},[vehicleId,allowed]);
   const historyStatus=miniHistoryStatus(historyBusy,historyError,historyLoaded,rows.length);
   async function removeReport(id:string){
@@ -58,7 +76,9 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     });
   }
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
-    <button disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();void refreshGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и историю</button>
+    <button className="btn ghost" disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();refreshAllGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и историю</button>
+    {vehicleStatus==='error'&&<div role="alert" className="banner warn stack">Не удалось загрузить машины. <button className="btn ghost small" onClick={()=>void refreshGarage('vehicle')}>Повторить загрузку машин</button></div>}
+    {trailerStatus==='error'&&<div role="alert" className="banner warn stack">Не удалось загрузить прицепы. <button className="btn ghost small" onClick={()=>void refreshGarage('trailer')}>Повторить загрузку прицепов</button></div>}
     <div className="card"><h2>Подписка</h2>{subBusy?<p role="status">Загружаем подписку…</p>:subError?<div role="alert">{subError} <button onClick={()=>void refreshSub()}>Повторить загрузку подписки</button></div>:subLoaded&& (sub?<><p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>
       {sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
         try{const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});}catch(error){if(error instanceof ApiError&&error.status===403){await refreshSub();setMsg('Сервер отклонил выдачу ключа. Проверьте состояние подписки и права доступа.');return;}throw error;}
@@ -66,7 +86,6 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       {token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
     <h2 ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
-    {garageError&&<div role="alert">{garageError} <button onClick={()=>void refreshGarage()}>Повторить загрузку гаража</button></div>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}
     <label>Техника из гаража <select value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
     {allowed&&historyStatus==='loading'&&<p role="status">Загружаем историю диагностик…</p>}
