@@ -184,10 +184,14 @@ function App() {
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
+  const [profileUnverified, setProfileUnverified] = useState(false);
+  const [revisionRetry, setRevisionRetry] = useState(0);
+  const [revisionUpdating, setRevisionUpdating] = useState(false);
+  const [revisionUpdateError, setRevisionUpdateError] = useState('');
   // A stale PWA/service-worker bundle must NEVER quietly render yesterday's
   // dashboard against a newly deployed API. Native APK versions are allowed
   // to lag the server and have a separate compatibility contract.
-  const [browserRevision, setBrowserRevision] = useState<'checking'|'ok'|'stale'>(() =>
+  const [browserRevision, setBrowserRevision] = useState<'checking'|'ok'|'stale'|'unverified'>(() =>
     native.isApp || !/^[a-f0-9]{40}$/.test(BROWSER_BUILD_REV) ? 'ok' : 'checking');
   useEffect(() => {
     if (browserRevision !== 'checking') return;
@@ -199,12 +203,17 @@ function App() {
       .then(result => {
         if (!active) return;
         const serverRevision = result?.buildRevision;
-        setBrowserRevision(typeof serverRevision === 'string' &&
-          /^[a-f0-9]{40}$/.test(serverRevision) && serverRevision !== BROWSER_BUILD_REV
-          ? 'stale' : 'ok');
-      }).catch(() => { if (active) setBrowserRevision('ok'); })
+        setBrowserRevision(typeof serverRevision === 'string' && /^[a-f0-9]{40}$/.test(serverRevision)
+          ? (serverRevision !== BROWSER_BUILD_REV ? 'stale' : 'ok') : 'unverified');
+      }).catch(() => { if (active) setBrowserRevision('unverified'); })
       .finally(() => clearTimeout(timer));
     return () => { active = false; clearTimeout(timer); abort.abort(); };
+  }, [browserRevision, revisionRetry]);
+  useEffect(() => {
+    if (browserRevision !== 'unverified') return;
+    const retry = () => { setBrowserRevision('checking'); setRevisionRetry(n=>n+1); };
+    window.addEventListener('online',retry);
+    return () => window.removeEventListener('online',retry);
   }, [browserRevision]);
   const [mode, setModeState] = useState<Mode>(() => (localStorageGet('traksos.mode') as Mode) || 'client');
   const setMode = (m: Mode) => { setModeState(m); localStorageSet('traksos.mode', m); };
@@ -225,14 +234,14 @@ function App() {
     if (!requestToken) {
       settledIdentityEpoch.current = requestEpoch;
       try { localStorage.removeItem('traksos.offlineIdentity'); } catch { /* */ }
-      setMe(null); setReady(true); return;
+      setMe(null); setProfileUnverified(false); setReady(true); return;
     }
     try {
       const m = await get<Me>('/api/me');
       // An old /api/me may finish after logout, expiration or another login.
       // Never resurrect the previous identity or cache it for offline mode.
       if (getToken() !== requestToken || getSessionEpoch() !== requestEpoch || requestSequence !== reloadSequence.current) return;
-      setMe(m);
+      setMe(m); setProfileUnverified(false);
       // Store only a minimal identity for read-only UI navigation without a network;
       // NEVER persist orders, chat, document images or the user's personal profile.
       try {
@@ -247,7 +256,9 @@ function App() {
       // A failed request from a previous session must not clear or overwrite
       // the current account, including its read-only offline identity.
       if (getToken() !== requestToken || getSessionEpoch() !== requestEpoch || requestSequence !== reloadSequence.current) return;
-      if (error instanceof ApiError && error.code === 'network' && getToken()) {
+      if (error instanceof ApiError && (error.code === 'network' || error.status >= 500) && getToken()) {
+        setProfileUnverified(true);
+        if(error.status >= 500){setMe(null);return;}
         try {
           const identity = JSON.parse(localStorage.getItem('traksos.offlineIdentity') ?? 'null');
           if (identity && typeof identity.id === 'string' &&
@@ -258,6 +269,7 @@ function App() {
           } else setMe(null);
         } catch { setMe(null); }
       } else {
+        setProfileUnverified(false);
         // 401/403: an expired or forbidden session must not use an old identity.
         try { localStorage.removeItem('traksos.offlineIdentity'); } catch { /* */ }
         setMe(null);
@@ -282,6 +294,7 @@ function App() {
         sessionStorage.removeItem('traksos.pendingCatalogChoice');
       } catch { /* Restricted private browsing */ }
       setMe(null);
+      setProfileUnverified(false);
       setReady(false);
       location.replace('#/');
       void reload();
@@ -295,6 +308,7 @@ function App() {
     const expire = () => {
       try { localStorage.removeItem('traksos.offlineIdentity'); } catch { /* */ }
       setMe(null);
+      setProfileUnverified(false);
       setReady(true);
     };
     window.addEventListener('traksos-auth-expired', expire);
@@ -308,7 +322,7 @@ function App() {
     // Real service deep links keep their selection until sign-in, but retired
     // catalogue links must NEVER reuse the previous service from this tab.
     const knownExplore = route[0] === 'explore' && guestCustomerDestination(route[1]) !== null;
-    if (!ready || me || knownExplore ||
+    if (!ready || profileUnverified || me || knownExplore ||
         ['login','register','reset','activate'].includes(route[0] ?? '')) return;
     try {
       sessionStorage.removeItem('traksos.pendingLandingAction');
@@ -350,7 +364,7 @@ function App() {
   // #/as/client, #/as/performer, #/as/admin — переключить кабинет и открыть его главную
   useEffect(() => {
     const [x, m] = route;
-    if (x !== 'as' || !ready) return;
+    if (x !== 'as' || !ready || profileUnverified) return;
     // useRoute updates on hashchange; a newer navigation must win over
     // a render still carrying the old role-switch route.
     const liveRoute = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
@@ -362,7 +376,7 @@ function App() {
     location.replace('#/' + CABINET_LANDINGS[target]);
   }, [route.join('/'), ready, me?.id, me?.roles.join(','), mode]); // eslint-disable-line
   useEffect(() => {
-    if (!ready) return; // Keep the native token until the initial auth check finishes.
+    if (!ready || profileUnverified) return; // Keep the native token until the initial auth check finishes.
     if (!me) {
       // Logout/revoked session must also clear the token held by the Android native bridge.
       native.setSession(API_URL || location.origin, null);
@@ -373,7 +387,7 @@ function App() {
     if (sessionStorage.getItem('traksos.sandboxMode') === '1') return;
     native.setSession(API_URL || location.origin, getToken());
     native.registerPush((token) => post('/api/me/push-token', { provider: 'rustore', token }));
-  }, [ready, me?.id]); // eslint-disable-line
+  }, [ready, me?.id, profileUnverified]); // eslint-disable-line
   const modeRef = useRef(mode);
   modeRef.current = mode;
   useEffect(() => onEvent((e) => {
@@ -387,6 +401,7 @@ function App() {
     return <div className="traksos-start-loading" role="status" aria-label="Проверка версии интерфейса">
       <span className="traksos-start-loading-line" aria-hidden="true" />
     </div>;
+  if (browserRevision === 'unverified') return <main className="stack" role="status"><h1>Версия интерфейса не проверена</h1><p>Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.</p><button className="btn" onClick={()=>{setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button></main>;
   if (browserRevision === 'stale') return <div className="app" style={{minHeight:'100vh',padding:'10vh 16px 24px'}}> 
     <main className="stack" style={{margin:'0 auto',maxWidth:590,padding:24,
       background:'linear-gradient(145deg,#163849,#081e2c)',border:'1px solid #4e8190',borderRadius:18,
@@ -395,23 +410,28 @@ function App() {
       <h1 style={{fontSize:26}}>На сайте вышла новая версия</h1>
       <p>Этот браузер сохранил предыдущую сборку. Чтобы не открыть старый интерфейс
         и не смешать данные разных версий, текущий экран заблокирован.</p>
-      <button className="btn" type="button" onClick={async () => {
+      <button className="btn" type="button" disabled={revisionUpdating} onClick={async () => {
+        if(revisionUpdating)return;
+        setRevisionUpdating(true);setRevisionUpdateError('');
+        const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),6000);
         try {
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.filter(key => key.startsWith('tracksos-static-'))
-              .map(key => caches.delete(key)));
-          }
+          const health=await fetch('/api/health',{cache:'no-store',signal:abort.signal});
+          if(!health.ok)throw Error('health');
           if ('serviceWorker' in navigator) {
             const regs = await navigator.serviceWorker.getRegistrations();
             await Promise.all(regs.map(reg => reg.update()));
           }
-        } catch { /* Unavailable cache API must not trap the user. */ }
-        location.reload();
-      }}>Загрузить актуальный интерфейс</button>
+          if(!navigator.onLine)throw Error('offline');
+          // Keep the previous static cache until the worker installs its replacement.
+          location.reload();
+        } catch {setRevisionUpdateError('Не удалось проверить обновление. Прежние файлы сохранены; повторите при восстановлении связи.');}
+        finally{clearTimeout(timeout);setRevisionUpdating(false);}
+      }}>{revisionUpdating?'Проверяем обновление…':'Загрузить актуальный интерфейс'}</button>
+      {revisionUpdateError&&<p role="alert">{revisionUpdateError}</p>}
       <small style={{color:'#abc7d6'}}>Текущая сборка: {BROWSER_BUILD_REV.slice(0,12)}. Ничего из аккаунта не удалено.</small>
     </main>
   </div>;
+  if (profileUnverified && getToken()) return <main className="stack"><h1>Состояние профиля не подтверждено</h1><p role="status">Не удалось проверить текущую сессию и права доступа. Вход не сброшен. Рабочие данные скрыты до успешной проверки.</p><button className="btn" onClick={()=>void reload()}>Повторить проверку профиля</button></main>;
   // Handoff takes place on the separate sandbox origin. The ticket is not a
   // production login and never reaches normal application API endpoints.
   if (route[0] === 'sandbox-enter') return <SandboxEnter />;
@@ -820,7 +840,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     </div>
   );
   return (
-    <div className={`app ${me ? "role-"+mode : (route.length === 0 ? "guest-app guest-home" : "guest-app")}`}>
+    <div className={`app ${me ? "role-"+mode : (route.length === 0 ? "guest-app guest-home" : "guest-app")}${innerSection?" tr-native-inner-route":""}`}>
       <header className="top">
         {me ? <span className="logo tr-approved-brand-logo"><img src={APPROVED_VISUALS.logo} width="220" height="37" alt="TrakSOS" /></span>
           : <a href="#/" className="logo guest-approved-mark" aria-label="TrakSOS — главная">
@@ -989,7 +1009,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {innerSection && <MobileSectionChrome title={sectionLabel} homeHref={workspaceHref} route={route} mode={innerRole}/>}
           {approvedInnerRoute && <ApprovedInnerRail mode={browserInnerRole} route={route}/>} 
           {me && route[0] === 'menu'
-            ? <MobileRoleMenu mode={mode} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} />
+            ? <MobileRoleMenu mode={mode} clientRole={browserInnerRole==='driver'?'driver':browserInnerRole==='owner'?'owner':'client'} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} />
             : children}
           {/* Website legal/footer blocks belong to the browser, not beneath
               the signed-in Android app's persistent bottom menu. The same

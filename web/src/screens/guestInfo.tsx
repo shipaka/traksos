@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.ts';
 
 /** Read-only public pages; legal documents are served from the active server version. */
@@ -39,6 +39,8 @@ export function GuestOffers() {
         <a href="#/offer/client"><b>Оферта для клиентов</b><small>Пользование сервисом</small></a>
         <a href="#/offer/performer"><b>Условия для партнёров</b><small>Работа через TrakSOS</small></a>
         <a href="#/offer/privacy"><b>Обработка персональных данных</b><small>Политика конфиденциальности</small></a>
+        <a href="#/offer/insurer"><b>Договор страхового партнёра</b><small>Страховые услуги</small></a>
+        <a href="#/offer/inspection"><b>Договор оператора техосмотра</b><small>Технический осмотр</small></a>
         <a href="#/rules"><b>Правила площадки</b><small>Порядок работы сервиса</small></a>
       </div>
     </section>
@@ -52,9 +54,11 @@ export function GuestOffers() {
 export function GuestAuthSupport() {
   const [open,setOpen]=useState(false);
   const [attempt,setAttempt]=useState(0);
+  const retryFocus=useRef(false), statusRef=useRef<HTMLSpanElement>(null);
   const [result,setResult]=useState<{status:'loading'|'ready'|'error';phone?:string;email?:string}>({status:'loading'});
+  useEffect(()=>{if(open&&retryFocus.current&&result.status!=='loading'){retryFocus.current=false;statusRef.current?.focus();}},[open,result.status]);
   useEffect(()=>{
-    if(!open)return;
+    if(!open){retryFocus.current=false;return;}
     const controller=new AbortController();
     setResult({status:'loading'});
     void api<{phone?:unknown;email?:unknown}>('GET','/api/legal',undefined,{signal:controller.signal})
@@ -77,12 +81,12 @@ export function GuestAuthSupport() {
       <span>Если восстановить доступ не получается, используйте опубликованные контакты площадки. Не сообщайте пароль или SMS-код.</span>
       {result.status==='loading'?<span role="status">Загружаем контакты…</span>:
         result.status==='error'?<>
-          <span role="status">Не удалось загрузить контакты.</span>
-          <button type="button" className="btn ghost" onClick={()=>setAttempt(n=>n+1)}>Повторить загрузку контактов</button>
+          <span ref={statusRef} tabIndex={-1} role="status">Не удалось загрузить контакты.</span>
+          <button type="button" className="btn ghost" onClick={()=>{retryFocus.current=true;setAttempt(n=>n+1);}}>Повторить загрузку контактов</button>
         </>:<>
+          <span ref={statusRef} tabIndex={-1} role="status">{result.phone||result.email?'Контакты поддержки загружены.':'Контакты поддержки пока не опубликованы.'}</span>
           {result.phone&&<span>Телефон: {validPhone?<a href={'tel:'+dial}>{result.phone}</a>:result.phone}</span>}
           {result.email&&<span>Почта: {validEmail?<a href={'mailto:'+result.email}>{result.email}</a>:result.email}</span>}
-          {!result.phone&&!result.email&&<span role="status">Контакты поддержки пока не опубликованы.</span>}
         </>}
     </div>
   </details>;

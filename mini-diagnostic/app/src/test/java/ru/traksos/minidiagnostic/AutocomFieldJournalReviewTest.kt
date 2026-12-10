@@ -112,6 +112,18 @@ START UTC_EPOCH_MS=0 MODE=identity
         assertEquals(1,result.sessions.size)
         assertEquals(listOf(AutocomFieldJournalReview.RejectedSession(1,AutocomFieldJournalReview.Rejection.INCOMPLETE)),result.failures)
     }
+    @Test fun j1939AndLegacyTruckLogsNeverBecomeMetadataEvidence(){
+        for(mode in listOf("j1939bench","j1939pilot","truck")){
+            val result=review(observed.replace("MODE=identity","MODE=$mode"))
+            assertFalse(result.limited)
+            assertEquals(1,result.skipped)
+            assertEquals(0,result.rejected)
+            assertTrue(result.sessions.isEmpty())
+        }
+        val unknown=review(observed.replace("MODE=identity","MODE=j1939unknown"))
+        assertEquals(AutocomFieldJournalReview.Rejection.INVALID_START,unknown.failures.single().reason)
+        assertTrue(unknown.sessions.isEmpty())
+    }
     @Test fun overlongLineRejectsWholeImport(){
         val r=review(observed+"A".repeat(16385))
         assertTrue(r.limited)

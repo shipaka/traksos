@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="780" viewBox="0 0 640 780" role="img" aria-labelledby="name detail">
+<title id="name">Три способа контроля указателей поворота Iveco IBC2</title>
+<desc id="detail">Правая сторона: 22108 FMI 05 низкий ток автомобиля, 22109 FMI 05 обрыв при выключенном выходе прицепа, 2210A FMI 06 защита включённого выхода. Слева соответственно 2210B FMI 05, 2210C FMI 05, 2210D FMI 06. Это справка по кодам, а не схема проводки.</desc>
+<rect width="640" height="780" rx="22" fill="#121d31"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="34" y="58" font-size="29" fill="#91ebd4" font-weight="700">IVECO LA · BC IBC2</text>
+<text x="34" y="109" font-size="41" fill="#fff" font-weight="700">Контроль поворотников</text>
+<text x="34" y="150" font-size="27" fill="#d2e0ed">Три разных состояния выхода</text>
+<g fill="#28374d">
+<rect x="34" y="185" width="572" height="146" rx="14"/><rect x="34" y="344" width="572" height="146" rx="14"/>
+<rect x="34" y="503" width="572" height="146" rx="14"/>
+</g>
+<g fill="#ffd396" font-size="31" font-weight="700"><text x="55" y="228">Ток ламп автомобиля</text><text x="55" y="387">Прицеп: выход выключен</text><text x="55" y="546">Защита включённого выхода</text></g>
+<g fill="#fff" font-size="25">
+<text x="55" y="271">Слева 2210B</text><text x="341" y="271">Справа 22108</text>
+<text x="55" y="430">Слева 2210C</text><text x="341" y="430">Справа 22109</text>
+<text x="55" y="589">Слева 2210D</text><text x="341" y="589">Справа 2210A</text>
+</g>
+<g fill="#cad9ed" font-size="23">
+<text x="55" y="308">FMI 05 · малый ток</text><text x="55" y="467">FMI 05 · признак обрыва</text><text x="55" y="626">FMI 06 · автомобиль или прицеп</text>
+</g>
+<text x="34" y="704" font-size="27" fill="#91ebd4" font-weight="700">Не монтажная схема</text>
+<text x="34" y="745" font-size="24" fill="#c6d5e4">ET-TN-440-24v32 · стр. 2</text>
+</g>
+</svg>

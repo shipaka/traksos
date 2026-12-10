@@ -16,6 +16,7 @@ type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
 const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer:'Прицепы', component:'Узлы и агрегаты' };
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
+const materialSearchText=(s:string)=>s.toLowerCase().replace(/[‐‑‒–—−]/g,'-');
 const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
@@ -60,7 +61,22 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         if(!data || !Array.isArray(data.documents) || !Array.isArray(data.audiences))
           throw new Error('invalid_techbase');
         if(!data.audiences.includes(audience)){setError('Этот раздел ТехБазы недоступен для текущей роли.');return;}
-        setPayload(data);
+        const documents = data.documents.filter(d => {
+          if(!d || d.audience!==audience || !Array.isArray(d.models) ||
+            d.models.some(m=>typeof m!=='string') ||
+            ['id','title','system','source','url','type','kind','access','applicability','language','warning','reviewedOn'].some(k=>typeof (d as any)[k]!=='string') ||
+            [d.vehicleMake,d.componentMake].some(v=>v!==null&&typeof v!=='string') ||
+            !['truck','trailer','component'].includes(d.kind) ||
+            !['open','portal'].includes(d.access) ||
+            !['brand','model','component','vin'].includes(d.applicability) ||
+            [d.modelYearFrom,d.modelYearTo].some(v=>v!==undefined&&(!Number.isInteger(v)||v<1900||v>2100)) ||
+            (d.modelYearFrom!==undefined&&d.modelYearTo!==undefined&&d.modelYearFrom>d.modelYearTo)) return false;
+          try { const url=new URL(d.url); return url.protocol==='https:'||url.protocol==='http:'; }
+          catch { return false; }
+        });
+        const omitted = data.documents.length-documents.length;
+        if(omitted) setError('Каталог получен не полностью. Скрыто записей с неподтверждёнными данными: '+omitted+'. Повторите загрузку; показаны только корректно полученные записи.');
+        setPayload({...data,documents});
       }})
       .catch(() => { if(active) setError('Не удалось получить каталог. Проверьте подключение и права доступа.'); });
     return () => { active = false; };
@@ -121,8 +137,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
     if (query) {
-      const words = (d.title+' '+d.system+' '+d.source+' '+d.models.join(' ')+' '+(d.componentMake||'')).toLowerCase();
-      if (!words.includes(query.trim().toLowerCase())) return false;
+      const words = materialSearchText(d.title+' '+d.system+' '+d.source+' '+d.models.join(' ')+' '+(d.componentMake||''));
+      if (!words.includes(materialSearchText(query.trim()))) return false;
     }
     return true;
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
@@ -234,7 +250,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <div className="between"><h2>Материалы</h2><span className="pill">{docs.length} найдено</span></div>
       {selectedYear&&unknownDocs.length>0&&<p className="note">По указанному году: {knownDocs.length} с указанным диапазоном · {unknownDocs.length} с неполным или неизвестным диапазоном. Применимость последних нужно проверить отдельно.</p>}
       {docs.length===0 && <div className="card stack">
-        <p>Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.</p>
+        <p>{error?'В полученной части каталога подходящих материалов нет. Повторите загрузку, чтобы проверить полный список.':'Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.'}</p>
         {system&&<button type="button" className="btn ghost small" onClick={()=>setSystem('')}>Снять фильтр системы</button>}
         <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить все фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}

@@ -31,12 +31,13 @@ import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
 import { WarrantyOrderPanel } from './warrantyClaims.tsx';
 import { WORKS_TEXT_MAX, CONTEST_TEXT_MAX, validOrderFeedback, readOpenOrderTicket, paymentDate } from './orderRecoveryQa20261210.ts';
+import {newConfirmDraft,newEmergencyDraft,appliedPoints,orderDecisionReadback} from './orderActionsQa20261210.ts';
 
 type ConfirmMode=null|'menu'|'extras'|'not_done'|'refuse';
-type ConfirmationDraft={mode:ConfirmMode;reasons:{extras:string;not_done:string};usePts:boolean;pts:number|null;initialized:boolean;pending:string};
-const emptyConfirmation=():ConfirmationDraft=>({mode:null,reasons:{extras:'',not_done:''},usePts:false,pts:null,initialized:false,pending:''});
-type EmergencyDraft={reason:string;open:boolean;pending:boolean;error:string};
-const emptyEmergency=():EmergencyDraft=>({reason:'',open:false,pending:false,error:''});
+type ConfirmationDraft={mode:ConfirmMode;reasons:{extras:string;not_done:string};usePts:boolean;pts:number|null;initialized:boolean;pending:string;checking:boolean};
+const emptyConfirmation=():ConfirmationDraft=>{const d=newConfirmDraft();return {mode:d.mode,reasons:d.reasons,usePts:d.usePts,pts:null,initialized:false,pending:'',checking:false};};
+type EmergencyDraft={reason:string;open:boolean;pending:boolean;error:string;checking:boolean};
+const emptyEmergency=():EmergencyDraft=>{const d=newEmergencyDraft();return {reason:d.reason,open:d.open,pending:d.pending,error:'',checking:false};};
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
   const {me,mode}=useMe();
@@ -55,12 +56,17 @@ function OrderForSession({id,initialTab,userId}:{
   const [decisionNotice,setDecisionNotice]=useState('');
   const decisionLock=useRef(false);
   useEffect(()=>{
-    if(o.error){setConfirmation(emptyConfirmation());setEmergency(emptyEmergency());return;}
-    if(o.data&&o.data.status!=='awaiting_confirmation'){
+    if(o.error){
+      // Hide private drafts on failed reads, but never treat a read failure as proof a write failed.
+      setConfirmation(old=>({...emptyConfirmation(),pending:old.pending,checking:old.checking}));
+      setEmergency(old=>({...emptyEmergency(),pending:old.pending,checking:old.checking,error:old.error}));
+      return;
+    }
+    if(o.data&&(o.data.status!=='awaiting_confirmation'||o.data.unilateralClosure?.status==='disputed')){
       if(confirmation.reasons.extras||confirmation.reasons.not_done||emergency.reason)setDecisionNotice('Состояние заявки изменилось. Прежний черновик несогласия не отправлен автоматически.');
       setConfirmation(emptyConfirmation());setEmergency(emptyEmergency());
     }
-  },[o.data?.status,o.error]); // eslint-disable-line
+  },[o.data?.status,o.data?.unilateralClosure?.status,o.error]); // eslint-disable-line
   const [perfPos, setPerfPos] = useState<PerformerLocationEvent | null>(null);
   const [online,setOnline]=useState(()=>navigator.onLine);
   const [departure,setDeparture]=useState<'idle'|'sending'|'uncertain'|'checked'>('idle');
@@ -916,7 +922,7 @@ function ClientTab({ id, canEdit, historyOnly = false }: { id: string; canEdit: 
 
 function ConfirmAmount({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<void>;draft:ConfirmationDraft;setDraft:(fn:(old:ConfirmationDraft)=>ConfirmationDraft)=>void;lock:{current:boolean}}) {
   const {busy:localBusy,run}=useAction();
-  const busy=localBusy||!!draft.pending;
+  const busy=localBusy||draft.checking||!!draft.pending;
   const {mode,reasons,usePts,pts}=draft;
   const setMode=(mode:ConfirmMode)=>{if(!busy)setDraft(old=>({...old,mode}));};
   const reasonField=useRef<HTMLTextAreaElement>(null);
@@ -933,19 +939,31 @@ function ConfirmAmount({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<
   // Баллы — по желанию: галочка и сколько списать (не больше половины сбора и остатка)
   const pmax: number = d.points?.max ?? 0;
   useEffect(()=>{if(!draft.initialized)setDraft(old=>old.initialized?old:{...old,initialized:true,pts:pmax||null});},[pmax,draft.initialized,setDraft]);
-  const spend=usePts?Math.min(pts??0,pmax):0;
+  const spend=appliedPoints(usePts,pts,pmax);
   const send=async(path:string,body:any,ok:string)=>{
     if(lock.current||busy)return;
-    lock.current=true;setDraft(old=>({...old,pending:path}));
-    try{await run(()=>post('/api/orders/'+d.id+'/'+path,body),ok);await onDone();}
-    finally{lock.current=false;setDraft(old=>({...old,pending:''}));}
+    lock.current=true;setDraft(old=>({...old,pending:path,checking:true}));
+    try{
+      const result=await run(()=>post('/api/orders/'+d.id+'/'+path,body),ok);
+      if(result!==undefined)setDraft(old=>({...old,pending:''}));
+      await onDone();
+    }finally{lock.current=false;setDraft(old=>({...old,checking:false}));}
+  };
+  const verify=async()=>{
+    if(lock.current||!draft.pending||draft.checking)return;
+    lock.current=true;setDraft(old=>({...old,checking:true}));
+    try{
+      const latest=await get('/api/orders/'+encodeURIComponent(d.id));
+      if(orderDecisionReadback(latest,d.id)){setDraft(old=>({...old,pending:''}));await onDone();}
+    }catch{/* No verified order read: keep the decision locked. */}
+    finally{lock.current=false;setDraft(old=>({...old,checking:false}));}
   };
   return (
     <div className="card hi">
       <b>Предложено к согласованию: {rub(d.money.total)}</b>
       <span className="note">Разбивка — в карточке «Сумма» выше.</span>
       <span className="note">{d.service === 'tow' ? 'Выезд — по согласованной цене. Если эвакуация выполнена, можно оспорить дополнительные строки расчёта.' : 'Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана.'} {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'После подтверждения суммы оплатите эвакуаторщику.' : 'После подтверждения суммы оплатите мастеру.') : ''}</span>
-      {draft.pending&&<p role="status">{draft.pending==='confirm'?'Подтверждение суммы':'Ответ по расчёту'} отправляется. Проверяем состояние заявки.</p>}
+      {draft.pending&&<div className="stack" role="status"><span>{draft.checking?'Проверяем состояние заявки…':'Результат действия не подтверждён. Не отправляйте другое решение до сверки.'}</span>{!draft.checking&&!localBusy&&<button type="button" className="btn ghost small" onClick={()=>void verify()}>Обновить состояние заявки</button>}</div>}
       {(mode === null || mode==='refuse') && pmax > 0 && (
         <div className="card flat" style={{ gap: 6 }}>
           <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={usePts} disabled={busy} onChange={(e) => setDraft(old=>({...old,usePts:e.target.checked}))} style={{ marginTop: 3 }} />
@@ -975,8 +993,9 @@ function ConfirmAmount({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<
         <span className="note">По <a href="#/offer/client" target="_blank" rel="noreferrer">оферте</a> выезд и время работы по согласованной цене оплачиваются, если работа выполнена. Отказ платить за выполненную работу — нарушение договора: долг могут взыскать по закону, а аккаунт — заблокировать до оплаты.</span>
         <span className="note">{d.service === 'tow' ? 'Если эвакуация не выполнена — выберите «Эвакуация не выполнена» и укажите причину.' : 'Если работа не сделана — выберите «Работа не выполнена» и укажите причину.'}</span>
         <button className="btn" disabled={busy} onClick={() => setMode('not_done')} >{d.service === 'tow' ? 'Эвакуация не выполнена — указать причину' : 'Работа не выполнена — указать причину'}</button>
-        <button className="btn good" disabled={busy} onClick={() => send('confirm', { total: d.money.total, points: spend }, 'Сумма подтверждена')}>Подтвердить {rub(d.money.total - spend)}{spend?' с баллами':''}</button>
+        <button className="btn good" disabled={busy} onClick={() => send('confirm', { total: d.money.total, points: spend }, 'Сумма подтверждена')}>Подтвердить {rub(d.money.total - spend)}{spend?' с баллами ('+rub(spend)+')':''}</button>
         <button className="btn bad small" disabled={busy} onClick={() => send('nonpayment', { kind: 'refuse' }, 'Поддержка подключена')}>Всё равно отказываюсь — позвать поддержку</button>
+        <button type="button" className="btn ghost small" disabled={busy} onClick={()=>setMode('menu')}>Назад</button>
       </div>}
     </div>
   );
@@ -1038,18 +1057,30 @@ function EmergencyClose({d,onDone}:{d:any;onDone:()=>void}) {
 }
 
 function EmergencyClientResponse({d,onDone,draft,setDraft,lock}:{d:any;onDone:()=>Promise<void>;draft:EmergencyDraft;setDraft:(fn:(old:EmergencyDraft)=>EmergencyDraft)=>void;lock:{current:boolean}}) {
-  const {reason,open,error,pending:busy}=draft;
+  const {reason,open,error,pending}=draft;
+  const busy=pending||draft.checking;
+  const field=useRef<HTMLTextAreaElement>(null);
+  useEffect(()=>{if(open&&!busy)field.current?.focus();},[open]);
   const setReason=(reason:string)=>setDraft(old=>({...old,reason}));
-  const setOpen=(open:boolean)=>setDraft(old=>({...old,open}));
+  const setOpen=(open:boolean)=>{if(!busy)setDraft(old=>({...old,open}));};
   const answer=async(agree:boolean)=>{
     if(busy||lock.current)return;
-    lock.current=true;setDraft(old=>({...old,pending:true,error:''}));
+    lock.current=true;setDraft(old=>({...old,pending:true,checking:true,error:''}));
     try{
       if(agree)await post('/api/orders/'+d.id+'/confirm',{total:d.unilateralClosure.quoteTotal,points:0});
       else await post('/api/orders/'+d.id+'/emergency-dispute',{reason:reason.trim()});
-      await onDone();
-    }catch(e:any){setDraft(old=>({...old,error:e?.message||'Ответ не подтверждён. Проверяем текущее состояние.'}));await onDone();}
-    finally{lock.current=false;setDraft(old=>({...old,pending:false}));}
+      setDraft(old=>({...old,pending:false,reason:'',open:false}));await onDone();
+    }catch(e:any){setDraft(old=>({...old,error:e?.message||'Ответ не подтверждён. Сначала обновите заявку.'}));await onDone();}
+    finally{lock.current=false;setDraft(old=>({...old,checking:false}));}
+  };
+  const verify=async()=>{
+    if(lock.current||!pending||draft.checking)return;
+    lock.current=true;setDraft(old=>({...old,checking:true}));
+    try{
+      const latest=await get('/api/orders/'+encodeURIComponent(d.id));
+      if(orderDecisionReadback(latest,d.id)){setDraft(old=>({...old,pending:false,error:''}));await onDone();}
+    }catch{/* No verified order read: keep the decision locked. */}
+    finally{lock.current=false;setDraft(old=>({...old,checking:false}));}
   };
   const c=d.unilateralClosure;
   if(!c)return null;
@@ -1058,6 +1089,7 @@ function EmergencyClientResponse({d,onDone,draft,setDraft,lock}:{d:any;onDone:()
     <span className="note">Ваша заявка №{d.number}: исполнитель утверждает, что закончил работу. Причина: {c.note}</span>
     <div className="sum total"><span>Представлено на подтверждение</span><b>{rub(c.quoteTotal)}</b></div>
     <span className="note">Это заявленная сумма, а не подтверждение списания или выплаты. Вы можете вернуться к вопросу при восстановлении связи.</span>
+    {pending&&<div className="stack" role="status"><span>{draft.checking?'Проверяем результат ответа…':'Результат ответа не подтверждён. Сначала обновите состояние заявки.'}</span>{!draft.checking&&<button type="button" className="btn ghost small" onClick={()=>void verify()}>Обновить состояние заявки</button>}</div>}
     {c.status==='pending_client'&&d.you==='client'&&<>
       {!d.unilateralCanApprove&&<span className="note">
         Подтвердить окончательную сумму может только владелец автопарка.
@@ -1070,7 +1102,7 @@ function EmergencyClientResponse({d,onDone,draft,setDraft,lock}:{d:any;onDone:()
         <button type="button" className="btn ghost" disabled={busy} onClick={()=>setOpen(true)}>Нет, не согласен</button>
       </div>:<>
         <Field label="Причина несогласия">
-          <textarea className="field" rows={3} disabled={busy} value={reason} onChange={e=>setReason(e.target.value)}
+          <textarea ref={field} className="field" rows={3} disabled={busy} value={reason} onChange={e=>setReason(e.target.value)}
             maxLength={1500} placeholder="Что не сделано или какая сумма неверна?"/>
         </Field>
         <div className="row">
@@ -1256,8 +1288,8 @@ function Review({ id, you }: { id: string; you: string }) {
     setChecking(true);
     try{
       const data=await get('/api/orders/'+id+'/reviews');
-      if(!data||typeof data!=='object')throw Error('Ответ не подтверждён');
-      rv.setData(data);setUncertain(false);
+      if(!data||typeof data!=='object'||!('mine' in data))throw Error('Ответ не подтверждён');
+      rv.setData(data);setUncertain(false);if(rv.error)await rv.reload();
       setReviewMessage(data.mine?'Отзыв сохранён.':'Сохранённый отзыв не найден. Проверьте текст перед новой отправкой.');
     }catch{setUncertain(true);setReviewMessage('Не удалось проверить сохранение отзыва. Повторите только проверку.');}
     finally{setChecking(false);}
@@ -1301,7 +1333,8 @@ function Review({ id, you }: { id: string; you: string }) {
 
       {reviewMessage&&<p role="status">{reviewMessage}</p>}
       {uncertain&&<button type="button" className="btn ghost small" disabled={checking||busy} onClick={()=>void checkReview()}>Проверить сохранённый отзыв</button>}
-      <button className="btn" disabled={busy || checking || uncertain || !stars} onClick={async () => {
+      {rv.error&&<button type="button" className="btn ghost small" disabled={checking||busy} onClick={()=>void checkReview()}>Повторить чтение отзыва</button>}
+      <button className="btn" disabled={busy || checking || uncertain || !rv.data || !!rv.error || !stars} onClick={async () => {
         if(reviewLock.current)return;
         reviewLock.current=true;setUncertain(true);
         try{
@@ -1751,7 +1784,7 @@ function PaymentsList({ id, admin, noPerformer = false }: { id: string; admin: b
       {list.data.map((p: any) => (
         <div key={p.id} className="stack" style={{ gap: 4 }}>
           <div className="sum"><span>{p.kind === 'call_out' ? 'Выезд' : p.kind === 'consult' ? 'Консультация' : 'Работа'} · {payStatus(p.status)}</span><span>{rub(p.total)}</span></div>
-          {paymentDate(p.created_at)&&<span className="note">Операция от {paymentDate(p.created_at)}</span>}
+          <span className="note">{paymentDate(p.created_at)?'Операция от '+paymentDate(p.created_at):'Дата операции не указана'}</span>
           {p.refund_under_review===true && <span className="note" role="status">Запрос на возврат проверяется; это ещё не подтверждённый возврат.</span>}
           {p.refunded_amount > 0 && <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Возвращено по данным платежа</span><span>{rub(p.refunded_amount)}</span></div>}
           {p.status === 'pending' && p.confirmation_url && !admin && !noPerformer && <a className="btn small" href={p.confirmation_url}>Оплатить {rub(p.total)}</a>}
