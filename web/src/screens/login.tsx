@@ -160,6 +160,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     } catch { return '+7 '; }
   });
   const startClientRegistration = () => {
+    if(smsPending.current)return;
     if(driver){otherAuthNumber();setCustomerType('driver');setAgree(false);setIntent('register');return;}
     authGeneration.current += 1;
     cancelPendingLogin();
@@ -289,6 +290,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // Keep the reverse transition in sync with the route, just like registration.
   // Same-route or embedded driver forms retain their existing local behavior.
   const startPasswordLogin = () => {
+    if(smsPending.current)return;
     otherAuthNumber();
     if (!entry || driver || location.hash === '#/login') {
       setIntent('login');
@@ -934,7 +936,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           {smsUncertain&&intent==='reset'&&<button type="button" className="btn ghost" disabled={busy} onClick={()=>{setStep('code');setCodeError('Ответ на запрос SMS не подтверждён. Используйте только полученный код.');setCode('');setDevCode(null);}}>У меня уже есть код</button>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
           <button className="btn" disabled={busy || resendSeconds > 0}>{busy ? 'Отправляем…' : resendSeconds > 0 ? 'Получить код через '+resendSeconds+' с' : 'Получить код'}</button>
-          {intent !== 'login' && <button type="button" className="btn ghost" onClick={startPasswordLogin}>Уже есть аккаунт? Войти по паролю</button>}
+          {intent !== 'login' && <button type="button" className="btn ghost" disabled={busy} onClick={startPasswordLogin}>Уже есть аккаунт? Войти по паролю</button>}
           {!driver && <button type="button" className="btn ghost" onClick={backToPublic}>Назад</button>}
         </form>
       ) : (
@@ -958,7 +960,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           <button className="btn" disabled={busy || code.length < 4 || password.length < 10 || password.length > 128}>{intent === 'reset' ? 'Изменить пароль' : intent === 'activate' ? 'Активировать аккаунт' : 'Зарегистрироваться'}</button>
           {insurerOnly && <button type="button" className="btn" disabled={busy} onClick={switchToInsurer}>Перейти к страховому кабинету</button>}
           <button type="button" className="btn ghost" disabled={busy || resendSeconds > 0} onClick={sendCode}>{resendSeconds > 0 ? 'Отправить код ещё раз через '+resendSeconds+' с' : 'Отправить код ещё раз'}</button>
-          <button type="button" className="btn ghost" onClick={otherAuthNumber}>Другой номер</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={otherAuthNumber}>Другой номер</button>
         </form>
       )}
       {showOverlay && !appealToken && <GuestAuthSupport />}
