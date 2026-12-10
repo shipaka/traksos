@@ -111,6 +111,14 @@ export class FleetService {
     return { brand: v.brand, model: v.model, plate: v.plate ? v.plate.replace(/^(.)(\d{3})(..)(.*)$/, '$1***$3$4') : null, owner: v.owner ?? 'Владелец' };
   }
 
+  /** Read only the caller's own assignment, never the identity of another driver. */
+  async qrJoinStatus(user: AuthUser, code: string) {
+    const row=await this.db.one<{joined:boolean}>(`select (v.driver_id=u.id and u.owner_id=v.owner_id and 'driver'=any(u.roles) and u.status='active') is true as joined
+      from vehicles v join users u on u.id=$2 where v.qr_code=$1`,[code,user.id]);
+    if(!row)throw notFound('Наклейка не действует — попросите у владельца новую');
+    return {joined:row.joined===true};
+  }
+
   /** Join requires an actual customer account and an unrevoked QR, not just a signed-in user. */
   async qrJoin(user: AuthUser, code: string) {
     const result = await this.db.tx(async (q) => {
