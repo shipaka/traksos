@@ -1,7 +1,8 @@
-import {useEffect,useRef,useState} from 'react';
-import {get,post} from '../api.ts';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {get,post,getToken} from '../api.ts';
 import {useAction,useMe,go,Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {warrantyEventFor,remedyState,remedyClientAction} from './warrantyCourierQa20261210.ts';
 import {actorCaption,eventMatches,warrantyActions,warrantyDate,warrantyNext,type WarrantyAction,type WarrantyEvent} from './warrantyClaimPresentation20261209.ts';
 
 const statusText:Record<string,string>={submitted:'Передана на проверку',reviewing:'Рассматривается',
@@ -14,18 +15,39 @@ const decisions:Record<string,string>={not_fault:'Вина не подтверж
   repair_by_alternative:'Исправление другим специалистом',partial_refund:'Частичный возврат',full_refund:'Полный возврат',
   needs_external_review:'Требуется независимая оценка'};
 type Summary={claim:{id:string;number:number;status:string}|null;canFile:boolean};
+function useDraftWarning(dirty:boolean){
+  useEffect(()=>{
+    if(!dirty)return;
+    const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};
+    window.addEventListener('beforeunload',warn);return ()=>window.removeEventListener('beforeunload',warn);
+  },[dirty]);
+}
 export function WarrantyOrderPanel({orderId,repair}:{orderId:string;repair:boolean}){
+  const {me,mode}=useMe();
+  return <WarrantyOrderSession key={JSON.stringify([me?.id,mode,orderId,getToken()])} orderId={orderId} repair={repair}/>;
+}
+function WarrantyOrderSession({orderId,repair}:{orderId:string;repair:boolean}){
   const {me}=useMe();
   const url='/api/orders/'+encodeURIComponent(orderId)+'/warranty-claims';
+  const knownClaim=useRef<string|null>(null);
   const info=usePrivateRead<Summary>(()=>get(url),'warranty-order:'+me?.id+':'+orderId,
-    e=>e.type==='connection_restored'||e.type==='warranty');
+    e=>warrantyEventFor(e,orderId,knownClaim.current));
+  useEffect(()=>{if(info.data)knownClaim.current=info.data.claim?.id??null;},[info.data]);
   const [open,setOpen]=useState(false),[defect,setDefect]=useState(''),[remedy,setRemedy]=useState('assessment'),[evidence,setEvidence]=useState('');
-  const openButton=useRef<HTMLButtonElement>(null),description=useRef<HTMLTextAreaElement>(null),focusIntent=useRef(false);
-  useEffect(()=>{if(focusIntent.current){focusIntent.current=false;if(open)description.current?.focus();else openButton.current?.focus();}},[open]);
+  const openButton=useRef<HTMLButtonElement>(null),description=useRef<HTMLTextAreaElement>(null),evidenceField=useRef<HTMLTextAreaElement>(null),remedyField=useRef<HTMLSelectElement>(null),focusIntent=useRef(false);
+  const focused=useRef<'description'|'evidence'|'remedy'|null>(null);
+  const dirty=!!(defect.trim()||evidence.trim()||remedy!=='assessment');
+  useDraftWarning(dirty);
+  useLayoutEffect(()=>{
+    if(info.error){focused.current=null;setDefect('');setEvidence('');setRemedy('assessment');setOpen(false);return;}
+    if(!info.data||info.data.claim||!info.data.canFile)return;
+    if(focusIntent.current){focusIntent.current=false;if(open)description.current?.focus();else openButton.current?.focus();return;}
+    if(open&&document.activeElement===document.body){const target=focused.current==='description'?description.current:focused.current==='evidence'?evidenceField.current:focused.current==='remedy'?remedyField.current:null;target?.focus({preventScroll:true});}
+  },[open,info.data,info.error]);
   const {busy,run}=useAction();
   const submit=async()=>{
     const result=await run(()=>post<{id:string}>(url,{defect:defect.trim(),requestedRemedy:remedy,...(evidence.trim()?{evidence:evidence.trim()}: {})}),'Претензия зарегистрирована');
-    if(result?.id){setDefect('');setEvidence('');go('warranty/'+encodeURIComponent(result.id));}
+    if(result?.id){setDefect('');setEvidence('');setRemedy('assessment');go('warranty/'+encodeURIComponent(result.id));}
     else await info.reload();
   };
   if(!info.data)return <section className="card stack"><b>Качество выполненной услуги</b>
@@ -39,12 +61,13 @@ export function WarrantyOrderPanel({orderId,repair}:{orderId:string;repair:boole
       Претензия не создаёт платный выезд и не запускает возврат автоматически.</p>
     {!open?<button ref={openButton} className="btn ghost" type="button" onClick={()=>{focusIntent.current=true;setOpen(true);}}>{repair?'Проблема вернулась':'Оспорить качество услуги'}</button>:
       <form className="stack" onSubmit={e=>{e.preventDefault();void submit();}}>
-        <label className="stack">Опишите проблему<textarea ref={description} className="field" value={defect} onChange={e=>setDefect(e.target.value)}
+        {dirty&&<p className="note" role="status">Черновик не отправлен. При обновлении или уходе со страницы текст может быть потерян.</p>}
+        <label className="stack">Опишите проблему<textarea ref={description} onFocus={()=>{focused.current='description';}} onBlur={e=>{if(e.relatedTarget)focused.current=null;}} className="field" value={defect} onChange={e=>setDefect(e.target.value)}
           minLength={10} maxLength={2000} required disabled={busy} aria-describedby="warranty-defect-help"/></label>
         <p id="warranty-defect-help" className="note">10–2000 символов · {defect.trim().length}/2000. Например: что снова не работает, когда это произошло и что уже проверили.</p>
-        <label className="stack">Пояснение к доказательствам (необязательно)<textarea className="field" value={evidence} onChange={e=>setEvidence(e.target.value)} maxLength={2000} disabled={busy}/></label>
+        <label className="stack">Пояснение к доказательствам (необязательно)<textarea ref={evidenceField} onFocus={()=>{focused.current='evidence';}} onBlur={e=>{if(e.relatedTarget)focused.current=null;}} className="field" value={evidence} onChange={e=>setEvidence(e.target.value)} maxLength={2000} disabled={busy}/></label>
         <p className="note">Укажите, какие фото или документы уже есть в исходной заявке. Не вставляйте открытые ссылки на личные документы. После подачи можно дополнить пояснения в самой претензии.</p>
-        <label className="stack">Желаемое решение<select className="field" value={remedy} onChange={e=>setRemedy(e.target.value)} disabled={busy}>
+        <label className="stack">Желаемое решение<select ref={remedyField} onFocus={()=>{focused.current='remedy';}} onBlur={e=>{if(e.relatedTarget)focused.current=null;}} className="field" value={remedy} onChange={e=>setRemedy(e.target.value)} disabled={busy}>
           {Object.entries(remedies).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
         <button className="btn" disabled={busy||defect.trim().length<10}>Подать претензию</button>
         <button type="button" className="btn ghost" disabled={busy} onClick={()=>{focusIntent.current=true;setOpen(false);}}>Свернуть</button>
@@ -59,6 +82,10 @@ type Claim={id:string;number:number;orderId:string;orderNumber:number;clientId:s
 type Pending={action:WarrantyAction;note:string;choice?:string;previous:number};
 export function WarrantyClaimPage({id}:{id:string}){
   const {me,mode}=useMe();
+  return <WarrantyClaimSession key={JSON.stringify([me?.id,mode,id,getToken()])} id={id}/>;
+}
+function WarrantyClaimSession({id}:{id:string}){
+  const {me,mode}=useMe();
   const url='/api/warranty-claims/'+encodeURIComponent(id);
   const info=usePrivateRead<Claim>(()=>get(url),'warranty-claim:'+me?.id+':'+id,e=>e.type==='connection_restored'||e.claimId===id);
   const {busy,run}=useAction();
@@ -67,6 +94,13 @@ export function WarrantyClaimPage({id}:{id:string}){
   const [decision,setDecision]=useState('needs_external_review');
   const [action,setAction]=useState<WarrantyAction>('evidence');
   const c=info.data;
+  const noteField=useRef<HTMLTextAreaElement>(null),noteFocused=useRef(false);
+  const dirty=Object.values(drafts).some(v=>!!v?.trim());
+  useDraftWarning(dirty);
+  useLayoutEffect(()=>{
+    if(info.error){noteFocused.current=false;setDrafts({});return;}
+    if(c&&noteFocused.current&&document.activeElement===document.body)noteField.current?.focus({preventScroll:true});
+  },[c,info.error]);
   useEffect(()=>{
     if(!pending||!c||!me?.id)return;
     if(eventMatches(c.events,me.id,pending.action,pending.note,pending.choice)>pending.previous){
@@ -116,21 +150,72 @@ export function WarrantyClaimPage({id}:{id:string}){
       </article>)}
       <p className="note">Решение не означает, что деньги уже возвращены или повторный ремонт выполнен.</p>
     </section>
+    <WarrantyRemedies claim={c}/>
     {staff&&!involved&&c.canReview===true&&['submitted','appealed'].includes(c.status)&&<button className="btn ghost" disabled={busy||!!pending}
       onClick={async()=>{if(await run(()=>post('/api/admin/warranty-claims/'+encodeURIComponent(id)+'/review',{})))await info.reload();}}>Начать проверку</button>}
     {staff&&!involved&&c.status!=='decision_recorded'&&c.canDecide===false&&<p className="note">Решение должен принять другой уполномоченный сотрудник.</p>}
     {receipt&&<p role="status">{receipt}</p>}
     {pending&&<div className="card stack" role="alert"><b>Результат отправки не подтверждён.</b><p>Сверяем историю. Если запись не появилась, проверьте её ещё раз. Автоматического повтора нет; текст сохранён.</p><button className="btn ghost" disabled={busy} onClick={()=>void info.reload()}>Повторить проверку истории</button><button className="btn ghost" disabled={busy||info.loading} onClick={()=>{if(confirm('Вы сверили историю? Снять блокировку без повторной отправки?'))setPending(null);}}>Снять блокировку после сверки</button></div>}
     <form className="card stack" onSubmit={e=>{e.preventDefault();void submit();}}>
+      {dirty&&<p className="note" role="status">Черновик не отправлен. При обновлении или уходе со страницы текст может быть потерян.</p>}
       <label className="stack">Действие<select className="field" value={selected} onChange={e=>setAction(e.target.value as WarrantyAction)} disabled={busy||!!pending}>
         {options.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
       {selected==='respond'&&<label className="stack">Позиция<select className="field" value={position} onChange={e=>setPosition(e.target.value)} disabled={busy||!!pending}>
         {Object.entries(positions).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>}
       {selected==='decide'&&<label className="stack">Решение<select className="field" value={decision} onChange={e=>setDecision(e.target.value)} disabled={busy||!!pending}>
         {Object.entries(decisions).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>}
-      <label className="stack">Пояснение<textarea className="field" value={note} onChange={e=>setDrafts(old=>({...old,[selected]:e.target.value}))} minLength={min} maxLength={max} required disabled={busy||!!pending} aria-describedby="warranty-note-help"/></label>
+      <label className="stack">Пояснение<textarea ref={noteField} onFocus={()=>{noteFocused.current=true;}} onBlur={e=>{if(e.relatedTarget)noteFocused.current=false;}} className="field" value={note} onChange={e=>setDrafts(old=>({...old,[selected]:e.target.value}))} minLength={min} maxLength={max} required disabled={busy||!!pending} aria-describedby="warranty-note-help"/></label>
       <p id="warranty-note-help" className="note">{min}–{max} символов · {note.trim().length}/{max}. {selected==='decide'?'Укажите факты и мотивировку.':selected==='appeal'?'Объясните, с чем не согласны.':'Опишите конкретные обстоятельства.'}</p>
       <button className="btn" disabled={busy||!!pending||note.trim().length<min||note.trim().length>max}>{button}</button>
     </form>
   </main>;
+}
+
+/** Corrective work is separate from the claim decision and never a paid SOS order. */
+function WarrantyRemedies({claim}:{claim:Claim}){
+  const {me,mode}=useMe();
+  const url='/api/warranty-claims/'+encodeURIComponent(claim.id)+'/remedies';
+  const read=usePrivateRead<any[]>(async()=>{
+    const rows=await get<unknown>(url);
+    if(!Array.isArray(rows)||rows.some(j=>!j||j.claimId!==claim.id||j.sourceOrderId!==claim.orderId||typeof j.id!=='string'))throw Error('Некорректный ответ по исправлениям');
+    return rows;
+  },'warranty-remedies:'+me?.id+':'+mode+':'+claim.id,e=>warrantyEventFor(e,claim.orderId,claim.id));
+  const {busy,run}=useAction();
+  const lock=useRef(false),[checking,setChecking]=useState(false),[uncertain,setUncertain]=useState(false);
+  const act=async(job:any,action:'approve'|'confirm',approve=true)=>{
+    if(lock.current||busy||read.loading||read.error||remedyClientAction(job,claim,me?.id)!==action)return;
+    if(!confirm(action==='confirm'?'Подтвердить, что недостаток действительно исправлен?':approve?'Согласовать бесплатное гарантийное исправление?':'Отклонить этот способ исправления?'))return;
+    lock.current=true;setChecking(true);setUncertain(false);
+    try{
+      const result=await run(()=>post('/api/warranty-remedies/'+encodeURIComponent(job.id)+(action==='confirm'?'/confirm':'/client-approval'),action==='confirm'?{}:{approve}),null);
+      setUncertain(!result);
+      await read.reload();
+    }finally{lock.current=false;setChecking(false);}
+  };
+  return <section className="card stack" aria-label="Гарантийное исправление">
+    <h2>Гарантийное исправление</h2>
+    <p className="note">Отдельно от решения по претензии. Назначение не подтверждает, что ремонт уже выполнен, и не создаёт платную заявку.</p>
+    {uncertain&&<p role="status">Ответ действия не подтверждён. Сверяйте актуальное состояние ниже; автоматического повтора нет.</p>}
+    {read.error?<><p role="alert">Не удалось проверить назначение: {read.error}</p><button className="btn ghost small" onClick={()=>void read.reload()} disabled={checking}>Повторить чтение</button></>:read.loading?<Loading/>:!read.data?.length?<p className="note">Исправление пока не назначено.</p>:read.data.map(job=>{
+      const action=mode==='client'?remedyClientAction(job,claim,me?.id):null;
+      return <article className="card stack" key={job.id}>
+        <b>{remedyState(job)}</b>
+        <p>{job.task}</p>
+        <span className="note">Стоимость для клиента: {job.clientChargeKopecks===0?'0 ₽':'не подтверждена'}</span>
+        {job.report&&<p>Отчёт исполнителя: {job.report}</p>}
+        {claim.status!=='decision_recorded'&&<p className="note">Действия приостановлены до актуального решения.</p>}
+        {action==='approve'&&<div className="row"><button className="btn small" disabled={busy||checking} onClick={()=>void act(job,'approve')}>Согласовать способ исправления</button><button className="btn ghost small" disabled={busy||checking} onClick={()=>void act(job,'approve',false)}>Отклонить</button></div>}
+        {action==='confirm'&&<button className="btn small" disabled={busy||checking} onClick={()=>void act(job,'confirm')}>Подтвердить фактическое исправление</button>}
+      </article>;
+    })}
+    {read.data&&<button className="btn ghost small" disabled={checking||read.loading} onClick={()=>void read.reload()}>Обновить состояние исправления</button>}
+  </section>;
+}
+export function MyWarrantyClaims(){
+  const {me}=useMe();
+  const claims=usePrivateRead<any[]>(()=>get('/api/warranty-claims'),'my-warranty:'+me?.id,e=>e.type==='warranty'||e.type==='connection_restored');
+  return <section className="card stack" aria-label="Мои претензии">
+    <h2>Мои претензии</h2>
+    {claims.error?<><span role="alert">Не удалось загрузить претензии.</span><button className="btn ghost small" onClick={()=>void claims.reload()}>Повторить загрузку претензий</button></>:claims.loading?<Loading/>:!claims.data?.length?<p className="note">Претензий пока нет.</p>:claims.data.map(x=><a key={x.id} className="list-item" href={'#/warranty/'+encodeURIComponent(x.id)}><span>Претензия №{x.number} · заявка №{x.orderNumber}</span><span className="pill">{statusText[x.status]??'Уточняется'}</span></a>)}
+  </section>;
 }
