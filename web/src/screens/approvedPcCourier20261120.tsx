@@ -23,16 +23,16 @@ const STATUS:Record<Stage,string>={
   assigned:'Назначен',picked_up:'Забран',en_route:'В пути',
   arrived:'На месте',code_verified:'Код проверен',received:'Вручено',cancelled:'Отменено'
 };
-const MILESTONES:Stage[]=['assigned','picked_up','en_route','arrived','received'];
+const MILESTONES:Stage[]=['assigned','picked_up','en_route','arrived','code_verified','received'];
 function navigate(address:string|null){
   return addressMapLinks(address)?.routeUrl??null;
 }
 function Progress({stage}:{stage:Stage}){
-  const current=stage==='code_verified'?3:MILESTONES.indexOf(stage);
+  const current=MILESTONES.indexOf(stage);
   return <ol className="courier-pc-progress" aria-label="Состояние доставки">
     {MILESTONES.map((item,i)=><li key={item} className={i<current?'done':i===current?'current':''}
       aria-current={i===current?'step':undefined}><span>{i<current?'✓':i+1}</span>
-      <small>{STATUS[item]}</small></li>)}
+      <small>{item==='code_verified'?'Код проверен · ждём покупателя':STATUS[item]}</small></li>)}
   </ol>;
 }
 export function ApprovedPcCourier(){
@@ -46,7 +46,8 @@ function ApprovedPcCourierAccount(){
   const [selected,setSelected]=useState<string|null>(null);
   const all=jobs.data?.items??[];
   const active=all.filter(j=>LIVE.has(j.status));
-  const current=active.find(j=>j.id===selected)||active[0]||null;
+  const selectionMissing=selected!==null&&!!jobs.data&&!active.some(j=>j.id===selected);
+  const current=selected===null?(active[0]??null):(active.find(j=>j.id===selected)??null);
   const itemCount=jobs.data?.totalUnits??null;
   const activeCount=jobs.data?.total??null;
   const address=current?.deliveryAddress||null;
@@ -69,7 +70,7 @@ function ApprovedPcCourierAccount(){
         <div className="courier-pc-stats">
           <a className="orange" href="#/courier/jobs"><span>▣</span><small>Активные рейсы</small><strong>{activeCount??'—'}</strong></a>
           <a className="teal" href="#/courier/jobs"><span>⬡</span><small>Посылки</small><strong>{itemCount??'—'}</strong></a>
-          <a className="blue" href="#/courier/jobs"><span>⌖</span><small>Остановки</small><strong>{activeCount??'—'}</strong></a>
+          <a className="blue" href="#/courier/jobs"><span>⌖</span><small>Назначенные рейсы</small><strong>{activeCount??'—'}</strong></a>
         </div>
         <section className={"courier-pc-trip"+(jobs.data&&active.length===0?" courier-pc-trip--empty":"")}>
           <header><div><span className="courier-pc-trip-icon">▣</span>
@@ -83,11 +84,12 @@ function ApprovedPcCourierAccount(){
             </div>
             <div className="courier-pc-stops">
               <strong>{current?"Назначенные адреса":"Новые назначения"}</strong>
+              {selectionMissing&&<p role="status">Ранее выбранная доставка больше не в активном списке. Выберите другую явно.</p>}
               {jobs.error&&<p role="alert">Не удалось загрузить рейсы. <button onClick={jobs.reload}>Повторить</button></p>}
               {!jobs.data&&!jobs.error&&<p>Загружаем назначения…</p>}
               {jobs.data&&active.length===0&&<p>Пока нет назначенных доставок. Новые появятся после назначения диспетчером.</p>}
               {active.slice(0,5).map((job,i)=><button type="button" key={job.id}
-                className={current?.id===job.id?'selected':''} onClick={()=>setSelected(job.id)}>
+                className={current?.id===job.id?'selected':''} aria-pressed={current?.id===job.id} onClick={()=>setSelected(job.id)}>
                 <b>{i+1}</b><span><strong>Заказ №{job.orderNumber}</strong>
                 <small>{job.deliveryAddress||'Адрес ещё не указан'}</small></span></button>)}
               {(activeCount??0)>5&&<a href="#/courier/jobs">Все активные доставки · {activeCount}</a>}
@@ -107,7 +109,7 @@ function ApprovedPcCourierAccount(){
             <span className="courier-pc-schematic-title">{current?"Доставки по заданиям":"Реальные адреса появятся после назначения"}</span>
             <div className="courier-pc-route-line">
               {active.length?active.slice(0,4).map((job,i)=><button key={job.id} type="button"
-                className={current?.id===job.id?'selected':''} onClick={()=>setSelected(job.id)}
+                className={current?.id===job.id?'selected':''} aria-pressed={current?.id===job.id} onClick={()=>setSelected(job.id)}
                 aria-label={'Выбрать доставку '+job.orderNumber}>{i+1}</button>)
                 :<span>Маршрут ещё не назначен</span>}
             </div>
@@ -123,7 +125,7 @@ function ApprovedPcCourierAccount(){
               {current.items.length>1&&<small>Остальное — в карточке доставки</small>}</div></div>
             <p><b>Адрес доставки</b><span>{address||'Не указан'}</span></p>
             <div className="courier-pc-actions">
-              <a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Открыть доставку</a>
+              <a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)} aria-label={"Открыть доставку №"+current.orderNumber}>Открыть доставку</a>
               {nav&&<AddressNavigation address={address} className="courier-pc-secondary"/>}
             </div>
             <a className="courier-pc-support" href="#/support">Связаться с поддержкой</a>

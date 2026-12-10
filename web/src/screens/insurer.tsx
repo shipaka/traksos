@@ -36,7 +36,7 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
     const request=++serial.current;
     const currentScope=scope;
     setState(previous=>({scope:currentScope,
-      data:enabled&&version.background&&path.startsWith('/api/insurer/requests/page?')&&previous.scope===currentScope?previous.data:null,
+      data:enabled&&version.background&&(path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/')&&!path.includes('/page?'))&&previous.scope===currentScope?previous.data:null,
       error:'',loading:enabled}));
     if(!enabled)return ()=>{serial.current++;};
     get<T>(path).then(data=>{
@@ -269,7 +269,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   if(inspectionId) {
     const item=detail.data;
     if(!item) return <main className="cabinet-page and20-inspection-detail">
-      <a href="#/inspections" className="and20-return">← К техосмотрам</a>
+      <a href="#/inspections" className="and20-return" onClick={e=>{if(hasInspectionDraft&&!window.confirm('Уйти без сохранения результата осмотра?'))e.preventDefault();}}>← К техосмотрам</a>
       <div className="card" role={detail.error?'alert':'status'}>{!canInspect?'Техосмотр доступен только назначенному партнёру.':detail.error
         ? <>Не удалось загрузить техосмотр: {detail.error}
           <button type="button" className="btn ghost small" onClick={detail.reload}>Повторить загрузку</button></>
@@ -315,14 +315,16 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             onChange={e=>setInspectionNotes(old=>({...old,[inspectionId]:e.target.value}))}/>
         </label>
         {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
-        <button type="button" className="btn" disabled={busy||!verified||note.length<5}
+        <button type="button" className="btn" disabled={busy||detail.loading||!verified||note.length<5}
           onClick={()=>decideInspection(inspectionId,'completed')}>Внести результат техосмотра</button>
-        <button type="button" className="btn ghost" disabled={busy||note.length<5}
+        <button type="button" className="btn ghost" disabled={busy||detail.loading||note.length<5}
           onClick={()=>decideInspection(inspectionId,'rejected')}>Отказать с указанием причины</button>
         <p className="note">Завершение заявки в TrakSOS не означает выдачу диагностической карты. Её оформляют отдельно в уполномоченной системе.</p>
       </section> : <section className="card">
         <strong>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
         {item.status==='completed'&&<p className="note">Официальная диагностическая карта оформляется отдельно уполномоченным оператором. Этот результат не является картой.</p>}
+        {item.created_at&&<p className="note">Подана: {fmtTime(item.created_at)}</p>}
+        {item.result_at?<p className="note">Результат зафиксирован: {fmtTime(item.result_at)}</p>:<p className="note">Дата фиксации результата не подтверждена отдельным событием.</p>}
         {item.staff_note&&<p>{item.staff_note}</p>}
       </section>}
     </main>;
@@ -425,12 +427,12 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             <button type="button" className="btn ghost small" onClick={finance.reload}>Повторить загрузку финансов</button></>
           : 'Загружаем финансовый реестр…'}</div>:<>
           <div className="cabinet-metrics">
-            {(['insurance','inspection'] as const).map(kind=>{
+            {(['insurance','inspection'] as const).filter(kind=>kind!=='insurance'||canInsure).map(kind=>{
               const total=financeData.totals.find(t=>t.kind===kind);
               return <div className="card tile" key={kind}>
                 <span className="label">{kind==='insurance'?'Страхование':'Техосмотры'}</span>
                 <b className="tile-value">{money(total?.balance??(financeData.entries.length===0&&financeData.totals.length===0?'0':undefined))}</b>
-                <small>{financeData.entries.length===0&&financeData.totals.length===0?'Операций пока нет':`Начислено: ${money(total?.accrued)} · Выплачено: ${money(total?.paid)}`}</small>
+                <small>{financeData.entries.length===0&&financeData.totals.length===0?'Операций пока нет':`Начислено с учётом корректировок: ${money(total?.accrued)} · Выплачено: ${money(total?.paid)}`}</small>
               </div>;
             })}
             <div className="card tile"><span className="label">Общий остаток</span>

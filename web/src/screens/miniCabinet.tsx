@@ -24,7 +24,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   async function run(fn:()=>Promise<void>){if(mutation.current)return;mutation.current=true;setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось подтвердить результат операции.');}finally{mutation.current=false;if(alive.current)setBusy(false);}}
   async function refreshSub(){const n=++subSeq.current;setSubBusy(true);setSubError('');setSubLoaded(false);try{
     const value=await api<Sub>('GET','/api/me/mini-subscription');
-    if(alive.current&&n===subSeq.current){setSub(value);setSubLoaded(true);}
+    if(alive.current&&n===subSeq.current){setSub(value);if(!value?.active)setToken('');setSubLoaded(true);}
   }catch{if(alive.current&&n===subSeq.current)setSubError('Не удалось загрузить подписку');}
   finally{if(alive.current&&n===subSeq.current)setSubBusy(false);}}
   async function refreshGarage(){const n=++garageSeq.current;setGarageBusy(true);setGarageError('');setGarageConfirmed(false);try{
@@ -56,12 +56,12 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     });
   }
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
-    <button disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();void refreshGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и историю</button>
+    <button disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();void refreshGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и мои диагностики</button>
     <div className="card"><h2>Подписка</h2>{subBusy?<p role="status">Загружаем подписку…</p>:subError?<div role="alert">{subError} <button onClick={()=>void refreshSub()}>Повторить загрузку подписки</button></div>:subLoaded&& (sub?<><p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>
-      {sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
+      {!sub.active&&<p>Для нового ключа сначала восстановите подписку.</p>}{sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
         const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});
       });}}> {sub.hasKey?'Перевыпустить ключ':'Получить ключ'}</button>}</>:<p>Подписка ещё не оформлена. Обратитесь в TrakSOS.</p>)}
-      {token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
+      {subLoaded&&!subError&&sub?.active&&token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
     <h2>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {garageError&&<div role="alert">{garageError} <button onClick={()=>void refreshGarage()}>Повторить загрузку гаража</button></div>}

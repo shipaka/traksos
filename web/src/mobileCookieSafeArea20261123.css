@@ -33,3 +33,12 @@
     visibility:hidden!important;pointer-events:none!important;
   }
 }
+
+/* On a short landscape window keep consent in normal flow, not across the catalogue tabs. */
+@media (max-width:899px) and (max-height:420px){
+  html.traksos-browser .app:not(.guest-app):has(.techbase-page) .site-footer > .banner {
+    position:static!important;inset:auto!important;max-height:none;overflow:visible;
+  }
+  html.traksos-browser .techbase-section-nav {scroll-margin-top:96px;scroll-margin-bottom:96px;}
+  html.traksos-browser .techbase-section-nav button,html.traksos-browser .techbase-section-nav a {scroll-margin-block:96px;}
+}

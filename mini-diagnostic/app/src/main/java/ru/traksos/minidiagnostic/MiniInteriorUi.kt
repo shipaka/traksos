@@ -8,6 +8,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
@@ -23,7 +25,7 @@ internal fun MiniVehicleTiles(selected:VehicleKind,enabled:Boolean,onSelect:(Veh
             pair.forEach{kind->
                 val chosen=kind==selected
                 OutlinedCard(onClick={onSelect(kind)},enabled=enabled,
-                    modifier=Modifier.weight(1f).fillMaxHeight(),
+                    modifier=Modifier.weight(1f).fillMaxHeight().semantics { this.selected=chosen },
                     border=androidx.compose.foundation.BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
                     MiniIllustratedTile(if(kind==VehicleKind.TRUCK)"ТЯГАЧ" else "ПРИЦЕП",
                         kind.title,status=if(chosen)"Выбрано" else "Выбрать",
