@@ -207,14 +207,18 @@ function StationAvailabilitySession({token}:{token:string|null}){
 type StationTab = 'req' | 'cars' | 'expected' | 'ready' | 'done';
 export function BaseHome({ initialTab='req' }: { initialTab?: StationTab } = {}) {
   const { me } = useMe();
-  return <BaseHomePanel key={(me?.id ?? 'guest')+':'+initialTab} initialTab={initialTab} />;
+  const returnId=query().get('returnId');
+  const tab=query().get('tab')==='expected'?'expected':initialTab;
+  return <BaseHomePanel key={(me?.id ?? 'guest')+':'+tab+':'+(returnId??'')} initialTab={tab} returnId={returnId} />;
 }
-function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
+function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnId:string|null }) {
   const { me } = useMe();
   const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
   const [tab, setTab] = useState<'req' | 'cars' | 'expected' | 'ready' | 'done'>(initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
   const history=useStoRecentHistory<any>(cab.data?.groups?.done??[]);
+  const restored=useRef(false);
+  useEffect(()=>{if(!returnId||restored.current||tab!=='expected'||!cab.data)return;const frame=requestAnimationFrame(()=>{const el=document.getElementById('sto-expected-'+returnId);if(el){restored.current=true;el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}});return ()=>cancelAnimationFrame(frame);},[returnId,tab,cab.data]);
   const { busy, run } = useAction();
   if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} reload={cab.reload} /></main>;
   const { center, groups } = cab.data;
@@ -308,8 +312,8 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
         ? groups.requests.map((b: any) => <RequestCard key={b.id} b={b} onDone={cab.reload} />)
         : <div className="empty">Новых запросов пока нет.</div>)}
       {tab === 'expected' && (groups.expected.length ? <div className="rows">
-        {groups.expected.map((b:any)=><a key={b.id} className="list-item"
-          href={baseRouteHref(`base/car/${b.id}`)}>
+        {groups.expected.map((b:any)=><a key={b.id} id={'sto-expected-'+b.id} className="list-item"
+          href={baseRouteHref(`base/car/${b.id}?returnExpected=1`)}>
           <div className="stack" style={{gap:2}}>
             <b>{carName(b.vehicle)}</b>
             <span className="note">{b.client?.name||'Клиент'} · {b.needName||'Осмотр'}
@@ -456,7 +460,8 @@ function BaseCarPanel({ id }: { id: string }) {
   const [company, setCompany] = useState<any>(null);
   const acting = useRef(false);
   const d = b.data;
-  if (!d) return <main><Back to={baseRoutePath('base')} label="Рембаза" /><StationLoading error={b.error} reload={b.reload} /></main>;
+  const back=query().get('returnExpected')==='1'?<div className="row"><a href={baseRouteHref('base/inbox?tab=expected&returnId='+encodeURIComponent(id))}>← Записи</a><a href={baseRouteHref('base')}>Рембаза</a></div>:<Back to={baseRoutePath('base')} label="Рембаза" />;
+  if (!d) return <main>{back}<StationLoading error={b.error} reload={b.reload} /></main>;
   const act = async (path: string, body: any, okText: string) => {
     if (acting.current) return undefined;
     acting.current = true;
@@ -470,7 +475,7 @@ function BaseCarPanel({ id }: { id: string }) {
   const deliveryState=stoDeliveryState(d.status);
   return (
     <main>
-      <Back to={baseRoutePath('base')} label="Рембаза" />
+      {back}
       <div>
         <h1>{d.trailer?'Прицеп · '+carName(d.trailer):carName(d.vehicle)}</h1>
         {d.trailer&&<p className="note">Прицеп: {d.trailer.plate||'без номера'} · Тягач: {carName(d.vehicle)}</p>}
