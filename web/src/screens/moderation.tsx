@@ -70,7 +70,7 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const [note,setNote]=useState(''),[selected,setSelected]=useState<string|null>(null);
   const [pending,setPending]=useState<CaseMutation|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
   const [verified,setVerified]=useState(false);
-  useEffect(()=>{if(!note.trim()&&selected===null)return;const guard=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[note,selected]);
+  useEffect(()=>{if(!note.trim()&&selected===null)return;const guard=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};const linkGuard=(e:MouseEvent)=>{const a=e.target instanceof Element?e.target.closest('a[href]'):null;if(!a||e.defaultPrevented||!a.getAttribute('href')?.startsWith('#/')||a.getAttribute('href')===location.hash)return;if(!confirm('Уйти из дела? Несохранённое решение и пояснение будут потеряны.')){e.preventDefault();e.stopPropagation();}};window.addEventListener('beforeunload',guard);document.addEventListener('click',linkGuard,true);return()=>{window.removeEventListener('beforeunload',guard);document.removeEventListener('click',linkGuard,true);};},[note,selected]);
   const d=c.data?.id===id?c.data:null;
   const busy=sending||chatBusy||!!pending||c.loading;
   useEffect(()=>{
