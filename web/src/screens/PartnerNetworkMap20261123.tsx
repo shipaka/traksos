@@ -279,6 +279,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     setPartnerListOpen(false);
     setSelected(null);
     setExpandedCluster(null);
+    const next=clamp(view.zoom+delta,MIN_ZOOM,MAX_ZOOM);
+    if(next===MIN_ZOOM||next===MAX_ZOOM)surface.current?.focus();
     setView(v=>({...v,zoom:clamp(v.zoom+delta,MIN_ZOOM,MAX_ZOOM)}));
   }
   return <div className="tr-network-backdrop" role="presentation"
@@ -346,6 +348,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             style={{left:t.left,top:t.top}}/>)}
         </div>
         <div className="tr-network-zoom" aria-label="Масштаб карты">
+          <span role="status" className="note">{view.zoom===MIN_ZOOM?'Минимальный масштаб':view.zoom===MAX_ZOOM?'Максимальный масштаб':''}</span>
           <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
           <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
           <button type="button" aria-label="Показать Россию" onClick={()=>{selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>

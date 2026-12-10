@@ -1,0 +1,1297 @@
+{
+  "schema": 1,
+  "origin": "Hino R7 hybrid and suspension references; safety holds, rights and exact ECU unresolved",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0500",
+      "description": "Нет сигнала скорости",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–22; mirror page=26",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "51",
+          "description": "Нет сигнала скорости",
+          "locator": "printed 3–22; mirror page=26",
+          "evidence": "text_candidate",
+          "check_group": "speed"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0501",
+      "description": "Недостоверная скорость",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–22; mirror page=26",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "5B",
+          "description": "Недостоверная скорость",
+          "locator": "printed 3–22; mirror page=26",
+          "evidence": "text_candidate",
+          "check_group": "speed"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0562",
+      "description": "Падение низковольтного питания управления",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–22; mirror page=26",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "71",
+          "description": "Падение низковольтного питания управления",
+          "locator": "printed 3–22; mirror page=26",
+          "evidence": "text_candidate",
+          "check_group": "power"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0617",
+      "description": "Вход стартера зафиксирован в высоком состоянии",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–22; mirror page=26",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "59",
+          "description": "Вход стартера зафиксирован в высоком состоянии",
+          "locator": "printed 3–22; mirror page=26",
+          "evidence": "text_candidate",
+          "check_group": "power"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P060B",
+      "description": "Сбой АЦП",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–22; mirror page=26",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "B2",
+          "description": "Сбой АЦП",
+          "locator": "printed 3–22; mirror page=26",
+          "evidence": "text_candidate",
+          "check_group": "ecu"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P062F",
+      "description": "Ошибка EEPROM",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–22; mirror page=26",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "B3",
+          "description": "Ошибка EEPROM",
+          "locator": "printed 3–22; mirror page=26",
+          "evidence": "text_candidate",
+          "check_group": "ecu"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0810",
+      "description": "TC 9C: Сбой управления сцеплением, запрет idle stop; TC 9D: Сбой управления сцеплением, idle stop разрешён",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–22; mirror page=26; printed 3–23; mirror page=27",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "9C",
+          "description": "Сбой управления сцеплением, запрет idle stop",
+          "locator": "printed 3–22; mirror page=26",
+          "evidence": "text_candidate",
+          "check_group": "clutch"
+        },
+        {
+          "subcode": "9D",
+          "description": "Сбой управления сцеплением, idle stop разрешён",
+          "locator": "printed 3–23; mirror page=27",
+          "evidence": "text_candidate",
+          "check_group": "clutch"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A01",
+      "description": "Недостоверная температура жидкости инвертора",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–23; mirror page=27",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "7B",
+          "description": "Недостоверная температура жидкости инвертора",
+          "locator": "printed 3–23; mirror page=27",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A02",
+      "description": "Низкий сигнал температуры жидкости инвертора",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–23; mirror page=27",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "78",
+          "description": "Низкий сигнал температуры жидкости инвертора",
+          "locator": "printed 3–23; mirror page=27",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A03",
+      "description": "Высокий сигнал температуры жидкости инвертора",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–23; mirror page=27",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "79",
+          "description": "Высокий сигнал температуры жидкости инвертора",
+          "locator": "printed 3–23; mirror page=27",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A06",
+      "description": "Низкий сигнал управления насосом охлаждения",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–23; mirror page=27",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "7F",
+          "description": "Низкий сигнал управления насосом охлаждения",
+          "locator": "printed 3–23; mirror page=27",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A07",
+      "description": "Высокий сигнал управления насосом охлаждения",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–23; mirror page=27",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "7E",
+          "description": "Высокий сигнал управления насосом охлаждения",
+          "locator": "printed 3–23; mirror page=27",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A0F",
+      "description": "Нарушение запуска двигателя гибридной системой",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–23; mirror page=27",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "31",
+          "description": "Нарушение запуска двигателя гибридной системой",
+          "locator": "printed 3–23; mirror page=27",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A1D",
+      "description": "Сбой регистра control CAN в HV ECU",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–23; mirror page=27",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "12",
+          "description": "Сбой регистра control CAN в HV ECU",
+          "locator": "printed 3–23; mirror page=27",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A7E",
+      "description": "Перегрев тяговой батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–24; mirror page=28",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "48",
+          "description": "Перегрев тяговой батареи",
+          "locator": "printed 3–24; mirror page=28",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A82",
+      "description": "Нарушение работы вентилятора батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–24; mirror page=28",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "67",
+          "description": "Нарушение работы вентилятора батареи",
+          "locator": "printed 3–24; mirror page=28",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A84",
+      "description": "Низкий сигнал управления вентилятором батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–24; mirror page=28",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Низкий сигнал управления вентилятором батареи",
+          "locator": "printed 3–24; mirror page=28",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A85",
+      "description": "Высокий сигнал управления вентилятором батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–24; mirror page=28",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Высокий сигнал управления вентилятором батареи",
+          "locator": "printed 3–24; mirror page=28",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A90",
+      "description": "Нарушение работы электромотора",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–25; mirror page=29",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "2A",
+          "description": "Нарушение работы электромотора",
+          "locator": "printed 3–25; mirror page=29",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A92",
+      "description": "Нарушение мощности зарядки батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–25; mirror page=29",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "29",
+          "description": "Нарушение мощности зарядки батареи",
+          "locator": "printed 3–25; mirror page=29",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A93",
+      "description": "Перегрев жидкости инвертора",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–25; mirror page=29",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "7A",
+          "description": "Перегрев жидкости инвертора",
+          "locator": "printed 3–25; mirror page=29",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0AFD",
+      "description": "Слишком низкая температура батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–25; mirror page=29",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "6B",
+          "description": "Слишком низкая температура батареи",
+          "locator": "printed 3–25; mirror page=29",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0BCA",
+      "description": "Высокий сигнал оборотов вентилятора батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–25; mirror page=29",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "68",
+          "description": "Высокий сигнал оборотов вентилятора батареи",
+          "locator": "printed 3–25; mirror page=29",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0C73",
+      "description": "Нарушение работы насоса охлаждения",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–25; mirror page=29",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "80",
+          "description": "Нарушение работы насоса охлаждения",
+          "locator": "printed 3–25; mirror page=29",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3000",
+      "description": "Нарушение статуса IG блока батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–25; mirror page=29",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "42",
+          "description": "Нарушение статуса IG блока батареи",
+          "locator": "printed 3–25; mirror page=29",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3001",
+      "description": "TC 43: Неисправность системы батареи; TC 44: Неисправность системы батареи; TC 45: Обрыв высоковольтного предохранителя; TC 46: Запрос прекращения разряда; TC 4A: Внешняя перегрузка батареи; TC 4B: Нарушение измерения напряжения батареи; TC 4C: Запрос прекращения зарядки",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–26; mirror page=30; printed 3–27; mirror page=31",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "43",
+          "description": "Неисправность системы батареи",
+          "locator": "printed 3–26; mirror page=30",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        },
+        {
+          "subcode": "44",
+          "description": "Неисправность системы батареи",
+          "locator": "printed 3–26; mirror page=30",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        },
+        {
+          "subcode": "45",
+          "description": "Обрыв высоковольтного предохранителя",
+          "locator": "printed 3–26; mirror page=30",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        },
+        {
+          "subcode": "46",
+          "description": "Запрос прекращения разряда",
+          "locator": "printed 3–26; mirror page=30",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        },
+        {
+          "subcode": "4A",
+          "description": "Внешняя перегрузка батареи",
+          "locator": "printed 3–27; mirror page=31",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        },
+        {
+          "subcode": "4B",
+          "description": "Нарушение измерения напряжения батареи",
+          "locator": "printed 3–27; mirror page=31",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        },
+        {
+          "subcode": "4C",
+          "description": "Запрос прекращения зарядки",
+          "locator": "printed 3–27; mirror page=31",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3009",
+      "description": "Нарушение изоляции",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–27; mirror page=31",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "49",
+          "description": "Нарушение изоляции",
+          "locator": "printed 3–27; mirror page=31",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3128",
+      "description": "Низкий сигнал оборотов вентилятора радиатора HV",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–27; mirror page=31",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "7D",
+          "description": "Низкий сигнал оборотов вентилятора радиатора HV",
+          "locator": "printed 3–27; mirror page=31",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3129",
+      "description": "Высокий сигнал оборотов вентилятора радиатора HV",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–27; mirror page=31",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "7C",
+          "description": "Высокий сигнал оборотов вентилятора радиатора HV",
+          "locator": "printed 3–27; mirror page=31",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P314C",
+      "description": "Низкий сигнал оборотов насоса охлаждения",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–27; mirror page=31",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Низкий сигнал оборотов насоса охлаждения",
+          "locator": "printed 3–27; mirror page=31",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P314D",
+      "description": "Высокий сигнал оборотов насоса охлаждения",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–28; mirror page=32",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "81",
+          "description": "Высокий сигнал оборотов насоса охлаждения",
+          "locator": "printed 3–28; mirror page=32",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P324B",
+      "description": "Низкий сигнал реле запуска инвертора",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–28; mirror page=32",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "62",
+          "description": "Низкий сигнал реле запуска инвертора",
+          "locator": "printed 3–28; mirror page=32",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P324C",
+      "description": "Высокий сигнал реле запуска инвертора",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–28; mirror page=32",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "61",
+          "description": "Высокий сигнал реле запуска инвертора",
+          "locator": "printed 3–28; mirror page=32",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P33B1",
+      "description": "Низкий сигнал реле запуска ЭБУ батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–28; mirror page=32",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "64",
+          "description": "Низкий сигнал реле запуска ЭБУ батареи",
+          "locator": "printed 3–28; mirror page=32",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P33B2",
+      "description": "Высокий сигнал реле запуска ЭБУ батареи",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–28; mirror page=32",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Высокий сигнал реле запуска ЭБУ батареи",
+          "locator": "printed 3–28; mirror page=32",
+          "evidence": "text_candidate",
+          "check_group": "hv"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0073",
+      "description": "Нарушение сети control CAN HV",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–28; mirror page=32",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Нарушение сети control CAN HV",
+          "locator": "printed 3–28; mirror page=32",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0074",
+      "description": "Нарушение сети DIAG CAN HV",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–28; mirror page=32",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Нарушение сети DIAG CAN HV",
+          "locator": "printed 3–28; mirror page=32",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0100",
+      "description": "Нет связи с двигателем",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–29; mirror page=33",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "13",
+          "description": "Нет связи с двигателем",
+          "locator": "printed 3–29; mirror page=33",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0101",
+      "description": "Нет связи с КПП",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–29; mirror page=33",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "18",
+          "description": "Нет связи с КПП",
+          "locator": "printed 3–29; mirror page=33",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0110",
+      "description": "Нет связи с инвертором",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–29; mirror page=33",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "14",
+          "description": "Нет связи с инвертором",
+          "locator": "printed 3–29; mirror page=33",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0111",
+      "description": "Нет связи с батареей",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–29; mirror page=33",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "15",
+          "description": "Нет связи с батареей",
+          "locator": "printed 3–29; mirror page=33",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0121",
+      "description": "Нет связи с ABS",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–29; mirror page=33",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "24",
+          "description": "Нет связи с ABS",
+          "locator": "printed 3–29; mirror page=33",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0155",
+      "description": "Нет связи с комбинацией приборов",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–29; mirror page=33",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "25",
+          "description": "Нет связи с комбинацией приборов",
+          "locator": "printed 3–29; mirror page=33",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U110A",
+      "description": "Нет связи с VCU",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–29; mirror page=33",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "26",
+          "description": "Нет связи с VCU",
+          "locator": "printed 3–29; mirror page=33",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U1136",
+      "description": "Нет связи с блоком сцепления",
+      "source": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "locator": "printed 3–29; mirror page=33",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "H",
+      "source_rows": [
+        {
+          "subcode": "27",
+          "description": "Нет связи с блоком сцепления",
+          "locator": "printed 3–29; mirror page=33",
+          "evidence": "text_candidate",
+          "check_group": "network"
+        }
+      ],
+      "hv_safety_hold": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "2",
+      "description": "Питание блока",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Питание блока",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "power"
+        }
+      ],
+      "secondary_source": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "11",
+      "description": "Питание датчиков уровня",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Питание датчиков уровня",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "power"
+        }
+      ],
+      "secondary_source": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "6",
+      "description": "Задний левый датчик высоты",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Задний левый датчик высоты",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "level"
+        }
+      ],
+      "secondary_source": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "9",
+      "description": "Задний правый датчик высоты",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Задний правый датчик высоты",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "level"
+        }
+      ],
+      "secondary_source": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "28",
+      "description": "Нарушение поддержания высоты в движении",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Нарушение поддержания высоты в движении",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "level"
+        }
+      ],
+      "secondary_source": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "12",
+      "description": "Левая секция удержания уровня",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Левая секция удержания уровня",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "air"
+        }
+      ],
+      "secondary_source": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "13",
+      "description": "Секция подачи/выпуска воздуха",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Секция подачи/выпуска воздуха",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "air"
+        }
+      ],
+      "secondary_source": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "14",
+      "description": "Правая секция удержания уровня",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Правая секция удержания уровня",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "air"
+        }
+      ],
+      "secondary_source": true
+    },
+    {
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "16",
+      "description": "Неисправность блока регулирования высоты",
+      "source": "https://en.ppt-online.org/480045",
+      "locator": "slide 15",
+      "evidence": "candidate",
+      "source_research": "hino-truck-r7-20261207.json",
+      "source_key": "S",
+      "source_rows": [
+        {
+          "subcode": null,
+          "description": "Неисправность блока регулирования высоты",
+          "locator": "slide 15",
+          "evidence": "secondary_candidate",
+          "check_group": "ecu"
+        }
+      ],
+      "secondary_source": true
+    }
+  ]
+}

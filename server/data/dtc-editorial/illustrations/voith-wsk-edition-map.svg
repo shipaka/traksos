@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 456" role="img" aria-labelledby="title desc">
+<title id="title">Ретардер Actros: как отличить справочники Voith RS и Mercedes WSK</title>
+<desc id="desc">Voith 53.2693.10: метка RS или RET, код из трёх групп, например 0 02 11. У Voith исполнения A датчик масла отдельно; у B цепь датчика в центральном разъёме. Mercedes WSK G/09/11: четыре цифры, пример 0303 не указывает конкретный код Voith. WSK 1101 и GS II 1101 имеют разный смысл. Не монтажная схема.</desc>
+<rect width="640" height="456" rx="22" fill="#121e2f"/>
+<g fill="#f3f6fa" font-family="system-ui,sans-serif">
+<text x="30" y="46" font-size="26" font-weight="700">Actros · сначала определить блок</text>
+<text x="30" y="75" font-size="18" fill="#bed1e6">Разные справочники, не схема проводки</text>
+<rect x="30" y="94" width="580" height="130" rx="13" fill="#21364c"/>
+<text x="49" y="127" font-size="23" font-weight="700" fill="#8addff">Voith R115H · RS / RET</text>
+<text x="49" y="157" font-size="20">Три группы цифр · пример 0 02 11</text>
+<text x="49" y="183" font-size="18">A · датчик масла через отдельный разъём</text>
+<text x="49" y="208" font-size="18">B · цепь датчика в центральном разъёме</text>
+<rect x="30" y="236" width="580" height="97" rx="13" fill="#21364c"/>
+<text x="49" y="270" font-size="23" font-weight="700" fill="#f9d296">Mercedes WSK · G/09/11</text>
+<text x="49" y="299" font-size="20">Четыре цифры · 0303 не указывает код Voith</text>
+<rect x="30" y="345" width="580" height="67" rx="13" fill="#21364c"/>
+<text x="49" y="387" font-size="22">WSK 1101 и GS II 1101 · разные ошибки</text>
+<text x="30" y="440" font-size="16" fill="#bed1e6">Не переносить контакты и значения между версиями.</text>
+</g></svg>

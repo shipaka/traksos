@@ -25,7 +25,7 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
  const alive=useRef(true),actionRef=useRef(false);
  useLayoutEffect(()=>{alive.current=true;return ()=>{alive.current=false;};},[]);
  const current=()=>alive.current&&getToken()===token;
- const recs=usePrivateRead<any[]>(()=>get('/api/orders/'+o.id+'/continuations'),scope,e=>e.orderId===o.id&&e.type==='order');
+ const recs=usePrivateRead<any[]>(()=>get('/api/orders/'+o.id+'/continuations'),scope,e=>e.type==='connection_restored'||(e.orderId===o.id&&e.type==='order'));
  const {busy,run}=useAction();
  const [reconciling,setReconciling]=useState(false);
  const [decisionUncertain,setDecisionUncertain]=useState(false);
@@ -88,7 +88,7 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
    <textarea className="field" rows={3} maxLength={1000} value={reason}
     placeholder="Заключение: что обнаружили, почему нужен следующий специалист или эвакуация"
     onChange={e=>setReason(e.target.value)}/>
-   <button className="btn ghost small" disabled={busy||actionRef.current||recs.loading||
+   <button className="btn ghost small" disabled={busy||reconciling||actionRef.current||recs.loading||
       !!recs.error||reason.trim().length<12||rows.some(r=>r.target_kind===target)}
     onClick={()=>void submit(()=>post('/api/orders/'+o.id+'/continuations',
        {target,summary:reason}),'Рекомендация отправлена владельцу',()=>setReason(''))}>
@@ -102,7 +102,7 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
   </div>}
   {reconciling&&<p role="status">Проверяем сохранённое состояние рекомендации…</p>}
   {decisionUncertain&&!reconciling&&<p className="note" role="status">Ответ на действие не подтверждён. Ниже — текущее состояние после сверки, если загрузка успешна. Новая отправка автоматически не выполняется.</p>}
-  {independentTow&&!recs.loading&&!recs.error&&!hasApprovedTow(rows)&&<div className="card flat stack"><b>Нужен отдельный эвакуатор?</b><span className="note">Независимый вызов без привязки к рекомендации; второй выезд оплачивается отдельно после вашего согласия. Погрузка — после завершения работы мастера.</span><a className="btn ghost small" href={'#/new/tow?parallel='+encodeURIComponent(o.id)}>Согласовать независимый выезд эвакуатора</a></div>}
+  {independentTow&&!recs.loading&&!recs.error&&!hasApprovedTow(rows)&&<div className="card flat stack"><b>Нужен отдельный эвакуатор?</b><span className="note">Независимый вызов без привязки к рекомендации; второй выезд оплачивается отдельно после вашего согласия. Если мастер уже предложил эвакуацию, используйте согласованную рекомендацию ниже. Погрузка — после завершения работы мастера.</span><a className="btn ghost small" href={'#/new/tow?parallel='+encodeURIComponent(o.id)}>Согласовать независимый выезд эвакуатора</a></div>}
   {rows.map((r:any)=><div className="card flat stack" key={r.id}>
    <div className="between"><b>{titles[r.target_kind]??r.target_kind}</b>
     <span className="pill">{r.next_order_id||r.next_booking_id||r.next_ecu_handoff_id?'Создан следующий этап':

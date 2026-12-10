@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="title desc">
+<title id="title">Fuso 4P10: соответствие групп кодов форсунок цилиндрам</title>
+<desc id="desc">Группа 651 указывает цилиндр 1; 654 — 2; 652 — 3; 653 — 4. Суффикс 3: КЗ без указанной полярности. Суффикс 5: электрическая неисправность или обрыв. Суффикс 6: КЗ между плюсом и массой. Это не порядок работы и не физическая схема двигателя.</desc>
+<rect width="640" height="440" rx="22" fill="#121e2f"/>
+<g fill="#f3f6fa" font-family="system-ui,sans-serif">
+<text x="30" y="46" font-size="26" font-weight="700">4P10 · номер кода ≠ номер цилиндра</text>
+<text x="30" y="75" font-size="18" fill="#bed1e6">Июль 2011 · таблица 13E · не расположение</text>
+<rect x="30" y="96" width="580" height="144" rx="13" fill="#21364c"/>
+<text x="50" y="139" font-size="22">Цилиндр 1</text><text x="220" y="139" font-size="22" fill="#8addff">651-…</text>
+<text x="355" y="139" font-size="22">Цилиндр 2</text><text x="524" y="139" font-size="22" fill="#f9d296">654-…</text>
+<text x="50" y="202" font-size="22">Цилиндр 3</text><text x="220" y="202" font-size="22" fill="#8addff">652-…</text>
+<text x="355" y="202" font-size="22">Цилиндр 4</text><text x="524" y="202" font-size="22" fill="#8addff">653-…</text>
+<rect x="30" y="253" width="580" height="127" rx="13" fill="#21364c"/>
+<text x="50" y="286" font-size="20">-3 · КЗ, полярность не указана</text>
+<text x="50" y="324" font-size="20">-5 · электрический сбой или обрыв</text>
+<text x="50" y="362" font-size="20">-6 · КЗ между плюсом и массой</text>
+<text x="30" y="413" font-size="16" fill="#bed1e6">Не порядок работы, не распиновка, не универсальный FMI.</text>
+</g></svg>

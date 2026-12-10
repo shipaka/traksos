@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {get,post,getToken,onEvent} from '../api.ts';
+import {get,post,getToken,onEvent,ApiError} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
 import {uncertainStaffWrite,staffDate} from './staffRecovery20261209.ts';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
@@ -52,24 +52,53 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
   const token=getToken();if(!token)return null;
   return <Session key={accountId+':'+token} token={token}/>;
 }
+type MechanicSelection={scopeId:string;after:string|null;anchor?:HTMLElement|null;offset?:number};
+function mechanicScrollRoot(anchor:HTMLElement):Element|null{
+  for(let parent=anchor.parentElement;parent&&parent!==document.body&&parent!==document.documentElement;parent=parent.parentElement){
+    if(/^(auto|scroll|overlay)$/.test(getComputedStyle(parent).overflowY)&&parent.scrollHeight>parent.clientHeight)return parent;
+  }
+  return document.scrollingElement;
+}
+function mechanicViewport(anchor:HTMLElement){
+  const root=mechanicScrollRoot(anchor);
+  const page=root===document.scrollingElement;
+  const top=page?0:(root?.getBoundingClientRect().top??0)+(root?.clientTop??0);
+  return {root,top,bottom:top+(page?window.innerHeight:(root?.clientHeight??window.innerHeight))};
+}
 function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
+  const selection=useRef(new Map<string,MechanicSelection>());
   useLayoutEffect(()=>{
-    const reset=()=>setEpoch(v=>v+1);
-    const invalidate=()=>setInvalid(true);
+    const focusRefresh=()=>{
+      // Capture only a currently visible selected assignment, before the hard read.
+      // No DOM, account data or offset survives a session/visibility/fleet reset.
+      let captured=false;
+      for(const entry of selection.current.values()){
+        delete entry.offset;
+        const anchor=entry.anchor;
+        if(captured||!anchor?.isConnected||!anchor.getClientRects().length)continue;
+        const bounds=anchor.getBoundingClientRect(),viewport=mechanicViewport(anchor);
+        if(bounds.bottom>viewport.top&&bounds.top<viewport.bottom){
+          entry.offset=bounds.top-viewport.top;captured=true;
+        }
+      }
+      setEpoch(v=>v+1);
+    };
+    const reset=()=>{selection.current.clear();setEpoch(v=>v+1);};
+    const invalidate=()=>{selection.current.clear();setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='fleet_staff')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
-    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
+    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',focusRefresh);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
     const timer=window.setInterval(()=>setPulse(n=>n+1),20000);
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
-      window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
+      window.removeEventListener('focus',focusRefresh);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||getToken()!==token)return null;
   if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice title="Рабочее пространство автопарка"/>:null;
-  return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token}/></StaffRefreshBoundary>;
+  return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token} selection={selection.current}/></StaffRefreshBoundary>;
 }
-function Workspace({token}:{token:string}){
+function Workspace({token,selection}:{token:string;selection:Map<string,MechanicSelection>}){
   const read=useStaffRead(()=>get<Snapshot>(root),'staff',true);
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
@@ -93,7 +122,7 @@ function Workspace({token}:{token:string}){
       </section>)}
       {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} token={token}/>:
         c.role==='accountant'?<Accountant key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>:
-        <Mechanic key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
+        <Mechanic key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} selection={selection} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
     </div>}
     {error&&<p role="alert">{error}</p>}
   </div>;
@@ -110,7 +139,7 @@ function Owner({context,token}:{context:Context;token:string}){
     if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
     lock.current=true;setBusy(true);setError('');
     try{await post(p+path,body);if(alive.current&&getToken()===token){if(path==='/invite'){setPhone('');setInviteUncertain(false);}if(path.endsWith('/vehicles')){setMember('');setVehicle('');}await read.reload();}}
-    catch{if(alive.current&&getToken()===token){if(path==='/invite')setInviteUncertain(true);setError(uncertainStaffWrite);await read.reload();}}
+    catch(e){if(alive.current&&getToken()===token){if(path==='/invite'&&e instanceof ApiError&&e.status===400){setError(e.message);setInviteUncertain(false);}else{if(path==='/invite')setInviteUncertain(true);setError(uncertainStaffWrite);await read.reload();}}}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <section className="card stack"><h2>{context.name} · Сотрудники</h2>
@@ -146,21 +175,49 @@ function Owner({context,token}:{context:Context;token:string}){
     {error&&<p role="alert">{error}</p>}
   </section>;
 }
-function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
-  const [after,setAfter]=useState<string|null>(null);
-  const [selected,setSelected]=useState<string|null>(null);
+function Mechanic({context,leave,busy,selection}:{context:Context;leave:()=>void;busy:boolean;selection:Map<string,MechanicSelection>}){
+  const selectionKey=JSON.stringify([context.organizationId,context.membershipId]);
+  const [after,setAfter]=useState<string|null>(()=>selection.get(selectionKey)?.after??null);
+  const [selected,setSelectedState]=useState<string|null>(()=>selection.get(selectionKey)?.scopeId??null);
+  const setSelected=(scopeId:string|null)=>{
+    if(scopeId)selection.set(selectionKey,{scopeId,after});
+    else selection.delete(selectionKey);
+    setSelectedState(scopeId);
+  };
+  const restorePosition=(scopeId:string,confirmed:boolean)=>{
+    const remembered=selection.get(selectionKey);
+    if(!remembered||remembered.scopeId!==scopeId||remembered.after!==after)return;
+    if(!confirmed){delete remembered.offset;return;}
+    const anchor=remembered.anchor,offset=remembered.offset;
+    if(offset===undefined||!anchor?.isConnected||!anchor.getClientRects().length)return;
+    const viewport=mechanicViewport(anchor);
+    if(!viewport.root)return;
+    delete remembered.offset;
+    const delta=anchor.getBoundingClientRect().top-viewport.top-offset;
+    if(Number.isFinite(delta))viewport.root.scrollTop+=delta;
+  };
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{vehicles:(Vehicle&{scopeId:string})[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
+  useEffect(()=>{
+    if(read.loading)return;
+    if(read.error||!read.data||!read.data.vehicles.some(v=>v.scopeId===selected)){
+      selection.delete(selectionKey);
+      setSelectedState(null);
+    }
+  },[read.loading,read.error,read.data,selected,selection,selectionKey]);
   return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
     {read.loading&&<p role="status">Загружаем технику…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:
       read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
-        {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId}><b>{caption(v)}</b>
+        {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId} ref={node=>{
+          const remembered=selection.get(selectionKey);
+          if(remembered?.scopeId===v.scopeId)remembered.anchor=node;
+        }}><b>{caption(v)}</b>
           <span className="note">Назначение · {v.scopeId.slice(-8)}</span>
           <button className="btn ghost" type="button" aria-expanded={selected===v.scopeId} onClick={()=>setSelected(selected===v.scopeId?null:v.scopeId)}>{selected===v.scopeId?'Закрыть карточку':'Открыть карточку техники'}</button>
-          {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId} reloadVehicles={()=>{setSelected(null);void read.reload();}}/>}
+          {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId} onOverviewReady={confirmed=>restorePosition(v.scopeId,confirmed)} reloadVehicles={()=>{setSelected(null);void read.reload();}}/>}
         </div>)}
-        {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
+        {read.data.nextCursor&&<button className="btn ghost" onClick={()=>{setSelected(null);setAfter(read.data!.nextCursor);}}>Следующая страница</button>}
       </div>}
     {after&&<button className="btn ghost" onClick={()=>{setSelected(null);setAfter(null);}}>К первой странице</button>}
     <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Внутренние задания не являются актом ремонта или допуском машины к эксплуатации. Дефектные ведомости и финансовые действия пока не подключены.</p>
@@ -173,10 +230,13 @@ type VehicleOverview={
   tasks:{assigned:number;inProgress:number;awaitingOwner:number;accepted:number;cancelled:number;nextDueOn:string|null};
   history:{orders:number;inspections:number;latestAt:string|null};
 };
-function MechanicVehicleCard({path,scopeId,reloadVehicles}:{path:string;scopeId:string;reloadVehicles:()=>void}){
+function MechanicVehicleCard({path,scopeId,reloadVehicles,onOverviewReady}:{path:string;scopeId:string;reloadVehicles:()=>void;onOverviewReady:(confirmed:boolean)=>void}){
   const read=useStaffRead(()=>get<VehicleOverview>(path+'/overview'),scopeId,true);
   const [historyOpen,setHistoryOpen]=useState(false),[historyAfter,setHistoryAfter]=useState<string|null>(null);
   const data=read.data?.scopeId===scopeId?read.data:null;
+  useLayoutEffect(()=>{
+    if(!read.loading)onOverviewReady(!read.error&&!!data);
+  },[read.loading,read.error,data,onOverviewReady]);
   return <section className="stack" aria-label="Карточка техники">
     {read.loading&&<p role="status">Проверяем карточку техники…</p>}
     {read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку карточки</button></div>:
