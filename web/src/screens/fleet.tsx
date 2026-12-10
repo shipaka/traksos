@@ -289,9 +289,10 @@ function ScopedFleet({scope}:{scope:string}) {
 function FleetVehicleDetails({ car,scope,returnEntry }: { car:any;scope:string;returnEntry:string|null }) {
   const [tab,setTab]=useState<'spec'|'history'|'parts'>(returnEntry?'history':'spec');
   const restoredEntry=useRef(false);
+  const [page,setPage]=useState(1);
   const {me}=useMe();
-  const history=usePrivateRead<{items:any[]}>(()=>get(`/api/vehicles/${car.id}/history`),
-    'fleet-repair-history:'+me?.id+':'+car.id,e=>e.type==='order'||e.type==='fleet'||e.type==='connection_restored');
+  const history=usePrivateRead<{items:any[];nextPage:number|null}>(()=>get(`/api/vehicles/${car.id}/history?page=${page}`),
+    'fleet-repair-history:'+me?.id+':'+car.id+':'+page,e=>e.type==='order'||e.type==='fleet'||e.type==='connection_restored');
   useEffect(()=>{
     if(!returnEntry||restoredEntry.current||tab!=='history'||!history.data)return;
     const frame=requestAnimationFrame(()=>{
@@ -331,6 +332,7 @@ function FleetVehicleDetails({ car,scope,returnEntry }: { car:any;scope:string;r
           {o.result_note&&<small>Комментарий мастера: {o.result_note}</small>}
           <small>Открыть запись →</small>
         </a>)}
+      {(page>1||history.data?.nextPage)&&<div className="row"><button type="button" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Назад</button><span>Страница {page}</span><button type="button" disabled={!history.data?.nextPage} onClick={()=>setPage(p=>p+1)}>Далее</button></div>}
     </div>}
     {tab==='parts'&&<div className="fleet-vehicle-spec">
       <b>История покупок и запчастей</b>
