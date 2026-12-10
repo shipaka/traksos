@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {decodePeriodResult,decodeOrderPage,periodLabel,referenceQuery,type Movements,type Report,type Comparison,type OrderPage} from './performerPeriodPresentation20261209.ts';
-import { get, getToken } from '../api.ts';
-import { Field, Loading } from '../ui.tsx';
+import {readReturn,writeReturn,restoredObject,restoredCursors,focusReturnedLink} from './historyQa20261210.ts';
+import { get, getToken, getSessionEpoch } from '../api.ts';
+import { Field, Loading, useMe } from '../ui.tsx';
 
 const fields: [keyof Movements,string][] = [
   ['earnings','Начисления'], ['payouts','Проводки выплат'], ['refundCharges','Возвраты и удержания'],
@@ -65,34 +66,46 @@ function MovementRows({value}:{value:Movements}) {
   return <>{fields.map(([key,label])=><div className="sum" key={key}><span>{label}</span><b>{exactRub(value[key])}</b></div>)}
     <span className="note">Проводок: {value.entries}. Прочих: {value.otherEntries}.</span></>;
 }
+function usePeriodScope(){const {me}=useMe();return (me?.id??'guest')+':'+getSessionEpoch();}
+const periodRoute='#/work/me/money';
 function OrderGroups({query}:{query:string}) {
-  const [cursors,setCursors]=useState<(string|null)[]>([null]);
+  const scope=usePeriodScope(),key='period-groups:'+query;
+  const [saved]=useState(()=>restoredObject(readReturn(scope,periodRoute,key)));
+  const [cursors,setCursors]=useState<(string|null)[]>(()=>restoredCursors(saved.cursors));
+  const restore=useRef<string|null>(typeof saved.orderId==='string'?'qa16-period-'+saved.orderId:null);
+  const pageFocus=useRef(false);
   const [revision,setRevision]=useState(0);
   const p=new URLSearchParams(query);
   p.delete('referenceFromDate');p.delete('referenceUntilDate');p.set('limit','20');
   const after=cursors[cursors.length-1];
   if(after)p.set('afterOrderId',after);
   return <OrderGroupPage key={p.toString()+':'+revision} query={p.toString()} page={cursors.length}
-    first={()=>setCursors([null])} previous={()=>setCursors(xs=>xs.length>1?xs.slice(0,-1):xs)}
-    next={id=>setCursors(xs=>xs.includes(id)?xs:[...xs,id])} retry={()=>setRevision(v=>v+1)}/>;
+    first={()=>{pageFocus.current=true;setCursors([null]);}} previous={()=>{pageFocus.current=true;setCursors(xs=>xs.length>1?xs.slice(0,-1):xs);}}
+    next={id=>{pageFocus.current=true;setCursors(xs=>xs.includes(id)?xs:[...xs,id]);}} retry={()=>setRevision(v=>v+1)}
+    onReturn={id=>writeReturn(scope,periodRoute,key,{cursors,orderId:id})}
+    onRead={heading=>{if(restore.current||pageFocus.current){focusReturnedLink(restore.current,heading);restore.current=null;pageFocus.current=false;writeReturn(scope,periodRoute,key,{cursors});}}}/>;
 }
 function ReadStatus({error,retry}:{error:string|null;retry:()=>void}) {
   return error?<div className="stack"><p role="alert">{error}</p><button className="btn ghost small" onClick={retry}>Повторить</button></div>:<div role="status"><Loading error={null}/></div>;
 }
-function OrderGroupPage({query,first,previous,next,page,retry}:{query:string;first:()=>void;previous:()=>void;next:(id:string)=>void;page:number;retry:()=>void}) {
+function OrderGroupPage({query,first,previous,next,page,retry,onReturn,onRead}:{query:string;first:()=>void;previous:()=>void;next:(id:string)=>void;page:number;retry:()=>void;onReturn:(id:string|null)=>void;onRead:(heading:HTMLElement|null)=>void}) {
   const {data,error}=usePrivateRead<OrderPage>('/api/performer/ledger/period/orders?'+query,query,decodeOrderPage);
-  if(!data)return <><ReadStatus error={error} retry={retry}/>{page>1&&<button className="btn ghost small" onClick={previous}>Предыдущая страница</button>}</>;
+  const heading=useRef<HTMLSpanElement>(null);
+  useEffect(()=>{if(data||error)onRead(heading.current);},[data,error]);
+  if(!data)return <><span ref={heading} tabIndex={-1} className="note">Страница {page}</span><ReadStatus error={error} retry={retry}/>{page>1&&<button className="btn ghost small" onClick={previous}>Предыдущая страница</button>}</>;
   return <div className="stack">
-    <span className="note">Заявок с проводками: {data.totalOrderGroups}. Страница {page}, групп на странице: {data.groups.length}. Страницы отражают данные на момент запроса, а не замороженную выгрузку.</span>
+    <span className="note" ref={heading} tabIndex={-1}>Заявок с проводками: {data.totalOrderGroups}. Страница {page}, групп на странице: {data.groups.length}. Страницы отражают данные на момент запроса, а не замороженную выгрузку.</span>
     {page===1&&data.unallocated&&<div className="card"><b>Операции без привязки к заявке</b><MovementRows value={data.unallocated}/></div>}
     {!data.groups.length&&<span className="note">На этой странице нет проводок по заявкам.</span>}
-    {data.groups.map(g=><div className="card" key={g.orderId}><a href={'#/order/'+g.orderId} aria-label={'Открыть заявку '+g.orderId}>Открыть заявку · {g.orderId?.slice(0,8)} →</a><MovementRows value={g}/></div>)}
+    {data.groups.map(g=><div className="card" key={g.orderId}><a id={'qa16-period-'+g.orderId} href={'#/order/'+g.orderId} onClick={()=>onReturn(g.orderId)} aria-label={'Открыть заявку '+g.orderId}>Открыть заявку · {g.orderId?.slice(0,8)} →</a><MovementRows value={g}/></div>)}
     {page>1&&<><button className="btn ghost small" onClick={previous}>Предыдущая страница</button><button className="btn ghost small" onClick={first}>Первая страница</button></>}
     {data.nextAfterOrderId&&<button className="btn ghost small" onClick={()=>next(data.nextAfterOrderId!)}>Следующая страница</button>}
   </div>;
 }
 function PeriodDetails({query,label}:{query:string;label:string}) {
-  const [open,setOpen]=useState(false),[visited,setVisited]=useState(false);
+  const scope=usePeriodScope(),key='period-detail:'+query;
+  const [open,setOpen]=useState(()=>readReturn(scope,periodRoute,key)===true),[visited,setVisited]=useState(open);
+  useEffect(()=>{writeReturn(scope,periodRoute,key,open);},[open,scope,key]);
   return <><button className="btn ghost small" aria-expanded={open} onClick={()=>{setVisited(true);setOpen(v=>!v);}}>{open?'Скрыть детализацию — '+label:'Проводки по заявкам — '+label}</button>
     {visited&&<div hidden={!open} style={!open?{display:'none'}:undefined}><OrderGroups query={query}/></div>}</>;
 }
@@ -114,18 +127,28 @@ function PeriodResult({query,retry,settled,revision}:{query:string;retry:()=>voi
 }
 
 export function PerformerPeriodFinance() {
-  const [open,setOpen]=useState(false);
-  const [visited,setVisited]=useState(false);
+  const scope=usePeriodScope();
+  const [open,setOpen]=useState(()=>readReturn(scope,periodRoute,'period-open')===true);
+  const [visited,setVisited]=useState(open);
+  useEffect(()=>{writeReturn(scope,periodRoute,'period-open',open);},[open,scope]);
   return <div className="card">
     <button type="button" className="btn ghost" aria-expanded={open} onClick={()=>{setVisited(true);setOpen(v=>!v);}}>{open?'Скрыть статистику':'Статистика за период'}</button>
     {visited&&<div hidden={!open} style={!open?{display:'none'}:undefined}><PeriodForm/></div>}
   </div>;
 }
 function PeriodForm() {
+  const scope=usePeriodScope();
   const [today]=useState(moscowToday);
-  const [from,setFrom]=useState(today.slice(0,8)+'01'),[to,setTo]=useState(today);
-  const [refFrom,setRefFrom]=useState(''),[refTo,setRefTo]=useState('');
-  const [submitted,setSubmitted]=useState<{query:string;revision:number}|null>(null);
+  const [saved]=useState(()=>restoredObject(readReturn(scope,periodRoute,'period-form')));
+  const [from,setFrom]=useState(typeof saved.from==='string'?saved.from:today.slice(0,8)+'01'),[to,setTo]=useState(typeof saved.to==='string'?saved.to:today);
+  const [refFrom,setRefFrom]=useState(typeof saved.refFrom==='string'?saved.refFrom:''),[refTo,setRefTo]=useState(typeof saved.refTo==='string'?saved.refTo:'');
+  const [submitted,setSubmitted]=useState<{query:string;revision:number}|null>(()=>{
+    if(typeof saved.query!=='string')return null;
+    const q=new URLSearchParams(saved.query),end=(v:string|null)=>v&&followingDay(v)?new Date(Date.parse(v+'T00:00:00Z')-86400000).toISOString().slice(0,10):'';
+    const value=readQuery(q.get('fromDate')??'',end(q.get('untilDate')),q.get('referenceFromDate')??'',end(q.get('referenceUntilDate')));
+    return value===saved.query?{query:value,revision:0}:null;
+  });
+  useEffect(()=>{writeReturn(scope,periodRoute,'period-form',{from,to,refFrom,refTo,query:submitted?.query??null});},[scope,from,to,refFrom,refTo,submitted]);
   const [pending,setPending]=useState(false);
   const request=useRef<{query:string;revision:number;pending:boolean}|null>(null);
   const query=readQuery(from,to,refFrom,refTo);

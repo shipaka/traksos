@@ -495,7 +495,7 @@ export class ServiceCenters {
 
   // ——— Финансы рембазы ———
   /** Сводка, по месяцам и по каждому счёту: работы, скидка клиенту, комиссия, погашено баллами, к выплате, выплачено */
-  async money(user: AuthUser, before: string | null = null) {
+  async money(user: AuthUser, before: string | null = null, state: 'all'|'to_pay'|'unpaid'|'awaiting'|'paid'|'disputed' = 'all') {
     const c = await this.mustMine(user);
     // One SQL snapshot for the full totals, monthly breakdown and bounded page.
     // Preserve existing invoice state precedence and payout formula. This is
@@ -522,10 +522,11 @@ export class ServiceCenters {
            and actor.deleted_at is null and 'service'=any(actor.roles)
            and b.amount is not null and b.status in ('invoiced','closed','disputed')
       ), anchor as (
-        select sort_at,id from eligible where id=$2::uuid
+        select sort_at,id from eligible where id=$2::uuid and ($4::text='all' or state=$4::text)
       ), page as (
         select * from eligible e
-         where $2::uuid is null or (e.sort_at,e.id)<(select sort_at,id from anchor)
+         where ($4::text='all' or e.state=$4::text)
+           and ($2::uuid is null or (e.sort_at,e.id)<(select sort_at,id from anchor))
          order by sort_at desc,id desc limit 301
       ), monthly as (
         select to_char(coalesce(closed_at,invoiced_at) at time zone 'Europe/Moscow','YYYY-MM') as month,
@@ -541,6 +542,7 @@ export class ServiceCenters {
             and actor.deleted_at is null and 'service'=any(actor.roles)) as authorized,
         ($2::uuid is null or exists(select 1 from anchor)) as cursor_valid,
         (select count(*)::int from eligible) as total_count,
+        (select count(*)::int from eligible where $4::text='all' or state=$4::text) as filtered_count,
         (select count(*)::int from eligible where state in ('paid','to_pay')
           and coalesce(closed_at,invoiced_at) is null) as undated_count,
         (select jsonb_build_object(
@@ -552,7 +554,7 @@ export class ServiceCenters {
           'points',coalesce(sum(points),0)) from eligible) as summary,
         coalesce((select jsonb_agg(to_jsonb(m) order by month desc) from monthly m),'[]'::jsonb) as months,
         coalesce((select jsonb_agg(to_jsonb(p) order by sort_at desc,id desc) from page p),'[]'::jsonb) as page`,
-      [c.id,before,user.id]);
+      [c.id,before,user.id,state]);
     if(!data?.authorized)throw forbidden();
     if(!data.cursor_valid)throw bad('invalid_cursor','Страница счетов недоступна. Обновите список.');
     const rows:any[]=data.page;
@@ -566,7 +568,7 @@ export class ServiceCenters {
     const fees=await this.settings.get('fees');
     return {
       summary:data.summary,months:data.months,items,
-      totalCount:data.total_count,hasMore,nextBefore:hasMore?items[items.length-1].id:null,
+      totalCount:data.total_count,filteredCount:data.filtered_count,stateFilter:state,hasMore,nextBefore:hasMore?items[items.length-1].id:null,
       monthTimezone:'Europe/Moscow',undatedCount:data.undated_count,
       rule:{pct:Math.min(5,fees.serviceCommissionPct),max:Math.min(500_000,fees.serviceCommissionMax??500_000),referralPct:fees.serviceReferralDiscountPct},
     };

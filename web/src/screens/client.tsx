@@ -1,3 +1,4 @@
+import {normalizedOrderNumber,vehicleHistoryKey,restoredPage,readReturn,writeReturn,restoredObject,focusReturnedLink} from './historyQa20261210.ts';
 import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type OrderGps} from './orderLocationInput.ts';
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
@@ -1288,11 +1289,17 @@ function MyPerformers({ black }: { black: boolean }) {
 }
 
 function PerformerOrderPages({userId}:{userId:string}) {
-  const [view,setView]=useState<'active'|'history'>('active');
-  const [page,setPage]=useState(1);
-  const [input,setInput]=useState('');
-  const [query,setQuery]=useState('');
-  const valid=input.trim()===''||(/^[0-9]{1,10}$/.test(input.trim())&&Number(input.trim())>0&&Number(input.trim())<=2147483647);
+  const scope=userId+':'+getSessionEpoch(),route='#/work/jobs';
+  const [saved]=useState(()=>restoredObject(readReturn(scope,route,'jobs')));
+  const [view,setView]=useState<'active'|'history'>(saved.view==='history'?'history':'active');
+  const [page,setPage]=useState(()=>restoredPage(saved.page));
+  const [query,setQuery]=useState(()=>typeof saved.query==='string'?normalizedOrderNumber(saved.query)??'':'');
+  const [input,setInput]=useState(()=>typeof saved.input==='string'?saved.input:query);
+  const normalized=normalizedOrderNumber(input),valid=normalized!==null;
+  const heading=useRef<HTMLSpanElement>(null);
+  const restore=useRef<string|null>(typeof saved.orderId==='string'?'qa16-job-'+saved.orderId:null);
+  const pageFocus=useRef(false);
+  const changePage=(next:number)=>{pageFocus.current=true;setPage(next);};
   const params=new URLSearchParams({view,page:String(page),q:query});
   const path='/api/performer/orders/page?'+params;
   const list=usePrivateRead<{items:any[];page:number;pageSize:number;hasNext:boolean}>(async()=>{
@@ -1300,15 +1307,21 @@ function PerformerOrderPages({userId}:{userId:string}) {
     if(!result||!Array.isArray(result.items)||result.page!==page||result.pageSize!==30||
       result.items.length>30||typeof result.hasNext!=='boolean')throw new Error('Некорректный ответ списка заявок');
     return result;
-  },'performer-orders:'+userId+':'+path,e=>e.type==='order'||e.type==='reconnect');
+  },'performer-orders:'+userId+':'+path,e=>e.type==='order'||e.type==='connection_restored');
+  useEffect(()=>{
+    if(!list.loading&&(list.data||list.error)&&(pageFocus.current||restore.current)){
+      focusReturnedLink(restore.current,heading.current);restore.current=null;pageFocus.current=false;
+      writeReturn(scope,route,'jobs',{view,page,query,input});
+    }
+  },[list.data,list.loading,list.error,view,page,query,input,scope]);
   return <section className="stack" aria-label="Заявки исполнителя">
     <div className="grid2" role="group" aria-label="Раздел заявок">
       {(['active','history'] as const).map(v=><button type="button" className="seg" key={v}
-        aria-pressed={view===v} onClick={()=>{setView(v);setPage(1);}}>{v==='active'?'Активные':'История'}</button>)}
+        aria-pressed={view===v} onClick={()=>{if(v!==view){setView(v);setPage(1);setInput('');setQuery('');}}}>{v==='active'?'Активные':'История'}</button>)}
     </div>
-    <form className="stack" onSubmit={e=>{e.preventDefault();if(valid){setQuery(input.trim());setPage(1);}}}>
+    <form className="stack" onSubmit={e=>{e.preventDefault();if(normalized!==null){setQuery(normalized);setPage(1);}}}>
       <label className="stack" style={{gap:4}}><span className="label">Поиск по номеру в выбранном разделе</span>
-        <input inputMode="numeric" value={input} onChange={e=>setInput(e.target.value)} placeholder="Номер заявки" maxLength={10} aria-invalid={!valid}/>
+        <input inputMode="numeric" value={input} onChange={e=>setInput(e.target.value)} placeholder="Номер заявки" maxLength={32} aria-invalid={!valid}/>
       </label>
       {!valid&&<span className="err">Введите корректный номер заявки.</span>}
       <div className="row" style={{flexWrap:'wrap'}}>
@@ -1316,18 +1329,21 @@ function PerformerOrderPages({userId}:{userId:string}) {
         {(input!==''||query!=='')&&<button type="button" className="btn ghost small" onClick={()=>{setInput('');setQuery('');setPage(1);}}>Сбросить</button>}
       </div>
     </form>
+    <p className="note" role="status">{query?'Применён номер №'+query:'Поиск по номеру не применён'}{normalized!==query?' · Поле изменено. Нажмите «Найти».':''}</p>
     {list.error?<div className="card stack" role="alert"><b>Не удалось загрузить заявки</b>
       <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>Повторить загрузку заявок</button></div>
       :!list.data?<Loading/>:list.data.items.length===0?<div className="empty">{query?'В этом разделе заявка с таким номером не найдена.':view==='active'?'Активных заявок сейчас нет.':'На этой странице нет завершённых заявок.'}</div>
-      :<div className="rows">{list.data.items.map(o=><a key={o.id} href={`#/order/${o.id}`} className="list-item">
+      :<div className="rows">{list.data.items.map(o=><a key={o.id} id={'qa16-job-'+o.id} href={`#/order/${o.id}`} className="list-item" onClick={()=>writeReturn(scope,route,'jobs',{view,page,query,input,orderId:o.id})}>
         <div className="stack" style={{gap:2}}><b>№{o.number} · {SERVICES[o.service]?.name??o.service}{o.is_sos?' · SOS':''}</b>
-          <span className="note">{fmtTime(o.created_at)} · {o.address??o.estimate?.zoneName}</span></div>
+          <span className="note">Создана: {fmtTime(o.created_at)} · {o.address??o.estimate?.zoneName}</span>
+          {o.accepted_at&&<span className="note">Принята: {fmtTime(o.accepted_at)}</span>}
+          {o.status==='completed'&&o.completed_at&&<span className="note">Завершена: {fmtTime(o.completed_at)}</span>}</div>
         <span className={`pill ${STATUS[o.status]?.tone??''}`}>{o.unilateral_status==='disputed'?'Разбирательство':o.unilateral_status==='pending_client'?'На подтверждении':STATUS[o.status]?.name??o.status}</span>
       </a>)}</div>}
     <div className="row" style={{flexWrap:'wrap',alignItems:'center'}}>
-      <button type="button" className="btn ghost small" disabled={page===1||list.loading} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
-      <span className="note" aria-live="polite">Страница {page}</span>
-      <button type="button" className="btn ghost small" disabled={!list.data?.hasNext||list.loading||page>=100000} onClick={()=>setPage(p=>p+1)}>Далее</button>
+      <button type="button" className="btn ghost small" disabled={page===1||list.loading} onClick={()=>changePage(Math.max(1,page-1))}>Назад</button>
+      <span ref={heading} tabIndex={-1} className="note" aria-live="polite">Страница {page}</span>
+      <button type="button" className="btn ghost small" disabled={!list.data?.hasNext||list.loading||page>=100000} onClick={()=>changePage(page+1)}>Далее</button>
     </div>
   </section>;
 }
@@ -1347,16 +1363,20 @@ function PerformerBlacklist() {
   const list=usePrivateRead<any[]>(()=>get('/api/performer/blacklist'),
     'performer-blacklist:'+(me?.id??'guest'));
   const { busy, run } = useAction();
+  const [checking,setChecking]=useState(false),[uncertain,setUncertain]=useState(false);
+  const lock=useRef(false);
+  const remove=async(id:string)=>{if(lock.current)return;lock.current=true;setChecking(true);try{const result=await run(()=>del('/api/performer/blacklist/'+encodeURIComponent(id)),null);setUncertain(result===undefined);await list.reload();}finally{lock.current=false;setChecking(false);}};
   if(!list.data)return <div className="stack"><Loading error={list.error}/>
     {list.error&&<button type="button" className="btn ghost small"
       onClick={()=>{void list.reload();}}>Повторить загрузку чёрного списка</button>}</div>;
   return (
     <div className="stack">
+      {uncertain&&<p className="note" role="status">Ответ удаления не подтверждён. Список перечитан; сверяйте текущее состояние.</p>}
       {!list.data.length ? <div className="empty">Список пуст</div> : list.data.map((b: any) => (
         <div key={b.client_id} className="card" style={{ gap: 6 }}>
           <div className="between"><b>{b.company_name ?? b.name ?? 'Клиент'}</b><span className="note">{fmtTime(b.created_at)}</span></div>
           {b.reason && <span className="note">Причина: {b.reason}</span>}
-          <button className="btn ghost small" disabled={busy} onClick={async () => { if (await run(() => del(`/api/performer/blacklist/${b.client_id}`), 'Убрано — заявки клиента снова будут приходить')) list.reload(); }}>Убрать из чёрного списка</button>
+          <button className="btn ghost small" disabled={busy||checking} onClick={()=>void remove(b.client_id)}>Убрать из чёрного списка</button>
         </div>
       ))}
       <span className="note">Заявки от них к вам не приходят. Добавить — в заявке, вкладка «Клиент и машина». Причину видите только вы и модератор.</span>
@@ -2025,7 +2045,7 @@ function JobsByCar({ orders }: { orders: any[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const groups = new Map<string, any[]>();
   for (const o of orders) {
-    const k = o.vehicle_id ?? `brand:${o.brand ?? '—'}:${o.client_name ?? ''}`;
+    const k = vehicleHistoryKey(o);
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(o);
   }
@@ -2038,7 +2058,7 @@ function JobsByCar({ orders }: { orders: any[] }) {
         return (
           <div key={k} className="card">
             <button className="between" style={{ background: 'none', border: 0, color: 'inherit', padding: 0, font: 'inherit', textAlign: 'left' }} onClick={() => setOpen(open === k ? null : k)} aria-expanded={open === k}>
-              <span className="stack" style={{ gap: 0 }}><b>{name}{o.v_plate ? ` · ${o.v_plate}` : ''}</b><small className="note">{o.client_name ?? 'Клиент'} · последняя: {fmtTime(o.created_at)}</small></span>
+              <span className="stack" style={{ gap: 0 }}><b>{name}{o.v_plate ? ` · ${o.v_plate}` : ''}</b>{!o.vehicle_id&&<small className="note">Без подтверждённой привязки · заявка №{o.number}</small>}<small className="note">{o.client_name ?? 'Клиент'} · последняя: {fmtTime(o.created_at)}</small></span>
               <span className="pill">{list.length} {list.length === 1 ? 'работа' : list.length < 5 ? 'работы' : 'работ'}</span>
             </button>
             {open === k && (
