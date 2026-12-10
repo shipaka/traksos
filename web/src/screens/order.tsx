@@ -30,6 +30,7 @@ import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
 import { WarrantyOrderPanel } from './warrantyClaims.tsx';
+import {workDraftValidation} from './workOrderQa20261210.ts';
 import { WORKS_TEXT_MAX, CONTEST_TEXT_MAX, validOrderFeedback, readOpenOrderTicket, paymentDate } from './orderRecoveryQa20261210.ts';
 
 type ConfirmMode=null|'menu'|'extras'|'not_done'|'refuse';
@@ -37,6 +38,7 @@ type ConfirmationDraft={mode:ConfirmMode;reasons:{extras:string;not_done:string}
 const emptyConfirmation=():ConfirmationDraft=>({mode:null,reasons:{extras:'',not_done:''},usePts:false,pts:null,initialized:false,pending:''});
 type EmergencyDraft={reason:string;open:boolean;pending:boolean;error:string};
 const emptyEmergency=():EmergencyDraft=>({reason:'',open:false,pending:false,error:''});
+type WorkDraft={extras:{name:string;amount:number|null}[];result:string;note:string};
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
   const {me,mode}=useMe();
@@ -52,6 +54,19 @@ function OrderForSession({id,initialTab,userId}:{
     (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
   const [confirmation,setConfirmation]=useState(emptyConfirmation);
   const [emergency,setEmergency]=useState(emptyEmergency);
+  const [workDraft,setWorkDraft]=useState<WorkDraft|null>(null);
+  const [workSending,setWorkSending]=useState(false);
+  const workLock=useRef(false);
+  const [workNotice,setWorkNotice]=useState('');
+  const lastWorkStage=useRef<string|null>(null);
+  useEffect(()=>{
+    if(o.error){setWorkDraft(null);return;}
+    if(!o.data)return;
+    const next=o.data.status;
+    if(lastWorkStage.current&&lastWorkStage.current!==next&&workDraft&&!workSending){setWorkNotice('Этап заявки изменился. Черновик не отправлен автоматически; проверьте актуальные данные.');setWorkDraft(null);}
+    if(!['working','awaiting_confirmation','arrived'].includes(next))setWorkDraft(null);
+    lastWorkStage.current=next;
+  },[o.error,o.data?.status]); // eslint-disable-line
   const [decisionNotice,setDecisionNotice]=useState('');
   const decisionLock=useRef(false);
   useEffect(()=>{
@@ -108,7 +123,8 @@ function OrderForSession({id,initialTab,userId}:{
     return () => window.clearTimeout(timer);
   }, [id, !!o.data]); // eslint-disable-line
   const { mode } = useMe();
-  const [ptab, setPtab] = useState<PerformerOrderTab>(initialTab);
+  const [ptab, setPtabLocal] = useState<PerformerOrderTab>(initialTab);
+  const setPtab=(tab:PerformerOrderTab)=>{setPtabLocal(tab);if(location.hash.split('?')[0].startsWith('#/order/'+id))go('order/'+id+(tab==='order'?'':'/'+tab));};
   // Preserve only local draft and history boundary in this keyed session.
   // All server data and controls unmount during parent authorization refresh.
   // No chat bodies or draft are persisted to storage.
@@ -117,7 +133,7 @@ function OrderForSession({id,initialTab,userId}:{
     if(o.error)chatResume.current={draft:'',oldest:null};
   },[o.error]);
   const [chatOpen, setChatOpen] = useState(() => new URLSearchParams(location.hash.split('?')[1] || '').get('chat') === '1');
-  useEffect(() => { setPtab(initialTab); }, [id, initialTab]);
+  useEffect(() => { setPtabLocal(initialTab); }, [id, initialTab]);
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
   if (!o.data) return <main className="stack"><Back to={backTo} />
     {departure==='uncertain'&&<p role="status">Проверяем, сохранилась ли отметка выезда. Не повторяйте её без проверки.</p>}
@@ -141,6 +157,7 @@ function OrderForSession({id,initialTab,userId}:{
       </div>
 
       {decisionNotice&&<p role="status" className="note">{decisionNotice}</p>}
+      {workNotice&&isPerformer&&!['working','awaiting_confirmation'].includes(d.status)&&<p role="status" className="note">{workNotice}</p>}
       {d.status === 'cancelled' && <section className="card stack" aria-label="Расчёт отменённой заявки">
         <b>Заявка отменена</b>
         {!d.cancelBreakdown&&<span className="note">Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.</span>}
@@ -230,7 +247,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
       {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
-      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />}</section>}
+      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} draft={workDraft} setDraft={setWorkDraft} sending={workSending} setSending={setWorkSending} lock={workLock} notice={workNotice} setNotice={setWorkNotice} />}</section>}
       {isConsult && !isPerformer && d.you !== 'candidate' && <ConsultClient d={d} />}
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
 
@@ -568,21 +585,35 @@ function MasterTechbaseShortcut() {
     <span>ТехБаза</span>
   </a>;
 }
-function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
+function PerformerActions({d,onDone,draft,setDraft,sending,setSending,lock,notice,setNotice}:{d:any;onDone:()=>Promise<void>;draft:WorkDraft|null;setDraft:(d:WorkDraft|null)=>void;sending:boolean;setSending:(v:boolean)=>void;lock:{current:boolean};notice:string;setNotice:(v:string)=>void}){
   const { me } = useMe();
   const { busy, run } = useAction();
   const isTow = d.service === 'tow';
-  const [extras, setExtras] = useState<{ name: string; amount: number | null }[]>(d.bill?.extras ?? []);
+  const current:WorkDraft=draft??{extras:d.bill?.extras??[],result:d.result??'solved',note:d.resultNote??''};
+  const {extras,result,note}=current;
+  const setExtras=(v:WorkDraft['extras'])=>setDraft({...current,extras:v});
+  const setResult=(v:string)=>setDraft({...current,result:v});
+  const setNote=(v:string)=>setDraft({...current,note:v});
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
   const cleanExtras = extras.filter((x) => x.name.trim().length >= 2 && (x.amount ?? 0) > 0).map((x) => ({ name: x.name.trim(), amount: x.amount as number }));
   const bill = liveBill(d, now, cleanExtras);
   const setExtra = (i: number, v: Partial<{ name: string; amount: number | null }>) => setExtras(extras.map((x, j) => (j === i ? { ...x, ...v } : x)));
-  const [result, setResult] = useState<string>(d.result ?? 'solved');
-  const [note, setNote] = useState(d.resultNote ?? '');
+  const {invalidExtras,invalidNote}=workDraftValidation(extras,result,note);
+  const dropTrigger=useRef<HTMLButtonElement|null>(null);
+  const dropRestore=useRef(false);
   const [dropReason, setDropReason] = useState('');
   const [showDrop, setShowDrop] = useState(false);
-  const step = (action: string, text: string) => run(() => post(`/api/orders/${d.id}/step`, { action }), text).then((r) => r && onDone());
+  useEffect(()=>{if(!showDrop&&dropRestore.current){dropRestore.current=false;dropTrigger.current?.focus();}},[showDrop]);
+  const step = async(action:string,text:string)=>{await run(()=>post(`/api/orders/${d.id}/step`,{action}),text);await onDone();};
+  const sendAmount=async()=>{
+    if(lock.current||invalidExtras||invalidNote)return;
+    lock.current=true;setSending(true);setNotice('');
+    try{const r=await run(()=>post(`/api/orders/${d.id}/amount`,{extras:cleanExtras,result,note:note||undefined}),'Клиенту отправлено на подтверждение');
+      if(r){setDraft(null);setNotice('');}else setNotice('Ответ не подтверждён. Перед новой отправкой сверяем статус и сохранённую сумму.');
+      await onDone();
+    }finally{lock.current=false;setSending(false);}
+  };
   // Never offer master-only links to tow drivers, clients, or before actual arrival.
   const techbaseEligible = d.you === 'performer' && me?.roles?.includes('master') &&
     d.service !== 'tow' && d.service !== 'consult' && ['arrived', 'working'].includes(d.status);
@@ -615,6 +646,9 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
       {['working', 'awaiting_confirmation'].includes(d.status) && (
         <div className="card">
           <b>{d.status === 'awaiting_confirmation' ? 'Ждём подтверждения клиента' : isTow ? 'Завершить эвакуацию' : 'Закрыть выезд'}</b>
+          {notice&&<p role="status" className="note">{notice}</p>}
+          {sending&&<p role="status">Проверяем отправленный итог…</p>}
+          <fieldset disabled={busy||sending} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>
           <BillRows b={bill} />
           
           {bill.hour != null && <span className="note">Время идёт с «Я на месте» по цене часа {rub(bill.hour)}, о которой договорились до вызова, — его не изменить. {billingRule(bill.step)}</span>}
@@ -638,10 +672,12 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
             ))}
           </div>
           <input className="field" placeholder={isTow ? 'Куда доставили машину или почему не удалось' : 'Что сделали — одной строкой'} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
-          <button className="btn" disabled={busy} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/amount`, { extras: cleanExtras, result, note: note || undefined }), 'Клиенту отправлено на подтверждение').then((r) => r && onDone())}>
+          {invalidExtras&&<span className="note" role="alert">Для каждой строки укажите название от 2 символов и положительную сумму либо удалите строку.</span>}
+          {['cause_found','not_found'].includes(result)&&<span className="note">Укажите причину завершения — не менее 10 символов.</span>}
+          <button className="btn" disabled={busy||sending||invalidExtras||invalidNote} onClick={()=>void sendAmount()}>
             {d.status === 'awaiting_confirmation' ? 'Исправить сумму' : 'Отправить клиенту'}
           </button>
+          </fieldset>
         </div>
       )}
 
@@ -651,11 +687,13 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
         <div className="card">
           <b>Не сможете приехать?</b>
           <span className="note">Заявка уйдёт другим исполнителям. Частые отказы снижают рейтинг.</span>
-          <input className="field" placeholder="Причина" value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
-          <button className="btn bad" disabled={busy || dropReason.length < 2} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
+          <input className="field" placeholder="Причина" maxLength={300} disabled={busy} value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
+          <span className="note">Причина: от 2 до 300 символов ({dropReason.length}/300).</span>
+          <button className="btn bad" disabled={busy || dropReason.trim().length < 2 || dropReason.length>300} onClick={() =>
+            run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason.trim() }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={()=>{dropRestore.current=true;setShowDrop(false);}}>Не отказываться</button>
         </div>
-      ) : <button className="btn bad" onClick={() => setShowDrop(true)}>Не смогу приехать</button>)}
+      ) : <button ref={dropTrigger} className="btn bad" onClick={() => setShowDrop(true)}>Не смогу приехать</button>)}
     </div>
   );
 }
@@ -830,7 +868,7 @@ function ClientTab({ id, canEdit, historyOnly = false }: { id: string; canEdit: 
   const { busy, run } = useAction();
   const [fix, setFix] = useState(false);
   const [v, setV] = useState({ brand: '', model: '', year: '', axles: '' });
-  if (!card.data) return <Loading error={card.error} />;
+  if (!card.data) return <div className="stack"><Loading error={card.error}/>{card.error&&<button type="button" className="btn ghost small" onClick={()=>void card.reload()}>Повторить загрузку карточки клиента</button>}</div>;
   const c = card.data;
   const veh = c.vehicle;
   if(historyOnly) return <div className="stack trak-vehicle-history-panel">
