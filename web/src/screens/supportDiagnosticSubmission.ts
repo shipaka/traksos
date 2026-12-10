@@ -1,7 +1,8 @@
 import {supportDiagnosticPayload,type SupportDiagnosticDraft} from './supportDiagnosticDraft.ts';
 
 type ApprovedPayload=Extract<ReturnType<typeof supportDiagnosticPayload>,{consent:true}>;
-type Result='sent'|'retry_required'|'busy'|'stale'|'not_approved'|'already_sent';
+export class SupportDiagnosticRejected extends Error{}
+type Result='rejected'|'sent'|'retry_required'|'busy'|'stale'|'not_approved'|'already_sent';
 type Transport=(path:string,payload:ApprovedPayload,sessionKey:object)=>Promise<unknown>;
 const ticketPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -48,8 +49,10 @@ export class SupportDiagnosticSubmission{
       if(!response||typeof response!=='object'||(response as {attached?:unknown}).attached!==true)return 'retry_required';
       this.sent=true;this.pending=null;
       return 'sent';
-    }catch{
-      return this.active()?'retry_required':'stale';
+    }catch(error){
+      if(!this.active())return 'stale';
+      if(error instanceof SupportDiagnosticRejected){this.pending=null;return 'rejected';}
+      return 'retry_required';
     }finally{this.busy=false;}
   }
 }
