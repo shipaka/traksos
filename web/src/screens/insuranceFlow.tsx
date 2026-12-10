@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {authedImage,fmtTime,get,post,rub} from '../api.ts';
+import {ApiError,authedImage,fmtTime,get,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,Loading} from '../ui.tsx';
 import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
 import {insuranceFieldLimits,insuranceVehicleError,findInsuranceReadback,availableInsuranceChoice,type InsuranceSubmitted} from './insuranceApplicationQa20261210.ts';
@@ -139,7 +139,11 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
       });
       if(!result||typeof result.id!=='string')throw Error('receipt');
       setPending(null);go('insurance/request/'+result.id);
-    }catch{await reconcile(snapshot);}
+    }catch(e){
+      if(e instanceof ApiError&&e.status===400&&['insurance_year','insurance_vin','insurance_vehicle_fields','validation','vehicle_conflict'].includes(e.code)){
+        setPending(null);reportError(2,e.code==='insurance_year'?'year':e.code==='insurance_vin'?'vin':'brand',e.message);
+      }else await reconcile(snapshot);
+    }
     finally{submitLock.current=false;setBusy(false);}
   };
   async function reconcile(snapshot:InsuranceSubmitted){
