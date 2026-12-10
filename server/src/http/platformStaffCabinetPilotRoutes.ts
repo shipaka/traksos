@@ -12,7 +12,11 @@ export function registerPlatformStaffCabinetPilotRoutes(r:Router,db:Db,requested
   r.get(root,true,(c:AuthedCtx)=>enabled?service.discover(c.user):{enabled:false,canManage:false,assignments:[]});
   if(!enabled)return false;
   const signal=(a:string,b:string)=>notifier.live([a,b],{type:'platform_staff_cabinet'});
-  r.get(root+'/manage',true,(c:AuthedCtx)=>service.list(c.user));
+  r.get(root+'/manage',true,(c:AuthedCtx)=>{
+    const view=parse(z.enum(['current','expired']),c.query.get('view')??'current');
+    const page=parse(z.string().regex(/^[1-9][0-9]{0,5}$/).transform(Number).pipe(z.number().int().max(100000)),c.query.get('page')??'1');
+    return service.list(c.user,page,view);
+  });
   r.post(root+'/invite',true,async(c:AuthedCtx)=>{
     const b=parse(z.object({phone:z.string().min(7).max(30),role}).strict(),c.body);
     const out=await service.invite(c.user,b.phone,b.role);signal(c.user.id,out.recipientId);return out.assignment;

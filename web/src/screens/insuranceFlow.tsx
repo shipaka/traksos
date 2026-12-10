@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {authedImage,fmtTime,get,post,rub} from '../api.ts';
+import {ApiError,authedImage,fmtTime,get,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,Loading} from '../ui.tsx';
 import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
 import { INSURANCE_STAGES, insurancePresentation, insuranceStepIndex } from '../insurancePresentation.ts';
@@ -22,7 +22,7 @@ type Offer={id:string;company:string;product:string;premium_kopecks:number;descr
 type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:string;insurance_stage:string|null;insurance_details?:any;
   insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null},
   proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'system'}[];
-  hasPolicy:boolean;isClient:boolean;isPartner:boolean};
+  hasPolicy:boolean;isClient:boolean;isPartner:boolean;publicRefusalReason?:string|null};
 const stepLabels:Record<string,string>={
   received:'Получено',preparing:'Принято в работу · расчёт',
   offers_sent:'Предложения отправлены',selected:'Клиент выбрал предложение',
@@ -263,6 +263,8 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const [choice,setChoice]=useState('');
   const [expiresOn,setExpiresOn]=useState('');
   const [pdf,setPdf]=useState<File|null>(null);
+  const [downloading,setDownloading]=useState(false);
+  const downloadLock=useRef(false);
   const threadRef=useRef<HTMLElement>(null);
   const policyFileRef=useRef<HTMLInputElement>(null);
   const [actionError,setActionError]=useState<{scope:'offers'|'policy'|'download';message:string}|null>(null);
@@ -300,6 +302,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
     if(v){setMessage('');notify();}
   };
   const publish=async()=>{
+    if(isClosed||!isAgent||stage!=='preparing')return;
     const data=drafts.map(o=>({company:o.company.trim(),product:o.product.trim(),
       premiumKopecks:quoteKopecks(o.price),
       description:o.description.trim(),coverage:o.coverage.trim()}));
@@ -316,6 +319,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
     if(v)notify();
   };
   const upload=async()=>{
+    if(isClosed||!isAgent||stage!=='processing')return;
     const file=pdf;
     if(!futurePolicyExpiry(expiresOn)){
       reportActionError('policy','Укажите корректную будущую дату окончания полиса.',
@@ -353,7 +357,8 @@ export function InsuranceThread({requestId}:{requestId:string}){
     if(v){setPdf(null);if(policyFileRef.current)policyFileRef.current.value='';notify();}
   };
   const download=async()=>{
-    setActionError(null);
+    if(downloadLock.current||!d?.hasPolicy)return;
+    downloadLock.current=true;setDownloading(true);setActionError(null);
     try{
       // Guarded private-blob transport checks sandbox origin and account
       // continuity both before and after reading PDF bytes.
@@ -364,10 +369,12 @@ export function InsuranceThread({requestId}:{requestId:string}){
       document.body.append(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
     }catch(e){
-      reportActionError('download',e instanceof Error&&e.message.includes('Сессия изменилась')
-        ?'Сессия изменилась. Войдите заново и откройте полис.'
-        :'Не удалось скачать PDF. Проверьте интернет и повторите.');
-    }
+      reportActionError('download',e instanceof ApiError&&[401,403,404].includes(e.status)
+        ?'Документ сейчас недоступен. Перечитайте дело, чтобы проверить право доступа.'
+        :e instanceof Error&&e.message.includes('Сессия изменилась')
+          ?'Сессия изменилась. Войдите заново и откройте полис.'
+          :'Не удалось скачать PDF. Проверьте интернет и повторите.');
+    }finally{downloadLock.current=false;setDownloading(false);}
   };
   const updateDraft=(i:number,key:string,value:string)=>setDrafts(prev=>prev.map((q,n)=>n===i?{...q,[key]:value}:q));
   return <main ref={threadRef} className="insurance-workflow stack">
@@ -386,6 +393,13 @@ export function InsuranceThread({requestId}:{requestId:string}){
             {!isStaffViewer&&<span className="insurance-live-next">{status.next}</span>}
           </div>
         </div>
+        {isClosed&&r?.status==='rejected'&&d.isClient&&<div className="card stack"><b>Причина отказа</b><p>{d.publicRefusalReason||'Публичное пояснение не найдено. Уточните причину в поддержке.'}</p>{!d.publicRefusalReason&&<a href="#/support/new" className="btn ghost small">Обратиться в поддержку</a>}</div>}
+        {!isClosed&&isAgent&&['received','selected'].includes(stage)&&<section className="card stack"><b>Следующий шаг</b>
+          <p className="note">{stage==='received'?'Примите заявку для подготовки предложений.':'Примите выбранный вариант для оформления.'}</p>
+          <button className="btn" type="button" disabled={busy} onClick={async()=>{if(isClosed)return;const v=await run(()=>post('/api/insurance/requests/'+requestId+'/accept'),'Принято в работу');if(v)notify();}}>Принято в работу</button>
+        </section>}
+        {d.hasPolicy&&<div className="insurance-policy"><b>Готовый страховой полис</b><button type="button" className="btn" disabled={downloading} onClick={download}>{downloading?'Скачиваем PDF…':'Скачать PDF-полис'}</button>
+          {actionError?.scope==='download'&&<div className="insurance-validation-alert" role="alert">{actionError.message}<button className="btn ghost small" type="button" onClick={()=>void source.reload()}>Перечитать дело</button></div>}</div>}
         <p className="insurance-hero-footnote">Страховой агент: {r?.agent_name||'назначенный партнёр'} · Все предложения, уточнения и полис находятся в этом деле. Расчёт и выпуск полиса пока выполняются вручную.</p>
       </section>
       {isAgent&&d.isPartner&&r?.insurance_details&&<details className="card insurance-applicant-dossier">
@@ -416,23 +430,16 @@ export function InsuranceThread({requestId}:{requestId:string}){
                 <span>Вариант {i+1}</span><h3>{o.company}</h3><b>{o.product}</b>
                 <strong>{rub(o.premium_kopecks)}</strong>
                 {o.coverage&&<p>{o.coverage}</p>}{o.description&&<small>{o.description}</small>}
-                {d.isClient&&stage==='offers_sent'&&
+                {d.isClient&&!isClosed&&stage==='offers_sent'&&
                   <button className="btn ghost small" type="button" onClick={()=>setChoice(o.id)}
                     aria-pressed={choice===o.id}>{choice===o.id?'✓ Выбрано':'Выбрать'}</button>}
                 {r?.insurance_choice_id===o.id&&<span className="pill good">Выбран клиентом</span>}
               </div>)}
             </div>
-            {d.isClient&&stage==='offers_sent'&&
+            {d.isClient&&!isClosed&&stage==='offers_sent'&&
               <button className="btn" disabled={busy||!choice} type="button"
                 onClick={async()=>{const v=await run(()=>post('/api/insurance/requests/'+requestId+'/choose',
                   {proposalId:choice}),'Выбор отправлен страховому агенту');if(v)notify();}}>Оформить выбранный вариант</button>}
-          </div>}
-          {d.hasPolicy&&<div className="insurance-policy">
-            <b>✓ Готовый страховой полис</b>
-            <span>Агент прикрепил итоговый PDF. Документ доступен в этой переписке.</span>
-            <button type="button" className="btn" onClick={download}>Скачать PDF-полис</button>
-            {actionError?.scope==='download'&&
-              <div className="insurance-validation-alert" role="alert">{actionError.message}</div>}
           </div>}
           <section className="insurance-chat-panel stack" aria-label="Уточнения по заявке">
             <button type="button" className="btn ghost" aria-expanded={chatExpanded}
@@ -460,7 +467,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
           </div>}
         </section>
         <aside className="insurance-conversation-tools stack">
-          <section className="card stack insurance-desktop-stage-map">
+          {isClosed?<section className="card stack"><b>{status.label}</b><p>История предложений и переписки сохранена. Дальнейшие действия по оформлению недоступны.</p></section>:<><section className="card stack insurance-desktop-stage-map">
             <span className="insurance-step-title">ЭТАП ЗАЯВКИ</span><h3>{insuranceStatus(stage)}</h3>
             <InsuranceStageTimeline stage={stage} activeIndex={activeIndex}/>
           </section>
@@ -480,16 +487,8 @@ export function InsuranceThread({requestId}:{requestId:string}){
             <div className="insurance-mobile-stage-expanded">
               <InsuranceStageTimeline stage={stage} activeIndex={activeIndex}/>
             </div>
-          </details>
-          {isAgent&&['received','selected'].includes(stage)&&<section className="card stack">
-            <b>Следующий шаг</b>
-            <p className="note">{stage==='received'?'Вы получили заявку. Примите её для подготовки предложений.':
-              'Клиент выбрал вариант. Примите его в работу и оформите полис у страховой компании.'}</p>
-            <button className="btn" type="button" disabled={busy}
-              onClick={async()=>{const v=await run(()=>post('/api/insurance/requests/'+requestId+'/accept'),
-                'Принято в работу');if(v)notify();}}>Принято в работу</button>
-          </section>}
-          {isAgent&&stage==='preparing'&&<section className="card stack">
+          </details></>}
+          {isAgent&&!isClosed&&stage==='preparing'&&<section className="card stack">
             <b>Предложения от страховых компаний</b>
             <p className="note">Можно отправить от 1 до 20 вариантов. Расчёт проводится агентом вне TrakSOS.</p>
             {actionError?.scope==='offers'&&
@@ -512,7 +511,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
               setDrafts(old=>[...old,{company:'',product:'',price:'',description:'',coverage:''}])}>+ Ещё предложение</button>}
             <button className="btn" disabled={busy} type="button" onClick={publish}>Отправить {drafts.length} предложений клиенту</button>
           </section>}
-          {isAgent&&stage==='processing'&&<section className="card stack">
+          {isAgent&&!isClosed&&stage==='processing'&&<section className="card stack">
             <b>Отправить готовый полис</b>
             <p className="note">Оформите полис у страховой компании и прикрепите полученный PDF. Файл до 4 МБ хранится в защищённом виде.</p>
             <label>Дата окончания действия<input type="date" className="field" value={expiresOn}
