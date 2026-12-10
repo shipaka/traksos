@@ -15,6 +15,7 @@ const OPTIONS: { key: DeskTab; label: string; glyph: string }[] = [
 
 export function ModeratorDesk({initialTab='cases'}:{initialTab?:DeskTab}={}) {
   const [tab, setTab] = useState<DeskTab>(initialTab);
+  function selectTab(key:DeskTab){setTab(key);const target='#/moderation/'+key;if(location.hash!==target)location.hash=target;}
   const tabButtons = useRef<Partial<Record<DeskTab, HTMLButtonElement | null>>>({});
 
   // The same mounted component is reused for #/moderation/* routes. A sidebar
@@ -30,7 +31,7 @@ export function ModeratorDesk({initialTab='cases'}:{initialTab?:DeskTab}={}) {
     if (next < 0) return;
     event.preventDefault();
     const key = OPTIONS[next].key;
-    setTab(key);
+    selectTab(key);
     tabButtons.current[key]?.focus();
   };
   const activeLabel = OPTIONS.find(option => option.key === tab)?.label ?? OPTIONS[0].label;
@@ -41,7 +42,7 @@ export function ModeratorDesk({initialTab='cases'}:{initialTab?:DeskTab}={}) {
     <div className="moderator-action-grid" aria-label="Быстрый доступ к рабочим очередям">
       {OPTIONS.map(({key,label,glyph})=><button type="button" key={key}
         className={tab===key?'moderator-action active':'moderator-action'}
-        onClick={()=>setTab(key)} aria-pressed={tab===key}>
+        onClick={()=>selectTab(key)} aria-pressed={tab===key}>
         <span aria-hidden="true"><NavGlyph glyph={glyph}/></span>
         <b>{label}</b><small>Открыть рабочий раздел →</small>
       </button>)}
@@ -55,7 +56,7 @@ export function ModeratorDesk({initialTab='cases'}:{initialTab?:DeskTab}={}) {
         tabIndex={tab === key ? 0 : -1}
         aria-selected={tab === key} className="chip"
         onKeyDown={event=>onTabKey(event,key)}
-        onClick={()=>setTab(key)}>{label}</button>)}
+        onClick={()=>selectTab(key)}>{label}</button>)}
     </div>
     <div id="moderator-desk-panel" role="tabpanel" aria-label={`Рабочий раздел · ${activeLabel}`}
       aria-labelledby={`moderator-desk-tab-${tab}`} tabIndex={0}>
