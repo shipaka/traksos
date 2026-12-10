@@ -66,7 +66,7 @@ export function AdminAccountAccess() {
   },[scope]);
 
   async function createAccount() {
-    if(!admin||busy||!currentDraft)return;
+    if(!admin||busy||pendingReport||!currentDraft)return;
     if(roles.length<1||roles.length>3||reason.trim().length<10){
       setError('Для регистрации нужно от одной до трёх ролей и причина не короче 10 символов.');return;
     }
@@ -84,7 +84,7 @@ export function AdminAccountAccess() {
   }
 
   async function createInsurerInvite() {
-    if(!admin||busy||!currentDraft||reason.trim().length<10||roles.length!==1||roles[0]!=='insurer')return;
+    if(!admin||busy||pendingReport||!currentDraft||reason.trim().length<10||roles.length!==1||roles[0]!=='insurer')return;
     if(!window.confirm('Подтверждаете личность страхового агента вне SMS? Создать одноразовый пароль на 24 часа для закреплённого номера? Если приглашение уже выдавалось, прежний временный пароль перестанет действовать.'))return;
     const startedAs=scope;
     setInsurerInvite(null);setError('');
