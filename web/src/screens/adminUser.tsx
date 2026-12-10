@@ -57,7 +57,8 @@ export function AdminUser({ id }: { id: string }) {
         {c.performer && <span className="pill">{LINE[c.performer.line_status]}</span>}
       </div>
       <div className="scroll-x">{tabs.map(([k, n]) => <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</div>
-      {tab==='profile'&&<><ProfileTab key={scope+':profile'} c={c} reload={card.reload}/><MiniSubscriptionAdmin key={scope+':mini'} id={id}/></>}
+      {tab==='profile'&&<ProfileTab key={scope+':profile'} c={c} reload={card.reload}/>}
+      <div hidden={tab!=='profile'}><MiniSubscriptionAdmin key={scope+':mini'} id={id}/></div>
       {tab === 'orders' && <OrdersTab c={c} />}
       {tab === 'cars' && <CarsTab c={c} />}
       {tab==='performer'&&c.performer&&<PerformerTab key={scope+':performer'} c={c} reload={card.reload}/>}
