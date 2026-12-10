@@ -2,6 +2,7 @@
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 const api=`
+export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
 export const getToken=()=>window.__token;
 export const get=path=>window.__get(path);
 export const post=()=>Promise.reject(Error('Unexpected write'));
