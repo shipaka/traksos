@@ -14,12 +14,14 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [token,setToken]=useState(''),[rows,setRows]=useState<Report[]>([]),[next,setNext]=useState<Cursor|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
   const [vehicles,setVehicles]=useState<GarageVehicle[]>([]),[vehicleId,setVehicleId]=useState(initialVehicleId);
   const [trailers,setTrailers]=useState<Trailer[]>([]);
-  const [garageBusy,setGarageBusy]=useState(true),[garageError,setGarageError]=useState(''),[garageConfirmed,setGarageConfirmed]=useState(false);
+  const [garageBusy,setGarageBusy]=useState(true),[garageError,setGarageError]=useState('');
+  const [vehiclesConfirmed,setVehiclesConfirmed]=useState(false),[trailersConfirmed,setTrailersConfirmed]=useState(false);
+  const [keyNotice,setKeyNotice]=useState('');
   const [historyBusy,setHistoryBusy]=useState(false),[historyError,setHistoryError]=useState(''),[historyLoaded,setHistoryLoaded]=useState(false),[failedCursor,setFailedCursor]=useState<Cursor|null>(null);
-  const [uncertainDelete,setUncertainDelete]=useState<string|null>(null);
+  const [uncertainDelete,setUncertainDelete]=useState<{id:string;filter:string;checked:boolean}|null>(null);
   const filterRef=useRef(vehicleId),historySeq=useRef(0),garageSeq=useRef(0),subSeq=useRef(0),alive=useRef(true),mutation=useRef(false);
   filterRef.current=vehicleId;
-  const scope=miniFilterState(vehicleId,vehicles,trailers,garageConfirmed);
+  const scope=miniFilterState(vehicleId,vehicles,trailers,vehicleId.startsWith('trailer-')?trailersConfirmed:vehiclesConfirmed);
   const allowed=scope==='all'||scope==='confirmed';
   async function run(fn:()=>Promise<void>){if(mutation.current)return;mutation.current=true;setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось подтвердить результат операции.');}finally{mutation.current=false;if(alive.current)setBusy(false);}}
   async function refreshSub(){const n=++subSeq.current;setSubBusy(true);setSubError('');setSubLoaded(false);try{
@@ -27,11 +29,18 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     if(alive.current&&n===subSeq.current){setSub(value);setSubLoaded(true);}
   }catch{if(alive.current&&n===subSeq.current)setSubError('Не удалось загрузить подписку');}
   finally{if(alive.current&&n===subSeq.current)setSubBusy(false);}}
-  async function refreshGarage(){const n=++garageSeq.current;setGarageBusy(true);setGarageError('');setGarageConfirmed(false);try{
-    const [g,tr]=await Promise.all([api<{items:GarageVehicle[]}>('GET','/api/me/mini-garage'),api<{items:Trailer[]}>('GET','/api/me/mini-trailers')]);
-    if(alive.current&&n===garageSeq.current){setVehicles(g.items);setTrailers(tr.items);setGarageConfirmed(true);}
-  }catch{if(alive.current&&n===garageSeq.current){setVehicles([]);setTrailers([]);setGarageError('Не удалось проверить технику из гаража');}}
-  finally{if(alive.current&&n===garageSeq.current)setGarageBusy(false);}}
+  async function refreshGarage(){
+    const n=++garageSeq.current;setGarageBusy(true);setGarageError('');setVehiclesConfirmed(false);setTrailersConfirmed(false);
+    const [g,tr]=await Promise.allSettled([api<{items:GarageVehicle[]}>('GET','/api/me/mini-garage'),api<{items:Trailer[]}>('GET','/api/me/mini-trailers')]);
+    if(!alive.current||n!==garageSeq.current)return;
+    const validVehicles=g.status==='fulfilled'&&Array.isArray(g.value?.items);
+    const validTrailers=tr.status==='fulfilled'&&Array.isArray(tr.value?.items);
+    setVehicles(validVehicles&&g.status==='fulfilled'?g.value.items:[]);
+    setTrailers(validTrailers&&tr.status==='fulfilled'?tr.value.items:[]);
+    setVehiclesConfirmed(validVehicles);setTrailersConfirmed(validTrailers);
+    setGarageError([!validVehicles?'Не удалось проверить тягачи.':'',!validTrailers?'Не удалось проверить прицепы.':''].filter(Boolean).join(' '));
+    setGarageBusy(false);
+  }
   async function load(cursor?:Cursor,filter=filterRef.current){
     if(filter!==filterRef.current)return;
     const n=++historySeq.current;setHistoryBusy(true);setHistoryError('');setFailedCursor(null);
@@ -39,7 +48,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     try{
       const params=new URLSearchParams();if(cursor){params.set('beforeAt',cursor.beforeAt);params.set('beforeId',cursor.beforeId);}if(filter)params.set(filter.startsWith('trailer-')?'trailerId':'vehicleId',filter.startsWith('trailer-')?filter.slice(8):filter);
       const r=await api<{items:Report[],next:Cursor|null}>('GET','/api/me/mini-reports?'+params);
-      if(alive.current&&n===historySeq.current&&filter===filterRef.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setHistoryLoaded(true);}
+      if(alive.current&&n===historySeq.current&&filter===filterRef.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setHistoryLoaded(true);if(!cursor)setUncertainDelete(old=>old&&old.filter===filter?{...old,checked:true}:old);}
     }catch(error){if(alive.current&&n===historySeq.current&&filter===filterRef.current){setHistoryError('Не удалось загрузить историю диагностик');setFailedCursor(cursor??null);}throw error;}
     finally{if(alive.current&&n===historySeq.current)setHistoryBusy(false);}
   }
@@ -51,7 +60,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   async function removeReport(id:string){
     if(uncertainDelete||!confirm('Удалить этот отчёт из личного кабинета? Переданная сводка также будет отозвана.'))return;
     await run(async()=>{try{await api('DELETE','/api/me/mini-reports/'+id);}
-      catch{setUncertainDelete(id);setMsg('Результат удаления не подтверждён. Перечитываем историю; повтор не отправляется автоматически.');}
+      catch{setUncertainDelete({id,filter:filterRef.current,checked:false});setMsg('Результат удаления не подтверждён. Перечитываем историю; повтор не отправляется автоматически.');}
       try{await load();}catch{setMsg('Не удалось сверить историю. Повторите только чтение.');}
     });
   }
@@ -59,8 +68,11 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     <button disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();void refreshGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и историю</button>
     <div className="card"><h2>Подписка</h2>{subBusy?<p role="status">Загружаем подписку…</p>:subError?<div role="alert">{subError} <button onClick={()=>void refreshSub()}>Повторить загрузку подписки</button></div>:subLoaded&& (sub?<><p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>
       {sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
-        const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});
+        setToken('');setKeyNotice('Проверяем выдачу нового ключа…');
+        try{const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});if(!result?.token)throw Error('Ключ не получен');setToken(result.token);setSub({...sub,hasKey:true});setKeyNotice('Новый ключ получен.');}
+        catch{setKeyNotice('Результат выдачи ключа не подтверждён. Предыдущий ключ скрыт: он мог быть отозван. После проверки подписки при необходимости выпустите новый ключ явным действием.');await refreshSub();}
       });}}> {sub.hasKey?'Перевыпустить ключ':'Получить ключ'}</button>}</>:<p>Подписка ещё не оформлена. Обратитесь в TrakSOS.</p>)}
+      {keyNotice&&<p role="status">{keyNotice}</p>}
       {token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
     <h2>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
@@ -69,7 +81,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     <label>Техника из гаража <select value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
     {allowed&&historyStatus==='loading'&&<p role="status">Загружаем историю диагностик…</p>}
     {allowed&&historyError&&<div role="alert">{historyError} <button disabled={historyBusy} onClick={retryHistory}>Повторить загрузку истории</button></div>}
-    {uncertainDelete&&<div role="alert"><p>Удаление не подтверждено. Проверьте перечитанный список; отсутствие записи на первой странице не доказывает удаление.</p><button disabled={historyBusy||!historyLoaded||!!historyError} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
+    {uncertainDelete&&<div role="alert"><p>Результат удаления конкретного отчёта {uncertainDelete.id} не подтверждён. Отсутствие записи на первой странице не доказывает удаление.</p>{uncertainDelete.filter!==vehicleId?<button disabled={busy||historyBusy} onClick={()=>changeFilter(uncertainDelete.filter)}>Вернуться к истории этой техники</button>:<button disabled={historyBusy||!allowed} onClick={()=>void load(undefined,uncertainDelete.filter).catch(()=>{})}>Перечитать исходную область</button>}<button disabled={historyBusy||!allowed||!historyLoaded||!!historyError||!uncertainDelete.checked||uncertainDelete.filter!==vehicleId} onClick={()=>{if(confirm('Вы сверили исходную область. Отсутствие отчёта на странице не доказывает удаление. Разрешить новые операции?'))setUncertainDelete(null);}}>Снять блокировку после сверки</button></div>}
     {allowed&&historyError&&!failedCursor&&rows.length>0&&<p className="note">Последний полученный список. Актуальность не подтверждена.</p>}
     {allowed&&rows.map(r=><details key={r.id} className="card"><summary>{time(r.observed_at)} · {r.payload.blockLabel||'Неизвестный блок'} · {[r.payload.maker,r.payload.model].filter(Boolean).join(' ')||'Техника не выбрана'}</summary>
       <p>Артикул: {r.payload.part||'неизвестен'} · {r.payload.vehicle} · {r.payload.format} · {r.payload.route} · {r.payload.origin}</p>
