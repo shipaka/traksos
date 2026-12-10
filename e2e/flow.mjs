@@ -188,8 +188,10 @@ for (let i = 0; i < n; i++) {
   await a.waitForTimeout(400);
 }
 await shot(a, '01c-admin-verify');
+const reviewFlags=a.getByRole('checkbox',{name:'Я проверил указанные замечания'});
+if(await reviewFlags.count())await reviewFlags.check();
 await a.getByRole('button', { name: 'Одобрить' }).click();
-await a.getByText('Очередь пуста').waitFor();
+await a.getByText('Нет документов, ожидающих проверки',{exact:true}).waitFor();
 // Arm the response listener before opening the work screen or enabling the
 // line. The browser permission alone is not proof of server acceptance.
 const gpsReceipt=m.waitForResponse(async response=>{
@@ -283,10 +285,11 @@ await m.getByRole('alertdialog').getByRole('button', { name: /Беру за/ }).
 await m.getByRole('alertdialog').waitFor({ state: 'detached' });
 
 // Клиент видит отклик и выбирает
-await k.getByRole('button', { name: /Выбрать за/ }).waitFor({ timeout: 15000 });
+await k.getByRole('button', { name: 'Посмотреть условия' }).waitFor({ timeout: 15000 });
 await k.waitForTimeout(600);
 await shot(k, '06b-client-offers');
-await k.getByRole('button', { name: /Выбрать за/ }).click();
+await k.getByRole('button', { name: 'Посмотреть условия' }).click();
+await k.getByRole('dialog',{name:'Условия отклика'}).getByRole('button',{name:'Подтвердить выбор'}).click();
 await m.waitForURL(/order\//, { timeout: 10000 });
 const acceptedOrderPath=new URL(m.url()).hash;
 await k.getByText('Иван').first().waitFor({ timeout: 10000 });
@@ -322,7 +325,9 @@ await m.locator('.card:has-text("Закрыть выезд") input[inputmode=num
 await m.locator('input[placeholder^="Что сделали"]').fill('Зачистил массу, заменил клемму');
 await shot(m, '08-master-close');
 await m.getByRole('button', { name: 'Отправить клиенту' }).click();
-await k.getByText(/К оплате:/).waitFor({ timeout: 10000 });
+await k.getByText(/Предложено к согласованию:/).waitFor({ timeout: 10000 });
+// A proposal is not a confirmed amount or proof of payment.
+if(await k.getByText(/К оплате:/).count())throw Error('Unconfirmed proposal presented as payable');
 await shot(k, '09-client-confirm');
 await k.getByRole('button', { name: /Подтверждаю/ }).click();
 await k.getByText('Как отработал мастер?').waitFor({ timeout: 10000 });
