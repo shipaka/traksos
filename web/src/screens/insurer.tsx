@@ -1,6 +1,6 @@
 // Кабинет партнёра-страховщика: только назначенные администратором страховые заявки.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, patch, fmtTime, onEvent } from '../api.ts';
+import { get, patch, fmtTime, onEvent, ApiError } from '../api.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
 import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
@@ -200,6 +200,10 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const requests=usePartnerResource<ServiceQueuePage<any>>(queueUrl,
     accessScope+':requests:'+queueUrl,!inspectionOnly&&canInsure&&currentDraft,true);
   const [actionError,setActionError]=useState('');
+  const [inspectionFence,setInspectionFence]=useState<string|null>(null);
+  const inspectionFocus=useRef(false),inspectionResultHeading=useRef<HTMLElement>(null);
+  useEffect(()=>{setInspectionFence(null);inspectionFocus.current=false;},[detailScope]);
+  useEffect(()=>{if(inspectionFocus.current&&detail.data&&detail.data.status!=='sent_to_partner'){inspectionFocus.current=false;inspectionResultHeading.current?.focus();}},[detail.data]);
   useEffect(()=>{
     // This may be the same mounted component with a different login or a
     // switched insurer/inspection workspace. Reset all case-specific input.
@@ -238,7 +242,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     }else setActionError('Изменение заявки не подтверждено. Обновите очередь перед повторной отправкой.');
   }
   async function decideInspection(id:string,status:'completed'|'rejected') {
-    if(!canInspect||!currentInspectionDraft)return;
+    if(!canInspect||!currentInspectionDraft||inspectionFence===id||busy)return;
     const startedAs=detailScope;
     const note=(currentInspectionDraft?(inspectionNotes[id]??''):'').trim();
     if(status==='rejected'&&!note){setActionError('Укажите причину отказа.');return;}
@@ -246,14 +250,17 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       setActionError('Укажите фактический результат осмотра (не менее 5 символов).');return;
     }
     setActionError('');
-    const result=await run(()=>patch('/api/insurer/inspections/'+id,{status,note:note||undefined}),
+    let rejected=false;
+    const result=await run(async()=>{try{return await patch('/api/insurer/inspections/'+id,{status,note:note||undefined});}catch(e){rejected=e instanceof ApiError&&e.status===409;throw e;}},
       status==='completed'?'Техосмотр отмечен выполненным':'Заявка отклонена');
     if(detailScopeRef.current!==startedAs)return;
     if(result){
+      inspectionFocus.current=!!inspectionId;
       setCheckedSteps(old=>Object.fromEntries(Object.entries(old).filter(([key])=>!key.startsWith(id+':'))));
       setInspectionNotes(old=>{const values={...old};delete values[id];return values;});
       inspections.reload();detail.reload();
-    }else setActionError('Решение по техосмотру не подтверждено. Обновите очередь перед повторной отправкой.');
+    }else if(inspectionId===id){setInspectionFence(id);inspectionFocus.current=true;detail.reload();setActionError(rejected?'Сервер отклонил решение. Перечитываем точный осмотр.':'Результат не подтверждён. Перечитываем точный осмотр.');}
+    else{setActionError('Решение не подтверждено. Обновите очередь.');inspections.reload();}
   }
   const queue=readQueueForPath<any>(requests.data,queueUrl);
   const rows=queue?.items;
@@ -293,11 +300,13 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         {item.comment&&<p>{item.comment}</p>}
       </section>
       <div className="and20-inspection-stages" aria-label="Ход техосмотра">
-        {['Получено','Назначено','Осмотр','Завершено'].map((step,index)=>
-          <span key={step} className={item.status==='completed'?'passed':index===1?'current':''}>{step}</span>)}
+        {['Получено','Назначено','Результат зафиксирован'].map((step,index)=>
+          <span key={step} className={item.status==='completed'?'passed':index===0?'passed':index===1&&canRecord?'current':''}>{step}</span>)}
       </div>
       {canRecord ? <section className="card and20-inspection-checks">
         <h2>Этапы работы</h2>
+        {hasInspectionDraft&&<p role="status">Осмотр: введённые отметки относятся только к несохранённому черновику.</p>}
+        {inspectionFence===inspectionId&&<div role="alert">Перед повтором проверьте актуальную карточку. <button type="button" className="btn ghost small" disabled={detail.loading||busy} onClick={()=>detail.reload()}>Повторить чтение</button>{!detail.loading&&canRecord&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(window.confirm('Сервер всё ещё показывает назначенный осмотр. Проверили черновик и хотите разблокировать отправку?'))setInspectionFence(null);}}>Разблокировать после сверки</button>}</div>}
         {hasInspectionDraft&&<p className="note" role="status">Черновик ещё не сохранён. При уходе со страницы введённые данные могут быть потеряны.</p>}
         <p className="note">Отметьте только реально выполненные действия. TrakSOS не выдаёт диагностическую карту.</p>
         {([
@@ -315,13 +324,13 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             onChange={e=>setInspectionNotes(old=>({...old,[inspectionId]:e.target.value}))}/>
         </label>
         {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
-        <button type="button" className="btn" disabled={busy||!verified||note.length<5}
+        <button type="button" className="btn" disabled={busy||inspectionFence===inspectionId||!verified||note.length<5}
           onClick={()=>decideInspection(inspectionId,'completed')}>Внести результат техосмотра</button>
-        <button type="button" className="btn ghost" disabled={busy||note.length<5}
+        <button type="button" className="btn ghost" disabled={busy||inspectionFence===inspectionId||note.length<5}
           onClick={()=>decideInspection(inspectionId,'rejected')}>Отказать с указанием причины</button>
         <p className="note">Завершение заявки в TrakSOS не означает выдачу диагностической карты. Её оформляют отдельно в уполномоченной системе.</p>
       </section> : <section className="card">
-        <strong>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
+        <strong ref={inspectionResultHeading} tabIndex={-1}>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
         {item.status==='completed'&&<p className="note">Официальная диагностическая карта оформляется отдельно уполномоченным оператором. Этот результат не является картой.</p>}
         {item.staff_note&&<p>{item.staff_note}</p>}
       </section>}

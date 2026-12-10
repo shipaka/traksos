@@ -38,7 +38,7 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
     setFocus(false);setValue('');setActiveIndex(0);
     location.hash='#'+(authenticated?section.to:section.guest);
   };
-  return <div className="track-site-search">
+  return <div className="track-site-search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setFocus(false);}} onKeyDown={e=>{if(e.key==='Escape'&&expanded){e.preventDefault();e.stopPropagation();setFocus(false);e.currentTarget.querySelector<HTMLInputElement>('input')?.focus();}}}>
     <label className="track-site-search-wrap">
       <span className="track-site-search-icon" aria-hidden="true">⌕</span>
       <input type="search" role="combobox" value={value} autoComplete="off"
@@ -51,7 +51,7 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
         onChange={e=>{setValue(e.target.value);setActiveIndex(0);setFocus(true);}}
         onKeyDown={e=>{
           if(e.key==='Escape'){
-            if(expanded){e.preventDefault();setFocus(false);}
+            if(expanded){e.preventDefault();e.stopPropagation();setFocus(false);}
             else {(e.currentTarget as HTMLInputElement).blur();}
           }
           if((e.key==='ArrowDown'||e.key==='ArrowUp')&&found.length){

@@ -445,7 +445,7 @@ try {
       const search=list.getByRole('searchbox',{name:'Поиск по названию'});
       await search.waitFor();
       await search.fill('несуществующая');
-      await list.getByText('СТО с таким названием не найдены.').waitFor();
+      await list.getByText('СТО по выбранному названию и области не найдены.',{exact:true}).waitFor();
       await search.fill('Западная-тестовая');
       await list.getByText('Найдено: 1',{exact:true}).waitFor();
       await page.keyboard.press('Escape');
@@ -466,6 +466,15 @@ try {
       await list.waitFor();
       check(await search.inputValue()==='Западная-тестовая','Partner search lost after card close');
       await page.waitForFunction(()=>document.activeElement?.getAttribute('data-partner-list-id')==='map-west-fixture');
+      await search.fill('');
+      await list.getByText('Найдено: 2',{exact:true}).waitFor();
+      const visibleOnly=list.getByRole('checkbox',{name:'Только в видимой области карты'});
+      await visibleOnly.check();
+      await list.getByText('Найдено: 1',{exact:true}).waitFor();
+      check(await list.getByRole('button',{name:'Западная тестовая СТО',exact:true}).isVisible(),'Visible-area filter hid the centered partner');
+      check(await list.getByRole('button',{name:'Тестовая станция',exact:true}).count()===0,'Visible-area filter retained the distant partner');
+      await visibleOnly.uncheck();
+      await list.getByText('Найдено: 2',{exact:true}).waitFor();
       await page.keyboard.press('Escape');
       await list.waitFor({state:'detached'});
       await dialog.getByRole('button',{name:'Показать Россию'}).tap();

@@ -615,6 +615,13 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
   }, [openGuestGroup]);
+  useEffect(()=>{
+    if(!mobileCatalogOpen)return;
+    const outside=(event:PointerEvent)=>{if(!(event.target as Element|null)?.closest?.('.guest-mobile-catalog'))setMobileCatalogOpen(false);};
+    const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();setMobileCatalogOpen(false);document.querySelector<HTMLElement>('.guest-mobile-catalog summary')?.focus();}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+    return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+  },[mobileCatalogOpen]);
   // Guest demo is deliberately isolated from the public registration shell.
   // This preserves the one-time PIN flow and never grants an admin session.
   const isOperatorDemo = !me && (route[0] === 'preview' ||
@@ -1001,9 +1008,9 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           remain below and are intentionally unchanged. */}
       {/* On Android the primary menu must remain reachable from every inner page. */}
       {mobileTabs.length > 0 && (
-        <nav className="tabbar">
+        <nav className="tabbar" aria-label="Основная навигация кабинета">
           {mobileTabs.map(([href, ic, name]) => (
-            <a key={href} href={shellHref(href)} className={`${activeMobileTabHref === href ? 'on' : ''} ${href === '/sos' ? 'sosTab' : ''}`}>
+            <a key={href} href={shellHref(href)} aria-current={activeMobileTabHref===href?'page':undefined} className={`${activeMobileTabHref === href ? 'on' : ''} ${href === '/sos' ? 'sosTab' : ''}`}>
               {href === '/sos' ? <><span className="ic"><NavGlyph glyph="✚" /></span>{name}</> : <><span className="ic"><NavGlyph glyph={ic} /></span>{name}</>}
             </a>
           ))}

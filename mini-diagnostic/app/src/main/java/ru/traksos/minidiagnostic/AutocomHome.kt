@@ -1103,6 +1103,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.HISTORY){
         Text("История",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Моя техника и отчёты")}
         Card(Modifier.fillMaxWidth()){
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Text("Журнал диагностики",fontWeight=FontWeight.Bold)
@@ -1116,8 +1117,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(journalMessage.isNotBlank())Text(journalMessage)
             }
         }
-        MiniJournalStatistics(journal,journalCount,ownedLink.generation,ownedLink.phase)
-        OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Моя техника и отчёты")}
         Text("Записи параметров",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         MiniParameterHistory()
@@ -1125,6 +1124,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Text(if(technicalHistory)"Скрыть технические данные" else "Дополнительные технические данные")
         }
         if(technicalHistory){
+        MiniJournalStatistics(journal,journalCount,ownedLink.generation,ownedLink.phase)
         // The Autocom journal belongs to this phone, not to the currently selected adapter.
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {

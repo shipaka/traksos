@@ -8,6 +8,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
@@ -18,6 +20,24 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun MiniVehicleTiles(selected:VehicleKind,enabled:Boolean,onSelect:(VehicleKind)->Unit){
+    val shortWindow=LocalConfiguration.current.screenHeightDp/LocalDensity.current.fontScale.coerceAtLeast(1f)<720f
+    if(shortWindow){
+        VehicleKind.entries.forEach{kind->
+            val chosen=kind==selected
+            OutlinedCard(onClick={onSelect(kind)},enabled=enabled,modifier=Modifier.fillMaxWidth(),
+                border=androidx.compose.foundation.BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
+                Row(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(horizontal=10.dp,vertical=6.dp),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                    MiniTileScene(if(kind==VehicleKind.TRUCK)"TRUCK" else "TRAILER",Modifier.size(44.dp))
+                    Column(Modifier.weight(1f)){
+                        Text(kind.title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold)
+                        Text(if(chosen)"Выбрано" else "Выбрать",style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+        return
+    }
     VehicleKind.entries.chunked(miniAdaptiveColumns()).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{kind->

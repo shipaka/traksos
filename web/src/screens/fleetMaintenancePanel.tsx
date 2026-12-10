@@ -137,6 +137,7 @@ function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
 function ReminderEditor({days,input,setInput,onSave}:{days:number[];input:string;setInput:(v:string)=>void;onSave:(body:unknown)=>void}){
   const preview=reminderPreview(input);
   const unchanged=!!preview.days&&JSON.stringify(preview.days)===JSON.stringify(days);
+  const presetDays=preview.days??(/,\s*$/.test(input)?reminderPreview(input.replace(/,\s*$/,'')).days:null);
   const format=(values:number[])=>values.length?values.map(n=>n===0?'в день срока':'за '+n+' дн.').join(', '):'Напоминания выключены';
   return <form className="stack" onSubmit={e=>{
     e.preventDefault();
@@ -148,7 +149,8 @@ function ReminderEditor({days,input,setInput,onSave}:{days:number[];input:string
       <input className="field" value={input} aria-invalid={!!preview.error} aria-describedby="fleet-reminder-hint" onChange={e=>setInput(e.target.value)}/>
     </Field>
     <span id="fleet-reminder-hint" className={preview.error?'err':'note'}>{preview.error||'До 12 целых чисел, каждое от 0 до 366.'}</span>
-    <div className="row" style={{flexWrap:'wrap'}}>{[14,7,0].map(n=><button type="button" key={n} className="btn ghost small" disabled={!preview.days||preview.days.includes(n)||preview.days.length>=12} onClick={()=>setInput([...preview.days!,n].sort((a,b)=>b-a).join(', '))}>{n===0?'В день срока':'За '+n+' дней'}</button>)}</div>
+    <div className="row" style={{flexWrap:'wrap'}}>{[14,7,0].map(n=><button type="button" key={n} className="btn ghost small" disabled={!presetDays||presetDays.includes(n)||presetDays.length>=12} onClick={()=>setInput([...presetDays!,n].sort((a,b)=>b-a).join(', '))}>{n===0?'В день срока':'За '+n+' дней'}</button>)}</div>
+    {!preview.days&&presetDays&&<p className="note">Уберите последнюю запятую или выберите интервал, чтобы исправить разделитель.</p>}
     {preview.days&&<p className="note" role="status">Будет сохранено: {format(preview.days)}. Повторы объединяются, интервалы сортируются.</p>}
     {!unchanged&&<button type="button" className="btn ghost small" onClick={()=>setInput(days.join(', '))}>Отменить изменение</button>}
     <button className="btn ghost small" type="submit" disabled={unchanged||!preview.days}>Сохранить настройки</button>
@@ -163,12 +165,16 @@ export function FleetMaintenanceReminderPanel(){
 function ScopedMaintenanceReminders(){
   const state=useOwnerResource('/api/fleet/maintenance-reminders',decodeReminderDays,reminderReceiptMatches);
   const [draft,setDraft]=useState<string|null>(null);
+  const heading=useRef<HTMLElement>(null),focusSave=useRef(false);
+  const dirty=draft!==null;
+  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
+  useEffect(()=>{if(!state.busy&&focusSave.current){focusSave.current=false;heading.current?.focus();}},[state.busy]);
   useEffect(()=>{if(state.sessionEnded){setDraft(null);return;}if(state.data)setDraft(old=>old!==null&&JSON.stringify(reminderPreview(old).days)===JSON.stringify(state.data)?null:old);},[state.data,state.sessionEnded]);
   return <div className="card stack">
-    <b>Настройка сроков напоминаний</b>
+    <b ref={heading} tabIndex={-1}>Настройка сроков напоминаний</b>
     <p className="note">Сохраняются выбранные интервалы для ТО и техосмотра. Доставка уведомлений требует работающего фонового сервиса; сохранение настройки её не подтверждает.</p>
     {state.message&&<p role="status">{state.message}</p>}
-    {state.busy?<span role="status">Обновление данных…</span>:state.data?<ReminderEditor days={state.data} input={draft??state.data.join(', ')} setInput={setDraft} onSave={state.save}/>
+    {state.busy?<span role="status">Обновление данных…</span>:state.data?<ReminderEditor days={state.data} input={draft??state.data.join(', ')} setInput={setDraft} onSave={body=>{focusSave.current=true;state.save(body);}}/>
       :!state.sessionEnded&&<button type="button" className="btn ghost small" onClick={state.reload}>Обновить данные</button>}
   </div>;
 }

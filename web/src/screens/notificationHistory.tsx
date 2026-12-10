@@ -35,6 +35,8 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const [readError,setReadError]=useState('');
   const [markingAll,setMarkingAll]=useState(false);
   const [openingId,setOpeningId]=useState<number|null>(null);
+  const restoreNotice=useRef<number|null>(null),heading=useRef<HTMLHeadingElement>(null),pageFocus=useRef(pageNumber>1);
+  useEffect(()=>{if(loading||!data||openingId!==null)return;if(pageFocus.current){pageFocus.current=false;heading.current?.focus();}else if(restoreNotice.current!==null){const id=restoreNotice.current;restoreNotice.current=null;(document.getElementById('notice-'+id)??heading.current)?.focus();}},[loading,data,openingId]);
   const reload=async(eventRefresh=false):Promise<void>=>{
     if(!alive.current)return;
     // Business-event bursts need one trailing read, not a series of
@@ -109,9 +111,9 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
         // delivery ID; resolve against the existing courier-scoped read.
         try{
           const explicit=n.data.courierDeliveryId;
-          const jobs=explicit?[await get('/api/courier/jobs/'+encodeURIComponent(explicit))]:await get<{id:string;shopOrderId:string}[]>('/api/courier/jobs');
+          const jobs=explicit?[await get('/api/courier/jobs/'+encodeURIComponent(explicit))]:[await get('/api/courier/shop-order/'+encodeURIComponent(n.data.shopOrderId))];
           if(!alive.current)return;
-          const job=jobs.find(j=>j.shopOrderId===n.data?.shopOrderId&&typeof j.id==='string'&&j.id);
+          const job=jobs.find(j=>(!explicit||j.shopOrderId===n.data?.shopOrderId)&&typeof j.id==='string'&&j.id);
           if(job)go('courier/jobs/'+encodeURIComponent(job.id));
           else setReadError('Доставка не найдена в доступном списке. Откройте «Мои доставки» и проверьте историю.');
         }catch{if(alive.current)setReadError('Не удалось открыть доставку. Возможно, назначение изменилось или нет связи. Проверьте «Мои доставки».');}
@@ -122,6 +124,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       else if(n.kind==='verification')go('work/docs');
       else if(n.kind==='balance')go('work');
       else if(n.kind==='pricing')go('profile');
+      else restoreNotice.current=n.id;
     }finally{
       readLock.current=false;
       if(alive.current)setOpeningId(null);
@@ -144,7 +147,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   };
   return <main>
     <Back to=""/>
-    <div className="between notifications-header"><h1>Уведомления</h1>
+    <div className="between notifications-header"><h1 ref={heading} tabIndex={-1}>Уведомления{pageNumber>1?' · страница '+pageNumber:''}</h1>
       <button type="button" className="btn ghost small" disabled={busy||!!error||!data?.unread}
         onClick={()=>void markAll()}>Прочитать все</button>
     </div>
@@ -154,7 +157,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       <Loading error={error}/>
       {error&&<button type="button" className="btn ghost small" onClick={()=>void reload()}>Повторить загрузку уведомлений</button>}
     </div>:!data.items.length?<div className="empty">Пока ничего</div>:<div className="rows">
-      {data.items.map(n=><button type="button" key={n.id} className="list-item"
+      {data.items.map(n=><button type="button" key={n.id} id={'notice-'+n.id} className="list-item"
         aria-label={'Уведомление: '+(n.title??'TrakSOS')+'. '+(n.read_at?'Прочитано':'Не прочитано')}
         disabled={busy} style={{width:'100%',background:n.read_at?'transparent':'var(--accent-soft)',border:0,textAlign:'left',color:'inherit'}}
         onClick={()=>void open(n)}>
