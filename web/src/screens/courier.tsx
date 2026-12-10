@@ -199,16 +199,19 @@ function CourierDeliveryForJob({id}:{id:string}){
   const [stale,setStale]=useState(()=>!navigator.onLine);
   const staleRef=useRef(!navigator.onLine);
   const [refreshing,setRefreshing]=useState(false);
-  const refreshLock=useRef(false);
-  const refresh=async()=>{
-    if(refreshLock.current)return;
+  const refreshLock=useRef(false),refreshQueued=useRef(false),alive=useRef(true);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;refreshQueued.current=false;};},[]);
+  const refresh=async(background=false)=>{
+    if(!alive.current)return;
+    if(refreshLock.current){if(background)refreshQueued.current=true;return;}
     refreshLock.current=true;setRefreshing(true);
-    try{await d.reload();}finally{refreshLock.current=false;setRefreshing(false);}
+    try{do{refreshQueued.current=false;await d.reload();}while(alive.current&&refreshQueued.current);}
+    finally{refreshLock.current=false;if(alive.current)setRefreshing(false);}
   };
-  useEffect(()=>onEvent(e=>{if(e.type==='shop'||e.type==='connection_restored')void refresh();}),[d.reload]);
+  useEffect(()=>onEvent(e=>{if(e.type==='shop'||e.type==='connection_restored')void refresh(true);}),[d.reload]);
   useEffect(()=>{
     const offline=()=>{staleRef.current=true;setStale(true);};
-    const online=()=>{if(staleRef.current)void refresh();};
+    const online=()=>{if(staleRef.current)void refresh(true);};
     const connection=(e:Event)=>{if((e as CustomEvent).detail?.online===false)offline();else if(navigator.onLine)online();};
     window.addEventListener('offline',offline);window.addEventListener('online',online);
     window.addEventListener('traksos-connection',connection);
@@ -222,7 +225,7 @@ function CourierDeliveryForJob({id}:{id:string}){
     if(!job||stale||refreshing)return;
     const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/stage',{status}),
       'Этап доставки обновлён');
-    if(result)await refresh();
+    if(result)await refresh(true);
   };
   return <main className="courier-android courier-detail" aria-label="Карточка курьерской доставки">
     <a className="courier-back" href="#/courier/jobs">← К моим доставкам</a>
@@ -247,7 +250,7 @@ function CourierDeliveryForJob({id}:{id:string}){
             if(stale||refreshing)return;
             const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
               'Код проверен — ожидаем подтверждение получателя');
-            setCode('');if(result)await refresh();
+            setCode('');if(result)await refresh(true);
           }}>Проверить код вручения</button>
         <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>
       </section>}

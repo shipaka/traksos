@@ -40,7 +40,8 @@ function WarrantyOrderSession({orderId,repair}:{orderId:string;repair:boolean}){
   useDraftWarning(dirty);
   useLayoutEffect(()=>{
     if(info.error){focused.current=null;setDefect('');setEvidence('');setRemedy('assessment');setOpen(false);return;}
-    if(!info.data||info.data.claim||!info.data.canFile)return;
+    if(!info.data)return;
+    if(info.data.claim||!info.data.canFile){focused.current=null;setDefect('');setEvidence('');setRemedy('assessment');setOpen(false);return;}
     if(focusIntent.current){focusIntent.current=false;if(open)description.current?.focus();else openButton.current?.focus();return;}
     if(open&&document.activeElement===document.body){const target=focused.current==='description'?description.current:focused.current==='evidence'?evidenceField.current:focused.current==='remedy'?remedyField.current:null;target?.focus({preventScroll:true});}
   },[open,info.data,info.error]);
@@ -87,7 +88,7 @@ export function WarrantyClaimPage({id}:{id:string}){
 function WarrantyClaimSession({id}:{id:string}){
   const {me,mode}=useMe();
   const url='/api/warranty-claims/'+encodeURIComponent(id);
-  const info=usePrivateRead<Claim>(()=>get(url),'warranty-claim:'+me?.id+':'+id,e=>e.type==='connection_restored'||e.claimId===id);
+  const info=usePrivateRead<Claim>(()=>get(url),'warranty-claim:'+me?.id+':'+id,e=>e.type==='connection_restored'||(e.type==='warranty'&&e.claimId===id));
   const {busy,run}=useAction();
   const [drafts,setDrafts]=useState<Partial<Record<WarrantyAction,string>>>({}),[position,setPosition]=useState('needs_evidence');
   const [pending,setPending]=useState<Pending|null>(null),[receipt,setReceipt]=useState('');

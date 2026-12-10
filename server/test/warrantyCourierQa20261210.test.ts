@@ -21,6 +21,7 @@ test('warranty approval requires matching claim owner, current decision and zero
   const claim={id:'c',orderId:'o',clientId:'u',status:'decision_recorded',decision:'repair_by_alternative'};
   const job={claimId:'c',sourceOrderId:'o',clientId:'u',status:'offered',clientChargeKopecks:0,fundingSource:'platform'};
   assert.equal(remedyClientAction(job,claim,'u'),'approve');
+  assert.equal(remedyClientAction({...job,fundingSource:'performer_in_kind'},{...claim,decision:'repair_by_original'},'u'),'approve');
   assert.equal(remedyClientAction({...job,clientApprovedAt:'now'},claim,'u'),null);
   assert.equal(remedyClientAction({...job,status:'reported_done'},claim,'u'),'confirm');
   assert.equal(remedyClientAction(job,{...claim,status:'appealed'},'u'),null);
