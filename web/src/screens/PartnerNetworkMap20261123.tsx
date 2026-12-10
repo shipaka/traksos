@@ -64,6 +64,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const [view,setView]=useState<View>({lat:60,lng:93,zoom:3});
   const [size,setSize]=useState({width:850,height:490});
   const [points,setPoints]=useState<PartnerPoint[]>([]);
+  const [partial,setPartial]=useState(false);
   const [state,setState]=useState<'loading'|'ready'|'error'>('loading');
   // Expose an explicit retry after a transient API failure; no fake pins.
   const [retryCount,setRetryCount]=useState(0);
@@ -185,11 +186,13 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           const data=await res.json();
           if(data?.source!=='verified_stationary_opt_in' || !Array.isArray(data?.points))
             throw Error('public map contract mismatch');
-          const safe:PartnerPoint[]=data.points.filter((p:any)=>
-            p.kind==='service'&&typeof p.name==='string'&&
+          const valid:PartnerPoint[]=data.points.filter((p:any)=>
+            p&&p.kind==='service'&&typeof p.name==='string'&&
             typeof p.id==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
             Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0));
+          const safe=[...new Map(valid.map(p=>[p.id,p])).values()];
           if(controller.signal.aborted)return;
+          setPartial(valid.length!==data.points.length);
           setPoints(safe);
           // Keep React state identity when verified data did not change.
           // Replacing the selected object on every focus/interval refresh
@@ -220,6 +223,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
           selectedFromList.current=null;
           setState('error');
+          setPartial(false);
           setPoints([]);
           setSelected(null);
           setExpandedCluster(null);
@@ -287,11 +291,11 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       aria-modal="true" aria-labelledby="tr-network-title">
       <header className="tr-network-heading">
         <div><b id="tr-network-title">Карта партнёров TrakSOS</b>
-          <small>Только подтвердившие адрес СТО, добровольно разрешившие публикацию</small></div>
+          <small>Только подтвердившие адрес СТО, добровольно разрешившие публикацию</small><small id="tr-network-controls">Стрелки перемещают карту, кнопки меняют масштаб. Escape закрывает открытый слой.</small>{partial&&<small role="status">Часть данных партнёров недоступна. Показаны корректные записи.</small>}</div>
         <button type="button" className="tr-network-close" ref={closeRef} onClick={onClose}
           aria-label="Закрыть карту">✕ <span>Закрыть</span></button>
       </header>
-      <div className="tr-network-viewport" ref={surface} aria-label="Интерактивная карта подтверждённых партнёров"
+      <div className="tr-network-viewport" ref={surface} aria-label="Интерактивная карта подтверждённых партнёров" aria-describedby="tr-network-controls"
         onPointerDown={event=>{
           // Capturing a pointer for panning must never steal a click from
           // the verified partner's login link, zoom buttons or detail panels.

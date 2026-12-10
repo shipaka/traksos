@@ -493,7 +493,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           role: intent === 'join' ? role : undefined,
           accountType: intent === 'join' ? partnerAccountType : intent === 'register' || intent === 'help' ? customerType : undefined,
           purpose: intent === 'reset' || intent === 'activate' ? 'reset' : 'register', password,
-          ref: (() => { try { return localStorage.getItem('traksos.ref') ?? undefined; } catch { return undefined; } })(), device: navigator.userAgent.slice(0, 200), acceptOffers: agree });
+          ref: (() => { try { const value=localStorage.getItem('traksos.ref');if(value&&value.length<=32&&value.trim())return value;localStorage.removeItem('traksos.ref');return undefined; } catch { return undefined; } })(), device: navigator.userAgent.slice(0, 200), acceptOffers: agree });
       } catch (e) {
         if (generation !== authGeneration.current) return null;
         // Заблокирован — показываем форму обжалования, номер уже подтверждён кодом
