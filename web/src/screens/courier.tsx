@@ -59,6 +59,8 @@ function CourierStatusSwitch(){
   const p=useLoad<{online:boolean}>(()=>get('/api/courier/presence'),[],e=>e.type==='courier_presence_changed'||e.type==='connection_restored');
   const {busy,run}=useAction();
   const [retrying,setRetrying]=useState(false);
+  const [reconciling,setReconciling]=useState(false);
+  const writeLock=useRef(false);
   // A failed presence GET must not impersonate "offline" indefinitely.
   // Let the courier recover without leaving the workspace.
   if(p.error)return <span className="courier-presence-error" role="alert">
@@ -70,14 +72,19 @@ function CourierStatusSwitch(){
   </span>;
   return <button type="button" role="switch" className={'courier-switch'+(p.data?.online?' is-on':'')}
     aria-label="Доступность курьера для новых доставок"
-    aria-checked={!!p.data?.online} disabled={busy||!p.data}
+    aria-checked={!!p.data?.online} disabled={busy||reconciling||!p.data}
     onClick={async()=>{
-      const result=await run(()=>put('/api/courier/presence',{online:!p.data?.online}),
-        p.data?.online?'Вы не на линии':'Вы на линии');
-      if(result)p.reload();
+      if(writeLock.current||!p.data||p.error)return;
+      writeLock.current=true;setReconciling(true);
+      try{
+        await run(()=>put('/api/courier/presence',{online:!p.data?.online}),
+          p.data.online?'Вы не на линии':'Вы на линии');
+        // Even a lost PUT response may have changed the server state.
+        await p.reload();
+      }finally{writeLock.current=false;setReconciling(false);}
     }}>
     <span aria-hidden="true" className="courier-presence-dot"/>
-    {p.data?(p.data.online?'На линии':'Не на линии'):'Проверяем статус…'} <span aria-hidden="true" className="courier-switch-track"/>
+    {reconciling?'Сверяем статус…':p.data?(p.data.online?'На линии':'Не на линии'):'Проверяем статус…'} <span aria-hidden="true" className="courier-switch-track"/>
   </button>;
 }
 function CourierJobLink({job,focus=false}:{job:CourierJob;focus?:boolean}){
@@ -103,7 +110,7 @@ function CourierQueue(){
   const [page,setPage]=useState(1);
   const [draft,setDraft]=useState('');
   const [number,setNumber]=useState('');
-  const select=(next:QueueView)=>{setView(next);setPage(1);};
+  const select=(next:QueueView)=>{setView(next);setNumber(draft);setPage(1);};
   return <main className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
     <div className="courier-role"><b>Курьер TrakSOS</b><CourierStatusSwitch/></div>
     <h1>Мои доставки</h1>
@@ -117,6 +124,7 @@ function CourierQueue(){
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
         {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
     </form>
+    {draft!==number&&<p className="note" role="status">Поиск изменён; сейчас показан {number?'номер '+number:'весь список'}. Нажмите «Найти» или выберите раздел.</p>}
     <CourierQueuePage key={view+':'+page+':'+number} view={view} page={page} number={number} move={setPage}/>
   </main>;
 }
@@ -148,7 +156,7 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
 
   const tasks=useCourierQueueRead<CourierJob>('active',1,'');
   // A failed refresh must not present previous delivery addresses as current.
-  const list=tasks.data?.items??[];
+  const list=tasks.error?[]:tasks.data?.items??[];
   const active=list.filter(j=>CURRENT.has(j.status));
   const current=active[0];
   const packages=tasks.data?.totalUnits??null;
@@ -159,9 +167,10 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
     {section==='chat'?<>
       <p className="courier-muted">Сообщения с получателем пока не подключены. Вопросы по доставке решает поддержка TrakSOS — без раскрытия личных телефонов.</p>
       <a href="#/support" className="courier-primary">Открыть обращения в поддержку</a>
+      {tasks.error?<section className="courier-trip" role="alert">Не удалось загрузить доставки <button type="button" className="courier-primary" onClick={tasks.reload}>Повторить</button></section>:!tasks.data?<p role="status">Загружаем доставки…</p>:active.length===0?<p>Назначенных доставок нет.</p>:null}
       {active.map(j=><a className="courier-list-row" href={'#/courier/jobs/'+encodeURIComponent(j.id)} key={j.id}>
         Доставка №{j.orderNumber} · {STATUS[j.status]} <span aria-hidden="true">›</span></a>)}
-      {(activeCount??0)>active.length&&<a href="#/courier/jobs" className="courier-list-row">Все активные доставки · {activeCount}</a>}
+      {!tasks.error&&tasks.data&&(activeCount??0)>active.length&&<a href="#/courier/jobs" className="courier-list-row">Все активные доставки · {activeCount}</a>}
     </>:<>
       {section==='home'&&<div className="courier-overview">
         <a href="#/courier/jobs"><small>Мои доставки</small><strong>{activeCount??'—'}</strong></a>
@@ -218,9 +227,12 @@ function CourierDeliveryForJob({id}:{id:string}){
   const nav=job&&!stale&&!refreshing&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
   const advance=async(status:CourierStatus)=>{
     if(!job||stale||refreshing)return;
-    const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/stage',{status}),
+    await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/stage',{status}),
       'Этап доставки обновлён');
-    if(result)d.reload();
+    // A transport failure is not proof that the stage was not saved.
+    // Fence further writes until a fresh GET succeeds; never auto-repeat POST.
+    staleRef.current=true;setStale(true);
+    await refresh();
   };
   return <main className="courier-android courier-detail" aria-label="Карточка курьерской доставки">
     <a className="courier-back" href="#/courier/jobs">← К моим доставкам</a>
