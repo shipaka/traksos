@@ -1,9 +1,9 @@
 /* Android workspaces approved 19.11.2026. Only real API-backed values. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
-import { get, post, rub } from '../api.ts';
+import { get, getToken, post, rub } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
-import { useLoad, useAction } from '../ui.tsx';
+import { useLoad } from '../ui.tsx';
 import { OfferForm } from './search.tsx';
 import { insurancePresentation } from '../insurancePresentation.ts';
 
@@ -75,7 +75,7 @@ function MobileTimeline({ order }: { order: any }) {
           ? <NavGlyph glyph="check" />
           : index === 2 ? <NavGlyph glyph="truck" /> : index === 3 ? <NavGlyph glyph="pin" />
           : index === 4 ? <NavGlyph glyph="check" /> : index + 1}</span>
-        <small>{title}</small>
+        <small>{status==='awaiting_confirmation'&&index===3?'На месте · согласование суммы':title}</small>
         {moment && <time dateTime={new Date(recorded[index]).toISOString()}>{moment}</time>}
       </li>;
     })}
@@ -135,7 +135,7 @@ function orderNavigationHref(order: any):string {
   return '#/order/'+order.id;
 }
 function OrderRoute({order,role}:{order:any;role:'client'|'performer'}) {
-  if(order.service==='consult')return null;
+  if(order.service==='consult'||order.arrived_at||['arrived','working','awaiting_confirmation','completed'].includes(order.status))return null;
   const href=orderNavigationHref(order);
   const external=href.startsWith('https:');
   // Native WebView delegates non-TrakSOS HTTPS URLs via ACTION_VIEW.
@@ -229,6 +229,8 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
         </span>
         <strong>{rub(current.money.total)}</strong>
       </div>}
+    {current?.status==='awaiting_confirmation'&&<a href={'#/order/'+current.id+'/finance'} className="and19-action">Подтвердить сумму или открыть возражение ›</a>}
+    {orders.filter(o=>o.id!==current?.id&&IN_PROGRESS.has(o.status)).map(o=><a key={o.id} href={'#/order/'+o.id} className="and19-row-link"><span>№{o.number} · {SERVICES[o.service]?.name??'Заявка'}</span><span>{STATUS[o.status]?.name??'Открыть'} ›</span></a>)}
     {orders.length > 1 && <a href="#/orders" className="and19-row-link">Все мои заявки <span>{orders.length} ›</span></a>}
     <OwnerPendingOrders orders={pendingOwner} owner={!isDriver} />
     <div className="and19-services" aria-label="Вызвать помощь">
@@ -240,7 +242,7 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
     {insuranceInProgress.length > 0 && <section className="and19-insurance" role="region"
       aria-label="Мои активные страховые заявки">
       <div className="and19-insurance-header"><strong>Активные страховые заявки</strong><a href="#/garage">Все страховки ›</a></div>
-      {insuranceInProgress.slice(0, 3).map(request => {
+      {[...insuranceInProgress].sort((a,b)=>Number(insurancePresentation(b.insurance_stage,b.status).tone==='action')-Number(insurancePresentation(a.insurance_stage,a.status).tone==='action')).slice(0, 3).map(request => {
         const presentation = insurancePresentation(request.insurance_stage, request.status);
         return <a className={'and19-insurance-card tone-' + presentation.tone} key={request.id}
           href={request.insurance_stage ? '#/insurance/request/' + request.id : '#/garage'}>
@@ -273,10 +275,11 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
 }
 
 export function AndroidPerformerWorkspace({ performer, active, auctions, online, busy, balance,
-  reloadAuctions, reloadJobs, todayCount=0, pendingReview=0, reviewOnly=false, accountRating }: {
+  reloadAuctions, reloadJobs, todayCount=0, pendingReview=0, reviewOnly=false, accountRating, jobsError, auctionsError, jobsLoading=false, auctionsLoading=false }: {
   performer: any; active: any[]; auctions: any[]; online: boolean; busy: boolean;
   balance: any; reloadAuctions: () => void;
   reloadJobs?: () => void; todayCount?: number; pendingReview?: number; reviewOnly?:boolean; accountRating?:OwnRating|null;
+  jobsError?:string|null; auctionsError?:string|null; jobsLoading?:boolean; auctionsLoading?:boolean;
 }) {
   const tow = performer.kind === 'tow';
   const [notificationStatus,setNotificationStatus]=useState(()=>native.isApp?native.notificationStatus():'unknown');
@@ -295,7 +298,21 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
     };
   },[online,reviewOnly]);
   const current=active[0];
-  const { busy: stageBusy, run: runStage } = useAction();
+  const [stageBusy,setStageBusy]=useState(false);
+  const [stageUncertain,setStageUncertain]=useState<{id:string;status:string}|null>(null);
+  const [stageNotice,setStageNotice]=useState('');
+  const stageLock=useRef(false);
+  const blockedStage=!!current&&stageUncertain?.id===current.id&&stageUncertain.status===current.status;
+  const checkStage=async(id:string,prior:string,token:ReturnType<typeof getToken>)=>{
+    try{
+      const fresh=await get('/api/orders/'+id);
+      if(getToken()!==token)return;
+      if(!fresh||fresh.id!==id||typeof fresh.status!=='string')throw new Error('Invalid order response');
+      setStageNotice('Сервер подтверждает этап: '+(STATUS[fresh.status]?.name??fresh.status)+'.');
+      if(fresh.status===prior)setStageUncertain(null);
+      reloadJobs?.();
+    }catch{if(getToken()===token)setStageNotice('Не удалось сверить этап. Проверьте его без повторной отправки.');}
+  };
   const stepForStatus: Record<string, {action:'depart'|'arrive'|'start_work';label:string}> = {
     accepted:{action:'depart',label:'Выехал'},
     en_route:{action:'arrive',label:'Я на месте'},
@@ -303,11 +320,13 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
   };
   const nextStep=current ? stepForStatus[current.status] : null;
   const confirmStep=async()=>{
-    if(!current || !nextStep || stageBusy || busy)return;
+    if(!current||!nextStep||stageLock.current||busy||blockedStage||jobsError)return;
     if(!window.confirm('Подтвердить этап «'+nextStep.label+'» по заявке №'+current.number+'?'))return;
-    const changed=await runStage(()=>post('/api/orders/'+current.id+'/step',
-      {action:nextStep.action}), 'Этап заявки обновлён');
-    if(changed)reloadJobs?.();
+    stageLock.current=true;setStageBusy(true);
+    const token=getToken(),id=current.id,prior=current.status;
+    setStageUncertain({id,status:prior});setStageNotice('Сверяем результат с сервером…');
+    try{await post('/api/orders/'+current.id+'/step',{action:nextStep.action});}catch{/* Read server state before permitting another write. */}
+    finally{try{if(getToken()===token)await checkStage(id,prior,token);}finally{stageLock.current=false;setStageBusy(false);}}
   };
   return <div className="and19-workspace and19-performer" aria-label="Android рабочий стол исполнителя">
     <div className="and19-role and19-line">
@@ -326,7 +345,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
       <button type="button" className="btn secondary" onClick={()=>native.openNotificationSettings()}>Настройки уведомлений</button>
     </section>}
     <div className="and19-cover"><h1>Рабочий стол</h1></div>
-    {active.length ? <section className="and19-panel and19-main-order">
+    {jobsError?<section className="and19-panel" role="alert"><strong>Не удалось сверить назначенные заявки</strong><button className="and19-action" onClick={reloadJobs}>Повторить</button></section>:jobsLoading?<MobileLoading label="Проверяем назначенные заявки"/>:active.length ? <section className="and19-panel and19-main-order">
       <div className="and19-order-open">
         <a href={'#/order/'+current.id} className="and19-order-heading-link"
           aria-label={'Открыть заявку №'+current.number}><OrderTitle order={current}/></a>
@@ -346,9 +365,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <OrderFacts order={current} />
         <MobileTimeline order={current}/>
       </div>
+      {stageNotice&&<p role="status">{stageNotice}</p>}
+      {blockedStage&&!stageBusy&&<button type="button" className="btn ghost small" onClick={async()=>{if(stageLock.current)return;stageLock.current=true;setStageBusy(true);try{await checkStage(current.id,current.status,getToken());}finally{stageLock.current=false;setStageBusy(false);}}}>Проверить этап без повтора</button>}
       <div className="and19-stage-actions">
         {nextStep ? <button type="button" className="and19-stage-primary"
-          disabled={stageBusy||busy} onClick={()=>{void confirmStep()}}>
+          disabled={stageBusy||busy||blockedStage} onClick={()=>{void confirmStep()}}>
           <NavGlyph glyph={current.status==='en_route'?'pin':'check'}/>
           {nextStep.label}
         </button> : <a className="and19-stage-primary"
@@ -366,13 +387,13 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
       {active.length>1 && <a className="and19-row-link" href="#/work/jobs">
         Другие активные заявки: {active.length-1} ›</a>}
     </section> : <section className="and19-panel and19-empty">
-      <strong>{online ? 'Ожидаем подходящую заявку' : 'Вы не на линии'}</strong>
+      <strong>{online ? (auctionsError?'Не удалось сверить входящие заявки':auctionsLoading?'Проверяем входящие заявки':'Ожидаем подходящую заявку') : 'Вы не на линии'}</strong>
       <ApprovedEmptyScene kind="shift" />
       <p>{online ? 'При доступных уведомлениях приложение может сообщить о новой заявке, даже когда оно не открыто.' : 'Включите статус «На линии», чтобы получать заявки. При необходимости настройте график.'}</p>
       <a href="#/work/filter" className="and19-link">Настройки заявок ›</a>
     </section>}
     <div className="and19-metrics">
-      <a href="#/work/jobs"><NavGlyph glyph="clipboard"/><span><small>Сегодня</small><strong>{todayCount} заяв.</strong></span></a>
+      <a href="#/work/jobs"><NavGlyph glyph="clipboard"/><span><small>Сегодня</small><strong>{jobsError||jobsLoading?'—':todayCount+' заяв.'}</strong></span></a>
       <a href="#/work/me/level"><NavGlyph glyph="star"/><span><small>Рейтинг</small><strong>{ownRatingLabel(accountRating)}</strong></span></a>
       <a href="#/work/me/money"><NavGlyph glyph="coins"/><span><small>К выплате</small><strong>{balance?.to_pay != null ? rub(balance.to_pay) : '—'}</strong></span></a>
     </div>
@@ -389,7 +410,8 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
           <strong>{Number.isFinite(current.money.payout)?rub(current.money.payout):'—'}</strong></span>
       </a>}
     {pendingReview > 0 && <a className="and19-row-link" href="#/work/jobs">Работы завершены физически, ожидают решения клиента: {pendingReview} ›</a>}
-    {auctions.length > 0 && <section className="and19-auctions">
+    {auctionsError&&<section className="and19-panel" role="alert"><strong>Не удалось проверить входящие заявки</strong><button className="and19-action" onClick={reloadAuctions}>Повторить</button></section>}
+    {!auctionsError&&auctions.length > 0 && <section className="and19-auctions">
       <h2>Новые подходящие заявки ({auctions.length})</h2>
       {auctions.map((a: any) => <div className="and19-panel" key={a.order_id}>
         <strong>{a.is_sos ? 'SOS · ' : ''}{SERVICES[a.service]?.name || 'Заявка'} · {a.brand || 'Грузовой транспорт'}</strong>
@@ -415,7 +437,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
 }
 
 export function AndroidMasterChats() {
-  const l = useLoad<any[]>(() => get('/api/orders?as=performer'), []);
+  const l = useLoad<any[]>(() => get('/api/orders?as=performer'), [], e=>e.type==='order'||e.type==='connection_restored');
   const rows = (l.data || []).filter(o => o && o.id && ['accepted', 'en_route', 'arrived', 'working', 'awaiting_confirmation', 'completed'].includes(o.status));
   return <main className="and19-chats and19-workspace">
     <h1>Чаты по заявкам</h1>

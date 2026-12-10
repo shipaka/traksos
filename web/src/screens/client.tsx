@@ -3,7 +3,7 @@ import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
@@ -183,7 +183,7 @@ function ClientHomeForAccount() {
               <a href="#/garage">Все страховки →</a>
             </div>
             <div className="client-insurance-home-list">
-              {insuranceInProgress.slice(0,3).map(r=>{
+              {[...insuranceInProgress].sort((a,b)=>Number(insurancePresentation(b.insurance_stage,b.status).tone==='action')-Number(insurancePresentation(a.insurance_stage,a.status).tone==='action')).slice(0,3).map(r=>{
                 const state=insurancePresentation(r.insurance_stage,r.status);
                 return <a key={r.id} className={'client-insurance-home-card tone-'+state.tone}
                   href={r.insurance_stage?`#/insurance/request/${r.id}`:'#/garage'}>
@@ -1379,10 +1379,14 @@ function GarageForAccount({focusVehicleId,userId}:{
   const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId);
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
+  const addLock=useRef(false);
+  const addAttempt=useRef<{requestId:string;payload:{brand:string;model?:string;year?:number;plate?:string;trailerPlate?:string}}|null>(null);
+  const [adding,setAdding]=useState(false),[addPending,setAddPending]=useState(false),[addNotice,setAddNotice]=useState('');
   const [driverFor, setDriverFor] = useState<string | null>(null);
   const [driverPhone, setDriverPhone] = useState('+7 ');
   const isDriver = !!me?.owner_id;
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
+  const [detailsReceipt,setDetailsReceipt]=useState<string|null>(null);
   const [vehicleQuery, setVehicleQuery] = useState('');
   const focusTrailerId=focusVehicleId?.startsWith('trailer-')?focusVehicleId.slice(8):undefined;
   const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusTrailerId?null:focusVehicleId ?? null);
@@ -1410,9 +1414,14 @@ function GarageForAccount({focusVehicleId,userId}:{
   const garageInsurance=(garageServices.data??[]).filter(r=>r.kind==='insurance'&&isOpenInsuranceRequest(r.status));
   const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
   const query = normalized(vehicleQuery);
-  const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
+  const plateSearch=(value:unknown)=>normalized(value).replace(/[abcehkmoptxy]/g,letter=>({'a':'а','b':'в','c':'с','e':'е','h':'н','k':'к','m':'м','o':'о','p':'р','t':'т','x':'х','y':'у'} as Record<string,string>)[letter]);
+  const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query) || (!!plateSearch(query)&&[v.plate,v.trailer_plate].some(p=>plateSearch(p).includes(plateSearch(query)))));
+  const validPlates=form.plate.length<=15&&form.trailerPlate.length<=15;
+  const validDriverPhone=/^(?:7|8)\d{10}$/.test(driverPhone.replace(/\D/g,''));
   const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    const section=document.getElementById(id);
+    section?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    if(id==='garage-trailers-section'){const heading=section?.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
   };
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible' && navigator.onLine) setServiceHistoryVersion(v => v + 1); };
@@ -1422,11 +1431,31 @@ function GarageForAccount({focusVehicleId,userId}:{
   }, []);
 
   async function add() {
-    const r = await run(() => post('/api/vehicles', {
-      brand: form.brand, model: form.model || undefined, year: form.year ? Number(form.year) : undefined,
-      plate: form.plate || undefined, trailerPlate: form.trailerPlate || undefined,
-    }), 'Машина добавлена');
-    if (r) { setForm({ brand: '', model: '', year: '', plate: '', trailerPlate: '' }); list.reload(); }
+    if(!validPlates||busy||addLock.current||!form.brand)return;
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>getToken()===token&&getSessionEpoch()===epoch;
+    if(!addAttempt.current){
+      const bytes=crypto.getRandomValues(new Uint8Array(16));
+      bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      const requestId=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+      addAttempt.current={requestId,payload:{brand:form.brand,model:form.model||undefined,year:form.year?Number(form.year):undefined,plate:form.plate||undefined,trailerPlate:form.trailerPlate||undefined}};
+    }
+    const attempt=addAttempt.current;
+    addLock.current=true;setAdding(true);setAddPending(true);setAddNotice('Сохраняем машину…');
+    try{
+      const result=await post('/api/vehicles',{...attempt.payload,requestId:attempt.requestId});
+      if(!current())return;
+      if(!result||typeof result.id!=='string')throw new Error('Invalid vehicle receipt');
+      addAttempt.current=null;setAddPending(false);setAddNotice('Машина добавлена.');setForm({brand:'',model:'',year:'',plate:'',trailerPlate:''});void list.reload();
+    }catch(error){
+      if(!current())return;
+      if(error instanceof ApiError&&error.status===400){
+        addAttempt.current=null;setAddPending(false);setAddNotice(error.message);
+      }else if(error instanceof ApiError&&error.code==='vehicle_request_removed'){
+        addAttempt.current=null;setAddPending(false);setAddNotice('Машина этой попытки больше недоступна. Проверьте гараж перед новой отправкой.');void list.reload();
+      }else setAddNotice('Результат не подтверждён. Повтор той же попытки проверит её на сервере и не создаст вторую машину.');
+    }finally{addLock.current=false;if(current())setAdding(false);}
   }
 
   return (
@@ -1486,7 +1515,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         const expanded = trucks.length === 1 || expandedVehicleId === v.id;
         return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
           {trucks.length > 1 && <button type="button" className="linkrow" aria-expanded={expanded}
-            onClick={()=>{setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
+            onClick={()=>{if(expandedVehicleId&&document.getElementById('garage-vehicle-'+expandedVehicleId)?.querySelector('[data-unsaved-vehicle-details="true"]')&&!window.confirm('Несохранённые характеристики будут потеряны. Свернуть карточку?'))return;setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);setDriverPhone('+7 ');}}>
             <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
             <span>{expanded?'Свернуть':'Открыть'}</span>
           </button>}
@@ -1500,7 +1529,8 @@ function GarageForAccount({focusVehicleId,userId}:{
             <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины · доступность каталога</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
-          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={()=>list.reload()} />
+          {detailsReceipt===v.id&&<p role="status">Сервер подтверждает сохранённые характеристики этой машины.</p>}
+          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={()=>{setDetailsReceipt(v.id);void list.reload();}} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
           <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
@@ -1508,18 +1538,19 @@ function GarageForAccount({focusVehicleId,userId}:{
 
           {!isDriver && (driverFor === v.id ? (
             <div className="stack">
-              <input className="field" type="tel" value={driverPhone} onChange={(e) => setDriverPhone(e.target.value)} />
+              <input className="field" type="tel" aria-label="Телефон водителя" value={driverPhone} disabled={busy} onChange={(e) => setDriverPhone(e.target.value)} />
+              {!validDriverPhone&&<span className="note">Введите полный российский номер: +7 и 10 цифр.</span>}
               <div className="grid2">
-                <button className="btn small" disabled={busy} onClick={async () => {
-                  if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: driverPhone }), 'Водитель закреплён. Он входит по своему номеру.')) { setDriverFor(null); list.reload(); }
+                <button className="btn small" disabled={busy||!validDriverPhone} onClick={async () => {
+                  if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: driverPhone }), 'Водитель закреплён. Он входит по своему номеру.')) { setDriverFor(null);setDriverPhone('+7 '); list.reload(); }
                 }}>Закрепить</button>
-                <button className="btn ghost small" onClick={() => setDriverFor(null)}>Отмена</button>
+                <button className="btn ghost small" disabled={busy} onClick={() => {setDriverFor(null);setDriverPhone('+7 ');}}>Отмена</button>
               </div>
               <span className="note">Водитель видит только эту машину и свои заявки. SOS ему доступен всегда.</span>
             </div>
           ) : (
             <div className="row">
-              <button className="btn ghost small" onClick={() => setDriverFor(v.id)}>{v.driver_id ? 'Сменить водителя' : 'Назначить водителя'}</button>
+              <button className="btn ghost small" onClick={() => {setDriverPhone('+7 ');setDriverFor(v.id);}}>{v.driver_id ? 'Сменить водителя' : 'Назначить водителя'}</button>
               {v.driver_id && <button className="btn ghost small" onClick={async () => { if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: null }), 'Доступ водителя закрыт')) list.reload(); }}>Убрать водителя</button>}
               <button className="btn bad small" onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
             </div>
@@ -1533,13 +1564,17 @@ function GarageForAccount({focusVehicleId,userId}:{
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
           <b>Добавить машину</b>
+          <fieldset disabled={adding||addPending} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
           <VehicleFields value={{ brand: form.brand, model: form.model, year: form.year }} onChange={(v) => setForm({ ...form, ...v })} />
           <div className="grid2">
             <input className="field" placeholder="Госномер тягача" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
             <input className="field" placeholder="Прицеп" value={form.trailerPlate} onChange={(e) => setForm({ ...form, trailerPlate: e.target.value })} />
           </div>
+          </fieldset>
           <span className="note">Год влияет на подбор мастера: у разных поколений своя электрика.</span>
-          <button className="btn" disabled={busy || !form.brand}>Сохранить</button>
+          {!validPlates&&<span role="alert" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>}
+          {addNotice&&<p role="status">{addNotice}</p>}
+          <button className="btn" disabled={busy||adding||!form.brand||!validPlates}>{adding?'Сохранение…':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
         </form>
       )}
     </main>
@@ -1555,11 +1590,38 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
   const [vin,setVin]=useState(v.vin??'');
   const [engine,setEngine]=useState(v.engine??'');
   const [notes,setNotes]=useState(v.configuration_notes??'');
-  const {busy,run}=useAction();
+  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[uncertain,setUncertain]=useState(false);
+  const lock=useRef(false);
+  const sent=useRef<{vin:string|null;engine:string|null;configurationNotes:string|null}|null>(null);
+  async function readBack(token:ReturnType<typeof getToken>,epoch:number){
+    const expected=sent.current;
+    if(!expected)return;
+    const rows=await get('/api/vehicles');
+    if(getToken()!==token||getSessionEpoch()!==epoch)return;
+    if(!Array.isArray(rows))throw new Error('Invalid garage response');
+    const fresh=rows.find((x:any)=>x.id===v.id);
+    if(!fresh)throw new Error('Vehicle unavailable');
+    const actual={vin:fresh.vin??null,engine:fresh.engine??null,configurationNotes:fresh.configuration_notes??null};
+    const matches=Object.keys(expected).every(k=>actual[k as keyof typeof actual]===expected[k as keyof typeof expected]);
+    setUncertain(false);sent.current=null;
+    if(matches){setVin(actual.vin??'');setEngine(actual.engine??'');setNotes(actual.configurationNotes??'');setNotice('Сервер подтверждает сохранённые характеристики.');onSaved();}
+    else{setNotice('На сервере другие характеристики: VIN '+(actual.vin??'—')+', двигатель '+(actual.engine??'—')+', комплектация '+(actual.configurationNotes??'—')+'. Проверьте черновик перед новой отправкой.');}
+  }
+  async function save(checkOnly=false){
+    if(lock.current||(!checkOnly&&uncertain))return;
+    lock.current=true;setBusy(true);
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>getToken()===token&&getSessionEpoch()===epoch;
+    if(!checkOnly){sent.current={vin:vin.trim().toUpperCase()||null,engine:engine.trim()||null,configurationNotes:notes.trim()||null};setUncertain(true);setNotice('Сверяем характеристики…');
+      try{await patch('/api/vehicles/'+v.id+'/details',sent.current);}catch(error){if(current()&&error instanceof ApiError&&error.status===400){setUncertain(false);sent.current=null;setNotice(error.message);lock.current=false;setBusy(false);return;}}
+    }
+    try{if(current())await readBack(token,epoch);}catch{if(current())setNotice('Не удалось сверить характеристики. Проверьте сервер без повторной записи.');}finally{lock.current=false;if(current())setBusy(false);}
+  }
   const fields=[v.vin,v.engine,v.configuration_notes].filter((x:any)=>!!String(x??'').trim()).length;
   const validVin=!vin.trim()||/^[A-HJ-NPR-Z0-9]{17}$/.test(vin.trim().toUpperCase());
-  return <div className="stack" style={{gap:7}}>
-    <button type="button" className="linkrow" onClick={()=>setOpen(x=>!x)}
+  const dirty=vin!==(v.vin??'')||engine!==(v.engine??'')||notes!==(v.configuration_notes??'');
+  return <div className="stack" style={{gap:7}} data-unsaved-vehicle-details={dirty}>
+    <button type="button" className="linkrow" disabled={busy} onClick={()=>setOpen(x=>!x)}
       aria-expanded={open} aria-label="Дополнительные данные машины">
       <span><b>Характеристики для точного подбора запчастей</b>
         <small>{fields===3?'Заполнены VIN, двигатель и особенности комплектации'
@@ -1576,28 +1638,24 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
       </div> : <>
         <label className="stack" style={{gap:3}}>
           <span className="label">VIN (необязательно)</span>
-          <input className="field" value={vin} maxLength={17} autoCapitalize="characters"
+          <input className="field" value={vin} disabled={busy||uncertain} maxLength={17} autoCapitalize="characters"
             onChange={e=>setVin(e.target.value.toUpperCase())}
             placeholder="17 символов — можно оставить пустым"/>
           {!validVin&&<span role="alert" className="note">Проверьте VIN: 17 символов, буквы I, O, Q не используются</span>}
         </label>
         <label className="stack" style={{gap:3}}>
           <span className="label">Фактический двигатель</span>
-          <input className="field" maxLength={80} value={engine} onChange={e=>setEngine(e.target.value)}
+          <input className="field" maxLength={80} value={engine} disabled={busy||uncertain} onChange={e=>setEngine(e.target.value)}
             placeholder="Например, DCI 11 / D13 / двигатель заменён"/>
         </label>
         <label className="stack" style={{gap:3}}>
           <span className="label">Комплектация и замены</span>
-          <textarea className="field" maxLength={500} value={notes} onChange={e=>setNotes(e.target.value)}
+          <textarea className="field" maxLength={500} value={notes} disabled={busy||uncertain} onChange={e=>setNotes(e.target.value)}
             placeholder="Уточнения по коробке, мостам, установленным агрегатам и изменённым деталям"/>
         </label>
-        <button type="button" className="btn small" disabled={busy||!validVin}
-          onClick={async()=>{
-            const result=await run(()=>patch('/api/vehicles/'+v.id+'/details',
-              {vin:vin.trim()||null,engine:engine.trim()||null,configurationNotes:notes.trim()||null}),
-              'Характеристики обновлены');
-            if(result){onSaved();setOpen(false);}
-          }}>Сохранить характеристики</button>
+        {notice&&<p role="status">{notice}</p>}
+        {uncertain&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>void save(true)}>Проверить характеристики без повтора</button>}
+        <button type="button" className="btn small" disabled={busy||uncertain||!validVin||!dirty} onClick={()=>void save()}>Сохранить характеристики</button>
       </>}
     </div>}
   </div>;
@@ -1696,6 +1754,20 @@ function ProfileForAccount() {
   const [passwordError, setPasswordError] = useState('');
   const [passwordSaved, setPasswordSaved] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordUncertain,setPasswordUncertain]=useState(false);
+  const passwordToggle=useRef<HTMLButtonElement>(null);
+  const passwordFirst=useRef<HTMLInputElement>(null);
+  const passwordLock=useRef(false);
+  useEffect(()=>{if(passwordOpen)passwordFirst.current?.focus();},[passwordOpen]);
+  useEffect(()=>{if(passwordSaved)passwordToggle.current?.focus();},[passwordSaved]);
+  useEffect(()=>{
+    const beforeUnload=(event:BeforeUnloadEvent)=>{
+      const changed=name!==baseline.current.name||company!==baseline.current.company||inn!==baseline.current.inn;
+      if(changed&&!profileLock.current){event.preventDefault();event.returnValue='';}
+    };
+    window.addEventListener('beforeunload',beforeUnload);
+    return ()=>window.removeEventListener('beforeunload',beforeUnload);
+  },[name,company,inn]);
   const [appLock, setAppLock] = useState(() => native.appLockEnabled());
   const [reducedMotion, setReducedMotion] = useState(() => localStorage.getItem('traksos.reduceMotion') === '1');
   const toggleMotion = (enabled: boolean) => {
@@ -1792,7 +1864,8 @@ function ProfileForAccount() {
       </form>
       <div className="card stack">
         <b>Безопасность аккаунта</b>
-        <button type="button" className="btn ghost" aria-expanded={passwordOpen} aria-controls="profile-password-panel" onClick={() => {
+        <button type="button" className="btn ghost" ref={passwordToggle} disabled={passwordSaving} aria-expanded={passwordOpen} aria-controls="profile-password-panel" onClick={() => {
+          if(passwordLock.current)return;
           setPasswordOpen(value => !value);
           setPasswordError('');
           setPasswordSaved(false);
@@ -1802,6 +1875,7 @@ function ProfileForAccount() {
         }}>{passwordOpen ? 'Скрыть смену пароля' : 'Сменить пароль'}</button>
         {passwordOpen && <form id="profile-password-panel" className="stack" onSubmit={async (event) => {
           event.preventDefault();
+          if(passwordLock.current||passwordUncertain)return;
           setPasswordError('');
           setPasswordSaved(false);
           if (newPassword.length < 10 || newPassword.length > 128) {
@@ -1812,6 +1886,7 @@ function ProfileForAccount() {
             setPasswordError('Новый пароль и подтверждение не совпадают.');
             return;
           }
+          passwordLock.current=true;
           setPasswordSaving(true);
           try {
             await post('/api/auth/change-password', { currentPassword, newPassword });
@@ -1821,30 +1896,36 @@ function ProfileForAccount() {
             setNewPassword('');
             setRepeatPassword('');
           } catch (error) {
-            setPasswordError(error instanceof Error ? error.message : 'Не удалось изменить пароль.');
+            if(!(error instanceof ApiError)||error.status===0||error.status>=500){
+              setPasswordUncertain(true);
+              setCurrentPassword('');setNewPassword('');setRepeatPassword('');
+              setPasswordError('Ответ не получен: пароль мог измениться. Не отправляйте прежнюю попытку повторно. Проверьте вход в другом сеансе с новым паролем или воспользуйтесь восстановлением пароля на экране входа.');
+            }else setPasswordError(error.message);
           } finally {
+            passwordLock.current=false;
             setPasswordSaving(false);
           }
         }}>
           <label className="stack">Текущий пароль
-            <input className="field" type="password" autoComplete="current-password" required maxLength={128}
+            <input className="field" type="password" autoComplete="current-password" ref={passwordFirst} disabled={passwordSaving||passwordUncertain} required maxLength={128}
               value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} />
           </label>
           <label className="stack">Новый пароль
-            <input className="field" type="password" autoComplete="new-password" required minLength={10} maxLength={128}
+            <input className="field" type="password" autoComplete="new-password" required minLength={10} maxLength={128} disabled={passwordSaving||passwordUncertain}
               value={newPassword} onChange={event => setNewPassword(event.target.value)} />
           </label>
           <label className="stack">Повторите новый пароль
-            <input className="field" type="password" autoComplete="new-password" required minLength={10} maxLength={128}
+            <input className="field" type="password" autoComplete="new-password" required minLength={10} maxLength={128} disabled={passwordSaving||passwordUncertain}
               value={repeatPassword} onChange={event => setRepeatPassword(event.target.value)} />
           </label>
           <small className="note">После смены пароля другие активные сеансы будут завершены. Временные ограничения административного доступа эта операция не меняет.</small>
-          {passwordError && <p role="alert" className="note">{passwordError}</p>}
-          <button type="submit" className="btn" disabled={passwordSaving || !currentPassword || !newPassword || !repeatPassword}>
+          {(passwordError||passwordUncertain) && <p role="alert" className="note">{passwordError||'Результат смены пароля неизвестен. Проверьте вход или воспользуйтесь восстановлением пароля.'}</p>}
+          <button type="submit" className="btn" disabled={passwordSaving || passwordUncertain || !currentPassword || !newPassword || !repeatPassword}>
             {passwordSaving ? 'Сохранение…' : 'Сохранить новый пароль'}
           </button>
         </form>}
         {passwordSaved && <p role="status">Пароль изменён. Другие сеансы завершены.</p>}
+        {passwordUncertain&&!passwordOpen&&<p role="status">Результат смены пароля неизвестен. Проверьте вход с новым паролем или используйте восстановление пароля.</p>}
       </div>
       <div className="card stack">
         <b>Настройки приложения</b>

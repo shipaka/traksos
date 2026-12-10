@@ -27,6 +27,7 @@ const api=`
  // Synthetic session identity changes with the selected account; no real token or write.
  export function getToken(){return window.__clientMock.user?.id ?? null;}
  export function getSessionEpoch(){return 0;}
+ export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
  export function setToken(){}
  export function disconnectWs(){}
 `;
