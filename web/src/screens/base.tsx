@@ -1,6 +1,7 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, put, rub, fmtTime, onEvent, getToken } from '../api.ts';
+import { get, post, put, rub, fmtTime, onEvent, getToken, ApiError } from '../api.ts';
+import { validStoClock, stoClockLabel, validStoQuestion, requiresWriteReadback } from './stoBookingQa20261210.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
 import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { WorkerNotices } from './ops.tsx';
@@ -57,11 +58,11 @@ const isBookingEvent = (e: any) => e.type === 'booking';
 // The generic useLoad can keep data after an error and lets an older request
 // overwrite newer results. This scoped query makes every render depend on the
 // *current account* and the *current query*, even before effects run.
-function useBaseLoad<T = any>(
-  read: () => Promise<T>, deps: unknown[], reloadOn?: (event: any) => boolean
+export function useBaseLoad<T = any>(
+  read: () => Promise<T>, deps: unknown[], reloadOn?: (event: any) => boolean, retainQueue=false
 ) {
   const { me } = useMe();
-  const key = JSON.stringify([me?.id ?? null, ...deps]);
+  const key = JSON.stringify([me?.id ?? null, ...deps, retainQueue?getToken():null]);
   const activeKey = useRef(key);
   activeKey.current = key;
   const nextRequest = useRef(0);
@@ -73,16 +74,21 @@ function useBaseLoad<T = any>(
   const reload = useCallback(async () => {
     const request = ++nextRequest.current;
     const requestKey = activeKey.current;
-    setState({ key: requestKey, data: null, error: null, loading: true });
+    setState(previous=>({ key: requestKey, data: retainQueue&&previous.key===requestKey?previous.data:null, error:null, loading:true }));
     try {
       const data = await readRef.current();
-      if (nextRequest.current === request && activeKey.current === requestKey)
+      if (nextRequest.current === request && activeKey.current === requestKey){
         setState({ key: requestKey, data, error: null, loading: false });
+        return data;
+      }
+      return null;
     } catch (reason) {
-      if (nextRequest.current === request && activeKey.current === requestKey)
-        setState({ key: requestKey, data: null,
-          error: reason instanceof Error ? reason.message : 'Не удалось загрузить данные',
-          loading: false });
+      if (nextRequest.current === request && activeKey.current === requestKey){
+        const canRetain=retainQueue&&reason instanceof ApiError&&(reason.status===0||reason.status>=500);
+        setState(previous=>({ key:requestKey,data:canRetain&&previous.key===requestKey?previous.data:null,
+          error:reason instanceof Error?reason.message:'Не удалось загрузить данные',loading:false }));
+      }
+      return null;
     }
   }, []);
   useEffect(() => {
@@ -106,7 +112,7 @@ function useBaseLoad<T = any>(
       ? { key: existing.key, data: next, error: null, loading: false } : existing);
   }, []);
   return {
-    data: current?.error ? null : current?.data ?? null,
+    data: current?.error && !retainQueue ? null : current?.data ?? null,
     error: current?.error ?? null,
     loading: current?.loading ?? true,
     reload, setData,
@@ -188,7 +194,7 @@ function StationAvailabilitySession({token}:{token:string|null}){
     <button className="opt" type="button" disabled={!confirmed||saving} aria-expanded={open&&confirmed}
       onClick={()=>{setOpen(v=>!v);setError(false);}}>
       <span className={'dot '+(confirmed&&!state.data!.paused&&state.data!.verification==='approved'?'on':'')} aria-hidden="true"/>
-      Статус · {confirmed?(state.data!.paused?'Приём приостановлен':'Приём разрешён'):'Уточняется'} ⌄
+      Статус · {confirmed?(state.data!.verification!=='approved'?'Недоступен до проверки':state.data!.paused?'Приём приостановлен':'Приём разрешён'):'Уточняется'} ⌄
     </button>
     {confirmed&&state.data!.verification!=='approved'&&<small>Приём клиентов доступен только после проверки СТО.</small>}
     {confirmed&&<small>Часы работы: {state.data!.hours}. Запись зависит также от графика.</small>}
@@ -211,7 +217,7 @@ export function BaseHome({ initialTab='req' }: { initialTab?: StationTab } = {})
 }
 function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
   const { me } = useMe();
-  const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
+  const cab = useBaseLoad(() => baseGet('/api/base'), [], e=>isBookingEvent(e)||e.type==='connection_restored',true);
   const [tab, setTab] = useState<'req' | 'cars' | 'expected' | 'ready' | 'done'>(initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
   const history=useStoRecentHistory<any>(cab.data?.groups?.done??[]);
@@ -269,6 +275,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
         </div>
       )}
       <StationAvailability/>
+      {(cab.loading||cab.error)&&<div className="banner warn" role="status">Показан последний полученный список, актуальность {cab.loading?'проверяется':'не подтверждена'}. {cab.error&&<><span>{cab.error}</span><button type="button" className="btn ghost small" onClick={cab.reload}>Повторить чтение очереди</button></>}</div>}
       {center.closedToday && <div className="banner col"><b>Сегодня вы закрыты</b><span className="note">Записаться на сегодня нельзя — только на другие дни.</span></div>}
       {center.confirmDue && (
         <div className="card">
@@ -305,7 +312,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
         ))}
       </div>
       {tab === 'req' && (groups.requests.length
-        ? groups.requests.map((b: any) => <RequestCard key={b.id} b={b} onDone={cab.reload} />)
+        ? groups.requests.map((b: any) => <RequestCard key={b.id} b={b} onDone={cab.reload} readBlocked={cab.loading||!!cab.error} />)
         : <div className="empty">Новых запросов пока нет.</div>)}
       {tab === 'expected' && (groups.expected.length ? <div className="rows">
         {groups.expected.map((b:any)=><a key={b.id} className="list-item"
@@ -314,7 +321,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
             <b>{carName(b.vehicle)}</b>
             <span className="note">{b.client?.name||'Клиент'} · {b.needName||'Осмотр'}
               {' · '}{b.whenDay ? fmtDay(b.whenDay) : 'Дата уточняется'}
-              {b.acceptTime ? ' к '+b.acceptTime : ''}</span>
+              {stoClockLabel(b.acceptTime,b.acceptTimeInvalid)?' · '+stoClockLabel(b.acceptTime,b.acceptTimeInvalid):''}</span>
           </div>
           <span className="pill">Открыть ›</span>
         </a>)}
@@ -369,19 +376,46 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
   );
 }
 
-export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
+export function RequestCard({ b, onDone, readBlocked=false }: { b: any; onDone: () => void; readBlocked?:boolean }) {
   const { busy, run } = useAction();
   const [mode, setMode] = useState<'' | 'accept' | 'clarify' | 'decline'>('');
   const [time, setTime] = useState(b.whenTime ?? '');
   const [q, setQ] = useState('');
   const responding = useRef(false);
+  const [unconfirmed,setUnconfirmed]=useState(false);
+  const [checking,setChecking]=useState(false);
+  const [readMessage,setReadMessage]=useState('');
+  const token=getToken(),mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const current=()=>mounted.current&&getToken()===token;
+  const blocked=busy||checking||unconfirmed||readBlocked;
+  const timeInvalid=time.trim()? !validStoClock(time.trim()): Boolean(b.whenTimeInvalid||b.whenTime&&!validStoClock(b.whenTime));
+  const reconcile=async()=>{
+    if(!current())return;
+    setChecking(true);setReadMessage('');
+    try{
+      const fresh=await baseGet<any>(`/api/bookings/${encodeURIComponent(String(b.id))}`);
+      if(!current())return;
+      if(String(fresh?.id)!==String(b.id)||typeof fresh?.status!=='string')throw Error('Неполный ответ');
+      if(!['new','clarify'].includes(fresh.status)||fresh.status!==b.status||fresh.clarifyQ!==b.clarifyQ){
+        setUnconfirmed(false);setMode('');setReadMessage('Состояние записи обновилось. Проверьте очередь.');
+      }else setReadMessage('Ответ пока не подтверждён. Повторная отправка заблокирована; можно ещё раз сверить запись.');
+    }catch{if(current())setReadMessage('Не удалось сверить запись. Повторите только чтение.');}
+    finally{if(current()){setChecking(false);onDone();}}
+  };
   const respond = async (body: any, okText: string) => {
-    if (responding.current) return;
+    if (responding.current||blocked||!current()) return;
+    if(body.action==='accept'&&timeInvalid||body.action==='clarify'&&!validStoQuestion(body.q??''))return;
     responding.current = true;
+    let uncertain=false;
     try {
-      if (await run(() => basePost(`/api/base/bookings/${b.id}/respond`, body), okText)) {
-        setMode(''); onDone();
-      }
+      const result=await run(async()=>{
+        try{return await basePost(`/api/base/bookings/${b.id}/respond`,body);}
+        catch(e){if(e instanceof ApiError&&requiresWriteReadback(e.status,e.code)){uncertain=true;if(current())setUnconfirmed(true);}throw e;}
+      },okText);
+      if(!current())return;
+      if(result){setMode('');setQ('');onDone();}
+      else if(uncertain)await reconcile();
     } finally { responding.current = false; }
   };
   return (
@@ -391,7 +425,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
         {b.trailer&&<><dt>Прицеп</dt><dd>{carName(b.trailer)} · {b.trailer.plate||'без номера'}</dd></>}
         <dt>Машина</dt><dd>{carName(b.vehicle)}{b.vehicle?.plate ? ` · ${b.vehicle.plate}` : ''}{b.vehicle?.trailerPlate ? ` · прицеп ${b.vehicle.trailerPlate}` : ''}</dd>
         <dt>Нужно</dt><dd>{b.needName}</dd>
-        <dt>Когда</dt><dd>{fmtDay(b.whenDay)}{b.whenTime ? `, к ${b.whenTime}` : ''}</dd>
+        <dt>Когда</dt><dd>{fmtDay(b.whenDay)}{stoClockLabel(b.whenTime,b.whenTimeInvalid)?` · ${stoClockLabel(b.whenTime,b.whenTimeInvalid)}`:''}</dd>
         <dt>Как приедет</dt><dd>{b.arrival === 'tow' ? 'На эвакуаторе' : 'Своим ходом'}</dd>
         <dt>Клиент</dt><dd>{b.client?.name}{b.client?.rating ? ` · ★ ${b.client.rating.toFixed(1)}` : ''}</dd>
         {b.fromOrder && <><dt>Откуда</dt><dd>По совету мастера TrakSOS</dd></>}
@@ -399,6 +433,9 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       {b.comment && <span className="note">«{b.comment}»</span>}
       {b.status === 'clarify' && <span className="note">Вы спросили: «{b.clarifyQ}» — ждём ответа клиента</span>}
       {b.clientAnswer && <span className="note" style={{ color: 'var(--fg)' }}>Клиент ответил: «{b.clientAnswer}»</span>}
+      {unconfirmed&&<div role="status" className="note">{readMessage||'Результат отправки уточняется.'} <button type="button" className="btn ghost small" disabled={checking} onClick={()=>void reconcile()}>Сверить запись</button></div>}
+      {!unconfirmed&&readMessage&&<p role="status">{readMessage}</p>}
+      <fieldset disabled={blocked} className="stack" style={{border:0,padding:0,margin:0,minWidth:0}}>
       {mode === '' && (
         <div className="grid3">
           <button className="btn" disabled={busy} onClick={() => setMode('accept')}>Готовы принять</button>
@@ -408,9 +445,10 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       )}
       {mode === 'accept' && (
         <div className="stack">
-          <Field label="Во сколько ждёте" hint="Клиенту придут адрес и маршрут."><input className="field" placeholder="например, 15:00" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+          <Field label="Во сколько ждёте" hint="ЧЧ:ММ, 00:00–23:59. Клиенту придут адрес и маршрут."><input className="field" placeholder="например, 15:00" value={time} aria-invalid={timeInvalid} onChange={(e) => setTime(e.target.value)} /></Field>
+          {timeInvalid&&<p className="err" role="alert">Укажите действительное время (ЧЧ:ММ).</p>}
           <div className="grid2">
-            <button className="btn" disabled={busy} onClick={() => respond({ action: 'accept', time: time || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
+            <button className="btn" disabled={blocked||timeInvalid} onClick={() => respond({ action: 'accept', time: time.trim() || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
             <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
           </div>
         </div>
@@ -419,9 +457,10 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
         <div className="stack">
           <span className="label">Что уточнить у клиента?</span>
           {CLARIFY.map((x) => <button key={x} className="opt" disabled={busy} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}</button>)}
-          <input className="field" placeholder="Свой вопрос" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="field" placeholder="Свой вопрос" aria-label="Свой вопрос (до 300 символов)" maxLength={300} value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className="note">{q.length}/300 символов</span>
           <div className="grid2">
-            <button className="btn" disabled={busy || q.trim().length < 3} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
+            <button className="btn" disabled={blocked || !validStoQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
             <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
           </div>
         </div>
@@ -433,6 +472,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
           <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
         </div>
       )}
+      </fieldset>
     </div>
   );
 }
