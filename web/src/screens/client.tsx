@@ -183,7 +183,7 @@ function ClientHomeForAccount() {
               <a href="#/garage">Все страховки →</a>
             </div>
             <div className="client-insurance-home-list">
-              {insuranceInProgress.slice(0,3).map(r=>{
+              {[...insuranceInProgress].sort((a,b)=>Number(insurancePresentation(b.insurance_stage,b.status).tone==='action')-Number(insurancePresentation(a.insurance_stage,a.status).tone==='action')).slice(0,3).map(r=>{
                 const state=insurancePresentation(r.insurance_stage,r.status);
                 return <a key={r.id} className={'client-insurance-home-card tone-'+state.tone}
                   href={r.insurance_stage?`#/insurance/request/${r.id}`:'#/garage'}>
@@ -1492,7 +1492,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         const expanded = trucks.length === 1 || expandedVehicleId === v.id;
         return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
           {trucks.length > 1 && <button type="button" className="linkrow" aria-expanded={expanded}
-            onClick={()=>{if(expanded&&document.getElementById('garage-vehicle-'+v.id)?.querySelector('[data-unsaved-vehicle-details="true"]')&&!window.confirm('Несохранённые характеристики будут потеряны. Свернуть карточку?'))return;setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);setDriverPhone('+7 ');}}>
+            onClick={()=>{if(expandedVehicleId&&document.getElementById('garage-vehicle-'+expandedVehicleId)?.querySelector('[data-unsaved-vehicle-details="true"]')&&!window.confirm('Несохранённые характеристики будут потеряны. Свернуть карточку?'))return;setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);setDriverPhone('+7 ');}}>
             <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
             <span>{expanded?'Свернуть':'Открыть'}</span>
           </button>}
@@ -1870,7 +1870,7 @@ function ProfileForAccount() {
               value={repeatPassword} onChange={event => setRepeatPassword(event.target.value)} />
           </label>
           <small className="note">После смены пароля другие активные сеансы будут завершены. Временные ограничения административного доступа эта операция не меняет.</small>
-          {passwordError && <p role="alert" className="note">{passwordError}</p>}
+          {(passwordError||passwordUncertain) && <p role="alert" className="note">{passwordError||'Результат смены пароля неизвестен. Проверьте вход или воспользуйтесь восстановлением пароля.'}</p>}
           <button type="submit" className="btn" disabled={passwordSaving || passwordUncertain || !currentPassword || !newPassword || !repeatPassword}>
             {passwordSaving ? 'Сохранение…' : 'Сохранить новый пароль'}
           </button>
