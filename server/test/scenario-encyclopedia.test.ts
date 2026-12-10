@@ -267,6 +267,7 @@ test('station admission course keeps existing repairs and verification separate'
   const text=item.steps.map(s=>s.why+' '+s.choices.filter(c=>c.recommended).map(c=>c.feedback).join(' ')).join(' ');
   assert.match(text,/текущие записи и ремонты сохраняются/);
   assert.match(text,/проверить фактический статус/);
+  assert.match(text,/Если виды приёма изменились, перечитайте настройки и подтвердите актуальный список заново/);
   assert.match(text,/не заменяет проверку СТО и график/);
   assert.match(text,/не гарантирует свободное время/);
   for(const role of ['owner','driver','master','tow','insurer','inspection','courier','moderator','admin'] as const)
