@@ -121,6 +121,7 @@ export function AdminCaseCenter() {
   const [noteOperation,setNoteOperation]=useState<{id:string;comment:string}|null>(null);
   const [comment,setComment]=useState('');
   const [saving,setSaving]=useState(false);
+  const unsavedNote=useRef(false);unsavedNote.current=!!comment.trim()||!!noteOperation;
   const [exporting,setExporting]=useState(false);
   const dialog=useRef<HTMLElement|null>(null);
   const opener=useRef<HTMLElement|null>(null);
@@ -183,7 +184,7 @@ export function AdminCaseCenter() {
     const focusBack=opener.current;
     opener.current=null;
     if(focusBack?.isConnected)focusBack.focus();
-    else document.querySelector<HTMLElement>('.case-reg-filters input')?.focus();
+    else if(focusBack)document.querySelector<HTMLElement>('.case-reg-filters input')?.focus();
   },[selected]);
   useEffect(()=>{
     if(!selected)return;
@@ -210,10 +211,10 @@ export function AdminCaseCenter() {
     };
     document.addEventListener('keydown',keydown);
     return ()=>{document.removeEventListener('keydown',keydown);document.body.style.overflow=previousOverflow;};
-  },[selected,focused,comment,noteOperation]);
+  },[selected,focused]);
   const close=()=>{
     if(savingRef.current)return;
-    if((comment.trim()||noteOperation)&&!confirm('Закрыть обращение? Несохранённая заметка будет потеряна. При неизвестном результате сначала сверяйте журнал.'))return;
+    if(unsavedNote.current&&!confirm('Закрыть обращение? Несохранённая заметка будет потеряна. При неизвестном результате сначала сверяйте журнал.'))return;
     active.current={id:null,owner:me?.id??null};
     setFocused(null);setSelected(null);setActionError('');setComment('');setNoteOperation(null);setNoteReceipt('');drillStack.current=[];
   };
@@ -228,7 +229,7 @@ export function AdminCaseCenter() {
     if(id){drillStack.current.push({card:focused,label:document.activeElement?.textContent?.trim()??null});setFocused({kind,id});}
   };
   const save=async()=>{
-    if(!selected||!me?.id||comment.trim().length<5||comment.trim().length>1500||
+    if(!selected||!me?.id||!detail||comment.trim().length<5||comment.trim().length>1500||
        savingRef.current)return;
     const target=selected,owner=me.id;
     const operation=noteOperation??{id:crypto.randomUUID(),comment:comment.trim()};
@@ -348,7 +349,7 @@ export function AdminCaseCenter() {
         </header>
         <nav className="case-detail-tabs" aria-label="Разделы обращения">
           {tabs.map(x=><button key={x.id} type="button" className={tab===x.id?'active':''}
-            aria-current={tab===x.id?'page':undefined} onClick={()=>{setFocused(null);setTab(x.id);}}>{x.name}</button>)}
+            aria-current={tab===x.id?'page':undefined} onClick={()=>{drillStack.current=[];setFocused(null);setTab(x.id);}}>{x.name}</button>)}
         </nav>
         <div className="case-detail-body">
           {noteReceipt&&<p role="status" className="note">{noteReceipt}</p>}
