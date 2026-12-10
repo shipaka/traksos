@@ -82,13 +82,13 @@ export class PartnerFinance {
     });
   }
 
-  async mine(user:AuthUser) {
+  async mine(user:AuthUser,page=1) {
     if(!user.roles?.some(role=>['insurer','inspection_operator'].includes(role)))throw forbidden('Нет доступа к финансам партнёра');
     const entries=await this.db.query<{
       id:string;kind:'insurance'|'inspection';entry_type:'accrual'|'reversal'|'payout';
       amount_kopecks:string|number;request_id:string;note:string|null;created_at:string
     }>(`select id,kind,entry_type,amount_kopecks::text as amount_kopecks,request_id,note,created_at
-        from partner_finance_entries where partner_id=$1 and ($2::boolean or kind='inspection') order by created_at desc limit 200`,[user.id,user.roles.includes('insurer')]);
+        from partner_finance_entries where partner_id=$1 and ($2::boolean or kind='inspection') order by created_at desc,id desc limit 201 offset $3`,[user.id,user.roles.includes('insurer'),(page-1)*200]);
     // Aggregate over the full ledger, not just the last 200 rows shown in history.
     const totals=await this.db.query<{kind:string;accrued:string;paid:string;balance:string}>(`
       select kind,
@@ -98,6 +98,6 @@ export class PartnerFinance {
         coalesce(sum(case when entry_type='accrual' then amount_kopecks
                           else -amount_kopecks end),0)::text as balance
       from partner_finance_entries where partner_id=$1 and ($2::boolean or kind='inspection') group by kind`,[user.id,user.roles.includes('insurer')]);
-    return {entries,totals};
+    return {entries:entries.slice(0,200),totals,page,hasMore:entries.length>200};
   }
 }
