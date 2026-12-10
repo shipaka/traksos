@@ -1,8 +1,8 @@
 // Карточка пользователя для администратора: всё о человеке и все действия над ним — по разделам.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MiniSubscriptionAdmin } from './miniCabinet.tsx';
-import { post, rub, fmtPhone, fmtTime } from '../api.ts';
+import { post, rub, fmtPhone, fmtTime, ApiError } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import {useAction,useMe,Back,RubInput,go} from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
@@ -76,6 +76,8 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
   const [feeReason, setFeeReason] = useState('');
   const [bonus, setBonus] = useState<number | null>(null);
   const [bonusReason, setBonusReason] = useState('');
+  const [pendingBonus,setPendingBonus]=useState<{id:string;amount:number;reason:string}|null>(null);
+  const bonusLock=useRef(false);
   const [blockReason, setBlockReason] = useState('');
   const [profileError,setProfileError]=useState('');
   const parsedFee=fee.trim()===''?null:Number(fee);
@@ -91,6 +93,19 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
     });
   };
 
+  async function submitBonus(amount:number){
+    if(bonusLock.current||busy)return;
+    const reason=bonusReason.trim();
+    if(pendingBonus&&(pendingBonus.amount!==amount||pendingBonus.reason!==reason))return;
+    if(!window.confirm(pendingBonus?'Сверить и повторить то же начисление или списание с прежним номером операции?':'Подтвердить изменение баллов пользователя на '+amount+' ₽?'))return;
+    const intent=pendingBonus??{id:crypto.randomUUID(),amount,reason};
+    bonusLock.current=true;setPendingBonus(intent);setProfileError('');
+    try{
+      const result=await run(async()=>{try{return await post('/api/admin/users/'+u.id+'/bonus',{amount:intent.amount,reason:intent.reason,requestId:intent.id});}catch(error){if(error instanceof ApiError&&[400,401,403,404,422].includes(error.status))setPendingBonus(null);throw error;}},'Операция подтверждена');
+      if(result){setPendingBonus(null);setBonus(null);setBonusReason('');reload();}
+      else{reload();setProfileError('Ответ не подтверждён. История перечитывается; повтор того же намерения использует прежний номер операции.');}
+    }finally{bonusLock.current=false;}
+  }
   return (
     <div className="stack">
       {profileError&&<div className="banner warn" role="alert">{profileError}</div>}
@@ -123,17 +138,14 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
         <div className="between"><b>Бонусы</b><span className="pill good">{rub(c.pricing.bonus)}</span></div>
         <span className="note">Спишутся сами при подтверждении суммы следующей заявки. Минус — списать.</span>
         <div className="compose">
-          <RubInput value={bonus == null ? null : Math.abs(bonus)} onChange={(v) => setBonus(v)} placeholder="Сумма, ₽" />
+          <RubInput value={bonus == null ? null : Math.abs(bonus)} onChange={(v) => {if(!pendingBonus)setBonus(v);}} placeholder="Сумма, ₽" />
         </div>
-        <input className="field" placeholder="За что: первый заказ, извинения за ожидание…" value={bonusReason} onChange={(e) => setBonusReason(e.target.value)} />
+        <input className="field" placeholder="За что: первый заказ, извинения за ожидание…" value={bonusReason} disabled={!!pendingBonus||busy} onChange={(e) => setBonusReason(e.target.value)} />
         <div className="grid2">
-          <button className="btn ghost small" disabled={busy||!validBonus||bonusReason.trim().length<3} onClick={() =>
-            act(()=>post(`/api/admin/users/${u.id}/bonus`,{amount:-Math.abs(bonus!),reason:bonusReason.trim()}),
-               'Бонусы списаны','Подтвердить списание баллов пользователя?')}>Списать</button>
-          <button className="btn small" disabled={busy||!validBonus||bonusReason.trim().length<3} onClick={() =>
-            act(()=>post(`/api/admin/users/${u.id}/bonus`,{amount:Math.abs(bonus!),reason:bonusReason.trim()}),
-               'Бонусы начислены','Подтвердить начисление баллов пользователя?')}>Начислить</button>
+          <button className="btn ghost small" disabled={busy||!validBonus||bonusReason.trim().length<3||!!pendingBonus&&pendingBonus.amount>0} onClick={()=>void submitBonus(-Math.abs(bonus!))}>{pendingBonus?'Сверить списание':'Списать'}</button>
+          <button className="btn small" disabled={busy||!validBonus||bonusReason.trim().length<3||!!pendingBonus&&pendingBonus.amount<0} onClick={()=>void submitBonus(Math.abs(bonus!))}>{pendingBonus?'Сверить начисление':'Начислить'}</button>
         </div>
+        {pendingBonus&&<p role="status" className="note">Номер незавершённой операции: {pendingBonus.id}. Не закрывайте карточку до сверки.</p>}
         {c.pricing.bonusEntries.length > 0 && (
           <div className="stack" style={{ gap: 4 }}>
             {c.pricing.bonusEntries.slice(0, 10).map((e: any) => (
