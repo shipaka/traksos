@@ -288,8 +288,9 @@ export class EcuHandoffService {
     ' join service_centers c on c.id=b.center_id where b.case_root_id=$1'+
     ' order by b.created_at,b.number',[h.root_order_id]) : Promise.resolve([]),
    full ? q.query(
-    'select n.id,n.body,n.created_at,u.name as author_name from ecu_handoff_notes n'+
-    ' join users u on u.id=n.author_id where n.handoff_id=$1 order by n.id',[id]) : Promise.resolve([]),
+    'select n.id,n.body,n.created_at,u.name as author_name,'+
+    ' case when n.author_id=$2 then n.request_id else null end as request_id from ecu_handoff_notes n'+
+    ' join users u on u.id=n.author_id where n.handoff_id=$1 order by n.id',[id,user.id]) : Promise.resolve([]),
    full && h.selected_performer_id ? q.one(
     'select public_name,address from ecu_stations where performer_id=$1',[h.selected_performer_id])
     : Promise.resolve(null),
@@ -413,7 +414,7 @@ export class EcuHandoffService {
   return {ok:true,state:'closed'};
  }
 
- async note(user:AuthUser,id:string,body:string){
+ async note(user:AuthUser,id:string,body:string,requestId?:string){
   const clean=safe(body);
   if(clean.length<2)throw bad('empty','Введите сообщение');
   const result=await this.db.tx(async q=>{
@@ -422,9 +423,17 @@ export class EcuHandoffService {
    const {h,actor}=await this.access(user,id,q,true);
    if(h.state!=='selected'||!['owner','driver','expert','admin'].includes(actor))
     throw forbidden('Переписка доступна только участникам согласованной передачи');
+   if(requestId){
+    const prior=await q.one<{id:string;body:string;created_at:Date}>(
+     'select id,body,created_at from ecu_handoff_notes where handoff_id=$1 and author_id=$2 and request_id=$3',[id,user.id,requestId]);
+    if(prior){
+     if(prior.body!==clean)throw conflict('note_request_changed','Этот идентификатор уже использован для другой записи');
+     return {m:prior,sourceId:h.source_order_id,worker:h.selected_performer_id,recipients:[] as string[]};
+    }
+   }
    const m=await q.one(
-    'insert into ecu_handoff_notes(handoff_id,author_id,body) values($1,$2,$3) returning id,body,created_at',
-    [id,user.id,clean]);
+    'insert into ecu_handoff_notes(handoff_id,author_id,body,request_id) values($1,$2,$3,$4) returning id,body,created_at',
+    [id,user.id,clean,requestId??null]);
    const recipients=[...new Set([...(await this.liveClientRecipients(h.source_order_id,q,true)),h.selected_performer_id]
     .filter((x):x is string=>!!x && x!==user.id))];
    for(const recipient of recipients)await q.query('insert into notifications(user_id,kind,title,body,data) values($1,$2,$3,$4,$5)',
@@ -433,6 +442,7 @@ export class EcuHandoffService {
    return {m,sourceId:h.source_order_id,worker:h.selected_performer_id,recipients};
   });
   // Recipient refresh and optional delivery cannot invalidate a committed note.
+  if(!result.recipients.length)return result.m;
   try {
    const liveIds=new Set([...(await this.liveClientRecipients(result.sourceId)),result.worker]);
    await this.notifier.deliverStored(result.recipients.filter(x=>liveIds.has(x)),
