@@ -4,6 +4,11 @@ import { useAction,useMe,Loading,Back } from '../ui.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { ecuDiagnosisKopecks } from '../ecuQuoteAmount20261124.ts';
 import { SERVICES,STATUS } from '../dict.ts';
+import { STO_DELIVERY_LABELS,stoDeliveryState } from '../stoDeliveryStatus.ts';
+
+const workshopStatus=(status:string)=>{const delivery=stoDeliveryState(status);return delivery?STO_DELIVERY_LABELS[delivery]:({new:'Новая заявка',clarify:'Уточнение',declined:'Отказ',expected:'Ожидаем машину',arrived:'Машина приехала',diagnostics:'Диагностика',in_work:'В работе',waiting_part:'Ждём запчасть',agreeing:'Согласование',closed:'Закрыта',cancelled:'Отменена'} as Record<string,string>)[status]??'Статус уточняется';};
+let stationReturn:{identity:string;view:'active'|'history';page:number;rowId:string}|null=null;
+function noteRequestId(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const x=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');return [x.slice(0,8),x.slice(8,12),x.slice(12,16),x.slice(16,20),x.slice(20)].join('-');}
 
 const handoffState=(state:string)=>state==='closed'?'Закрыто':state==='selected'?'Специалист выбран':state==='pending'?'Ожидаем предложения':'Статус уточняется';
 
@@ -68,13 +73,17 @@ function EcuStationWorkspaceInner(){
  const {me}=useMe();
  const identity=me?.id??'guest';
  const station=usePrivateRead<any>(()=>me?get('/api/ecu/station'):Promise.resolve(null),identity+':station');
- const [view,setView]=useState<'active'|'history'>('active');
- const [page,setPage]=useState(1);
+ const [returnPosition]=useState(()=>stationReturn?.identity===identity?stationReturn:null);
+ const [view,setView]=useState<'active'|'history'>(returnPosition?.view??'active');
+ const [page,setPage]=useState(returnPosition?.page??1);
  const queueHeading=useRef<HTMLElement|null>(null);
- const pageFocus=useRef(false);
+ const recordFocus=useRef<HTMLAnchorElement|null>(null);
+ const returnRow=useRef(returnPosition?.rowId??null);
+ const pageFocus=useRef(!!returnPosition);
+ useEffect(()=>{stationReturn=null;},[]);
  const inbox=usePrivateRead<{items:any[];hasMore:boolean}>(()=>me?get('/api/ecu/handoffs/page?view='+view+'&page='+page):Promise.resolve({items:[],hasMore:false}),
   identity+':inbox:'+view+':'+page,e=>e.type==='ecu_handoff');
- useEffect(()=>{if(!inbox.loading&&pageFocus.current){pageFocus.current=false;queueHeading.current?.focus();}},[inbox.loading,page,view]);
+ useEffect(()=>{if(!inbox.loading&&pageFocus.current){pageFocus.current=false;(recordFocus.current??queueHeading.current)?.focus();returnRow.current=null;}},[inbox.loading,page,view]);
  const [editAddress,setEditAddress]=useState(false);
  const [name,setName]=useState('');
  const [address,setAddress]=useState('');
@@ -97,7 +106,7 @@ function EcuStationWorkspaceInner(){
        onClick={()=>void inbox.reload()}>Повторить загрузку передач</button>}
      </div> :
     inbox.data.items.length ? inbox.data.items.map((row:any)=><a className="linkrow"
-      href={'#/ecu-handoff/'+row.id} key={row.id}>
+      href={'#/ecu-handoff/'+row.id} key={row.id} ref={node=>{if(returnRow.current===row.id)recordFocus.current=node;}} onClick={()=>{stationReturn={identity,view,page,rowId:row.id};}}>
       <span><b>{row.brand??'Грузовик'} {row.model??''} · после {SERVICES[row.service]?.name??row.service}</b>
        <small>{row.summary.slice(0,130)} · {row.state==='pending'?'Нужна цена диагностики':handoffState(row.state)}</small></span><span>›</span>
      </a>) : <span className="note">{view==='history'?'Закрытых передач пока нет.':approved?'Новых передач пока нет.':station.data?'Для новых передач нужна верификация профиля и адреса.':'Проверяем доступность новых передач.'}</span>}
@@ -161,6 +170,10 @@ function EcuHandoffPageInner({id}:{id:string}){
  const [quoteId,setQuoteId]=useState<string|null>(null);
  const [agreedTo,setAgreedTo]=useState<string|null>(null);
  const [message,setMessage]=useState('');
+ const [notePending,setNotePending]=useState(false);
+ const noteAttempt=useRef<{requestId:string;body:string}|null>(null);
+ const heading=useRef<HTMLHeadingElement|null>(null);
+ const restoreFocus=useRef(false);
  const [closeReason,setCloseReason]=useState('');
  const actionLock=useRef(false);
  const lockAction=async(fn:()=>Promise<any>,label:string,onSuccess:()=>void)=>{
@@ -173,6 +186,9 @@ function EcuHandoffPageInner({id}:{id:string}){
   }finally{actionLock.current=false;}
  };
  const d=details.data;
+ useEffect(()=>{if(!details.loading&&d&&restoreFocus.current){restoreFocus.current=false;heading.current?.focus();}},[details.loading,d]);
+ useEffect(()=>{const attempt=noteAttempt.current;if(attempt&&d?.notes?.some((n:any)=>n.request_id===attempt.requestId)){noteAttempt.current=null;setNotePending(false);setMessage('');}},[d]);
+ const sendNote=()=>{if(actionLock.current)return;const attempt=noteAttempt.current??{requestId:noteRequestId(),body:message};noteAttempt.current=attempt;setNotePending(true);void lockAction(()=>post('/api/ecu/handoffs/'+id+'/notes',attempt),'Сообщение сохранено',()=>{noteAttempt.current=null;setNotePending(false);setMessage('');});};
  const price=ecuDiagnosisKopecks(priceRub);
  const quote=d?.quotes?.find((q:any)=>q.id===quoteId);
  // A checkbox is consent to exactly one immutable quote revision AND price;
@@ -186,10 +202,10 @@ function EcuHandoffPageInner({id}:{id:string}){
  const canReadNotes=canChat||(d?.state==='closed'&&d?.actor!=='candidate');
  return <main className="stack">
   <Back to={me?.performer?.kind==='ecu'?'work':'orders'} />
-  <h1>Передача ЭБУ №{d?.number??'…'} · техническая цепочка</h1>
+  <h1 ref={heading} tabIndex={-1}>Передача ЭБУ №{d?.number??'…'} · техническая цепочка</h1>
   {!d ? <div className="stack"><Loading error={details.error}/>
     {details.error&&<button type="button" className="btn ghost small"
-      onClick={()=>void details.reload()}>Повторить загрузку передачи ЭБУ</button>}
+      onClick={()=>{restoreFocus.current=true;void details.reload();}}>Повторить загрузку передачи ЭБУ</button>}
    </div> : <>
    <div className="card stack">
     <div className="between"><b>После заявки №{d.sourceNumber}</b>
@@ -216,7 +232,7 @@ function EcuHandoffPageInner({id}:{id:string}){
       .sort((a:any,b:any)=>new Date(a.createdAt).getTime()-new Date(b.createdAt).getTime())
       .map((item:any)=>item.kind==='sto'
        ? <div key={'sto-'+item.id} className="stack" style={{gap:4}}>
-          <a href={'#/booking/'+item.id} className="note">СТО · запись №{item.number} · {item.status}</a>
+          <a href={'#/booking/'+item.id} className="note">СТО · запись №{item.number} · {workshopStatus(item.status)}</a>
           <b>{item.centerName}</b>
           <span className="note">{item.need}</span>
           {item.comment && <span className="note">{item.comment}</span>}
@@ -243,6 +259,7 @@ function EcuHandoffPageInner({id}:{id:string}){
     <textarea className="field" rows={3} maxLength={1000} disabled={busy} value={explanation}
      placeholder="Что включено в диагностику и условия передачи блока"
      onChange={e=>setExplanation(e.target.value)}/>
+    <span className="note">Цена в рублях: например, 1 500,00. Пояснение — от 10 до 1000 символов: укажите проверки, условия и итог диагностики.</span>
     <button className="btn" disabled={busy||actionLock.current||price===null||explanation.trim().length<10}
      onClick={()=>void lockAction(()=>post('/api/ecu/handoffs/'+id+'/quote',
        {diagnosisPrice:price,explanation}),'Предложение отправлено',()=>{setPriceRub('');setExplanation('');})}>
@@ -263,14 +280,14 @@ function EcuHandoffPageInner({id}:{id:string}){
       onChange={e=>setAgreedTo(e.target.checked?confirmationKey:null)} />
       Я подтверждаю цену диагностики {rub(quote.diagnosis_price)} по версии {quote.version} и разрешаю выбранному специалисту увидеть VIN и технические заключения этой цепочки. Другие специалисты доступа не получат. Дополнительный ремонт отдельно.</label>
      <button className="btn" disabled={busy||actionLock.current||!agree||!quote}
-      onClick={()=>void lockAction(()=>post('/api/ecu/handoffs/'+id+'/choose',
+      onClick={()=>{setAgreedTo(null);void lockAction(()=>post('/api/ecu/handoffs/'+id+'/choose',
        {quoteId:quote.id,version:quote.version,price:quote.diagnosis_price,agree:true}),
        'Выбран специалист и подтверждена цена диагностики',
-       ()=>{setAgreedTo(null);setQuoteId(null);})}>
+       ()=>{setQuoteId(null);});}}>
       Выбрать этого специалиста</button>
     </>}
    </div>}
-   {owner && d.state!=='closed' && <EcuClose id={id} reason={closeReason} setReason={setCloseReason} onDone={()=>details.reload()} />}
+   {owner && d.state!=='closed' && <EcuClose id={id} reason={closeReason} setReason={setCloseReason} onDone={()=>{restoreFocus.current=true;void details.reload();}} />}
    {canReadNotes && <div className="card stack">
     <b>{d.state==='closed'?'Итог и история технической передачи':'Техническая переписка по выбранной передаче'}</b>
     {d.state==='closed'&&<span className="note">Передача закрыта. Новые сообщения недоступны.</span>}
@@ -278,13 +295,13 @@ function EcuHandoffPageInner({id}:{id:string}){
     {d.notes?.map((m:any)=><div key={m.id} className="stack">
      <b>{m.author_name}</b><span>{m.body}</span><small className="note">{fmtTime(m.created_at)}</small>
     </div>)}
-    {canChat&&<><textarea className="field" value={message} disabled={busy} maxLength={1500}
+    {canChat&&<><textarea className="field" value={message} disabled={busy||notePending} maxLength={1500}
      placeholder="Информация о проверке, адрес и согласование передачи блока — без личных номеров"
      onChange={e=>setMessage(e.target.value)} />
+    {notePending&&<span className="note" role="status">Проверяем результат отправки. Повтор той же попытки не создаст новую запись.</span>}
     <button className="btn ghost small" disabled={busy||actionLock.current||message.trim().length<2}
-     onClick={()=>void lockAction(()=>post('/api/ecu/handoffs/'+id+'/notes',{body:message}),
-       'Сообщение сохранено',()=>{setMessage('');})}>
-     Отправить сообщение</button></>}
+     onClick={sendNote}>
+     {notePending?'Повторить ту же попытку':'Отправить сообщение'}</button></>}
    </div>}
   </>}
  </main>;
