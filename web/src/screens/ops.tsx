@@ -128,15 +128,16 @@ function AdminOpsDashboard({userId}:{userId:string}) {
       <div className="card stack">
         <b>Спрос по часам (Москва, МСК)</b>
         <span className="note">«Не нашёлся» — итоговый статус. «Ждёт сейчас» — активная заявка. Отмена до принятия показана отдельно; эти категории нельзя складывать без проверки.</span>
-        <div className="scroll-x">
+        {!Array.isArray(d.hourly)&&<p role="alert" className="note">Почасовые данные не получены. Нулевые значения не подтверждены.</p>}
+        {Array.isArray(d.hourly)&&<div className="scroll-x">
           <table><thead><tr><th>Час</th><th>Заявки</th><th>Никто не взял</th><th>Отмены до приёма</th><th>Ждут сейчас</th><th>Поздно взяли</th></tr></thead>
           <tbody>{Array.from({length:24},(_,h)=>{
-            const r=(d.hourly??[]).find((x:any)=>x.hour===h)??{};
+            const r=d.hourly.find((x:any)=>x.hour===h)??{};
             return <tr key={h}><td>{String(h).padStart(2,'0')}:00–{String((h+1)%24).padStart(2,'0')}:00</td>
-              <td>{r.total??0}</td><td>{r.unfilled??0}</td><td>{r.cancelled_before_acceptance??0}</td>
-              <td>{r.waiting_now??0}</td><td>{r.accepted_late??0}</td></tr>;
+              <td>{r.total??'—'}</td><td>{r.unfilled??'—'}</td><td>{r.cancelled_before_acceptance??'—'}</td>
+              <td>{r.waiting_now??'—'}</td><td>{r.accepted_late??'—'}</td></tr>;
           })}</tbody></table>
-        </div>
+        </div>}
       </div>
       <div className="card stack">
         <b>Где не хватает исполнителей</b>
