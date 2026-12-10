@@ -279,6 +279,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     setPartnerListOpen(false);
     setSelected(null);
     setExpandedCluster(null);
+    const next=clamp(view.zoom+delta,MIN_ZOOM,MAX_ZOOM);
+    if(next===MIN_ZOOM||next===MAX_ZOOM)surface.current?.focus();
     setView(v=>({...v,zoom:clamp(v.zoom+delta,MIN_ZOOM,MAX_ZOOM)}));
   }
   return <div className="tr-network-backdrop" role="presentation"
@@ -291,7 +293,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         <button type="button" className="tr-network-close" ref={closeRef} onClick={onClose}
           aria-label="Закрыть карту">✕ <span>Закрыть</span></button>
       </header>
-      <div className="tr-network-viewport" ref={surface} aria-label="Интерактивная карта подтверждённых партнёров"
+      <div className="tr-network-viewport" ref={surface} aria-label={`Интерактивная карта подтверждённых партнёров${view.zoom===MIN_ZOOM?' · минимальный масштаб':view.zoom===MAX_ZOOM?' · максимальный масштаб':''}`}
         onPointerDown={event=>{
           // Capturing a pointer for panning must never steal a click from
           // the verified partner's login link, zoom buttons or detail panels.
@@ -374,7 +376,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
               {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
             </div>
           </aside>}
-        {clusters.map(cluster=><button key={cluster.key} type="button"
+        {clusters.filter(cluster=>cluster.x>=0&&cluster.x<=size.width&&cluster.y>=0&&cluster.y<=size.height).map(cluster=><button key={cluster.key} type="button"
           className={'tr-network-marker'+(cluster.members.length>1?' is-cluster':'')}
           style={{left:cluster.x,top:cluster.y}}
           aria-label={cluster.members.length>1
