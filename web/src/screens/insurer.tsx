@@ -199,12 +199,17 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     if(!pendingHere||!detail.data||detail.loading||detail.error||detail.data===pendingHere.previous)return;
     const id=pendingHere.id;
     if(detail.data.id!==id)return;
+    if(detail.data.status==='sent_to_partner'&&pendingHere.acknowledged){
+      // Acknowledged write with a lagging read: do not unlock another write.
+      setInspectionError({id,message:'Ответ получен, но новое состояние пока не подтверждено. Повторите только чтение.'});
+      return;
+    }
     setPendingInspection(null);
     if(detail.data.status!=='sent_to_partner'){
       setCheckedSteps(old=>Object.fromEntries(Object.entries(old).filter(([key])=>!key.startsWith(id+':'))));
       setInspectionNotes(old=>{const values={...old};delete values[id];return values;});
       setInspectionError(detail.data.status===pendingHere.status?null:{id,message:'Сервер подтвердил другое состояние заявки. Проверьте фактический статус.'});
-    }else setInspectionError({id,message:pendingHere.acknowledged?'Ответ получен, но новое состояние пока не подтверждено. Проверьте актуальность перед повтором.':'При повторном чтении заявка ещё в работе. Решение не подтверждено; проверьте состояние перед ручным повтором.'});
+    }else setInspectionError({id,message:'При повторном чтении заявка ещё в работе. Решение не подтверждено; проверьте состояние перед ручным повтором.'});
   },[pendingHere,detail.data,detail.loading,detail.error]);
   const [expires, setExpires] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<'action' | 'active' | 'all' | 'closed'>(
@@ -325,7 +330,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         {inspectionStageLabels(item.status).map(step=>
           <span key={step.label} className={step.state} aria-current={step.state==='current'?'step':undefined}>{step.label}</span>)}
       </div>
-      {pendingHere&&<p className="banner warn" role="status">Сверяем решение с сервером. Не отправляйте его повторно.</p>}
+      {pendingHere&&<div className="banner warn" role="status">Решение ещё сверяется с сервером. Не отправляйте его повторно. <button type="button" className="btn ghost small" disabled={detail.loading} onClick={detail.reload}>Перечитать заявку</button></div>}
       {!canRecord&&inspectionError?.id===inspectionId&&<p className="banner warn" role="status">{inspectionError.message}</p>}
       {canRecord ? <section className="card and20-inspection-checks">
         <h2>Этапы работы</h2>
