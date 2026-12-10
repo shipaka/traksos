@@ -133,6 +133,8 @@ function OfferPageEdition({audience}:{audience:string}) {
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
 
+  useEffect(()=>{const previous=document.title;document.title=title+' — TrakSOS';return ()=>{document.title=previous;};},[title]);
+
   useEffect(() => {
     let active = true;
     setO(undefined);
@@ -177,6 +179,7 @@ function OfferPageEdition({audience}:{audience:string}) {
       ) : (
         <>
           <div className="card offer-text">
+            <h1>{title}</h1>
             <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleDateString('ru-RU')}</span>
             <Markdown text={o.body ?? ''} />
           </div>
