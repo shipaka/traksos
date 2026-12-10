@@ -47,6 +47,8 @@ test('repeat hire is invited first, even before global priority; it requires act
   const sent=await t.db.query<{performer_id:string;status:string}>(
     'select performer_id,status from order_dispatch where order_id=$1',[id]);
   assert.deepEqual(sent,[{performer_id:favorite.id,status:'ringing'}]);
+  const detail=ok(await t.api('GET','/api/orders/'+id,undefined,client.token));
+  assert.equal(detail.preferredSearchState,'preferred_pending');
   assert.equal((await t.api('POST','/api/orders/'+id+'/accept',{},priority.token)).status,409);
   ok(await t.api('POST','/api/orders/'+id+'/decline',{},favorite.token));
   const after=await t.db.query<{performer_id:string;status:string}>(

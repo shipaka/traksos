@@ -255,12 +255,17 @@ function InsuranceStageTimeline({ stage, activeIndex }: { stage: string; activeI
 }
 
 export function InsuranceThread({requestId}:{requestId:string}){
+  const {me,mode}=useMe();
+  return <InsuranceThreadForSession key={JSON.stringify([me?.id,mode,getToken(),requestId])} requestId={requestId}/>;
+}
+function InsuranceThreadForSession({requestId}:{requestId:string}){
   const {me,mode}=useMe();const {busy,run}=useAction();
   const source=usePrivateRead<CaseData>(()=>get<CaseData>('/api/insurance/requests/'+requestId),
     JSON.stringify(['insurance-thread',me?.id,mode,getToken(),requestId]),e=>e.type==='connection_restored'||(e.type==='vehicle_service'&&e.requestId===requestId));
   const [message,setMessage]=useState('');
   const [pendingMessage,setPendingMessage]=useState<{key:string;text:string}|null>(null);
   const [messageNotice,setMessageNotice]=useState('');
+  const messageLock=useRef(false);
   const [chatExpanded,setChatExpanded]=useState(false);
   const [drafts,setDrafts]=useState([{company:'',product:'',price:'',description:'',coverage:''}]);
   const [choice,setChoice]=useState('');
@@ -299,15 +304,17 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const activeIndex=insuranceStepIndex(stage);
   const notify=()=>source.reload();
   const send=async()=>{
-    const m=message.trim();if(!m||!canSendMessage||busy)return;
+    const m=message.trim();if(!m||!canSendMessage||busy||messageLock.current)return;
     if(!pendingMessage&&typeof crypto?.randomUUID!=='function'){setMessageNotice('Для безопасной отправки обновите браузер.');return;}
-    const exact=pendingMessage??{key:crypto.randomUUID(),text:m};setPendingMessage(exact);setMessageNotice('Проверяем отправку сообщения.');
+    const exact=pendingMessage??{key:crypto.randomUUID(),text:m};messageLock.current=true;setPendingMessage(exact);setMessageNotice('Проверяем отправку сообщения.');
+    try{
     let definitive=false;
     const v=await run(async()=>{try{return await post('/api/insurance/requests/'+requestId+'/messages',{message:exact.text,requestKey:exact.key});}catch(e){definitive=e instanceof ApiError&&e.status===400;throw e;}},'Сообщение отправлено');
     if(v){setMessage('');setPendingMessage(null);setMessageNotice('Сообщение сохранено. Обновляем переписку.');}
     else if(definitive){setPendingMessage(null);setMessageNotice('Сообщение отклонено. Исправьте текст или проверьте состояние заявки.');}
     else setMessageNotice('Ответ не подтверждён. Сверяем переписку; повтор использует тот же ключ.');
     await notify();
+    }finally{messageLock.current=false;}
   };
   const publish=async()=>{
     const data=drafts.map(o=>({company:o.company.trim(),product:o.product.trim(),
