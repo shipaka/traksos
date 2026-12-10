@@ -1984,7 +1984,7 @@ function TaskArchive({ orders,bookings,bookingError,retryBookings }: { orders:an
         if (steps === 1) return (
           <a key={first.id} href={`#/order/${first.id}`} className="list-item">
             <div className="stack" style={{ gap: 2 }}><b>{title || `№${first.number}`}</b><span className="note">№{first.number} · {SERVICES[first.service]?.name} · {fmtTime(first.created_at)}{total ? ` · ${rub(total)}` : ''}</span></div>
-            <span className={`pill ${STATUS[first.status]?.tone}`}>{STATUS[first.status]?.name}</span>
+            <span className={`pill ${STATUS[first.status]?.tone}`}>{first.status==='completed'&&first.payment_method!=='cash'?'Работа подтверждена · оплата в карточке':STATUS[first.status]?.name}</span>
           </a>
         );
         return (
@@ -1994,7 +1994,7 @@ function TaskArchive({ orders,bookings,bookingError,retryBookings }: { orders:an
             <ol className="tl">
               {g.orders.map((o) => (
                 <li key={o.id}><i className={o.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${o.id}`}><b>{SERVICES[o.service]?.name ?? o.service}</b></a>
-                  <small>№{o.number} · {STATUS[o.status]?.name}{sum(o) ? ` · ${rub(sum(o))}` : ''}</small></li>
+                  <small>№{o.number} · {o.status==='completed'&&o.payment_method!=='cash'?'Работа подтверждена · оплата в карточке':STATUS[o.status]?.name}{sum(o) ? ` · ${rub(sum(o))}` : ''}</small></li>
               ))}
               {g.bookings.map((x) => (
                 <li key={x.id}><i className={x.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${x.id}`}><b>Ремонт на рембазе «{x.center.name}»</b></a>
