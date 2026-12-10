@@ -403,16 +403,25 @@ function PointsPref() {
   const { me, reload } = useMe();
   const { busy, run } = useAction();
   const pts = useLoad(() => get('/api/me/referral'), [], (e) => e.type === 'points' || e.type === 'order');
-  const ex = me?.performer?.extras ?? {};
+  const [verifiedExtras,setVerifiedExtras]=useState<{pointsAuto?:boolean;pointsMax?:number|null}|null>(null);
+  const ex = verifiedExtras ?? me?.performer?.extras ?? {};
   const on = ex.pointsAuto !== false;
   const [maxText, setMaxText] = useState<string|null>(null);
   const max=pointsLimitMinor(maxText??(ex.pointsMax==null?'':String(ex.pointsMax/100)));
   const [uncertain,setUncertain]=useState(false);
-  const verify=async()=>{const token=getToken();await get('/api/me');await reload();if(getToken()===token)setUncertain(false);};
+  const verify=async()=>{
+    const token=getToken(),fresh=await get('/api/me');
+    if(getToken()!==token||fresh?.id!==me?.id||!fresh?.performer)throw new Error('Настройки не подтверждены');
+    const settings=fresh.performer.extras??{};
+    setVerifiedExtras({pointsAuto:settings.pointsAuto,pointsMax:settings.pointsMax??null});
+    setUncertain(false);
+    await reload();
+  };
   if (pts.error||!pts.data) return <div className="stack"><div className="note" role={pts.error?'alert':'status'}>{pts.error?'Не удалось загрузить баланс баллов.':'Загружаем баланс баллов…'}</div>{pts.error&&<button type="button" className="btn ghost small" onClick={()=>void pts.reload()}>Повторить загрузку баллов</button>}</div>;
   const save = (body: any, _ok: string) => run(async()=>{
     const token=getToken();setUncertain(true);
     try{await put('/api/performer/extras',body);}finally{if(getToken()===token)await verify();}
+    if('pointsMax' in body)setMaxText(null);
   },null);
   return (
     <div className="card">
@@ -451,7 +460,7 @@ function MoneySectionForUser() {
   const returnFocus=useRef<number|null>(null);
   useEffect(()=>{
     if(ask===null&&returnFocus.current!==null){
-      document.getElementById('ledger-question-'+returnFocus.current)?.focus();returnFocus.current=null;
+      (document.getElementById('ledger-question-'+returnFocus.current)??document.getElementById('ledger-operation-query'))?.focus();returnFocus.current=null;
     }
   },[ask]);
   const entries=Array.isArray(ledger.data)?ledger.data:[];
@@ -492,7 +501,7 @@ function MoneySectionForUser() {
       {ask!==null&&(!askRow||ledger.error||askRow.ticket_id)&&<div className="card" role="status"><span>Исходная операция недоступна для редактирования или вопрос уже создан. Черновик сохранён, повторная отправка не выполнялась.</span>{draft&&<textarea className="field" readOnly value={draft} aria-label="Сохранённый черновик"/>}<button className="btn ghost small" disabled={checking} onClick={cancelAsk}>Закрыть черновик</button></div>}
       {ledger.error ? <div className="stack" role="alert"><Loading error={ledger.error}/><button type="button" className="btn ghost small" onClick={()=>void ledger.reload()}>Повторить загрузку операций</button></div> : !ledger.data ? <Loading /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
         <div className="stack">
-          <label className="stack"><span>Поиск в загруженных операциях</span><input className="field" disabled={ask!==null} value={operationQuery} onChange={event=>setOperationQuery(event.target.value)} placeholder="Номер операции, заявки или дата"/></label>
+          <label className="stack"><span>Поиск в загруженных операциях</span><input id="ledger-operation-query" className="field" disabled={ask!==null} value={operationQuery} onChange={event=>setOperationQuery(event.target.value)} placeholder="Номер операции, заявки или дата"/></label>
           <span className="note">Загружено {entries.length} из не более 300 последних операций. Поиск только в этом списке; более ранние операции могут отсутствовать.</span>
           <span className="note" role="status">Найдено: {visibleEntries.length}</span>
           {ask!==null&&<span className="note">Чтобы открыть вопрос по другой операции, сначала завершите или отмените текущий вопрос.</span>}
@@ -537,11 +546,12 @@ function AskAbout({ entryId,text,setText,unknown,setUnknown,setChecking,reconcil
           const r = await run(async()=>{
             setChecking(true);
             try{
-              const response=await post('/api/support', { topic: 'Вопрос по операции', text, ledgerEntryId: entryId });
+              let response;
+              try{response=await post('/api/support', { topic: 'Вопрос по операции', text, ledgerEntryId: entryId });}
+              catch(error){
+                if(error instanceof ApiError&&error.status>=400&&error.status<500)throw error;
+              }
               if(response?.id)return response;
-              setUnknown(true);await reconcile();return undefined;
-            }catch(error){
-              if(error instanceof ApiError&&error.status>=400&&error.status<500&&error.code!=='session_changed')throw error;
               setUnknown(true);await reconcile();return undefined;
             }finally{setChecking(false);}
           },null);
