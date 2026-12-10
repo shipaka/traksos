@@ -156,7 +156,9 @@ try{
 
   // WEB-01/02/04/05/06/07/11: visible navigation, independent aggregate scope,
   // aliases, explicit year and a query snapshot rather than stale code cards.
-  await page.getByRole('button',{name:'Коды',exact:true}).click();
+  const selectedCodes=page.getByRole('button',{name:'Коды для выбранной техники',exact:true});
+  await selectedCodes.focus();await selectedCodes.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Поиск кодов для техники');
   ensure(await page.getByRole('textbox',{name:'Год выпуска'}).inputValue()==='2021','Garage year not carried into code search');
   await page.getByRole('textbox',{name:'Код ошибки'}).fill('P0087');
   await page.getByRole('button',{name:'Найти расшифровку'}).click();
