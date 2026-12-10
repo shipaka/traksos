@@ -159,6 +159,12 @@ function OfferPageEdition({audience}:{audience:string}) {
 
   return (
     <main className="public-offer-page">
+      <style>{`@media print {
+        body:has(.public-offer-document) *:not(:has(.public-offer-document)):not(.public-offer-document):not(.public-offer-document *) {display:none!important}
+        body:has(.public-offer-document),body:has(.public-offer-document) *:has(.public-offer-document),.public-offer-document {position:static!important;display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;box-shadow:none!important;border:0!important;background:white!important;color:black!important}
+        .public-offer-document *{color:black!important;background:transparent!important;overflow-wrap:anywhere!important}
+        .public-offer-document [role=status]{display:none!important}
+      }`}</style>
       <a href="#/" className="guest-explore-back">← На главную</a>
       {loadError ? (
         <section className="offer-unpublished" role="alert">

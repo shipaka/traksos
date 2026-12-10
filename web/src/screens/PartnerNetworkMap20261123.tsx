@@ -138,8 +138,17 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   useEffect(()=>{
     const previous=document.body.style.overflow;
     document.body.style.overflow='hidden';
+    // Isolate every sibling along the modal's ancestor chain, including the shell footer.
+    const changed:HTMLElement[]=[];
+    let node:HTMLElement|null=modal.current?.parentElement??null;
+    while(node&&node!==document.body){
+      const parent:HTMLElement|null=node.parentElement;
+      if(!parent)break;
+      for(const sibling of Array.from(parent.children))if(sibling!==node&&sibling instanceof HTMLElement&&!sibling.inert){sibling.inert=true;changed.push(sibling);}
+      node=parent;
+    }
     closeRef.current?.focus();
-    return ()=>{document.body.style.overflow=previous;};
+    return ()=>{document.body.style.overflow=previous;for(const item of changed)item.inert=false;};
   },[]);
   // Keep Escape scoped: first close a list/card, then close the map itself.
   // Do not re-focus the modal's Close button on every map state update.
