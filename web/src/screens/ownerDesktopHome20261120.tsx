@@ -7,6 +7,7 @@ import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.ts
 import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx';
 import { TrakAppPhone } from '../trakAppPhone.tsx';
 import { FeatureArtwork } from '../featureArtwork20261122.tsx';
+import { readPartnerMapReturn } from './partnerMapReturn20261210.ts';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
 import './ownerDesktopHome20261120.css';
 
@@ -63,7 +64,7 @@ function Feature({item}:{item:typeof features[number]}) {
   </a>;
 }
 export function OwnerDesktopHome20261120({ overlayBackground = false }: { overlayBackground?: boolean } = {}) {
-  const [mapOpen,setMapOpen]=useState(false);
+  const [mapOpen,setMapOpen]=useState(()=>!overlayBackground&&!!readPartnerMapReturn());
   const mapReturnFocus=useRef<HTMLButtonElement|null>(null);
   // Restoring focus in a layout effect happens after React removes the modal
   // but before Playwright or a screen reader observes the closed dialog.
@@ -142,7 +143,7 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
         </div>
         <button type="button" className="owner20-map-footer-open" onClick={openMap}>Подробнее о покрытии →</button>
       </aside>
-      {mapOpen && <PartnerNetworkMap onClose={closeMap}/>} 
+      {mapOpen && !overlayBackground && <PartnerNetworkMap onClose={closeMap}/>}
     </section>
     <nav className="owner20-quick" aria-label="Основные услуги" id="public-services">
       {primary.map(([title,hint,key])=>key==='trakbot'
