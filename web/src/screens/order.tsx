@@ -30,6 +30,7 @@ import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
 import { WarrantyOrderPanel } from './warrantyClaims.tsx';
+import {workDraftValidation} from './workOrderQa20261210.ts';
 import { WORKS_TEXT_MAX, CONTEST_TEXT_MAX, validOrderFeedback, readOpenOrderTicket, paymentDate } from './orderRecoveryQa20261210.ts';
 
 type ConfirmMode=null|'menu'|'extras'|'not_done'|'refuse';
@@ -598,8 +599,7 @@ function PerformerActions({d,onDone,draft,setDraft,sending,setSending,lock,notic
   const cleanExtras = extras.filter((x) => x.name.trim().length >= 2 && (x.amount ?? 0) > 0).map((x) => ({ name: x.name.trim(), amount: x.amount as number }));
   const bill = liveBill(d, now, cleanExtras);
   const setExtra = (i: number, v: Partial<{ name: string; amount: number | null }>) => setExtras(extras.map((x, j) => (j === i ? { ...x, ...v } : x)));
-  const invalidExtras=extras.some(x=>x.name.trim().length<2||!Number.isSafeInteger(x.amount)||Number(x.amount)<=0);
-  const invalidNote=['cause_found','not_found'].includes(result)&&note.trim().length<10;
+  const {invalidExtras,invalidNote}=workDraftValidation(extras,result,note);
   const dropTrigger=useRef<HTMLButtonElement|null>(null);
   const dropRestore=useRef(false);
   const [dropReason, setDropReason] = useState('');
