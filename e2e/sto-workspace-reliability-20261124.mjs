@@ -277,15 +277,17 @@ try{
   await page.getByText('Не удалось проверить действующий лимит списания баллов').waitFor();
   await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking'})));
   await waitGet('/api/base/money',2);
-  // A synchronous request registration precedes React's scheduled DOM commit.
-  // Keep the new response unresolved and require the actual loading UI before
-  // asserting that private stale amounts were removed. No fixed sleep.
-  await page.getByRole('status').filter({hasText:'Загрузка…'}).waitFor({timeout:2000});
-  assert(await page.getByText(/10\s?123[,.]45/).count()===0,
-    'Stale payout visible during finance refresh');
+  // Same-account/same-cursor refresh retains a clearly labelled snapshot,
+  // including the open commission details. A failed read must revoke it.
+  await page.getByRole('status').filter({hasText:'Обновляем счета; показан предыдущий снимок.'}).waitFor();
+  assert(await page.getByText(/10\s?123[,.]45/).first().isVisible(),
+    'Same-query finance refresh lost its labelled previous snapshot');
+  assert(await page.locator('details').first().getAttribute('open')!==null,
+    'Same-query finance refresh collapsed commission details');
   const financeSecond=await page.evaluate(()=>window.__sto.pending.findLastIndex(x=>x.path==='/api/base/money'));
   await reject(financeSecond,'Ошибка чтения реестра');
   await page.getByRole('alert').getByRole('button',{name:'Повторить загрузку'}).waitFor();
+  assert(await page.getByText(/10\s?123[,.]45/).count()===0,'Failed finance refresh retained old private amounts');
   await page.getByRole('button',{name:'Повторить загрузку'}).click();
   await waitGet('/api/base/money',3);
   const financeThird=await page.evaluate(()=>window.__sto.pending.findLastIndex(x=>x.path==='/api/base/money'));
