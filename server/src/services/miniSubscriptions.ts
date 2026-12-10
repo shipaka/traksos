@@ -46,6 +46,7 @@ export const privateReport=z.object({
 type Subscription={owner_id:string,account_id:string,expires_at:Date|string,revoked_at:Date|string|null,key_hash:string|null};
 const active=(s:Subscription|null,now=Date.now())=>!!s&&!s.revoked_at&&new Date(s.expires_at).getTime()>now;
 const metadata=(s:Subscription|null)=>s?{accountId:s.account_id,expiresAt:new Date(s.expires_at).getTime(),active:active(s),hasKey:!!s.key_hash}:null;
+const adminMetadata=(s:Subscription|null)=>s?{...metadata(s),revokedAt:s.revoked_at?new Date(s.revoked_at).getTime():null}:null;
 async function credential(q:Queryable,c:Ctx):Promise<Subscription>{
   const k=c.headers['x-mini-subscription-key'];
   if(typeof k!=='string'||! /^[0-9a-f]{64}$/.test(k))throw forbidden();
@@ -129,7 +130,7 @@ export function registerMiniSubscriptions(r:Router,db:Db){
     requireEnabled();
     return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:await miniGarage(q,sub.owner_id)};});
   });
-  r.get('/api/admin/mini-subscriptions/:id',['admin'],async(c:AuthedCtx)=>metadata(await db.one<Subscription>('select * from mini_subscriptions where owner_id=$1',[c.params.id])));
+  r.get('/api/admin/mini-subscriptions/:id',['admin'],async(c:AuthedCtx)=>adminMetadata(await db.one<Subscription>('select * from mini_subscriptions where owner_id=$1',[c.params.id])));
   // Explicit expiry, not an additive operation: a retried grant cannot double the term.
   r.post('/api/admin/mini-subscriptions/:id',['admin'],async(c:AuthedCtx)=>{
     requireEnabled();
@@ -142,7 +143,7 @@ export function registerMiniSubscriptions(r:Router,db:Db){
         on conflict(owner_id) do update set expires_at=excluded.expires_at,revoked_at=null,updated_at=now() returning *`,
         [c.params.id,randomUUID(),new Date(b.expiresAt)]);
       await q.query('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4)',[c.user.id,'mini.subscription.grant',c.params.id,{expiresAt:b.expiresAt}]);
-      return metadata(s);
+      return adminMetadata(s);
     });
   });
   r.post('/api/admin/mini-subscriptions/:id/revoke',['admin'],async(c:AuthedCtx)=>{
