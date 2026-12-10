@@ -206,6 +206,12 @@ function AppealSession(){
   const [text,setText]=useState(''),[why,setWhy]=useState('');
   const [sending,setSending]=useState(false),[pending,setPending]=useState<AppealAttempt|null>(null),[message,setMessage]=useState('');
   const busy=sending||!!pending||mine.loading||!!mine.error;
+  const totalLength=(why?why+'. '+text:text).trim().length;
+  useEffect(()=>{
+    if(!text.trim()&&!why)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);
+  },[text,why]);
   useEffect(()=>{
     if(!pending||sending||mine.loading||!mine.data)return;
     if(appealEvidence(pending,mine.data)){
@@ -223,7 +229,7 @@ function AppealSession(){
       if(fence.current()&&response?.kind==='appeal'&&typeof response.id==='string'&&typeof response.text==='string'&&(response.text===exact.text||response.text.endsWith('\n— '+exact.text))){
         setPending(null);setText('');setWhy('');setMessage('Обращение сохранено.');
       }
-    }catch{if(fence.current())setMessage('Ответ не получен или не подтверждён. Проверяем список без повторной отправки.');}
+    }catch(error){if(fence.current()){if(uncertainWrite(error))setMessage('Ответ не получен или не подтверждён. Проверяем список без повторной отправки.');else{setPending(null);setMessage(error instanceof ApiError?error.message:'Обращение отклонено. Проверьте текст.');}}}
     finally{if(fence.current()){await mine.reload();if(fence.current())setSending(false);}fence.lock.current=false;}
   }
   const REASONS = ['ДТП', 'Сломалась машина', 'Здоровье', 'Задержали на прошлом заказе', 'Клиент не на месте', 'Не согласен с отзывом', 'Другое'];
@@ -234,8 +240,9 @@ function AppealSession(){
       <div className="card">
         <span className="label">Что произошло</span>
         <div className="row" style={{ gap: 6 }}>{REASONS.map((r) => <button key={r} type="button" className="chip" aria-pressed={why === r} disabled={busy} onClick={() => setWhy(why === r ? '' : r)}>{r}</button>)}</div>
-        <textarea className="field" value={text} disabled={busy} maxLength={2000} onChange={(e)=>setText(e.target.value)} placeholder="Коротко, как было: где, когда, номер заявки, почему не смогли предупредить"/>
-        <button className="btn" disabled={busy||!mine.data||text.trim().length<10||(why?why+'. '+text:text).trim().length>2000} onClick={()=>void send()}>Отправить модератору</button>
+        <textarea className="field" aria-label="Описание обращения" aria-describedby="appeal-length" value={text} disabled={busy} maxLength={2000} onChange={(e)=>setText(e.target.value)} placeholder="Коротко, как было: где, когда, номер заявки, почему не смогли предупредить"/>
+        <span className="note" id="appeal-length">Описание: минимум 10 символов. Вместе с причиной: {totalLength}/2000.</span>
+        <button className="btn" disabled={busy||!mine.data||text.trim().length<10||totalLength>2000} onClick={()=>void send()}>Отправить модератору</button>
         {message&&<p role="status">{message}</p>}
         {pending&&!sending&&<button type="button" className="btn ghost small" disabled={mine.loading} onClick={()=>void mine.reload()}>Проверить обращение без повтора</button>}
         <span className="note">Считаются только нарушения, подтверждённые модератором. Неподтверждённые споры никому не идут в минус.</span>
@@ -250,6 +257,7 @@ function AppealSession(){
             <div key={c.id} className="card">
               <div className="between"><b>{c.kindName} №{c.number}</b><span className={`pill ${c.status === 'open' ? 'warn' : 'good'}`}>{c.status === 'open' ? 'на рассмотрении' : 'решено'}</span></div>
               <span className="note">{c.title} · {fmtTime(c.createdAt)}</span>
+              {typeof c.text==='string'&&c.text.trim()&&<details><summary>Описание обращения</summary><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{c.text}</p></details>}
               {c.decisionName && <span>{c.decisionName}{c.decisionNote ? ` — ${c.decisionNote}` : ''}</span>}
             </div>
           ))}
@@ -269,6 +277,8 @@ function MyReviewsSession(){
   const [open,setOpen]=useState<string|null>(null),[text,setText]=useState('');
   const [pending,setPending]=useState<{id:string;text:string}|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
   const busy=sending||!!pending||l.loading||!!l.error;
+  const contestInput=useRef<HTMLTextAreaElement>(null),returnFocus=useRef<string|null>(null);
+  useEffect(()=>{if(open){contestInput.current?.focus();}else if(returnFocus.current){document.getElementById('review-contest-'+returnFocus.current)?.focus();returnFocus.current=null;}},[open]);
   useEffect(()=>{
     if(!pending||sending||l.loading||!l.data)return;
     if(reviewEvidence(pending.id,l.data)){
@@ -283,7 +293,7 @@ function MyReviewsSession(){
     try{
       await post('/api/reviews/'+encodeURIComponent(id)+'/contest',{text:exact.text});
       if(fence.current())setMessage('Ответ получен. Проверяем статус исходного отзыва.');
-    }catch{if(fence.current())setMessage('Результат неизвестен. Проверяем отзыв без повторной отправки.');}
+    }catch(error){if(fence.current()){if(uncertainWrite(error))setMessage('Результат неизвестен. Проверяем отзыв без повторной отправки.');else{setPending(null);setMessage(error instanceof ApiError?error.message:'Оспаривание отклонено. Проверьте текст.');}}}
     finally{if(fence.current()){await l.reload();if(fence.current())setSending(false);}fence.lock.current=false;}
   }
   return (
@@ -300,13 +310,13 @@ function MyReviewsSession(){
           <span className="note">{r.author_name ?? 'Автор'}{r.disputed ? ' · оспорен, ждёт модератора' : ''}</span>
           {!r.disputed && (open === r.id ? (
             <div className="stack">
-              <textarea className="field" value={text} disabled={busy} maxLength={1000} onChange={(e)=>setText(e.target.value)} placeholder="Почему отзыв несправедлив"/>
+              <textarea ref={contestInput} aria-label="Причина оспаривания отзыва" className="field" value={text} disabled={busy} maxLength={1000} onChange={(e)=>setText(e.target.value)} placeholder="Почему отзыв несправедлив"/>
               <div className="grid2">
                 <button className="btn small" disabled={busy||text.trim().length<5} onClick={()=>void contest(r.id)}>Оспорить</button>
-                <button className="btn ghost small" disabled={busy} onClick={()=>{setOpen(null);setText('');}}>Отмена</button>
+                <button className="btn ghost small" disabled={busy} onClick={()=>{returnFocus.current=r.id;setOpen(null);setText('');}}>Отмена</button>
               </div>
             </div>
-          ) : <button className="btn ghost small" disabled={busy} onClick={()=>{setText('');setOpen(r.id);}}>Оспорить отзыв</button>)}
+          ) : <button id={'review-contest-'+r.id} className="btn ghost small" disabled={busy} onClick={()=>{setText('');setOpen(r.id);}}>Оспорить отзыв</button>)}
         </div>
       ))}
     </main>
