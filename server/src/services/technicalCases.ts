@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import type { Db, Queryable } from '../db/index.ts';
 import type { AuthUser } from '../http/router.ts';
-import { bad, forbidden, notFound } from '../http/router.ts';
+import { bad, conflict, forbidden, notFound } from '../http/router.ts';
 
 export type RepairCaseInput = {
   make: string; model?: string; productionYear?: number; ecu?: string; code?: string;
@@ -50,16 +51,23 @@ export class TechnicalCasesService {
     return this.db.tx(q => this.canReadIn(q,user));
   }
 
-  async submit(user: AuthUser, data: RepairCaseInput) {
+  async submit(user: AuthUser, data: RepairCaseInput, requestId?:string) {
     return this.db.tx(async q => {
       if (!(await this.canReadIn(q,user))) throw forbidden('Добавлять кейсы могут проверенные специалисты');
       const value = clean(data);
+      const fingerprint=requestId?createHash('sha256').update(JSON.stringify(value)).digest('hex'):null;
       const saved = await q.one<{ id: string }>(
-        'insert into technical_repair_cases (author_id,make,model,production_year,ecu,code,symptoms,checks_performed,verified_fix,provenance_note) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id::text as id',
+        'insert into technical_repair_cases (author_id,make,model,production_year,ecu,code,symptoms,checks_performed,verified_fix,provenance_note,client_request_id,client_request_fingerprint) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict (author_id,client_request_id) where client_request_id is not null do nothing returning id::text as id',
         [user.id, value.make, value.model, value.productionYear ?? null, value.ecu, value.code,
-         value.symptoms, value.checksPerformed, value.verifiedFix, value.provenanceNote],
+         value.symptoms, value.checksPerformed, value.verifiedFix, value.provenanceNote, requestId??null, fingerprint],
       );
-      return { id: saved?.id, reviewState: 'pending', published: false };
+      if(saved)return {id:saved.id,reviewState:'pending',published:false,...(requestId?{requestId}:{})};
+      const prior=await q.one<{id:string;client_request_fingerprint:string}>(
+        'select id::text as id,client_request_fingerprint from technical_repair_cases where author_id=$1 and client_request_id=$2',[user.id,requestId]);
+      if(!prior||prior.client_request_fingerprint!==fingerprint)
+        throw conflict('repair_case_request_conflict','Этот идентификатор уже связан с другой отправкой');
+      // Original submission receipt, not a claim about the current review state.
+      return {id:prior.id,reviewState:'pending',published:false,requestId};
     });
   }
 
@@ -76,7 +84,7 @@ export class TechnicalCasesService {
                     or strpos(lower(coalesce(ecu,'')),$1)>0)
           order by id desc limit 30`,[value],
       );
-      return { items: rows };
+      return { items: rows, requestIdentity: true };
     });
   }
 
