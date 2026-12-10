@@ -97,3 +97,23 @@ test('TrakBot: copied code, unsupported subtype and explicit overflow', () => {
   assert.match(overflow, /Не разобраны: P0420/);
   assert.deepEqual(extractDtcCodes('P0087 P0101 P0300 P0335 P0401 P0420'), ['P0087','P0101','P0300','P0335','P0401']);
 });
+
+test('TrakBot history: numeric chronological ordering, bounded older page and account scope',async()=>{
+  const owner=await t.login('+79997777007');
+  const another=await t.login('+79997777008');
+  await t.db.query(`insert into trakbot_messages(user_id,role,body)
+    select $1,case when i%2=1 then 'user' else 'bot' end,'history fixture '||i
+    from generate_series(1,62) i order by i`,[owner.id]);
+  const latest=ok(await t.api('GET','/api/trakbot/messages',undefined,owner.token));
+  assert.equal(latest.messages.length,60);
+  assert.equal(latest.messages[0].body,'history fixture 3');
+  assert.equal(latest.messages[59].body,'history fixture 62');
+  assert.equal(latest.nextBefore,latest.messages[0].id);
+  const older=ok(await t.api('GET','/api/trakbot/messages?before='+latest.nextBefore,undefined,owner.token));
+  assert.deepEqual(older.messages.map((m:any)=>m.body),['history fixture 1','history fixture 2']);
+  assert.equal(older.nextBefore,null);
+  const all=[...older.messages,...latest.messages];
+  assert.ok(all.every((m,i)=>i===0||BigInt(m.id)>BigInt(all[i-1].id)));
+  assert.equal(ok(await t.api('GET','/api/trakbot/messages?before='+latest.nextBefore,undefined,another.token)).messages.length,0);
+  assert.equal((await t.api('GET','/api/trakbot/messages?before=99999999999999999999',undefined,owner.token)).status,400);
+});
