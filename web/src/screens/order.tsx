@@ -1247,11 +1247,29 @@ function Review({ id, you }: { id: string; you: string }) {
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
   const [text, setText] = useState('');
-  const [sent, setSent] = useState(false);
-  const rv = useLoad(() => (you === 'admin' || you === 'candidate' ? Promise.resolve(null) : get(`/api/orders/${id}/reviews`)), [id, sent]);
+  const rv = useLoad(() => (you === 'admin' || you === 'candidate' ? Promise.resolve(null) : get(`/api/orders/${id}/reviews`)), [id]);
+  const [checking,setChecking]=useState(false);
+  const [uncertain,setUncertain]=useState(false);
+  const [reviewMessage,setReviewMessage]=useState('');
+  const reviewLock=useRef(false);
+  const contestButton=useRef<HTMLButtonElement>(null);
+  const contestField=useRef<HTMLTextAreaElement>(null);
+  const returnContest=useRef(false);
   const [contest, setContest] = useState(false);
   const [why, setWhy] = useState('');
+  useEffect(()=>{if(contest)contestField.current?.focus();else if(returnContest.current){contestButton.current?.focus();returnContest.current=false;}},[contest]);
+  const checkReview=async()=>{
+    setChecking(true);
+    try{
+      const data=await get('/api/orders/'+id+'/reviews');
+      if(!data||typeof data!=='object')throw Error('Ответ не подтверждён');
+      rv.setData(data);setUncertain(false);
+      setReviewMessage(data.mine?'Отзыв сохранён.':'Сохранённый отзыв не найден. Проверьте текст перед новой отправкой.');
+    }catch{setUncertain(true);setReviewMessage('Не удалось проверить сохранение отзыва. Повторите только проверку.');}
+    finally{setChecking(false);}
+  };
   if (you === 'admin' || you === 'candidate') return null;
+  if(!rv.data)return <section className="card stack"><Loading error={rv.error}/>{rv.error&&<button type="button" className="btn ghost small" onClick={()=>void rv.reload()}>Повторить загрузку отзывов</button>}</section>;
   const all: string[] = pricing.data?.reviewTags?.[you === 'performer' ? 'aboutClient' : 'aboutPerformer'] ?? [];
   const w = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
   if (rv.data?.mine) return (
@@ -1264,10 +1282,12 @@ function Review({ id, you }: { id: string; you: string }) {
           {rv.data.aboutMe.text && <span>«{rv.data.aboutMe.text}»</span>}
           {rv.data.aboutMe.disputed ? <span className="note">Оспорен — до решения модератора в рейтинг не идёт.</span> : contest ? (
             <div className="stack">
-              <textarea className="field" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Почему отзыв несправедлив" />
-              <button className="btn small" disabled={busy || why.trim().length < 5} onClick={async () => { if (await run(() => post(`/api/reviews/${rv.data.aboutMe.id}/contest`, { text: why }), 'Отправлено модератору')) { setContest(false); rv.reload(); } }}>Отправить модератору</button>
+              <label className="stack">Почему отзыв несправедлив<textarea ref={contestField} className="field" maxLength={CONTEST_TEXT_MAX} disabled={busy} value={why} onChange={(e) => setWhy(e.target.value)} /></label>
+              <span className="note">{why.length}/{CONTEST_TEXT_MAX} символов</span>
+              <button className="btn small" disabled={busy || !validOrderFeedback(why,CONTEST_TEXT_MAX)} onClick={async () => { if (await run(() => post(`/api/reviews/${rv.data.aboutMe.id}/contest`, { text: why }), 'Отправлено модератору')) { setContest(false); rv.reload(); } }}>Отправить модератору</button>
+              <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{returnContest.current=true;setContest(false);}}>Отмена</button>
             </div>
-          ) : <button className="btn ghost small" onClick={() => setContest(true)}>Оспорить отзыв</button>}
+          ) : <button ref={contestButton} className="btn ghost small" onClick={() => setContest(true)}>Оспорить отзыв</button>}
         </div>
       ) : <span className="note">{you === 'performer' ? 'Клиент' : 'Мастер'} ещё не оставил отзыв о вас.</span>}
     </div>
@@ -1285,36 +1305,53 @@ function Review({ id, you }: { id: string; you: string }) {
       <textarea className="field" placeholder="Пара слов · по желанию" value={text} onChange={(e) => setText(e.target.value)} />
       {rv.data && <div className="banner col"><span className="note">Вес вашего отзыва — <b>{w(rv.data.weight)}</b>: он зависит от вашего рейтинга{rv.data.myRating ? ` (★ ${rv.data.myRating.toFixed(1)})` : ''}: чем выше ваш рейтинг, тем больше весит отзыв. Пока у вас меньше трёх оценок, вес небольшой — так защищаемся от накруток.</span></div>}
 
-      <button className="btn" disabled={busy || !stars} onClick={async () => {
-        const r = await run(() => post(`/api/orders/${id}/review`, { stars, tags, text: text || undefined }), 'Спасибо за отзыв');
-        if (r) setSent(true);
-      }}>Оставить отзыв</button>
+      {reviewMessage&&<p role="status">{reviewMessage}</p>}
+      {uncertain&&<button type="button" className="btn ghost small" disabled={checking||busy} onClick={()=>void checkReview()}>Проверить сохранённый отзыв</button>}
+      <button className="btn" disabled={busy || checking || uncertain || !stars} onClick={async () => {
+        if(reviewLock.current)return;
+        reviewLock.current=true;setUncertain(true);
+        try{
+          await run(() => post('/api/orders/'+id+'/review', { stars, tags, text: text || undefined }), 'Спасибо за отзыв');
+          await checkReview();
+        }finally{reviewLock.current=false;}
+      }}>{checking?'Проверяем отзыв…':'Оставить отзыв'}</button>
     </div>
   );
 }
 
 /** Сверка работ: сделали не то или больше, чем указал мастер — спор с модератором */
-function WorksCheck({ id }: { id: string }) {
-  const { busy, run } = useAction();
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState('');
-  const [sent, setSent] = useState<string | null>(null);
-  if (sent) return <a className="banner warn" href={`#/support/${sent}`} style={{ textDecoration: 'none', color: 'inherit' }}><span>Спор по работам открыт — модератор уточнит у вас и у мастера. Открыть обращение →</span></a>;
-  if (!open) return <button className="btn ghost" style={{ borderStyle: 'dashed' }} onClick={() => setOpen(true)}>Работы не совпадают с тем, что указал мастер</button>;
-  return (
-    <div className="card" style={{ background: 'var(--warn-soft)', borderColor: 'rgba(255,178,122,.45)' }}>
-      <b>Что не так с работами?</b>
-      <textarea className="field" placeholder="Например: сделали ещё ремонт проводки, его нет в итоге мастера" value={text} onChange={(e) => setText(e.target.value)} />
-      <div className="grid2">
-        <button className="btn ghost small" onClick={() => {setText('');setOpen(false);}}>Отмена</button>
-        <button className="btn small" disabled={busy || text.trim().length < 5} onClick={async () => {
-          const r = await run(() => post('/api/support', { topic: 'Спор о работах', text, orderId: id }), 'Спор открыт');
-          if (r) setSent(r.id);
-        }}>Открыть спор</button>
-      </div>
-      <span className="note">Модератор увидит заявку, итог мастера и переписку. Приложите фото или чек в обращении, если есть.</span>
+function WorksCheck({id,number}:{id:string;number:number}) {
+  const {busy,run}=useAction();
+  const [open,setOpen]=useState(false);
+  const [text,setText]=useState('');
+  const [sent,setSent]=useState<string|null>(null);
+  const [uncertain,setUncertain]=useState(false);
+  const lock=useRef(false);
+  const existing=useLoad(()=>readOpenOrderTicket(id,number,page=>get('/api/support/page?'+new URLSearchParams({status:'open',page:String(page),q:String(number),overdue:'0'}))),[id,number]);
+  const ticket=existing.data;
+  if(ticket||sent)return <a className="banner warn" href={'#/support/'+encodeURIComponent(ticket?.id??sent!)} style={{textDecoration:'none',color:'inherit'}}><span>{ticket&&ticket.topic!=='Спор о работах'?'По заявке уже есть открытое обращение в поддержку.':'Спор по работам открыт — модератор уточнит у вас и у мастера.'} Открыть обращение →</span></a>;
+  if(existing.error)return <section className="card stack" role="alert"><b>Не удалось проверить открытые обращения.</b><button type="button" className="btn ghost small" onClick={()=>void existing.reload()}>Повторить проверку</button></section>;
+  if(existing.data===null&&!open&&!existing.error&&uncertain)return <section className="card stack"><p role="status">Ответ не подтверждён. Проверьте обращения в поддержку.</p><button className="btn ghost small" onClick={()=>void existing.reload()}>Проверить обращения</button></section>;
+  if(!open)return <button className="btn ghost" style={{borderStyle:'dashed'}} onClick={()=>setOpen(true)}>Работы не совпадают с тем, что указал мастер</button>;
+  return <div className="card" style={{background:'var(--warn-soft)',borderColor:'rgba(255,178,122,.45)'}}>
+    <b>Что не так с работами?</b>
+    <label className="stack">Описание расхождения<textarea className="field" maxLength={WORKS_TEXT_MAX} disabled={busy} placeholder="Например: сделали ещё ремонт проводки, его нет в итоге мастера" value={text} onChange={e=>setText(e.target.value)}/></label>
+    <span className="note">{text.length}/{WORKS_TEXT_MAX} символов</span>
+    {uncertain&&<p role="status">Ответ не подтверждён. Проверяем открытые обращения; черновик сохранён.</p>}
+    <div className="grid2">
+      <button className="btn ghost small" disabled={busy} onClick={()=>{setOpen(false);}}>Отмена</button>
+      <button className="btn small" disabled={busy||uncertain||!validOrderFeedback(text,WORKS_TEXT_MAX)} onClick={async()=>{
+        if(lock.current)return;lock.current=true;setUncertain(true);
+        try{
+          const r=await run(()=>post('/api/support',{topic:'Спор о работах',text,orderId:id}),'Обращение принято');
+          if(r?.id)setSent(r.id);
+          else await existing.reload();
+        }finally{lock.current=false;}
+      }}>Открыть спор</button>
     </div>
-  );
+    {uncertain&&!sent&&<button className="btn ghost small" disabled={busy} onClick={async()=>{await existing.reload();setUncertain(false);}}>Проверить открытые обращения</button>}
+    <span className="note">Модератор увидит заявку, итог мастера и переписку. Приложите фото или чек в обращении, если есть.</span>
+  </div>;
 }
 
 // Чат -----------------------------------------------------------------------
