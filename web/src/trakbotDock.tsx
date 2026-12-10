@@ -78,7 +78,7 @@ export function TrakBotDock({ authenticated }: { authenticated: boolean }) {
   useEffect(() => {
     if (!open) return;
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('.tr-network-dialog')) { event.preventDefault(); close(); }
     };
     const navigation = () => dismiss();
     document.addEventListener('keydown', escape);
