@@ -83,7 +83,15 @@ export class InsuranceQuoteFlow {
       where m.request_id=$1 order by m.id`,[id,user.id,r.assigned_to]);
     const hasPolicy=await q.one<{has:boolean}>(
       `select exists(select 1 from insurance_policy_files where request_id=$1) as has`,[id]);
-    return {request,proposals,messages,hasPolicy:hasPolicy?.has??false,...permissions};
+    // Only the recipient's already-published refusal notice is client-facing.
+    // Never return the current internal staff_note or the original application
+    // comment as a decision. A missing notice is not an invented explanation.
+    const refusal=permissions.isClient&&r.status==='rejected'
+      ?await q.one<{body:string}>(`select body from notifications
+        where user_id=$1 and data->>'requestId'=$2 and data->>'status'='rejected'
+          and title='Заявка отклонена' order by id desc limit 1`,[user.id,id]):null;
+    return {request,proposals,messages,hasPolicy:hasPolicy?.has??false,
+      publicRefusalReason:refusal?.body??null,...permissions};
     });
   }
 
