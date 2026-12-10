@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {get,fmtTime} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {miniHistoryHref} from './miniJournalRecovery20261209.ts';
 
 export type DiagnosticTimelineItem={id:string,kind:'diagnostic'|'received'|'coupled'|'uncoupled'|'repair'|'parts'|'booking',at:string,title:string,subtitle:string|null};
 export function DiagnosticTimelineContent({item,href}:{item:DiagnosticTimelineItem,href:string}){
@@ -12,7 +13,7 @@ export function DiagnosticTimelineContent({item,href}:{item:DiagnosticTimelineIt
   {item.kind==='parts'&&<a className="btn ghost small" href={href.replace('#/mini-diagnostic/','#/shop/history/')}>История покупок</a>}
   {item.kind==='booking'&&<a className="btn ghost small" href={'#/booking/'+encodeURIComponent(item.id)}>Открыть запись на СТО</a>}
   {item.kind==='repair'&&<a className="btn ghost small" href={'#/order/'+encodeURIComponent(item.id)}>Открыть заявку</a>}
-  {diagnosis&&<><small>{item.kind==='received'?'Дата передачи отчёта':'Дата разбора записи'} · не подтверждённое сканирование</small><a className="btn ghost small" href={href}>История диагностик</a></>}
+  {diagnosis&&<><small>{item.kind==='received'?'Дата передачи отчёта':'Дата разбора записи'} · не подтверждённое сканирование</small><a className="btn ghost small" href={miniHistoryHref(decodeURIComponent(href.replace('#/mini-diagnostic/','')),{kind:item.kind==='received'?'received':'diagnostic',id:item.id})}>Открыть отчёт диагностики</a></>}
  </div>;
 }
 export function TrailerTimeline({id}:{id:string}){
