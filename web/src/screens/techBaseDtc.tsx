@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {readTechDraft,saveTechDraft,validDtcPage,type DtcPageDraft} from './techBaseSessionQa20261210.ts';
-import { get } from '../api.ts';
+import { get,getSessionEpoch } from '../api.ts';
 import {clearTechScope,exactSpnFmi,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
@@ -9,6 +9,7 @@ type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;cod
 type Group={id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number};
 type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
 export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,onScopeChange,optionsFor,canonicalMake,storageKey}:{storageKey?:string;audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string}){
+  const epoch=useRef(getSessionEpoch()).current;
   const [restored]=useState(()=>storageKey?readTechDraft(storageKey,validDtcPage):null);
   const [code,setCode]=useState(restored?.code??'');
   const [codeMode,setCodeMode]=useState<'exact'|'spn'>(restored?.mode??'exact'),[spn,setSpn]=useState(restored?.spn??''),[fmi,setFmi]=useState(restored?.fmi??'');
@@ -77,7 +78,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     if(restored?.submitted&&restored.scopeKey===contextKey&&valid)submit();
   },[]);
   useEffect(()=>{
-    if(!storageKey)return;
+    if(!storageKey||getSessionEpoch()!==epoch)return;
     const draft:DtcPageDraft={code,mode:codeMode,spn,fmi,filter:filterVehicle,generation,variant,scopeKey:contextKey,submitted:!!search&&search.query===queryParams()};
     saveTechDraft(storageKey,draft);
   },[storageKey,code,codeMode,spn,fmi,filterVehicle,generation,variant,contextKey,search]);
