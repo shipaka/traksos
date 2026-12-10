@@ -49,12 +49,17 @@ test('admin notes require reasons and use immutable audit entries on root case',
     one:async()=>({id:'stage-2',case_root_id:'root-1'}),
     query:async(s:string,p:any[])=>{writes++;sql=s;submitted=p;return [];}
   };
+  let lockedRoot=false,transactions=0;
+  db.tx=async(fn:any)=>{transactions++;return fn({one:async(s:string,p:any[])=>{assert.match(s,/for update/);assert.deepEqual(p,['root-1']);lockedRoot=true;return {id:'root-1'};},query:db.query});};
   const svc=new AdminCaseCenter(db);
   const admin:any={id:'admin-1'};
   await assert.rejects(()=>svc.note(admin,'stage-2','  x  '));
+  assert.equal(transactions,0);
   assert.equal(writes,0);
   const result=await svc.note(admin,'stage-2','  Причина изменения   ');
   assert.equal(result.root_id,'root-1');
+  assert.equal(transactions,1);
+  assert.equal(lockedRoot,true);
   assert.equal(writes,1);
   assert.match(sql,/admin\.case_note/);
   assert.equal(submitted[0],'admin-1');
