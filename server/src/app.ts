@@ -1390,7 +1390,7 @@ export function createApp(d: Deps) {
   });
   r.get('/api/insurer/inspections/:id', ['insurer','inspection_operator'], (c: AuthedCtx) =>
     vehicleRequests.inspectionDetail(c.user,parse(z.string().uuid(),c.params.id)));
-  r.get('/api/insurer/finance', ['insurer','inspection_operator'], (c: AuthedCtx) => partnerFinance.mine(c.user));
+  r.get('/api/insurer/finance', ['insurer','inspection_operator'], (c: AuthedCtx) => partnerFinance.mine(c.user,parse(z.coerce.number().int().min(1).max(1000000),c.query.get('page')??'1')));
   r.post('/api/admin/partner-finance/accruals', ['admin'], (c: AuthedCtx) => {
     const b=parse(z.object({requestId:z.string().uuid(),amountKopecks:z.number().int().positive().safe(),note:z.string().trim().min(3).max(1000)}),c.body);
     return partnerFinance.recordAccrual(c.user,b.requestId,b.amountKopecks,b.note);
@@ -1568,7 +1568,7 @@ export function createApp(d: Deps) {
   r.get('/api/admin/services', staff, () => centers.pending());
   r.get('/api/admin/service-payouts', ['admin'], () => centers.payoutsDue());
   // This is manual bank/receipt evidence, not a gateway transaction.
-  r.get('/api/admin/service-finance', ['admin'], (c: AuthedCtx) => centers.financialRegister(c.user));
+  r.get('/api/admin/service-finance', ['admin'], (c: AuthedCtx) => centers.financialRegister(c.user,parse(z.coerce.number().int().min(1).max(1000000),c.query.get('page')??'1')));
   r.get('/api/admin/bookings/:id/payment-events', ['admin'], (c: AuthedCtx) =>
     centers.paymentEvents(c.user,c.params.id));
   r.post('/api/admin/bookings/:id/payment-events', ['admin'], (c: AuthedCtx) =>
