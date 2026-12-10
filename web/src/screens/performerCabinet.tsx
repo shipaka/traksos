@@ -520,7 +520,8 @@ function AskAbout({ entryId, onDone, onCancel }: { entryId: number; onDone: (tic
 const towKeys=['kmRate','prepMinutes','weekendPct','nightPct','holidayPct','waitRate','takes','towType','maxMass','prepAck'] as const;
 const towSnapshot=(p:any):Record<string,unknown>=>Object.fromEntries(towKeys.map(k=>[k,k==='kmRate'?p?.km_rate??null:k==='prepMinutes'?p?.prep_minutes??0:p?.extras?.[k]??null]));
 const towEqual=(k:string,a:unknown,b:unknown)=>JSON.stringify(a??(k==='takes'?[]:k==='prepAck'?false:null))===JSON.stringify(b??(k==='takes'?[]:k==='prepAck'?false:null));
-let towDraftCache:{scope:string;form:any;extras:any;baseline:Record<string,unknown>;uncertain:boolean}|null=null;
+type RequestFilterForm={specialties:string[];brands:Record<string,string>;tier:'eco'|'comfort'|'pro';callOutPrice:number|null;hourPrice:number|null;kmRate:number|null;prepMinutes:number;acceptsGroup:boolean};
+let towDraftCache:{scope:string;form:RequestFilterForm;extras:any;baseline:Record<string,unknown>;uncertain:boolean}|null=null;
 
 export function FilterSection() {
   const { me } = useMe();
@@ -534,7 +535,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
   const pricing = useLoad(() => get('/api/pricing'), []);
   const { busy, run } = useAction();
   const restored=p?.kind==='tow'&&towDraftCache?.scope===scope?towDraftCache:null;
-  const [f, setF] = useState(() => (restored?.form??{
+  const [f, setF] = useState<RequestFilterForm>(() => (restored?.form??{
     specialties: (p?.specialties ?? ['electric']) as string[],
     brands: (p?.brands ?? {}) as Record<string, string>,
     tier: p?.tier ?? 'eco',
@@ -597,13 +598,13 @@ function FilterSectionForUser({scope}:{scope:string}) {
   }
   function applyTowRead(current:any,retainDraft:boolean){
     if(!current||current.kind!=='tow'||typeof current.prep_minutes!=='number'||typeof current.extras!=='object')throw Error('Не удалось проверить настройки эвакуатора');
-    const fresh=towSnapshot(current),{expected}=towChanges();
+    const fresh=towSnapshot(current),{expected,desired}=towChanges();
     if(retainDraft){
-      const conflicts=Object.keys(expected).filter(k=>!towEqual(k,towBase[k],fresh[k]));
+      const conflicts=Object.keys(expected).filter(k=>!towEqual(k,towBase[k],fresh[k])&&!towEqual(k,desired[k],fresh[k]));
       if(conflicts.length&&!window.confirm('Серверные настройки изменились: '+conflicts.map(k=>({kmRate:'цена за км',prepMinutes:'сборы',weekendPct:'выходные',nightPct:'ночь',holidayPct:'праздники',waitRate:'ожидание',takes:'виды груза',towType:'тип эвакуатора',maxMass:'масса',prepAck:'подтверждение сборов'} as Record<string,string>)[k]??k).join(', ')+'. Оставить ваш черновик этих полей для ручной проверки?')){setTowNotice('Сохранение заблокировано до сверки.');return false;}
     }
-    const keep=(k:string)=>retainDraft&&Object.hasOwn(expected,k);
-    setF((old:typeof f)=>({...old,kmRate:keep('kmRate')?old.kmRate:fresh.kmRate,prepMinutes:keep('prepMinutes')?old.prepMinutes:fresh.prepMinutes}));
+    const keep=(k:string)=>retainDraft&&Object.prototype.hasOwnProperty.call(expected,k);
+    setF((old:typeof f)=>({...old,kmRate:keep('kmRate')?old.kmRate:current.km_rate??null,prepMinutes:keep('prepMinutes')?old.prepMinutes:current.prep_minutes}));
     setX((old:any)=>{const next={...old};for(const k of towKeys.filter(k=>k!=='kmRate'&&k!=='prepMinutes'))if(!keep(k))next[k]=fresh[k]??(k==='takes'?[]:k==='prepAck'?false:undefined);return next;});
     setTowBase(fresh);setTowUncertain(false);return true;
   }
@@ -615,15 +616,16 @@ function FilterSectionForUser({scope}:{scope:string}) {
   }
   async function saveTow(){
     if(towLock.current||towUncertain)return;
-    const {profile,extras,expected}=towChanges();
+    const {profile,extras,expected,desired}=towChanges();
     if(!Object.keys(expected).length){setTowNotice('Нет изменённых настроек.');return;}
     towLock.current=true;setTowChecking(true);setTowNotice('');
     // Persist the uncertainty before issuing the request so navigation cannot
     // cause a blind replay on returning to this same session.
+    towDraftCache={scope,form:f,extras:x,baseline:towBase,uncertain:true};
     setTowUncertain(true);
     try{
       const result=await put('/api/performer/request-settings',{profile:{kind:'tow',...profile},extras,expectedTow:expected});
-      if(!result||!applyTowRead(result,false))throw Error('Invalid settings response');
+      if(!result||Object.keys(expected).some(k=>!towEqual(k,towSnapshot(result)[k],desired[k]))||!applyTowRead(result,false))throw Error('Invalid settings response');
       setTowNotice('Сохранение настроек подтверждено сервером.');await reload();
     }catch{setTowNotice('Результат сохранения не подтверждён или настройки изменились. Сначала проверьте сервер, не повторяйте запись.');}
     finally{towLock.current=false;setTowChecking(false);}
