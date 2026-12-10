@@ -19,7 +19,7 @@ import { SupportQueue } from './support.tsx';
 import { Stats } from './stats.tsx';
 import { OpsDashboard, WorkerCommunications } from './ops.tsx';
 import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
-import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
+import { get, post, put, rub, fmtPhone, fmtTime, authedImage, ApiError } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
@@ -490,7 +490,7 @@ function Dispatch() {
         <span className="note">SOS: если клиент не выбрал за это время, назначаем лучшего из «Рекомендуем». Пол не даёт цене упасть до дна.</span>
         {conflict&&<div role="alert" className="banner warn">{conflict} <button type="button" className="btn ghost small" onClick={()=>{setForm({});setOriginal({});setConflict('');settings.reload();}}>Сбросить черновик и перечитать</button></div>}
         <button className="btn" disabled={busy || checkingDispatch || !edited.length || !valid || !!conflict}
-          onClick={async()=>{if(!valid||savingDispatch.current)return;savingDispatch.current=true;setCheckingDispatch(true);try{const fresh=await get('/api/admin/settings');const latest=snapshot(fresh.dispatch);if(edited.some(k=>latest[k]!==original[k])){setConflict('Настройки изменились в другом сеансе. Сверьте актуальные значения перед повтором.');settings.reload();return;}const patch:Record<string,number>={};for(const k of edited){const key=k==='floor'?'offerFloor':k==='ceil'?'offerCeil':k;patch[key]=parsed(k)!/(k==='floor'||k==='ceil'?100:1);}await save(patch);}catch{setConflict('Не удалось сверить настройки. Повторите чтение перед сохранением.');}finally{savingDispatch.current=false;setCheckingDispatch(false);}}}>Сохранить</button>
+          onClick={async()=>{if(!valid||savingDispatch.current)return;savingDispatch.current=true;setCheckingDispatch(true);try{const patch:Record<string,number>={},expected:Record<string,number>={};for(const k of edited){const key=k==='floor'?'offerFloor':k==='ceil'?'offerCeil':k;const divisor=k==='floor'||k==='ceil'?100:1;patch[key]=parsed(k)!/divisor;expected[key]=Number(original[k])/divisor;}const result=await run(async()=>{try{return await put('/api/admin/settings/dispatch/compare',{patch,expected});}catch(error){if(error instanceof ApiError&&error.code==='settings_changed')setConflict('Настройки изменились в другом сеансе. Сверьте актуальные значения перед повтором.');else setConflict('Сохранение не подтверждено. Перечитайте настройки перед повтором.');throw error;}},'Сохранено');if(result){setForm({});setOriginal({});setConflict('');settings.reload();}}catch{setConflict('Не удалось сверить настройки. Повторите чтение перед сохранением.');}finally{savingDispatch.current=false;setCheckingDispatch(false);}}}>Сохранить</button>
       </div>
     </div>
   );
