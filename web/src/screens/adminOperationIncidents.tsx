@@ -4,8 +4,10 @@ import { useMe } from '../ui.tsx';
 import { componentNames, outcomeNames, dispositionNames, initialIncidentFilters, incidentQuery,
   parseIncidentList, parseIncidentDetail, type IncidentFilters, type IncidentOperation } from './adminOperationIncidentView.ts';
 
+import {moscowObservationTime} from './adminLedgerIncidentQa20261210.ts';
+
 const path='/api/admin/operation-incidents';
-const time=(v:string)=>new Date(v).toLocaleString('ru-RU');
+const time=moscowObservationTime;
 type List=ReturnType<typeof parseIncidentList>;
 type Detail=ReturnType<typeof parseIncidentDetail>;
 
@@ -19,10 +21,10 @@ function IncidentSession({token}:{token:string}){
   const [list,setList]=useState<List|null>(null),[detail,setDetail]=useState<Detail|null>(null);
   const [selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [fetchedAt,setFetchedAt]=useState(''),[active,setActive]=useState(true);
-  const [uuidError,setUuidError]=useState(''),[copyStatus,setCopyStatus]=useState('');const uuidInput=useRef<HTMLInputElement>(null);
+  const [uuidError,setUuidError]=useState(''),[copyStatus,setCopyStatus]=useState<{id:string;ok:boolean}|null>(null);const historyOpener=useRef<HTMLButtonElement|null>(null);const [filtersDirty,setFiltersDirty]=useState(true);const uuidInput=useRef<HTMLInputElement>(null);
   const mounted=useRef(false),generation=useRef(0),request=useRef<AbortController|null>(null);
   const cancel=()=>{generation.current++;request.current?.abort();request.current=null;};
-  const reset=()=>{cancel();setList(null);setDetail(null);setSelected('');setBusy(false);setError('');setFetchedAt('');setUuidError('');setCopyStatus('');};
+  const reset=()=>{cancel();setList(null);setDetail(null);setSelected('');setBusy(false);setError('');setFetchedAt('');setUuidError('');setCopyStatus(null);};
   useLayoutEffect(()=>{
     mounted.current=true;
     const invalidate=()=>{reset();setActive(false);mounted.current=false;};
@@ -32,12 +34,12 @@ function IncidentSession({token}:{token:string}){
       window.removeEventListener('traksos-auth-external-change',invalidate);
       window.removeEventListener('traksos-auth-expired',invalidate);};
   },[]);
-  const update=(patch:Partial<IncidentFilters>)=>{reset();setFilters(f=>({...f,...patch}));};
+  const update=(patch:Partial<IncidentFilters>)=>{reset();setFiltersDirty(true);setFilters(f=>({...f,...patch}));};
   const load=async(correlationId?:string)=>{
     if(!mounted.current||getToken()!==token)return;
     let query='';
     if(!correlationId){try{query=incidentQuery(filters);}catch(reason){setUuidError(reason instanceof Error?reason.message:'Проверьте фильтры');uuidInput.current?.focus();return;}}
-    cancel();setError('');setUuidError('');setCopyStatus('');setBusy(true);setDetail(null);setSelected(correlationId??'');
+    cancel();setError('');setUuidError('');setCopyStatus(null);setBusy(true);setDetail(null);setSelected(correlationId??'');
     if(!correlationId){setList(null);setFetchedAt('');}
     const ticket=generation.current,controller=new AbortController();request.current=controller;
     const current=()=>mounted.current&&generation.current===ticket&&getToken()===token&&!controller.signal.aborted;
@@ -46,7 +48,7 @@ function IncidentSession({token}:{token:string}){
       const raw=await api<unknown>('GET',url,undefined,{signal:controller.signal});
       if(!current())return;
       if(correlationId)setDetail(parseIncidentDetail(raw,correlationId));
-      else {setList(parseIncidentList(raw,filters));setFetchedAt(new Date().toISOString());}
+      else {setList(parseIncidentList(raw,filters));setFetchedAt(new Date().toISOString());setFiltersDirty(false);}
     }catch{
       if(current())setError(correlationId?'Не удалось загрузить историю этой операции. Повторите чтение.':'Не удалось получить достоверные данные. Проверьте доступ и подключение; повторите запрос.');
     }finally{if(current()){setBusy(false);request.current=null;}}
@@ -66,7 +68,8 @@ function IncidentSession({token}:{token:string}){
         {[25,50,100,200].map(n=><option key={n} value={n}>{n}</option>)}
       </select></label>
     </div>
-    <button type="button" className="btn ghost" onClick={()=>void load()} disabled={busy}>{busy&&!selected?'Загрузка…':'Обновить список инцидентов'}</button>
+    {filtersDirty&&<p className="note" role="status">Фильтры ещё не применены. Загрузите список по выбранным условиям.</p>}
+    <button type="button" className="btn ghost" onClick={()=>void load()} disabled={busy}>{busy&&!selected?'Загрузка…':filtersDirty?'Применить фильтры':'Обновить список инцидентов'}</button>
     {error&&!selected&&<div className="banner warn" role="alert">{error}</div>}
     {list&&<p className="note" role="status">Показано: {list.items.length}. Всего зарегистрированных инцидентов по выбранным фильтрам: {list.matchingCount===null?'Не определено':list.matchingCount}. {list.truncated?'Есть ещё записи; уточните фильтры.':'Лимит не превышен.'} Запрос: {time(fetchedAt)}.</p>}
     {list&&<div className="card stack">
@@ -82,10 +85,10 @@ function IncidentSession({token}:{token:string}){
     {list&&!list.items.length&&<p className="note">Для этих фильтров зарегистрированных инцидентов не найдено.</p>}
     {list?.items.map(op=><div className="card stack" key={op.correlationId}>
       <OperationSummary op={op}/>
-      <button type="button" className="btn ghost small" onClick={async()=>{try{await navigator.clipboard.writeText(op.correlationId);if(mounted.current&&getToken()===token)setCopyStatus(op.correlationId);}catch{if(mounted.current&&getToken()===token)setCopyStatus('error');}}}>Скопировать UUID операции</button>
-      {copyStatus===op.correlationId&&<small role="status">UUID скопирован</small>}
-      {copyStatus==='error'&&<small role="status">Не удалось скопировать. Выделите UUID в строке вручную.</small>}
-      <button type="button" className="btn ghost" disabled={busy} onClick={()=>void load(op.correlationId)}>
+      <button type="button" className="btn ghost small" onClick={async()=>{try{await navigator.clipboard.writeText(op.correlationId);if(mounted.current&&getToken()===token)setCopyStatus({id:op.correlationId,ok:true});}catch{if(mounted.current&&getToken()===token)setCopyStatus({id:op.correlationId,ok:false});}}}>Скопировать UUID операции</button>
+      {copyStatus?.id===op.correlationId&&copyStatus.ok&&<small role="status">UUID скопирован</small>}
+      {copyStatus?.id===op.correlationId&&!copyStatus.ok&&<small role="status">Не удалось скопировать. Выделите UUID в строке вручную.</small>}
+      <button type="button" className="btn ghost" disabled={busy} onClick={e=>{historyOpener.current=e.currentTarget;void load(op.correlationId);}}>
         {selected===op.correlationId&&busy?'Загрузка истории…':'Открыть историю операции'}
       </button>
       {selected===op.correlationId&&error&&<div role="alert" className="banner warn">{error} <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void load(op.correlationId)}>Повторить загрузку истории</button></div>}
@@ -95,7 +98,7 @@ function IncidentSession({token}:{token:string}){
         {detail.truncated&&<p className="note">История ограничена последними 100 событиями.</p>}
         {!detail.events.length&&<p className="note">Событий в выборке нет.</p>}
         {detail.events.map(e=><div className="stack" key={e.eventId}><b>{e.kind}</b><span>{e.reason}</span><small>{time(e.occurredAt)}</small></div>)}
-        <button type="button" className="btn ghost" onClick={()=>{setSelected('');setDetail(null);}}>Закрыть историю</button>
+        <button type="button" className="btn ghost" onClick={()=>{setSelected('');setDetail(null);requestAnimationFrame(()=>historyOpener.current?.focus());}}>Закрыть историю</button>
       </div>}
     </div>)}
   </section>;
