@@ -32,3 +32,33 @@ test('optional vehicle details: owner can change or clear, driver and stranger c
     assert.equal(cleared.engine,null);
   }finally{await t.close();}
 });
+
+test('garage creation request identity is owner scoped and survives retry and deletion',async()=>{
+  const t=await setup();
+  try{
+    const owner=await t.login('+79997771234');
+    const other=await t.login('+79997771235');
+    const requestId='cc09291c-2292-44d1-866e-5d5163c5a5bb';
+    const payload={brand:'Volvo',model:'FH',year:2018,plate:'A123AA78',requestId};
+    const results=await Promise.all([
+      t.api('POST','/api/vehicles',payload,owner.token),
+      t.api('POST','/api/vehicles',payload,owner.token)
+    ]);
+    const first=ok(results[0]),second=ok(results[1]);
+    assert.equal(first.id,second.id);
+    const rows=ok(await t.api('GET','/api/vehicles',undefined,owner.token));
+    assert.equal(rows.filter((x:any)=>x.id===first.id).length,1);
+    assert.equal(rows.filter((x:any)=>x.plate===payload.plate).length,1);
+    const changed=await t.api('POST','/api/vehicles',{...payload,model:'FM'},owner.token);
+    assert.equal(changed.status,409);
+    const independent=ok(await t.api('POST','/api/vehicles',{...payload,requestId:'dbf2f15a-9b26-48ac-b52a-6123435beaba'},owner.token));
+    assert.notEqual(independent.id,first.id);
+    const foreign=ok(await t.api('POST','/api/vehicles',payload,other.token));
+    assert.notEqual(foreign.id,first.id);
+    ok(await t.api('DELETE','/api/vehicles/'+first.id,undefined,owner.token));
+    assert.equal((await t.api('POST','/api/vehicles',payload,owner.token)).status,409);
+    const final=ok(await t.api('GET','/api/vehicles',undefined,owner.token));
+    assert.equal(final.some((x:any)=>x.id===first.id),false);
+    assert.equal(final.filter((x:any)=>x.plate===payload.plate).length,1);
+  }finally{await t.close();}
+});
