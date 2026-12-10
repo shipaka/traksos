@@ -1017,10 +1017,10 @@ export function createApp(d: Deps) {
     ecuHandoffs.close(c.user,c.params.id,parse(z.object({
       reason:z.string().trim().min(10).max(1000),
     }),c.body).reason));
-  r.post('/api/ecu/handoffs/:id/notes', true, (c: AuthedCtx) =>
-    ecuHandoffs.note(c.user,c.params.id,parse(z.object({
-      body:z.string().trim().min(2).max(1500),
-    }),c.body).body));
+  r.post('/api/ecu/handoffs/:id/notes', true, (c: AuthedCtx) => {
+    const b=parse(z.object({body:z.string().trim().min(2).max(1500),requestId:z.string().uuid().optional()}),c.body);
+    return ecuHandoffs.note(c.user,c.params.id,b.body,b.requestId);
+  });
 
   // Заявки -------------------------------------------------------------------
   r.post('/api/orders', true, async (c: AuthedCtx) => {
