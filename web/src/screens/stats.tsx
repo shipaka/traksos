@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { fillAdminStatsDays, formatAdminStatsMsk, adminAverageCheck, type AdminStatsDay } from './adminStatsPresentation20261209.ts';
 import { get, rub } from '../api.ts';
 import { SERVICES } from '../dict.ts';
+import {zoneDemandLabel,sortZoneDemand,validIncidentCounts} from './adminReportPresentation20261209.ts';
 import { useLoad, useMe, Loading } from '../ui.tsx';
 
 const pct = (x: number | null) => (x == null ? '—' : `${Math.round(x * 100)}%`);
@@ -49,10 +50,12 @@ export function Stats() {
         <div className="sum"><span>Открытых обращений</span><span>{d.people.support_open}</span></div>
       </div>
 
+      {validIncidentCounts(d.incidents)?<div className="card stack"><b>Случаи и этапы</b><div className="sum"><span>Уникальные случаи</span><span>{d.incidents.total}</span></div><div className="sum"><span>Многоэтапные случаи</span><span>{d.incidents.multistage}</span></div><div className="sum"><span>Этапы</span><span>{d.incidents.stages}</span></div><p className="note">Ремонт, эвакуация и СТО одного случая могут образовывать несколько этапов.</p></div>:<p className="note">Счётчики случаев и этапов недоступны.</p>}
+      <p className="note">По услугам считаются отдельные заявки/этапы, не уникальные случаи.</p>
       <Table title="По услугам" head={['Услуга', 'Заявок', 'Готово', 'Средний чек']}
         rows={d.byService.map((r: any) => [SERVICES[r.service]?.name ?? r.service, r.created, r.completed, adminAverageCheck(r.avg_check,r.completed,rub)])} />
-      <Table title="Где не хватает исполнителей" head={['Зона', 'Заявок', 'Никто не взял']}
-        rows={d.zones.map((r: any) => [r.zone_id, r.created, r.no_performer])} />
+      <Table title="Незакрытый спрос по зонам (сначала больше отказов)" head={['Зона', 'Заявок', 'Никто не взял']}
+        rows={sortZoneDemand(d.zones).map(r => [zoneDemandLabel(r.zone_id), r.created, r.no_performer])} />
       <Table title="Спрос по маркам" head={['Машина', 'Заявок', 'Никто не взял', 'Средний год']}
         rows={(d.brands ?? []).map((r: any) => [`${r.brand}${r.model ? ' ' + r.model : ''}`, r.created, r.no_performer, r.avg_year ?? '—'])} />
       <Table title="Отмены по этапам" head={['Этап', 'Отмен']} rows={d.cancels.map((r: any) => [STAGE[r.stage] ?? r.stage, r.n])} />

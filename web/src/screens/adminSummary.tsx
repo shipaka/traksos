@@ -4,6 +4,7 @@ import { get, rub, fmtTime } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useLoad, useMe, Loading } from '../ui.tsx';
 import { validAdminSummarySection } from './adminStatsPresentation20261209.ts';
+import {liveCountLabel,reportMsk} from './adminReportPresentation20261209.ts';
 
 const pct = (x: number | null | undefined) => (x == null ? '—' : `${Math.round(x * 100)}%`);
 const EVENT: Record<string, string> = {
@@ -27,7 +28,7 @@ function Tile({ label, value, hint, tone }: { label: string; value: string | num
 
 export function AdminSummary() {
   const { me } = useMe();
-  const s = useLoad(async () => ({ownerId:me?.id,payload:await get('/api/admin/summary')}),
+  const s = useLoad(async () => ({ownerId:me?.id,payload:await get('/api/admin/summary'),readAt:new Date().toISOString()}),
     [me?.id], (e) => e.type === 'order' || e.type === 'mod_case');
   const [tab, setTab] = useState<'money' | 'work' | 'quality'>('money');
   // useLoad keeps the previous payload on GET failure; this is financial and
@@ -37,12 +38,14 @@ export function AdminSummary() {
     <Loading error={s.error} />
     {s.error && <button type="button" className="btn ghost small"
       onClick={() => void s.reload()}>Повторить загрузку сводки</button>}
+    <LiveOrders/>
   </div>;
   const readyToday=validAdminSummarySection('today',d.today);
   const readyTab=validAdminSummarySection(tab,d[tab]);
   const retrySection=(label:string)=><div className="card stack" role="alert"><span>Некорректные данные раздела «{label}».</span><button type="button" className="btn ghost small" onClick={()=>void s.reload()}>Повторить загрузку сводки</button></div>;
   return (
     <div className="stack">
+      <div className="row" style={{flexWrap:'wrap'}}><span className="note">Сводка прочитана: {reportMsk(s.data!.readAt)}</span><button type="button" className="btn ghost small" onClick={()=>void s.reload()}>Обновить сводку</button></div>
       {readyToday?<>
       <span className="label">За сегодня (МСК)</span>
       <div className="tiles"><Tile label="Заявок сегодня" value={d.today.orders} /></div>
@@ -59,7 +62,7 @@ export function AdminSummary() {
       {!readyTab&&retrySection(tab==='money'?'Деньги':tab==='work'?'Работа':'Качество')}
       {readyTab && tab === 'money' && (
         <div className="tiles">
-          <Tile label="Оплачено клиентами за месяц" value={rub(d.money.paidMonth)} hint="онлайн, за вычетом возвратов" />
+          <Tile label="Остаток учтённых платежей, обновлённых за месяц" value={rub(d.money.paidMonth)} hint="Статусы captured / partially_refunded, за вычетом возвратов; дата последнего изменения, не банковское поступление и не только онлайн" />
           <Tile label="Доход TrakSOS за месяц" value={rub(d.money.platformMonth)} hint="сборы и комиссии" />
           <Tile label="К выплате исполнителям" value={rub(d.money.toPayout)} />
           <Tile label="Заморожено" value={rub(d.money.frozen)} hint="выезды до приезда" />
@@ -91,17 +94,19 @@ export function AdminSummary() {
 
 function LiveOrders() {
   const { me } = useMe();
-  const l = useLoad(async () => ({ownerId:me?.id,rows:await get('/api/admin/live')}),
+  const l = useLoad(async () => ({ownerId:me?.id,rows:await get('/api/admin/live'),readAt:new Date().toISOString()}),
     [me?.id], (e) => e.type === 'order');
   const rows = !l.error && !!me?.id && l.data && l.data.ownerId === me.id ? l.data.rows : null;
-  if (!rows) return <div className="stack">
+  if (!Array.isArray(rows)) return <div className="stack">
     <Loading error={l.error} />
     {l.error && <button type="button" className="btn ghost small"
       onClick={() => void l.reload()}>Повторить загрузку живых заявок</button>}
   </div>;
   return (
     <div className="stack">
-      <span className="label">Живые заявки · {rows.length}</span>
+      <span className="label">Живые заявки · {liveCountLabel(rows)}</span>
+      <div className="row" style={{flexWrap:'wrap'}}><span className="note">Лента прочитана: {reportMsk(l.data!.readAt)}</span><button type="button" className="btn ghost small" onClick={()=>void l.reload()}>Обновить живые заявки</button><a className="btn ghost small" href="#/admin/section/dispatch">К диспетчерской</a></div>
+      {rows.length>=100&&<p className="note">Лента ограничена 100 заявками; для работы с очередью откройте диспетчерскую.</p>}
       {!rows.length ? <div className="empty">Сейчас открытых заявок нет</div> : (
         <div className="rows">
           {rows.map((o: any) => (

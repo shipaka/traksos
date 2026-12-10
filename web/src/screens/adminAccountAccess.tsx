@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { post, fmtPhone } from '../api.ts';
 import { useAction, useMe, useToast } from '../ui.tsx';
-import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
+import {useDeveloperReportRead} from './useDeveloperReportRead20261209.ts';
+import {reportMatches,reportStatus,reportDeliveryHint,reportMsk} from './adminReportPresentation20261209.ts';
 import { InsuranceAccessAdmin } from './insuranceAccessAdmin.tsx';
 
 // Only non-staff accounts are manually provisioned here. Staff privileges
@@ -39,15 +40,8 @@ export function AdminAccountAccess() {
   scopeRef.current=scope;
   const {busy,run}=useAction();
   const toast=useToast();
-  const reports=useAdminScopedResource<DevReport[]>('/api/admin/developer-reports',scope,admin);
-  const reloadRef=useRef(reports.reload);
-  reloadRef.current=reports.reload;
-  // An interval with a stable lifetime avoids polling storms on rerender.
-  useEffect(()=>{
-    if(!admin)return;
-    const timer=window.setInterval(()=>reloadRef.current(),15_000);
-    return ()=>window.clearInterval(timer);
-  },[scope,admin]);
+  const reports=useDeveloperReportRead<DevReport>(scope,admin);
+  const [reportQuery,setReportQuery]=useState('');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [roles, setRoles] = useState<string[]>(['client']);
@@ -63,7 +57,7 @@ export function AdminAccountAccess() {
   const currentDraft=draftScope===scope;
   useEffect(()=>{
     setPhone('');setName('');setRoles(['client']);setReason('');setCreated(null);setInsurerInvite(null);
-    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);
+    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setReportQuery('');
     setError('');setDraftScope(scope);
   },[scope]);
 
@@ -187,39 +181,46 @@ export function AdminAccountAccess() {
       <span className="note">Можно оформить обращение по одному телефону, даже если пользователь ещё не зарегистрирован или вы не открывали его кабинет.</span>
       <label className="stack"><span className="label">Телефон (необязательно)</span>
         <input className="field" type="tel" value={reportPhone} placeholder="+7 ..."
-          onChange={e => setReportPhone(e.target.value)} />
+          disabled={busy} onChange={e => {setReportPhone(e.target.value);setLastReport(null);}} />
       </label>
       <label className="stack"><span className="label">Тип проблемы</span>
-        <select className="field" value={category} onChange={e => setCategory(e.target.value as ReportTopic)}>
+        <select className="field" value={category} disabled={busy} onChange={e => {setCategory(e.target.value as ReportTopic);setLastReport(null);}}>
           {REPORT_TOPICS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
       </label>
       <label className="stack"><span className="label">Что не работает?</span>
         <textarea className="field" rows={4} maxLength={3000}
           placeholder="Опишите ошибку, когда появилась и чего ожидали. Пароли и SMS-коды сюда не писать."
-          value={details} onChange={e => setDetails(e.target.value)} />
+          value={details} disabled={busy} onChange={e => {setDetails(e.target.value);setLastReport(null);}} />
       </label>
       <button className="btn" type="button" disabled={busy||!currentDraft||details.trim().length<10} onClick={fileReport}>
         Создать обращение разработчику
       </button>
-      {lastReport&&currentDraft&&<span className="note" role="status">Внутреннее обращение № {lastReport} сохранено в очереди.</span>}
+      {lastReport&&currentDraft&&<div className="stack"><span className="note" role="status">Внутреннее обращение № {lastReport} сохранено в очереди.</span><button type="button" className="btn ghost small" onClick={()=>setReportQuery(lastReport)}>Найти отправленное обращение</button></div>}
       <span className="note">Обращения надёжно сохраняются в админке. При наличии настроенного закрытого HTTPS-канала сервер сам передаёт разработчику только номер обращения и категорию — без телефона, паролей и описания проблемы. Без подключения канала пользуйтесь копированием в закрытый чат.</span>
     </div>
 
     <div className="card stack">
       <h3>Внутренние технические обращения</h3>
+      {reports.readAt!==null&&<p className="note">Последнее успешное чтение: {reportMsk(new Date(reports.readAt).toISOString())}{reports.error?' · не удалось обновить, показан предыдущий снимок.':''}</p>}
+      {reports.loading&&<p role="status" className="note">Проверяем очередь…</p>}
+      {reports.error&&reports.data&&<p role="alert" className="note">Обновление не удалось. Повторите чтение; действия по старому снимку недоступны.</p>}
+      <button type="button" className="btn ghost small" disabled={reports.loading} onClick={reports.reload}>Обновить очередь</button>
+      {reports.data&&<><label className="stack">Номер обращения<input className="field" value={reportQuery} onChange={e=>setReportQuery(e.target.value)} placeholder="Номер из квитанции"/></label><p className="note" role="status">Найдено: {reports.data.filter(r=>reportMatches(r.id,reportQuery)).length}. Поиск только среди {reports.data.length} загруженных записей (до 100 последних).</p></>}
       {!Array.isArray(reports.data)?<div className="card stack" role={reports.error?'alert':'status'}>
         <span>{reports.error?'Не удалось загрузить обращения: '+reports.error:
           reports.data?'Сервер вернул некорректный список обращений.':'Загрузка обращений…'}</span>
         <button type="button" className="btn ghost small" onClick={reports.reload}>Повторить загрузку обращений</button>
       </div>
       :reports.data.length===0?<span className="note">Очередь пуста</span>
-      :reports.data.map(report=><div key={report.id} className="card stack">
+      :reports.data.filter(report=>reportMatches(report.id,reportQuery)).map(report=><div key={report.id} className="card stack">
         <div className="between">
           <b>{REPORT_TOPICS.find(x => x.value === report.category)?.label ?? report.category}</b>
-          <span className={'pill ' + (report.status === 'resolved' ? 'good' : '')}>{report.status === 'resolved' ? 'Решено' : report.delivery_sent_at ? 'В работе' : 'Открыто'}</span>
+          <span className={'pill ' + (report.status === 'resolved' ? 'good' : '')}>{reportStatus(report.status)}</span>
         </div>
-        <span className="note">{new Date(report.created_at).toLocaleString('ru-RU')}{report.phone ? ' · ' + fmtPhone(report.phone) : ''}</span>
+        <span className="note" style={{overflowWrap:'anywhere'}}>№ {report.id}</span>
+        <button type="button" className="btn ghost small" disabled={!!reports.error||reports.loading} onClick={async()=>{try{await navigator.clipboard.writeText(report.id);toast('Номер скопирован');}catch{toast('Не удалось скопировать номер');}}}>Скопировать номер</button>
+        <span className="note">{reportMsk(report.created_at)}{report.phone ? ' · ' + fmtPhone(report.phone) : ''}</span>
         <span className="note" role="status">
           {report.delivery_sent_at ? 'Уведомление принято закрытым каналом'
             : !report.delivery_configured ? 'Канал не подключён — обращение хранится внутри TrakSOS'
@@ -228,11 +229,12 @@ export function AdminAccountAccess() {
             : 'Ожидает автоматической отправки'}
           {report.delivery_configured && !report.delivery_sent_at && report.delivery_attempts > 0
             ? ' · попыток: ' + report.delivery_attempts : ''}
+          {reportDeliveryHint(report)}
         </span>
         <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{report.details}</span>
         <div className="row">
-          <button type="button" className="btn ghost small" onClick={() => copyReport(report)}>Скопировать для разработчика</button>
-          {report.status !== 'resolved' && <button type="button" className="btn small" disabled={busy}
+          <button type="button" className="btn ghost small" disabled={reports.loading||!!reports.error} onClick={() => copyReport(report)}>Скопировать для разработчика</button>
+          {report.status !== 'resolved' && <button type="button" className="btn small" disabled={busy||reports.loading||!!reports.error}
             onClick={async()=>{
                if(!window.confirm('Проблема действительно устранена?'))return;
                const startedAs=scope;
