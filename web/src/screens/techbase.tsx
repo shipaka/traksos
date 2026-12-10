@@ -16,6 +16,7 @@ type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
 const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer:'Прицепы', component:'Узлы и агрегаты' };
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
+const materialSearch=(s:string)=>s.toLocaleLowerCase('ru').replace(/[‐‑‒–—−]/g,'-');
 const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
@@ -60,6 +61,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         if(!data || !Array.isArray(data.documents) || !Array.isArray(data.audiences))
           throw new Error('invalid_techbase');
         if(!data.audiences.includes(audience)){setError('Этот раздел ТехБазы недоступен для текущей роли.');return;}
+        const valid=(d:TechDoc)=>!!d&&['id','title','system','type','language','source','url','warning','reviewedOn'].every(k=>typeof d[k as keyof TechDoc]==='string')&&Array.isArray(d.models)&&d.models.every(m=>typeof m==='string')&&(d.vehicleMake===null||typeof d.vehicleMake==='string')&&(d.componentMake===null||typeof d.componentMake==='string')&&['truck','trailer','component'].includes(d.kind)&&d.audience===audience;
+        if(!data.documents.every(valid)){setError('Каталог получен не полностью: обнаружены неполные карточки. Повторите загрузку.');return;}
         setPayload(data);
       }})
       .catch(() => { if(active) setError('Не удалось получить каталог. Проверьте подключение и права доступа.'); });
@@ -117,8 +120,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
     if (query) {
-      const words = (d.title+' '+d.system+' '+d.source+' '+d.models.join(' ')+' '+(d.componentMake||'')).toLowerCase();
-      if (!words.includes(query.trim().toLowerCase())) return false;
+      const words = materialSearch(d.title+' '+d.system+' '+d.source+' '+d.models.join(' ')+' '+(d.componentMake||''));
+      if (!words.includes(materialSearch(query.trim()))) return false;
     }
     return true;
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
