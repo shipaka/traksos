@@ -1,6 +1,6 @@
 // Live admin command center. It ONLY reads server data; elapsed-time flags are
 // operational prompts, never proof of a worker's misconduct or road ETA.
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { get, getToken } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useMe, Loading } from '../ui.tsx';
@@ -63,6 +63,23 @@ export function DispatcherDesk() {
       && (!needle || [String(o.number), o.client_name, o.performer_name, o.address, o.zone, o.service]
         .some(value => String(value ?? '').toLocaleLowerCase('ru-RU').includes(needle))))
     .sort((a,b)=>compareQueue(a,b,now));
+  const scrollRegion=useRef<HTMLDivElement>(null);
+  const [horizontalScroll,setHorizontalScroll]=useState(false);
+  useLayoutEffect(()=>{
+    const region=scrollRegion.current;
+    if(!region){setHorizontalScroll(false);return;}
+    const measure=()=>{
+      const style=getComputedStyle(region);
+      setHorizontalScroll((style.overflowX==='auto'||style.overflowX==='scroll')&&region.scrollWidth>region.clientWidth+1);
+    };
+    measure();
+    const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(measure);
+    observer?.observe(region);
+    const table=region.querySelector('table');
+    if(table)observer?.observe(table);
+    window.addEventListener('resize',measure);
+    return ()=>{observer?.disconnect();window.removeEventListener('resize',measure);};
+  },[liveCurrent,shown.length]);
   const preview=unresolvedWindow(demandCurrent?demand.data:null);
   const total=activeWindow(rows);
   return <div className="dispatcher-desk">
@@ -103,7 +120,9 @@ export function DispatcherDesk() {
       <div className="empty">{rows.length ? 'По выбранному фильтру заявок нет.' : 'Сейчас активных заявок нет.'}</div> :
       <div className="dispatcher-table-wrap">
         <p className="note dispatcher-scroll-hint">На узком экране каждая заявка показана отдельной компактной карточкой.</p>
-        <div className="dispatcher-table-scroll" role="region" aria-label="Таблица активных заявок — прокрутка по горизонтали" tabIndex={0}>
+        <div ref={scrollRegion} className="dispatcher-table-scroll" role="region"
+          aria-label={horizontalScroll?'Таблица активных заявок — прокрутка по горизонтали':'Активные заявки'}
+          tabIndex={horizontalScroll?0:undefined}>
         <table className="dispatcher-table">
           <thead><tr><th>Приоритет</th><th>Заявка / обращение</th><th>Клиент → исполнитель</th><th>Состояние</th><th>С создания / этап</th><th>Действия</th></tr></thead>
           <tbody>{shown.map(o => {
