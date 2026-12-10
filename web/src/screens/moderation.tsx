@@ -70,6 +70,9 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const [note,setNote]=useState(''),[selected,setSelected]=useState<string|null>(null);
   const [pending,setPending]=useState<CaseMutation|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
   const [verified,setVerified]=useState(false);
+  const confirmHeading=useRef<HTMLElement>(null),decisionOpener=useRef<HTMLButtonElement|null>(null);
+  useEffect(()=>{if(selected!==null&&c.data?.id===id&&!c.loading)confirmHeading.current?.focus();},[selected,c.loading,c.data,id]);
+  function cancelDecision(){setSelected(null);requestAnimationFrame(()=>decisionOpener.current?.focus());}
   const d=c.data?.id===id?c.data:null;
   const busy=sending||chatBusy||!!pending||c.loading;
   useEffect(()=>{
@@ -137,7 +140,8 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
               </div>
             </details>
           )}
-          <button className="btn ghost small" disabled={busy} onClick={async () => { const r=await run(()=>post('/api/mod/cases/'+encodeURIComponent(id)+'/enter-chat',{}),'Вы в чате — это записано в журнал');if(r&&fence.current())go('order/'+r.orderId); }}>Войти в чат заявки</button>
+          <p className="note">Просмотр переписки выше не вступает в чат. При вступлении участники увидят сообщение «Модератор подключился», а действие будет записано в журнал.</p>
+          <button className="btn ghost small" disabled={busy} onClick={async () => { if(!confirm('Вступить в чат? Участники увидят сообщение модератора, действие попадёт в журнал.'))return;const r=await run(()=>post('/api/mod/cases/'+encodeURIComponent(id)+'/enter-chat',{}),'Вы в чате — это записано в журнал');if(r&&fence.current())go('order/'+r.orderId); }}>Вступить в чат заявки</button>
         </div>
       )}
       {d.booking && (
@@ -171,10 +175,10 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
           <textarea className="field" placeholder="Коротко — стороны увидят" value={note} disabled={busy||selected!==null} onChange={(e)=>setNote(e.target.value)}/>
           <div className="stack">
             {Object.entries(d.decisions as Record<string, string>).map(([k, n]) => (
-              <button key={k} className="opt" disabled={busy||selected!==null} onClick={()=>setSelected(k)}><b>{n}</b></button>
+              <button key={k} className="opt" disabled={busy||selected!==null} onClick={e=>{decisionOpener.current=e.currentTarget;setSelected(k);}}><b>{n}</b></button>
             ))}
           </div>
-          {selected!==null&&Object.prototype.hasOwnProperty.call(d.decisions,selected)&&<div className="card stack"><b>Проверьте решение: {d.decisions[selected]}</b><span style={{whiteSpace:'pre-wrap'}}>{note.trim()||'Без пояснения'}</span><button type="button" className="btn" disabled={busy} onClick={()=>void mutate({kind:'decide',decision:selected,note:note.trim()})}>Подтвердить и сохранить решение</button><button type="button" className="btn ghost small" disabled={busy} onClick={()=>setSelected(null)}>Вернуться к редактированию</button></div>}
+          {selected!==null&&Object.prototype.hasOwnProperty.call(d.decisions,selected)&&<div className="card stack" onKeyDown={e=>{if(e.key==='Escape'&&!busy){e.preventDefault();cancelDecision();}}}><b ref={confirmHeading} tabIndex={-1}>Проверьте решение: {d.decisions[selected]}</b><span style={{whiteSpace:'pre-wrap'}}>{note.trim()||'Без пояснения'}</span><button type="button" className="btn" disabled={busy} onClick={()=>void mutate({kind:'decide',decision:selected,note:note.trim()})}>Подтвердить и сохранить решение</button><button type="button" className="btn ghost small" disabled={busy} onClick={cancelDecision}>Вернуться к редактированию</button></div>}
           {d.kind === 'dispute' && <span className="note">Деньги по решению — возврат или доплата — делаются в карточке оплаты заявки.</span>}
         </div>
       ) : (
