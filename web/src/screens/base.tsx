@@ -249,18 +249,17 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
   const focus = groups.repair[0] ?? groups.ready[0] ?? groups.expected[0] ?? null;
   return (
     <main className="base-workspace">
-      {!me?.roles.includes('master') && (
-        <a className="btn ghost small" href="#/work/profile">Подключить выездного мастера — отдельный рабочий кабинет</a>
-      )}
-      {me?.roles.includes('master') && (
-        <a className="btn ghost small" href="#/work">Перейти к выездным заявкам</a>
-      )}
 {<WorkerNotices audience="service" />}
       <section className="base-command-hero">
         <span className="base-command-eyebrow">TRAKSOS · КАБИНЕТ СЕРВИСНОГО ПАРТНЁРА</span>
         <h1>Рембаза «{center.name}»</h1>
         <p>{center.address} · {center.hours}</p>
       </section>
+      <div className="scroll-x" role="group" aria-label="Разделы заявок рембазы">
+        {([['req', `Входящие · ${groups.requests.length}`], ['cars', `Машины у вас · ${cars.length}`], ['expected', `Записи · ${groups.expected.length}`], ['ready', `Выдача и расчёт · ${groups.ready.length}`], ['done', 'История']] as const).map(([k, n]) => (
+          <button key={k} className="chip" type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>
+        ))}
+      </div>
       <div className="row" style={{ gap: 6 }}>
         <span className="pill">{center.rating ? `★ ${center.rating.toFixed(1)} · ${center.reviews} отзывов` : 'отзывов пока нет'}</span>
         <VerifiedBadge verified={center.verification === 'approved'} kind="service" compact />
@@ -303,11 +302,6 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
         </div>
         <small>Расчёт и согласование работ — в карточке этого ремонта.</small>
       </section>}
-      <div className="scroll-x" role="group" aria-label="Разделы заявок рембазы">
-        {([['req', `Входящие · ${groups.requests.length}`], ['cars', `Машины у вас · ${cars.length}`], ['expected', `Записи · ${groups.expected.length}`], ['ready', `Выдача и расчёт · ${groups.ready.length}`], ['done', 'История']] as const).map(([k, n]) => (
-          <button key={k} className="chip" type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>
-        ))}
-      </div>
       {tab === 'req' && (groups.requests.length
         ? groups.requests.map((b: any) => <RequestCard key={b.id} b={b} onDone={cab.reload} />)
         : <div className="empty">Новых запросов пока нет.</div>)}
@@ -369,6 +363,12 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
         </div>
       ) : <div className="empty">{history.query?'По этому запросу в недавней истории ничего не найдено.':'За 30 дней закрытых записей нет'}</div>}
       </>}
+      {!me?.roles.includes('master') && (
+        <a className="btn ghost small" href="#/work/profile">Подключить выездного мастера — отдельный рабочий кабинет</a>
+      )}
+      {me?.roles.includes('master') && (
+        <a className="btn ghost small" href="#/work">Перейти к выездным заявкам</a>
+      )}
     </main>
   );
 }

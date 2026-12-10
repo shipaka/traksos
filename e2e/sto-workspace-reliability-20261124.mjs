@@ -173,6 +173,12 @@ try{
   await waitGet('/api/base');
   await answer(await baseIndex(1),center('СТО A'));
   await page.getByRole('heading',{name:'Рембаза «СТО A»'}).waitFor();
+  const queuePrecedesOnboarding=await page.getByRole('group',{name:'Разделы заявок рембазы'}).evaluate(el=>{
+    const activation=el.closest('main')?.querySelector('a[href="#/work/profile"]');
+    return !!activation && !!(el.compareDocumentPosition(activation)&Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  assert(queuePrecedesOnboarding,'СТО должна показывать рабочие очереди раньше подключения другого кабинета');
+
   await page.getByRole('button',{name:/Статус · Приём разрешён/}).waitFor();
   // A WebSocket refresh invalidates the old private snapshot immediately.
   await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking'})));
