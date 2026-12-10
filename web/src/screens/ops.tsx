@@ -1,7 +1,8 @@
 // Operational control: historical unfilled orders, demand by Moscow hour,
 // targeted notices and commission campaigns. No fake metrics.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { get, post, put } from '../api.ts';
+import { validCommissionRate,noticeMatches,notificationReceipt,newNoticeId,type NoticePayload } from './adminNoticeAgentQa20261210.ts';
+import { get, post, put, ApiError, getSessionEpoch } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useAction, Loading, useMe } from '../ui.tsx';
 import {slaReviewMatches,validSlaNote} from './slaFinancePresentation20261209.ts';
@@ -277,7 +278,7 @@ const DEFAULT_AUDIENCE='master';
 export function WorkerCommunications() {
   const {me}=useMe();
   if(!me?.roles.includes('admin'))return null;
-  return <AdminWorkerCommunications key={me.id} userId={me.id}/>;
+  return <AdminWorkerCommunications key={me.id+':'+getSessionEpoch()} userId={me.id}/>;
 }
 function AdminWorkerCommunications({userId}:{userId:string}){
   const [audience,setAudience]=useState(DEFAULT_AUDIENCE);
@@ -286,7 +287,15 @@ function AdminWorkerCommunications({userId}:{userId:string}){
   const [body,setBody]=useState('');
   const [from,setFrom]=useState(dateInput(Date.now()-60_000));
   const [to,setTo]=useState(dateInput(Date.now()+7*86_400_000));
-  const [published,setPublished]=useState(true);
+  const [editId,setEditId]=useState<string|null>(null);
+  const [pending,setPending]=useState<{id:string;payload:NoticePayload;edit:boolean}|null>(null);
+  const [pendingNotify,setPendingNotify]=useState<string|null>(null);
+  const [noticeMessage,setNoticeMessage]=useState('');
+  const [historyFilter,setHistoryFilter]=useState('current');
+  const epoch=useRef(getSessionEpoch()).current;
+  const mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const current=()=>mounted.current&&getSessionEpoch()===epoch;
   const notices=useOpsRead<any[]>(()=>get('/api/admin/announcements'),'admin-notices:'+userId);
   const campaigns=useOpsRead<any[]>(()=>get('/api/admin/commission-campaigns'),'admin-campaigns:'+userId);
   const [promoService,setPromoService]=useState('');
@@ -300,31 +309,79 @@ function AdminWorkerCommunications({userId}:{userId:string}){
   const campaignPages=Math.max(1,Math.ceil(filteredCampaigns.length/20));
   const visibleCampaignPage=Math.min(campaignPage,campaignPages);
   const {busy,run}=useAction();
-  const announcementDatesOk=validMskWindow(from,to,90) &&
-    // Saved drafts can have old dates for historical audit, but a new
-    // publication with an expired end time would always fail server validation.
-    (!published || Date.parse(to+':00+03:00')>Date.now());
+  const announcementDatesOk=validMskWindow(from,to,90);
+  const publicationDatesOk=announcementDatesOk&&Date.parse(to+':00+03:00')>Date.now();
+  const validNotice=announcementDatesOk&&title.trim().length>=3&&body.trim().length>=3;
+  const noticeRows=(notices.data??[]).filter(x=>historyFilter==='all'||(historyFilter==='current'?['active','scheduled'].includes(workerNoticeWindow(x)):!x.published&&!x.notified_at));
   const commissionRate=promoPct.trim()===''?NaN:Number(promoPct);
   const campaignStart=Date.parse(promoFrom+':00+03:00');
   const campaignDatesOk=validMskWindow(promoFrom,promoTo,31) &&
     Number.isFinite(campaignStart) && campaignStart>=Date.now()-60_000;
-  const a=async()=>{
-    if(!announcementDatesOk||title.trim().length<3||body.trim().length<3)return;
-    const r=await run(()=>post('/api/admin/announcements',{
-    audience,service:service||null,title,body,startsAt:datetime(from),endsAt:datetime(to),published
-  }),'Объявление создано');if(r){notices.reload();setTitle('');setBody('');}};
+  const clearDraft=()=>{setTitle('');setBody('');setEditId(null);};
+  const confirmSaved=()=>{if(!current())return;setPending(null);clearDraft();setNoticeMessage('Сохранение подтверждено сервером.');void notices.reload();};
+  const checkNotice=async(operation:{id:string;payload:NoticePayload;edit:boolean})=>{
+    if(!current())return;
+    try{
+      const row=await get('/api/admin/announcements/'+operation.id);
+      if(!current())return;
+      if(noticeMatches(row,operation.id,operation.payload))confirmSaved();
+      else setNoticeMessage('Запись отличается от отправленного снимка. Повторная запись заблокирована; проверьте историю.');
+    }catch(error){
+      if(!current())return;
+      if(error instanceof ApiError&&error.status===404&&!operation.edit)
+        setNoticeMessage('Запись пока не найдена. Можно повторить с тем же ID, дубликат исключён сервером.');
+      else setNoticeMessage('Результат сохранения не подтверждён. Повторите только сверку.');
+    }
+  };
+  const submitNotice=async(operation:{id:string;payload:NoticePayload;edit:boolean})=>{
+    if(!current())return;
+    setPending(operation);setNoticeMessage('');
+    await run(async()=>{
+      try{
+        const {id,payload,edit}=operation;
+        const {published,...draft}=payload;
+        const row=edit?await put('/api/admin/announcements/'+id+'/draft',draft):await post('/api/admin/announcements',{...payload,requestId:id});
+        if(!current())return;
+        if(noticeMatches(row,id,payload))confirmSaved();
+        else await checkNotice(operation);
+      }catch(error){
+        if(!current())return;
+        if(error instanceof ApiError&&error.status===400&&!['announcement_request_exists'].includes(error.code)){
+          setPending(null);setNoticeMessage(error.message);return;
+        }
+        await checkNotice(operation);
+      }
+    },null);
+  };
+  const a=async(publishNow:boolean)=>{
+    if(!validNotice||pending||busy||publishNow&&(!publicationDatesOk||!!editId))return;
+    if(publishNow&&!window.confirm('Опубликовать для: '+(labels[audience]??audience)+' · '+(service?SERVICES[service]?.name??service:'Все услуги')+'? Рассылка уведомлений — отдельное действие.'))return;
+    await submitNotice({id:editId??newNoticeId(),edit:!!editId,payload:{audience,service:service||null,title:title.trim(),body:body.trim(),startsAt:datetime(from),endsAt:datetime(to),published:publishNow}});
+  };
+  const checkNotify=async(id:string)=>{
+    try{
+      const row=await get('/api/admin/announcements/'+id);
+      if(!current())return;
+      if(notificationReceipt(row,id)){setPendingNotify(null);setNoticeMessage('В учёте зафиксированы уведомления: '+row.notified_count+' получателей. Доставка на устройства не подтверждена.');}
+      else if(row?.id===id&&row.notified_at===null){setPendingNotify(null);setNoticeMessage('Отметка рассылки пока отсутствует. Сервер защищает от повторной рассылки.');}
+      else setNoticeMessage('Не удалось подтвердить отметку рассылки. Повторите сверку.');
+      void notices.reload();
+    }catch{if(current())setNoticeMessage('Результат рассылки неизвестен. Повторите сверку, не отправку.');}
+  };
   const c=async()=>{
     if(!campaignDatesOk||reason.trim().length<3||promoPct.trim()===''||
-       !Number.isFinite(commissionRate)||commissionRate<0||commissionRate>5)return;
+       !validCommissionRate(promoPct))return;
     if(!window.confirm('Комиссия по новым заявкам в этот интервал изменится. Это финансовое действие. Подтвердить?'))return;
     const r=await run(()=>post('/api/admin/commission-campaigns',{
       service:promoService||null,commissionPct:commissionRate,startsAt:datetime(promoFrom),
       endsAt:datetime(promoTo),enabled:true,reason
     }),'Акция комиссии сохранена');if(r){campaigns.reload();setReason('');}};
   return <div className="stack" style={{gap:14}}>
-    <div className="card stack">
+    <div className="card stack" id="notice-editor">
       <b>Объявления для исполнителей</b>
       <span className="note">Публикации по отдельным кабинетам и услугам. Подходят для просьбы выходить ночью, объявлений о загрузке и изменениях. В объявлении нельзя заменять официальные правила расчётов.</span>
+      {editId&&<p role="status">Редактирование сохранённого черновика {editId}</p>}
+      <fieldset disabled={busy||!!pending} className="stack" style={{border:0,padding:0,margin:0,minWidth:0}}>
       <label className="stack">Кому
         <select className="field" value={audience} onChange={e=>setAudience(e.target.value)}>
           {Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}
@@ -342,8 +399,14 @@ function AdminWorkerCommunications({userId}:{userId:string}){
         <label className="stack">Конец (МСК)<input type="datetime-local" className="field" value={to} onChange={e=>setTo(e.target.value)}/></label>
       </div>
       {!announcementDatesOk && <span className="note" role="status">Укажите начало и конец объявления по Москве: конец позже начала, срок не более 90 дней; для публикации окончание должно быть в будущем.</span>}
-      <label className="row"><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)}/> Опубликовать после наступления даты</label>
-      <button className="btn" disabled={busy||title.trim().length<3||body.trim().length<3||!announcementDatesOk} onClick={a}>Сохранить объявление</button>
+      <button className="btn" disabled={!validNotice} onClick={()=>void a(false)}>{editId?'Сохранить изменения черновика':'Сохранить черновик'}</button>
+      {!editId&&<button className="btn ghost" disabled={!validNotice||!publicationDatesOk} onClick={()=>void a(true)}>Опубликовать</button>}
+      {editId&&<button className="btn ghost" onClick={()=>clearDraft()}>Отменить редактирование</button>}
+      </fieldset>
+      {noticeMessage&&<p role="status">{noticeMessage}</p>}
+      {pending&&<div className="stack"><p className="note">Ожидает сверки: {pending.id}</p><button className="btn ghost" disabled={busy} onClick={()=>void run(()=>checkNotice(pending),null)}>Проверить сохранение</button>
+      {!pending.edit&&<button className="btn ghost" disabled={busy} onClick={()=>void submitNotice(pending)}>Повторить с тем же ID</button>}</div>}
+      {pendingNotify&&<button className="btn ghost" disabled={busy} onClick={()=>void run(()=>checkNotify(pendingNotify),null)}>Проверить отметку рассылки</button>}
     </div>
     <div className="card stack">
       <b>Временная комиссия площадки</b>
@@ -353,7 +416,7 @@ function AdminWorkerCommunications({userId}:{userId:string}){
           <option value="">Все виды выезда</option>{Object.entries(SERVICES).filter(([k])=>k!=='consult'&&k!=='ecu').map(([k,v])=><option key={k} value={k}>{v.name}</option>)}
         </select></label>
       <label className="stack">Комиссия платформы, % (0 — без комиссии)
-        <input className="field" type="number" min={0} max={5} step={0.5} value={promoPct} onChange={e=>setPromoPct(e.target.value)}/></label>
+        <input className="field" type="number" min={0} max={5} step={0.01} value={promoPct} onChange={e=>setPromoPct(e.target.value)}/></label>
       <div className="grid2">
         <label className="stack">С (МСК)<input type="datetime-local" className="field" value={promoFrom} onChange={e=>setPromoFrom(e.target.value)}/></label>
         <label className="stack">До (МСК)<input type="datetime-local" className="field" value={promoTo} onChange={e=>setPromoTo(e.target.value)}/></label>
@@ -361,15 +424,18 @@ function AdminWorkerCommunications({userId}:{userId:string}){
       <label className="stack">Причина изменения
         <textarea className="field" rows={2} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label>
       {!campaignDatesOk && <span className="note" role="status">Укажите будущие начало и конец акции по Москве; срок не более 31 дня.</span>}
-      {(promoPct.trim()==='' || !Number.isFinite(commissionRate) || commissionRate<0 || commissionRate>5) &&
-        <span className="note" role="status">Укажите комиссию от 0 до 5%. Акции уменьшают утверждённую ставку; пустое поле не означает 0%.</span>}
+      {!validCommissionRate(promoPct) &&
+        <span className="note" role="status">Укажите комиссию от 0 до 5% (до двух знаков после точки). Акции уменьшают утверждённую ставку; пустое поле не означает 0%.</span>}
       <button className="btn" disabled={busy||reason.trim().length<3||promoPct.trim()===''||!campaignDatesOk||
-           !Number.isFinite(commissionRate)||commissionRate<0||commissionRate>5} onClick={c}>Назначить комиссию</button>
+           !validCommissionRate(promoPct)} onClick={c}>Назначить комиссию</button>
     </div>
     <div className="card stack">
       <b>Объявления (история)</b>
+      <p className="note">Все опубликованные с неистёкшим сроком и последние 100 остальных записей. Это не полный архив.</p>
+      <label>Показать<select className="field" value={historyFilter} onChange={e=>setHistoryFilter(e.target.value)}><option value="current">Действующие и запланированные</option><option value="draft">Неопубликованные черновики</option><option value="all">Все загруженные</option></select></label>
+      <button className="btn ghost small" onClick={()=>void notices.reload()}>Обновить объявления</button>
       {!notices.data?<div className="stack"><Loading error={notices.error}/>{notices.error&&
-        <button type="button" className="btn ghost small" onClick={()=>{void notices.reload();}}>Повторить загрузку объявлений</button>}</div>:notices.data.length===0?<span className="note">Пока пусто</span>:notices.data.map((x:any)=>
+        <button type="button" className="btn ghost small" onClick={()=>{void notices.reload();}}>Повторить загрузку объявлений</button>}</div>:noticeRows.length===0?<span className="note">В выбранной группе нет записей</span>:noticeRows.map((x:any)=>
         <div key={x.id} className="list-item stack">
           <b>{x.title} · {labels[x.audience]??x.audience}</b>
           <span className="note">{x.body}</span>
@@ -377,15 +443,21 @@ function AdminWorkerCommunications({userId}:{userId:string}){
              draft:'черновик',scheduled:'запланировано',active:'действует',
              expired:'срок истёк',invalid:'неверные даты',
            } as Record<string,string>)[workerNoticeWindow(x)]}</span>
-          <span className="note">{x.notified_at?'Уведомление отправлено '+mskTime(x.notified_at)+' · получателей '+x.notified_count:'Push-рассылка ещё не отправлялась'}</span>
+          <span className="note">{x.notified_at?'Уведомления записаны '+mskTime(x.notified_at)+' · получателей '+x.notified_count:'Push-рассылка ещё не отправлялась'}</span>
           {workerNoticeWindow(x)==='scheduled' && !x.notified_at && <span className="note">Рассылка будет доступна с начала объявления. Обновите раздел после наступления даты.</span>}
           {workerNoticeWindow(x)==='expired' && <span className="note">Срок закончился. Для нового периода создайте отдельное объявление.</span>}
-          {workerNoticeWindow(x)==='active' && !x.notified_at && <button className="btn small" disabled={busy} onClick={async()=>{
+          {!x.published&&!x.notified_at&&<button className="btn ghost small" disabled={busy||!!pending||!!pendingNotify} onClick={()=>{
+            if((title.trim()||body.trim())&&!window.confirm('Заменить текущий несохранённый черновик?'))return;
+            setEditId(x.id);setAudience(x.audience);setService(x.service??'');setTitle(x.title);setBody(x.body);setFrom(dateInput(Date.parse(x.starts_at)));setTo(dateInput(Date.parse(x.ends_at)));setNoticeMessage('');
+            document.getElementById('notice-editor')?.scrollIntoView({block:'start'});
+          }}>Редактировать черновик</button>}
+          {workerNoticeWindow(x)==='active' && !x.notified_at && <button className="btn small" disabled={busy||!!pendingNotify||!!pending} onClick={async()=>{
             if(!window.confirm('Отправить одно уведомление всем исполнителям выбранной группы? Повторная рассылка этого объявления будет заблокирована.'))return;
-            const r=await run(()=>post('/api/admin/announcements/'+x.id+'/notify',{}),'Уведомления отправлены');
-            if(r)notices.reload();
+            setPendingNotify(x.id);
+            await run(async()=>{try{await post('/api/admin/announcements/'+x.id+'/notify',{});}catch{/* always reconcile the durable receipt */}await checkNotify(x.id);},null);
           }}>Разослать уведомление</button>}
-          <button className="btn ghost small" disabled={busy||(!x.published && ['expired','invalid'].includes(workerNoticeWindow(x)))} onClick={async()=>{
+          <button className="btn ghost small" disabled={busy||!!pending||!!pendingNotify||(!x.published && ['expired','invalid'].includes(workerNoticeWindow(x)))} onClick={async()=>{
+            if(!x.published&&!window.confirm('Опубликовать для: '+(labels[x.audience]??x.audience)+' · '+(x.service?SERVICES[x.service]?.name??x.service:'Все услуги')+'?'))return;
             const r=await run(()=>put('/api/admin/announcements/'+x.id+'/status',{published:!x.published}),
               x.published?'Объявление снято':'Объявление опубликовано');
             if(r)notices.reload();
