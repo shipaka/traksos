@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { rememberGuestService, rememberGuestAction } from '../guestCatalog.ts';
 import { APPROVED_VISUALS } from '../approvedVisuals.ts';
 import { requestTrakBotOpen } from '../trakbotEvents.ts';
@@ -65,6 +65,18 @@ function Feature({item}:{item:typeof features[number]}) {
 export function OwnerDesktopHome20261120({ overlayBackground = false }: { overlayBackground?: boolean } = {}) {
   const [mapOpen,setMapOpen]=useState(false);
   const mapReturnFocus=useRef<HTMLButtonElement|null>(null);
+  const headerRef=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const closeOutside=(event:PointerEvent)=>{
+      const header=headerRef.current;
+      if(!header || !(event.target instanceof Node))return;
+      header.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(menu=>{
+        if(!menu.contains(event.target as Node))menu.open=false;
+      });
+    };
+    document.addEventListener('pointerdown',closeOutside);
+    return ()=>document.removeEventListener('pointerdown',closeOutside);
+  },[]);
   // Restoring focus in a layout effect happens after React removes the modal
   // but before Playwright or a screen reader observes the closed dialog.
   // requestAnimationFrame was too late, and the footer has a different trigger.
@@ -82,7 +94,7 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
   function closeMap(){ setMapOpen(false); }
   return <main className="owner20-home" id="public-home"
     inert={overlayBackground || undefined} aria-hidden={overlayBackground || undefined}>
-    <header className="owner20-top"
+    <header ref={headerRef} className="owner20-top"
         onClick={event => {
           // Native <details> remains keyboard-accessible. One menu at a time;
           // prevent old drop-downs from stacking over the next selection.
