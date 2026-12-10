@@ -22,7 +22,7 @@ import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
 import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
-import { agentMonthBounds } from '../../../server/src/domain/agentMonthBounds.ts';
+import { validAgentMonth } from './adminNoticeAgentQa20261210.ts';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
 
 type AdminSection = 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry';
@@ -380,7 +380,7 @@ function Payments() {
   const [period, setPeriod] = useState(() => new Date(Date.now()+3*3600000).toISOString().slice(0, 7));
   const [report, setReport] = useState<{period:string;rows:any[]}|null>(null);
   const [reportError,setReportError]=useState(false);
-  const validPeriod=!!agentMonthBounds(period);
+  const validPeriod=validAgentMonth(period);
   const loadReport=async()=>{
     if(!validPeriod||busy)return;
     const requested=period;
