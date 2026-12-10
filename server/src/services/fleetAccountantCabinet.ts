@@ -8,10 +8,13 @@ type Page={authorized:boolean;invoices:Invoice[]};
 // Only isolated pilot data. A prebound scope is necessary, never infer company
 // ownership from the current user's INN, employer, payer or current vehicle.
 // All checks and disclosure occur in the same PostgreSQL statement.
-export async function readFleetAccountantCabinet(q:Queryable,actor:string,org:string,limit:number,after:string|null=null){
+export async function readFleetAccountantCabinet(q:Queryable,actor:string,org:string,limit:number,after:string|null=null,filters:{number?:string;document?:string;bank?:string}={}){
   ids(actor,org);
   if(after!==null)ids(after);
   if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw bad('invalid_limit');
+  const number=filters.number?.trim()??'';
+  const document=filters.document??'',bank=filters.bank??'';
+  if(number.length>100||!['','issued','sending','needs_review'].includes(document)||!['','payment_waiting','payment_paid','payment_expired','unknown'].includes(bank))throw bad('invalid_invoice_filter');
   const result=await q.one<Page>(`
     with access as (
       select o.id as organization_id,o.created_by as owner_id
@@ -44,6 +47,9 @@ export async function readFleetAccountantCabinet(q:Queryable,actor:string,org:st
         and d.buyer_inn=l.inn and d.buyer_snapshot->'buyer'->>'taxCode'=l.inn
       join payments p on p.id=d.payment_id and p.order_id=d.order_id and p.method='invoice'
       where ($3::uuid is null or d.payment_id>$3::uuid)
+        and ($5::text='' or lower(d.invoice_number)=lower($5::text))
+        and ($6::text='' or d.status=$6::text)
+        and ($7::text='' or ($7::text='unknown' and d.bank_payment_status is null) or d.bank_payment_status=$7::text)
         and d.total_kopecks=p.total
         and not exists(select 1 from fleet_organization_legal_profiles other
           where other.organization_id=l.organization_id and other.inn<>l.inn)
@@ -51,7 +57,7 @@ export async function readFleetAccountantCabinet(q:Queryable,actor:string,org:st
     )
     select exists(select 1 from access) as authorized,
       coalesce((select jsonb_agg(to_jsonb(p) order by p.id) from page p),'[]'::jsonb) as invoices
-  `,[actor,org,after,limit+1]);
+  `,[actor,org,after,limit+1,number,document,bank]);
   if(!result?.authorized)throw forbidden();
   const invoices=result.invoices.slice(0,limit);
   return {invoices,nextCursor:result.invoices.length>limit?invoices[invoices.length-1].id:null};
