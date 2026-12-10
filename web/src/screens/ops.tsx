@@ -290,6 +290,7 @@ function AdminWorkerCommunications({userId}:{userId:string}){
   const [editId,setEditId]=useState<string|null>(null);
   const [pending,setPending]=useState<{id:string;payload:NoticePayload;edit:boolean}|null>(null);
   const [pendingNotify,setPendingNotify]=useState<string|null>(null);
+  const [retryAllowed,setRetryAllowed]=useState(false);
   const [noticeMessage,setNoticeMessage]=useState('');
   const [historyFilter,setHistoryFilter]=useState('current');
   const epoch=useRef(getSessionEpoch()).current;
@@ -318,38 +319,39 @@ function AdminWorkerCommunications({userId}:{userId:string}){
   const campaignDatesOk=validMskWindow(promoFrom,promoTo,31) &&
     Number.isFinite(campaignStart) && campaignStart>=Date.now()-60_000;
   const clearDraft=()=>{setTitle('');setBody('');setEditId(null);};
-  const confirmSaved=()=>{if(!current())return;setPending(null);clearDraft();setNoticeMessage('Сохранение подтверждено сервером.');void notices.reload();};
-  const checkNotice=async(operation:{id:string;payload:NoticePayload;edit:boolean})=>{
+  const confirmSaved=(operation:{payload:NoticePayload})=>{if(!current())return;setPending(null);setRetryAllowed(false);clearDraft();setHistoryFilter(operation.payload.published?'current':'draft');setNoticeMessage('Сохранение подтверждено сервером.');void notices.reload();};
+  const checkNotice=async(operation:{id:string;payload:NoticePayload;edit:boolean},rejected?:string)=>{
     if(!current())return;
+    setRetryAllowed(false);
     try{
       const row=await get('/api/admin/announcements/'+operation.id);
       if(!current())return;
-      if(noticeMatches(row,operation.id,operation.payload))confirmSaved();
+      if(noticeMatches(row,operation.id,operation.payload))confirmSaved(operation);
       else setNoticeMessage('Запись отличается от отправленного снимка. Повторная запись заблокирована; проверьте историю.');
     }catch(error){
       if(!current())return;
-      if(error instanceof ApiError&&error.status===404&&!operation.edit)
-        setNoticeMessage('Запись пока не найдена. Можно повторить с тем же ID, дубликат исключён сервером.');
+      if(error instanceof ApiError&&error.status===404&&!operation.edit){
+        if(rejected){setPending(null);setNoticeMessage(rejected);}
+        else{setRetryAllowed(true);setNoticeMessage('Запись пока не найдена. Можно повторить с тем же ID, дубликат исключён сервером.');}
+      }
       else setNoticeMessage('Результат сохранения не подтверждён. Повторите только сверку.');
     }
   };
   const submitNotice=async(operation:{id:string;payload:NoticePayload;edit:boolean})=>{
     if(!current())return;
-    setPending(operation);setNoticeMessage('');
+    setPending(operation);setRetryAllowed(false);setNoticeMessage('');
     await run(async()=>{
       try{
         const {id,payload,edit}=operation;
         const {published,...draft}=payload;
         const row=edit?await put('/api/admin/announcements/'+id+'/draft',draft):await post('/api/admin/announcements',{...payload,requestId:id});
         if(!current())return;
-        if(noticeMatches(row,id,payload))confirmSaved();
+        if(noticeMatches(row,id,payload))confirmSaved(operation);
         else await checkNotice(operation);
       }catch(error){
         if(!current())return;
-        if(error instanceof ApiError&&error.status===400&&!['announcement_request_exists'].includes(error.code)){
-          setPending(null);setNoticeMessage(error.message);return;
-        }
-        await checkNotice(operation);
+        const rejected=error instanceof ApiError&&error.status===400&&error.code!=='announcement_request_exists'?error.message:undefined;
+        await checkNotice(operation,rejected);
       }
     },null);
   };
@@ -405,7 +407,7 @@ function AdminWorkerCommunications({userId}:{userId:string}){
       </fieldset>
       {noticeMessage&&<p role="status">{noticeMessage}</p>}
       {pending&&<div className="stack"><p className="note">Ожидает сверки: {pending.id}</p><button className="btn ghost" disabled={busy} onClick={()=>void run(()=>checkNotice(pending),null)}>Проверить сохранение</button>
-      {!pending.edit&&<button className="btn ghost" disabled={busy} onClick={()=>void submitNotice(pending)}>Повторить с тем же ID</button>}</div>}
+      {!pending.edit&&retryAllowed&&<button className="btn ghost" disabled={busy} onClick={()=>void submitNotice(pending)}>Повторить с тем же ID</button>}</div>}
       {pendingNotify&&<button className="btn ghost" disabled={busy} onClick={()=>void run(()=>checkNotify(pendingNotify),null)}>Проверить отметку рассылки</button>}
     </div>
     <div className="card stack">
