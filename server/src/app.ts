@@ -427,6 +427,7 @@ export function createApp(d: Deps) {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
+      expectedEdo: z.object({edoOperator:z.string().max(50).nullable().optional(),edoId:z.string().max(100).nullable().optional()}).strict().optional(),
     }), c.body));
     return profileWithTemplateCapability(c);
   });
@@ -838,7 +839,7 @@ export function createApp(d: Deps) {
       engine: z.string().trim().max(80).nullable().optional(),
       configurationNotes: z.string().trim().max(500).nullable().optional(),
     }).strict(),c.body)));
-  r.get('/api/vehicles/:id/history', true, (c: AuthedCtx) => profiles.vehicleHistory(c.user, c.params.id));
+  r.get('/api/vehicles/:id/history', true, (c: AuthedCtx) => profiles.vehicleHistory(c.user, c.params.id, z.coerce.number().int().min(1).max(1000).parse(c.query.get('page')??'1')));
   r.delete('/api/vehicles/:id', true, async (c: AuthedCtx) => (await profiles.removeVehicle(c.user, c.params.id), { ok: true }));
   r.post('/api/vehicles/:id/driver', true, (c: AuthedCtx) => profiles.assignDriver(c.user, c.params.id, parse(z.object({ phone: z.string().nullable() }), c.body).phone));
 
@@ -883,8 +884,9 @@ export function createApp(d: Deps) {
     const body = parse(z.object({
       profile: performerProfileSchema,
       extras: performerExtrasSchema,
+      expectedTow:z.record(z.string().max(40),z.unknown()).refine(v=>Object.keys(v).length<=10).optional(),
     }).strict(), c.body);
-    const result = await profiles.upsertPerformer(c.user, body.profile, body.extras);
+    const result = await profiles.upsertPerformer(c.user, body.profile, body.extras,body.expectedTow);
     if (body.extras.vacation !== undefined) availabilityChanged(c.user.id);
     return result;
   });
@@ -1526,7 +1528,7 @@ export function createApp(d: Deps) {
     centers.availability(c.user, parse(z.object({paused:z.boolean()}).strict(), c.body).paused));
   r.get('/api/base', true, (c: AuthedCtx) => centers.cabinet(c.user));
   r.put('/api/base', true, (c: AuthedCtx) => centers.save(c.user, parse(centerSchema, c.body)));
-  r.post('/api/base/confirm-accepts', ['service'], (c: AuthedCtx) => centers.confirmAccepts(c.user));
+  r.post('/api/base/confirm-accepts', ['service'], (c: AuthedCtx) => centers.confirmAccepts(c.user,parse(z.object({expected:z.array(z.string().max(40)).max(20).optional()}).strict(),c.body??{}).expected));
   r.post('/api/base/bookings/:id/respond', ['service'], (c: AuthedCtx) => centers.respond(c.user, c.params.id, parse(z.object({
     action: z.enum(['accept', 'clarify', 'decline', 'undo']), time: z.string().max(20).optional(), q: z.string().max(300).optional(), reason: z.string().max(200).optional(),
   }), c.body)));

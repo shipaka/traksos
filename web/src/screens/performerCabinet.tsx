@@ -4,7 +4,7 @@ import {InnInput,validInnLength} from '../innInput.tsx';
 
 import { useEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
-import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
+import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
@@ -541,18 +541,25 @@ function AskAbout({ entryId, onDone, onCancel }: { entryId: number; onDone: (tic
 }
 
 // Фильтр заявок ---------------------------------------------------------------
+const towKeys=['kmRate','prepMinutes','weekendPct','nightPct','holidayPct','waitRate','takes','towType','maxMass','prepAck'] as const;
+const towSnapshot=(p:any):Record<string,unknown>=>Object.fromEntries(towKeys.map(k=>[k,k==='kmRate'?p?.km_rate??null:k==='prepMinutes'?p?.prep_minutes??0:p?.extras?.[k]??null]));
+const towEqual=(k:string,a:unknown,b:unknown)=>JSON.stringify(a??(k==='takes'?[]:k==='prepAck'?false:null))===JSON.stringify(b??(k==='takes'?[]:k==='prepAck'?false:null));
+type RequestFilterForm={specialties:string[];brands:Record<string,string>;tier:'eco'|'comfort'|'pro';callOutPrice:number|null;hourPrice:number|null;kmRate:number|null;prepMinutes:number;acceptsGroup:boolean};
+let towDraftCache:{scope:string;form:RequestFilterForm;extras:any;baseline:Record<string,unknown>;uncertain:boolean}|null=null;
 
 export function FilterSection() {
   const { me } = useMe();
   // An account switch must discard the previous user's form draft and API data.
-  return <FilterSectionForUser key={me?.id ?? 'signed-out'} />;
+  const scope=(me?.id??'signed-out')+':'+getSessionEpoch();
+  return <FilterSectionForUser key={scope} scope={scope}/>;
 }
-function FilterSectionForUser() {
+function FilterSectionForUser({scope}:{scope:string}) {
   const { me, reload } = useMe();
   const p = me?.performer;
   const pricing = useLoad(() => get('/api/pricing'), []);
   const { busy, run } = useAction();
-  const [f, setF] = useState(() => ({
+  const restored=p?.kind==='tow'&&towDraftCache?.scope===scope?towDraftCache:null;
+  const [f, setF] = useState<RequestFilterForm>(() => (restored?.form??{
     specialties: (p?.specialties ?? ['electric']) as string[],
     brands: (p?.brands ?? {}) as Record<string, string>,
     tier: p?.tier ?? 'eco',
@@ -562,9 +569,19 @@ function FilterSectionForUser() {
     prepMinutes: p?.prep_minutes ?? 0,
     acceptsGroup: p?.accepts_group ?? true,
   }));
-  const [x, setX] = useState<any>(() => ({ prepay: 'low', stock: [], takes: [], ...(p?.extras ?? {}) }));
+  const [x, setX] = useState<any>(() => (restored?.extras??{ prepay: 'low', stock: [], takes: [], ...(p?.extras ?? {}) }));
+  const [towBase,setTowBase]=useState<Record<string,unknown>>(()=>restored?.baseline??towSnapshot(p));
+  const [towUncertain,setTowUncertain]=useState(()=>restored?.uncertain??false);
+  const [towChecking,setTowChecking]=useState(false),[towNotice,setTowNotice]=useState('');
+  const towLock=useRef(false);
   const [tab, setTab] = useState<string>(p?.kind === 'tow' ? 'take' : 'services');
   const [brandPickerOpen,setBrandPickerOpen] = useState(false);
+  useEffect(()=>{
+    if(p?.kind!=='tow'){if(towDraftCache?.scope!==scope)towDraftCache=null;return;}
+    const raw:Record<string,unknown>={...x,kmRate:f.kmRate,prepMinutes:f.prepMinutes};
+    const dirty=towKeys.some(k=>!towEqual(k,k==='maxMass'&&typeof raw[k]==='string'&&raw[k]!==''&&Number.isFinite(Number((raw[k] as string).replace(',','.')))?Number((raw[k] as string).replace(',','.')):raw[k],towBase[k]));
+    towDraftCache=dirty||towUncertain?{scope,form:f,extras:x,baseline:towBase,uncertain:towUncertain}:null;
+  },[p?.kind,scope,f,x,towBase,towUncertain]);
   if (!p) return <PerformerOnboarding />;
   const set = (patch: Partial<typeof f>) => setF({ ...f, ...patch });
   const isTow = p.kind === 'tow';
@@ -594,6 +611,49 @@ function FilterSectionForUser() {
     else Object.assign(b, { stock: x.stock, prepay: x.prepay });
     return b;
   };
+  function towChanges(){
+    const profile:Record<string,unknown>={},extras:Record<string,unknown>={},expected:Record<string,unknown>={};
+    const desired:Record<string,unknown>={...body(),...extrasBody()};
+    for(const k of towKeys){
+      if(desired[k]===undefined||towEqual(k,desired[k],towBase[k]))continue;
+      (k==='kmRate'||k==='prepMinutes'?profile:extras)[k]=desired[k];expected[k]=towBase[k]??null;
+    }
+    return {profile,extras,expected,desired};
+  }
+  function applyTowRead(current:any,retainDraft:boolean){
+    if(!current||current.kind!=='tow'||typeof current.prep_minutes!=='number'||typeof current.extras!=='object')throw Error('Не удалось проверить настройки эвакуатора');
+    const fresh=towSnapshot(current),{expected,desired}=towChanges();
+    if(retainDraft){
+      const conflicts=Object.keys(expected).filter(k=>!towEqual(k,towBase[k],fresh[k])&&!towEqual(k,desired[k],fresh[k]));
+      if(conflicts.length&&!window.confirm('Серверные настройки изменились: '+conflicts.map(k=>({kmRate:'цена за км',prepMinutes:'сборы',weekendPct:'выходные',nightPct:'ночь',holidayPct:'праздники',waitRate:'ожидание',takes:'виды груза',towType:'тип эвакуатора',maxMass:'масса',prepAck:'подтверждение сборов'} as Record<string,string>)[k]??k).join(', ')+'. Оставить ваш черновик этих полей для ручной проверки?')){setTowNotice('Сохранение заблокировано до сверки.');return false;}
+    }
+    const keep=(k:string)=>retainDraft&&Object.prototype.hasOwnProperty.call(expected,k);
+    setF((old:typeof f)=>({...old,kmRate:keep('kmRate')?old.kmRate:current.km_rate??null,prepMinutes:keep('prepMinutes')?old.prepMinutes:current.prep_minutes}));
+    setX((old:any)=>{const next={...old};for(const k of towKeys.filter(k=>k!=='kmRate'&&k!=='prepMinutes'))if(!keep(k))next[k]=fresh[k]??(k==='takes'?[]:k==='prepAck'?false:undefined);return next;});
+    setTowBase(fresh);setTowUncertain(false);return true;
+  }
+  async function checkTow(){
+    if(towLock.current)return;towLock.current=true;setTowChecking(true);
+    try{if(applyTowRead(await get('/api/performer/profile'),true))setTowNotice('Настройки сверены. Неизменённые поля обновлены; проверьте оставшийся черновик.');}
+    catch{setTowNotice('Не удалось проверить настройки. Повторите только чтение.');}
+    finally{towLock.current=false;setTowChecking(false);}
+  }
+  async function saveTow(){
+    if(towLock.current||towUncertain)return;
+    const {profile,extras,expected,desired}=towChanges();
+    if(!Object.keys(expected).length){setTowNotice('Нет изменённых настроек.');return;}
+    towLock.current=true;setTowChecking(true);setTowNotice('');
+    // Persist the uncertainty before issuing the request so navigation cannot
+    // cause a blind replay on returning to this same session.
+    towDraftCache={scope,form:f,extras:x,baseline:towBase,uncertain:true};
+    setTowUncertain(true);
+    try{
+      const result=await put('/api/performer/request-settings',{profile:{kind:'tow',...profile},extras,expectedTow:expected});
+      if(!result||Object.keys(expected).some(k=>!towEqual(k,towSnapshot(result)[k],desired[k]))||!applyTowRead(result,false))throw Error('Invalid settings response');
+      setTowNotice('Сохранение настроек подтверждено сервером.');await reload();
+    }catch{setTowNotice('Результат сохранения не подтверждён или настройки изменились. Сначала проверьте сервер, не повторяйте запись.');}
+    finally{towLock.current=false;setTowChecking(false);}
+  }
   const tabs: [string, string][] = isTow ? [['take', 'Что везу'], ['prices', 'Цены'], ['prep', 'Сборы']]
     : [['services', 'Услуги'], ['brands', `Марки${tuned ? ` · ${tuned}` : ''}`], ['stock', 'С собой'], ['prices', 'Цены']];
   const cur = tab;
@@ -611,6 +671,9 @@ function FilterSectionForUser() {
     <main>
       <Back to="work" label="Линия" />
       <div><h1>Настройки заявок</h1><div className="sub">Выберите, какие заявки получать. Специализации, марки и тип груза влияют на подбор; оснащение, отдельные условия и цены сохраняются в профиле, но сами по себе не повышают очередь.</div></div>
+      {isTow&&towNotice&&<p role="status">{towNotice}</p>}
+      {isTow&&<button type="button" className="btn ghost small" disabled={towChecking||busy} onClick={()=>void checkTow()}>Проверить настройки на сервере</button>}
+      <fieldset disabled={busy||(isTow&&(towChecking||towUncertain))} style={{display:'contents'}}>
       <div className="scroll-x">{tabs.map(([id, n]) => <button key={id} className="chip" aria-pressed={cur === id} onClick={() => setTab(id)}>{n}</button>)}</div>
 
       {cur === 'stock' && (
@@ -646,7 +709,7 @@ function FilterSectionForUser() {
       {cur === 'prep' && (
         <div className="card">
           <b>Время на сборы</b>
-          <div className="grid4" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>{[0, 15, 30, 45, 60].map((m) => (
+          <div className="grid4" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>{[...new Set([0,15,30,45,60,f.prepMinutes as number])].sort((a,b)=>a-b).map((m) => (
             <button key={m} type="button" className="seg" style={{ fontSize: 13, padding: 0 }} aria-pressed={f.prepMinutes === m} onClick={() => set({ prepMinutes: m })}>{m} мин</button>
           ))}</div>
           <div className="banner warn"><span><b>Клиент увидит: подача = {f.prepMinutes} мин на сборы + дорога.</b> Опоздание больше 40 минут от этого времени снижает рейтинг. Ставьте честно.</span></div>
@@ -767,6 +830,7 @@ function FilterSectionForUser() {
       {isTow&&!x.prepAck&&<div className="card stack"><span className="note">Для сохранения подтвердите время на сборы.</span><button type="button" className="btn ghost small" onClick={()=>setTab('prep')}>Перейти к сборам</button></div>}
       {!isTow&&!f.specialties.length&&<div className="card stack"><span className="note">Выберите хотя бы одну специализацию.</span><button type="button" className="btn ghost small" onClick={()=>setTab('services')}>Перейти к услугам</button></div>}
       <button className="btn" disabled={busy || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
+        if(isTow){await saveTow();return;}
         const extras = extrasBody();
         Object.keys(extras).forEach((k) => extras[k] === undefined && delete extras[k]);
         const result = await run(
@@ -775,6 +839,7 @@ function FilterSectionForUser() {
         );
         if (result) await reload();
       }}>Сохранить всё</button>
+      </fieldset>
     </main>
   );
 }

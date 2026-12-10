@@ -207,14 +207,18 @@ function StationAvailabilitySession({token}:{token:string|null}){
 type StationTab = 'req' | 'cars' | 'expected' | 'ready' | 'done';
 export function BaseHome({ initialTab='req' }: { initialTab?: StationTab } = {}) {
   const { me } = useMe();
-  return <BaseHomePanel key={(me?.id ?? 'guest')+':'+initialTab} initialTab={initialTab} />;
+  const returnId=query().get('returnId');
+  const tab=query().get('tab')==='expected'?'expected':initialTab;
+  return <BaseHomePanel key={(me?.id ?? 'guest')+':'+tab+':'+(returnId??'')} initialTab={tab} returnId={returnId} />;
 }
-function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
+function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnId:string|null }) {
   const { me } = useMe();
   const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
   const [tab, setTab] = useState<'req' | 'cars' | 'expected' | 'ready' | 'done'>(initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
   const history=useStoRecentHistory<any>(cab.data?.groups?.done??[]);
+  const restored=useRef(false);
+  useEffect(()=>{if(!returnId||restored.current||tab!=='expected'||!cab.data)return;const frame=requestAnimationFrame(()=>{const el=document.getElementById('sto-expected-'+returnId);if(el){restored.current=true;el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}});return ()=>cancelAnimationFrame(frame);},[returnId,tab,cab.data]);
   const { busy, run } = useAction();
   if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} reload={cab.reload} /></main>;
   const { center, groups } = cab.data;
@@ -275,21 +279,21 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
           <b>Раз в неделю: приём всё так же, как отмечено?</b>
           <span className="note">{center.accepts.map((a: string) => ACCEPTS[a]?.[0]).join(' · ') || 'не отмечено'}</span>
           <div className="grid2">
-            <button className="btn" disabled={busy} onClick={async () => { if (await run(() => basePost('/api/base/confirm-accepts',{}), 'Спасибо, следующий вопрос — через неделю')) cab.reload(); }}>Да, всё так</button>
+            <button className="btn" disabled={busy} onClick={async () => { if (await run(() => basePost('/api/base/confirm-accepts',{expected:center.accepts}), 'Спасибо, следующий вопрос — через неделю')) cab.reload(); else cab.reload(); }}>Да, всё так</button>
             <button className="btn ghost" onClick={() => go(baseRoutePath('base/me'))}>Изменить</button>
           </div>
         </div>
       )}
       {focus&&<section className="and20-sto-focus" aria-label="Текущий ремонт или ближайшая запись">
         <div className="and20-sto-focus-heading">
-          <strong>{groups.repair.length?'Текущий ремонт':stoDeliveryState(focus.status)?STO_DELIVERY_LABELS[stoDeliveryState(focus.status)!]:'Ближайшая запись'}</strong>
+          <strong>{groups.repair.length?'Текущий ремонт':stoDeliveryState(focus.status)?STO_DELIVERY_LABELS[stoDeliveryState(focus.status)!]:(focus.whenDay&&focus.whenDay<mskDay()?'Просроченная запись':'Ближайшая запись')}</strong>
           <span className="and20-state">{focus.statusName||'В работе'}</span>
         </div>
         <div className="and20-sto-focus-vehicle">
           <VehicleModelPhoto brand={focus.vehicle?.brand} model={focus.vehicle?.model}
             year={focus.vehicle?.year} className="and20-sto-photo"/>
           <div><strong>{carName(focus.vehicle)}</strong>
-            <p>{focus.needName||'Работы по заявке'}</p>
+            <p>{focus.needName||'Работы по заявке'}</p>{focus.status==='expected'&&<small>{focus.whenDay?fmtDay(focus.whenDay):'Дата уточняется'}{(focus.acceptTime||focus.whenTime)?' к '+(focus.acceptTime||focus.whenTime):''}</small>}
             <small>{focus.client?.name||'Клиент из заявки'}</small>
           </div>
         </div>
@@ -308,8 +312,8 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
         ? groups.requests.map((b: any) => <RequestCard key={b.id} b={b} onDone={cab.reload} />)
         : <div className="empty">Новых запросов пока нет.</div>)}
       {tab === 'expected' && (groups.expected.length ? <div className="rows">
-        {groups.expected.map((b:any)=><a key={b.id} className="list-item"
-          href={baseRouteHref(`base/car/${b.id}`)}>
+        {groups.expected.map((b:any)=><a key={b.id} id={'sto-expected-'+b.id} className="list-item"
+          href={baseRouteHref(`base/car/${b.id}?returnExpected=1`)}>
           <div className="stack" style={{gap:2}}>
             <b>{carName(b.vehicle)}</b>
             <span className="note">{b.client?.name||'Клиент'} · {b.needName||'Осмотр'}
@@ -375,6 +379,9 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
   const [time, setTime] = useState(b.whenTime ?? '');
   const [q, setQ] = useState('');
   const responding = useRef(false);
+  const clarifyButton=useRef<HTMLButtonElement>(null),clarifyHeading=useRef<HTMLSpanElement>(null),returnClarify=useRef(false);
+  useEffect(()=>{if(mode==='clarify')clarifyHeading.current?.focus();else if(mode===''&&returnClarify.current){returnClarify.current=false;clarifyButton.current?.focus();}},[mode]);
+  const repeatedQuestion=(value:string)=>b.status==='clarify'&&String(b.clarifyQ??'').trim()===value.trim();
   const respond = async (body: any, okText: string) => {
     if (responding.current) return;
     responding.current = true;
@@ -386,7 +393,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
   };
   return (
     <div className="card hi">
-      <div className="between"><b>Новый запрос · {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.statusName}</span></div>
+      <div className="between"><b>{b.status==='clarify'&&!b.clientAnswer?'Ждём ответ клиента':b.status==='clarify'?'Ответ клиента получен':'Новый запрос'} · поступил {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.status==='clarify'&&!b.clientAnswer?'Ожидание':b.statusName}</span></div>
       <dl className="kv">
         {b.trailer&&<><dt>Прицеп</dt><dd>{carName(b.trailer)} · {b.trailer.plate||'без номера'}</dd></>}
         <dt>Машина</dt><dd>{carName(b.vehicle)}{b.vehicle?.plate ? ` · ${b.vehicle.plate}` : ''}{b.vehicle?.trailerPlate ? ` · прицеп ${b.vehicle.trailerPlate}` : ''}</dd>
@@ -402,7 +409,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       {mode === '' && (
         <div className="grid3">
           <button className="btn" disabled={busy} onClick={() => setMode('accept')}>Готовы принять</button>
-          <button className="btn ghost" disabled={busy} onClick={() => setMode('clarify')}>Уточнить</button>
+          <button className="btn ghost" disabled={busy} ref={clarifyButton} onClick={() => setMode('clarify')}>Уточнить</button>
           <button className="btn ghost" disabled={busy} onClick={() => setMode('decline')}>Не можем</button>
         </div>
       )}
@@ -417,12 +424,12 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       )}
       {mode === 'clarify' && (
         <div className="stack">
-          <span className="label">Что уточнить у клиента?</span>
-          {CLARIFY.map((x) => <button key={x} className="opt" disabled={busy} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}</button>)}
+          <span className="label" ref={clarifyHeading} tabIndex={-1}>Что уточнить у клиента?</span>
+          {CLARIFY.map((x) => <button key={x} className="opt" disabled={busy||repeatedQuestion(x)} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}{repeatedQuestion(x)?' — уже задан':''}</button>)}
           <input className="field" placeholder="Свой вопрос" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="grid2">
-            <button className="btn" disabled={busy || q.trim().length < 3} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
-            <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
+            <button className="btn" disabled={busy || q.trim().length < 3||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
+            <button className="btn ghost" onClick={() => {returnClarify.current=true;setMode('');}}>Назад</button>
           </div>
         </div>
       )}
@@ -453,7 +460,8 @@ function BaseCarPanel({ id }: { id: string }) {
   const [company, setCompany] = useState<any>(null);
   const acting = useRef(false);
   const d = b.data;
-  if (!d) return <main><Back to={baseRoutePath('base')} label="Рембаза" /><StationLoading error={b.error} reload={b.reload} /></main>;
+  const back=query().get('returnExpected')==='1'?<div className="row"><a href={baseRouteHref('base/inbox?tab=expected&returnId='+encodeURIComponent(id))}>← Записи</a><a href={baseRouteHref('base')}>Рембаза</a></div>:<Back to={baseRoutePath('base')} label="Рембаза" />;
+  if (!d) return <main>{back}<StationLoading error={b.error} reload={b.reload} /></main>;
   const act = async (path: string, body: any, okText: string) => {
     if (acting.current) return undefined;
     acting.current = true;
@@ -467,7 +475,7 @@ function BaseCarPanel({ id }: { id: string }) {
   const deliveryState=stoDeliveryState(d.status);
   return (
     <main>
-      <Back to={baseRoutePath('base')} label="Рембаза" />
+      {back}
       <div>
         <h1>{d.trailer?'Прицеп · '+carName(d.trailer):carName(d.vehicle)}</h1>
         {d.trailer&&<p className="note">Прицеп: {d.trailer.plate||'без номера'} · Тягач: {carName(d.vehicle)}</p>}
@@ -475,7 +483,7 @@ function BaseCarPanel({ id }: { id: string }) {
       </div>
       <div className="card">
         <dl className="kv">
-          <dt>Приехал</dt><dd>{d.needName}{d.comment ? ` — «${d.comment}»` : ''}</dd>
+          <dt>Что нужно сделать</dt><dd>{d.needName}{d.comment ? ` — «${d.comment}»` : ''}</dd>
           <dt>Как</dt><dd>{d.arrival === 'tow' ? 'На эвакуаторе' : 'Своим ходом'}</dd>
           <dt>{d.status === 'expected' ? 'Ожидаем' : 'Записан'}</dt><dd>{fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime}` : ''}</dd>
           {d.arrivedAt && <><dt>В ремонте с</dt><dd>{fmtTime(d.arrivedAt)} · {d.daysInRepair} дн.</dd></>}
