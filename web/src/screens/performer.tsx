@@ -71,7 +71,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
     <WorkerNotices />
     <AndroidPerformerWorkspace performer={p} active={active} auctions={auctions.data ?? []} online={online}
       busy={busy} balance={balance.data} reloadAuctions={auctions.reload}
-      reloadJobs={jobs.reload} todayCount={todayCount} pendingReview={toReview.length} accountRating={me}/>
+      reloadJobs={jobs.reload} todayCount={todayCount} pendingReview={toReview.length} accountRating={me} jobsError={jobs.error} auctionsError={auctions.error} jobsLoading={!jobs.data&&!jobs.error} auctionsLoading={!auctions.data&&!auctions.error}/>
     <LiveStrip who={p.kind === 'tow' ? 'tow' : 'master'} />
     {online && <LocationSharing />}
   </main>;
