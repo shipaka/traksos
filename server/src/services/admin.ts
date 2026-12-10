@@ -30,6 +30,14 @@ export class AdminService {
     return q.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)', [actor.id, action, target, data]);
   }
 
+  async userOrders(id:string,role:'client'|'performer',offset:number){
+    const where=role==='client'?'(client_id=$1 or created_by=$1)':'performer_id=$1';
+    const [items,count]=await Promise.all([
+      this.db.query(`select id, number, status, service, is_sos, address, payment_method, call_out_amount, work_amount, created_at, completed_at from orders where ${where} order by case when status not in ('completed','cancelled') then 0 else 1 end, created_at desc,id desc limit 200 offset $2`,[id,offset]),
+      this.db.one<{total:number}>(`select count(*)::int as total from orders where ${where}`,[id])]);
+    const total=count?.total??0;return {items,total,nextOffset:offset+items.length<total&&items.length>0?offset+items.length:null};
+  }
+
   /** Карточка пользователя — всё, что о нём есть, разложено по разделам */
   async userCard(id: string) {
     const u = await this.db.one(
@@ -40,10 +48,10 @@ export class AdminService {
     const [asClient, asPerformer, vehicles, drivers, owner, reviewsAbout, reviewsBy, payments, ledger, payouts, documents, audit, sessions] = await Promise.all([
       this.db.query(
         `select id, number, status, service, is_sos, address, payment_method, call_out_amount, work_amount, created_at, completed_at
-           from orders where client_id=$1 or created_by=$1 order by created_at desc limit 200`, [id]),
+           from orders where client_id=$1 or created_by=$1 order by case when status not in ('completed','cancelled') then 0 else 1 end, created_at desc,id desc limit 200`, [id]),
       this.db.query(
         `select id, number, status, service, is_sos, address, payment_method, call_out_amount, work_amount, created_at, completed_at
-           from orders where performer_id=$1 order by created_at desc limit 200`, [id]),
+           from orders where performer_id=$1 order by case when status not in ('completed','cancelled') then 0 else 1 end, created_at desc,id desc limit 200`, [id]),
       this.db.query(`select v.*, d.phone as driver_phone, d.name as driver_name from vehicles v left join users d on d.id=v.driver_id where v.owner_id=$1 order by v.created_at`, [id]),
       this.db.query(`select id, phone, name, status from users where owner_id=$1`, [id]),
       u.owner_id ? this.db.one(`select id, phone, name, company_name from users where id=$1`, [u.owner_id]) : null,
