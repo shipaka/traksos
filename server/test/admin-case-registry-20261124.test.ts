@@ -110,7 +110,11 @@ test('UI isolation gates: no stale record, note, export or external GPS on accou
   assert.match(registry,/activeAccount\.current!==owner/);
   assert.match(registry,/activeFilters\.current!==filterKey/);
   assert.match(registry,/exportLock\.current=true/);
-  assert.match(registry,/Каждый тег должен быть не длиннее 40 символов/);
+  const registryPresentation=read('adminRegistryPresentation20261209.ts');
+  assert.match(registryPresentation,/x\.length>40\)\?'Каждый тег должен быть не длиннее 40 символов/);
+  assert.match(registry,/const preview=registryTags\(tags\)/);
+  assert.match(registry,/if\(preview\.error\)\{setError\(preview\.error\);return;\}/);
+  assert.match(registry,/tags:preview\.tags/);
   assert.match(map,/route\.data\?\.ownerId===me\.id/);
   assert.match(map,/externalFor===externalKey/);
   assert.match(map,/Открыть внешнюю карту с GPS/);
