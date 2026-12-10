@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clearTechScope,catalogYearGroup,exactSpnFmi,spnFmiInputHint,catalogTextMatches,techSearchHint} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
+import {clearTechScope,catalogYearGroup,exactSpnFmi,spnFmiInputHint,catalogTextMatches,techSearchHint,changeTechModel,isBrandOnlyMaterial} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
 import {parseDiagnosticRows} from '../../web/src/screens/adminDiagnosticsFilters20261124.ts';
 test('changing vehicle kind clears incompatible scope',()=>{
  const scope={kind:'truck' as const,make:'Scania',model:'R450',year:'2011'};
@@ -46,4 +46,16 @@ test('catalog text includes applicability and exact spaced publication identifie
  assert.equal(catalogTextMatches('TP15143','WABCO TP151430',false),false);
  assert.equal(catalogTextMatches('TP15143','WABCO XTP15143',false),false);
  assert.equal(catalogTextMatches('TP15143','WABCO TP15144',false),false);
+});
+
+test('general brand materials are distinct from a selected model',()=>{
+ assert.equal(isBrandOnlyMaterial('XT',[]),true);
+ assert.equal(isBrandOnlyMaterial('XT',['R450']),false);
+ assert.equal(isBrandOnlyMaterial('',[]),false);
+});
+test('changing model clears old year; formatting only preserves it',()=>{
+ const scope={kind:'truck' as const,make:'Scania',model:'R450',year:'2022'};
+ assert.equal(changeTechModel(scope,'R450 ').year,'2022');
+ const next=changeTechModel(scope,'XT');assert.equal(next.year,'');
+ assert.equal(changeTechModel(next,'R450').year,'');
 });
