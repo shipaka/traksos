@@ -57,7 +57,15 @@ function OrderForSession({id,initialTab,userId}:{
   const [workSending,setWorkSending]=useState(false);
   const workLock=useRef(false);
   const [workNotice,setWorkNotice]=useState('');
-  useEffect(()=>{if(o.error){setWorkDraft(null);return;}if(o.data&&!['working','awaiting_confirmation','arrived'].includes(o.data.status))setWorkDraft(null);},[o.error,o.data?.status]);
+  const lastWorkStage=useRef<string|null>(null);
+  useEffect(()=>{
+    if(o.error){setWorkDraft(null);return;}
+    if(!o.data)return;
+    const next=o.data.status;
+    if(lastWorkStage.current&&lastWorkStage.current!==next&&workDraft&&!workSending){setWorkNotice('Этап заявки изменился. Черновик не отправлен автоматически; проверьте актуальные данные.');setWorkDraft(null);}
+    if(!['working','awaiting_confirmation','arrived'].includes(next))setWorkDraft(null);
+    lastWorkStage.current=next;
+  },[o.error,o.data?.status]); // eslint-disable-line
   const [decisionNotice,setDecisionNotice]=useState('');
   const decisionLock=useRef(false);
   useEffect(()=>{
@@ -148,6 +156,7 @@ function OrderForSession({id,initialTab,userId}:{
       </div>
 
       {decisionNotice&&<p role="status" className="note">{decisionNotice}</p>}
+      {workNotice&&isPerformer&&!['working','awaiting_confirmation'].includes(d.status)&&<p role="status" className="note">{workNotice}</p>}
       {d.status === 'cancelled' && <section className="card stack" aria-label="Расчёт отменённой заявки">
         <b>Заявка отменена</b>
         {!d.cancelBreakdown&&<span className="note">Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.</span>}
@@ -601,7 +610,7 @@ function PerformerActions({d,onDone,draft,setDraft,sending,setSending,lock,notic
     if(lock.current||invalidExtras||invalidNote)return;
     lock.current=true;setSending(true);setNotice('');
     try{const r=await run(()=>post(`/api/orders/${d.id}/amount`,{extras:cleanExtras,result,note:note||undefined}),'Клиенту отправлено на подтверждение');
-      if(r){setDraft(null);setNotice('');}else setNotice('Ответ не подтверждён. Состояние заявки перечитано; перед новой отправкой проверьте статус и сохранённую сумму.');
+      if(r){setDraft(null);setNotice('');}else setNotice('Ответ не подтверждён. Перед новой отправкой сверяем статус и сохранённую сумму.');
       await onDone();
     }finally{lock.current=false;setSending(false);}
   };
