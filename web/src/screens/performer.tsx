@@ -17,6 +17,7 @@ import { PerformerHub } from './performerCabinet.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
 import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
+import { incomingOfferSearchText, normalizePerformerSearch, performerOfferCardId, performerReadEvent, isPerformerReview } from './performerOfferQa20261210.ts';
 
 // Линия: статус, геолокация, входящие ---------------------------------------
 
@@ -38,8 +39,8 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
     return () => mq.removeEventListener('change', sync);
   }, []);
   const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
-  const jobs = useLoad(() => get('/api/orders?as=performer'), [], (e) => e.type === 'order');
-  const auctions = useLoad(() => get('/api/performer/auctions'), [], (e) => e.type === 'auction' || e.type === 'order');
+  const jobs = useLoad(() => get('/api/orders?as=performer'), [], (e) => performerReadEvent(e.type, 'jobs'));
+  const auctions = useLoad(() => get('/api/performer/auctions'), [], (e) => performerReadEvent(e.type, 'offers'));
   useEffect(() => onEvent((e) => { if (e.type === 'line_status') reload(); }), [reload]);
   const p = me?.performer;
   if (p?.kind === 'ecu') return <EcuStationWorkspace />;
@@ -50,14 +51,13 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
   // A physical job may be completed while its separate price dispute is still open.
   const active = (jobs.data ?? []).filter((o: any) =>
     ['accepted','en_route','arrived','working','awaiting_confirmation'].includes(o.status) &&
-    !(['pending_client','disputed'].includes(o.unilateral_status)));
+    !isPerformerReview(o));
   const todayCount = (jobs.data ?? []).filter((o:any)=>{
     const accepted=o?.accepted_at ? new Date(o.accepted_at) : null;
     return accepted && !Number.isNaN(accepted.getTime()) &&
       accepted.toDateString() === new Date().toDateString();
   }).length;
-  const toReview = (jobs.data ?? []).filter((o:any)=>
-    ['pending_client','disputed'].includes(o.unilateral_status));
+  const toReview = (jobs.data ?? []).filter(isPerformerReview);
   const online = p.line_status === 'online' || p.line_status === 'on_job' || p.line_status === 'on_call';
   const setLine = (lineStatus: string, busyUntil?: string) => run(() => post('/api/performer/line', { lineStatus, busyUntil })).then((r) => {
     if (!r) return;
@@ -79,6 +79,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
   if (compact && !background) return <MobilePerformerWork p={p} personName={me?.name ?? undefined} ratingLabel={ownRatingLabel(me)}
     active={active} awaiting={toReview} jobs={jobs.data ?? []} incoming={auctions.data ?? []}
     onOfferDone={auctions.reload} balance={balance.data} online={online}
+    jobsError={jobs.error} offersError={auctions.error} jobsLoading={!jobs.data&&!jobs.error} offersLoading={!auctions.data&&!auctions.error} onJobsRetry={jobs.reload}
     />;
 
   return (
@@ -169,8 +170,8 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
  * /api/orders?as=performer and /api/performer/auctions. No global client lookup.
  * Current orders API returns the most recent 100 assigned jobs.
  */
-function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
-  jobs:any[]; incoming:any[]; onOfferDone:()=>void;
+function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoading,offersLoading}:{
+  jobs:any[]; incoming:any[]; jobsError:string|null; offersError:string|null; jobsLoading:boolean; offersLoading:boolean;
   intent:{scope:'incoming'|'mine'|'archive';count:number};
 }) {
   const [expanded,setExpanded] = useState(false);
@@ -179,21 +180,23 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
   useEffect(()=>{
     if(!intent.count) return;
     setScope(intent.scope);
+    setQuery('');
     setExpanded(true);
     document.getElementById('work-mobile-search')?.scrollIntoView({behavior:'smooth',block:'start'});
   },[intent.count,intent.scope]);
-  const normalize=(x:unknown)=>String(x??'').toLocaleLowerCase('ru-RU').trim();
+  const normalize=normalizePerformerSearch;
   const needle=normalize(query);
   const searchText=(o:any)=>[
     o.number,o.address,o.v_plate,o.v_brand,o.v_model,o.brand,o.problem,o.description,
   ].map(normalize).join(' ');
   const selected = scope==='incoming'
-    ? incoming.filter((o:any)=>[o.number,o.order_id,o.address,o.brand,o.description]
-        .map(normalize).join(' ').includes(needle))
+    ? incoming.filter((o:any)=>incomingOfferSearchText(o,SERVICES[o.service]?.name??o.service).includes(needle))
     : jobs.filter((o:any)=>scope==='archive'
         ? ['completed','cancelled'].includes(o.status)
         : !['completed','cancelled'].includes(o.status))
         .filter((o:any)=>searchText(o).includes(needle));
+  const readError=scope==='incoming'?offersError:jobsError;
+  const readLoading=scope==='incoming'?offersLoading:jobsLoading;
   return <section id="work-mobile-search" className="work-mobile-search" aria-label="Поиск заявок мастера">
     <div className="work-mobile-searchbar">
       <span aria-hidden="true" className="work-mobile-search-icon">⌕</span>
@@ -216,17 +219,16 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
       <p className="work-mobile-searchinfo">
         {scope==='mine'?'Только назначенные вам открытые заявки'
         :scope==='archive'?'Последние завершённые и отменённые вами заявки'
-        :'Только реально поступившие вам предложения'} · найдено {selected.length}
+        :'Только реально поступившие вам предложения'} · {readError?'данные не подтверждены':readLoading?'загрузка…':`найдено ${selected.length}`}
       </p>
       <div className="work-mobile-searchresults" role="region" aria-label="Найденные заявки">
-        {selected.length===0
+        {readError ? <p role="status">Не удалось загрузить список. Повторите чтение в блоке заявок.</p> : readLoading ? <p role="status">Загрузка списка…</p> : selected.length===0
           ? <p className="work-mobile-search-empty">Ничего не найдено. Проверьте номер или переключите фильтр.</p>
           : selected.slice(0,20).map((o:any)=>scope==='incoming'
             ? <article key={o.order_id} className="work-mobile-search-result">
-                <b>{o.is_sos?'SOS · ':''}{SERVICES[o.service]?.name??o.service}</b>
-                <span className="note">{o.address || 'Адрес в предложении'}</span>
-                <OfferForm orderId={o.order_id} limits={o.limits} myPrice={o.my_price}
-                  onDone={onOfferDone}/>
+                <b>{o.number!=null?`№${o.number} · `:''}{o.is_sos?'SOS · ':''}{SERVICES[o.service]?.name??o.service}</b>
+                <span className="note">{o.address || 'Адрес в предложении'}{o.destination?` → ${o.destination}`:''}{o.description?` · ${o.description}`:''}</span>
+                <button type="button" className="btn ghost" onClick={()=>{const card=document.getElementById(performerOfferCardId(String(o.order_id)));card?.scrollIntoView({block:'center'});card?.focus();}}>К отклику</button>
               </article>
             : <a key={o.id} href={`#/order/${o.id}`} className="work-mobile-search-result">
                 <b>№{o.number} · {SERVICES[o.service]?.name??o.service}</b>
@@ -247,9 +249,9 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
  * responses as the desktop. No fake progress, no offline status mutations.
  */
 function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs, incoming, onOfferDone,
-  balance, online}: {
+  balance, online,jobsError,offersError,jobsLoading,offersLoading,onJobsRetry}: {
   p:any; personName?:string; ratingLabel:string; active:any[]; awaiting:any[]; jobs:any[]; incoming:any[];
-  onOfferDone:()=>void; balance:any; online:boolean;
+  onOfferDone:()=>void; balance:any; online:boolean; jobsError:string|null; offersError:string|null; jobsLoading:boolean; offersLoading:boolean; onJobsRetry:()=>void;
 }) {
   const first = active[0];
   const [searchIntent,setSearchIntent] = useState<{scope:'incoming'|'mine'|'archive';count:number}>({scope:'mine',count:0});
@@ -267,6 +269,8 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
       <a className="work-mobile-state" href="#/work/me/level" aria-label={'Мой рейтинг: '+ratingLabel}>{ratingLabel}</a>
       <PcPerformerAvailability mobile onChanged={onOfferDone}/>
     </header>
+    {jobsError&&<section className="card stack" role="status"><b>Не удалось загрузить мои заявки</b><span>{jobsError}</span><button type="button" className="btn ghost" onClick={onJobsRetry}>Повторить чтение заявок</button></section>}
+    {offersError&&<section className="card stack" role="status"><b>Не удалось загрузить предложения</b><span>{offersError}</span><button type="button" className="btn ghost" onClick={onOfferDone}>Повторить чтение предложений</button></section>}
     {first ? <section className="work-mobile-current card" aria-label="Активная заявка">
         <span className="work-mobile-kicker">СЕЙЧАС В РАБОТЕ</span>
         <h2>№{first.number} · {SERVICES[first.service]?.name || first.service}</h2>
@@ -303,17 +307,17 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
       </section>
       : <section className="work-mobile-current work-mobile-empty card" aria-label="Нет текущих работ">
           <span className="work-mobile-kicker">{online ? 'ГОТОВ К НОВЫМ ЗАЯВКАМ' : 'СЕЙЧАС НЕ НА ЛИНИИ'}</span>
-          <h2>{online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
+          <h2>{jobsError||offersError?'Список работ не подтверждён':jobsLoading||offersLoading?'Загружаем рабочие данные…':online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
           <p className="note">Входящие предложения появятся здесь, когда их отправит сервер. Статус меняется выше.</p>
         </section>}
     <WorkerNotices />
-    <MobileWorkSearch jobs={jobs} incoming={incoming} onOfferDone={onOfferDone} intent={searchIntent}/>
+    <MobileWorkSearch jobs={jobs} incoming={incoming} intent={searchIntent} jobsError={jobsError} offersError={offersError} jobsLoading={jobsLoading} offersLoading={offersLoading}/>
     <nav className="work-mobile-launcher" aria-label="Быстрые рабочие действия">
       <button type="button" className="work-mobile-launcher-new"
         onClick={()=>setSearchIntent(v=>({scope:'incoming',count:v.count+1}))}>
         <span className="work-mobile-launcher-icon"><NavGlyph glyph="⚡"/></span>
         <span>Новые вызовы</span>
-        {incoming.length>0 && <b className="work-mobile-launcher-count">{incoming.length}</b>}
+        {!offersError&&incoming.length>0 && <b className="work-mobile-launcher-count">{incoming.length}</b>}
       </button>
       <a href="#/work/jobs"><span className="work-mobile-launcher-icon"><NavGlyph glyph="clipboard"/></span><span>Мои заявки</span></a>
       <a href="#/work/me/schedule"><span className="work-mobile-launcher-icon"><NavGlyph glyph="clock"/></span><span>График</span></a>
@@ -334,12 +338,12 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         <strong>№{o.number} · {SERVICES[o.service]?.name || o.service}</strong>
         <span>{stage[o.status] || o.status} ›</span></a>)}
     </section>}
-    {incoming.length>0 && <section className="work-mobile-list" aria-label="Новые предложения">
+    {!offersError&&incoming.length>0 && <section className="work-mobile-list" aria-label="Новые предложения">
       <h2>Новые предложения · {incoming.length}</h2>
-      {incoming.map((a:any)=><div className="card stack" key={a.order_id}>
-        <div className="between"><b>{a.is_sos?'SOS · ':''}{SERVICES[a.service]?.name || a.service}</b>
+      {incoming.map((a:any)=><div className="card stack" key={a.order_id} id={performerOfferCardId(String(a.order_id))} tabIndex={-1}>
+        <div className="between"><b>{a.number!=null?`№${a.number} · `:''}{a.is_sos?'SOS · ':''}{SERVICES[a.service]?.name || a.service}</b>
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
-        <span className="note">{a.address || a.estimate?.zoneName || 'Адрес уточняется'}</span>
+        <span className="note">{a.address || a.estimate?.zoneName || 'Адрес уточняется'}{a.destination?` → ${a.destination}`:''}{a.description?` · ${a.description}`:''}</span>
         <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price}
           onDone={onOfferDone}/></div>)}
     </section>}
