@@ -19,6 +19,8 @@ test('admin only, exact keys, counts and missing filter',()=>{
   const r=searchMiniRepairReview(snapshot,['admin'],new URLSearchParams('family=trailer:TEST_A&code=001'));
   assert.ok(r.available);assert.equal(r.total,1);assert.equal(r.counts.repair,1);assert.equal(r.counts.measurements,1);
   assert.equal(r.records[0].family,row.family);
+  assert.equal(r.counts.total,2);assert.equal(r.searchCounts.total,1);
+  assert.deepEqual(r.families.find(x=>x.family===row.family)?.formats,['display_reference']);
   const m=searchMiniRepairReview(snapshot,['admin'],new URLSearchParams('filter=missing'));
   assert.ok(m.available);assert.equal(m.records[0].family,other.family);
   const z=searchMiniRepairReview(snapshot,['admin'],new URLSearchParams('code=1'));
@@ -35,7 +37,9 @@ test('only pinned version two local snapshot is available',async()=>{
     const path=join(dir,'snapshot.json');await writeFile(path,raw);
     const digest=createHash('sha256').update(raw).digest('hex');
     assert.equal((await createMiniRepairReviewLoader(path,digest)())?.rowCount,2);
-    assert.equal(await createMiniRepairReviewLoader(path,'0'.repeat(64))(),null);
+    const rejected=createMiniRepairReviewLoader(path,'0'.repeat(64));
+    assert.equal(await rejected(),null);assert.equal(rejected.unavailableReason(),'snapshot_rejected');
+    assert.equal(createMiniRepairReviewLoader().unavailableReason(),'not_configured');
     assert.equal(await createMiniRepairReviewLoader(path)(),null);
     const v1=Buffer.from(JSON.stringify({schema:1,publication:'research_only',rowCount:1,rows:[Object.fromEntries(Object.entries(row).filter(([k])=>k!=='repair'))]}));
     await writeFile(path,v1);
