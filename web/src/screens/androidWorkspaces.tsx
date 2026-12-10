@@ -325,7 +325,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
     stageLock.current=true;setStageBusy(true);
     const token=getToken(),id=current.id,prior=current.status;
     setStageUncertain({id,status:prior});setStageNotice('Сверяем результат с сервером…');
-    try{await post('/api/orders/'+id+'/step',{action:nextStep.action});}catch{/* Read server state before permitting another write. */}
+    try{await post('/api/orders/'+current.id+'/step',{action:nextStep.action});}catch{/* Read server state before permitting another write. */}
     finally{try{if(getToken()===token)await checkStage(id,prior,token);}finally{stageLock.current=false;setStageBusy(false);}}
   };
   return <div className="and19-workspace and19-performer" aria-label="Android рабочий стол исполнителя">
