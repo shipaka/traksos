@@ -879,8 +879,9 @@ export function createApp(d: Deps) {
     const body = parse(z.object({
       profile: performerProfileSchema,
       extras: performerExtrasSchema,
+      expectedTow:z.record(z.string().max(40),z.unknown()).refine(v=>Object.keys(v).length<=10).optional(),
     }).strict(), c.body);
-    const result = await profiles.upsertPerformer(c.user, body.profile, body.extras);
+    const result = await profiles.upsertPerformer(c.user, body.profile, body.extras,body.expectedTow);
     if (body.extras.vacation !== undefined) availabilityChanged(c.user.id);
     return result;
   });
