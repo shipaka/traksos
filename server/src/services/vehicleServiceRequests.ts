@@ -320,7 +320,9 @@ export class VehicleServiceRequests {
   async inspectionDetail(user:AuthUser,id:string) {
     if(!user.roles?.some(role=>['insurer','inspection_operator'].includes(role)))throw forbidden('Нет доступа');
     const result=await this.db.one<Row>(`select r.id,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,
-      v.brand,v.model,v.plate from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
+      v.brand,v.model,v.plate,v.year,v.vin,
+      (select max(e.changed_at) from vehicle_service_request_events e where e.request_id=r.id and e.status=r.status and e.status in ('completed','rejected')) as result_at
+      from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
       join users u on u.id=r.assigned_to
       where r.id=$2 and r.kind='inspection' and r.assigned_to=$1
         and u.status='active' and u.deleted_at is null and u.roles && '{insurer,inspection_operator}'::text[]`,
@@ -343,6 +345,8 @@ export class VehicleServiceRequests {
     // PostgreSQL LIKE treats %, _ and backslash as special. Escape rather
     // than remove them: a punctuation-only search must not become an empty query.
     const search=rawSearch.trim().slice(0,100).replace(/[%_\\]/g,'\\$&');
+    const compact=rawSearch.trim().toUpperCase().replace(/\s+/g,'');
+    const plateSearch=/^[ABEKMHOPCTYXАВЕКМНОРСТУХ]\d{3}[ABEKMHOPCTYXАВЕКМНОРСТУХ]{2}\d{2,3}$/.test(compact)?compact.replace(/[ABEKMHOPCTYX]/g,c=>'АВЕКМНОРСТУХ'['ABEKMHOPCTYX'.indexOf(c)]):null;
     // Static projections: a partner never receives full staff/insurance details.
     const projection=staff
       ? `r.*,v.brand,v.model,v.plate,
@@ -376,6 +380,7 @@ export class VehicleServiceRequests {
               (r.assigned_to is null or r.status in ('submitted','in_review','need_documents') or r.insurance_stage in ('received','selected'))))
             and ($4::text='' or r.id::text ilike '%'||$4||'%'
               or coalesce(v.plate,'') ilike '%'||$4||'%'
+              or ($11::text is not null and translate(upper(regexp_replace(coalesce(v.plate,''),'[[:space:]]+','','g')),'ABEKMHOPCTYX','АВЕКМНОРСТУХ')=$11::text)
               or coalesce(v.brand,'') ilike '%'||$4||'%'
               or coalesce(v.model,'') ilike '%'||$4||'%'
               or (not $2::boolean and coalesce(r.comment,'') ilike '%'||$4||'%'))
@@ -399,7 +404,7 @@ export class VehicleServiceRequests {
           select ${projection},s.sort_at from selected s join vehicle_service_requests r on r.id=s.id
             join vehicles v on v.id=r.vehicle_id
         ) p),'[]'::json) as items`,
-      [user.id,staff,kind,search,view,(page-1)*pageSize,group,assignment,partner,needsAction]);
+      [user.id,staff,kind,search,view,(page-1)*pageSize,group,assignment,partner,needsAction,plateSearch]);
     if(!result?.allowed)throw forbidden('Нет доступа');
     return {active:result.active,history:result.history,action:result.action,working:result.working,completed:result.completed,stages:result.stages,items:result.items,page,pageSize};
   }
