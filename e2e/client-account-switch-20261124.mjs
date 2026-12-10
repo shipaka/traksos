@@ -213,14 +213,14 @@ try {
  await activeInsurance.getByRole('link',{name:/Открыть заявку и предложения/}).waitFor();
  if(await activeInsurance.getByRole('link').getAttribute('href')!=='#/insurance/request/active-insurance-B')throw Error('Active insurance link lost from collapsed garage');
  const search=page.getByRole('searchbox',{name:'Найти машину'});
- const historyReads=()=>page.evaluate(()=>window.__clientMock.calls.filter(x=>x.user==='B'&&x.path.startsWith('/api/vehicles/truck-')&&x.path.endsWith('/history')).length);
+ const historyReads=()=>page.evaluate(()=>window.__clientMock.calls.filter(x=>x.user==='B'&&x.path.startsWith('/api/vehicles/truck-')&&/\/history(?:\?|$)/.test(x.path)).length);
  if(await historyReads()!==0)throw Error('Closed garage cards requested all vehicle histories');
  await page.getByRole('button',{name:'Добавить машину',exact:true}).click();
  await page.getByRole('button',{name:'Прицепы',exact:true}).click();
  await search.fill('а123 вс77');
  await page.getByText('Показано машин: 1 из 31').waitFor();
  const truck=page.getByRole('button',{name:/Scania R440.*А123ВС77/});
- await truck.click();await wait('/api/vehicles/truck-30/history','B',1);
+ await truck.click();await wait('/api/vehicles/truck-30/history?page=1','B',1);
  if(await historyReads()!==1)throw Error('Opening one garage card loaded unrelated vehicle history');
  await truck.click();await search.fill('Несуществующая');
  await page.getByText('Машины по этому запросу не найдены.').waitFor();

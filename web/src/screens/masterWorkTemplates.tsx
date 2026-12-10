@@ -77,6 +77,8 @@ function ForSession({token}:{token:string}){
   const [edit,setEdit]=useState<Revision|null>(null);
   const [confirm,setConfirm]=useState<Revision|null>(null);
   const [history,setHistory]=useState<{id:string;title:string;source:'active'|'archive';items:Revision[];next:number|null}|null>(null);
+  const historyHeading=useRef<HTMLElement>(null);
+  useEffect(()=>{if(history)historyHeading.current?.focus();},[history?.id,history?.source]);
   const [pending,setPending]=useState<Mutation|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -208,7 +210,7 @@ function ForSession({token}:{token:string}){
       {(rows??[]).filter(r=>templateMatches(r,query)).map(r=><div className="card" key={r.templateId}>
         <b>{r.title}</b><span className="note">{caption(r)} · версия {r.revision} · {templateTime(r.createdAt)}</span>
         <button type="button" className="btn" disabled={disabled} id={'template-edit-'+r.templateId} onClick={()=>openEdit(r)}>Редактировать {r.title}</button>
-        <button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(r.templateId,r.title,'active')}>История {r.title}</button>
+        <button type="button" className="btn" disabled={disabled} id={'template-history-active-'+r.templateId} onClick={()=>void readHistory(r.templateId,r.title,'active')}>История {r.title}</button>
         <button type="button" className="btn" disabled={disabled} id={'template-archive-'+r.templateId} onClick={()=>openArchiveConfirm(r)}>В архив {r.title}</button>
       </div>)}
       {confirm&&<div className="card"><b ref={confirmHeading} tabIndex={-1}>Архивировать «{confirm.title}», версия {confirm.revision}?</b><p className="note">Шаблон исчезнет из активного списка. История сохранится, архивный оригинал останется только для чтения.</p>
@@ -222,7 +224,7 @@ function ForSession({token}:{token:string}){
           {rows?.find(r=>r.templateId===revisionConflict)?(()=>{
             const latest=rows!.find(r=>r.templateId===revisionConflict)!;
             return <><b>Актуальная версия {latest.revision}: {latest.title}</b><span>{caption(latest)}</span>
-              <button type="button" className="btn ghost" disabled={disabled} onClick={()=>{setEdit(latest);setRevisionConflict(null);setError('');setNotice('Черновик сохранён для ручной правки. Сравните поля и отдельно нажмите «Сохранить шаблон».');}}>Использовать эту версию как основу черновика</button></>;
+              <button type="button" className="btn ghost" disabled={disabled} onClick={()=>{if(!edit)return;const original=formOf(edit),current=formOf(latest);const keys=Object.keys(original) as (keyof Form)[];const collisions=keys.filter(k=>form[k]!==original[k]&&current[k]!==original[k]&&current[k]!==form[k]);if(collisions.length&&!window.confirm('Изменились и ваши, и серверные значения полей: '+collisions.map(k=>({title:'название',unit:'единица',quantity:'количество',price:'цена'}[k])).join(', ')+'. Оставить ваш ввод в этих полях?'))return;setForm(Object.fromEntries(keys.map(k=>[k,form[k]===original[k]?current[k]:form[k]])) as Form);setEdit(latest);setRevisionConflict(null);setError('');setNotice('Неизменённые поля обновлены с сервера. Проверьте оставшийся черновик и отдельно нажмите «Сохранить шаблон».');}}>Использовать эту версию как основу черновика</button></>;
           })():<span>{rows===null?'Актуальная версия ещё не получена.':'Шаблон больше не активен. Перезапись недоступна.'}</span>}
         </div>}
         <label>Название<input ref={nameInput} aria-invalid={nameConflict} aria-describedby={nameConflict?'template-name-conflict':undefined} value={form.title} maxLength={80} disabled={disabled} onChange={e=>{setNameConflict(false);setForm({...form,title:e.target.value});}}/></label>
@@ -239,7 +241,7 @@ function ForSession({token}:{token:string}){
       {archivePage.items.length===0&&<span className="note">Архивных шаблонов на этой странице нет.</span>}
       {archivePage.items.map(r=><div className="stack" key={r.templateId}>
         <b>{r.title}</b><span className="note">{caption(r)} · архивная версия {r.revision}</span>
-        <button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(r.templateId,r.title,'archive')}>История архивного шаблона {r.title}</button>
+        <button type="button" className="btn" disabled={disabled} id={'template-history-archive-'+r.templateId} onClick={()=>void readHistory(r.templateId,r.title,'archive')}>История архивного шаблона {r.title}</button>
       </div>)}
       {archivePage.next!==null&&<button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive(archivePage.next!,[...archiveCursors,archivePage.next!])}>Следующая страница архива</button>}
       {archiveCursors.length>1&&<><button type="button" className="btn" disabled={disabled} onClick={()=>{const cursors=archiveCursors.slice(0,-1);void loadArchive(cursors[cursors.length-1],cursors);}}>Предыдущая страница архива</button><button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive()}>К первой странице</button></>}
@@ -247,10 +249,10 @@ function ForSession({token}:{token:string}){
     </section>}
     {archiveRetry&&<div className="card note" role="status">Страница архива не загружена.<button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive(archiveRetry.after,archiveRetry.cursors)}>Повторить чтение страницы архива</button></div>}
     {historyRetry&&<div className="card note" role="status">История не обновлена.<button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(historyRetry.id,historyRetry.title,historyRetry.source,historyRetry.next)}>Повторить чтение истории</button></div>}
-    {history&&<div className="card stack"><b>История версий: {history.title}</b><span className="note">Загружено {history.items.length} версий{history.next===null?' · все доступные версии':''}</span>
+    {history&&<div className="card stack"><b ref={historyHeading} tabIndex={-1}>История версий: {history.title}</b><span className="note">Загружено {history.items.length} версий{history.next===null?' · все доступные версии':''}</span>
       {history.items.map(r=><div key={r.revision}><b>Версия {r.revision}{r.archived?' · архив':''}</b><div>{r.title}</div><span className="note">{caption(r)} · {templateTime(r.createdAt)}</span></div>)}
       {history.next!==null&&<button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(history.id,history.title,history.source,history.next!)}>Ещё версии</button>}
-      <button type="button" className="btn" disabled={disabled} onClick={()=>{setHistory(null);setHistoryRetry(null);}}>Закрыть историю</button>
+      <button type="button" className="btn" disabled={disabled} onClick={()=>{restore('template-history-'+history.source+'-'+history.id);setHistory(null);setHistoryRetry(null);}}>Закрыть историю</button>
     </div>}
   </section>;
 }

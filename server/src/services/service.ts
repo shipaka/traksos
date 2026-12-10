@@ -139,12 +139,13 @@ export class ServiceCenters {
   }
 
   /** Раз в неделю: «приём всё так же?» — одна кнопка */
-  async confirmAccepts(user: AuthUser) {
+  async confirmAccepts(user: AuthUser,expected?:string[]) {
     await this.mustMine(user);
     // The public map validates evidence against PostgreSQL time. Record
     // confirmation using that same clock, never a simulated booking clock.
-    await this.db.query('update service_centers set accepts_confirmed_at=now() where owner_id=$1',
-      [user.id]);
+    const saved=await this.db.one('update service_centers set accepts_confirmed_at=now() where owner_id=$1 and ($2::text[] is null or accepts=$2::text[]) returning id',
+      [user.id,expected??null]);
+    if(!saved)throw conflict('accepts_changed','Виды приёма изменились. Прочитайте актуальные настройки и подтвердите заново.');
     return this.cabinet(user);
   }
 
@@ -170,7 +171,7 @@ export class ServiceCenters {
       center: { ...center, closedToday: (c.closed_days ?? []).some((d: any) => msk(new Date(d)) === today), confirmDue, rating: rt?.r ?? null, reviews: rt?.n ?? 0 },
       groups: {
         requests: rows.filter((b) => ['new', 'clarify'].includes(b.status)).map(view),
-        expected: rows.filter((b) => b.status === 'expected').map(view),
+        expected: rows.filter((b) => b.status === 'expected').sort((a,b)=>{const aDay=String(a.booking_day??''),bDay=String(b.booking_day??'');const aOverdue=aDay<today,bOverdue=bDay<today;return Number(aOverdue)-Number(bOverdue)||aDay.localeCompare(bDay)||String(a.accept_time??a.when_time??'23:59').localeCompare(String(b.accept_time??b.when_time??'23:59'))||String(a.id).localeCompare(String(b.id));}).map(view),
         repair: rows.filter((b) => (REPAIR_STATUSES as readonly string[]).includes(b.status)).map(view),
         ready: rows.filter((b) => ['ready', 'invoiced', 'disputed'].includes(b.status)).map(view),
         done: rows.filter((b) => ['closed', 'declined', 'cancelled'].includes(b.status)).map(view),
