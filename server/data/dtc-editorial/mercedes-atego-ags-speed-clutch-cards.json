@@ -1,0 +1,1259 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4120",
+      "expectedDescription": "SGG, датчик передачи: обрыв",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGG · положение передачи · обрыв",
+      "titleEn": "SGG · gear position · open circuit",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4120",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает обрыв по входу SGG · положение передачи. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить положение включённой передачи. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports open circuit at SGG · gear position. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare engaged gear position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4121",
+      "expectedDescription": "SGG, датчик передачи: КЗ на массу",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGG · положение передачи · КЗ на массу",
+      "titleEn": "SGG · gear position · short to ground",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4121",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает КЗ на массу по входу SGG · положение передачи. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить положение включённой передачи. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports short to ground at SGG · gear position. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare engaged gear position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4122",
+      "expectedDescription": "SGG, датчик передачи: КЗ на плюс",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGG · положение передачи · КЗ на плюс",
+      "titleEn": "SGG · gear position · short to supply",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4122",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает КЗ на плюс по входу SGG · положение передачи. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить положение включённой передачи. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports short to supply at SGG · gear position. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare engaged gear position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4143",
+      "expectedDescription": "SGG: функциональный сбой",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGG · положение передачи · функциональный сбой",
+      "titleEn": "SGG · gear position · functional fault",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4143",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает функциональный сбой по входу SGG · положение передачи. Это оценка функции или показания, а не доказанный обрыв или КЗ.",
+          "checks": "По сохранённому отчёту сопоставить данные и положение включённой передачи. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports functional fault at SGG · gear position. This is a reading or function fault, not a proven open or short.",
+          "checks": "Compare the recorded data with engaged gear position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4144",
+      "expectedDescription": "SGG: вне диапазона",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGG · положение передачи · вне допустимого диапазона",
+      "titleEn": "SGG · gear position · outside the accepted range",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4144",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает вне допустимого диапазона по входу SGG · положение передачи. Это оценка функции или показания, а не доказанный обрыв или КЗ.",
+          "checks": "По сохранённому отчёту сопоставить данные и положение включённой передачи. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports outside the accepted range at SGG · gear position. This is a reading or function fault, not a proven open or short.",
+          "checks": "Compare the recorded data with engaged gear position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4220",
+      "expectedDescription": "SGE, датчик ряда: обрыв",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGE · положение ряда · обрыв",
+      "titleEn": "SGE · gate position · open circuit",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4220",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает обрыв по входу SGE · положение ряда. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить положение механизма выбора ряда. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports open circuit at SGE · gate position. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare gate selection position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4221",
+      "expectedDescription": "SGE, датчик ряда: КЗ на массу",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGE · положение ряда · КЗ на массу",
+      "titleEn": "SGE · gate position · short to ground",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4221",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает КЗ на массу по входу SGE · положение ряда. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить положение механизма выбора ряда. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports short to ground at SGE · gate position. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare gate selection position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4222",
+      "expectedDescription": "SGE, датчик ряда: КЗ на плюс",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGE · положение ряда · КЗ на плюс",
+      "titleEn": "SGE · gate position · short to supply",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4222",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает КЗ на плюс по входу SGE · положение ряда. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить положение механизма выбора ряда. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports short to supply at SGE · gate position. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare gate selection position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4243",
+      "expectedDescription": "SGE: функциональный сбой",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGE · положение ряда · функциональный сбой",
+      "titleEn": "SGE · gate position · functional fault",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4243",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает функциональный сбой по входу SGE · положение ряда. Это оценка функции или показания, а не доказанный обрыв или КЗ.",
+          "checks": "По сохранённому отчёту сопоставить данные и положение механизма выбора ряда. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports functional fault at SGE · gate position. This is a reading or function fault, not a proven open or short.",
+          "checks": "Compare the recorded data with gate selection position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4244",
+      "expectedDescription": "SGE: вне диапазона",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SGE · положение ряда · вне допустимого диапазона",
+      "titleEn": "SGE · gate position · outside the accepted range",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4244",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает вне допустимого диапазона по входу SGE · положение ряда. Это оценка функции или показания, а не доказанный обрыв или КЗ.",
+          "checks": "По сохранённому отчёту сопоставить данные и положение механизма выбора ряда. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports outside the accepted range at SGE · gate position. This is a reading or function fault, not a proven open or short.",
+          "checks": "Compare the recorded data with gate selection position. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4420",
+      "expectedDescription": "SKU, датчик сцепления: обрыв",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SKU · ход сцепления · обрыв",
+      "titleEn": "SKU · clutch travel · open circuit",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4420",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает обрыв по входу SKU · ход сцепления. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить показание хода сцепления. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports open circuit at SKU · clutch travel. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare clutch travel reading. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4421",
+      "expectedDescription": "SKU, датчик сцепления: КЗ на массу",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SKU · ход сцепления · КЗ на массу",
+      "titleEn": "SKU · clutch travel · short to ground",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4421",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает КЗ на массу по входу SKU · ход сцепления. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить показание хода сцепления. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports short to ground at SKU · clutch travel. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare clutch travel reading. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4422",
+      "expectedDescription": "SKU, датчик сцепления: КЗ на плюс",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SKU · ход сцепления · КЗ на плюс",
+      "titleEn": "SKU · clutch travel · short to supply",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4422",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает КЗ на плюс по входу SKU · ход сцепления. Электрическая запись не локализует неисправный провод.",
+          "checks": "Сверить цепь по комплектации; в имеющемся отчёте сопоставить показание хода сцепления. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports short to supply at SKU · clutch travel. This does not locate a particular conductor.",
+          "checks": "Verify the fitted circuit; in the existing report compare clutch travel reading. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4443",
+      "expectedDescription": "SKU: функциональный сбой",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SKU · ход сцепления · функциональный сбой",
+      "titleEn": "SKU · clutch travel · functional fault",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4443",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает функциональный сбой по входу SKU · ход сцепления. Это оценка функции или показания, а не доказанный обрыв или КЗ.",
+          "checks": "По сохранённому отчёту сопоставить данные и показание хода сцепления. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports functional fault at SKU · clutch travel. This is a reading or function fault, not a proven open or short.",
+          "checks": "Compare the recorded data with clutch travel reading. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "4444",
+      "expectedDescription": "SKU: вне диапазона",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "SKU · ход сцепления · вне допустимого диапазона",
+      "titleEn": "SKU · clutch travel · outside the accepted range",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 4444",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS сообщает вне допустимого диапазона по входу SKU · ход сцепления. Это оценка функции или показания, а не доказанный обрыв или КЗ.",
+          "checks": "По сохранённому отчёту сопоставить данные и показание хода сцепления. Не подставлять пороги и распиновку GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports outside the accepted range at SKU · clutch travel. This is a reading or function fault, not a proven open or short.",
+          "checks": "Compare the recorded data with clutch travel reading. Do not apply GS II thresholds or pinouts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5020",
+      "expectedDescription": "Нет сигнала B113",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Нет сигнала B113",
+      "titleEn": "B113 output-speed signal absent",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5020",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "B113 в учебном GE1 отражает обороты выходного вала КПП. Отсутствие сигнала не доказывает неподвижность вала.",
+          "checks": "Сохранить отчёт и отдельно сравнить наличие B3, B113.1 и сигнала скорости автомобиля. Не раскручивать трансмиссию для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "B113 represents gearbox output speed in the GE1 training example. A missing signal does not prove that the shaft was stationary.",
+          "checks": "Keep the report and compare B3, B113.1 and vehicle speed separately. Do not run the transmission to check this draft.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5096",
+      "expectedDescription": "Недостоверный сигнал B113",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Недостоверный сигнал B113",
+      "titleEn": "B113 output-speed signal implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5096",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Сбой качества сигнала B113 не тождествен его отсутствию (5020) и не определяет характер электрического дефекта.",
+          "checks": "Проверить, когда запись появилась в сохранённом отчёте, и сверить с событиями питания/связи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The B113 signal is disturbed rather than necessarily absent as in 5020; the electrical fault type is not established.",
+          "checks": "Compare when this appeared in the recorded report with any supply or communication faults.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5120",
+      "expectedDescription": "Нет сигнала оборотов",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Нет сигнала оборотов: проверить B3",
+      "titleEn": "Speed signal absent: verify B3",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5120",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Архив не подписывает датчик; в AD00.19-N-9035HA указан B3 промежуточного вала. Это уточнение другой редакции, не доказанная применимость к этой машине.",
+          "checks": "Сверить маркировку ЭБУ и запись исходного сканера перед выбором датчика. Не переносить значение с кодов B113.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The archive does not name the sensor; AD00.19-N-9035HA identifies countershaft B3. That comparison does not establish fitment for this vehicle.",
+          "checks": "Verify module identification and the original scan before selecting a sensor. Do not apply B113 code meaning.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5121",
+      "expectedDescription": "Датчик промежуточного вала: КЗ на массу",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "B3: КЗ на массу",
+      "titleEn": "B3 short to ground",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5121",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Непредусмотренный контакт цепи датчика промежуточного вала с массой; не ошибка выходных оборотов B113.",
+          "checks": "Определить ветвь B3 по документации исполнения и передать отчёт сервису, не проверять на вращающемся валу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The countershaft sensor circuit is reported shorted to ground, distinct from a B113 output-speed fault.",
+          "checks": "Identify the B3 branch from the applicable documentation and pass the report to service; do not test against a rotating shaft.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5122",
+      "expectedDescription": "Датчик промежуточного вала: обрыв или КЗ на плюс",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "B3: обрыв либо КЗ на плюс",
+      "titleEn": "B3 open or short to supply",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5122",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Код различает две альтернативы от 5121, но не выбирает между обрывом и контактом с плюсом.",
+          "checks": "Цепь и разъём сверять по комплектации; не подавать внешнее питание на датчик.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The code distinguishes these two alternatives from 5121 but does not choose between open and short to supply.",
+          "checks": "Assess the circuit and connector using the fitted build; do not apply external power to the sensor.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5196",
+      "expectedDescription": "Сбой сигнала оборотов",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Сбой сигнала оборотов: проверить B3",
+      "titleEn": "Speed signal disturbed: verify B3",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5196",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Вторичный архив не называет датчик; AD00.19-N-9035HA связывает запись с B3. Это не готовая привязка без подтверждения ревизии.",
+          "checks": "Сравнить сохранённые значения промежуточного и выходного валов, не объявлять обрыв без соответствующего кода.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The archive does not name the sensor; AD00.19-N-9035HA associates the entry with B3, contingent on edition verification.",
+          "checks": "Compare saved countershaft and output-shaft readings; do not infer an open without the relevant evidence.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5220",
+      "expectedDescription": "Нет сигнала скорости автомобиля",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Нет сигнала скорости автомобиля",
+      "titleEn": "Vehicle speed signal absent",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5220",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Речь о скорости движения, не доказанный дефект конкретного датчика оборотов коробки.",
+          "checks": "Записать источник значения скорости из полного отчёта, отдельно проверить результаты B3/B113/B113.1.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "Vehicle road speed is affected; this does not establish which gearbox speed sensor, if any, has failed.",
+          "checks": "Record the speed-data origin from the full report and compare B3/B113/B113.1 separately.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5296",
+      "expectedDescription": "Недостоверный сигнал скорости",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Недостоверный сигнал скорости автомобиля",
+      "titleEn": "Vehicle speed signal implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5296",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Сигнал скорости автомобиля получен в недостоверном виде или нарушен; это не равнозначно отсутствию в 5220.",
+          "checks": "Сопоставить время события и источник скорости; не перекалибровывать приборы по одному коду AGS.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The vehicle speed input is disturbed or invalid; it is not equivalent to absence under 5220.",
+          "checks": "Correlate time and source of the road-speed input; do not recalibrate instruments based on this AGS code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5320",
+      "expectedDescription": "Нет сигнала B113.1",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Нет сигнала B113.1",
+      "titleEn": "B113.1 signal absent",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5320",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "В учебном примере GE1 это дополнительный датчик на полноприводном исполнении; не считать установленным на любой машине.",
+          "checks": "Проверить комплектацию и отделить B113.1 от B113 до оценки отсутствующего сигнала.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "In the GE1 training example this is an additional sensor on an all-wheel-drive build; do not assume every vehicle has it.",
+          "checks": "Confirm vehicle build and distinguish B113.1 from B113 before assessing the missing signal.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "5396",
+      "expectedDescription": "Сбой сигнала B113.1",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Недостоверный сигнал B113.1",
+      "titleEn": "B113.1 signal disturbed",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 5396",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Затронут канал B113.1, а не B113. Вариант установки B113.1 требует подтверждения.",
+          "checks": "Сравнить сохранённый сигнал с исходными данными и конфигурацией полного привода, не заменять B113 по этому коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The B113.1 input is affected, not B113. Fitment of B113.1 requires verification.",
+          "checks": "Compare saved signal data with the build configuration; do not replace B113 from this entry.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "6020",
+      "expectedDescription": "Выход насоса: обрыв",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Выход насоса: обрыв",
+      "titleEn": "Pump output circuit open",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 6020",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "В сравнительной редакции возможна выходная или питающая ветвь каскада насоса; точный вывод не установлен.",
+          "checks": "Записать симптомы и сопутствующие коды давления. Не включать насос принудительно и не вскрывать гидравлику по карточке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "In the comparison edition the fault may be in the output or supply branch of the pump stage; no exact terminal is established.",
+          "checks": "Retain symptoms and related pressure faults. Do not force pump operation or open hydraulic lines based on the card.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "6021",
+      "expectedDescription": "Выход насоса: КЗ на массу",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Выход насоса: КЗ на массу",
+      "titleEn": "Pump output short to ground",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 6021",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "КЗ на массу в ветви каскада насоса. Это не отдельный диагноз давления.",
+          "checks": "Сохранить исходный отчёт и уточнить цепь по комплектации; не шунтировать реле или защиту.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "A short to ground in a pump-stage circuit, not a pressure diagnosis itself.",
+          "checks": "Retain the original report and verify circuit applicability; do not bypass the relay or protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8090",
+      "expectedDescription": "Неправдоподобное передаточное отношение раздаточной коробки",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Передаточное отношение раздатки недостоверно",
+      "titleEn": "Transfer-case ratio implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8090",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "В AGS относится к фактическому передаточному отношению раздатки, тогда как GS II 8090 — другой отказ.",
+          "checks": "Проверить наличие/вариант раздатки и отчёт оборотов, не копировать значения от GS II.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS reports a transfer-case ratio issue; GS II 8090 has a different meaning.",
+          "checks": "Verify the fitted transfer case and saved speed report; do not reuse GS II data.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8091",
+      "expectedDescription": "Нет выходных оборотов КПП",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Нет выходных оборотов КПП",
+      "titleEn": "No gearbox output speed",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8091",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "AGS не видит выходных оборотов. Это не достаточное основание заменить B113 или B113.1.",
+          "checks": "Сверить сочетание 5020/5320 с конфигурацией; учитывать, ожидалось ли значение в момент события.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 и сигнал скорости. Не монтажная схема."
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS has no output-speed data. This alone does not justify replacing B113 or B113.1.",
+          "checks": "Compare 5020/5320 and vehicle configuration. Check whether a speed signal was expected at the event.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "atego-ags-speed-sources.svg: B3, B113, B113.1 and vehicle speed. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8093",
+      "expectedDescription": "Тип КПП не соответствует параметрам",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Тип КПП не соответствует параметрам",
+      "titleEn": "Transmission type mismatch",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8093",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Запись о несоответствии в идентификации или настройках, не доказанный механический дефект.",
+          "checks": "Сохранить номера коробки и блока, сопоставить с недавней заменой; не копировать параметры похожего ТС.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "A type or configuration mismatch, not a demonstrated mechanical failure.",
+          "checks": "Retain gearbox and controller numbers and check recent replacements. Do not copy settings from a similar vehicle.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8094",
+      "expectedDescription": "Недостоверное направление движения",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Не подтверждено направление движения",
+      "titleEn": "Travel direction data implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8094",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Оценённое направление не согласуется с данными, конкретный датчик не назван.",
+          "checks": "Сохранить соседние события скорости и конфигурации. Не воспроизводить дорожной пробой из карточки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The derived direction disagrees with reported data; no sensor is named.",
+          "checks": "Keep related speed and configuration events; do not reproduce on the road based on this draft.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8095",
+      "expectedDescription": "Медленное нарастание давления при запуске системы",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Давление при запуске системы растёт слишком медленно",
+      "titleEn": "Pressure builds too slowly at system start",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8095",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Для AGS речь о скорости нарастания давления; GS II 8095 относится к положению сцепления. Числовой норматив тут не заявлен.",
+          "checks": "Сохранить момент события и ошибки насоса/датчика; не принуждать насос и не разъединять магистрали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS describes slow pressure rise, whereas GS II 8095 concerns clutch position. No numerical target is given.",
+          "checks": "Keep event timing and pump/sensor faults; do not force pump operation or disconnect lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8110",
+      "expectedDescription": "Недостоверное заданное значение регулировки выжимного узла",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Недостоверна уставка регулировки положения сцепления",
+      "titleEn": "Clutch position control target implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8110",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Архив называет выжимной узел; сравнительная редакция относится к уставке регулировки положения. Точка неисправности не установлена.",
+          "checks": "Попросить сервис сопоставить версии ЭБУ, существующие целевые и измеренные значения, не запускать обучение для пробы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "The archive mentions the release assembly; the comparison edition refers to the position-control target. No physical fault location is established.",
+          "checks": "Have service compare controller edition and saved target/actual values; do not trigger adaptation as a test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8117",
+      "expectedDescription": "Недостоверное минимальное адаптированное значение сцепления",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Недостоверен обученный минимум сцепления",
+      "titleEn": "Learned minimum clutch value implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8117",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Это оценка нижнего обученного значения, не универсальная граница хода.",
+          "checks": "Сохранить адаптационные данные перед изменениями, указать сведения о ремонте сцепления.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "This concerns the learned lower value, not a universal travel limit.",
+          "checks": "Preserve adaptation data before any changes and record recent clutch repairs.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8185",
+      "expectedDescription": "Сбой регулировки положения сцепления",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Сбой регулировки положения сцепления",
+      "titleEn": "Clutch position control fault",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8185",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Регулирование положения в AGS не то же, что недостоверная уставка в 8110/8189.",
+          "checks": "Сопоставить сохранённые показания SKU, электрокоды и уже записанное отклонение заданного от фактического.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "AGS position control failure differs from an implausible target in 8110/8189.",
+          "checks": "Compare saved SKU readings, electrical faults and existing target versus actual deviation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8186",
+      "expectedDescription": "Неправдоподобное выключение сцепления",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Недостоверное размыкание сцепления",
+      "titleEn": "Clutch opening implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8186",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Несогласованность при размыкании, не при замыкании как в 8187.",
+          "checks": "Уточнить фазу в сохранённом отчёте и сопоставить с SKU; не активировать привод по этому черновику.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "An inconsistency during opening, not closing as in 8187.",
+          "checks": "Confirm event phase in the stored report and compare SKU; do not actuate the clutch based on this draft.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8187",
+      "expectedDescription": "Неправдоподобное включение сцепления",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Недостоверное замыкание сцепления",
+      "titleEn": "Clutch closing implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8187",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Несогласованность при замыкании не доказывает обрыв датчика хода.",
+          "checks": "Сверить фазы 8186/8187 и историю ремонта. Не менять датчик только по коду функции.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "An inconsistency during closing does not establish an open travel sensor circuit.",
+          "checks": "Distinguish 8186/8187 in the recorded sequence and check repair history. Do not replace a sensor from the functional code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-ags-ge1-w34.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "AGS",
+      "variant": "ATEGO_2_AGS_SECONDARY_UNKNOWN_REVISION",
+      "code": "8189",
+      "expectedDescription": "Недостоверное заданное значение хода сцепления",
+      "sourceUrl": "https://errors-codes.jimdofree.com/mercedes-benz/atego-actros/atego-2-list-of-control-codes-nr/",
+      "titleRu": "Недостоверное заданное значение хода сцепления",
+      "titleEn": "Requested clutch travel implausible",
+      "editorial": {
+        "sourceLocator": "Atego 2 Automatic Gear Shift Control Unit (AGS) trouble code list / 8189",
+        "ru": {
+          "scope": "Архив AGS Atego 2, вторичный источник неизвестной ревизии. AD00.19-N-9035HA и учебный GE1 используются для сравнения, не для назначения применимости по VIN, году и комплектации. Не GS II или PowerShift.",
+          "meaning": "Ошибка правдоподобия уставки хода, а не подтверждённое физическое превышение хода.",
+          "checks": "Сохранить заданное и фактическое значения, если они уже записаны, и идентификатор блока. Не перезаписывать настройки по одному числу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Atego 2 AGS archive, secondary source of unknown edition. AD00.19-N-9035HA and GE1 training are for comparison, not VIN, year or build fitment. Not GS II or PowerShift.",
+          "meaning": "This concerns plausibility of the requested travel, not a proven physical overtravel.",
+          "checks": "Retain any already recorded requested and actual travel values and the controller ID. Do not overwrite settings from one number.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

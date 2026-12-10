@@ -29,7 +29,9 @@ internal object AutocomFieldJournalReview {
     private const val MAX_FILE=AutocomLocalJournal.MAX_EXPORT_BYTES
     private const val MAX_LINE=16384
     private val boundary=Regex("--- SESSION [0-9a-f-]{36}\\.log ---")
-    private val start=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=([a-z]+)")
+    private val start=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=([a-z0-9]+)")
+    // These modes are not metadata evidence. Never promote their frames to an identity/metadata result.
+    private val skippedModes=setOf("link","passive","truck","j1939bench","j1939pilot")
     private val timed=Regex("([0-9]{1,18}) (EVENT|TX_ATTEMPT|RX|END) (.*)")
     private val hex=Regex("[0-9A-F]{2}( [0-9A-F]{2})*")
     private class State {
@@ -54,10 +56,10 @@ internal object AutocomFieldJournalReview {
             if(ended){reject(Rejection.TRAILING_DATA);return}
             if(mode==null){
                 mode=start.matchEntire(line)?.groupValues?.get(1)
-                if(mode !in setOf("identity","metadata","link","passive"))reject(Rejection.INVALID_START)
+                if(mode !in setOf("identity","metadata") && mode !in skippedModes)reject(Rejection.INVALID_START)
                 return
             }
-            if(mode=="link" || mode=="passive")return
+            if(mode in skippedModes)return
             val match=timed.matchEntire(line)?:run{reject(Rejection.INVALID_EVENT);return}
             val t=match.groupValues[1].toLongOrNull()?:run{reject(Rejection.INVALID_EVENT);return}
             if(t<last){reject(Rejection.OUT_OF_ORDER);return};last=t
@@ -135,7 +137,7 @@ internal object AutocomFieldJournalReview {
         var header=false;var state:State?=null
         fun finish(){
             val s=state?:return
-            if(s.failure==null && s.mode in setOf("link","passive"))skipped++
+            if(s.failure==null && s.mode in skippedModes)skipped++
             else if(s.failure!=null || !s.ended || s.mode==null)failures.add(RejectedSession(count,s.failure?:Rejection.INCOMPLETE))
             else sessions.add(Session(s.mode!!,s.observations.toList()))
             state=null

@@ -1,0 +1,698 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED",
+      "code": "P0562",
+      "expectedDescription": "Низкое напряжение питания датчиков DCU",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкое напряжение питания датчиков DCU",
+      "titleEn": "DCU sensor supply voltage low",
+      "editorial": {
+        "sourceLocator": "5-52",
+        "ru": {
+          "scope": "Только глава 5 DCU S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Низкое напряжение питания датчиков DCU",
+          "checks": "Сохранить коды, проверить питание, массы и соединения по схеме конкретного блока; не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 5 DCU only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "DCU sensor supply voltage low",
+          "checks": "Save faults and verify supply, grounds and connections using the exact controller diagram; do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED",
+      "code": "P068A",
+      "expectedDescription": "Нарушение работы главного реле DCU",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нарушение работы главного реле DCU",
+      "titleEn": "DCU main relay operation fault",
+      "editorial": {
+        "sourceLocator": "5-75",
+        "ru": {
+          "scope": "Только глава 5 DCU S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нарушение работы главного реле DCU",
+          "checks": "Сохранить коды, проверить питание, массы и соединения по схеме конкретного блока; не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 5 DCU only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "DCU main relay operation fault",
+          "checks": "Save faults and verify supply, grounds and connections using the exact controller diagram; do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED",
+      "code": "P202E",
+      "expectedDescription": "Нарушение количества дозируемого реагента",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нарушение количества дозируемого реагента",
+      "titleEn": "DEF dosing quantity fault",
+      "editorial": {
+        "sourceLocator": "5-103",
+        "ru": {
+          "scope": "Только глава 5 DCU S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нарушение количества дозируемого реагента",
+          "checks": "После безопасного остывания проверить уровень и происхождение DEF, сохранённые данные дозирования и доступные соединения. Не активировать дозатор принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 5 DCU only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "DEF dosing quantity fault",
+          "checks": "After safe cooling verify DEF level and provenance, stored dosing data and accessible connections. Do not force doser activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED",
+      "code": "P2481",
+      "expectedDescription": "Низкий сигнал датчика температуры перед SCR",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий сигнал датчика температуры перед SCR",
+      "titleEn": "Upstream SCR temperature sensor signal low",
+      "editorial": {
+        "sourceLocator": "5-353",
+        "ru": {
+          "scope": "Только глава 5 DCU S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Низкий сигнал датчика температуры перед SCR",
+          "checks": "После остывания сопоставить температурные показания с окружающими условиями, осмотреть разъёмы; нормы только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 5 DCU only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "Upstream SCR temperature sensor signal low",
+          "checks": "After cooling compare temperature readings with ambient conditions and inspect connectors; limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED",
+      "code": "U0029",
+      "expectedDescription": "Нарушение связи по CAN двигателя; уточнить конкретный сегмент",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нарушение связи по CAN двигателя; уточнить конкретный сегмент",
+      "titleEn": "Engine CAN communication fault; exact segment unresolved",
+      "editorial": {
+        "sourceLocator": "5-404",
+        "ru": {
+          "scope": "Только глава 5 DCU S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нарушение связи по CAN двигателя; уточнить конкретный сегмент",
+          "checks": "Сохранить ошибки связанных блоков, проверить питание и доступные соединения по точной схеме; не назначать сегмент, скорость сети или распиновку по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 5 DCU only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "Engine CAN communication fault; exact segment unresolved",
+          "checks": "Save faults from related controllers and inspect supply and accessible connections using the exact diagram; do not infer segment, bitrate or pinout from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED",
+      "code": "U0038",
+      "expectedDescription": "Нет обмена по диагностической CAN-сети DCU",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нет обмена по диагностической CAN-сети DCU",
+      "titleEn": "DCU diagnostic CAN communication missing",
+      "editorial": {
+        "sourceLocator": "5-407",
+        "ru": {
+          "scope": "Только глава 5 DCU S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нет обмена по диагностической CAN-сети DCU",
+          "checks": "Сохранить ошибки связанных блоков, проверить питание и доступные соединения по точной схеме; не назначать сегмент, скорость сети или распиновку по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 5 DCU only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "DCU diagnostic CAN communication missing",
+          "checks": "Save faults from related controllers and inspect supply and accessible connections using the exact diagram; do not infer segment, bitrate or pinout from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED",
+      "code": "U0100",
+      "expectedDescription": "DCU не получает сообщения от двигателя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "DCU не получает сообщения от двигателя",
+      "titleEn": "DCU receives no engine messages",
+      "editorial": {
+        "sourceLocator": "5-410",
+        "ru": {
+          "scope": "Только глава 5 DCU S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "DCU не получает сообщения от двигателя",
+          "checks": "Сохранить ошибки связанных блоков, проверить питание и доступные соединения по точной схеме; не назначать сегмент, скорость сети или распиновку по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 5 DCU only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "DCU receives no engine messages",
+          "checks": "Save faults from related controllers and inspect supply and accessible connections using the exact diagram; do not infer segment, bitrate or pinout from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "DEF SCR DCU REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED",
+      "code": "U029E",
+      "expectedDescription": "Нет связи DCU с NOx-датчиком после SCR",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нет связи DCU с NOx-датчиком после SCR",
+      "titleEn": "DCU communication with downstream SCR NOx sensor missing",
+      "editorial": {
+        "sourceLocator": "5-418",
+        "ru": {
+          "scope": "Только глава 5 DCU S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нет связи DCU с NOx-датчиком после SCR",
+          "checks": "Сохранить ошибки связанных блоков, проверить питание и доступные соединения по точной схеме; не назначать сегмент, скорость сети или распиновку по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 5 DCU only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "DCU communication with downstream SCR NOx sensor missing",
+          "checks": "Save faults from related controllers and inspect supply and accessible connections using the exact diagram; do not infer segment, bitrate or pinout from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P0704",
+      "expectedDescription": "Нарушение сигнала выключателя сцепления",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нарушение сигнала выключателя сцепления",
+      "titleEn": "Clutch switch signal fault",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нарушение сигнала выключателя сцепления",
+          "checks": "На неподвижной и безопасно зафиксированной машине сверить состояние входа с параметрами VCS и доступными разъёмами; не обходить блокировки запуска или движения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "Clutch switch signal fault",
+          "checks": "With the vehicle secured and stationary compare input state with VCS data and inspect accessible connectors; do not bypass start or movement interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P1565",
+      "expectedDescription": "Неисправность входа круиз-контроля",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Неисправность входа круиз-контроля",
+      "titleEn": "Cruise control input fault",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Неисправность входа круиз-контроля",
+          "checks": "На неподвижной и безопасно зафиксированной машине сверить состояние входа с параметрами VCS и доступными разъёмами; не обходить блокировки запуска или движения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "Cruise control input fault",
+          "checks": "With the vehicle secured and stationary compare input state with VCS data and inspect accessible connectors; do not bypass start or movement interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P0850",
+      "expectedDescription": "Недостоверный сигнал нейтрали",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостоверный сигнал нейтрали",
+      "titleEn": "Implausible neutral signal",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Недостоверный сигнал нейтрали",
+          "checks": "На неподвижной и безопасно зафиксированной машине сверить состояние входа с параметрами VCS и доступными разъёмами; не обходить блокировки запуска или движения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "Implausible neutral signal",
+          "checks": "With the vehicle secured and stationary compare input state with VCS data and inspect accessible connectors; do not bypass start or movement interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P0501",
+      "expectedDescription": "Некорректный сигнал скорости",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Некорректный сигнал скорости",
+      "titleEn": "Incorrect vehicle speed signal",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Некорректный сигнал скорости",
+          "checks": "На безопасно зафиксированной машине сравнить сохранённые показания скорости связанных блоков, осмотреть жгут по точной схеме. Не проводить дорожный тест при неисправной системе безопасности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "Incorrect vehicle speed signal",
+          "checks": "With the vehicle secured compare recorded speed readings of related controllers and inspect harness using the exact diagram. Do not road-test with a safety system fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P0500",
+      "expectedDescription": "Нарушение цепи сигнала скорости",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нарушение цепи сигнала скорости",
+      "titleEn": "Vehicle speed signal circuit fault",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Нарушение цепи сигнала скорости",
+          "checks": "На безопасно зафиксированной машине сравнить сохранённые показания скорости связанных блоков, осмотреть жгут по точной схеме. Не проводить дорожный тест при неисправной системе безопасности.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "Vehicle speed signal circuit fault",
+          "checks": "With the vehicle secured compare recorded speed readings of related controllers and inspect harness using the exact diagram. Do not road-test with a safety system fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P0617",
+      "expectedDescription": "Вход стартера замкнут на питание",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Вход стартера замкнут на питание",
+      "titleEn": "Starter input short to supply",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Вход стартера замкнут на питание",
+          "checks": "На неподвижной и безопасно зафиксированной машине сверить состояние входа с параметрами VCS и доступными разъёмами; не обходить блокировки запуска или движения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "Starter input short to supply",
+          "checks": "With the vehicle secured and stationary compare input state with VCS data and inspect accessible connectors; do not bypass start or movement interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P0563",
+      "expectedDescription": "Избыточное питание VCS",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Избыточное питание VCS",
+      "titleEn": "VCS supply too high",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Избыточное питание VCS",
+          "checks": "Сохранить коды, проверить питание, массы и соединения по схеме конкретного блока; не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "VCS supply too high",
+          "checks": "Save faults and verify supply, grounds and connections using the exact controller diagram; do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P0562",
+      "expectedDescription": "Недостаточное питание VCS",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостаточное питание VCS",
+      "titleEn": "VCS supply too low",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Недостаточное питание VCS",
+          "checks": "Сохранить коды, проверить питание, массы и соединения по схеме конкретного блока; не подавать внешнее напряжение в сигнальные цепи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "VCS supply too low",
+          "checks": "Save faults and verify supply, grounds and connections using the exact controller diagram; do not apply external voltage to signal circuits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P1143",
+      "expectedDescription": "Высокий уровень VIMC",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий уровень VIMC",
+      "titleEn": "VIMC signal high",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Высокий уровень VIMC",
+          "checks": "Сопоставить сохранённые показания с фактическим состоянием, уточнить назначение VIMC по точной редакции схемы; не подавать внешнее питание.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "VIMC signal high",
+          "checks": "Compare recorded readings with actual conditions, confirm VIMC function using the exact diagram edition; do not apply external power.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "P1142",
+      "expectedDescription": "Низкий уровень VIMC",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий уровень VIMC",
+      "titleEn": "VIMC signal low",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Низкий уровень VIMC",
+          "checks": "Сопоставить сохранённые показания с фактическим состоянием, уточнить назначение VIMC по точной редакции схемы; не подавать внешнее питание.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "VIMC signal low",
+          "checks": "Compare recorded readings with actual conditions, confirm VIMC function using the exact diagram edition; do not apply external power.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "U0101",
+      "expectedDescription": "Потеря обмена VCS с КПП",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Потеря обмена VCS с КПП",
+      "titleEn": "VCS communication with transmission missing",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Потеря обмена VCS с КПП",
+          "checks": "Сохранить ошибки связанных блоков, проверить питание и доступные соединения по точной схеме; не назначать сегмент, скорость сети или распиновку по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "VCS communication with transmission missing",
+          "checks": "Save faults from related controllers and inspect supply and accessible connections using the exact diagram; do not infer segment, bitrate or pinout from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "U0155",
+      "expectedDescription": "Потеря обмена VCS с панелью приборов",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Потеря обмена VCS с панелью приборов",
+      "titleEn": "VCS communication with instrument cluster missing",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Потеря обмена VCS с панелью приборов",
+          "checks": "Сохранить ошибки связанных блоков, проверить питание и доступные соединения по точной схеме; не назначать сегмент, скорость сети или распиновку по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "VCS communication with instrument cluster missing",
+          "checks": "Save faults from related controllers and inspect supply and accessible connections using the exact diagram; do not infer segment, bitrate or pinout from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-dcu-vcs-r9r11-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "VEHICLE VCS REFERENCE",
+      "variant": "S7-UNAE10C-3 CHAPTER 11 VCS; EXACT ECU UNRESOLVED",
+      "code": "U0105",
+      "expectedDescription": "Отказ обмена VCS с сетью двигателя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Отказ обмена VCS с сетью двигателя",
+      "titleEn": "VCS communication with engine network fault",
+      "editorial": {
+        "sourceLocator": "11–22, EN01H16F04100F03001006",
+        "ru": {
+          "scope": "Только глава 11 VCS S7-UNAE10C-3; группа руководств США/Канада, точный ЭБУ, год и VIN не подтверждены.",
+          "meaning": "Отказ обмена VCS с сетью двигателя",
+          "checks": "Сохранить ошибки связанных блоков, проверить питание и доступные соединения по точной схеме; не назначать сегмент, скорость сети или распиновку по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 chapter 11 VCS only; USA/Canada manual group, exact ECU, year and VIN unconfirmed.",
+          "meaning": "VCS communication with engine network fault",
+          "checks": "Save faults from related controllers and inspect supply and accessible connections using the exact diagram; do not infer segment, bitrate or pinout from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="title desc">
+<title id="title">Actros GS II: группы кодов общей обратной цепи</title>
+<desc id="desc">370x: MKUE1 и MKUB1. 380x: MS1, MS2, MR1, MR2, MGE, MUE, MGB, MUB; MG1 и MG2 в этом перечне не указаны. 390x: MKUE2 и MKUB2. Для каждой группы окончания 03, 04, 05 означают обрыв, замыкание на массу, замыкание на плюс. Номера контактов не указаны. Это не монтажная схема.</desc>
+<rect width="640" height="440" rx="22" fill="#121e2f"/>
+<g fill="#f3f6fa" font-family="system-ui,sans-serif">
+<text x="30" y="46" font-size="26" font-weight="700">GS II · общие обратные цепи</text>
+<text x="30" y="75" font-size="18" fill="#bed1e6">AD00.19-N-9012GA · не монтажная схема</text>
+<rect x="30" y="96" width="580" height="64" rx="13" fill="#21364c"/>
+<text x="48" y="136" font-size="24" font-weight="700" fill="#8addff">370x</text>
+<text x="154" y="136" font-size="23">MKUE1 · MKUB1</text>
+<rect x="30" y="171" width="580" height="106" rx="13" fill="#21364c"/>
+<text x="48" y="207" font-size="24" font-weight="700" fill="#8addff">380x</text>
+<text x="154" y="207" font-size="22">MS1 · MS2 · MR1 · MR2</text>
+<text x="154" y="234" font-size="22">MGE · MUE · MGB · MUB</text>
+<text x="154" y="260" font-size="16" fill="#ffcf96">MG1 / MG2 в перечне не указаны</text>
+<rect x="30" y="288" width="580" height="64" rx="13" fill="#21364c"/>
+<text x="48" y="328" font-size="24" font-weight="700" fill="#8addff">390x</text>
+<text x="154" y="328" font-size="23">MKUE2 · MKUB2</text>
+<text x="30" y="389" font-size="18">03 — обрыв · 04 — КЗ на массу · 05 — КЗ на плюс</text>
+<text x="30" y="417" font-size="16" fill="#bed1e6">Группы кодов, не контакты и не точки массы кузова.</text>
+</g></svg>

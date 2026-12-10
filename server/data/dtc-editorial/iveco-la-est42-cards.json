@@ -1,0 +1,1226 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41001 FMI 05",
+      "expectedDescription": "Клапан зарядки аккумулятора давления AD1: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Клапан зарядки аккумулятора давления AD1: признак замыкания на массу",
+      "titleEn": "Accumulator charge valve AD1: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Клапан зарядки аккумулятора давления AD1: признак замыкания на массу. Компонент 41001 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ указывает тип электрического отклонения на выходе AD1. Это не измерение давления и не проверка гидравлики.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Accumulator charge valve AD1: ground-short indication. The component code 41001 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The ECU indicates an electrical condition on the AD1 output. It does not measure pressure or establish hydraulic serviceability.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41002 FMI 06",
+      "expectedDescription": "Клапан зарядки аккумулятора давления AD1: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Клапан зарядки аккумулятора давления AD1: признак замыкания на питание",
+      "titleEn": "Accumulator charge valve AD1: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Клапан зарядки аккумулятора давления AD1: признак замыкания на питание. Компонент 41002 записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "ЭБУ указывает тип электрического отклонения на выходе AD1. Это не измерение давления и не проверка гидравлики.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Accumulator charge valve AD1: short-to-supply indication. The component code 41002 is hexadecimal, FMI 06 is decimal.",
+          "checks": "The ECU indicates an electrical condition on the AD1 output. It does not measure pressure or establish hydraulic serviceability.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41003 FMI 10",
+      "expectedDescription": "Клапан зарядки аккумулятора давления AD1: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Клапан зарядки аккумулятора давления AD1: признак обрыва нагрузки",
+      "titleEn": "Accumulator charge valve AD1: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Клапан зарядки аккумулятора давления AD1: признак обрыва нагрузки. Компонент 41003 записан в HEX; FMI 10 — десятичное значение. В HEX-колонке FMI это 0A.",
+          "checks": "ЭБУ указывает тип электрического отклонения на выходе AD1. Это не измерение давления и не проверка гидравлики.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Accumulator charge valve AD1: open-load indication. The component code 41003 is hexadecimal, FMI 10 is decimal. The hexadecimal FMI column shows 0A.",
+          "checks": "The ECU indicates an electrical condition on the AD1 output. It does not measure pressure or establish hydraulic serviceability.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41007 FMI 05",
+      "expectedDescription": "Контрольная лампа Intarder AD2: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Индикатор Intarder AD2: признак замыкания на массу",
+      "titleEn": "Intarder indicator AD2: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Индикатор Intarder AD2: признак замыкания на массу. Компонент 41007 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Речь об электрической цепи индикации, а не о проверке тормозного момента Intarder или подтверждении состояния всей системы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Intarder indicator AD2: ground-short indication. The component code 41007 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This concerns the indicator circuit, not retarding torque or overall system health.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41008 FMI 06",
+      "expectedDescription": "Контрольная лампа Intarder AD2: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Индикатор Intarder AD2: признак замыкания на питание",
+      "titleEn": "Intarder indicator AD2: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Индикатор Intarder AD2: признак замыкания на питание. Компонент 41008 записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Речь об электрической цепи индикации, а не о проверке тормозного момента Intarder или подтверждении состояния всей системы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Intarder indicator AD2: short-to-supply indication. The component code 41008 is hexadecimal, FMI 06 is decimal.",
+          "checks": "This concerns the indicator circuit, not retarding torque or overall system health.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41009 FMI 10",
+      "expectedDescription": "Контрольная лампа Intarder AD2: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Индикатор Intarder AD2: признак обрыва нагрузки",
+      "titleEn": "Intarder indicator AD2: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Индикатор Intarder AD2: признак обрыва нагрузки. Компонент 41009 записан в HEX; FMI 10 — десятичное значение. В HEX-колонке FMI это 0A.",
+          "checks": "Речь об электрической цепи индикации, а не о проверке тормозного момента Intarder или подтверждении состояния всей системы.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Intarder indicator AD2: open-load indication. The component code 41009 is hexadecimal, FMI 10 is decimal. The hexadecimal FMI column shows 0A.",
+          "checks": "This concerns the indicator circuit, not retarding torque or overall system health.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41016 FMI 05",
+      "expectedDescription": "Питание селектора ступеней торможения: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Питание селектора тормозной ступени: признак замыкания на массу",
+      "titleEn": "Braking level selector supply: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Питание селектора тормозной ступени: признак замыкания на массу. Компонент 41016 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Разделить питание селектора и недостоверный запрос ступени 4102C. Код не задаёт номер контакта или способ подачи питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Braking level selector supply: ground-short indication. The component code 41016 is hexadecimal, FMI 05 is decimal.",
+          "checks": "Separate the selector supply from the implausible step request 4102C. It identifies neither a terminal number nor a procedure.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41017 FMI 06",
+      "expectedDescription": "Питание селектора ступеней торможения: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Питание селектора тормозной ступени: признак замыкания на питание",
+      "titleEn": "Braking level selector supply: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Питание селектора тормозной ступени: признак замыкания на питание. Компонент 41017 записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Разделить питание селектора и недостоверный запрос ступени 4102C. Код не задаёт номер контакта или способ подачи питания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Braking level selector supply: short-to-supply indication. The component code 41017 is hexadecimal, FMI 06 is decimal.",
+          "checks": "Separate the selector supply from the implausible step request 4102C. It identifies neither a terminal number nor a procedure.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41019 FMI 05",
+      "expectedDescription": "Пропорциональный клапан AIP: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Выход клапана AIP: признак замыкания на массу",
+      "titleEn": "AIP proportional valve output: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Выход клапана AIP: признак замыкания на массу. Компонент 41019 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Разделить диагностику выхода AIP, цепь ADM1 и контроль фактического тока 41027/41028. Код не доказывает механическую неисправность клапана.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "AIP proportional valve output: ground-short indication. The component code 41019 is hexadecimal, FMI 05 is decimal.",
+          "checks": "Distinguish the AIP driver, ADM1 feedback circuit and 41027/41028 current readback. The code does not prove a mechanical valve fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4101A FMI 06",
+      "expectedDescription": "Пропорциональный клапан AIP: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Выход клапана AIP: признак замыкания на питание",
+      "titleEn": "AIP proportional valve output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Выход клапана AIP: признак замыкания на питание. Компонент 4101A записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Разделить диагностику выхода AIP, цепь ADM1 и контроль фактического тока 41027/41028. Код не доказывает механическую неисправность клапана.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "AIP proportional valve output: short-to-supply indication. The component code 4101A is hexadecimal, FMI 06 is decimal.",
+          "checks": "Distinguish the AIP driver, ADM1 feedback circuit and 41027/41028 current readback. The code does not prove a mechanical valve fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4101B FMI 10",
+      "expectedDescription": "Пропорциональный клапан AIP: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Выход клапана AIP: признак обрыва нагрузки",
+      "titleEn": "AIP proportional valve output: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Выход клапана AIP: признак обрыва нагрузки. Компонент 4101B записан в HEX; FMI 10 — десятичное значение. В HEX-колонке FMI это 0A.",
+          "checks": "Разделить диагностику выхода AIP, цепь ADM1 и контроль фактического тока 41027/41028. Код не доказывает механическую неисправность клапана.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "AIP proportional valve output: open-load indication. The component code 4101B is hexadecimal, FMI 10 is decimal. The hexadecimal FMI column shows 0A.",
+          "checks": "Distinguish the AIP driver, ADM1 feedback circuit and 41027/41028 current readback. The code does not prove a mechanical valve fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4101C FMI 09",
+      "expectedDescription": "Пропорциональный клапан AIP: Недопустимое сопротивление нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Выход клапана AIP: несоответствие сопротивления нагрузки",
+      "titleEn": "AIP proportional valve output: load resistance fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Выход клапана AIP: несоответствие сопротивления нагрузки. Компонент 4101C записан в HEX; FMI 09 — десятичное значение.",
+          "checks": "Разделить диагностику выхода AIP, цепь ADM1 и контроль фактического тока 41027/41028. Код не доказывает механическую неисправность клапана.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "AIP proportional valve output: load resistance fault. The component code 4101C is hexadecimal, FMI 09 is decimal.",
+          "checks": "Distinguish the AIP driver, ADM1 feedback circuit and 41027/41028 current readback. The code does not prove a mechanical valve fault.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4101D FMI 05",
+      "expectedDescription": "Обратная связь массы пропорционального клапана ADM1: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Цепь обратного контроля массы клапана ADM1: признак замыкания на массу",
+      "titleEn": "ADM1 valve ground-feedback circuit: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Цепь обратного контроля массы клапана ADM1: признак замыкания на массу. Компонент 4101D записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ADM1 — отдельная цепь по обозначению источника, не выход AIP. Физическая точка массы и разводка не определены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "ADM1 valve ground-feedback circuit: ground-short indication. The component code 4101D is hexadecimal, FMI 05 is decimal.",
+          "checks": "ADM1 is a separate circuit label, not the AIP output. The physical ground point and harness are unverified.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4101E FMI 06",
+      "expectedDescription": "Обратная связь массы пропорционального клапана ADM1: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Цепь обратного контроля массы клапана ADM1: признак замыкания на питание",
+      "titleEn": "ADM1 valve ground-feedback circuit: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Цепь обратного контроля массы клапана ADM1: признак замыкания на питание. Компонент 4101E записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "ADM1 — отдельная цепь по обозначению источника, не выход AIP. Физическая точка массы и разводка не определены.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "ADM1 valve ground-feedback circuit: short-to-supply indication. The component code 4101E is hexadecimal, FMI 06 is decimal.",
+          "checks": "ADM1 is a separate circuit label, not the AIP output. The physical ground point and harness are unverified.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41022 FMI 04",
+      "expectedDescription": "Датчик оборотов выходного вала: Нет сигнала",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Нет сигнала скорости выходного вала",
+      "titleEn": "Output-shaft speed signal absent",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Нет сигнала скорости выходного вала. Компонент 41022 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Разбирать указанный электрический сигнал отдельно от фактических оборотов или температуры; проверить, какой именно параметр сохранён в отчёте.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Output-shaft speed signal absent. The component code 41022 is hexadecimal, FMI 04 is decimal.",
+          "checks": "Distinguish the electrical signal from actual speed or temperature; check which parameter the preserved report identifies.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41025 FMI 10",
+      "expectedDescription": "Датчик температуры Intarder: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Цепь датчика температуры Intarder: признак обрыва",
+      "titleEn": "Intarder temperature sensor circuit: open indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Цепь датчика температуры Intarder: признак обрыва. Компонент 41025 записан в HEX; FMI 10 — десятичное значение. В HEX-колонке FMI это 0A.",
+          "checks": "Разбирать указанный электрический сигнал отдельно от фактических оборотов или температуры; проверить, какой именно параметр сохранён в отчёте.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Intarder temperature sensor circuit: open indication. The component code 41025 is hexadecimal, FMI 10 is decimal. The hexadecimal FMI column shows 0A.",
+          "checks": "Distinguish the electrical signal from actual speed or temperature; check which parameter the preserved report identifies.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41026 FMI 07",
+      "expectedDescription": "Датчик температуры Intarder: Короткое замыкание",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Цепь датчика температуры Intarder: признак замыкания",
+      "titleEn": "Intarder temperature sensor circuit: short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Цепь датчика температуры Intarder: признак замыкания. Компонент 41026 записан в HEX; FMI 07 — десятичное значение.",
+          "checks": "Разбирать указанный электрический сигнал отдельно от фактических оборотов или температуры; проверить, какой именно параметр сохранён в отчёте.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Intarder temperature sensor circuit: short indication. The component code 41026 is hexadecimal, FMI 07 is decimal.",
+          "checks": "Distinguish the electrical signal from actual speed or temperature; check which parameter the preserved report identifies.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41027 FMI 02",
+      "expectedDescription": "Ток обратной связи пропорционального клапана: Ниже минимального порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Фактический ток выхода пропорционального клапана ниже порога ЭБУ",
+      "titleEn": "Proportional valve output readback current below ECU threshold",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Фактический ток выхода пропорционального клапана ниже порога ЭБУ. Компонент 41027 записан в HEX; FMI 02 — десятичное значение.",
+          "checks": "Сравнивается обратное чтение тока, не давление и не сигнал положения клапана. Числовой предел для конкретного исполнения не приводится.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Proportional valve output readback current below ECU threshold. The component code 41027 is hexadecimal, FMI 02 is decimal.",
+          "checks": "The monitored quantity is output-current readback, not pressure or valve position. No numeric build-specific limit is asserted.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41028 FMI 01",
+      "expectedDescription": "Ток обратной связи пропорционального клапана: Выше максимального порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Фактический ток выхода пропорционального клапана выше порога ЭБУ",
+      "titleEn": "Proportional valve output readback current above ECU threshold",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Фактический ток выхода пропорционального клапана выше порога ЭБУ. Компонент 41028 записан в HEX; FMI 01 — десятичное значение.",
+          "checks": "Сравнивается обратное чтение тока, не давление и не сигнал положения клапана. Числовой предел для конкретного исполнения не приводится.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Proportional valve output readback current above ECU threshold. The component code 41028 is hexadecimal, FMI 01 is decimal.",
+          "checks": "The monitored quantity is output-current readback, not pressure or valve position. No numeric build-specific limit is asserted.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41029 FMI 10",
+      "expectedDescription": "Питание клеммы 30: Обрыв питания",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Прерывание питания клеммы 30",
+      "titleEn": "Terminal 30 supply interruption",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Прерывание питания клеммы 30. Компонент 41029 записан в HEX; FMI 10 — десятичное значение. В HEX-колонке FMI это 0A.",
+          "checks": "Обозначения 15 и 30 здесь относятся к разным питающим цепям, не к номеру контакта, напряжению или номиналу. Не переносить на другое исполнение.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Terminal 30 supply interruption. The component code 41029 is hexadecimal, FMI 10 is decimal. The hexadecimal FMI column shows 0A.",
+          "checks": "15 and 30 label different supply circuits, not voltage, fuse ratings or connector pins. Keep them scoped to this build.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4102A FMI 01",
+      "expectedDescription": "Питание клеммы 15: Перенапряжение",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Напряжение питания клеммы 15 выше порога",
+      "titleEn": "Terminal 15 voltage above threshold",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Напряжение питания клеммы 15 выше порога. Компонент 4102A записан в HEX; FMI 01 — десятичное значение.",
+          "checks": "Обозначения 15 и 30 здесь относятся к разным питающим цепям, не к номеру контакта, напряжению или номиналу. Не переносить на другое исполнение.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Terminal 15 voltage above threshold. The component code 4102A is hexadecimal, FMI 01 is decimal.",
+          "checks": "15 and 30 label different supply circuits, not voltage, fuse ratings or connector pins. Keep them scoped to this build.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4102B FMI 02",
+      "expectedDescription": "Питание клеммы 15: Пониженное напряжение",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Напряжение питания клеммы 15 ниже порога",
+      "titleEn": "Terminal 15 voltage below threshold",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Напряжение питания клеммы 15 ниже порога. Компонент 4102B записан в HEX; FMI 02 — десятичное значение.",
+          "checks": "Обозначения 15 и 30 здесь относятся к разным питающим цепям, не к номеру контакта, напряжению или номиналу. Не переносить на другое исполнение.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Terminal 15 voltage below threshold. The component code 4102B is hexadecimal, FMI 02 is decimal.",
+          "checks": "15 and 30 label different supply circuits, not voltage, fuse ratings or connector pins. Keep them scoped to this build.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4102C FMI 03",
+      "expectedDescription": "Запрос ступени торможения: Недостоверный сигнал селектора без MUX либо сообщение BC_DR с MUX",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Недостоверный запрос ступени торможения",
+      "titleEn": "Braking level request implausible",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Недостоверный запрос ступени торможения. Компонент 4102C записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "В конфигурации без MUX таблица указывает селектор; с MUX — запрос ступени в сообщении BC_DR. Отдельно 41051: сообщение вообще не пришло в срок.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-est42-bcdr-monitor.svg — разделение недостоверной ступени и отсутствующего сообщения."
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Braking level request implausible. The component code 4102C is hexadecimal, FMI 03 is decimal.",
+          "checks": "Without MUX the table refers to the selector; with MUX it refers to the level in BC_DR. 41051 is the separate message-timeout code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-est42-bcdr-monitor.svg — distinction between an implausible level and a message timeout."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4102D FMI 00",
+      "expectedDescription": "Параметры конечной настройки: Событие без уточнённого типа отказа",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Недостоверный параметр конечной настройки",
+      "titleEn": "End-of-line parameter invalid",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Недостоверный параметр конечной настройки. Компонент 4102D записан в HEX; FMI 00 — десятичное значение. Подтип сбоя в таблице не указан.",
+          "checks": "FMI 00 в этой таблице не уточняет подтип. Тип события определяет полный OEM HEX, а не общая трактовка FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "End-of-line parameter invalid. The component code 4102D is hexadecimal, FMI 00 is decimal. The table does not specify a subtype.",
+          "checks": "FMI 00 does not specify a subtype here. Identify the event from the full OEM HEX rather than a generic FMI gloss.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4102E FMI 00",
+      "expectedDescription": "Потеря счётчика моточасов: Событие без уточнённого типа отказа",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Потеря счётчика наработки",
+      "titleEn": "Operating-hours counter lost",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Потеря счётчика наработки. Компонент 4102E записан в HEX; FMI 00 — десятичное значение. Подтип сбоя в таблице не указан.",
+          "checks": "FMI 00 в этой таблице не уточняет подтип. Тип события определяет полный OEM HEX, а не общая трактовка FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Operating-hours counter lost. The component code 4102E is hexadecimal, FMI 00 is decimal. The table does not specify a subtype.",
+          "checks": "FMI 00 does not specify a subtype here. Identify the event from the full OEM HEX rather than a generic FMI gloss.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4102F FMI 00",
+      "expectedDescription": "Потеря памяти ошибок: Событие без уточнённого типа отказа",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Потеря памяти ошибок ЭБУ",
+      "titleEn": "ECU fault memory lost",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Потеря памяти ошибок ЭБУ. Компонент 4102F записан в HEX; FMI 00 — десятичное значение. Подтип сбоя в таблице не указан.",
+          "checks": "FMI 00 в этой таблице не уточняет подтип. Тип события определяет полный OEM HEX, а не общая трактовка FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "ECU fault memory lost. The component code 4102F is hexadecimal, FMI 00 is decimal. The table does not specify a subtype.",
+          "checks": "FMI 00 does not specify a subtype here. Identify the event from the full OEM HEX rather than a generic FMI gloss.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41033 FMI 00",
+      "expectedDescription": "Системная ошибка ЭБУ: Событие без уточнённого типа отказа",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Внутренняя системная ошибка ЭБУ",
+      "titleEn": "ECU internal system fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Внутренняя системная ошибка ЭБУ. Компонент 41033 записан в HEX; FMI 00 — десятичное значение. Подтип сбоя в таблице не указан.",
+          "checks": "FMI 00 в этой таблице не уточняет подтип. Тип события определяет полный OEM HEX, а не общая трактовка FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "ECU internal system fault. The component code 41033 is hexadecimal, FMI 00 is decimal. The table does not specify a subtype.",
+          "checks": "FMI 00 does not specify a subtype here. Identify the event from the full OEM HEX rather than a generic FMI gloss.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41031 FMI 04",
+      "expectedDescription": "Обмен EEC2: Нет сообщения",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Нет ожидаемого CAN-сообщения EEC2",
+      "titleEn": "Expected EEC2 message missing",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Нет ожидаемого CAN-сообщения EEC2. Компонент 41031 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Блок EST42 не получил ожидаемое сообщение. Название сообщения не определяет, какой провод, блок или конфигурация виноваты; это не универсальный SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Expected EEC2 message missing. The component code 41031 is hexadecimal, FMI 04 is decimal.",
+          "checks": "EST42 did not receive the expected message. Its name does not locate a wire or prove a failed module or bus configuration; it is not a generic SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41034 FMI 04",
+      "expectedDescription": "Обмен TSC1: Нет сообщения",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Нет ожидаемого CAN-сообщения TSC1",
+      "titleEn": "Expected TSC1 message missing",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Нет ожидаемого CAN-сообщения TSC1. Компонент 41034 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Блок EST42 не получил ожидаемое сообщение. Название сообщения не определяет, какой провод, блок или конфигурация виноваты; это не универсальный SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Expected TSC1 message missing. The component code 41034 is hexadecimal, FMI 04 is decimal.",
+          "checks": "EST42 did not receive the expected message. Its name does not locate a wire or prove a failed module or bus configuration; it is not a generic SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41039 FMI 04",
+      "expectedDescription": "Обмен EEC1: Нет сообщения",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Нет ожидаемого CAN-сообщения EEC1",
+      "titleEn": "Expected EEC1 message missing",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Нет ожидаемого CAN-сообщения EEC1. Компонент 41039 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Блок EST42 не получил ожидаемое сообщение. Название сообщения не определяет, какой провод, блок или конфигурация виноваты; это не универсальный SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Expected EEC1 message missing. The component code 41039 is hexadecimal, FMI 04 is decimal.",
+          "checks": "EST42 did not receive the expected message. Its name does not locate a wire or prove a failed module or bus configuration; it is not a generic SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 4103F FMI 04",
+      "expectedDescription": "Обмен ERC1_ER: Нет сообщения",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Нет ожидаемого CAN-сообщения ERC1_ER",
+      "titleEn": "Expected ERC1_ER message missing",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Нет ожидаемого CAN-сообщения ERC1_ER. Компонент 4103F записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Блок EST42 не получил ожидаемое сообщение. Название сообщения не определяет, какой провод, блок или конфигурация виноваты; это не универсальный SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Expected ERC1_ER message missing. The component code 4103F is hexadecimal, FMI 04 is decimal.",
+          "checks": "EST42 did not receive the expected message. Its name does not locate a wire or prove a failed module or bus configuration; it is not a generic SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41040 FMI 04",
+      "expectedDescription": "Обмен ETC1: Нет сообщения",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Нет ожидаемого CAN-сообщения ETC1",
+      "titleEn": "Expected ETC1 message missing",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Нет ожидаемого CAN-сообщения ETC1. Компонент 41040 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Блок EST42 не получил ожидаемое сообщение. Название сообщения не определяет, какой провод, блок или конфигурация виноваты; это не универсальный SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Expected ETC1 message missing. The component code 41040 is hexadecimal, FMI 04 is decimal.",
+          "checks": "EST42 did not receive the expected message. Its name does not locate a wire or prove a failed module or bus configuration; it is not a generic SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41042 FMI 04",
+      "expectedDescription": "Обмен ETP: Нет сообщения",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Нет ожидаемого CAN-сообщения ETP",
+      "titleEn": "Expected ETP message missing",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Нет ожидаемого CAN-сообщения ETP. Компонент 41042 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Блок EST42 не получил ожидаемое сообщение. Название сообщения не определяет, какой провод, блок или конфигурация виноваты; это не универсальный SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "Expected ETP message missing. The component code 41042 is hexadecimal, FMI 04 is decimal.",
+          "checks": "EST42 did not receive the expected message. Its name does not locate a wire or prove a failed module or bus configuration; it is not a generic SPN:FMI.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41051 FMI 04",
+      "expectedDescription": "Обмен BC_DR: Нет сообщения",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Истекло ожидание сообщения BC_DR",
+      "titleEn": "BC_DR message timed out",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Истекло ожидание сообщения BC_DR. Компонент 41051 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "Отличать тайм-аут BC_DR от недостоверного значения в принятом сообщении при MUX (4102C). Не приравнивать к Bus-Off.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-est42-bcdr-monitor.svg — разделение недостоверной ступени и отсутствующего сообщения."
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "BC_DR message timed out. The component code 41051 is hexadecimal, FMI 04 is decimal.",
+          "checks": "Distinguish BC_DR timeout from an implausible value in a received MUX message (4102C). It is not equivalent to bus-off.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-est42-bcdr-monitor.svg — distinction between an implausible level and a message timeout."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41035 FMI 00",
+      "expectedDescription": "Передача CAN: Ошибка передачи, тип отказа не уточнён",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Сбой передачи CAN без уточнённого подтипа",
+      "titleEn": "CAN transmit fault without a specified subtype",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Сбой передачи CAN без уточнённого подтипа. Компонент 41035 записан в HEX; FMI 00 — десятичное значение. Подтип сбоя в таблице не указан.",
+          "checks": "Общий монитор интерфейса или передачи, не отсутствие одного названного сообщения. По коду нельзя выбрать неисправный провод или источник передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "CAN transmit fault without a specified subtype. The component code 41035 is hexadecimal, FMI 00 is decimal. The table does not specify a subtype.",
+          "checks": "This monitors the interface or transmission generally, rather than a named missing message. The code does not isolate a wire or sender.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41036 FMI 09",
+      "expectedDescription": "Интерфейс CAN: Bus-off",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Интерфейс CAN в состоянии Bus-Off",
+      "titleEn": "CAN interface entered bus-off",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Интерфейс CAN в состоянии Bus-Off. Компонент 41036 записан в HEX; FMI 09 — десятичное значение.",
+          "checks": "Общий монитор интерфейса или передачи, не отсутствие одного названного сообщения. По коду нельзя выбрать неисправный провод или источник передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-est42-bcdr-monitor.svg — разделение недостоверной ступени и отсутствующего сообщения."
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "CAN interface entered bus-off. The component code 41036 is hexadecimal, FMI 09 is decimal.",
+          "checks": "This monitors the interface or transmission generally, rather than a named missing message. The code does not isolate a wire or sender.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-est42-bcdr-monitor.svg — distinction between an implausible level and a message timeout."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "ZF EST42",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 41038 FMI 00",
+      "expectedDescription": "Подтверждение CAN: Ошибка подтверждения, тип отказа не уточнён",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=5",
+      "titleRu": "Сбой подтверждения CAN без уточнённого подтипа",
+      "titleEn": "CAN acknowledgement fault without a specified subtype",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.5; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, стр. 5. Идентификатор блока и исполнение MUX следует подтвердить отдельно; DAF и другие ревизии не подставлять.",
+          "meaning": "Сбой подтверждения CAN без уточнённого подтипа. Компонент 41038 записан в HEX; FMI 00 — десятичное значение. Подтип сбоя в таблице не указан.",
+          "checks": "Общий монитор интерфейса или передачи, не отсутствие одного названного сообщения. По коду нельзя выбрать неисправный провод или источник передачи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · DR ZF EST42 (Intarder) · ET-TN-440-24v32, p. 5. Confirm the ECU identity and MUX build independently; do not substitute DAF or other revisions.",
+          "meaning": "CAN acknowledgement fault without a specified subtype. The component code 41038 is hexadecimal, FMI 00 is decimal. The table does not specify a subtype.",
+          "checks": "This monitors the interface or transmission generally, rather than a named missing message. The code does not isolate a wire or sender.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {get,post,getToken,onEvent} from '../api.ts';
+import {get,post,getToken,onEvent,ApiError} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
 import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting} from './staffRecovery20261209.ts';
 const root='/api/platform-staff/cabinet';
@@ -77,7 +77,7 @@ function Desk({token}:{token:string}){
     if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return false;
     lock.current=true;setBusy(true);setError('');
     try{await post(root+path,body);if(alive.current&&getToken()===token)await refresh();return true;}
-    catch{if(alive.current&&getToken()===token){setError(uncertainStaffWrite);await refresh();}return false;}
+    catch(e){if(alive.current&&getToken()===token){if(path==='/invite'&&e instanceof ApiError&&e.status===400){setError(e.message);return 'invalid' as const;}setError(uncertainStaffWrite);await refresh();}return false;}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <div className="tr-staff-workspace stack">
@@ -95,11 +95,11 @@ function Desk({token}:{token:string}){
     {error&&<p role="alert">{error}</p>}
   </div>;
 }
-type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<boolean>;
+type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<boolean|'invalid'>;
 function Manage({run,busy}:{run:Run;busy:boolean}){
   const data=useStaffRead(()=>get<{items:Assignment[]}>(root+'/manage'),'manage');
   const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant'),[inviteUncertain,setInviteUncertain]=useState(false);
-  const invite=async()=>{if(busy||inviteUncertain||data.loading||data.error||!data.data)return;const ok=await run('/invite',{phone,role},data.reload);if(ok)setPhone('');else setInviteUncertain(true);};
+  const invite=async()=>{if(busy||inviteUncertain||data.loading||data.error||!data.data)return;const ok=await run('/invite',{phone,role},data.reload);if(ok===true)setPhone('');else if(ok!=='invalid')setInviteUncertain(true);};
   return <section className="card stack"><h2>Сотрудники платформы</h2>
     <form className="stack" onSubmit={e=>{e.preventDefault();void invite();}}>
       <label>Телефон существующего аккаунта<input type="tel" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
