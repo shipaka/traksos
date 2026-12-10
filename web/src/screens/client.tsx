@@ -1607,30 +1607,32 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
 function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boolean }) {
   const {me}=useMe();
   const [open, setOpen] = useState(initialOpen);
+  const [page,setPage]=useState(1);
   useEffect(()=>{
     if(!initialOpen)return;
     setOpen(true);
     const el=document.getElementById('garage-vehicle-'+id);
     el?.scrollIntoView({block:'start',behavior:'auto'});
   },[initialOpen,id]);
-  const h=usePrivateRead<any>(()=>get(`/api/vehicles/${id}/history`),
-    'vehicle-history:'+(me?.id??'guest')+':'+id,e=>e.type==='order');
+  const h=usePrivateRead<any>(()=>get(`/api/vehicles/${id}/history?page=${page}`),
+    'vehicle-history:'+(me?.id??'guest')+':'+id+':'+page,e=>e.type==='order');
   const d=h.data;
+  const paging=<div className="row"><button type="button" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Назад</button><span>Страница {page}</span><button type="button" disabled={!d?.nextPage} onClick={()=>setPage(d.nextPage)}>Далее</button></div>;
   if(!d)return h.error?<div className="card stack" role="alert">
     <span>Не удалось загрузить историю машины.</span>
     <button type="button" className="btn ghost small" onClick={()=>{void h.reload();}}>
       Повторить загрузку истории
-    </button>
-  </div>:null;
-  const diagnosticRows:DiagnosticTimelineItem[]=d.diagnostics??[];
+    </button>{paging}
+  </div>:page>1?<div>Загрузка…{paging}</div>:null;
+  const diagnosticRows:DiagnosticTimelineItem[]=page===1?(d.diagnostics??[]):[];
   const timeline=[...d.items.map((o:any)=>({type:'repair' as const,at:o.created_at,id:o.id,o})),...diagnosticRows.map(item=>({type:'diagnostic' as const,at:item.at,id:item.kind+':'+item.id,item}))].sort((a,b)=>+new Date(b.at)-+new Date(a.at)||a.id.localeCompare(b.id));
-  if (!timeline.length) return <span className="note">История пока пустая — здесь будут вызовы, ремонты и диагностики.</span>;
+  if (!timeline.length) return <div><span className="note">На этой странице нет записей.</span>{paging}</div>;
   const last = fmtTime(timeline[0].at);
   return (
     <div className="stack" style={{ gap: 8 }}>
       <button type="button" className="linkrow" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span><b>История · обращений {d.summary.total} · диагностик {diagnosticRows.length}</b>
-          <small>последнее {last}{d.summary.spent != null && d.summary.spent > 0 ? ` · всего ${rub(d.summary.spent)}` : ''}</small></span>
+        <span><b>История · {d.summary.isPage?'на странице ':''}обращений {d.summary.total} · диагностик {diagnosticRows.length}</b>
+          <small>последнее {last}{d.summary.spent != null && d.summary.spent > 0 ? ` · ${d.summary.isPage?'за показанные завершённые обращения':'всего'} ${rub(d.summary.spent)}` : ''}</small></span>
         <span aria-hidden="true">{open ? '˄' : '˅'}</span>
       </button>
       {open && (
@@ -1662,6 +1664,7 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
           })}
         </ol>
       )}
+      {open&&(page>1||d.nextPage)&&paging}
     </div>
   );
 }
