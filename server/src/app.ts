@@ -834,7 +834,7 @@ export function createApp(d: Deps) {
       engine: z.string().trim().max(80).nullable().optional(),
       configurationNotes: z.string().trim().max(500).nullable().optional(),
     }).strict(),c.body)));
-  r.get('/api/vehicles/:id/history', true, (c: AuthedCtx) => profiles.vehicleHistory(c.user, c.params.id));
+  r.get('/api/vehicles/:id/history', true, (c: AuthedCtx) => profiles.vehicleHistory(c.user, c.params.id, z.coerce.number().int().min(1).max(1000).parse(c.query.get('page')??'1')));
   r.delete('/api/vehicles/:id', true, async (c: AuthedCtx) => (await profiles.removeVehicle(c.user, c.params.id), { ok: true }));
   r.post('/api/vehicles/:id/driver', true, (c: AuthedCtx) => profiles.assignDriver(c.user, c.params.id, parse(z.object({ phone: z.string().nullable() }), c.body).phone));
 
