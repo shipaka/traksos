@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { post, fmtPhone } from '../api.ts';
 import { useAction, useMe, useToast } from '../ui.tsx';
 import {useDeveloperReportRead} from './useDeveloperReportRead20261209.ts';
-import {reportMatches,reportStatus,reportDeliveryHint,reportMsk} from './adminReportPresentation20261209.ts';
+import {reportStatus,reportDeliveryHint,reportMsk} from './adminReportPresentation20261209.ts';
 import { InsuranceAccessAdmin } from './insuranceAccessAdmin.tsx';
 
 // Only non-staff accounts are manually provisioned here. Staff privileges
@@ -40,8 +40,10 @@ export function AdminAccountAccess() {
   scopeRef.current=scope;
   const {busy,run}=useAction();
   const toast=useToast();
-  const reports=useDeveloperReportRead<DevReport>(scope,admin);
   const [reportQuery,setReportQuery]=useState('');
+  const [reportOffset,setReportOffset]=useState(0),[exactReport,setExactReport]=useState('');
+  const reports=useDeveloperReportRead<DevReport>(scope,admin,reportOffset,exactReport);
+  const validReportId=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(reportQuery.trim());
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [roles, setRoles] = useState<string[]>(['client']);
@@ -57,7 +59,7 @@ export function AdminAccountAccess() {
   const currentDraft=draftScope===scope;
   useEffect(()=>{
     setPhone('');setName('');setRoles(['client']);setReason('');setCreated(null);setInsurerInvite(null);
-    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setReportQuery('');
+    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setReportQuery('');setReportOffset(0);setExactReport('');
     setError('');setDraftScope(scope);
   },[scope]);
 
@@ -196,7 +198,7 @@ export function AdminAccountAccess() {
       <button className="btn" type="button" disabled={busy||!currentDraft||details.trim().length<10} onClick={fileReport}>
         Создать обращение разработчику
       </button>
-      {lastReport&&currentDraft&&<div className="stack"><span className="note" role="status">Внутреннее обращение № {lastReport} сохранено в очереди.</span><button type="button" className="btn ghost small" onClick={()=>setReportQuery(lastReport)}>Найти отправленное обращение</button></div>}
+      {lastReport&&currentDraft&&<div className="stack"><span className="note" role="status">Внутреннее обращение № {lastReport} сохранено в очереди.</span><button type="button" className="btn ghost small" onClick={()=>{setReportQuery(lastReport);setReportOffset(0);setExactReport(lastReport);}}>Найти отправленное обращение</button></div>}
       <span className="note">Обращения надёжно сохраняются в админке. При наличии настроенного закрытого HTTPS-канала сервер сам передаёт разработчику только номер обращения и категорию — без телефона, паролей и описания проблемы. Без подключения канала пользуйтесь копированием в закрытый чат.</span>
     </div>
 
@@ -206,14 +208,16 @@ export function AdminAccountAccess() {
       {reports.loading&&<p role="status" className="note">Проверяем очередь…</p>}
       {reports.error&&reports.data&&<p role="alert" className="note">Обновление не удалось. Повторите чтение; действия по старому снимку недоступны.</p>}
       <button type="button" className="btn ghost small" disabled={reports.loading} onClick={reports.reload}>Обновить очередь</button>
-      {reports.data&&<><label className="stack">Номер обращения<input className="field" value={reportQuery} onChange={e=>setReportQuery(e.target.value)} placeholder="Номер из квитанции"/></label><p className="note" role="status">Найдено: {reports.data.filter(r=>reportMatches(r.id,reportQuery)).length}. Поиск только среди {reports.data.length} загруженных записей (до 100 последних).</p></>}
+      <form className="stack" onSubmit={e=>{e.preventDefault();if(validReportId){setReportOffset(0);setExactReport(reportQuery.trim().toLowerCase());}}}><label className="stack">Точный номер обращения<input className="field" value={reportQuery} onChange={e=>setReportQuery(e.target.value)} placeholder="Номер из квитанции"/></label><div className="row"><button type="submit" className="btn ghost small" disabled={!validReportId||reports.loading}>Найти на сервере</button><button type="button" className="btn ghost small" onClick={()=>{setExactReport('');setReportQuery('');setReportOffset(0);}}>Вся очередь</button></div></form>
+      {reports.data&&<p className="note" role="status">{exactReport?'Найдено по точному номеру: '+reports.data.length:'Страница '+(Math.floor(reportOffset/100)+1)+' · загружено '+reports.data.length+' (до 100 записей)'}</p>}
+      {!exactReport&&<div className="row"><button type="button" className="btn ghost small" disabled={!reportOffset||reports.loading} onClick={()=>setReportOffset(v=>Math.max(0,v-100))}>Предыдущая</button><button type="button" className="btn ghost small" disabled={reports.loading||reports.data?.length!==100} onClick={()=>setReportOffset(v=>v+100)}>Следующая</button></div>}
       {!Array.isArray(reports.data)?<div className="card stack" role={reports.error?'alert':'status'}>
         <span>{reports.error?'Не удалось загрузить обращения: '+reports.error:
           reports.data?'Сервер вернул некорректный список обращений.':'Загрузка обращений…'}</span>
         <button type="button" className="btn ghost small" onClick={reports.reload}>Повторить загрузку обращений</button>
       </div>
-      :reports.data.length===0?<span className="note">Очередь пуста</span>
-      :reports.data.filter(report=>reportMatches(report.id,reportQuery)).map(report=><div key={report.id} className="card stack">
+      :reports.data.length===0?<span className="note">{exactReport?'Обращение с таким номером не найдено':'На этой странице обращений нет'}</span>
+      :reports.data.map(report=><div key={report.id} className="card stack">
         <div className="between">
           <b>{REPORT_TOPICS.find(x => x.value === report.category)?.label ?? report.category}</b>
           <span className={'pill ' + (report.status === 'resolved' ? 'good' : '')}>{reportStatus(report.status)}</span>
