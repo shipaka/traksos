@@ -6,6 +6,7 @@ import { bad, conflict, forbidden, notFound } from '../http/router.ts';
 import { config } from '../config.ts';
 import { normalizePhone } from '../util.ts';
 import { validateRoles } from '../domain/roles.ts';
+import {adminIntentHash,readAdminReceipt,writeAdminReceipt} from './adminOperationReceipt20261210.ts';
 import { createInsurerInvitation, isInsurerInvitation } from './auth.ts';
 
 export const MANUAL_ROLES = [
@@ -100,7 +101,7 @@ export class AdminAccessService {
   }
 
   async fileReport(actor: AuthUser, input: {
-    phone?: string; userId?: string; category: ReportCategory; details: string;
+    phone?: string; userId?: string; category: ReportCategory; details: string; requestId?:string;
   }) {
     const details = input.details.trim();
     if (details.length < 10) throw bad('details_required', 'Опишите проблему подробнее (от 10 символов).');
@@ -112,7 +113,9 @@ export class AdminAccessService {
     if (input.userId && !user) throw notFound('Пользователь не найден.');
     if (normalized && user && normalized !== user.phone)
       throw bad('phone_mismatch', 'Указанный номер не принадлежит выбранному пользователю.');
+    const hash=adminIntentHash([input.userId??null,normalized,input.category,details]);
     return this.db.tx(async q => {
+      const prior=await readAdminReceipt<{id:string;status:string;created_at:Date}>(q,actor.id,'developer_report',input.requestId,hash);if(prior)return prior;
       const report = await q.one<{ id:string; status:string; created_at: Date }>(
         `insert into admin_developer_reports(created_by,user_id,phone,category,details)
            values ($1,$2,$3,$4,$5) returning id,status,created_at`,
@@ -120,6 +123,7 @@ export class AdminAccessService {
       if (!report) throw new Error('Failed to create developer report');
       await q.query('insert into audit_log(actor_id,action,target,data) values ($1,$2,$3,$4)',
         [actor.id, 'developer_report.create', report.id, { category: input.category, userId: user?.id ?? null }]);
+      await writeAdminReceipt(q,actor.id,'developer_report',input.requestId,hash,report);
       return report;
     });
   }
