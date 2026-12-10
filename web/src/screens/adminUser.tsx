@@ -103,7 +103,7 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
     try{
       const result=await run(async()=>{try{return await post('/api/admin/users/'+u.id+'/bonus',{amount:intent.amount,reason:intent.reason,requestId:intent.id});}catch(error){if(error instanceof ApiError&&[400,401,403,404,422].includes(error.status))setPendingBonus(null);throw error;}},'Операция подтверждена');
       if(result){setPendingBonus(null);setBonus(null);setBonusReason('');reload();}
-      else{reload();setProfileError('Ответ не подтверждён. История перечитывается; повтор того же намерения использует прежний номер операции.');}
+      else{setProfileError('Ответ не подтверждён. Повтор того же намерения использует прежний номер операции и возвращает серверную квитанцию.');}
     }finally{bonusLock.current=false;}
   }
   return (
