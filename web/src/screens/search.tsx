@@ -211,12 +211,12 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
         {lim && <div className="sum" style={{ justifyContent: 'center', gap: 6 }}><span>{d.service === 'consult' ? 'Стоимость консультации' : `Обычная цена ${isTow ? 'перевозки' : 'выезда'}`}</span><b>{rub(lim.usual)}</b></div>}
       </div>
 
+      <div className="scroll-x" role="group" aria-label="Сортировка откликов">
+        {SORTS.filter((s) => d.service !== 'consult' || s.id === 'recommended').map((s) => <button type="button" key={s.id} className="chip" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.name}</button>)}
+      </div>
+      {verifying && <span className="note" role="status">Проверяем актуальность откликов…</span>}
       {offers.length > 0 && (
         <>
-          <div className="scroll-x">
-            {SORTS.filter((s) => d.service !== 'consult' || s.id === 'recommended').map((s) => <button type="button" key={s.id} className="chip" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.name}</button>)}
-          </div>
-          {verifying && <span className="note" role="status">Проверяем актуальность откликов…</span>}
           <div className="stack">
             {offers.map((o, i) => {
               const fresh = !seen.current.has(o.id);
