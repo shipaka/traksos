@@ -13,6 +13,7 @@ import { validateRoles } from '../domain/roles.ts';
 import { cancelSplit, pct, type CancelStage } from '../domain/money.ts';
 import type { SettingsService } from './settings.ts';
 import { rub } from '../util.ts';
+import {adminIntentHash,readAdminReceipt,writeAdminReceipt} from './adminOperationReceipt20261210.ts';
 import { createHash } from 'node:crypto';
 
 export class AdminService {
@@ -404,18 +405,24 @@ export class AdminService {
   }
 
   /** Бонусы клиенту: + начислить, − списать. Списываются сами при подтверждении суммы следующей заявки. */
-  async bonus(admin: AuthUser, userId: string, amount: number, reason: string) {
+  async bonus(admin: AuthUser, userId: string, amount: number, reason: string,requestId?:string) {
     if (!Number.isInteger(amount) || amount === 0) throw bad('bad_amount', 'Сумма не может быть нулевой');
-    const bal = await this.bonusBalance(userId);
-    if (bal + amount < 0) throw bad('bad_amount', `Нельзя списать больше остатка: ${rub(bal)}`);
-    await this.db.query(`insert into bonus_entries(user_id, amount, kind, note, actor_id) values ($1,$2,$3,$4,$5)`,
-      [userId, amount, amount > 0 ? 'grant' : 'revoke', reason, admin.id]);
-    await this.audit(this.db, admin, 'client.bonus', userId, { amount, reason });
+    const hash=adminIntentHash([userId,amount,reason]);
+    const committed=await this.db.tx(async q=>{
+      const prior=await readAdminReceipt<{ok:boolean;balance:number}>(q,admin.id,'bonus',requestId,hash);if(prior)return {receipt:prior,replayed:true};
+      if(!await q.one('select id from users where id=$1 for update',[userId]))throw notFound('Пользователь не найден');
+      const bal=(await q.one<{b:number}>('select coalesce(sum(amount),0)::int b from bonus_entries where user_id=$1',[userId]))!.b;
+      if(bal+amount<0)throw bad('bad_amount',`Нельзя списать больше остатка: ${rub(bal)}`);
+      await q.query(`insert into bonus_entries(user_id, amount, kind, note, actor_id) values ($1,$2,$3,$4,$5)`,[userId,amount,amount>0?'grant':'revoke',reason,admin.id]);
+      await this.audit(q,admin,'client.bonus',userId,{amount,reason});
+      const receipt={ok:true,balance:bal+amount};await writeAdminReceipt(q,admin.id,'bonus',requestId,hash,receipt);return {receipt,replayed:false};
+    });
+    if(committed.replayed)return committed.receipt;
     await this.notifier.notify([userId], { type: 'pricing' }, {
       kind: 'normal', title: amount > 0 ? 'Вам начислены бонусы' : 'Бонусы списаны',
       body: `${amount > 0 ? '+' : '−'}${rub(Math.abs(amount))}: ${reason}. Спишутся сами со следующей заявки.`, data: {},
     });
-    return { ok: true, balance: bal + amount };
+    return committed.receipt;
   }
 
   async bonusBalance(userId: string) {
