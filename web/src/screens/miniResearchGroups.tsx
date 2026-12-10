@@ -26,7 +26,7 @@ export function MiniResearchGroups(){
   const decisionError=researchDecisionError(status,evidence,commit,version);
   useEffect(()=>{if(selected)editor.current?.focus();},[selected]);
   useEffect(()=>{if(focusPage)pageTitle.current?.focus();},[focusPage]);
-  async function run(fn:()=>Promise<void>){if(running.current)return;running.current=true;setBusy(true);setMessage('');try{await fn();}catch(e){if(e instanceof ApiError&&[401,403].includes(e.status)){setRows([]);setTotals([]);setSelected(null);setHistory([]);setHistoryOpen(false);setLoaded(false);setStale(false);}setMessage('Операция не подтверждена. Проверьте права, поля и состояние списка.');}finally{running.current=false;setBusy(false);}}
+  async function run(fn:()=>Promise<void>){if(running.current)return;running.current=true;setBusy(true);setMessage('');try{await fn();}catch(e){if(e instanceof ApiError&&([401,403].includes(e.status)||e.code==='session_changed')){setRows([]);setTotals([]);setSelected(null);setHistory([]);setHistoryOpen(false);setLoaded(false);setStale(false);}setMessage('Операция не подтверждена. Проверьте права, поля и состояние списка.');}finally{running.current=false;setBusy(false);}}
   async function load(p:number,f:string,scope:Filters=applied){
     const params=new URLSearchParams({...scope,status:f,page:String(p)});
     const result=await api<{items:Group[],more:boolean,totals:{status:string,groups:string}[]}>('GET','/api/admin/mini-research/groups?'+params.toString());
@@ -37,7 +37,7 @@ export function MiniResearchGroups(){
     setHistory(old=>before===null?result.items:[...old,...result.items]);setHistoryNext(result.next);setHistoryOpen(true);
   }
   function choose(g:Group,button:HTMLButtonElement){if(selected&&researchGroupKey(selected.group_key)===researchGroupKey(g.group_key)){editor.current?.focus();return;}if(!canLeave())return;opener.current=button;setSelected(g);setStatus(transitions[g.status]?.[0]??'');setEvidence(g.evidence);setCommit(g.commit_sha);setVersion('');setHistory([]);setHistoryOpen(false);setHistoryNext(null);setBlocked(false);}
-  function closeEditor(){if(!canLeave())return;setSelected(null);setHistoryOpen(false);setBlocked(false);opener.current?.focus();}
+  function closeEditor(){if(!canLeave())return;setSelected(null);setHistoryOpen(false);setBlocked(false);if(opener.current&&!opener.current.disabled)opener.current.focus();else pageTitle.current?.focus();}
   function browse(p:number,f:string,scope:Filters=applied){if(!canLeave())return;void run(async()=>{try{await load(p,f,scope);}catch(e){setStale(true);throw e;}});}
   async function download(g:Group){
     const items:unknown[]=[];let after:string|undefined;
@@ -95,7 +95,7 @@ export function MiniResearchGroups(){
         try{await api('POST','/api/admin/mini-research/review',{group:selected.group_key,revision:selected.revision,status,evidence,commitSha:commit.trim(),releaseCode:status==='RELEASED'?Number(version):null});}
         catch(e){if(e instanceof ApiError&&(e.status===409||e.status===0||e.status>=500)){setBlocked(true);setStale(true);setMessage('Решение не подтверждено. Повторять запись нельзя; сначала обновите список.');return;}throw e;}
         setSelected(null);setBlocked(true);setHistoryOpen(false);setStale(true);
-        try{await load(page,filter);setMessage('Решение сохранено');}catch(e){if(e instanceof ApiError&&[401,403].includes(e.status)){setRows([]);setTotals([]);setLoaded(false);}setMessage('Решение сохранено. Не удалось обновить список; повторите только чтение.');}
+        try{await load(page,filter);setMessage('Решение сохранено');}catch(e){if(e instanceof ApiError&&([401,403].includes(e.status)||e.code==='session_changed')){setRows([]);setTotals([]);setLoaded(false);}setMessage('Решение сохранено. Не удалось обновить список; повторите только чтение.');}
       })}>Сохранить решение</button><button disabled={busy} onClick={closeEditor}>Отмена</button></div>}
     {message&&<p>{message}</p>}
   </section>;
