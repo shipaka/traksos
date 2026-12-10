@@ -2,6 +2,7 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken,post,fmtTime} from '../api.ts';
 import {useAction,useMe} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {hasApprovedTow} from './orderRecoveryQa20261210.ts';
 
 const titles:Record<string,string> = {
  tow:'Эвакуатор',sto:'СТО',master:'Выездной мастер',ecu:'Ремонт ЭБУ',
@@ -26,6 +27,8 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
  const current=()=>alive.current&&getToken()===token;
  const recs=usePrivateRead<any[]>(()=>get('/api/orders/'+o.id+'/continuations'),scope,e=>e.orderId===o.id&&e.type==='order');
  const {busy,run}=useAction();
+ const [reconciling,setReconciling]=useState(false);
+ const [decisionUncertain,setDecisionUncertain]=useState(false);
  const targets=o.service==='consult'?['master','tow','sto','ecu']
   :o.service==='tow'?['sto']:['tow','sto','ecu'];
  type Target='tow'|'sto'|'master'|'ecu';
@@ -42,16 +45,16 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
  const setReason=(next:string)=>setDraft({scope,target,reason:next});
  const submit=async(request:()=>Promise<any>,message:string,onSuccess?:()=>void)=>{
   if(actionRef.current||!me||!current()||recs.loading||recs.error)return;
-  actionRef.current=true;
+  actionRef.current=true;setReconciling(true);setDecisionUncertain(false);
   try{
    const result=await run(request,message);
    // A response for account/order A may not clear B's draft or reload B's
    // private resource. Backend writes are authorized independently.
-   if(result && current()){
-    onSuccess?.();
+   if(current()){
+    if(result)onSuccess?.();else setDecisionUncertain(true);
     await recs.reload();
    }
-  }finally{actionRef.current=false;}
+  }finally{actionRef.current=false;if(current())setReconciling(false);}
  };
  const isPerformer=o.you==='performer';
  const client=o.you==='client';
@@ -62,6 +65,7 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
  );
  if(!me||(!client&&!isPerformer)||!targets.length)return null;
  const rows=recs.data??[];
+ const independentTow=client&&o.service!=='tow'&&o.service!=='consult'&&['accepted','en_route','arrived','working','awaiting_confirmation'].includes(o.status);
  const nextLink=(r:any)=>{
   const suffix='&recommendation='+r.id;
   if(r.target_kind==='master')return '#/new/diag?from='+o.id+suffix;
@@ -96,6 +100,9 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
    <button className="btn ghost small" type="button" onClick={()=>void recs.reload()}>
     Повторить загрузку</button>
   </div>}
+  {reconciling&&<p role="status">Проверяем сохранённое состояние рекомендации…</p>}
+  {decisionUncertain&&!reconciling&&<p className="note" role="status">Ответ на действие не подтверждён. Ниже — текущее состояние после сверки, если загрузка успешна. Новая отправка автоматически не выполняется.</p>}
+  {independentTow&&!recs.loading&&!recs.error&&!hasApprovedTow(rows)&&<div className="card flat stack"><b>Нужен отдельный эвакуатор?</b><span className="note">Независимый вызов без привязки к рекомендации; второй выезд оплачивается отдельно после вашего согласия. Погрузка — после завершения работы мастера.</span><a className="btn ghost small" href={'#/new/tow?parallel='+encodeURIComponent(o.id)}>Согласовать независимый выезд эвакуатора</a></div>}
   {rows.map((r:any)=><div className="card flat stack" key={r.id}>
    <div className="between"><b>{titles[r.target_kind]??r.target_kind}</b>
     <span className="pill">{r.next_order_id||r.next_booking_id||r.next_ecu_handoff_id?'Создан следующий этап':
@@ -104,17 +111,17 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
    <p>{r.summary}</p>
    <small className="note">{fmtTime(r.created_at)} · Следующую услугу подтверждает владелец; условия оплаты отдельно</small>
    {owner&&r.status==='pending'&&<div className="row">
-    <button className="btn small" disabled={busy||actionRef.current} onClick={()=>
+    <button className="btn small" disabled={busy||reconciling||actionRef.current} onClick={()=>
       void submit(()=>post('/api/orders/'+o.id+'/continuations/'+r.id+'/decision',
        {approve:true}),'Поиск следующего специалиста разрешён')}>
      Согласовать поиск</button>
-    <button className="btn ghost small" disabled={busy||actionRef.current} onClick={()=>
+    <button className="btn ghost small" disabled={busy||reconciling||actionRef.current} onClick={()=>
       void submit(()=>post('/api/orders/'+o.id+'/continuations/'+r.id+'/decision',
        {approve:false}),'Продолжение отклонено')}>
      Отказаться</button>
    </div>}
    {owner&&r.status==='approved'&&r.target_kind==='ecu'&&!r.next_ecu_handoff_id&&
-    <button className="btn small" disabled={busy||actionRef.current} onClick={()=>
+    <button className="btn small" disabled={busy||reconciling||actionRef.current} onClick={()=>
       void submit(()=>post('/api/orders/'+o.id+'/ecu-handoff',
        {summary:r.summary,recommendationId:r.id}),'Заключение направлено мастерским ЭБУ')}>
      Направить заключение специалистам ЭБУ</button>}
