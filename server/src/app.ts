@@ -728,8 +728,8 @@ export function createApp(d: Deps) {
       demandFilter(c.query.get('wait'),15,5,240)));
   r.put('/api/admin/demand/:id/review', ['admin'], (c: AuthedCtx) => {
     const b=parse(z.object({state:z.enum(['open','investigating','resolved']),
-      note:z.string().max(1200)}),c.body);
-    return ops.review(c.user,c.params.id,b.state,b.note);
+      note:z.string().max(1200),expectedVersion:z.string().max(100).nullable().optional()}),c.body);
+    return ops.review(c.user,c.params.id,b.state,b.note,b.expectedVersion);
   });
   r.get('/api/admin/announcements', ['admin'], () => ops.announcements(undefined,true));
   r.post('/api/admin/announcements', ['admin'], (c: AuthedCtx) =>
