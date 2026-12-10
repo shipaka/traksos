@@ -83,7 +83,7 @@ function EcuStationWorkspaceInner(){
  useEffect(()=>{stationReturn=null;},[]);
  const inbox=usePrivateRead<{items:any[];hasMore:boolean}>(()=>me?get('/api/ecu/handoffs/page?view='+view+'&page='+page):Promise.resolve({items:[],hasMore:false}),
   identity+':inbox:'+view+':'+page,e=>e.type==='ecu_handoff');
- useEffect(()=>{if(!inbox.loading&&pageFocus.current){pageFocus.current=false;(recordFocus.current??queueHeading.current)?.focus();returnRow.current=null;}},[inbox.loading,page,view]);
+ useEffect(()=>{if(!inbox.loading&&pageFocus.current){pageFocus.current=false;(recordFocus.current??queueHeading.current)?.focus();returnRow.current=null;recordFocus.current=null;}},[inbox.loading,page,view]);
  const [editAddress,setEditAddress]=useState(false);
  const [name,setName]=useState('');
  const [address,setAddress]=useState('');
