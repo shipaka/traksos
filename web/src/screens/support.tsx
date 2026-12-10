@@ -237,7 +237,7 @@ function SupportThreadSession({ id }: { id: string }) {
               // never auto-POST the same message a second time.
             } finally { sendingRef.current = false; }
           }}>
-            <input className="field" aria-label="Сообщение поддержке" aria-describedby="support-message-limit" placeholder="Сообщение" maxLength={2000} disabled={busy} value={text} onChange={(e) => setText(e.target.value)} />
+            <input className="field" aria-label="Сообщение поддержке" aria-describedby="support-message-limit" placeholder="Сообщение" maxLength={2000} disabled={busy && closingRef.current} value={text} onChange={(e) => setText(e.target.value)} />
             <button type="submit" className="btn small" aria-label="Отправить сообщение" disabled={busy || !text.trim() || text.length > 2000}>➤</button>
           </form>
         )}
@@ -285,7 +285,7 @@ function SupportPagedList({staff}:{staff:boolean}){
   const [number,setNumber]=useState('');
   const [overdue,setOverdue]=useState(false);
   const [pageFocus,setPageFocus]=useState(false);
-  const select=(next:SupportStatus)=>{if(next===status)return;setStatus(next);setPage(1);setOverdue(false);};
+  const select=(next:SupportStatus)=>{if(next===status)return;setPageFocus(false);setStatus(next);setPage(1);setOverdue(false);};
   const move=(next:number)=>{if(next===page)return;setPageFocus(true);setPage(next);};
   return <div className="stack">
     <div className="grid2">
@@ -293,14 +293,14 @@ function SupportPagedList({staff}:{staff:boolean}){
       <button type="button" className="seg" aria-pressed={status==='closed'} onClick={()=>select('closed')}>Закрытые</button>
     </div>
     {status==='open'&&<label className="row"><input type="checkbox" checked={overdue}
-      onChange={e=>{setOverdue(e.target.checked);setPage(1);}}/> Только просроченные</label>}
-    <form className="stack" onSubmit={e=>{e.preventDefault();setNumber(draft.replace(/^0+(?=\d)/,''));setPage(1);}}>
+      onChange={e=>{setPageFocus(false);setOverdue(e.target.checked);setPage(1);}}/> Только просроченные</label>}
+    <form className="stack" onSubmit={e=>{e.preventDefault();setPageFocus(false);setNumber(draft.replace(/^0+(?=\d)/,''));setPage(1);}}>
       <label className="stack">Номер обращения, заявки или доставки
         <input className="field" type="search" inputMode="numeric" value={draft}
-          onChange={e=>{const next=e.target.value.replace(/\D/g,'').slice(0,10);setDraft(next);if(!next){setNumber('');setPage(1);}}}/>
+          onChange={e=>{const next=e.target.value.replace(/\D/g,'').slice(0,10);setDraft(next);if(!next){setPageFocus(false);setNumber('');setPage(1);}}}/>
       </label>
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
-        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
+        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setPageFocus(false);setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
     </form>
     <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue])}
       staff={staff} status={status} page={page} number={number} overdue={overdue} move={move} focusOnLoad={pageFocus} onFocused={()=>setPageFocus(false)}/>
