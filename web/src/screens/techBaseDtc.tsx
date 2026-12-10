@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { get } from '../api.ts';
 import {clearTechScope,exactSpnFmi,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
@@ -14,9 +14,11 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const current=scope??localScope;
   const {kind,make,model,year}=current;
   const [extra,setExtra]=useState({key:'',generation:'',variant:''});
+  const [yearReview,setYearReview]=useState<{key:string;generation:string;variant:string}|null>(null);
+  const resultHeading=useRef<HTMLHeadingElement>(null),groupFocus=useRef<HTMLSelectElement>(null),pendingFocus=useRef<'group'|'result'|null>(null);
   const contextKey=JSON.stringify([kind,make,model,year]);
   const generation=extra.key===contextKey?extra.generation:'',variant=extra.key===contextKey?extra.variant:'';
-  const update=(next:TechScope)=>{if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
+  const update=(next:TechScope)=>{if(next.kind!==kind||next.make!==make||next.model!==model)setYearReview(null);else if(next.year!==year&&(generation||variant||yearReview)){setYearReview({key:JSON.stringify([next.kind,next.make,next.model,next.year]),generation:generation||yearReview?.generation||'',variant:variant||yearReview?.variant||''});setExtra({key:'',generation:'',variant:''});}if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
   const options=optionsFor?.(kind,make)??{makes:[],models:[]};
   const exactCode=codeMode==='spn'?exactSpnFmi(spn,fmi):code.trim();
   const [filterVehicle,setFilterVehicle]=useState(!!initialMake);
@@ -49,6 +51,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     return p.toString();
   }
   const dirty=!!search&&search.query!==queryParams();
+  const needsYearReview=yearReview?.key===contextKey;
+  useEffect(()=>{if(data&&!dirty&&pendingFocus.current){const target=pendingFocus.current;pendingFocus.current=null;(target==='group'?groupFocus.current??resultHeading.current:resultHeading.current)?.focus();}},[data,dirty]);
   // Keep the full published record and revision intact. Only label the
   // associations satisfying this submitted scope; other variants are separate.
   function associationMatches(a:Association){
@@ -63,11 +67,11 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function submit(){
     setSearch(old=>({query:queryParams(),page:1,attempt:(old?.attempt??0)+1,group:''}));
   }
-  function page(n:number){setSearch(old=>old?{...old,page:n}:null);}
-  function selectGroup(group:string){setSearch(old=>old?{...old,group,page:1}:null);}
+  function page(n:number){pendingFocus.current='result';setSearch(old=>old?{...old,page:n}:null);}
+  function selectGroup(group:string){pendingFocus.current='group';setSearch(old=>old?{...old,group,page:1}:null);}
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
   const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
-  const valid=!hint&&(codeMode!=='spn'||!!exactCode);
+  const valid=!hint&&(!filterVehicle||!needsYearReview)&&(codeMode!=='spn'||!!exactCode);
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
     <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>
@@ -82,6 +86,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <label className="stack"><b>Год выпуска</b><input className="field" inputMode="numeric" maxLength={4} value={year} aria-invalid={!validYear} onChange={e=>update({...current,year:e.target.value})}/></label>
         <label className="stack"><b>Поколение (если известно)</b><input className="field" maxLength={120} value={generation} onChange={e=>setExtra({key:contextKey,generation:e.target.value,variant})}/></label>
         <label className="stack"><b>Вариант ЭБУ (если известен)</b><input className="field" maxLength={120} value={variant} onChange={e=>setExtra({key:contextKey,generation,variant:e.target.value})}/></label>
+        {needsYearReview&&<div className="banner warn" role="status">Год изменился. Проверьте прежние уточнения: {yearReview?.generation||'—'} / {yearReview?.variant||'—'}.<div className="row"><button type="button" className="btn ghost small" onClick={()=>{if(yearReview)setExtra({key:contextKey,generation:yearReview.generation,variant:yearReview.variant});setYearReview(null);}}>Использовать после сверки</button><button type="button" className="btn ghost small" onClick={()=>setYearReview(null)}>Очистить уточнения</button></div></div>}
         <p className="note">При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}
@@ -93,10 +98,10 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     {loading&&!dirty&&<p role="status">Ищем в ТехБазе…</p>}
     {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setSearch(old=>old?{...old,attempt:old.attempt+1}:null)}>Повторить поиск</button></div>}
     {data&&!dirty&&<div className="stack">
-      <div className="between"><b>Найдено: {data.total}</b><span className="note">Страница {data.page}</span></div>
+      <div className="between"><h3 ref={resultHeading} tabIndex={-1}>Найдено: {data.total}</h3><span className="note">Страница {data.page}</span></div>
       <p className="note">{filterVehicle?'Кандидаты по выбранной модели; проверяйте поколение, год и маркировку ЭБУ.':'Общий поиск по коду: применимость к вашей машине не подтверждена.'}</p>
       {(data.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
-        <select className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
+        <select ref={groupFocus} className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
           <option value="">Все коды ({data.unfilteredTotal})</option>
           {data.groups.map(g=><option key={g.id} value={g.id}>{g.system||'Система не подтверждена'} · {g.make} · {g.ecu||'Общий код'}{g.variant?' / '+g.variant:''} · {g.protocol} ({g.count})</option>)}
           {!!search?.group&&!data.groups.some(g=>g.id===search.group)&&<option value={search.group}>Группа больше недоступна</option>}
