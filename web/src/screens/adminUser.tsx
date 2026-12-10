@@ -78,8 +78,10 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
   const [bonusReason, setBonusReason] = useState('');
   const [blockReason, setBlockReason] = useState('');
   const [profileError,setProfileError]=useState('');
-  const parsedFee=fee.trim()===''?null:Number(fee);
-  const validFee=fee.trim()===''||(/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(fee)&&
+  const [resetFee,setResetFee]=useState(false);
+  const [feeUncertain,setFeeUncertain]=useState(false);
+  const parsedFee=resetFee?null:Number(fee);
+  const validFee=resetFee||(/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(fee)&&
     Number.isFinite(parsedFee)&&parsedFee!==null&&parsedFee>=0&&parsedFee<=30);
   const validBonus=bonus!==null&&Number.isSafeInteger(bonus)&&bonus>0;
   const act=(fn:()=>Promise<unknown>,message:string,confirmation?:string)=>{
@@ -108,16 +110,14 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
         <b>Цена для этого клиента</b>
         <span className="note">Общий сбор площадки — {c.pricing.defaultFeePct}%. Персональный действует на новые заявки. Скидки и бонусы оплачивает площадка — исполнитель получает полностью.</span>
         <div className="compose">
-          <input className="field" inputMode="decimal" aria-label="Персональный сбор, %" placeholder={`Сбор, % (пусто — ${c.pricing.defaultFeePct}%)`}
-            value={fee} onChange={e=>setFee(e.target.value.replace(/[^\d.,]/g,'').replace(',','.'))} />
+          <input className="field" inputMode="decimal" aria-label="Персональный сбор, %" placeholder="Сбор от 0 до 30%" disabled={busy||feeUncertain||resetFee}
+            value={fee} onChange={e=>setFee(e.target.value.replace(',','.'))} />
         </div>
+        <label className="row"><input type="checkbox" checked={resetFee} disabled={busy||feeUncertain} onChange={e=>setResetFee(e.target.checked)}/> Вернуть общий сбор ({c.pricing.defaultFeePct}%)</label>
         <input className="field" placeholder="Причина: свой клиент, компания с парком…" value={feeReason} onChange={(e) => setFeeReason(e.target.value)} />
         {!validFee&&<span className="note" role="alert">Сбор должен быть от 0 до 30%, не более двух знаков после запятой.</span>}
-        <button className="btn small" disabled={busy||!validFee||feeReason.trim().length<3} onClick={()=>void act(
-          ()=>post(`/api/admin/users/${u.id}/fee`,{pct:parsedFee,reason:feeReason.trim()}),
-          fee===''?'Вернули общий сбор':`Сбор клиента — ${fee}%`,
-          'Подтвердить персональный сервисный сбор для этого пользователя?'
-        )}>Сохранить сбор</button>
+        <button className="btn small" disabled={busy||feeUncertain||!validFee||feeReason.trim().length<3} onClick={async()=>{if(!confirm('Подтвердить изменение сервисного сбора для этого пользователя?'))return;const r=await run(()=>post(`/api/admin/users/${u.id}/fee`,{pct:parsedFee,reason:feeReason.trim()}),resetFee?'Вернули общий сбор':`Сбор клиента — ${fee}%`);if(r)reload();else{setFeeUncertain(true);setProfileError('Изменение сбора не подтверждено. Перечитываем карточку и журнал до новой операции.');reload();}}}>Сохранить сбор</button>
+        {feeUncertain&&<button className="btn ghost small" onClick={reload}>Перечитать карточку и текущий сбор</button>}
 
         <div className="hr" />
         <div className="between"><b>Бонусы</b><span className="pill good">{rub(c.pricing.bonus)}</span></div>

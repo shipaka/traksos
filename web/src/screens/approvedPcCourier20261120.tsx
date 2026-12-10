@@ -56,13 +56,14 @@ function ApprovedPcCourierAccount(){
       <div><small>TRAKSOS · КУРЬЕРСКАЯ ДОСТАВКА</small><h1>Рабочий стол</h1>
         <p>Рейсы, посылки и подтверждение получателя — в одном месте.</p></div>
       <button type="button" role="switch" className={'courier-pc-presence'+(presence.data?.online?' on':'')}
-        aria-checked={!!presence.data?.online} disabled={!presence.data||busy}
+        aria-checked={!!presence.data?.online} disabled={!presence.data||!!presence.error||busy}
         onClick={async()=>{if(!presence.data)return;const next=!presence.data.online;
-          const ok=await run(()=>put('/api/courier/presence',{online:next}),next?'Вы на линии':'Вы не на линии');
-          if(ok)presence.reload();}}>
+          await run(()=>put('/api/courier/presence',{online:next}),next?'Вы на линии':'Вы не на линии');
+          await presence.reload();}}>
         <span className="courier-pc-light" aria-hidden="true"/>
-        {!presence.data?'Статус загружается':presence.data.online?'На линии':'Не на линии'}
+        {presence.error?'Статус не подтверждён':!presence.data?'Статус загружается':presence.data.online?'На линии':'Не на линии'}
         <i aria-hidden="true"/></button>
+      {presence.error&&<div role="alert" className="note">Не удалось загрузить доступность. <button className="btn ghost small" onClick={()=>void presence.reload()}>Повторить статус</button></div>}
     </header>
     <div className="courier-pc-grid">
       <div className="courier-pc-primary">

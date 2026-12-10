@@ -734,8 +734,8 @@ export function createApp(d: Deps) {
       demandFilter(c.query.get('wait'),15,5,240)));
   r.put('/api/admin/demand/:id/review', ['admin'], (c: AuthedCtx) => {
     const b=parse(z.object({state:z.enum(['open','investigating','resolved']),
-      note:z.string().max(1200)}),c.body);
-    return ops.review(c.user,c.params.id,b.state,b.note);
+      note:z.string().max(1200),expectedVersion:z.string().max(100).nullable().optional()}),c.body);
+    return ops.review(c.user,c.params.id,b.state,b.note,b.expectedVersion);
   });
   r.get('/api/admin/announcements', ['admin'], () => ops.announcements(undefined,true));
   r.post('/api/admin/announcements', ['admin'], (c: AuthedCtx) =>
@@ -1981,8 +1981,8 @@ export function createApp(d: Deps) {
   r.get('/api/admin/cases/:id', ['admin'], (c: AuthedCtx) =>
     adminCases.detail(c.user, c.params.id));
   r.post('/api/admin/cases/:id/notes', ['admin'], (c: AuthedCtx) => {
-    const input = parse(z.object({ comment: z.string().trim().min(5).max(1500) }), c.body);
-    return adminCases.note(c.user,c.params.id,input.comment);
+    const input = parse(z.object({ comment: z.string().trim().min(5).max(1500), operationId:z.string().uuid().optional() }), c.body);
+    return adminCases.note(c.user,c.params.id,input.comment,input.operationId);
   });
   r.post('/api/admin/payments/:id/refund', ['admin'], (c: AuthedCtx) => admin.refund(c.user, c.params.id, parse(z.object({
     amount: money.positive(), from: z.enum(['platform', 'performer']), reason: z.string().min(3).max(300),

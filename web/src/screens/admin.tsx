@@ -444,10 +444,14 @@ function Dispatch() {
   const settings = useLoad(() => get('/api/admin/settings'), []);
   const { busy, run } = useAction();
   const [form, setForm] = useState<{auctionMinutes:string;sosAuctionSeconds:string;floor:string;ceil:string}|null>(null);
+  const [rechecking,setRechecking]=useState(false);
+  const [uncertain,setUncertain]=useState(false);
+  const readSettings=async()=>{setRechecking(true);try{await settings.reload();}finally{setRechecking(false);}};
   if (!settings.data) return <div className="stack"><Loading error={settings.error}/>{settings.error&&<button className="btn ghost" onClick={settings.reload}>Повторить загрузку настроек</button>}</div>;
   const d = settings.data.dispatch;
+  if(!d||typeof d.priorityFirst!=='boolean'||![d.auctionMinutes,d.sosAuctionSeconds,d.offerFloor,d.offerCeil,d.ringSeconds].every(Number.isFinite))return <div role="alert" className="card stack">Некорректный ответ настроек распределения.<button className="btn ghost" onClick={readSettings}>Повторить чтение настроек</button></div>;
   const f = form ?? { auctionMinutes: String(d.auctionMinutes), sosAuctionSeconds: String(d.sosAuctionSeconds), floor: String(Math.round(d.offerFloor * 100)), ceil: String(Math.round(d.offerCeil * 100)) };
-  const save = (patch: unknown, text = 'Сохранено', clearDraft = true) => run(() => put('/api/admin/settings/dispatch', patch), text).then((r) => { if (r) { if(clearDraft)setForm(null); settings.reload(); } });
+  const save = (patch: unknown, text = 'Сохранено', clearDraft = true) => run(() => put('/api/admin/settings/dispatch', patch), text).then((r) => { if (r) { if(clearDraft)setForm(null); }else setUncertain(true); void readSettings(); });
   const num = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({...f,[k]:e.currentTarget.value});
   const ranges={auctionMinutes:[1,Number.MAX_SAFE_INTEGER],sosAuctionSeconds:[30,Number.MAX_SAFE_INTEGER],floor:[50,100],ceil:[100,200]} as const;
   const parsed=(k:keyof typeof f)=>rawWholeNumber(f[k],ranges[k][0],ranges[k][1]);
@@ -457,7 +461,8 @@ function Dispatch() {
 
   return (
     <div className="stack">
-      <button className="opt" aria-pressed={d.priorityFirst} disabled={busy}
+      {uncertain&&<div className="banner warn" role="alert">Исход записи неизвестен. Перечитайте настройки и проверьте фактическое состояние перед новым изменением. <button className="btn ghost small" disabled={rechecking} onClick={readSettings}>Перечитать</button> <button className="btn ghost small" disabled={rechecking||!!settings.error} onClick={()=>{if(confirm('Актуальные настройки проверены?'))setUncertain(false);}}>Разрешить новое изменение</button></div>}
+      <button className="opt" aria-pressed={d.priorityFirst} disabled={busy||rechecking||uncertain||!!settings.error}
         onClick={() => save({ priorityFirst: !d.priorityFirst }, d.priorityFirst ? 'Заявки сразу идут на общие торги' : 'Заявки сначала звонят вам', false)}>
         <div className="between"><b>Сначала заявки нам</b><span className={`pill ${d.priorityFirst ? 'good' : ''}`}>{d.priorityFirst ? 'Включено' : 'Выключено'}</span></div>
         <small>{d.priorityFirst
@@ -469,19 +474,19 @@ function Dispatch() {
         <b>Торги</b>
         <div className="grid2">
           <label className="stack" style={{ gap: 6 }}><span className="label">Обычная заявка, мин</span>
-            <input className="field" inputMode="numeric" value={f.auctionMinutes} disabled={busy} aria-invalid={fieldError('auctionMinutes')} onChange={num('auctionMinutes')} />{help('auctionMinutes')}</label>
+            <input className="field" inputMode="numeric" value={f.auctionMinutes} disabled={busy||rechecking||uncertain||!!settings.error} aria-invalid={fieldError('auctionMinutes')} onChange={num('auctionMinutes')} />{help('auctionMinutes')}</label>
           <label className="stack" style={{ gap: 6 }}><span className="label">SOS, секунд</span>
-            <input className="field" inputMode="numeric" value={f.sosAuctionSeconds} disabled={busy} aria-invalid={fieldError('sosAuctionSeconds')} onChange={num('sosAuctionSeconds')} />{help('sosAuctionSeconds')}</label>
+            <input className="field" inputMode="numeric" value={f.sosAuctionSeconds} disabled={busy||rechecking||uncertain||!!settings.error} aria-invalid={fieldError('sosAuctionSeconds')} onChange={num('sosAuctionSeconds')} />{help('sosAuctionSeconds')}</label>
         </div>
         <div className="grid2">
           <label className="stack" style={{ gap: 6 }}><span className="label">Пол цены, % обычной</span>
-            <input className="field" inputMode="numeric" value={f.floor} disabled={busy} aria-invalid={fieldError('floor')} onChange={num('floor')} />{help('floor')}</label>
+            <input className="field" inputMode="numeric" value={f.floor} disabled={busy||rechecking||uncertain||!!settings.error} aria-invalid={fieldError('floor')} onChange={num('floor')} />{help('floor')}</label>
           <label className="stack" style={{ gap: 6 }}><span className="label">Потолок, %</span>
-            <input className="field" inputMode="numeric" value={f.ceil} disabled={busy} aria-invalid={fieldError('ceil')} onChange={num('ceil')} />{help('ceil')}</label>
+            <input className="field" inputMode="numeric" value={f.ceil} disabled={busy||rechecking||uncertain||!!settings.error} aria-invalid={fieldError('ceil')} onChange={num('ceil')} />{help('ceil')}</label>
         </div>
         {form&&!valid&&<span role="status" className="note">Исправьте выделенные поля, чтобы сохранить настройки.</span>}
-        <span className="note">SOS: если клиент не выбрал за это время, назначаем лучшего из «Рекомендуем». Пол не даёт цене упасть до дна.</span>
-        <button className="btn" disabled={busy || !form || !valid}
+        <span className="note">SOS: клиент выбирает исполнителя самостоятельно; окончание времени сбора предложений не означает автоназначение. Пол не даёт цене упасть до дна.</span>
+        <button className="btn" disabled={busy||rechecking||uncertain||!!settings.error||!form||!valid}
           onClick={() => {if(valid)void save({ auctionMinutes: parsed('auctionMinutes'), sosAuctionSeconds: parsed('sosAuctionSeconds'), offerFloor: parsed('floor')!/100, offerCeil: parsed('ceil')!/100 });}}>Сохранить</button>
       </div>
     </div>

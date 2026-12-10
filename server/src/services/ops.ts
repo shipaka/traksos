@@ -3,7 +3,7 @@
 import type { Db } from '../db/index.ts';
 import type { AuthUser } from '../http/router.ts';
 import type { Notifier } from './notify.ts';
-import { bad, notFound } from '../http/router.ts';
+import { bad, notFound, conflict } from '../http/router.ts';
 
 const SERVICES = ['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu'] as const;
 const AUDIENCES = ['master','tow','service','all_workers'] as const;
@@ -83,7 +83,7 @@ export class OpsService {
           o.address, o.created_at, o.accepted_at, o.cancelled_at, o.cancel_reason,
           exists(select 1 from order_events ev where ev.order_id=o.id and ev.type='no_performer') as had_no_performer,
           extract(epoch from (coalesce(o.accepted_at,o.cancelled_at,$2::timestamptz)-o.created_at))/60.0 as elapsed_minutes,
-          r.state as review_state, r.note as review_note, r.reviewed_at
+          r.state as review_state, r.note as review_note, r.reviewed_at,r.reviewed_at::text as review_version
         from orders o left join order_ops_reviews r on r.order_id=o.id
         where o.created_at >= $1
           and (o.status='no_performer'
@@ -105,10 +105,14 @@ export class OpsService {
       unresolvedNoPerformer:{total:unresolvedPreview[0]?.total??0,items:unresolvedPreview.map(({total,...row})=>row)} };
   }
 
-  async review(actor: AuthUser, orderId: string, state: 'open' | 'investigating' | 'resolved', note: string) {
+  async review(actor: AuthUser, orderId: string, state: 'open' | 'investigating' | 'resolved', note: string, expectedVersion?:string|null) {
     const result = await this.db.tx(async q => {
-      const o = await q.one<{ id: string }>('select id from orders where id=$1', [orderId]);
+      const o = await q.one<{ id: string }>('select id from orders where id=$1 for update', [orderId]);
       if (!o) throw notFound('Заявка не найдена');
+      if(expectedVersion!==undefined){
+        const previous=await q.one<{version:string}>('select reviewed_at::text as version from order_ops_reviews where order_id=$1',[orderId]);
+        if((previous?.version??null)!==expectedVersion)throw conflict('stale_review','Разбор уже изменился. Перечитайте запись и проверьте актуальную версию');
+      }
       await q.query(`insert into order_ops_reviews(order_id,state,note,reviewed_by)
         values ($1,$2,$3,$4) on conflict (order_id) do update set
           state=excluded.state,note=excluded.note,reviewed_by=excluded.reviewed_by,reviewed_at=now()`,

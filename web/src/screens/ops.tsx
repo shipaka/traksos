@@ -91,7 +91,7 @@ function AdminOpsDashboard({userId}:{userId:string}) {
   const [filter,setFilter]=useState('all');
   const [onlyOpen,setOnlyOpen]=useState(false);
   const report = useOpsRead<any>(()=>get('/api/admin/demand?days='+days+'&wait='+wait),
-    'demand:'+userId+':'+days+':'+wait);
+    'demand:'+userId+':'+days+':'+wait,true);
   const sla = useOpsRead<any>(()=>get('/api/admin/order-sla?days='+days),
     'sla:'+userId+':'+days,true);
   const {busy,run}=useAction();
@@ -116,6 +116,7 @@ function AdminOpsDashboard({userId}:{userId:string}) {
         <button className="btn ghost small" onClick={()=>report.reload()}>Обновить данные</button>
       </div>
     </div>
+    {report.error&&d&&<p role="alert" className="banner warn">Последний доступный снимок: {report.error}. Изменения заблокированы до успешного чтения.</p>}
     {!d ? <Loading error={report.error}/> : <>
       <div className="tiles">
         <Metric name="Всего заявок" value={d.summary.total} hint={'За '+days+' дней'}/>
@@ -128,15 +129,16 @@ function AdminOpsDashboard({userId}:{userId:string}) {
       <div className="card stack">
         <b>Спрос по часам (Москва, МСК)</b>
         <span className="note">«Не нашёлся» — итоговый статус. «Ждёт сейчас» — активная заявка. Отмена до принятия показана отдельно; эти категории нельзя складывать без проверки.</span>
-        <div className="scroll-x">
+        {!Array.isArray(d.hourly)&&<p role="alert" className="note">Почасовые данные не получены. Нулевые значения не подтверждены.</p>}
+        {Array.isArray(d.hourly)&&<div className="scroll-x">
           <table><thead><tr><th>Час</th><th>Заявки</th><th>Никто не взял</th><th>Отмены до приёма</th><th>Ждут сейчас</th><th>Поздно взяли</th></tr></thead>
           <tbody>{Array.from({length:24},(_,h)=>{
-            const r=(d.hourly??[]).find((x:any)=>x.hour===h)??{};
+            const r=d.hourly.find((x:any)=>x.hour===h)??{};
             return <tr key={h}><td>{String(h).padStart(2,'0')}:00–{String((h+1)%24).padStart(2,'0')}:00</td>
-              <td>{r.total??0}</td><td>{r.unfilled??0}</td><td>{r.cancelled_before_acceptance??0}</td>
-              <td>{r.waiting_now??0}</td><td>{r.accepted_late??0}</td></tr>;
+              <td>{r.total??'—'}</td><td>{r.unfilled??'—'}</td><td>{r.cancelled_before_acceptance??'—'}</td>
+              <td>{r.waiting_now??'—'}</td><td>{r.accepted_late??'—'}</td></tr>;
           })}</tbody></table>
-        </div>
+        </div>}
       </div>
       <div className="card stack">
         <b>Где не хватает исполнителей</b>
@@ -196,8 +198,8 @@ function AdminOpsDashboard({userId}:{userId:string}) {
           <label className="row"><input type="checkbox" checked={onlyOpen} onChange={e=>setOnlyOpen(e.target.checked)}/> Только неразобранные</label>
         </div>
         {incidents.length===0 && <span className="note">За выбранный период случаев не найдено.</span>}
-        {incidents.map((o:any)=><IncidentRow key={o.id+':'+(o.reviewed_at??'')+':'+(o.review_state??'')} order={o} editable={admin}
-          onSave={async (state,note)=>{const x=await run(()=>put('/api/admin/demand/'+o.id+'/review',{state,note}),'Разбор сохранён');if(x)report.reload();}} busy={busy}/>)}
+        {incidents.map((o:any)=><IncidentRow key={o.id} order={o} editable={admin}
+          onSave={async (state,note,expectedVersion)=>{const x=await run(()=>put('/api/admin/demand/'+o.id+'/review',{state,note,expectedVersion}),'Разбор сохранён');const fresh=await report.reload();return {ack:!!x,row:fresh?.incidents?.find((i:any)=>i.id===o.id)??null};}} onRead={report.reload} busy={busy||report.loading||!!report.error}/>)}
       </div>
     </>}
   </div>;
@@ -254,9 +256,19 @@ function SlaIncidentRow({incident:i,onSaved,threshold,blocked}:{incident:any;onS
   </tr>;
 }
 
-function IncidentRow({order:o,editable,onSave,busy}:{order:any;editable:boolean;onSave:(state:'open'|'investigating'|'resolved',note:string)=>Promise<void>;busy:boolean}) {
+function IncidentRow({order:o,editable,onSave,onRead,busy}:{order:any;editable:boolean;onSave:(state:'open'|'investigating'|'resolved',note:string,expectedVersion:string|null)=>Promise<{ack:boolean;row:any}>;onRead:()=>Promise<any>;busy:boolean}) {
   const [state,setState]=useState<'open'|'investigating'|'resolved'>(o.review_state??'open');
   const [note,setNote]=useState(o.review_note??'');
+  const [base,setBase]=useState({version:o.review_version??null,state:o.review_state??'open',note:o.review_note??''});
+  const [uncertain,setUncertain]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const [message,setMessage]=useState('');
+  const version=o.review_version??null;
+  const dirty=state!==base.state||note!==base.note;
+  const conflict=version!==base.version;
+  const accept=(row:any)=>{setBase({version:row.review_version??null,state:row.review_state??'open',note:row.review_note??''});};
+  useEffect(()=>{if(!dirty&&!saving&&!uncertain&&conflict){accept(o);setState(o.review_state??'open');setNote(o.review_note??'');}},[version,dirty,saving,uncertain]);
+  const save=async()=>{if(busy||saving||uncertain||conflict||!dirty)return;setSaving(true);setMessage('');try{const result=await onSave(state,note,base.version);if(result.row&&result.row.review_state===state&&(result.row.review_note??'')===note){accept(result.row);setMessage(result.ack?'Разбор сохранён и перечитан.':'Сервер показывает запрошенное состояние; автор исходной операции не подтверждён.');}else{setUncertain(true);setMessage(result.ack?'Запись подтверждена, но актуальная версия не сверена.':'Исход записи неизвестен или версия изменилась. Сначала перечитайте разбор.');}}finally{setSaving(false);}};
   return <div className="card" style={{gap:7}}>
     <div className="between"><a href={'#/order/'+o.id}><b>№{o.number} · {SERVICES[o.service]?.name??o.service}{o.is_sos?' · SOS':''}</b></a>
       <span className={'pill '+(o.status==='no_performer'?'bad':'warn')}>{STATUS[o.status]?.name??o.status}</span></div>
@@ -264,11 +276,14 @@ function IncidentRow({order:o,editable,onSave,busy}:{order:any;editable:boolean;
     {o.had_no_performer && o.status!=='no_performer' && <span className="note">Ранее исполнитель не нашёлся; затем заявку запустили повторно. Это остаётся в аналитике.</span>}
     {o.cancel_reason&&<span className="note">Причина отмены: {o.cancel_reason}</span>}
     {editable ? <div className="stack" style={{gap:6}}>
-      <select className="field" value={state} onChange={e=>setState(e.target.value as any)}>
+      <select className="field" disabled={busy||saving||uncertain} value={state} onChange={e=>setState(e.target.value as any)}>
         <option value="open">Не разобрано</option><option value="investigating">В работе</option><option value="resolved">Разобрано</option>
       </select>
-      <input className="field" value={note} maxLength={1200} onChange={e=>setNote(e.target.value)} placeholder="Причина, решение и что улучшить"/>
-      <button className="btn ghost small" disabled={busy} onClick={()=>onSave(state,note)}>Сохранить разбор</button>
+      <input className="field" disabled={busy||saving||uncertain} value={note} maxLength={1200} onChange={e=>setNote(e.target.value)} placeholder="Причина, решение и что улучшить"/>
+      {message&&<p role="status" className="note">{message}</p>}
+      {conflict&&<p role="alert" className="note">Сервер: {o.review_state??'Не разобрано'} · {o.review_note??'Без пояснения'}. Ваш черновик сохранён отдельно.</p>}
+      {(conflict||uncertain)&&<div className="row"><button className="btn ghost small" disabled={busy||saving} onClick={()=>void onRead()}>Перечитать</button><button className="btn ghost small" disabled={busy||saving} onClick={()=>{if(confirm('Сверили актуальное решение? Сохранение черновика заменит существующий разбор.')){accept(o);setUncertain(false);setMessage('Актуальная версия принята как основа. Новая запись потребует сохранения.');}}}>Принять версию как основу</button></div>}
+      <button className="btn ghost small" disabled={busy||saving||uncertain||conflict||!dirty} onClick={()=>void save()}>Сохранить разбор</button>
     </div>:<span className="note">Разбор: {o.review_state??'не начат'} · {o.review_note??''}</span>}
   </div>;
 }
