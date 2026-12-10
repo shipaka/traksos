@@ -236,20 +236,38 @@ function money(k:string){
 }
 function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
   const [after,setAfter]=useState<string|null>(null);
+  const [page,setPage]=useState(1);
+  const [number,setNumber]=useState('');
+  const [documentStatus,setDocumentStatus]=useState('');
+  const [bank,setBank]=useState('');
+  const [applied,setApplied]=useState({number:'',document:'',bank:''});
+  const pageRef=useRef<HTMLHeadingElement>(null);
+  const focusPage=useRef(false);
   const p=endpoint(context.organizationId);
-  const read=useStaffRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
-  return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3>
+  const params=new URLSearchParams();
+  if(after)params.set('after',after);
+  for(const [k,v] of Object.entries(applied))if(v)params.set(k,v);
+  const query=params.toString();
+  const read=useStaffRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(query?'?'+query:'')),context.membershipId+':'+query);
+  useEffect(()=>{if(read.data&&focusPage.current){focusPage.current=false;pageRef.current?.focus();}},[read.data]);
+  return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3 ref={pageRef} tabIndex={-1}>Реестр счетов · страница {page}</h3>
+    <form className="stack" onSubmit={e=>{e.preventDefault();focusPage.current=true;setAfter(null);setPage(1);setApplied({number:number.trim(),document:documentStatus,bank});}}>
+      <label>Точный номер счёта<input className="field" value={number} maxLength={100} onChange={e=>setNumber(e.target.value)}/></label>
+      <label>Статус документа<select className="field" value={documentStatus} onChange={e=>setDocumentStatus(e.target.value)}><option value="">Все</option>{Object.entries(documentLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
+      <label>Статус оплаты<select className="field" value={bank} onChange={e=>setBank(e.target.value)}><option value="">Все</option><option value="unknown">Нет данных банка</option>{Object.entries(bankLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
+      <button className="btn small" type="submit">Найти счета</button>
+    </form>
     <p className="note">Только документы, явно привязанные к этой компании. Статус документа и статус оплаты показываются отдельно. Редактирование и движение денег недоступны.</p>
     {read.loading?<p role="status">Загружаем счета…</p>:read.error?<StaffReadError error={read.error} reload={read.reload}/>:
-      read.data&&<>{!read.data.invoices.length&&<p className="empty">Нет счетов с подтверждённой привязкой к этому автопарку.</p>}
+      read.data&&<>{!read.data.invoices.length&&<p className="empty">Нет разрешённых счетов по выбранным условиям.</p>}
         {read.data.invoices.map(i=><article className="card stack" key={i.id}>
           <div className="row"><b>Счёт № {i.invoiceNumber}</b><b>{money(i.amountKopecks)}</b></div>
           <span>{documentLabels[i.documentStatus]??'Статус недоступен'} · {staffDate(i.issuedAt)}</span>
           <span>{i.bankStatus?bankLabels[i.bankStatus]??'Нет данных банка':'Нет данных банка об оплате'}</span>
         </article>)}
-        {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
+        {read.data.nextCursor&&<button className="btn ghost" onClick={()=>{focusPage.current=true;setAfter(read.data!.nextCursor);setPage(p=>p+1);}}>Следующая страница</button>}
       </>}
-    {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
+    {after&&<button className="btn ghost" onClick={()=>{focusPage.current=true;setAfter(null);setPage(1);}}>К первой странице</button>}
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }
