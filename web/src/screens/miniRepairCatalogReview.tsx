@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api,getSessionEpoch } from '../api.ts';
+import { api,ApiError,getSessionEpoch } from '../api.ts';
 
 type Counts={total:number;repair:number;missing:number;measurements:number;wiring:number;reviewed:number};
 type Repair={scope:string;location:string;checks:string[];measurements:string[];wiring:string|null;originalPageReviewed:boolean;materials:{title:string;url:string}[]};
@@ -30,7 +30,7 @@ function MiniRepairCatalogSession(){
       if(!r||r.publication!=='research_only'||(r.available!==true&&r.available!==false))throw Error('response');
       if(r.available&&(!Array.isArray(r.records)||!Array.isArray(r.families)||!Array.isArray(r.formats)||!r.counts||r.page!==query.page||!Number.isSafeInteger(r.total)||typeof r.hasMore!=='boolean'))throw Error('response');
       if(active&&getSessionEpoch()===epoch){setData(r);setConfirmed(query);}
-    }).catch(()=>{if(active&&getSessionEpoch()===epoch)setError('Не удалось загрузить исследовательскую базу.');})
+    }).catch(err=>{if(active&&getSessionEpoch()===epoch){if(err instanceof ApiError&&(err.status===401||err.status===403)){setData(null);setConfirmed(null);}setError('Не удалось загрузить исследовательскую базу.');}})
       .finally(()=>{if(active&&getSessionEpoch()===epoch)setBusy(false);});
     return()=>{active=false;};
   },[query]);
