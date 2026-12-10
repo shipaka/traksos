@@ -71,6 +71,11 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const [state,setState]=useState<'loading'|'ready'|'error'>('loading');
   // Expose an explicit retry after a transient API failure; no fake pins.
   const [retryCount,setRetryCount]=useState(0);
+  const [partialFeed,setPartialFeed]=useState(false);
+  const [clusterMoved,setClusterMoved]=useState(false);
+  const refreshFeed=useRef<(()=>void)|null>(null);
+  const partialRetry=useRef<HTMLButtonElement|null>(null);
+  const restoreAfterPartial=useRef(false);
   const [selected,setSelected]=useState<PartnerPoint|null>(null);
   const [partnerListOpen,setPartnerListOpen]=useState(false);
   const [partnerQuery,setPartnerQuery]=useState(resume?.query??'');
@@ -97,6 +102,29 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const modal=useRef<HTMLElement|null>(null);
   const surface=useRef<HTMLDivElement|null>(null);
   const closeRef=useRef<HTMLButtonElement|null>(null);
+  useLayoutEffect(()=>{
+    if(!partialFeed&&restoreAfterPartial.current){
+      restoreAfterPartial.current=false;
+      (partnerListTrigger.current??closeRef.current)?.focus();
+    }
+  },[partialFeed]);
+  useLayoutEffect(()=>{
+    if(!expandedCluster)return;
+    const members=expandedCluster.members.map(p=>points.find(next=>next.id===p.id));
+    const removed=members.some(p=>!p);
+    const moved=members.some((p,i)=>p&&(p.lat!==expandedCluster.members[i].lat||p.lng!==expandedCluster.members[i].lng));
+    if(removed||moved){
+      const hadClusterFocus=!!document.activeElement?.closest('[aria-label="Выбрать СТО из группы"]');
+      if(moved)setClusterMoved(true);
+      setExpandedCluster(null);
+      if(hadClusterFocus)requestAnimationFrame(()=>{(partnerListTrigger.current??closeRef.current)?.focus();});
+      return;
+    }
+    const fresh=clusterPoints(points,view,size.width,size.height).find(g=>g.key===expandedCluster.key);
+    const safe=fresh?.members??members.filter((p):p is PartnerPoint=>!!p);
+    if(safe.length!==expandedCluster.members.length||!safe.every((p,i)=>samePartner(p,expandedCluster.members[i])))
+      setExpandedCluster({...expandedCluster,members:safe});
+  },[points,expandedCluster,view,size]);
   useLayoutEffect(()=>{
     if(partnerListOpen && (state!=='ready'||points.length===0)){
       setPartnerListOpen(false);
@@ -190,10 +218,14 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           if(data?.source!=='verified_stationary_opt_in' || !Array.isArray(data?.points))
             throw Error('public map contract mismatch');
           const safe:PartnerPoint[]=data.points.filter((p:any)=>
-            p.kind==='service'&&typeof p.name==='string'&&
-            typeof p.id==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
+            p&&p.kind==='service'&&typeof p.name==='string'&&p.name.trim()!==''&&
+            typeof p.id==='string'&&p.id.trim()!==''&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
             Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0));
           if(controller.signal.aborted)return;
+          const incomplete=safe.length!==data.points.length;
+          if(!incomplete&&partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
+          setPartialFeed(incomplete);
+          if(incomplete&&safe.length===0){throw Error('No valid points in a non-empty feed');}
           setPoints(safe);
           const intent=resumePending.current;
           if(intent){
@@ -218,33 +250,26 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             }
             return samePartner(old,fresh)?old:fresh;
           });
-          setExpandedCluster(old=>{
-            if(!old)return null;
-            const members=old.members.map(p=>safe.find(next=>next.id===p.id))
-              .filter((p):p is PartnerPoint=>!!p);
-            if(members.length!==old.members.length){
-              revokedPanelFocus.current=true; // one or more partners revoked consent
-              return null;
-            }
-            return members.every((p,i)=>samePartner(p,old.members[i])) ? old : {...old,members};
-          });
           setState('ready');
         }).catch(()=>{
           if(controller.signal.aborted)return;
           if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
           selectedFromList.current=null;
           setState('error');
+          setPartialFeed(false);
           setPoints([]);
           setSelected(null);
           setExpandedCluster(null);
         });
     };
+    refreshFeed.current=refresh;
     refresh();
     const onReturn=()=>{if(!document.hidden)refresh();};
     window.addEventListener('focus',onReturn);
     document.addEventListener('visibilitychange',onReturn);
     const interval=window.setInterval(()=>{if(!document.hidden)refresh();},60_000);
     return ()=>{
+      refreshFeed.current=null;
       window.clearInterval(interval);
       window.removeEventListener('focus',onReturn);
       document.removeEventListener('visibilitychange',onReturn);
@@ -402,6 +427,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           onClick={event=>{
             selectedFromList.current=null;
             setPartnerListOpen(false);
+            setClusterMoved(false);
             if(cluster.members.length>1){
               if(mustExpandCluster(cluster.members,view.zoom,MAX_ZOOM)){
                 clusterTrigger.current=event.currentTarget;
@@ -455,6 +481,11 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.
         </div>}
         <div className="tr-network-attribution">
+          {clusterMoved&&state==='ready'&&<span className="tr-network-tile-status" role="status">Расположение партнёров изменилось. Актуальные точки доступны на карте и в списке СТО.</span>}
+          {partialFeed&&state==='ready'&&<div className="tr-network-feed-partial">
+            <span role="status">Данные сети получены частично. Показаны только корректные точки.</span>
+            <button ref={partialRetry} type="button" onClick={()=>refreshFeed.current?.()}>Повторить загрузку точек</button>
+          </div>}
           {state==='ready'&&tileFailure!=='none'&&
             <div className="tr-network-tile-status" role="status">
               {tileFailure==='unavailable'?'Подложка карты не загрузилась.':'Часть подложки карты не загрузилась.'}
