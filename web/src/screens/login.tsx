@@ -601,12 +601,14 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
         <div className="public-hero-copy">
           <span className="public-eyebrow">{HERO_SLIDES[heroSlide].eyebrow}</span>
-          <h1 id="public-main-title" key={'title-'+heroSlide}>
-            {heroSlide === 0 ? <><em>Trak<b>SOS</b></em> —<br/>помощь в пути</>
-            : heroSlide === 1 ? <>Эвакуация грузовиков<br/>и помощь в пути<br/>с <em>Trak<b>SOS</b></em></>
-            : <>Ремонт и запись в СТО<br/>для грузового транспорта<br/>с <em>Trak<b>SOS</b></em></>}
+          <h1 className="public-hero-measured" id="public-main-title">
+            {[<><em>Trak<b>SOS</b></em> —<br/>помощь в пути</>,
+              <>Эвакуация грузовиков<br/>и помощь в пути<br/>с <em>Trak<b>SOS</b></em></>,
+              <>Ремонт и запись в СТО<br/>для грузового транспорта<br/>с <em>Trak<b>SOS</b></em></>].map((title,index)=>
+              <span key={HERO_SLIDES[index].id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{title}</span>)}
           </h1>
-          <p key={'description-'+heroSlide}>{HERO_SLIDES[heroSlide].description}</p>
+          <p className="public-hero-measured">{HERO_SLIDES.map((slide,index)=>
+            <span key={slide.id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{slide.description}</span>)}</p>
           <div className="public-track-benefits" aria-label="Преимущества TrakSOS">
             <span><i aria-hidden="true">ϟ</i>Быстрое обращение</span>
             <span><i aria-hidden="true">✓</i>Проверка исполнителей</span>
@@ -621,9 +623,10 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             <a className="public-button public-button-outline" href="#/login">Войти в TrakSOS</a>
           </div>
 
-          <div className="public-hero-caption" key={'caption-'+heroSlide}>{HERO_SLIDES[heroSlide].caption}</div>
+          <div className="public-hero-caption public-hero-measured">{HERO_SLIDES.map((slide,index)=>
+            <span key={slide.id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{slide.caption}</span>)}</div>
         </div>
-        <div key={'slide-art-'+HERO_SLIDES[heroSlide].id} className={'public-hero-visual public-hero-slide-' + HERO_SLIDES[heroSlide].id} aria-hidden="true">
+        <div className={'public-hero-visual public-hero-slide-' + HERO_SLIDES[heroSlide].id} aria-hidden="true">
           <img className="public-hero-mobile-photo" src="/tracksos-approved-hero-owner-20261119-retouched.webp" alt="" loading="eager" decoding="async" />
         </div>
         <div className="public-hero-carousel" role="group" aria-label="Фотографии TrakSOS">
