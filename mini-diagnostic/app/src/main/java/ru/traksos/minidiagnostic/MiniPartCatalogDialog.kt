@@ -31,7 +31,7 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
                     MiniTileScene("PARTS",Modifier.size(64.dp))
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         Text(kind.title,fontWeight=FontWeight.Bold)
-                        Text(scoped.size.toString()+" справочных номеров",style=MaterialTheme.typography.labelMedium)
+                        Text(scoped.size.toString()+" "+miniPartCountLabel(scoped.size),style=MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -121,4 +121,11 @@ fun PartReferenceContent(row:EcuPartReference) {
             Text(a.source,style=MaterialTheme.typography.bodySmall)
         }
     }
+}
+
+internal fun miniPartCountLabel(count:Int):String=when {
+    count%100 in 11..14 -> "справочных номеров"
+    count%10 == 1 -> "справочный номер"
+    count%10 in 2..4 -> "справочных номера"
+    else -> "справочных номеров"
 }
