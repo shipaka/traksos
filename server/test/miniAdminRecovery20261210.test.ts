@@ -30,12 +30,12 @@ test('subscription readback distinguishes no subscription, revoked and exact exp
  const expiry=Date.now()+86400000;
  row={account_id:'test',expires_at:new Date(expiry),revoked_at:null,key_hash:'hidden'};
  const active=await read();
- assert.ok(isAdminMiniSub(active));assert.equal(active.revokedAt,null);
+ assert.ok(active&&isAdminMiniSub(active));assert.equal(active.revokedAt,null);
  assert.equal(subOperationConfirmed(active,{kind:'grant',expiresAt:expiry}),true);
  assert.equal(subOperationConfirmed(active,{kind:'grant',expiresAt:expiry+1}),false);
  row={...row,revoked_at:new Date(expiry-86400000),key_hash:null};
  const revoked=await read();
- assert.ok(isAdminMiniSub(revoked));assert.equal(subOperationConfirmed(revoked,{kind:'revoke'}),true);
+ assert.ok(revoked&&isAdminMiniSub(revoked));assert.equal(subOperationConfirmed(revoked,{kind:'revoke'}),true);
  assert.equal(subOperationConfirmed(null,{kind:'revoke'}),false);
  assert.equal('key_hash' in revoked,false);
 });
