@@ -22,6 +22,13 @@ import androidx.compose.ui.unit.dp
 internal enum class MiniBluetoothHealth {
     UNKNOWN, READY, OFF, PERMISSION_REQUIRED, UNSUPPORTED, PAIRING_LOST
 }
+internal fun miniPairedSearchLabel(health:MiniBluetoothHealth,allowed:Boolean,completed:Boolean,hasDevices:Boolean):String = when {
+    !allowed || health==MiniBluetoothHealth.PERMISSION_REQUIRED -> "Поиск ещё не выполнялся: нужно разрешение Bluetooth"
+    health!=MiniBluetoothHealth.READY -> "Поиск недоступен: проверьте Bluetooth"
+    !completed -> "Поиск не подтверждён: проверьте сопряжённые устройства"
+    hasDevices -> "Выберите диагностический адаптер"
+    else -> "Адаптер не найден среди сопряжённых устройств"
+}
 internal enum class MiniConnectionTone { NEUTRAL, WORKING, OPEN, ERROR }
 internal data class MiniConnectionUi(
     val adapter:String,val link:String,val ecu:String,val hint:String,

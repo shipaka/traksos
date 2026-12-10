@@ -46,6 +46,8 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
     try{
       const result=await get<NoticePage>(endpoint+(before===null?'':'?before='+before));
       if(!alive.current||request!==revision.current)return;
+      if(!result||!Array.isArray(result.items)||!Number.isSafeInteger(result.unread)||result.unread<0||result.items.some(n=>!n||!Number.isSafeInteger(n.id)||typeof n.body!=='string'||typeof n.kind!=='string'||typeof n.created_at!=='string'||(n.title!=null&&typeof n.title!=='string')))
+        throw new Error('Сервер вернул некорректный список уведомлений.');
       setData(result);
     }catch(e){
       if(!alive.current||request!==revision.current)return;
@@ -158,9 +160,9 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
         aria-label={'Уведомление: '+(n.title??'TrakSOS')+'. '+(n.read_at?'Прочитано':'Не прочитано')}
         disabled={busy} style={{width:'100%',background:n.read_at?'transparent':'var(--accent-soft)',border:0,textAlign:'left',color:'inherit'}}
         onClick={()=>void open(n)}>
-        <div className="stack" style={{gap:2}}>
+        <div className="stack" style={{gap:2,minWidth:0,maxWidth:'100%',overflowWrap:'anywhere'}}>
           <b style={{fontSize:14}}>{n.title??'TrakSOS'}</b>
-          <span style={{fontSize:14}}>{n.body}</span>
+          <span style={{fontSize:14,overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>{n.body}</span>
           <span className="note">{fmtTime(n.created_at)}</span>
         </div>
       </button>)}

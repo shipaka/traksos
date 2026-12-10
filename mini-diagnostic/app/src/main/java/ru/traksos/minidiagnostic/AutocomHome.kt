@@ -451,6 +451,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val adapterKind=benchState.adapter
     var ownBenchOpen by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf(emptyList<BluetoothDevice>()) }
+    var pairedSearchCompleted by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(initialLink.device.takeIf{ownerActive}) }
     var manualSelection by rememberSaveable { mutableStateOf(false) }
     var manualPicker by remember { mutableStateOf(false) }
@@ -574,6 +575,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         benchState=benchState.select(benchState.adapter)
         selected = null
         devices = emptyList()
+        pairedSearchCompleted=false
         if (!allowed()) { status = "Разрешите доступ к ближайшим устройствам"; return }
         if (!probe.supported()) { status = "Bluetooth Classic недоступен на этом телефоне"; return }
         if (!runCatching { probe.enabled() }.getOrDefault(false)) {
@@ -581,6 +583,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         val found = runCatching { probe.paired() }
         devices = found.getOrDefault(emptyList())
+        pairedSearchCompleted=found.isSuccess
         selected = if(manualSelection) MiniWorkspacePreferences.manualDeviceIndex(savedAddress,
             devices.map{runCatching{it.address}.getOrNull()})?.let{devices[it]}
             else CdpAdapterDiscovery.automaticIndex(devices.map{runCatching{it.name}.getOrNull()})?.let{devices[it]}
@@ -594,7 +597,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (benchState.adapter == MiniAdapterKind.AUTOCOM) {
-            if (allowed()) refresh() else { devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
+            if (allowed()) refresh() else { devices = emptyList(); selected = null; pairedSearchCompleted=false; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
         }
     }
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -801,7 +804,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 OutlinedButton(onClick={
                     adapterPicker=false
                     if(adapterKind!=option){
-                        MiniSppSessionOwner.stop(context,"ADAPTER_CHANGED");probe.stop("ADAPTER_CHANGED");journalRevision++;reconnect=MiniReconnectPolicy();sppOpened=false;selected=null;devices=emptyList()
+                        MiniSppSessionOwner.stop(context,"ADAPTER_CHANGED");probe.stop("ADAPTER_CHANGED");journalRevision++;reconnect=MiniReconnectPolicy();sppOpened=false;selected=null;devices=emptyList();pairedSearchCompleted=false
                         manualSelection=false;savedAddress=null;manualPicker=false;status="Соединение не проверено"
                         ownBenchOpen=false;benchOpen=false;listenConfirm=false;metadataConfirm=false;identityConfirm=false;j1939BenchConfirm=false;j1939PilotConfirm=false
                         savedAdapter=option;benchState=benchState.select(option)
@@ -1048,9 +1051,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }else{
                     val name=selected?.let{runCatching{it.name}.getOrNull()}
                     Text(if(selected!=null)name?.take(100)?.ifBlank{"Выбранный адаптер"}?:"Выбранный адаптер"
-                        else if(bluetoothHealth==MiniBluetoothHealth.READY && devices.isNotEmpty())
-                            "Выберите диагностический адаптер"
-                        else "Адаптер не найден",style=MaterialTheme.typography.titleMedium)
+                        else miniPairedSearchLabel(bluetoothHealth,allowed(),pairedSearchCompleted,devices.isNotEmpty()),style=MaterialTheme.typography.titleMedium)
                     Text(if(manualSelection)"Ручной выбор" else "Автоматический выбор Autocom / CDP+",style=MaterialTheme.typography.bodySmall)
                     if(busy){
                         MiniProbeActivity(sppOpened)
@@ -1155,7 +1156,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniSettingsAction("Личный кабинет",
             if(founderActive)"Доступ владельца · личная история отдельно" else if(accountLinked)"Кабинет подключён" else "Вход по ключу подписки",
             settingsEnabled){miniAccountOpen=true}
-        MiniSettingsAction("Журнал и отчёты","История, сохранение и отправка",settingsEnabled){tab=MiniMobileTab.HISTORY}
+        MiniSettingsHeading("Диагностика и история")
+        MiniSettingsAction("Локальный журнал и история","Просмотр и сохранение доступны офлайн. Для передачи отчётов нужен подключённый кабинет и интернет.",settingsEnabled){tab=MiniMobileTab.HISTORY}
         MiniSettingsHeading("Подключение")
         MiniSettingsAction("Адаптер и Bluetooth",connectionUi.clientView().link,settingsEnabled){
             tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER

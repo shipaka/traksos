@@ -103,7 +103,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     .flatMap(d=>d.models))].sort();
   useEffect(()=>{
     if(!modelFocus)return;
-    const field=document.getElementById('techbase-model-context') as HTMLInputElement|null;
+    const field=document.getElementById('techbase-model-input') as HTMLInputElement|null;
     if(field?.disabled)document.getElementById('techbase-garage-context')?.focus();
     else field?.focus();
   },[modelFocus]);
@@ -192,7 +192,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           <datalist id="techbase-makes">{makes.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
         <label className="stack"><b>Модель</b>
-          <input className="field" list="techbase-models" value={selectedModel} disabled={!!chosen}
+          <input id="techbase-model-input" className="field" list="techbase-models" value={selectedModel} disabled={!!chosen}
             placeholder="Модель или поколение" onChange={e=>{setModel(e.target.value);setSystem('');}} />
           <datalist id="techbase-models">{models.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
@@ -231,7 +231,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
       {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
-      {groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
+      {groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||!!query.trim()||undefined}>
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>
@@ -240,7 +240,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
         <p className="techbase-warning">{d.warning}</p>
-        <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer">{sourceAction(d)} ↗</a></div>
+        <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>
       </article>)}
         </div>
       </details>)}

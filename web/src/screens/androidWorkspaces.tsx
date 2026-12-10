@@ -1,5 +1,5 @@
 /* Android workspaces approved 19.11.2026. Only real API-backed values. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
 import { get, post, rub } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
@@ -176,6 +176,7 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
       <span className="and19-role-caption"><NavGlyph glyph="◉" />{isDriver ? 'Водитель автопарка' : 'Клиент · Владелец автопарка'}</span>
       <span className="and19-role-chevron" aria-hidden="true">⌄</span>
     </a>
+    {notificationConfirmed&&<p role="status">Разрешение на уведомления подтверждено устройством. Доставка отдельных уведомлений не проверена.</p>}
     <div className="and19-cover"><h1>Рабочий стол</h1></div>
     {loading ? <MobileLoading label="Проверяем активные заявки" /> : error && !current
       ? <section className="and19-panel" role="alert"><strong>Не удалось обновить заявки</strong><p>{error}</p><button className="and19-action" onClick={retry}>Повторить</button></section>
@@ -279,6 +280,10 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
   reloadJobs?: () => void; todayCount?: number; pendingReview?: number; reviewOnly?:boolean; accountRating?:OwnRating|null;
 }) {
   const tow = performer.kind === 'tow';
+  const vacation=performer.extras?.vacation===true,paused=performer.paused===true;
+  const receiving=online&&!vacation&&!paused;
+  const notificationSettingsOpened=useRef(false),availabilityHeading=useRef<HTMLSpanElement>(null);
+  const [notificationConfirmed,setNotificationConfirmed]=useState(false);
   const [notificationStatus,setNotificationStatus]=useState(()=>native.isApp?native.notificationStatus():'unknown');
   useEffect(()=>{
     if(!native.isApp||reviewOnly)return;
@@ -294,6 +299,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
       document.removeEventListener('visibilitychange',refresh);
     };
   },[online,reviewOnly]);
+  useEffect(()=>{if(notificationStatus==='enabled'&&notificationSettingsOpened.current){notificationSettingsOpened.current=false;setNotificationConfirmed(true);availabilityHeading.current?.focus();}else if(notificationStatus!=='enabled')setNotificationConfirmed(false);},[notificationStatus]);
   const current=active[0];
   const { busy: stageBusy, run: runStage } = useAction();
   const stepForStatus: Record<string, {action:'depart'|'arrive'|'start_work';label:string}> = {
@@ -311,7 +317,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
   };
   return <div className="and19-workspace and19-performer" aria-label="Android рабочий стол исполнителя">
     <div className="and19-role and19-line">
-      <span className="and19-role-caption"><NavGlyph glyph="⚙" />{tow ? 'Эвакуаторщик' : 'Выездной мастер'}</span>
+      <span ref={availabilityHeading} tabIndex={-1} className="and19-role-caption"><NavGlyph glyph="⚙" />{tow ? 'Эвакуаторщик' : 'Выездной мастер'}</span>
       {reviewOnly ? <div className="stack performer-mobile-availability" aria-label="Доступность исполнителя">
         <button className="opt" type="button" aria-expanded={false}>
           <b><span className="dot on" aria-hidden="true"/> Статус · На линии</b>
@@ -320,10 +326,10 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <a className="note" href="#/work/me/schedule">Настройки графика →</a>
       </div> : <PcPerformerAvailability mobile onChanged={reloadAuctions}/>}
     </div>
-    {native.isApp&&!reviewOnly&&online&&notificationStatus!=='enabled'&&<section className="and19-panel" role="status">
+    {native.isApp&&!reviewOnly&&notificationStatus!=='enabled'&&<section className="and19-panel" role="status">
       <strong>Уведомления о заявках</strong>
       <p>{notificationStatus==='permission'?'Не выдано разрешение на уведомления.':notificationStatus==='disabled'?'Уведомления приложения отключены.':notificationStatus==='channel'?'Канал входящих вызовов отключён.':'Не удалось проверить разрешения уведомлений.'} Проверьте системные настройки, иначе можно пропустить заявку.</p>
-      <button type="button" className="btn secondary" onClick={()=>native.openNotificationSettings()}>Настройки уведомлений</button>
+      <button type="button" className="btn secondary" onClick={()=>{notificationSettingsOpened.current=true;native.openNotificationSettings();}}>Настройки уведомлений</button>
     </section>}
     <div className="and19-cover"><h1>Рабочий стол</h1></div>
     {active.length ? <section className="and19-panel and19-main-order">
@@ -346,6 +352,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <OrderFacts order={current} />
         <MobileTimeline order={current}/>
       </div>
+      {current.status==='awaiting_confirmation'&&<p role="status">Ожидается подтверждение клиента. Новый этап от мастера сейчас не требуется.</p>}
       <div className="and19-stage-actions">
         {nextStep ? <button type="button" className="and19-stage-primary"
           disabled={stageBusy||busy} onClick={()=>{void confirmStep()}}>
@@ -353,7 +360,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
           {nextStep.label}
         </button> : <a className="and19-stage-primary"
           href={'#/order/'+current.id+'/finance'}>
-          {current.status==='working'?'Оформить результат':'Проверить заявку'}
+          {current.status==='working'?'Оформить результат':current.status==='awaiting_confirmation'?'Посмотреть, что ждёт подтверждения':'Проверить заявку'}
         </a>}
         {current.status==='working'
           ? <a href={'#/order/'+current.id+'/finance'} className="and19-stage-complete">
@@ -366,9 +373,9 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
       {active.length>1 && <a className="and19-row-link" href="#/work/jobs">
         Другие активные заявки: {active.length-1} ›</a>}
     </section> : <section className="and19-panel and19-empty">
-      <strong>{online ? 'Ожидаем подходящую заявку' : 'Вы не на линии'}</strong>
+      <strong>{vacation?'Вы в отпуске':paused?'Приём заявок на паузе':receiving?'Ожидаем подходящую заявку':'Вы не на линии'}</strong>
       <ApprovedEmptyScene kind="shift" />
-      <p>{online ? 'При доступных уведомлениях приложение может сообщить о новой заявке, даже когда оно не открыто.' : 'Включите статус «На линии», чтобы получать заявки. При необходимости настройте график.'}</p>
+      <p>{vacation?'Новые заявки не приходят до выхода из отпуска. Откройте настройки доступности выше.':paused?'Приём новых заявок приостановлен. Проверьте настройки доступности и графика.':receiving?'При доступных уведомлениях приложение может сообщить о новой заявке, даже когда оно не открыто.':'Включите статус «На линии», чтобы получать заявки. При необходимости настройте график.'}</p>
       <a href="#/work/filter" className="and19-link">Настройки заявок ›</a>
     </section>}
     <div className="and19-metrics">

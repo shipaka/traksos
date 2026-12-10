@@ -130,8 +130,10 @@ export function OfferPage({ audience }: { audience: string }) {
 function OfferPageEdition({audience}:{audience:string}) {
   const [o, setO] = useState<any>(undefined);
   const title = documentTitles.get(audience) ?? 'Документ';
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<'content'|'network'|false>(false);
+  const headingRef=useRef<HTMLHeadingElement>(null);
   const [retry, setRetry] = useState(0);
+  useEffect(()=>{if(retry>0&&o&&!loadError)headingRef.current?.focus();},[o,loadError,retry]);
 
   useEffect(() => {
     let active = true;
@@ -143,26 +145,32 @@ function OfferPageEdition({audience}:{audience:string}) {
         // This endpoint intentionally returns JSON null for unpublished documents.
         if(value===null){setO(null);return;}
         if(!value||value.audience!==audience||typeof value.version!=='string'||!value.version.trim()||typeof value.body!=='string'||!value.body.trim()||!Number.isFinite(Date.parse(value.effective_at))) {
-          setLoadError(true);return;
+          setLoadError('content');return;
         }
         setO(value);
       })
       .catch(error => {
         if (!active) return;
         if (error instanceof ApiError && error.status === 404) setO(null);
-        else setLoadError(true);
+        else setLoadError('network');
       });
     return () => { active = false; };
   }, [audience, retry]);
 
   return (
     <main className="public-offer-page">
+      <style>{`@media print {
+        body:has(.public-offer-document) *:not(:has(.public-offer-document)):not(.public-offer-document):not(.public-offer-document *) {display:none!important}
+        body:has(.public-offer-document),body:has(.public-offer-document) *:has(.public-offer-document),.public-offer-document {position:static!important;display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;box-shadow:none!important;border:0!important;background:white!important;color:black!important}
+        .public-offer-document *{color:black!important;background:transparent!important;overflow-wrap:anywhere!important}
+        .public-offer-document [role=status]{display:none!important}
+      }`}</style>
       <a href="#/" className="guest-explore-back">← На главную</a>
       {loadError ? (
         <section className="offer-unpublished" role="alert">
           <h1>{title}</h1>
           <p>Не удалось загрузить документ</p>
-          <p>Сервер не ответил или произошла ошибка соединения. Это не означает, что документ не опубликован.</p>
+          <p>{loadError==='content'?'Сервер ответил, но не предоставил корректную редакцию.':'Не удалось получить ответ сервера.'} Это не означает, что документ не опубликован.</p>
           <button type="button" className="btn" onClick={() => setRetry(value => value + 1)}>Попробовать снова</button>
         </section>
       ) : o === undefined ? (
@@ -176,7 +184,9 @@ function OfferPageEdition({audience}:{audience:string}) {
         </section>
       ) : (
         <>
-          <div className="card offer-text">
+          <div className="card offer-text public-offer-document">
+            <h1 ref={headingRef} tabIndex={-1}>{title}</h1>
+            {retry>0&&<p role="status">Документ загружен.</p>}
             <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleDateString('ru-RU')}</span>
             <Markdown text={o.body ?? ''} />
           </div>

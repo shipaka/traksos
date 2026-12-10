@@ -803,6 +803,14 @@ class WebBridge(private val activity: MainActivity) {
     fun setAppLockEnabled(value: Boolean): Boolean = activity.setAppLockEnabled(value)
 
     @JavascriptInterface
+    fun openSecuritySettings() {
+        activity.runOnUiThread {
+            try { activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+            catch (_: Exception) { android.widget.Toast.makeText(activity, "Откройте настройки безопасности телефона вручную", android.widget.Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    @JavascriptInterface
     fun notificationStatus(): String = activity.notificationStatus()
 
     @JavascriptInterface

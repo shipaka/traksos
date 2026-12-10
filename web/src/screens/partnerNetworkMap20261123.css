@@ -187,3 +187,6 @@
 .tr-network-tiles img[data-failed="true"]{visibility:hidden}
 
 .tr-network-partner a{flex-shrink:0;min-height:32px;display:flex;align-items:center}
+
+/* Keep the narrow directory clear of the zoom controls. */
+@media(max-width:380px){.tr-network-partner-list{left:auto;right:8px;transform:translateY(-50%);width:calc(100% - 88px);padding:8px}.tr-network-cluster-head b{overflow-wrap:anywhere}}

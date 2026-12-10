@@ -421,11 +421,11 @@ function App() {
     return <AndroidDesignReview role={route[1]} />;
 
   // Ссылка-приглашение: запоминаем код, вход — как обычно
-  if (route[0] === 'r' && route[1]) { try { localStorage.setItem('traksos.ref', route[1].toUpperCase()); } catch { /* */ } }
+  if (route[0] === 'r' && route[1]) { try { const code=route[1].toUpperCase(); if(code.length<=32&&code.trim())localStorage.setItem('traksos.ref',code);else localStorage.removeItem('traksos.ref'); } catch { /* */ } }
   if (!me) {
     return (
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
-        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
+        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>{route[1]&&route[1].toUpperCase().length<=32&&route[1].trim()?'Получена ссылка-приглашение. Баллы возможны только после проверки приглашения и подтверждённого начисления.':'Некорректная ссылка-приглашение. Вы можете зарегистрироваться без неё.'}</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
       </MeCtx.Provider>
     );
   }
@@ -1041,6 +1041,7 @@ function NetworkStatus() {
 /** Подвал: реквизиты площадки (их заполняет админ в «Настройках»), ссылки на документы; плашка про cookie — один раз */
 function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
   const [l, setL] = useState<any>(null);
+  const [legalError,setLegalError]=useState(false),[legalRetry,setLegalRetry]=useState(0);
   const [cookieOk, setCookieOk] = useState(() => { try { return localStorage.getItem('traksos.cookie') === '1'; } catch { return true; } });
   useEffect(() => {
     // A one-time rejected promise previously cached an empty legal footer for
@@ -1051,8 +1052,8 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
     const refresh = () => {
       const request = ++lastRequest;
       void get('/api/legal').then(data => {
-        if (active && request === lastRequest && data) setL(data);
-      }).catch(() => { /* Keep verified details; retry on reconnect/visibility. */ });
+        if (active && request === lastRequest) { if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid_legal');setL(data);setLegalError(false); }
+      }).catch(() => { if(active&&request===lastRequest)setLegalError(true); /* Keep verified details; retry on reconnect/visibility. */ });
     };
     const visible = () => { if (!document.hidden) refresh(); };
     refresh();
@@ -1063,14 +1064,18 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
       window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, []);
+  }, [legalRetry]);
   // Prevent a floating bot from covering a mandatory cookie notice on phones.
   useEffect(()=>{
     document.documentElement.classList.toggle('traksos-cookie-notice-open',!cookieOk);
     return ()=>document.documentElement.classList.remove('traksos-cookie-notice-open');
   },[cookieOk]);
   const req = l ? [l.entity, l.inn && `ИНН ${l.inn}`, l.ogrn && `ОГРН ${l.ogrn}`].filter(Boolean).join(' · ') : '';
-  const contacts = l ? [l.phone, l.email].filter(Boolean).join(' · ') : '';
+  const phone=typeof l?.phone==='string'?l.phone.trim():'';
+  const phoneDigits=phone.replace(/[\s()-]/g,'');
+  const tel=/^\+?\d{7,15}$/.test(phoneDigits)?phoneDigits:null;
+  const email=typeof l?.email==='string'?l.email.trim():'';
+  const mail=/^[^\s@<>?&#:]+@[^\s@<>?&#:]+\.[^\s@<>?&#:]+$/.test(email)?email:null;
   // Older installations still serve the regional PILOT tagline from /api/legal.
   // Correct only that exact retired default for national platform positioning;
   // retain every custom tagline configured by the administrator.
@@ -1090,7 +1095,8 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
       <span className="note">{tagline}</span>
       {req && <span className="note">{req}</span>}
       {l?.address && <span className="note">{l.address}</span>}
-      {contacts && <span className="note">Поддержка: {contacts}</span>}
+      {(tel||mail)&&<span className="note">Поддержка: {tel&&<a href={'tel:'+tel}>{phone}</a>}{tel&&mail&&' · '}{mail&&<a href={'mailto:'+encodeURIComponent(mail).replace(/%40/g,'@')}>{mail}</a>}</span>}
+      {legalError&&<span className="note" role="status">{l?'Не удалось обновить реквизиты. Показаны последние полученные данные.':'Не удалось загрузить реквизиты и контакты.'} <button type="button" className="btn ghost small" onClick={()=>setLegalRetry(n=>n+1)}>Повторить</button></span>}
       <span className="row note" style={{ gap: 12 }}>
         <a href="#/company">Компания</a><a href="#/offers">Оферты</a><a href="#/offer/privacy">Персональные данные</a><a href="#/rules">Правила площадки</a>
       </span>
