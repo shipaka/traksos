@@ -651,8 +651,7 @@ export function createApp(d: Deps) {
   // Repair experience is private to verified specialists until an admin approves it.
   r.get('/api/tech/repair-cases', true, (c: AuthedCtx) =>
     technicalCases.approved(c.user, c.query.get('q') ?? ''));
-  r.post('/api/tech/repair-cases', true, (c: AuthedCtx) =>
-    technicalCases.submit(c.user, parse(z.object({
+  const repairCaseSchema = z.object({
       make: z.string().min(2).max(60),
       model: z.string().max(80).optional(),
       productionYear: z.number().int().min(1980).max(2100).optional(),
@@ -662,7 +661,13 @@ export function createApp(d: Deps) {
       checksPerformed: z.string().min(15).max(2000),
       verifiedFix: z.string().min(15).max(2000),
       provenanceNote: z.string().max(800).optional(),
-    }), c.body)));
+    });
+  r.post('/api/tech/repair-cases', true, (c: AuthedCtx) =>
+    technicalCases.submit(c.user, parse(repairCaseSchema, c.body)));
+  r.post('/api/tech/repair-cases/retryable', true, (c: AuthedCtx) => {
+    const {requestId,...data}=parse(repairCaseSchema.extend({requestId:z.string().uuid()}),c.body);
+    return technicalCases.submit(c.user,data,requestId);
+  });
   r.get('/api/admin/tech/repair-cases', ['admin'], (c: AuthedCtx) =>
     technicalCases.pending(c.user));
   r.post('/api/admin/tech/repair-cases/:id/review', ['admin'], (c: AuthedCtx) => {
@@ -1019,10 +1024,10 @@ export function createApp(d: Deps) {
     ecuHandoffs.close(c.user,c.params.id,parse(z.object({
       reason:z.string().trim().min(10).max(1000),
     }),c.body).reason));
-  r.post('/api/ecu/handoffs/:id/notes', true, (c: AuthedCtx) =>
-    ecuHandoffs.note(c.user,c.params.id,parse(z.object({
-      body:z.string().trim().min(2).max(1500),
-    }),c.body).body));
+  r.post('/api/ecu/handoffs/:id/notes', true, (c: AuthedCtx) => {
+    const b=parse(z.object({body:z.string().trim().min(2).max(1500),requestId:z.string().uuid().optional()}),c.body);
+    return ecuHandoffs.note(c.user,c.params.id,b.body,b.requestId);
+  });
 
   // Заявки -------------------------------------------------------------------
   r.post('/api/orders', true, async (c: AuthedCtx) => {

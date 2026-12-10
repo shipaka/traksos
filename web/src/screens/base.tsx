@@ -625,21 +625,45 @@ function BaseSetupPanel() {
   const cab = useBaseLoad(() => baseGet('/api/base'), []);
   const { busy, run } = useAction();
   const [f, setF] = useState<any>(null);
+  const [baseline,setBaseline]=useState<any>(null);
+  const [saving,setSaving]=useState(false);
+  const [pending,setPending]=useState<Record<string,any>|null>(null);
+  const [saveNotice,setSaveNotice]=useState('');
+  const snapshot=(c:any)=>c?{name:c.name,address:c.address,hours:c.hours,inn:c.inn??'',lat:c.lat,lng:c.lng,brands:c.brands,staff:c.staff,conditions:c.conditions,accepts:c.accepts,closedDays:(c.closed_days??[]).map((x:string)=>x.slice(0,10)).filter((x:string)=>x>=mskDay()),paused:c.paused}:{name:'',address:'',hours:'08:00–20:00',inn:'',lat:null,lng:null,brands:[],staff:{electric:'own'},conditions:['parking'],accepts:['quick','day'],closedDays:[],paused:false};
+  const same=(x:any,y:any)=>JSON.stringify(x!==null&&typeof x==='object'&&!Array.isArray(x)?Object.entries(x).sort(([a],[b])=>a.localeCompare(b)):Array.isArray(x)?[...x].sort():x)===JSON.stringify(y!==null&&typeof y==='object'&&!Array.isArray(y)?Object.entries(y).sort(([a],[b])=>a.localeCompare(b)):Array.isArray(y)?[...y].sort():y);
   const [day, setDay] = useState('');
   const [gpsStatus, setGpsStatus] = useState<'idle'|'loading'|'ok'|'error'>('idle');
   const [gpsError, setGpsError] = useState('');
   useEffect(() => {
     if (!cab.data || f) return;
     const c = cab.data.center;
-    setF(c ? { name: c.name, address: c.address, hours: c.hours, inn: c.inn ?? '', lat: c.lat, lng: c.lng, brands: c.brands, staff: c.staff, conditions: c.conditions, accepts: c.accepts, closedDays: (c.closed_days ?? []).map((x: string) => x.slice(0, 10)), paused: c.paused }
-      : { name: '', address: '', hours: '08:00–20:00', inn: '', lat: null, lng: null, brands: [], staff: { electric: 'own' }, conditions: ['parking'], accepts: ['quick', 'day'], closedDays: [], paused: false });
+    const initial=snapshot(c);setF(initial);setBaseline(initial);
   }, [cab.data]); // eslint-disable-line
-  if (!f) return <main><StationLoading error={cab.error} reload={cab.reload} /></main>;
+  useEffect(()=>{
+    if(!pending||!cab.data||cab.loading||cab.error)return;
+    const fresh=snapshot(cab.data.center);
+    const remaining=Object.fromEntries(Object.entries(pending).filter(([k,v])=>!same(v,fresh[k])));
+    setBaseline(fresh);setF({...fresh,...remaining});setPending(null);
+    setSaveNotice(Object.keys(remaining).length?'Карточка сверена. Некоторые отправленные поля отличаются от сохранённых. Проверьте оставшийся черновик перед повтором.':'Карточка сверена: отправленные изменения сохранены.');
+  },[cab.data,cab.loading,cab.error,pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!f||!baseline) return <main><StationLoading error={cab.error} reload={cab.reload} /></main>;
   const first = !cab.data?.center;
-  const set = (k: string, v: any) => setF({ ...f, [k]: v });
+  const locked=busy||saving||!!pending;
+  const set = (k: string, v: any) => {if(!locked)setF((old:any)=>({...old,[k]:v}));};
+  const invalidInn=!!f.inn&&!/^(?:\d{10}|\d{12})$/.test(f.inn);
+  const cannotClearInn=!!baseline.inn&&!f.inn;
+  const mapDirty=!!cab.data?.center&&['name','address','lat','lng'].some(k=>!same(f[k],cab.data.center[k]));
   async function save() {
-    const body = { ...f, inn: f.inn || null, closedDays: f.closedDays.filter((d: string) => d >= mskDay()) };
-    if (await run(() => basePut('/api/base', body), first ? 'Карточка сохранена — осталось пройти проверку' : 'Карточка сервиса сохранена')) { await reload(); go(baseRoutePath('base')); }
+    if(locked||invalidInn||cannotClearInn||gpsStatus==='loading'||cab.loading||cab.error)return;
+    const desired={...f,closedDays:f.closedDays.filter((d:string)=>d>=mskDay())};
+    const changed=Object.fromEntries(Object.entries(desired).filter(([k,v])=>first||!same(v,baseline[k])));
+    if(!Object.keys(changed).length){setSaveNotice('Изменений нет.');return;}
+    const body={...changed,...(changed.inn===''?{inn:null}:{})};
+    setSaving(true);setSaveNotice('');
+    try{
+      if(await run(()=>basePut('/api/base',body),first?'Карточка сохранена — осталось пройти проверку':'Карточка сервиса сохранена')){await reload();go(baseRoutePath('base'));}
+      else{setPending(changed);await cab.reload();}
+    }finally{setSaving(false);}
   }
   function locate() {
     if(!navigator.geolocation){
@@ -668,6 +692,9 @@ function BaseSetupPanel() {
         <h1>Карточка сервиса</h1>
         <div className="sub">Один раз отметьте, что принимаете, кто у вас есть и условия. Цены не нужны: итог зависит от осмотра.</div>
       </div>
+      {saveNotice&&<div role="status" className="note">{saveNotice}</div>}
+      {pending&&<div className="card stack" role="status">Проверяем результат сохранения. {cab.error&&<><span>{cab.error}</span><button type="button" className="btn ghost small" onClick={()=>void cab.reload()}>Сверить карточку</button></>}</div>}
+      <fieldset disabled={locked} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>
       <div className="card">
         <Field label="Название"><input className="field" value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Например, Шушары-Трак" /></Field>
         <Field label="Фактический адрес въезда на СТО"><input className="field" value={f.address} onChange={(e) => set('address', e.target.value)} placeholder="Шушары, Московское ш., 50" /></Field>
@@ -680,11 +707,13 @@ function BaseSetupPanel() {
         {!first && (Number.isFinite(f.lat) || Number.isFinite(f.lng)) &&
           <button type="button" className="btn ghost small" disabled={busy}
             onClick={async()=>{
+              if(!window.confirm('Удалить координаты и скрыть СТО с публичной карты? Для повторной публикации потребуется новая проверка.'))return;
               // This is an immediate protected API update, not a cosmetic
               // local clear: it atomically revokes public opt-in and geo proof.
               if(await run(()=>basePut('/api/base',{lat:null,lng:null}),
                 'Координаты удалены. Публичная точка скрыта; для повторной публикации потребуется новая проверка.')){
                 setF((old:any)=>({...old,lat:null,lng:null}));
+                setBaseline((old:any)=>({...old,lat:null,lng:null}));
                 setGpsStatus('idle');
                 setGpsError('');
                 cab.reload();
@@ -697,7 +726,7 @@ function BaseSetupPanel() {
           address={f.address} synthetic={false}/>
         <div className="grid2">
           <Field label="Часы работы"><input className="field" value={f.hours} onChange={(e) => set('hours', e.target.value)} /></Field>
-          <Field label="ИНН компании"><input className="field" inputMode="numeric" value={f.inn} onChange={(e) => set('inn', e.target.value.replace(/\D/g, '').slice(0, 12))} /></Field>
+          <Field label="ИНН компании" hint="10 цифр для организации или 12 для ИП."><input className="field" inputMode="numeric" value={f.inn} aria-invalid={invalidInn||cannotClearInn||undefined} onChange={(e) => set('inn', e.target.value.replace(/\D/g, '').slice(0, 12))} />{invalidInn&&<span className="note" role="alert">Введите 10 или 12 цифр.</span>}{cannotClearInn&&<span className="note" role="alert">Удаление сохранённого ИНН недоступно в этой карточке. Восстановите номер или обратитесь в поддержку.</span>}</Field>
         </div>
       </div>
       <div className="card">
@@ -742,8 +771,9 @@ function BaseSetupPanel() {
         {f.closedDays.length ? <div className="row">{f.closedDays.map((d: string) => <button key={d} type="button" className="chip" aria-pressed onClick={() => set('closedDays', f.closedDays.filter((x: string) => x !== d))}>{fmtDay(d)} ✕</button>)}</div> : <span className="note">Пока нет — работаете по графику.</span>}
         <div className="row" style={{ flexWrap: 'nowrap' }}>
           <input className="field" type="date" min={mskDay()} value={day} onChange={(e) => setDay(e.target.value)} />
-          <button type="button" className="btn ghost small" disabled={!day || f.closedDays.includes(day)} onClick={() => { set('closedDays', [...f.closedDays, day].sort()); setDay(''); }}>Добавить</button>
+          <button type="button" className="btn ghost small" disabled={!day || day<mskDay() || f.closedDays.includes(day)} onClick={() => { set('closedDays', [...f.closedDays, day].sort()); setDay(''); }}>Добавить</button>
         </div>
+        {day&&day<mskDay()&&<span className="note" role="alert">Нельзя добавить прошедшую дату (московское время).</span>}
         <span className="note">Стоит, пока сами не поменяете. В эти дни записаться к вам нельзя.</span>
       </div>
       {!first && cab.data?.center && <section className="card stack" aria-label="Публикация СТО на карте партнёров">
@@ -768,9 +798,10 @@ function BaseSetupPanel() {
               'Услуги подтверждены, публикация снова доступна'))cab.reload();
           }}>Подтвердить актуальность услуг</button>
         </div>}
+        {mapDirty&&<span className="note">Изменены название, адрес или координаты. Сначала сохраните и дождитесь проверки новой точки. Сейчас разрешение относится к сохранённому адресу: {cab.data.center.address}.</span>}
         <button type="button" className={'btn'+(cab.data.center.public_map_opt_in?' ghost':'')}
           disabled={busy || (!cab.data.center.public_map_opt_in &&
-            (cab.data.center.verification!=='approved' ||
+            (mapDirty||cab.data.center.verification!=='approved' ||
               cab.data.center.paused || cab.data.center.confirmDue ||
               !cab.data.center.public_map_location_verified_at))}
           onClick={async()=>{
@@ -782,7 +813,8 @@ function BaseSetupPanel() {
             ? 'Отозвать разрешение и скрыть точку'
             : 'Разрешить показать нашу СТО на карте'}</button>
       </section>}
-      <button className="btn" disabled={busy || f.name.trim().length < 2 || f.address.trim().length < 3} onClick={save}>{first ? 'Сохранить и пройти проверку' : 'Сохранить'}</button>
+      <button className="btn" disabled={locked||cab.loading||!!cab.error||gpsStatus==='loading'||invalidInn||cannotClearInn || f.name.trim().length < 2 || f.address.trim().length < 3} onClick={save}>{first ? 'Сохранить и пройти проверку' : 'Сохранить'}</button>
+      </fieldset>
     </main>
   );
 }

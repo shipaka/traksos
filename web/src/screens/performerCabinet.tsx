@@ -222,20 +222,38 @@ function CarsSectionForUser() {
   const [today, setToday] = useState<string>(p.car?.plate ?? cars[0]?.plate ?? '');
   const [add, setAdd] = useState({ brand: '', color: '', plate: '' });
   const cleanAdd = { brand: add.brand.trim(), color: add.color.trim(), plate: add.plate.trim().toUpperCase() };
-  const duplicatePlate = cars.some(c => String(c.plate).trim().toUpperCase() === cleanAdd.plate);
+  const plateKey=(value:string)=>value.toUpperCase().replace(/[\s-]/g,'').replace(/[ABEKMHOPCTYX]/g,c=>({'A':'А','B':'В','E':'Е','K':'К','M':'М','H':'Н','O':'О','P':'Р','C':'С','T':'Т','Y':'У','X':'Х'} as Record<string,string>)[c]);
+  const duplicatePlate = cars.some(c => plateKey(String(c.plate)) === plateKey(cleanAdd.plate));
+  const dirty=!!(add.brand.trim()||add.color.trim()||add.plate.trim());
+  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
+  const [checking,setChecking]=useState(false);
+  const [carNotice,setCarNotice]=useState('');
+  const [uncertain,setUncertain]=useState(false);
+  const readCars=async()=>{
+    setChecking(true);
+    try{const current=await get<any>('/api/me');if(current.id!==me!.id||!current.performer)throw Error('Профиль изменился');const next=current.performer;const list=next.cars?.length?next.cars:next.car?[next.car]:[];setCars(list);setToday(next.car?.plate??'');setUncertain(false);setCarNotice('Сверено с сервером: текущая машина '+(next.car?.plate??'не выбрана'));}
+    catch{setUncertain(true);setCarNotice('Не удалось проверить сохранённые машины. Повторите чтение, не запись.');}
+    finally{setChecking(false);}
+  };
   const tow = p.kind === 'tow';
-  const commit = (list: any[], t: string) => save({ cars: list, car: list.find((c) => c.plate === t) ?? list[0] ?? null }, 'Машины сохранены');
+  const commit = async(list:any[],t:string)=>{
+    if(checking||uncertain)return;
+    const result=await save({cars:list,car:list.find(c=>c.plate===t)??list[0]??null},'Машины сохранены');
+    if(!result)await readCars();else setCarNotice('');
+    return result;
+  };
   return (
     <main>
       <Back to="work/me" label="Профиль" />
       <div><h1>{tow ? 'Эвакуаторы' : 'Машины'}</h1><div className="sub">До трёх. Клиент видит ту, на которой вы сегодня, — и сверяет госномер, когда вы приедете.</div></div>
+      {carNotice&&<div role="status" className="note">{carNotice}{uncertain&&<button type="button" className="btn ghost small" disabled={checking} onClick={()=>void readCars()}>Сверить машины</button>}</div>}
       {cars.map((c) => (
         <div key={c.plate} className={`card ${today === c.plate ? 'hi' : ''}`}>
           <div className="between"><b>{c.brand}{c.color ? `, ${c.color}` : ''}</b><span className="pill">{c.plate}</span></div>
           <div className="row">
             {today === c.plate ? <span className="pill good">Сегодня на ней</span>
-              : <button className="btn ghost small" disabled={busy} onClick={async () => { if (await commit(cars, c.plate)) setToday(c.plate); }}>Сегодня на этой</button>}
-            <button className="btn bad small" disabled={busy || cars.length === 1} onClick={async () => {
+              : <button className="btn ghost small" disabled={busy||checking||uncertain} onClick={async () => { if (await commit(cars, c.plate)) setToday(c.plate); }}>Сегодня на этой</button>}
+            <button className="btn bad small" disabled={busy||checking||uncertain || cars.length === 1} onClick={async () => {
               const list = cars.filter((x) => x.plate !== c.plate);
               const t = today === c.plate ? list[0]?.plate ?? '' : today;
               if (await commit(list, t)) { setCars(list); setToday(t); }
@@ -247,11 +265,12 @@ function CarsSectionForUser() {
         <div className="card">
           <b>Добавить {tow ? 'эвакуатор' : 'машину'}</b>
           <CarInputs car={add} onChange={setAdd} tow={tow} />
-          <button className="btn" disabled={busy || !cleanAdd.brand || !cleanAdd.plate || duplicatePlate} onClick={async () => {
+          <button className="btn" disabled={busy||checking||uncertain || !cleanAdd.brand || !cleanAdd.plate || duplicatePlate} onClick={async () => {
             const list = [...cars, cleanAdd];
             const t = today || cleanAdd.plate;
             if (await commit(list, t)) { setCars(list); setToday(t); setAdd({ brand: '', color: '', plate: '' }); }
           }}>Добавить</button>
+          {duplicatePlate&&cleanAdd.plate&&<span className="note" role="alert">Машина с таким госномером уже добавлена.</span>}
           {cars.length > 0 && <span className="note">Новую машину модератор может попросить подтвердить фото.</span>}
         </div>
       )}
@@ -280,8 +299,12 @@ function ScheduleSectionForUser() {
   const [hoursExpanded, setHoursExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const { reload } = useMe();
   const [s, setS] = useState(() => p.schedule ?? { on: true, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
+  const scheduleKey=(value:typeof s)=>JSON.stringify([value.on,value.from,value.to,value.phoneTo,...WEEK.map(([day])=>!!value.days?.[day])]);
+  const [savedKey,setSavedKey]=useState(()=>scheduleKey(s));
+  const dirty=scheduleKey(s)!==savedKey;
+  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
   const sel = (v: string, on: (x: string) => void, min?: string, strictlyLater = false, stopBeforeLast = false) => (
-    <select className="field" value={v} onChange={(e) => on(e.target.value)}>
+    <select className="field" disabled={busy} value={v} onChange={(e) => on(e.target.value)}>
       {TIMES.filter((t, i) => (!stopBeforeLast || i < TIMES.length - 1) && (!min || (strictlyLater ? t > min : t >= min)))
         .map((t) => <option key={t} value={t}>{t}</option>)}
     </select>
@@ -296,7 +319,7 @@ function ScheduleSectionForUser() {
       <Back to="work/me" label="Профиль" />
       <div><h1>Распорядок</h1><div className="sub">По нему решаем, звонить ли вам. Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
       <VacationToggle />
-      <button className="opt performer-schedule-enabled" aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
+      <button className="opt performer-schedule-enabled" disabled={busy} aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
         <b>{s.on ? '✓ Работаю по графику' : 'Без графика'}</b><small>{s.on ? 'Заявки — только в рабочие дни и часы' : 'Заявки идут всегда, пока вы на линии'}</small>
       </button>
       {s.on && (
@@ -306,7 +329,7 @@ function ScheduleSectionForUser() {
             <summary><span>Рабочие дни<small>{dayList(s.days)}</small></span><span aria-hidden="true">⌄</span></summary>
             <div className="performer-schedule-panel">
               <div className="grid7" role="group" aria-label="Выбрать рабочие дни">{WEEK.map(([k, n]) => (
-                <button key={k} type="button" className="seg" aria-pressed={!!s.days[k]}
+                <button key={k} type="button" className="seg" disabled={busy} aria-pressed={!!s.days[k]}
                   onClick={() => setS({ ...s, days: { ...s.days, [k]: !s.days[k] } })}>{n}</button>
               ))}</div>
             </div>
@@ -329,7 +352,8 @@ function ScheduleSectionForUser() {
           </div>
         </>
       )}
-      <button className="btn" disabled={busy} onClick={async () => { if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) reload(); }}>Сохранить</button>
+      {dirty&&<span className="note">График изменён, но ещё не сохранён. Изменение графика завершит действующее временное исключение для ручного выхода на линию.</span>}
+      <button className="btn" disabled={busy||!dirty} onClick={async () => { const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);await reload();} }}>Сохранить</button>
     </main>
   );
 }

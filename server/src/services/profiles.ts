@@ -207,7 +207,7 @@ export class ProfilesService {
     if (err) throw bad('bad_schedule', err);
     const p = await this.performer(userId);
     if (!p) throw notFound('Сначала заполните профиль исполнителя');
-    await this.db.query('update performer_profiles set schedule=$2, off_schedule_until=null, updated_at=now() where user_id=$1', [userId, sc]);
+    await this.db.query('update performer_profiles set schedule=$2, off_schedule_until=null, updated_at=now() where user_id=$1 and schedule is distinct from $2::jsonb', [userId, sc]);
     return this.performer(userId);
   }
 
