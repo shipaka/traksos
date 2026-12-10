@@ -201,7 +201,7 @@ export function CourierDelivery({id}:{id:string}){
   return <CourierDeliveryForJob key={(me?.id??'guest')+':'+id} id={id}/>;
 }
 function CourierDeliveryForJob({id}:{id:string}){
-  const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id],e=>e.type==='shop');
+  const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id],e=>e.type==='shop'||e.type==='connection_restored');
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
   const [stale,setStale]=useState(()=>!navigator.onLine);
