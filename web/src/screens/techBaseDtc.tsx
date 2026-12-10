@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { get } from '../api.ts';
+import { useEffect, useRef, useState } from 'react';
+import {readTechDraft,saveTechDraft,validDtcPage,type DtcPageDraft} from './techBaseSessionQa20261210.ts';
+import { get,getSessionEpoch } from '../api.ts';
 import {clearTechScope,exactSpnFmi,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
@@ -7,20 +8,23 @@ type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:
 type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;source_url:string;applicability:Association[]};
 type Group={id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number};
 type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
-export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,onScopeChange,optionsFor,canonicalMake}:{audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string}){
-  const [code,setCode]=useState('');
-  const [codeMode,setCodeMode]=useState<'exact'|'spn'>('exact'),[spn,setSpn]=useState(''),[fmi,setFmi]=useState('');
+export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,onScopeChange,optionsFor,canonicalMake,storageKey}:{storageKey?:string;audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string}){
+  const epoch=useRef(getSessionEpoch()).current;
+  const [restored]=useState(()=>storageKey?readTechDraft(storageKey,validDtcPage):null);
+  const [code,setCode]=useState(restored?.code??'');
+  const [codeMode,setCodeMode]=useState<'exact'|'spn'>(restored?.mode??'exact'),[spn,setSpn]=useState(restored?.spn??''),[fmi,setFmi]=useState(restored?.fmi??'');
   const [localScope,setLocalScope]=useState<TechScope>({kind:initialKind,make:initialMake,model:initialModel,year:initialYear?String(initialYear):''});
   const current=scope??localScope;
   const {kind,make,model,year}=current;
-  const [extra,setExtra]=useState({key:'',generation:'',variant:''});
+  const [extra,setExtra]=useState({key:restored?.scopeKey??'',generation:restored?.generation??'',variant:restored?.variant??''});
   const contextKey=JSON.stringify([kind,make,model,year]);
   const generation=extra.key===contextKey?extra.generation:'',variant=extra.key===contextKey?extra.variant:'';
   const update=(next:TechScope)=>{if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
   const options=optionsFor?.(kind,make)??{makes:[],models:[]};
   const exactCode=codeMode==='spn'?exactSpnFmi(spn,fmi):code.trim();
-  const [filterVehicle,setFilterVehicle]=useState(!!initialMake);
-  useEffect(()=>{if(make.trim())setFilterVehicle(true);},[kind,make,model,year]);
+  const [filterVehicle,setFilterVehicle]=useState(restored?.filter??!!initialMake);
+  const previousScope=useRef(contextKey);
+  useEffect(()=>{if(previousScope.current!==contextKey&&make.trim())setFilterVehicle(true);previousScope.current=contextKey;},[contextKey,make]);
   const [search,setSearch]=useState<{query:string;page:number;attempt:number;group:string}|null>(null);
   const [data,setData]=useState<Result|null>(null);
   const [error,setError]=useState('');
@@ -68,6 +72,16 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
   const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
   const valid=!hint&&(codeMode!=='spn'||!!exactCode);
+  const restoredOnce=useRef(false);
+  useEffect(()=>{
+    if(restoredOnce.current)return;restoredOnce.current=true;
+    if(restored?.submitted&&restored.scopeKey===contextKey&&valid)submit();
+  },[]);
+  useEffect(()=>{
+    if(!storageKey||getSessionEpoch()!==epoch)return;
+    const draft:DtcPageDraft={code,mode:codeMode,spn,fmi,filter:filterVehicle,generation,variant,scopeKey:contextKey,submitted:!!search&&search.query===queryParams()};
+    saveTechDraft(storageKey,draft);
+  },[storageKey,code,codeMode,spn,fmi,filterVehicle,generation,variant,contextKey,search]);
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
     <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>

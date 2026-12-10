@@ -1,7 +1,8 @@
 import {supportDiagnosticPayload,type SupportDiagnosticDraft} from './supportDiagnosticDraft.ts';
 
 type ApprovedPayload=Extract<ReturnType<typeof supportDiagnosticPayload>,{consent:true}>;
-type Result='sent'|'retry_required'|'busy'|'stale'|'not_approved'|'already_sent';
+export class SupportDiagnosticRejected extends Error{}
+type Result='rejected'|'sent'|'retry_required'|'busy'|'stale'|'not_approved'|'already_sent';
 type Transport=(path:string,payload:ApprovedPayload,sessionKey:object)=>Promise<unknown>;
 const ticketPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -13,6 +14,7 @@ export class SupportDiagnosticSubmission{
   private pending:Readonly<ApprovedPayload>|null=null;
   private busy=false;
   private sent=false;
+  private responseUncertain=false;
   private disposed=false;
   constructor(private readonly ticketId:string,private readonly sessionKey:object,
     private readonly currentSession:()=>object|null,private readonly transport:Transport){
@@ -45,11 +47,13 @@ export class SupportDiagnosticSubmission{
     try{
       const response=await this.transport('/api/support/'+this.ticketId+'/diagnostic',payload,this.sessionKey);
       if(!this.active())return 'stale';
-      if(!response||typeof response!=='object'||(response as {attached?:unknown}).attached!==true)return 'retry_required';
+      if(!response||typeof response!=='object'||(response as {attached?:unknown}).attached!==true){this.responseUncertain=true;return 'retry_required';}
       this.sent=true;this.pending=null;
       return 'sent';
-    }catch{
-      return this.active()?'retry_required':'stale';
+    }catch(error){
+      if(!this.active())return 'stale';
+      if(error instanceof SupportDiagnosticRejected&&!this.responseUncertain){this.pending=null;return 'rejected';}
+      this.responseUncertain=true;return 'retry_required';
     }finally{this.busy=false;}
   }
 }
