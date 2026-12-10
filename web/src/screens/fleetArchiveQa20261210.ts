@@ -58,8 +58,18 @@ export function groupClosedCases(orders:any[],bookings:any[]){
     if(seen.has(b.id))continue;
     seen.add(b.id);
     const order=byId.get(b.fromOrderId);
-    const group=order?groups.get(root(order)):groups.get(b.fromOrderId);
+    // Only attach to a group derived from orders visible to this account.
+    const group=(b.caseRootId?groups.get(b.caseRootId):undefined)??(order?groups.get(root(order)):groups.get(b.fromOrderId));
     if(group)group.bookings.push(b);else loose.push(b);
   }
   return {list:[...groups.values()].sort((a,b)=>+new Date(b.orders[b.orders.length-1].created_at)-+new Date(a.orders[a.orders.length-1].created_at)),loose};
+}
+
+// Chronology uses the recorded service date (scheduled day for a booking,
+// creation day for a dispatch). Missing/invalid dates remain explicit and last.
+export function closedCaseTimeline(group:{orders:any[];bookings:any[]}){
+  const day=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(value)&&Number.isFinite(Date.parse(value))?value.slice(0,10):'';
+  return [...group.orders.map(row=>({kind:'order' as const,row,day:day(row.created_at)})),
+    ...group.bookings.map(row=>({kind:'booking' as const,row,day:day(row.whenDay)}))]
+    .sort((a,b)=>(a.day||'9999-99-99').localeCompare(b.day||'9999-99-99'));
 }

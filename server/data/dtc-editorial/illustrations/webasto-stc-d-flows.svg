@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 432" role="img" aria-labelledby="title desc">
+  <title id="title">Webasto Air Top 2000 STC D — три отдельных контура</title>
+  <desc id="desc">Воздух обогрева: забор, теплообменник, выход тёплого воздуха. Горение: отдельный забор воздуха, камера сгорания, выхлоп. Топливо: бак, дозирующий насос, камера сгорания. Функциональная схема, не схема монтажа.</desc>
+  <rect x="0" y="0" width="640" height="432" rx="24" fill="#111d2b"/>
+  <g font-family="system-ui,sans-serif" fill="#f3f6fa">
+    <text x="30" y="43" font-size="25" font-weight="700">Air Top 2000 STC D</text>
+    <text x="30" y="72" font-size="18" fill="#bfcedf">Три контура. Не монтажная схема.</text>
+    <rect x="30" y="96" width="580" height="86" rx="15" fill="#21364a"/>
+    <text x="49" y="126" font-size="20" font-weight="700" fill="#84d8fd">01 · Воздух обогрева</text>
+    <text x="49" y="155" font-size="21">Забор → теплообменник → тёплый воздух</text>
+    <rect x="30" y="193" width="580" height="86" rx="15" fill="#21364a"/>
+    <text x="49" y="223" font-size="20" font-weight="700" fill="#ffb28e">02 · Воздух горения и выхлоп</text>
+    <text x="49" y="252" font-size="21">Забор → камера сгорания → выхлоп</text>
+    <rect x="30" y="290" width="580" height="86" rx="15" fill="#21364a"/>
+    <text x="49" y="320" font-size="20" font-weight="700" fill="#f4d988">03 · Топливо</text>
+    <text x="49" y="349" font-size="21">Бак → дозирующий насос → камера сгорания</text>
+    <text x="30" y="404" font-size="16" fill="#bfcedf">Цвет — легенда контуров, не цвет проводов или трубок.</text>
+  </g>
+</svg>

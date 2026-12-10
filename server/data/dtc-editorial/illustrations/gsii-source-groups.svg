@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" role="img" aria-labelledby="title desc">
+<title id="title">GS II — не путать источники ошибок связи и скорости</title>
+<desc id="desc">Сеть автомобиля: OEM 0160 и 0161; сигнал приборов INS: 0175. CAN коробки: 0173. Обороты промежуточного вала B3: 514x; входы оборотов B57 и B99: 504x и 534x, в зависимости от исполнения. Отдельный сигнал тахографа P3: 524x. Это карта групп, а не схема проводки.</desc>
+<rect width="640" height="460" rx="22" fill="#121e2f"/>
+<g fill="#f3f6fa" font-family="system-ui,sans-serif">
+<text x="30" y="46" font-size="26" font-weight="700">GS II · откуда пришла ошибка</text>
+<text x="30" y="75" font-size="18" fill="#bed1e6">AD00.19-N-9012GA · карта групп, не схема проводки</text>
+<rect x="30" y="96" width="580" height="76" rx="13" fill="#21364c"/>
+<text x="48" y="126" font-size="22" font-weight="700" fill="#8addff">Сеть автомобиля</text>
+<text x="48" y="153" font-size="20">CAN 0160 / 0161 · отдельный сигнал INS 0175</text>
+<rect x="30" y="181" width="580" height="65" rx="13" fill="#21364c"/>
+<text x="48" y="221" font-size="21">CAN коробки · 0173</text>
+<rect x="30" y="255" width="580" height="95" rx="13" fill="#21364c"/>
+<text x="48" y="286" font-size="22" font-weight="700" fill="#f9d296">Датчики оборотов</text>
+<text x="48" y="313" font-size="20">Промежуточный вал B3 · 514x</text>
+<text x="48" y="339" font-size="20">B57 · 504x / B99 · 534x — сверить исполнение</text>
+<rect x="30" y="359" width="580" height="59" rx="13" fill="#21364c"/>
+<text x="48" y="397" font-size="21">Сигнал тахографа P3 · 524x</text>
+<text x="30" y="443" font-size="16" fill="#bed1e6">x — группа кодов, не номер контакта или алиас сканера.</text>
+</g></svg>
