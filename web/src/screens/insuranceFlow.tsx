@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ApiError,authedImage,fmtTime,get,post,rub} from '../api.ts';
-import {go,useAction,useLoad,useMe,Loading} from '../ui.tsx';
+import {go,useAction,useLoad,useMe,useToast,Loading} from '../ui.tsx';
 import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
 import {insuranceFieldLimits,insuranceVehicleError,findInsuranceReadback,availableInsuranceChoice,type InsuranceSubmitted} from './insuranceApplicationQa20261210.ts';
 import { INSURANCE_STAGES, insurancePresentation, insuranceStepIndex } from '../insurancePresentation.ts';
@@ -51,6 +51,7 @@ function futurePolicyExpiry(value:string):boolean {
 
 export function InsuranceApplication({vehicleId}:{vehicleId:string}){
   const {me}=useMe();
+  const toast=useToast();
   const agents=useLoad(()=>get<{id:string;name:string}[]>('/api/insurance/agents'),[]);
   const vehicles=useLoad(()=>get<any[]>('/api/vehicles'),[]);
   const [agentId,setAgentId]=useState('');
@@ -138,7 +139,7 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
         insurance:{agentId:snapshot.agentId,consentToPartner:true,details:{applicant:snapshot.applicant,vehicle:snapshot.vehicle}},
       });
       if(!result||typeof result.id!=='string')throw Error('receipt');
-      setPending(null);go('insurance/request/'+result.id);
+      setPending(null);toast('Заявка отправлена выбранному страховому агенту');go('insurance/request/'+result.id);
     }catch(e){
       if(e instanceof ApiError&&e.status===400&&['insurance_year','insurance_vin','insurance_vehicle_fields','validation','vehicle_conflict'].includes(e.code)){
         setPending(null);reportError(2,e.code==='insurance_year'?'year':e.code==='insurance_vin'?'vin':'brand',e.message);
