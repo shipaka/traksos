@@ -1,6 +1,6 @@
 // Live admin command center. It ONLY reads server data; elapsed-time flags are
 // operational prompts, never proof of a worker's misconduct or road ETA.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, getToken } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useMe, Loading } from '../ui.tsx';
@@ -55,13 +55,16 @@ export function DispatcherDesk() {
   const sos = rows.filter(o => o.is_sos);
   const searching=rows.filter(o=>o.status==='searching');
   const ownerWaiting=rows.filter(o=>o.status==='awaiting_owner');
-  const needle = query.trim().toLocaleLowerCase('ru-RU');
+  const normalize=(value:unknown)=>String(value??'').toLocaleLowerCase('ru-RU').replace(/№/g,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const needle=normalize(query);
+  const lastFocused=useRef<string|null>(null);
+  useLayoutEffect(()=>{if(!liveCurrent||!lastFocused.current||document.activeElement!==document.body)return;const match=Array.from(document.querySelectorAll<HTMLElement>('[data-dispatch-order]')).find(el=>el.dataset.dispatchOrder===lastFocused.current);match?.focus({preventScroll:true});},[liveRead.data,liveCurrent]);
   const shown = rows
     .filter(o => (view === 'all' || (view === 'alerts' && !!attention(o, now))
       || (view === 'sos' && o.is_sos)
       || (view === 'searching' && o.status==='searching') || (view==='owner'&&o.status==='awaiting_owner'))
       && (!needle || [String(o.number), o.client_name, o.performer_name, o.address, o.zone, o.service]
-        .some(value => String(value ?? '').toLocaleLowerCase('ru-RU').includes(needle))))
+        .some(value => normalize(value).includes(needle))))
     .sort((a,b)=>compareQueue(a,b,now));
   const preview=unresolvedWindow(demandCurrent?demand.data:null);
   const total=activeWindow(rows);
@@ -78,7 +81,7 @@ export function DispatcherDesk() {
     </div>}
     <div className="dispatcher-metrics" aria-label="Состояние заявок">
       {([
-        ['all','Показано открытых',rows.length],
+        ['all','В окне открытых',rows.length],
         ['alerts','Проверить',alerts.length],
         ['sos','SOS',sos.length],
         ['searching','Ищут исполнителя',searching.length],
@@ -99,6 +102,7 @@ export function DispatcherDesk() {
     </div>
     <p className="note" role="status">{live.loading?'Обновляем активные заявки…':liveRead.data?'Активные заявки: '+snapshotTime(liveRead.data.at):'Актуальный снимок недоступен'}</p>
     {liveCurrent&&<p className="note">{total===null?'Показано '+rows.length+'; полнота выборки не подтверждена.':`Показано ${rows.length} из ${total} активных заявок.`} Фильтры и счётчики относятся к показанному окну.</p>}
+    {liveCurrent&&<p role="status" className="note">Найдено: {shown.length}</p>}
     {!liveCurrent ? <Loading error={live.error} /> : shown.length === 0 ?
       <div className="empty">{rows.length ? 'По выбранному фильтру заявок нет.' : 'Сейчас активных заявок нет.'}</div> :
       <div className="dispatcher-table-wrap">
@@ -119,7 +123,7 @@ export function DispatcherDesk() {
                 {risk && <small className="dispatcher-warning-detail">{risk}</small>}
                 {o.events?.[0]&&<small>Событие: {snapshotTime(o.events[0].at)}</small>}</td>
               <td><strong>{ageLabel(ageMinutes(o.created_at, now))}</strong><small>с создания</small><small>{since?'Текущий этап: '+ageLabel(ageMinutes(since,now)):'Время этапа не подтверждено'}</small></td>
-              <td><a className="btn small" href={'#/order/'+encodeURIComponent(o.id)} aria-label={'Открыть заявку №'+o.number}>Открыть</a></td>
+              <td><a className="btn small" href={'#/order/'+encodeURIComponent(o.id)} data-dispatch-order={o.id} onFocus={()=>{lastFocused.current=o.id;}} onBlur={e=>{if(e.relatedTarget)lastFocused.current=null;}} aria-label={'Открыть заявку №'+o.number}>Открыть</a></td>
             </tr>;
           })}</tbody>
         </table>
