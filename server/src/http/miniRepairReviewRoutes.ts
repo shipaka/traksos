@@ -6,7 +6,8 @@ import { bad, forbidden, type Router, type AuthedCtx } from './router.ts';
 // Research remains admin-only, independent of published TechBase DTC revisions.
 export function createMiniRepairReviewLoader(path?:string,digest?:string){
   let pending:Promise<MiniReferenceSnapshot>|undefined;
-  return async():Promise<MiniReferenceSnapshot|null>=>{
+  let unavailableReason:'not_configured'|'snapshot_rejected'=!path&&!digest?'not_configured':'snapshot_rejected';
+  const load=async():Promise<MiniReferenceSnapshot|null>=>{
     if(!path||!digest||!/^[a-f0-9]{64}$/.test(digest))return null;
     if(!pending)pending=(async()=>{
       const fd=await open(path,'r');
@@ -26,8 +27,9 @@ export function createMiniRepairReviewLoader(path?:string,digest?:string){
         return snapshot;
       }finally{await fd.close();}
     })();
-    try{return await pending;}catch{pending=undefined;return null;}
+    try{return await pending;}catch{pending=undefined;unavailableReason='snapshot_rejected';return null;}
   };
+  return Object.assign(load,{unavailableReason:()=>unavailableReason});
 }
 function arg(q:URLSearchParams,key:string,max:number):string{
   const v=q.getAll(key);
@@ -60,9 +62,9 @@ export function searchMiniRepairReview(snapshot:MiniReferenceSnapshot|null,roles
   const matches=scoped.filter(r=>switchFilter(r,filter));
   const pageSize=25;
   return {available:true as const,publication:snapshot.publication,sha256:snapshot.sha256,
-    counts:count(rows),families:[...groups].map(([family,items])=>({family,...count(items)})),
+    counts:count(rows),families:[...groups].map(([family,items])=>({family,...count(items),formats:[...new Set(items.map(r=>r.format))].sort()})),
     formats:[...new Set((family?groups.get(family)??[]:rows).map(r=>r.format))].sort(),
-    total:matches.length,page,pageSize,hasMore:page*pageSize<matches.length,
+    total:matches.length,searchCounts:count(matches),page,pageSize,hasMore:page*pageSize<matches.length,
     records:matches.slice((page-1)*pageSize,page*pageSize)};
 }
 function switchFilter(r:MiniReferenceRow,f:Filter):boolean{
@@ -75,9 +77,11 @@ function switchFilter(r:MiniReferenceRow,f:Filter):boolean{
     case 'reviewed':return !!r.repair?.originalPageReviewed;
   }
 }
-export function registerMiniRepairReviewRoutes(r:Router,load=createMiniRepairReviewLoader(process.env.MINI_REPAIR_SNAPSHOT_PATH,process.env.MINI_REPAIR_SNAPSHOT_SHA256)){
+export function registerMiniRepairReviewRoutes(r:Router,load:(()=>Promise<MiniReferenceSnapshot|null>)&{unavailableReason?:()=>string}=createMiniRepairReviewLoader(process.env.MINI_REPAIR_SNAPSHOT_PATH,process.env.MINI_REPAIR_SNAPSHOT_SHA256)){
   r.get('/api/admin/mini-research/repair-catalog',['admin'],async(c:AuthedCtx)=>{
     if(!c.user.roles.includes('admin'))throw forbidden();
-    return searchMiniRepairReview(await load(),c.user.roles,c.query);
+    const snapshot=await load();
+    const result=searchMiniRepairReview(snapshot,c.user.roles,c.query);
+    return result.available?result:{...result,reason:load.unavailableReason?.()==='not_configured'?'not_configured':'snapshot_rejected'};
   });
 }
