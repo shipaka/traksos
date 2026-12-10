@@ -106,8 +106,8 @@ export class ProfilesService {
         const profileKeys:Record<string,string>={kmRate:'km_rate',prepMinutes:'prep_minutes'};
         const extraKeys=['weekendPct','nightPct','holidayPct','waitRate','takes','towType','maxMass','prepAck'];
         const changed=[...Object.keys(p).filter(k=>k!=='kind'),...Object.keys(extras)];
-        if(changed.some(k=>!Object.prototype.hasOwnProperty.call(expectedTow,k)||(!Object.hasOwn(profileKeys,k)&&!extraKeys.includes(k))))throw bad('tow_expected','Нужны исходные значения изменяемых полей');
-        for(const k of changed){const actual=Object.hasOwn(profileKeys,k)?locked[profileKeys[k]]:locked.extras?.[k];if(JSON.stringify(actual??null)!==JSON.stringify(expectedTow[k]??null))throw conflict('tow_changed','Настройки изменились: '+k+'. Сверьте текущие данные.');}
+        if(changed.some(k=>!Object.prototype.hasOwnProperty.call(expectedTow,k)||(!Object.prototype.hasOwnProperty.call(profileKeys,k)&&!extraKeys.includes(k))))throw bad('tow_expected','Нужны исходные значения изменяемых полей');
+        for(const k of changed){const actual=Object.prototype.hasOwnProperty.call(profileKeys,k)?locked[profileKeys[k]]:locked.extras?.[k];if(JSON.stringify(actual??null)!==JSON.stringify(expectedTow[k]??null))throw conflict('tow_changed','Настройки изменились: '+k+'. Сверьте текущие данные.');}
       }
       await q.query(
         `insert into performer_profiles(user_id, kind, specialties, brands, tier, call_out_price, hour_price, km_rate,
@@ -305,10 +305,12 @@ export class ProfilesService {
    * История машины: всё, что по ней делали, — услуга, кто, итог и комментарий мастера, подсказка по телефону.
    * Владелец видит суммы, водитель — только свои заявки и без сумм.
    */
-  async vehicleHistory(user: AuthUser, id: string) {
+  async vehicleHistory(user: AuthUser, id: string, page=1) {
     const ownerId = user.owner_id ?? user.id;
     const v = await this.db.one('select * from vehicles where id=$1 and owner_id=$2', [id, ownerId]);
     if (!v || (user.owner_id && v.driver_id !== user.id)) throw notFound('Машина не найдена');
+    const params=user.owner_id?[id,ownerId,user.id,(page-1)*100]:[id,ownerId,(page-1)*100];
+    const offsetParam=user.owner_id?'$4':'$3';
     const rows = await this.db.query(
       `select o.id, o.number, o.service, o.status, o.is_sos, o.problem, o.description, o.result, o.result_note, o.consult_hint,
               o.created_at, o.completed_at, o.created_by, u.name as performer_name,
@@ -316,15 +318,17 @@ export class ProfilesService {
               o.call_out_amount, o.work_amount, o.bill, o.client_fee_pct, o.discount_amount, o.discount_reason, o.points_fee
          from orders o left join users u on u.id = o.performer_id
         where o.vehicle_id=$1 and o.client_id=$2 ${user.owner_id ? 'and o.created_by=$3' : ''}
-        order by o.created_at desc limit 100`,
-      user.owner_id ? [id, ownerId, user.id] : [id, ownerId]);
+        order by case when o.status in ('completed','cancelled','no_performer') then 1 else 0 end, o.created_at desc,o.id desc limit 101 offset ${offsetParam}`,
+      params);
+    const moreOrders=rows.length>100;if(moreOrders)rows.pop();
     // Записи в сервис-партнёр — в той же истории, с меткой «Ремонт на рембазе»
     const bookings = await this.db.query(
       `select b.id, b.number, b.status, b.need, b.works, b.created_at, b.closed_at, b.amount, b.discount, c.name as center_name
          from service_bookings b join service_centers c on c.id=b.center_id
         where b.vehicle_id=$1 and b.client_id=$2 and b.status not in ('cancelled','declined') ${user.owner_id ? 'and b.created_by=$3' : ''}
-        order by b.created_at desc limit 100`,
-      user.owner_id ? [id, ownerId, user.id] : [id, ownerId]);
+        order by case when b.status='closed' then 1 else 0 end,b.created_at desc,b.id desc limit 101 offset ${offsetParam}`,
+      params);
+    const moreBookings=bookings.length>100;if(moreBookings)bookings.pop();
     for (const b of bookings) {
       rows.push({
         id: b.id, number: b.number, kind: 'service', service: 'service', status: b.status === 'closed' ? 'completed' : b.status,
@@ -363,9 +367,10 @@ export class ProfilesService {
     const diagnostics = await diagnosticTimeline(this.db,user,id,'truck');
     return {
       diagnostics,
+      page,nextPage:(moreOrders||moreBookings)&&page<1000?page+1:null,
       vehicle: v,
       summary: {
-        total: rows.length, completed: done.length,
+        total: rows.length, completed: done.length, isPage:page>1||moreOrders||moreBookings,
         lastAt: rows[0]?.created_at ?? null,
         spent: user.owner_id ? null : done.reduce((s: number, r: any) => s + Number(r.amount), 0),
       },
