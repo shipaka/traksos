@@ -441,3 +441,16 @@ test('STO customer training distinguishes catalogue match and explicit booking s
   assert.match(stage.explanation,/предвыбор услуги не отправляет запись автоматически/);
   assert.match(stage.explanation,/ожидает подтверждения станции/);
 });
+
+
+test('changed offer conditions require a fresh customer decision and readback',()=>{
+  for(const role of ['owner','driver'] as const){
+    const item=allowedScenario(role,'reviewed-offer-terms');
+    assert.ok(item);
+    assert.match(item.steps[0].why,/предоплата.*доплаты/);
+    assert.match(item.steps[1].choices[0].label,/обновлённые условия/);
+    assert.match(item.steps[2].choices[0].label,/Перечитать заявку/);
+    assert.match(item.steps[2].choices[2].feedback,/не подтверждает факт оплаты/);
+  }
+  assert.ok(!allowedScenario('master','reviewed-offer-terms'));
+});
