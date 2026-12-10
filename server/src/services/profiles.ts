@@ -41,14 +41,24 @@ export class ProfilesService {
     return { ...u, performer, bonus: pr?.bonus ?? 0, feePct: pr?.fee != null ? Number(pr.fee) : fees.clientFeePct, personalFee: pr?.fee != null };
   }
 
-  async updateMe(userId: string, p: { name?: string; companyName?: string | null; companyInn?: string | null; edoOperator?: string | null; edoId?: string | null }) {
+  async updateMe(userId: string, p: { name?: string; companyName?: string | null; companyInn?: string | null; edoOperator?: string | null; edoId?: string | null; expectedEdo?: {edoOperator?: string|null; edoId?: string|null} }) {
     if (p.companyInn && !/^\d{10}(\d{2})?$/.test(p.companyInn)) throw bad('bad_inn', 'ИНН — 10 или 12 цифр');
-    await this.db.query(
-      `update users set name = coalesce($2, name), company_name = coalesce($3, company_name),
-         company_inn = coalesce($4, company_inn), edo_operator = coalesce($5, edo_operator), edo_id = coalesce($6, edo_id)
-       where id=$1`,
-      [userId, p.name ?? null, p.companyName ?? null, p.companyInn ?? null, p.edoOperator ?? null, p.edoId ?? null],
+    const expected=p.expectedEdo;
+    const operatorChanged=p.edoOperator!==undefined, idChanged=p.edoId!==undefined;
+    if(expected&&((operatorChanged&&expected.edoOperator===undefined)||(idChanged&&expected.edoId===undefined)))throw bad('edo_expected','Укажите исходные значения изменяемых полей');
+    const saved=await this.db.one(
+      `update users set name=coalesce($2,name), company_name=coalesce($3,company_name),
+         company_inn=coalesce($4,company_inn),
+         edo_operator=case when $7::boolean then $5::text else coalesce($5,edo_operator) end,
+         edo_id=case when $8::boolean then $6::text else coalesce($6,edo_id) end
+       where id=$1 and (not $7::boolean or edo_operator is not distinct from $9::text)
+       and (not $8::boolean or edo_id is not distinct from $10::text) returning id`,
+      [userId,p.name??null,p.companyName??null,p.companyInn??null,
+       expected?(p.edoOperator?.trim()||null):p.edoOperator??null,
+       expected?(p.edoId?.trim()||null):p.edoId??null,
+       !!expected&&operatorChanged,!!expected&&idChanged,expected?.edoOperator??null,expected?.edoId??null],
     );
+    if(expected&&!saved)throw conflict('edo_changed','Реквизиты ЭДО изменились. Сверьте текущие данные.');
   }
 
   async performer(userId: string) {
