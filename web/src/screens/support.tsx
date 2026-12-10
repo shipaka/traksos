@@ -36,7 +36,7 @@ function SupportListSession() {
   </main>;
 }
 
-type PendingSupport={topic:string;text:string;reportKey:string|null};
+type PendingSupport={topic:string;text:string;reportKey:string|null;origin:DiagnosticOrigin|null};
 // Only pending submission snapshots, in this JS session; never persisted to disk.
 const supportPending=new Map<string,PendingSupport>();
 window.addEventListener('traksos-auth-session-change',()=>supportPending.clear());
@@ -50,7 +50,7 @@ export function SupportNew() {
   // Reject malformed or mixed context instead of silently creating an unrelated ticket.
   if(deliveryContext&&!validDelivery)return <main><Back to="support"/><h1>Написать в поддержку</h1><p role="alert">Не удалось определить доступную доставку. Откройте её карточку повторно.</p><a href="#/courier/jobs">Мои доставки</a></main>;
   const origin=orderId||deliveryContext?null:readDiagnosticOrigin(location.hash);
-  const scope=JSON.stringify([getSessionEpoch(),me?.id??'guest',mode,orderId??'',deliveryId??'',origin??'']);
+  const scope=JSON.stringify([getSessionEpoch(),me?.id??'guest',mode,orderId??'',deliveryId??'']);
   return <SupportNewSession key={scope} scope={scope} orderId={orderId} deliveryId={deliveryId} origin={origin} />;
 }
 
@@ -112,7 +112,7 @@ function SupportNewSession({ orderId,deliveryId,origin,scope }: { scope:string;o
         if(!isRetry&&technical&&!capabilityKnown)return;
         if(!pending.current){
           if(useRetry&&typeof globalThis.crypto?.randomUUID!=='function'){setLocalError('Безопасная отправка недоступна в этом браузере.');return;}
-          pending.current={topic,text:text.trim(),reportKey:useRetry?globalThis.crypto.randomUUID():null};
+          pending.current={topic,text:text.trim(),reportKey:useRetry?globalThis.crypto.randomUUID():null,origin};
         }
         const payload=pending.current;
         supportPending.set(scope,payload);
@@ -122,7 +122,7 @@ function SupportNewSession({ orderId,deliveryId,origin,scope }: { scope:string;o
             await post('/api/support',{topic:payload.topic,text:payload.text,...(orderId?{orderId}:{}),...(deliveryId?{deliveryId}:{})});
           if(!current())return;
           if(r&&typeof r.id==='string'&&/^[0-9a-f-]{36}$/.test(r.id)){
-            clearPending();location.replace(`#/support/${r.id}`+(payload.reportKey?diagnosticOriginQuery(origin):''));
+            clearPending();location.replace(`#/support/${r.id}`+(payload.reportKey?diagnosticOriginQuery(payload.origin):''));
           }else setUncertain(true);
         }catch(error){
           if(!current())return;
