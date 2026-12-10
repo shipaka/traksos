@@ -3,7 +3,8 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const stubs={
- '../api.ts':`export function api(method,path,body,options){return new Promise((resolve,reject)=>window.calls.push({method,path,body,signal:options.signal,resolve,reject}));}`,
+ '../api.ts':`export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
+ export function api(method,path,body,options){return new Promise((resolve,reject)=>window.calls.push({method,path,body,signal:options.signal,resolve,reject}));}`,
  '../ui.tsx':`import React,{createContext,useContext} from 'react';export const TestContext=createContext({me:null});export const useMe=()=>useContext(TestContext);export function Field({label,children}){return <label>{label}{children}</label>;}`
 };
 const bundle=await build({stdin:{sourcefile:'fleet-maintenance-entry.tsx',loader:'tsx',resolveDir:process.cwd(),contents:`
@@ -67,13 +68,14 @@ try{
  assert.equal(await date.inputValue(),'2034-05-06','Uncertain write retains proposed date');
  assert.equal(await inspection.inputValue(),'2035-01-01','Other unsaved date survives read');
  await page.getByText('Сохранение не подтверждено.',{exact:false}).waitFor();
- await page.getByText('Текущий срок на сервере: 2033-04-05',{exact:false}).waitFor();
+ await page.getByText('Текущий срок на сервере: 05.04.2033',{exact:false}).waitFor();
  assert.equal(await count('PUT',b),1,'No automatic retry');
  await saveDate.click();await wait('PUT',b,2);
- await settle('PUT',b,1,{ok:true});await wait('GET',b,4);
+ await settle('PUT',b,1,{item:dates('4','2034-05-06').items[0]});await wait('GET',b,4);
  await settle('GET',b,3,dates('4','2034-05-06'));await date.waitFor();
  assert.equal(await date.inputValue(),'2034-05-06');
  assert.equal(await saveDate.isDisabled(),true);
+ await page.getByText('Настройка сохранена и проверена.',{exact:true}).waitFor();
  assert.equal(await inspection.inputValue(),'2035-01-01','Other unsaved date survives successful save');
  await date.fill('2036-06-07');await saveDate.click();await wait('PUT',b,3);
  await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));await tick();
