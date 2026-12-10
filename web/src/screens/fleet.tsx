@@ -336,7 +336,8 @@ function QrJoinCase({code}:{code:string}){
   const path='/api/qr/'+encodeURIComponent(code);
   useEffect(()=>{
     try{sessionStorage.setItem('traksos.qr',code);}catch{/* private browsing */}
-    const restored=(e:Event)=>{if((e as CustomEvent).detail?.online===true)setAttempt(n=>n+1);};
+    let wasOffline=false;
+    const restored=(e:Event)=>{const online=(e as CustomEvent).detail?.online;if(online===false)wasOffline=true;else if(online===true&&wasOffline){wasOffline=false;setAttempt(n=>n+1);}};
     window.addEventListener('traksos-connection',restored);
     window.addEventListener('online',retry);
     function retry(){setAttempt(n=>n+1);}
