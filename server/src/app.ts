@@ -1903,7 +1903,7 @@ export function createApp(d: Deps) {
   r.post('/api/admin/developer-reports', ['admin'], (c: AuthedCtx) =>
     adminAccess.fileReport(c.user, parse(z.object({
       phone: z.string().max(40).optional(), userId: z.string().uuid().optional(),
-      category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),
+      category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),requestId:z.string().uuid().optional(),
     }).strict(), c.body)));
   r.get('/api/admin/developer-reports', ['admin'], async (c: AuthedCtx) => {
     const offset=parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0);
@@ -2042,8 +2042,8 @@ export function createApp(d: Deps) {
     return admin.setClientFee(c.user, c.params.id, b.pct, b.reason);
   });
   r.post('/api/admin/users/:id/bonus', ['admin'], (c: AuthedCtx) => {
-    const b = parse(z.object({ amount: z.number().int(), reason: z.string().min(3).max(300) }), c.body);
-    return admin.bonus(c.user, c.params.id, b.amount, b.reason);
+    const b = parse(z.object({ amount: z.number().int(), reason: z.string().min(3).max(300),requestId:z.string().uuid().optional() }), c.body);
+    return admin.bonus(c.user, c.params.id, b.amount, b.reason,b.requestId);
   });
   r.post('/api/admin/orders/:id/discount', ['admin'], (c: AuthedCtx) => {
     const b = parse(z.object({ amount: money, reason: z.string().min(3).max(300) }), c.body);
