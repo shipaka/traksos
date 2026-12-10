@@ -652,7 +652,7 @@ function IncomingCallForAccount({token}:{token:string}) {
   const close=()=>{
     if(!isCurrent())return;
     syncRef.current?.invalidate();
-    setPinned(null);setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
+    setReadBusy(false);setPinned(null);setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
   };
   return call.type==='auction'
     ? <AuctionCallScreen key={call.orderId} call={call} onClose={close}/>
