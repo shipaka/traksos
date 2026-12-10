@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="848" viewBox="0 0 640 848" role="img" aria-labelledby="name detail">
+<title id="name">Уровни контроля сетей кузовным блоком Iveco LA IBC3</title>
+<desc id="detail">FMI 02. 2210B относится к сети автомобиля VDB, 2210C к кузовной сети BCB. Восемь отдельных записей BCB относятся к модулям: 231FF спальное место, 2ECFF дверь водителя, 2EDFF дверь пассажира, 245FF воздушный и 244FF жидкостный отопители, 2E9FF зеркала, 26DFF MET, 219FF климат. Это карта кодов, не топология CAN.</desc>
+<rect width="640" height="848" rx="22" fill="#121d31"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="34" y="58" font-size="29" fill="#91ebd4" font-weight="700">IVECO LA · BC IBC3 · FMI 02</text>
+<text x="34" y="109" font-size="41" fill="#fff" font-weight="700">Сеть или один модуль?</text>
+<rect x="34" y="146" width="572" height="156" rx="14" fill="#28374d"/>
+<text x="54" y="191" font-size="31" fill="#ffd396" font-weight="700">Общий сбой сети</text>
+<text x="54" y="233" font-size="27" fill="#fff">2210B · сеть автомобиля VDB</text>
+<text x="54" y="274" font-size="27" fill="#fff">2210C · кузовная сеть BCB</text>
+<rect x="34" y="318" width="572" height="401" rx="14" fill="#28374d"/>
+<text x="54" y="363" font-size="30" fill="#ffd396" font-weight="700">Не слышно одного узла BCB</text>
+<g fill="#fff" font-size="27">
+<text x="54" y="409">231FF · спальное место</text><text x="54" y="449">2ECFF · дверь водителя</text>
+<text x="54" y="489">2EDFF · дверь пассажира</text><text x="54" y="529">245FF · воздушный отопитель</text>
+<text x="54" y="569">244FF · жидкостный отопитель</text><text x="54" y="609">2E9FF · зеркала</text>
+<text x="54" y="649">26DFF · блок MET</text><text x="54" y="689">219FF · климат</text>
+</g>
+<text x="34" y="771" font-size="27" fill="#91ebd4" font-weight="700">Карта кодов, не схема проводки</text>
+<text x="34" y="810" font-size="24" fill="#c6d5e4">ET-TN-440-24v32 · стр. 3</text>
+</g>
+</svg>

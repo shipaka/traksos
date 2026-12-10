@@ -389,7 +389,14 @@
     },
     {
       "path": "screens/stoRepairRevisionPanel.tsx",
-      "blob": "a2d856b8c14e85b6747776af197fbafd8123ca93",
+      "blob": "575ebe886ec9908513526b0b2b2b32f477393c13",
+      "group": "sto-repair-revision",
+      "evidence": "docs/TRAKSOS_USER_INTRO.md",
+      "blockedBy": "Default-off server route and exact booking/payer authorization; actual parent mount and browser/device acceptance."
+    },
+    {
+      "path": "screens/stoRepairRevisionPresentation20261209.ts",
+      "blob": "64aa99b3084b0511eb8e9ac577a408bd0ed3bf64",
       "group": "sto-repair-revision",
       "evidence": "docs/TRAKSOS_USER_INTRO.md",
       "blockedBy": "Default-off server route and exact booking/payer authorization; actual parent mount and browser/device acceptance."

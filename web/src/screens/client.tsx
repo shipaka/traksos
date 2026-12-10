@@ -9,7 +9,7 @@ import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingList, isOpenBooking } from './base.tsx';
-import { groupClosedCases } from './fleetArchiveQa20261210.ts';
+import { groupClosedCases, closedCaseTimeline } from './fleetArchiveQa20261210.ts';
 import { DriverRules } from './fleet.tsx';
 import { VehicleServiceApplication, VehicleServiceHistory } from './vehicleServices.tsx';
 import { native } from '../native.ts';
@@ -1190,10 +1190,12 @@ export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'cli
 }
 function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:string;ctab:ClientOrdersTab}) {
   const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
-  const list=usePrivateRead<any[]>(()=>as==='client'||tab==='cars'?get(`/api/orders?as=${as}`):Promise.resolve([]),
-    'orders:'+userId+':'+as+(as==='performer'?':'+tab:''),e=>e.type==='order');
-  const bookings=usePrivateRead<any[]>(()=>as==='client'?get('/api/bookings'):Promise.resolve([]),
-    'bookings:'+userId+':'+as,e=>e.type==='booking');
+  const clientOrdersVisible=as==='client'&&(ctab==='now'||ctab==='hist');
+  const readOrders=clientOrdersVisible||(as==='performer'&&tab==='cars');
+  const list=usePrivateRead<any[]>(()=>readOrders?get(`/api/orders?as=${as}`):Promise.resolve([]),
+    'orders:'+userId+':'+as+':'+readOrders,e=>readOrders&&e.type==='order');
+  const bookings=usePrivateRead<any[]>(()=>clientOrdersVisible?get('/api/bookings'):Promise.resolve([]),
+    'bookings:'+userId+':'+as+':'+clientOrdersVisible,e=>clientOrdersVisible&&e.type==='booking');
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
   if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
@@ -1218,13 +1220,13 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
           const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
           e.preventDefault();tabs[next]?.focus();
         }}>
-          {([['now', `Сейчас${list.data ? ` · ${list.data.filter(live).length}` : ''}`], ['my', 'Мои мастера'], ['hist', 'История'], ['black', 'Чёрный список']] as const).map(([k, n]) => (
+          {([['now', `Сейчас${clientOrdersVisible&&list.data ? ` · ${list.data.filter(live).length}` : ''}`], ['my', 'Мои мастера'], ['hist', 'История'], ['black', 'Чёрный список']] as const).map(([k, n]) => (
             <button key={k} className="chip" role="tab" aria-selected={ctab === k} aria-pressed={ctab === k} onClick={() => go(clientOrdersRoutes[k])}>{n}</button>
           ))}
           <button type="button" className="chip" role="tab" aria-selected={false} aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
         </div>
       )}
-      {list.error&&<section className="card stack" role="alert">
+      {clientOrdersVisible&&ctab==='now'&&list.error&&<section className="card stack" role="alert">
         <b>Не удалось загрузить заявки</b>
         <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>
           Повторить загрузку заявок
@@ -1232,7 +1234,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       </section>}
       {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
       {as === 'client' && ctab === 'hist' && <MyWarrantyClaims/>}
-      {as === 'client' && ctab === 'hist' && list.data && <TaskArchive orders={list.data.filter((o: any) => !live(o))} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
+      {as === 'client' && ctab === 'hist' && <TaskArchive orders={list.data?.filter((o: any) => !live(o))??null} orderError={list.error} retryOrders={()=>void list.reload()} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :
       as === 'client' && ctab === 'hist' ? null : !list.data ? <Loading error={list.error} /> : !shown!.length ?
         showingNow && (!bookings.data || activeBookings.length > 0)
@@ -2025,13 +2027,15 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
 }
 
 /** Архив задач: одна поломка — одна задача. Консультация, выезды по ней и ремонт в сервисе по совету мастера — вместе. */
-function TaskArchive({ orders,bookings,bookingError,retryBookings }: { orders:any[];bookings:any[]|null;bookingError:string|null;retryBookings:()=>void }) {
-  const {list,loose}=groupClosedCases(orders,(bookings??[]).filter(x=>!isOpenBooking(x)));
-  if (!list.length && !loose.length && bookings && !bookingError) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
+function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retryBookings }: { orders:any[]|null;orderError:string|null;retryOrders:()=>void;bookings:any[]|null;bookingError:string|null;retryBookings:()=>void }) {
+  const {list,loose}=groupClosedCases(orders??[],(bookings??[]).filter(x=>!isOpenBooking(x)));
+  if (!list.length && !loose.length && orders && bookings && !orderError && !bookingError) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
   const sum = (o: any) => o.status === 'completed' ? (o.call_out_amount ?? 0) + (o.work_amount ?? 0) : 0;
   return (
     <div className="stack">
       <span className="note">Одна поломка — одна задача: консультация, выезды, эвакуатор и сервис по ней собраны вместе.</span>
+      {orderError?<div className="card stack" role="alert"><b>Не удалось загрузить историю заявок.</b><button type="button" className="btn ghost small" onClick={retryOrders}>Повторить загрузку заявок</button></div>:!orders?<Loading/>:null}
+      {(!orders||!bookings)&&<span className="note" role="status">История неполная: связи и суммы задач уточнятся после загрузки обеих частей.</span>}
       {bookingError?<div className="card stack" role="alert"><b>Не удалось загрузить историю записей на СТО.</b><button type="button" className="btn ghost small" onClick={retryBookings}>Повторить загрузку записей</button></div>:!bookings?<Loading/>:null}
       {list.map((g) => {
         const first = g.orders[0];
@@ -2049,13 +2053,12 @@ function TaskArchive({ orders,bookings,bookingError,retryBookings }: { orders:an
             <div className="between"><b>{title || 'Задача'}</b>{total > 0 && <span className="pill">{rub(total)}</span>}</div>
             <span className="note">{fmtTime(first.created_at)} · {steps} шага</span>
             <ol className="tl">
-              {g.orders.map((o) => (
-                <li key={o.id}><i className={o.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${o.id}`}><b>{SERVICES[o.service]?.name ?? o.service}</b></a>
-                  <small>№{o.number} · {STATUS[o.status]?.name}{sum(o) ? ` · ${rub(sum(o))}` : ''}</small></li>
-              ))}
-              {g.bookings.map((x) => (
-                <li key={x.id}><i className={x.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${x.id}`}><b>Ремонт на рембазе «{x.center.name}»</b></a>
-                  <small>{x.number!=null?`№${x.number} · `:''}{x.statusName}{x.toPay ? ` · ${rub(x.toPay)}` : ''}</small></li>
+              {closedCaseTimeline(g).map(step=>step.kind==='order'?(
+                <li key={'order:'+step.row.id}><i className={step.row.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${step.row.id}`}><b>{SERVICES[step.row.service]?.name ?? step.row.service}</b></a>
+                  <small>{step.day||'Дата не указана'} · №{step.row.number} · {STATUS[step.row.status]?.name}{sum(step.row) ? ` · ${rub(sum(step.row))}` : ''}</small></li>
+              ):(
+                <li key={'booking:'+step.row.id}><i className={step.row.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${step.row.id}`}><b>Ремонт на рембазе «{step.row.center.name}»</b></a>
+                  <small>{step.day||'Дата не указана'} · {step.row.number!=null?`№${step.row.number} · `:''}{step.row.statusName}{step.row.toPay ? ` · ${rub(step.row.toPay)}` : ''}</small></li>
               ))}
             </ol>
           </div>

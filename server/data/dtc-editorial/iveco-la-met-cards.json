@@ -1,0 +1,1688 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D01 FMI 12",
+      "expectedDescription": "EEPROM MET: Ошибка контрольной суммы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Память EEPROM: ошибка контрольной суммы",
+      "titleEn": "EEPROM checksum mismatch",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Память EEPROM: ошибка контрольной суммы. Компонент 26D01 записан в HEX; FMI 12 — десятичное значение. В HEX-колонке FMI это 0C.",
+          "checks": "Внутренняя ошибка проверки данных. Не распространять на память IBC2/IBC3 или на внешний жгут.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "EEPROM checksum mismatch. The component code 26D01 is hexadecimal, FMI 12 is decimal. The hexadecimal FMI column shows 0C.",
+          "checks": "An internal data check failed. Do not assign it to IBC2/IBC3 memory or an external harness.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D02 FMI 12",
+      "expectedDescription": "Выходные каскады MET: Перегрев платы",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Перегрев платы выходных каскадов MET",
+      "titleEn": "MET output-stage PCB overtemperature",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Перегрев платы выходных каскадов MET. Компонент 26D02 записан в HEX; FMI 12 — десятичное значение. В HEX-колонке FMI это 0C.",
+          "checks": "Относится к плате силовых выходов, не к температуре двигателя. Сопоставить время события с кодами выходов.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "MET output-stage PCB overtemperature. The component code 26D02 is hexadecimal, FMI 12 is decimal. The hexadecimal FMI column shows 0C.",
+          "checks": "It concerns the output-stage PCB, not engine temperature. Compare the timestamp with any output-channel events.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D03 FMI 12",
+      "expectedDescription": "Резервный микроконтроллер MET: Отказ резервного процессора",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Сбой резервного микроконтроллера MET",
+      "titleEn": "MET secondary microcontroller fault",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Сбой резервного микроконтроллера MET. Компонент 26D03 записан в HEX; FMI 12 — десятичное значение. В HEX-колонке FMI это 0C.",
+          "checks": "Отдельное событие резервного процессора. Одинаковый FMI 12 у нескольких внутренних событий MET не делает их взаимозаменяемыми.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "MET secondary microcontroller fault. The component code 26D03 is hexadecimal, FMI 12 is decimal. The hexadecimal FMI column shows 0C.",
+          "checks": "This is a distinct secondary processor event. Several MET internal faults use FMI 12, but they are not interchangeable.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D0C FMI 02",
+      "expectedDescription": "Кузовная сеть BCB: Нет сообщений либо Bus-off",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Кузовная сеть BCB: нет сообщений или Bus-Off",
+      "titleEn": "Body control bus: missing messages or bus-off",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Кузовная сеть BCB: нет сообщений или Bus-Off. Компонент 26D0C записан в HEX; FMI 02 — десятичное значение.",
+          "checks": "Это точка зрения MET на BCB; наличие той же сети в карточке IBC3 не делает коды обоих блоков алиасами. Доступность записи через BCB зависит от восстановления связи.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Body control bus: missing messages or bus-off. The component code 26D0C is hexadecimal, FMI 02 is decimal.",
+          "checks": "This is the MET view of BCB, not an alias for an IBC3 fault. Read visibility over BCB depends on communications recovering.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D20 FMI 03",
+      "expectedDescription": "Датчик уровня топлива: Напряжение выше нормы, возможен плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Вход датчика уровня топлива: высокий сигнал; возможное замыкание на питание",
+      "titleEn": "Fuel level sensor input: high signal; possible short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Вход датчика уровня топлива: высокий сигнал; возможное замыкание на питание. Компонент 26D20 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "ЭБУ оценивает электрический сигнал, а не физический уровень. Только для 26D20 FMI 04 OEM отдельно оговаривает измерение тока по нижней стороне.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Fuel level sensor input: high signal; possible short to supply. The component code 26D20 is hexadecimal, FMI 03 is decimal.",
+          "checks": "The ECU evaluates the electrical input, not actual fluid level. Only 26D20 FMI 04 has the source’s separate low-side current-sensing qualification.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D20 FMI 04",
+      "expectedDescription": "Датчик уровня топлива: Напряжение ниже нормы, возможна масса",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Вход датчика уровня топлива: низкий сигнал; возможное замыкание на массу",
+      "titleEn": "Fuel level sensor input: low signal; possible short to ground",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Вход датчика уровня топлива: низкий сигнал; возможное замыкание на массу. Компонент 26D20 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "ЭБУ оценивает электрический сигнал, а не физический уровень. Только для 26D20 FMI 04 OEM отдельно оговаривает измерение тока по нижней стороне.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Fuel level sensor input: low signal; possible short to ground. The component code 26D20 is hexadecimal, FMI 04 is decimal.",
+          "checks": "The ECU evaluates the electrical input, not actual fluid level. Only 26D20 FMI 04 has the source’s separate low-side current-sensing qualification.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D21 FMI 03",
+      "expectedDescription": "Датчик уровня масла: Напряжение выше нормы, возможен плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Вход датчика уровня масла: высокий сигнал; возможное замыкание на питание",
+      "titleEn": "Engine oil level sensor input: high signal; possible short to supply",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Вход датчика уровня масла: высокий сигнал; возможное замыкание на питание. Компонент 26D21 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "ЭБУ оценивает электрический сигнал, а не физический уровень. Только для 26D20 FMI 04 OEM отдельно оговаривает измерение тока по нижней стороне.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Engine oil level sensor input: high signal; possible short to supply. The component code 26D21 is hexadecimal, FMI 03 is decimal.",
+          "checks": "The ECU evaluates the electrical input, not actual fluid level. Only 26D20 FMI 04 has the source’s separate low-side current-sensing qualification.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D21 FMI 04",
+      "expectedDescription": "Датчик уровня масла: Напряжение ниже нормы, возможна масса",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Вход датчика уровня масла: низкий сигнал; возможное замыкание на массу",
+      "titleEn": "Engine oil level sensor input: low signal; possible short to ground",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Вход датчика уровня масла: низкий сигнал; возможное замыкание на массу. Компонент 26D21 записан в HEX; FMI 04 — десятичное значение.",
+          "checks": "ЭБУ оценивает электрический сигнал, а не физический уровень. Только для 26D20 FMI 04 OEM отдельно оговаривает измерение тока по нижней стороне.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Engine oil level sensor input: low signal; possible short to ground. The component code 26D21 is hexadecimal, FMI 04 is decimal.",
+          "checks": "The ECU evaluates the electrical input, not actual fluid level. Only 26D20 FMI 04 has the source’s separate low-side current-sensing qualification.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D51 FMI 06",
+      "expectedDescription": "Левые габариты, передние габариты, задние маркеры и левые габариты прицепа: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Общая группа передних и задних габаритов, маркеров и левых габаритов прицепа: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Shared position/marker lights including left trailer position lights: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Общая группа передних и задних габаритов, маркеров и левых габаритов прицепа: признак замыкания на массу, перегрузки или перегрева. Компонент 26D51 записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Один канал контроля объединяет несколько возможных потребителей; один код не выделяет лампу, провод или причину срабатывания защиты.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Shared position/marker lights including left trailer position lights: ground-short, overload or overtemperature indication. The component code 26D51 is hexadecimal, FMI 06 is decimal.",
+          "checks": "This monitor can group multiple loads. A code does not isolate a lamp, wire or the cause of driver protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D55 FMI 06",
+      "expectedDescription": "Правые задние габариты, подсветка номера и правые габариты прицепа: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Группа правых задних габаритов, номера и правых габаритов прицепа: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Right rear, plate and right trailer position lights group: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Группа правых задних габаритов, номера и правых габаритов прицепа: признак замыкания на массу, перегрузки или перегрева. Компонент 26D55 записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Один канал контроля объединяет несколько возможных потребителей; один код не выделяет лампу, провод или причину срабатывания защиты.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Right rear, plate and right trailer position lights group: ground-short, overload or overtemperature indication. The component code 26D55 is hexadecimal, FMI 06 is decimal.",
+          "checks": "This monitor can group multiple loads. A code does not isolate a lamp, wire or the cause of driver protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5A FMI 06",
+      "expectedDescription": "Стоп-сигналы тягача и прицепа: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Общая группа стоп-сигналов автомобиля и прицепа: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Vehicle/trailer stop-light group: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Общая группа стоп-сигналов автомобиля и прицепа: признак замыкания на массу, перегрузки или перегрева. Компонент 26D5A записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Один канал контроля объединяет несколько возможных потребителей; один код не выделяет лампу, провод или причину срабатывания защиты.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Vehicle/trailer stop-light group: ground-short, overload or overtemperature indication. The component code 26D5A is hexadecimal, FMI 06 is decimal.",
+          "checks": "This monitor can group multiple loads. A code does not isolate a lamp, wire or the cause of driver protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5B FMI 06",
+      "expectedDescription": "Передние противотуманные фары: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Передние противотуманные фары: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Front fog lights: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Передние противотуманные фары: признак замыкания на массу, перегрузки или перегрева. Компонент 26D5B записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Один канал контроля объединяет несколько возможных потребителей; один код не выделяет лампу, провод или причину срабатывания защиты.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Front fog lights: ground-short, overload or overtemperature indication. The component code 26D5B is hexadecimal, FMI 06 is decimal.",
+          "checks": "This monitor can group multiple loads. A code does not isolate a lamp, wire or the cause of driver protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D6D FMI 06",
+      "expectedDescription": "Левые указатели поворота тягача и прицепа: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Общий левый канал поворотников автомобиля или прицепа: признак замыкания на массу, перегрузки или перегрева",
+      "titleEn": "Shared left direction-indicator output, vehicle or trailer: ground-short, overload or overtemperature indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Общий левый канал поворотников автомобиля или прицепа: признак замыкания на массу, перегрузки или перегрева. Компонент 26D6D записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Один канал контроля объединяет несколько возможных потребителей; один код не выделяет лампу, провод или причину срабатывания защиты.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Shared left direction-indicator output, vehicle or trailer: ground-short, overload or overtemperature indication. The component code 26D6D is hexadecimal, FMI 06 is decimal.",
+          "checks": "This monitor can group multiple loads. A code does not isolate a lamp, wire or the cause of driver protection.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D52 FMI 05",
+      "expectedDescription": "Передние габариты: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Передние габариты: малый ток",
+      "titleEn": "Front position lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Передние габариты: малый ток. Компонент 26D52 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Front position lights: low load current. The component code 26D52 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D53 FMI 05",
+      "expectedDescription": "Левые задние габариты: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Левые задние габариты: малый ток",
+      "titleEn": "Left rear position lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Левые задние габариты: малый ток. Компонент 26D53 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Left rear position lights: low load current. The component code 26D53 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D54 FMI 05",
+      "expectedDescription": "Правые задние габариты: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Правые задние габариты: малый ток",
+      "titleEn": "Right rear position lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Правые задние габариты: малый ток. Компонент 26D54 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Right rear position lights: low load current. The component code 26D54 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D56 FMI 05",
+      "expectedDescription": "Задние противотуманные огни: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Задние противотуманные огни: малый ток",
+      "titleEn": "Rear fog lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Задние противотуманные огни: малый ток. Компонент 26D56 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Rear fog lights: low load current. The component code 26D56 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D58 FMI 05",
+      "expectedDescription": "Левый стоп-сигнал: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Левый стоп-сигнал автомобиля: малый ток",
+      "titleEn": "Vehicle left stop light: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Левый стоп-сигнал автомобиля: малый ток. Компонент 26D58 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Vehicle left stop light: low load current. The component code 26D58 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D59 FMI 05",
+      "expectedDescription": "Правый стоп-сигнал: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Правый стоп-сигнал автомобиля: малый ток",
+      "titleEn": "Vehicle right stop light: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Правый стоп-сигнал автомобиля: малый ток. Компонент 26D59 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Vehicle right stop light: low load current. The component code 26D59 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D60 FMI 05",
+      "expectedDescription": "Подсветка номера: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Подсветка номерного знака: малый ток",
+      "titleEn": "Number plate lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Подсветка номерного знака: малый ток. Компонент 26D60 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Number plate lights: low load current. The component code 26D60 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D62 FMI 05",
+      "expectedDescription": "Задние маркерные огни: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Задние маркерные огни: малый ток",
+      "titleEn": "Rear marker lights: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Задние маркерные огни: малый ток. Компонент 26D62 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Rear marker lights: low load current. The component code 26D62 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D68 FMI 05",
+      "expectedDescription": "Правые указатели поворота: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Правые поворотники автомобиля: малый ток",
+      "titleEn": "Vehicle right direction indicators: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Правые поворотники автомобиля: малый ток. Компонент 26D68 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Vehicle right direction indicators: low load current. The component code 26D68 is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D69 FMI 05",
+      "expectedDescription": "Правые указатели поворота прицепа: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Правые поворотники прицепа: признак обрыва нагрузок группы",
+      "titleEn": "Trailer right direction indicators: group open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Правые поворотники прицепа: признак обрыва нагрузок группы. Компонент 26D69 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Отдельная запись канала прицепа, не тождественная малому току на тягаче. Источник описывает условие разрыва всех нагрузок группы; реальная конфигурация огней неизвестна.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Trailer right direction indicators: group open-load indication. The component code 26D69 is hexadecimal, FMI 05 is decimal.",
+          "checks": "This trailer-channel entry is distinct from low current on the towing vehicle. The source describes an all-loads-open condition; the actual lamp build is unknown.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D6B FMI 05",
+      "expectedDescription": "Левые указатели поворота: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Левые поворотники автомобиля: малый ток",
+      "titleEn": "Vehicle left direction indicators: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Левые поворотники автомобиля: малый ток. Компонент 26D6B записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Vehicle left direction indicators: low load current. The component code 26D6B is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D6C FMI 05",
+      "expectedDescription": "Левые указатели поворота прицепа: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Левые поворотники прицепа: признак обрыва нагрузок группы",
+      "titleEn": "Trailer left direction indicators: group open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Левые поворотники прицепа: признак обрыва нагрузок группы. Компонент 26D6C записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Отдельная запись канала прицепа, не тождественная малому току на тягаче. Источник описывает условие разрыва всех нагрузок группы; реальная конфигурация огней неизвестна.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Trailer left direction indicators: group open-load indication. The component code 26D6C is hexadecimal, FMI 05 is decimal.",
+          "checks": "This trailer-channel entry is distinct from low current on the towing vehicle. The source describes an all-loads-open condition; the actual lamp build is unknown.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D6E FMI 05",
+      "expectedDescription": "Стоп-сигналы прицепа: Ток нагрузки ниже порога",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Стоп-сигналы прицепа: малый ток",
+      "titleEn": "Trailer stop-light group: low load current",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Стоп-сигналы прицепа: малый ток. Компонент 26D6E записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "ЭБУ зарегистрировал малый ток названной группы; это не подтверждает обрыв конкретной лампы или участка проводки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Trailer stop-light group: low load current. The component code 26D6E is hexadecimal, FMI 05 is decimal.",
+          "checks": "The controller recorded low current for the named group; the result does not locate a failed lamp or wiring segment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5C FMI 05",
+      "expectedDescription": "Левый ближний свет: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Левый ближний свет: признак обрыва нагрузки",
+      "titleEn": "Left low beam: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Левый ближний свет: признак обрыва нагрузки. Компонент 26D5C записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Проверить сторону и ближний/дальний в названии. FMI 05 означает индикацию обрыва нагрузки, FMI 06 — несколько возможных причин защиты, не один установленный дефект.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — сторона, ближний/дальний и два состояния, не монтажная схема."
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Left low beam: open-load indication. The component code 26D5C is hexadecimal, FMI 05 is decimal.",
+          "checks": "Keep side and low/high beam separate. FMI 05 indicates open load; FMI 06 allows several driver-protection causes, not one confirmed defect.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — side, low/high beam and two states, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5C FMI 06",
+      "expectedDescription": "Левый ближний свет: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Левый ближний свет: защита выходного каскада",
+      "titleEn": "Left low beam: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Левый ближний свет: защита выходного каскада. Компонент 26D5C записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Проверить сторону и ближний/дальний в названии. FMI 05 означает индикацию обрыва нагрузки, FMI 06 — несколько возможных причин защиты, не один установленный дефект.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — сторона, ближний/дальний и два состояния, не монтажная схема."
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Left low beam: driver protection indication. The component code 26D5C is hexadecimal, FMI 06 is decimal.",
+          "checks": "Keep side and low/high beam separate. FMI 05 indicates open load; FMI 06 allows several driver-protection causes, not one confirmed defect.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — side, low/high beam and two states, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5D FMI 05",
+      "expectedDescription": "Правый ближний свет: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Правый ближний свет: признак обрыва нагрузки",
+      "titleEn": "Right low beam: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Правый ближний свет: признак обрыва нагрузки. Компонент 26D5D записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Проверить сторону и ближний/дальний в названии. FMI 05 означает индикацию обрыва нагрузки, FMI 06 — несколько возможных причин защиты, не один установленный дефект.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — сторона, ближний/дальний и два состояния, не монтажная схема."
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Right low beam: open-load indication. The component code 26D5D is hexadecimal, FMI 05 is decimal.",
+          "checks": "Keep side and low/high beam separate. FMI 05 indicates open load; FMI 06 allows several driver-protection causes, not one confirmed defect.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — side, low/high beam and two states, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5D FMI 06",
+      "expectedDescription": "Правый ближний свет: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Правый ближний свет: защита выходного каскада",
+      "titleEn": "Right low beam: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Правый ближний свет: защита выходного каскада. Компонент 26D5D записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Проверить сторону и ближний/дальний в названии. FMI 05 означает индикацию обрыва нагрузки, FMI 06 — несколько возможных причин защиты, не один установленный дефект.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — сторона, ближний/дальний и два состояния, не монтажная схема."
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Right low beam: driver protection indication. The component code 26D5D is hexadecimal, FMI 06 is decimal.",
+          "checks": "Keep side and low/high beam separate. FMI 05 indicates open load; FMI 06 allows several driver-protection causes, not one confirmed defect.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — side, low/high beam and two states, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5E FMI 05",
+      "expectedDescription": "Левый дальний свет: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Левый дальний свет: признак обрыва нагрузки",
+      "titleEn": "Left high beam: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Левый дальний свет: признак обрыва нагрузки. Компонент 26D5E записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Проверить сторону и ближний/дальний в названии. FMI 05 означает индикацию обрыва нагрузки, FMI 06 — несколько возможных причин защиты, не один установленный дефект.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — сторона, ближний/дальний и два состояния, не монтажная схема."
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Left high beam: open-load indication. The component code 26D5E is hexadecimal, FMI 05 is decimal.",
+          "checks": "Keep side and low/high beam separate. FMI 05 indicates open load; FMI 06 allows several driver-protection causes, not one confirmed defect.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — side, low/high beam and two states, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5E FMI 06",
+      "expectedDescription": "Левый дальний свет: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Левый дальний свет: защита выходного каскада",
+      "titleEn": "Left high beam: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Левый дальний свет: защита выходного каскада. Компонент 26D5E записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Проверить сторону и ближний/дальний в названии. FMI 05 означает индикацию обрыва нагрузки, FMI 06 — несколько возможных причин защиты, не один установленный дефект.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — сторона, ближний/дальний и два состояния, не монтажная схема."
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Left high beam: driver protection indication. The component code 26D5E is hexadecimal, FMI 06 is decimal.",
+          "checks": "Keep side and low/high beam separate. FMI 05 indicates open load; FMI 06 allows several driver-protection causes, not one confirmed defect.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — side, low/high beam and two states, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5F FMI 05",
+      "expectedDescription": "Правый дальний свет: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Правый дальний свет: признак обрыва нагрузки",
+      "titleEn": "Right high beam: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Правый дальний свет: признак обрыва нагрузки. Компонент 26D5F записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "Проверить сторону и ближний/дальний в названии. FMI 05 означает индикацию обрыва нагрузки, FMI 06 — несколько возможных причин защиты, не один установленный дефект.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — сторона, ближний/дальний и два состояния, не монтажная схема."
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Right high beam: open-load indication. The component code 26D5F is hexadecimal, FMI 05 is decimal.",
+          "checks": "Keep side and low/high beam separate. FMI 05 indicates open load; FMI 06 allows several driver-protection causes, not one confirmed defect.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — side, low/high beam and two states, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26D5F FMI 06",
+      "expectedDescription": "Правый дальний свет: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Правый дальний свет: защита выходного каскада",
+      "titleEn": "Right high beam: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Правый дальний свет: защита выходного каскада. Компонент 26D5F записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Проверить сторону и ближний/дальний в названии. FMI 05 означает индикацию обрыва нагрузки, FMI 06 — несколько возможных причин защиты, не один установленный дефект.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — сторона, ближний/дальний и два состояния, не монтажная схема."
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Right high beam: driver protection indication. The component code 26D5F is hexadecimal, FMI 06 is decimal.",
+          "checks": "Keep side and low/high beam separate. FMI 05 indicates open load; FMI 06 allows several driver-protection causes, not one confirmed defect.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "illustrations/iveco-met-headlamp-output-index.svg — side, low/high beam and two states, not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DC3 FMI 03",
+      "expectedDescription": "Корректор фар: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Корректор фар: признак замыкания на питание",
+      "titleEn": "Headlamp levelling output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Корректор фар: признак замыкания на питание. Компонент 26DC3 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "Это выход корректора, не цепь ближнего/дальнего света. Для FMI 06 источник указывает замыкание на массу с условием положения; не переносить виды неисправностей ламп.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Headlamp levelling output: short-to-supply indication. The component code 26DC3 is hexadecimal, FMI 03 is decimal.",
+          "checks": "This is the levelling output, not a low/high-beam circuit. For FMI 06 the source gives a ground-short condition with a position qualifier; do not borrow lamp-driver meanings.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DC3 FMI 06",
+      "expectedDescription": "Корректор фар: Замыкание на массу",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Корректор фар: признак замыкания на массу",
+      "titleEn": "Headlamp levelling output: ground-short indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Корректор фар: признак замыкания на массу. Компонент 26DC3 записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "Это выход корректора, не цепь ближнего/дальнего света. Для FMI 06 источник указывает замыкание на массу с условием положения; не переносить виды неисправностей ламп.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "Headlamp levelling output: ground-short indication. The component code 26DC3 is hexadecimal, FMI 06 is decimal.",
+          "checks": "This is the levelling output, not a low/high-beam circuit. For FMI 06 the source gives a ground-short condition with a position qualifier; do not borrow lamp-driver meanings.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DC8 FMI 03",
+      "expectedDescription": "Выход C-A1: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A1: признак замыкания на питание",
+      "titleEn": "C-A1 output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A1: признак замыкания на питание. Компонент 26DC8 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A1 output: short-to-supply indication. The component code 26DC8 is hexadecimal, FMI 03 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DC8 FMI 05",
+      "expectedDescription": "Выход C-A1: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A1: признак обрыва нагрузки",
+      "titleEn": "C-A1 output: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A1: признак обрыва нагрузки. Компонент 26DC8 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A1 output: open-load indication. The component code 26DC8 is hexadecimal, FMI 05 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DC8 FMI 06",
+      "expectedDescription": "Выход C-A1: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A1: защита выходного каскада",
+      "titleEn": "C-A1 output: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A1: защита выходного каскада. Компонент 26DC8 записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A1 output: driver protection indication. The component code 26DC8 is hexadecimal, FMI 06 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DC9 FMI 03",
+      "expectedDescription": "Выход C-A2: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A2: признак замыкания на питание",
+      "titleEn": "C-A2 output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A2: признак замыкания на питание. Компонент 26DC9 записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A2 output: short-to-supply indication. The component code 26DC9 is hexadecimal, FMI 03 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DC9 FMI 05",
+      "expectedDescription": "Выход C-A2: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A2: признак обрыва нагрузки",
+      "titleEn": "C-A2 output: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A2: признак обрыва нагрузки. Компонент 26DC9 записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A2 output: open-load indication. The component code 26DC9 is hexadecimal, FMI 05 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DC9 FMI 06",
+      "expectedDescription": "Выход C-A2: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A2: защита выходного каскада",
+      "titleEn": "C-A2 output: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A2: защита выходного каскада. Компонент 26DC9 записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A2 output: driver protection indication. The component code 26DC9 is hexadecimal, FMI 06 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCA FMI 03",
+      "expectedDescription": "Выход C-A3: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A3: признак замыкания на питание",
+      "titleEn": "C-A3 output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A3: признак замыкания на питание. Компонент 26DCA записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A3 output: short-to-supply indication. The component code 26DCA is hexadecimal, FMI 03 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCA FMI 05",
+      "expectedDescription": "Выход C-A3: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A3: признак обрыва нагрузки",
+      "titleEn": "C-A3 output: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A3: признак обрыва нагрузки. Компонент 26DCA записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A3 output: open-load indication. The component code 26DCA is hexadecimal, FMI 05 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCA FMI 06",
+      "expectedDescription": "Выход C-A3: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A3: защита выходного каскада",
+      "titleEn": "C-A3 output: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A3: защита выходного каскада. Компонент 26DCA записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A3 output: driver protection indication. The component code 26DCA is hexadecimal, FMI 06 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCD FMI 03",
+      "expectedDescription": "Выход C-A4: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A4: признак замыкания на питание",
+      "titleEn": "C-A4 output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A4: признак замыкания на питание. Компонент 26DCD записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A4 output: short-to-supply indication. The component code 26DCD is hexadecimal, FMI 03 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCD FMI 05",
+      "expectedDescription": "Выход C-A4: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A4: признак обрыва нагрузки",
+      "titleEn": "C-A4 output: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A4: признак обрыва нагрузки. Компонент 26DCD записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A4 output: open-load indication. The component code 26DCD is hexadecimal, FMI 05 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCD FMI 06",
+      "expectedDescription": "Выход C-A4: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A4: защита выходного каскада",
+      "titleEn": "C-A4 output: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A4: защита выходного каскада. Компонент 26DCD записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A4 output: driver protection indication. The component code 26DCD is hexadecimal, FMI 06 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCE FMI 03",
+      "expectedDescription": "Выход C-A5: Замыкание на плюс",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A5: признак замыкания на питание",
+      "titleEn": "C-A5 output: short-to-supply indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A5: признак замыкания на питание. Компонент 26DCE записан в HEX; FMI 03 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A5 output: short-to-supply indication. The component code 26DCE is hexadecimal, FMI 03 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCE FMI 05",
+      "expectedDescription": "Выход C-A5: Обрыв нагрузки",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A5: признак обрыва нагрузки",
+      "titleEn": "C-A5 output: open-load indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A5: признак обрыва нагрузки. Компонент 26DCE записан в HEX; FMI 05 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A5 output: open-load indication. The component code 26DCE is hexadecimal, FMI 05 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-met-clc-est42-la-r8.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "BC MET",
+      "variant": "LA ET-TN-440-24V32 / HEX + FMI DEC",
+      "code": "HEX 26DCE FMI 06",
+      "expectedDescription": "Выход C-A5: КЗ на массу, перегрузка или срабатывание тепловой защиты",
+      "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=4",
+      "titleRu": "Выход C-A5: защита выходного каскада",
+      "titleEn": "C-A5 output: driver protection indication",
+      "editorial": {
+        "sourceLocator": "ET-TN-440-24 p.4; manufacturer HEX/FMI; verify installed ECU",
+        "ru": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, стр. 4. Не IBC2/IBC3. Сверить маркировку блока; год, VIN и монтаж автомобиля не подтверждены.",
+          "meaning": "Выход C-A5: защита выходного каскада. Компонент 26DCE записан в HEX; FMI 06 — десятичное значение.",
+          "checks": "C-A1…C-A5 — названия выходов в этом перечне, не подтверждённые контакты, расположение или назначение внешнего оборудования.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco LA · BC MET · ET-TN-440-24v32, p. 4. Not IBC2/IBC3. Verify the module identity; year, VIN and vehicle installation are unconfirmed.",
+          "meaning": "C-A5 output: driver protection indication. The component code 26DCE is hexadecimal, FMI 06 is decimal.",
+          "checks": "C-A1 through C-A5 are output labels in this list, not verified terminals, mounting locations or functions of attached equipment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
