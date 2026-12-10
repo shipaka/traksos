@@ -88,8 +88,9 @@ export class InsuranceQuoteFlow {
     // comment as a decision. A missing notice is not an invented explanation.
     const refusal=permissions.isClient&&r.status==='rejected'
       ?await q.one<{body:string}>(`select body from notifications
-        where user_id=$1 and data->>'requestId'=$2 and data->>'status'='rejected'
-          and title='Заявка отклонена' order by id desc limit 1`,[user.id,id]):null;
+        where user_id=$1 and data->>'requestId'=$2
+          and ((title='Заявка отклонена' and data->>'status'='rejected') or title='Страхование отклонено')
+        order by id desc limit 1`,[user.id,id]):null;
     return {request,proposals,messages,hasPolicy:hasPolicy?.has??false,
       publicRefusalReason:refusal?.body??null,...permissions};
     });
