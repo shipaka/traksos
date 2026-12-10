@@ -201,3 +201,20 @@ test('nested consult and cancellation patches preserve siblings under the settin
   assert.equal((await t.api('PUT','/api/admin/settings/legal',{email:'not-an-email'},admin.token)).status,400);
  }finally{await t.close();}
 });
+
+
+test('dispatch compare: disjoint changes succeed and a stale same-field edit is rejected',{timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const admin=await t.login('+79990000001');
+  const initial=await new SettingsService(t.db).get('dispatch');
+  const call=(patch:unknown,expected:unknown)=>t.api('PUT','/api/admin/settings/dispatch/compare',{patch,expected},admin.token);
+  assert.equal((await call({sosAuctionSeconds:initial.sosAuctionSeconds+20},{sosAuctionSeconds:initial.sosAuctionSeconds})).status,200);
+  assert.equal((await call({auctionMinutes:initial.auctionMinutes+1},{auctionMinutes:initial.auctionMinutes})).status,200);
+  assert.equal((await call({sosAuctionSeconds:initial.sosAuctionSeconds+30},{sosAuctionSeconds:initial.sosAuctionSeconds})).status,409);
+  const latest=await new SettingsService(t.db).get('dispatch');
+  assert.equal(latest.sosAuctionSeconds,initial.sosAuctionSeconds+20);
+  assert.equal(latest.auctionMinutes,initial.auctionMinutes+1);
+  assert.equal((await call({auctionMinutes:initial.auctionMinutes+2},{sosAuctionSeconds:initial.sosAuctionSeconds+20})).status,400);
+ }finally{await t.close();}
+});
