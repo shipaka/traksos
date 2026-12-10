@@ -200,7 +200,7 @@ export function AdminAccountAccess() {
       <button className="btn" type="button" disabled={busy||!currentDraft||details.trim().length<10} onClick={fileReport}>
         {pendingReport?'Сверить то же обращение':'Создать обращение разработчику'}
       </button>
-      {pendingReport&&<p className="note" role="status">Номер незавершённой операции: {pendingReport}. Не закрывайте раздел до сверки.</p>
+      {pendingReport&&<p className="note" role="status">Номер незавершённой операции: {pendingReport}. Не закрывайте раздел до сверки.</p>}
       {lastReport&&currentDraft&&<div className="stack"><span className="note" role="status">Внутреннее обращение № {lastReport} сохранено в очереди.</span><button type="button" className="btn ghost small" onClick={()=>{setReportQuery(lastReport);setReportOffset(0);setExactReport(lastReport);}}>Найти отправленное обращение</button></div>}
       <span className="note">Обращения надёжно сохраняются в админке. При наличии настроенного закрытого HTTPS-канала сервер сам передаёт разработчику только номер обращения и категорию — без телефона, паролей и описания проблемы. Без подключения канала пользуйтесь копированием в закрытый чат.</span>
     </div>
