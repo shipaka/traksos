@@ -3,6 +3,7 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright';
 
 const api=`
+ export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
  export function onEvent(callback) {
    window.__clientMock.subs.push(callback);
    return ()=>{window.__clientMock.subs=window.__clientMock.subs.filter(x=>x!==callback);};
