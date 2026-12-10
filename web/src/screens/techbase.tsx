@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { get,getSessionEpoch } from '../api.ts';
-import { techStorageKey,readTechDraft,saveTechDraft,validTechPage,actrosFamilyHint,techDocTypeMatches,boundaryYear,type TechPageDraft } from './techBaseSessionQa20261210.ts';
+import { techStorageKey,readTechDraft,saveTechDraft,clearTechDrafts,validTechPage,actrosFamilyHint,techDocTypeMatches,boundaryYear,type TechPageDraft } from './techBaseSessionQa20261210.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
 import {catalogYearGroup,type TechScope} from './techBaseSearchPresentation20261209.ts';
@@ -30,6 +30,7 @@ function sourceAction(d:TechDoc) {
   if(d.access==='portal')return 'Открыть портал (возможен вход)';
   return 'Открыть источник';
 }
+window.addEventListener('traksos-auth-session-change',clearTechDrafts);
 const yearValue=(s:string)=>/^\d{4}$/.test(s)&&Number(s)>=1900&&Number(s)<=2100?Number(s):null;
 
 export function TechBase({ audience, initialVehicleId = '' }: { audience:Audience; initialVehicleId?:string }) {
@@ -40,6 +41,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
 function TechBaseSession({audience,initialVehicleId,owner}:{audience:Audience;initialVehicleId:string;owner:string}){
   const { me } = useMe();
   const storageKey=techStorageKey(owner,audience,initialVehicleId,'page');
+  const epoch=getSessionEpoch();
   const [restored]=useState(()=>readTechDraft(storageKey,validTechPage));
   const isMaster = audience === 'master';
   const [payload,setPayload] = useState<Payload|null>(null);
@@ -51,7 +53,7 @@ function TechBaseSession({audience,initialVehicleId,owner}:{audience:Audience;in
   const [year,setYear] = useState(restored?.year??'');
   const [view,setView] = useState<'materials'|'codes'>(restored?.view??'materials');
   const [garageConfirmed,setGarageConfirmed]=useState(isMaster);
-  const [returnVehicle,setReturnVehicle]=useState(initialVehicleId);
+  const [returnVehicle,setReturnVehicle]=useState(initialVehicleId||restored?.vehicleId||'');
   const [modelFocus,setModelFocus] = useState(0);
   const [system,setSystem] = useState(restored?.system??'');
   const [documentType,setDocumentType] = useState(restored?.documentType??'');
@@ -77,7 +79,7 @@ function TechBaseSession({audience,initialVehicleId,owner}:{audience:Audience;in
   }, [audience, me?.id, catalogRetry]);
   useEffect(()=>{
     const draft:TechPageDraft={view,vehicleId,kind,make,model,year,system,documentType,query};
-    saveTechDraft(storageKey,draft);
+    if(getSessionEpoch()===epoch)saveTechDraft(storageKey,draft);
   },[storageKey,view,vehicleId,kind,make,model,year,system,documentType,query]);
   useEffect(() => {
     if (isMaster) return;
@@ -262,7 +264,7 @@ function TechBaseSession({audience,initialVehicleId,owner}:{audience:Audience;in
       {payload?.audiences.includes(audience)&&(!vehicleId||garageConfirmed||isMaster) ? <TechBaseDtc key={JSON.stringify([me?.id,audience,initialVehicleId])} storageKey={techStorageKey(owner,audience,initialVehicleId,'dtc')}
         audience={audience} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
         scope={{kind:dtcKind,make:selectedMake,model:selectedModel,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :
-        error?<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>Повторить загрузку каталога</button></div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
+        vehicleId&&vehicleError?<div role="alert" className="banner warn">{vehicleError}<button type="button" className="btn ghost small" onClick={()=>setVehiclesRetry(n=>n+1)}>Повторить гараж</button><button type="button" className="btn ghost small" onClick={clearVehicle}>Ручной поиск без гаража</button></div>:error?<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>Повторить загрузку каталога</button></div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
     </div>
     <div className="techbase-footer-note">В этом разделе пока представлены справочные материалы и ссылки на источники, в том числе сторонние. TrakSOS не хранит копии без разрешения и не подтверждает применимость автоматически. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>
   </main>;
