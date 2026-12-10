@@ -443,7 +443,18 @@ export function BaseCar({ id }: { id: string }) {
   return <BaseCarPanel key={(me?.id ?? 'guest') + ':' + id} id={id} />;
 }
 function BaseCarPanel({ id }: { id: string }) {
-  const b = useBaseLoad(() => baseGet(`/api/bookings/${id}`), [id], e=>isBookingEvent(e)&&String(e.bookingId??'')===id);
+  const noteInput=useRef<HTMLInputElement|null>(null);
+  const noteFocus=useRef<{start:number|null;end:number|null}|null>(null);
+  const b = useBaseLoad(() => baseGet(`/api/bookings/${id}`), [id], e=>{
+    if(!isBookingEvent(e)||String(e.bookingId??'')!==id)return false;
+    if(noteInput.current&&document.activeElement===noteInput.current)noteFocus.current={start:noteInput.current.selectionStart,end:noteInput.current.selectionEnd};
+    return true;
+  });
+  useLayoutEffect(()=>{
+    if(!b.loading&&b.data&&noteFocus.current){const selection=noteFocus.current;noteFocus.current=null;const field=noteInput.current;
+      if(field&&document.activeElement===document.body){field.focus({preventScroll:true});if(selection.start!==null&&selection.end!==null)field.setSelectionRange(selection.start,selection.end);}
+    }else if(b.error)noteFocus.current=null;
+  },[b.loading,b.data,b.error]);
   const { busy, run } = useAction();
   const [note, setNote] = useState('');
   const [works, setWorks] = useState<string[] | null>(null);
@@ -548,7 +559,7 @@ function BaseCarPanel({ id }: { id: string }) {
           {d.notes.length ? d.notes.map((n: any, i: number) => <div key={i} className="note" style={{ color: 'var(--fg)' }}>{fmtTime(n.at)} · {n.text}</div>)
             : <span className="note">Пока пусто. Например: «заказали синхронизатор, будет в четверг».</span>}
           <div className="row" style={{ flexWrap: 'nowrap' }}>
-            <input className="field" placeholder="Дописать…" value={note} maxLength={500} disabled={busy} onChange={(e) => setNote(e.target.value)} />
+            <input ref={noteInput} className="field" placeholder="Дописать…" value={note} maxLength={500} disabled={busy} onChange={(e) => setNote(e.target.value)} />
             <button className="btn small" disabled={busy || !note.trim()} onClick={async () => { if (await act('note', { text: note }, 'Заметка добавлена')) setNote(''); }}>Добавить</button>
           </div>
           <span className="note">Заметка: {note.length}/500 символов.</span>
