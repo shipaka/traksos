@@ -1,9 +1,9 @@
 import {useLayoutEffect,useRef,useState} from 'react';
-import {get,post,getToken} from '../api.ts';
+import {get,post,getToken,ApiError} from '../api.ts';
 import {native} from '../native.ts';
 import {makeSupportDiagnosticDraft,type SupportDiagnosticDraft} from './supportDiagnosticDraft.ts';
 import {SupportDiagnosticPreview,SupportDiagnosticDetails} from './supportDiagnosticPreview.tsx';
-import {SupportDiagnosticSubmission} from './supportDiagnosticSubmission.ts';
+import {SupportDiagnosticSubmission,SupportDiagnosticRejected} from './supportDiagnosticSubmission.ts';
 
 declare const __TRAKSOS_BUILD_REV__:string;
 type Category=SupportDiagnosticDraft['category'];
@@ -43,7 +43,7 @@ export function SupportDiagnosticThreadPanel({id,canAttach,origin='support'}:{id
     const submission=new SupportDiagnosticSubmission(id,key,current,(path,payload)=>{
       // post() captures the current bearer synchronously at invocation.
       if(current()!==key)return Promise.reject(new Error('session_changed'));
-      return post(path,payload);
+      return post(path,payload).catch(error=>{if(error instanceof ApiError&&error.status===400)throw new SupportDiagnosticRejected(error.message);throw error;});
     });
     active.current={key,token,submission};
     return ()=>{submission.dispose();active.current=null;inFlight.current=false;};
@@ -84,6 +84,8 @@ export function SupportDiagnosticThreadPanel({id,canAttach,origin='support'}:{id
       if(result==='sent'||result==='already_sent'){
         // This exact submitted snapshot is confirmed by the attachment API.
         setRead({kind:'attached',draft});setDraft(null);setApproved(null);setUncertain(false);
+      }else if(result==='rejected'){
+        setUncertain(false);setApproved(null);setNotice('Сервер отклонил сведения. Исправьте тип проблемы, подготовьте новый снимок и подтвердите его заново.');
       }else if(result==='retry_required'){
         setUncertain(true);setNotice('Отправка не подтверждена. Проверьте сведения или повторите отправку тех же данных.');
       }else if(result!=='stale')setNotice('Не удалось отправить технические сведения.');
@@ -99,17 +101,18 @@ export function SupportDiagnosticThreadPanel({id,canAttach,origin='support'}:{id
     </button>
     {read.kind==='attached'&&<><span className="note">Сведения прикреплены пользователем. Причина сбоя не подтверждена.</span><SupportDiagnosticDetails draft={read.draft}/></>}
     {read.kind==='empty'&&<span className="note">Технические сведения не прикреплены.</span>}
-    {read.kind==='empty'&&canAttach&&<>
+    {(read.kind==='empty'||read.kind==='error'&&!!draft)&&canAttach&&<>
       <label>Тип проблемы
-        <select className="field" disabled={busy||uncertain} value={category} onChange={e=>{
+        <select className="field" disabled={busy||uncertain||read.kind!=='empty'} value={category} onChange={e=>{
           setCategory(e.target.value as Category);setDraft(null);setApproved(null);
         }}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
       </label>
-      <button type="button" className="btn ghost small" disabled={busy||uncertain} onClick={capture}>Подготовить технические сведения</button>
-      {draft&&<SupportDiagnosticPreview draft={draft} approved={approved} onApprovalChange={setApproved} disabled={busy}/>}
-      {draft&&<button type="button" className="btn small" disabled={busy||approved!==draft} onClick={()=>void send()}>
+      <button type="button" className="btn ghost small" disabled={busy||uncertain||read.kind!=='empty'} onClick={capture}>Подготовить технические сведения</button>
+      {draft&&<SupportDiagnosticPreview draft={draft} approved={approved} onApprovalChange={setApproved} disabled={busy||read.kind!=='empty'}/>}
+      {draft&&<button type="button" className="btn small" disabled={busy||read.kind!=='empty'||approved!==draft} onClick={()=>void send()}>
         {uncertain?'Повторить отправку сведений':'Отправить технические сведения'}
       </button>}
+      {read.kind==='error'&&draft&&<p className="note">Локальный предпросмотр сохранён; отправка недоступна до успешной проверки сервера.</p>}
       {uncertain&&<span className="note">При повторной отправке используются только ранее показанные сведения. Новое обращение не создаётся.</span>}
     </>}
     {notice&&<p className="note" role="alert">{notice}</p>}
