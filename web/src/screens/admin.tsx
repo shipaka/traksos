@@ -22,6 +22,8 @@ import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
 import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
+import { Markdown } from '../markdown.tsx';
+import { validBoundary, firstMoscowPublicationDay, offerMoscowTime, validOfferDate, validOfferVersion, validOfferEdition, type OfferDraft, type PublicationBoundary } from './adminOfferStatsQa20261210.ts';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
 
 type AdminSection = 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry';
@@ -651,14 +653,42 @@ function Offers() {
   const list = useLoad(() => get('/api/admin/offers'), []);
   const economicsAudit = useLoad(() => get('/api/admin/offers/economics-audit'), []);
   const { busy, run } = useAction();
-  const [f, setF] = useState({ audience: 'client', version: '', summary: '', body: '', effectiveAt: '' });
-  const [loaded, setLoaded] = useState(false);
+  const [audience,setAudience]=useState('client');
+  const [drafts,setDrafts]=useState<Record<string,OfferDraft>>({});
+  const [boundary,setBoundary]=useState<PublicationBoundary|null>(null);
+  const [loading,setLoading]=useState(false);
+  const [loadError,setLoadError]=useState(false);
+  const [archive,setArchive]=useState<{id:string;audience:string;version:string}|null>(null);
+  const serial=useRef(0);
+  const active=useRef(true);
+  useEffect(()=>{active.current=true;return ()=>{active.current=false;serial.current++;};},[]);
+  const f=drafts[audience];
+  const setF=(draft:OfferDraft)=>setDrafts(prev=>({...prev,[draft.audience]:draft}));
+  const loaded=!!f&&!!boundary&&boundary.audience===audience&&!loading&&!loadError;
   const loadCurrent = async (aud: string) => {
-    const cur = await get(`/api/offers/current/${aud}`).catch(() => null);
-    setF((x) => ({ ...x, audience: aud, body: cur?.body ?? '', version: cur?.version ? bump(cur.version) : '1.0' }));
-    setLoaded(true);
+    if(busy)return;
+    const n=++serial.current;
+    setAudience(aud);setLoading(true);setLoadError(false);setBoundary(null);
+    try{
+      const [cur,limit]=await Promise.all([get(`/api/offers/current/${aud}`),get(`/api/admin/offers/publication-boundary/${aud}`)]);
+      if(!active.current||n!==serial.current)return;
+      if((cur!==null&&!validOfferEdition(cur,aud))||!validBoundary(limit,aud))throw new Error('incomplete_offer');
+      setDrafts(prev=>prev[aud]?prev:{...prev,[aud]:{audience:aud,body:cur?.body??'',version:cur?.version?bump(cur.version):'1.0',summary:'',effectiveAt:limit.requiresNotice?firstMoscowPublicationDay(limit.earliestAt):''}});
+      setBoundary(limit);
+    }catch{if(active.current&&n===serial.current)setLoadError(true);}
+    finally{if(active.current&&n===serial.current)setLoading(false);}
   };
-  const minPerf = new Date(Date.now() + 15 * 86_400_000).toISOString().slice(0, 10);
+  const minDay=boundary?firstMoscowPublicationDay(boundary.earliestAt):'';
+  const dateValid=!!f&&(!f.effectiveAt?!boundary?.requiresNotice:validOfferDate(f.effectiveAt,minDay));
+  const canPublish=loaded&&dateValid&&validOfferVersion(f.version)&&f.body.trim().length>=50&&!busy;
+  const publish=async()=>{
+    if(!canPublish||!boundary)return;
+    const draft={...f,version:f.version.trim()};
+    const when=draft.effectiveAt?draft.effectiveAt+' 00:00 МСК':'сразу после публикации';
+    if(!window.confirm(`Опубликовать документ?\nАудитория: ${AUD[draft.audience]}\nРедакция: ${draft.version}\nВступление: ${when}\nРезюме: ${draft.summary||'не указано'}\nПользователям будет направлено уведомление.`))return;
+    const result=await run(()=>post('/api/admin/offers',{audience:draft.audience,version:draft.version,summary:draft.summary||undefined,body:draft.body,effectiveAt:draft.effectiveAt?new Date(draft.effectiveAt+'T00:00:00+03:00').toISOString():undefined}),'Редакция опубликована');
+    if(result&&active.current){setDrafts(prev=>{const next={...prev};delete next[draft.audience];return next;});setBoundary(null);void list.reload();void economicsAudit.reload();}
+  };
   return (
     <div className="stack">
       <div className="card stack" aria-label="Сверка экономики с офертами">
@@ -676,15 +706,18 @@ function Offers() {
         <b>Новая редакция</b>
         <span className="note">После публикации всем, кого касается, придёт уведомление, а при входе — окно «Условия изменились» с галочкой. Пока не примут, клиент не создаст заявку, исполнитель не выйдет на линию. Для исполнителей — не раньше чем через 15 дней (закон о платформах).</span>
         <div className="scroll-x">{Object.entries(AUD).map(([k, n]) => (
-          <button key={k} className="chip" aria-pressed={f.audience === k && loaded} onClick={() => loadCurrent(k)}>{n}</button>
+          <button key={k} className="chip" aria-pressed={audience === k} disabled={busy} onClick={() => void loadCurrent(k)}>{n}</button>
         ))}</div>
+        {loading&&<p role="status">Загружаем выбранную редакцию…</p>}
+        {loadError&&<div role="alert" className="stack"><p>Не удалось прочитать редакцию или срок уведомления. Черновик сохранён в этом разделе, публикация недоступна.</p><button className="btn ghost" onClick={()=>void loadCurrent(audience)}>Повторить чтение</button></div>}
         {loaded && (
-          <>
+          <fieldset disabled={busy} className="stack" style={{border:0,padding:0,margin:0,minWidth:0}}>
             <div className="grid2">
-              <input className="field" placeholder="Номер редакции" value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} />
-              <input className="field" type="date" min={['performer','insurer','inspection'].includes(f.audience) ? minPerf : undefined} value={f.effectiveAt} onChange={(e) => setF({ ...f, effectiveAt: e.target.value })} />
+              <label className="stack">Номер редакции (до 20 символов)<input className="field" maxLength={20} aria-invalid={!validOfferVersion(f.version)} placeholder="Номер редакции" value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} /></label>
+              <label className="stack">Дата вступления (00:00 МСК)<input className="field" type="date" min={minDay} aria-invalid={!dateValid} value={f.effectiveAt} onChange={(e) => setF({ ...f, effectiveAt: e.target.value })} /></label>
             </div>
-            <span className="note">{f.effectiveAt ? '' : ['performer','insurer','inspection'].includes(f.audience) ? `Дата не выбрана — вступит ${new Date(minPerf).toLocaleDateString('ru-RU')}` : 'Дата не выбрана — вступит сразу'}</span>
+            <span className="note">Серверная граница на момент чтения: {offerMoscowTime(boundary?.earliestAt)}. {boundary?.requiresNotice?'Нужна дата не ранее '+minDay+' (00:00 МСК). Сервер повторно проверит срок при публикации.':'Без выбранной даты — вступление сразу.'}</span>
+            {!dateValid&&<p role="alert">Выберите допустимую дату вступления.</p>
             <input className="field" placeholder="Что изменилось — одной строкой, люди увидят первым" value={f.summary} onChange={(e) => setF({ ...f, summary: e.target.value })} />
             <div className="card flat" style={{ gap: 8 }}>
               <b>Дополнения TrakBot — черновик, нужен юридический просмотр</b>
@@ -698,27 +731,33 @@ function Offers() {
             </div>
             <textarea className="field" style={{ minHeight: 260, fontFamily: 'ui-monospace, monospace', fontSize: 13 }} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })}
               placeholder={'# Заголовок\n\nТекст. **Жирный** выделяется звёздочками.\n\n1. Пункт\n2. Пункт'} />
-            <button className="btn" disabled={busy || !f.version || f.body.length < 50} onClick={() => run(() => post('/api/admin/offers', {
-              audience: f.audience, version: f.version, summary: f.summary || undefined, body: f.body,
-              effectiveAt: f.effectiveAt ? new Date(f.effectiveAt + 'T00:00:00+03:00').toISOString() : undefined,
-            }), 'Опубликовано — всем придёт уведомление').then((r) => { if (r) { setLoaded(false); list.reload(); economicsAudit.reload(); } })}>Опубликовать</button>
-          </>
+            <button className="btn" disabled={!canPublish} onClick={()=>void publish()}>Опубликовать</button>
+          </fieldset>
         )}
       </div>
       <span className="label">История</span>
       {!list.data ? <Loading error={list.error} /> : !list.data.length ? <div className="empty">Ещё ничего не опубликовано</div> : (
         <div className="rows">{list.data.map((o: any) => (
-          <a key={o.id} href={`#/offer/${o.audience}`} className="list-item">
+          <button type="button" key={o.id} onClick={()=>setArchive({id:o.id,audience:o.audience,version:o.version})} className="list-item" aria-label={`Открыть редакцию ${AUD[o.audience]} ${o.version}`}>
             <div className="stack" style={{ gap: 2 }}>
               <b>{AUD[o.audience]} · {o.version}</b>
-              <span className="note">с {new Date(o.effective_at).toLocaleDateString('ru-RU')}{o.summary ? ` · ${o.summary}` : ''}</span>
+              <span className="note">с {offerMoscowTime(o.effective_at)}{o.summary ? ` · ${o.summary}` : ''}</span>
             </div>
             <span className="pill">приняли {o.accepted}</span>
-          </a>
+          </button>
         ))}</div>
       )}
+      {archive&&<OfferArchive key={archive.id} target={archive} close={()=>setArchive(null)}/>}
     </div>
   );
+}
+
+function OfferArchive({target,close}:{target:{id:string;audience:string;version:string};close:()=>void}){
+  const read=useLoad(()=>get(`/api/offers/${encodeURIComponent(target.id)}`),[target.id]);
+  const valid=validOfferEdition(read.data,target.audience,target.id)&&read.data.version===target.version;
+  return <section className="card stack" aria-label="Архивная редакция"><div className="between"><b>{AUD[target.audience]} · {target.version} (архив)</b><button className="btn ghost small" onClick={close}>Закрыть</button></div>
+    {read.error||read.data&&!valid?<div role="alert">Не удалось подтвердить точную редакцию. <button className="btn ghost" onClick={()=>void read.reload()}>Повторить</button></div>:valid?<><span className="note">с {offerMoscowTime(read.data.effective_at)}</span><Markdown text={read.data.body}/></>:<Loading/>}
+  </section>;
 }
 
 function bump(v: string) {
