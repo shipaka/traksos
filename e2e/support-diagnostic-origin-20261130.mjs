@@ -42,6 +42,8 @@ const bundle=await build({
           window.mock.calls.push({method:'POST',path,body});
           return path.endsWith('/diagnostic')?{attached:true,replayed:false}:{id:'${id}'};
         };
+        export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
+        export const getSessionEpoch=()=>0;
         export const fmtTime=x=>x,fmtPhone=x=>x,rub=x=>String(x),onEvent=()=>()=>{};
       `:`
         import React,{createContext,useContext,useEffect,useState} from 'react';
@@ -56,6 +58,7 @@ const bundle=await build({
         export const Loading=()=> <span>Загрузка</span>;
         export const Back=()=> <a href="#/support">Назад</a>;
         export const go=()=>{};
+        export const useToast=()=>value=>{(window.__fixtureToasts??=[]).push(value);};
       `}));
   }}]
 });

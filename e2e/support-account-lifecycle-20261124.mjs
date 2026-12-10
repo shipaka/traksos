@@ -8,6 +8,7 @@ const uiStub=`
   import {onEvent} from './web/src/api.ts';
   export const TestContext=createContext({me:null,mode:'client'});
   export const useMe=()=>useContext(TestContext);
+  export const useToast=()=>message=>window.__supportMock.toasts.push(message);
   export const go=path=>{location.hash='#/'+path;};
   export const Back=({to})=><a href={'#/'+to}>Назад</a>;
   export const Loading=({error})=><div role="status">{error||'Загружаю…'}</div>;
@@ -39,6 +40,8 @@ const apiStub=`
     return new Promise((resolve,reject)=>m.pending.push({...rec,resolve,reject}));
   }
   export const getToken=()=>window.__supportMock.token;
+  export class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
+  export const getSessionEpoch=()=>window.__supportMock.epoch;
   export const get=path=>call('GET',path);
   export const post=(path,body)=>call('POST',path,body);
   export const fmtTime=value=>String(value||'');
@@ -56,14 +59,14 @@ const bundle=await build({
       import {createRoot} from 'react-dom/client';
       import {TestContext} from './web/src/ui.tsx';
       import {SupportThread,SupportQueue,SupportList,SupportNew,Notifications,useUnread} from './web/src/screens/support.tsx';
-      window.__supportMock={calls:[],pending:[],listeners:[],token:'account-A'};
+      window.__supportMock={calls:[],pending:[],listeners:[],token:'account-A',epoch:0,toasts:[]};
       function Badge(){const count=useUnread();return <output aria-label="Непрочитанные">{count}</output>;}
       function App(){
         const [me,setMe]=useState({id:'account-A',roles:['client']});
         const [mode,setMode]=useState('client');
         const [view,setView]=useState('thread');
         const [ticket,setTicket]=useState('ticket-1');
-        Object.assign(window,{__setSupportMe:me=>{window.__supportMock.token=me?.id??null;setMe(me);},__setSupportMode:setMode,
+        Object.assign(window,{__setSupportMe:me=>{window.__supportMock.epoch++;window.__supportMock.token=me?.id??null;setMe(me);},__setSupportMode:setMode,
           __setSupportView:setView,__setSupportTicket:setTicket,
           __emitSupport:event=>window.__supportMock.listeners.forEach(fn=>fn(event))});
         return <TestContext.Provider value={{me,mode}}>
@@ -352,12 +355,13 @@ try{
   }]});
   await page.getByRole('button',{name:/Уведомление: Previous account alert/}).click();
   await wait('POST','/api/me/notifications/6/read',1);
+  await page.waitForFunction(()=>location.hash==='#/support/previous-owner-ticket');
   const notificationHash=await page.evaluate(()=>location.hash);
-  await page.evaluate(()=>window.__setSupportMe({id:'account-E',roles:['client']}));
+  await page.evaluate(()=>{window.__setSupportMe({id:'account-E',roles:['client']});location.hash='#/notifications';});
   await wait('GET',notifications,4);
   await finish('POST','/api/me/notifications/6/read',0,'resolve',{ok:true});
   await page.waitForTimeout(40);
-  assert(await page.evaluate(()=>location.hash)===notificationHash,
+  assert(notificationHash==='#/support/previous-owner-ticket'&&await page.evaluate(()=>location.hash)==='#/notifications',
     'Late old-account notification navigated the new account to a private ticket');
   await finish('GET',notifications,3,'resolve',{unread:0,items:[]});
   // The always-mounted header must not reuse an earlier actor's count.
