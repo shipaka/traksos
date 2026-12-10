@@ -55,6 +55,9 @@ test('конец рабочего дня снимает с линии; ручн�
   await t.app.orders.tick();
   me = ok(await t.api('GET', '/api/performer/profile', undefined, master.token));
   assert.equal(me.line_status, 'online');
+  assert.ok(me.off_schedule_until);
+  const same=ok(await t.api('PUT','/api/performer/schedule',{on:true,days,from:'09:00',to:'11:00',phoneTo:'13:00'},master.token));
+  assert.equal(same.off_schedule_until,me.off_schedule_until,'unchanged schedule preserves manual online override');
   const o = ok(await t.api('POST', '/api/orders', { service: 'electric', zoneId: 'spb', description: 'Не заводится, щёлкает' }, client.token));
   assert.equal(invited(o.order.id), true);
   ok(await t.api('POST', `/api/orders/${o.order.id}/cancel`, { reason: 'тест' }, client.token));
