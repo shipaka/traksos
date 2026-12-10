@@ -165,7 +165,7 @@
     },
     {
       "path": "screens/fleetLeaseCalendarRows.tsx",
-      "blob": "954669eecb700a9743efc077a0894a06f3262bed",
+      "blob": "5e18ad8492a79965f322fcef667c2c6a699f3a22",
       "group": "fleet-lease",
       "evidence": "docs/FLEET_LEASE_CALENDAR_LIFECYCLE.md",
       "blockedBy": "Canonical organization owner grant, fresh revision and parent calendar lifecycle."
