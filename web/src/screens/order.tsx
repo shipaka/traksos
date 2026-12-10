@@ -141,6 +141,7 @@ function OrderForSession({id,initialTab,userId}:{
       </div>
 
       {decisionNotice&&<p role="status" className="note">{decisionNotice}</p>}
+      {d.you==='client'&&d.status==='completed'&&d.paymentMethod!=='cash'&&<section aria-label="Оплата подтверждённой работы" className="stack"><b>Работа подтверждена. Статус оплаты проверяется отдельно.</b><PaymentsList id={id} admin={false}/></section>}
       {d.status === 'cancelled' && <section className="card stack" aria-label="Расчёт отменённой заявки">
         <b>Заявка отменена</b>
         {!d.cancelBreakdown&&<span className="note">Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.</span>}
@@ -249,7 +250,7 @@ function OrderForSession({id,initialTab,userId}:{
       {(d.you === 'client' || d.you === 'admin') && <OrderTimeline
         events={d.events} createdAt={d.createdAt} acceptedAt={d.acceptedAt}
         arrivedAt={d.arrivedAt} completedAt={d.completedAt} isAdmin={d.you === 'admin'} />}
-      {(d.you === 'client' || d.you === 'admin') && d.paymentMethod !== 'cash' &&
+      {(d.you === 'admin' || (d.you === 'client' && d.status !== 'completed')) && d.paymentMethod !== 'cash' &&
         <PaymentsList id={id} admin={d.you === 'admin'} noPerformer={d.status==='no_performer'} />}
 
       {!isPerformer && ['arrived', 'working'].includes(d.status) && d.service !== 'consult' && <WorkInProgress d={d} />}
