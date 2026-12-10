@@ -223,13 +223,16 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
     // on a short or large-text screen. No new destinations or live commands.
     if(compact){
         connectionAction()
-        artwork()
     }else{
         artwork()
         connectionAction()
     }
     Text("Доступно без подключения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-    listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
+    if(compact){
+        OutlinedButton(onClick=onFaults,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("База ошибок")}
+        OutlinedButton(onClick=onReferences,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Справочники")}
+        artwork()
+    }else listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{faults->
                 OutlinedCard(onClick=if(faults)onFaults else onReferences,enabled=enabled,

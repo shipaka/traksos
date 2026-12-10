@@ -34,8 +34,8 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                         MiniReferencePage.ENCYCLOPEDIA_ECUS to "Энциклопедия по блокам ЭБУ",
                         MiniReferencePage.GUIDE to "Разъёмы, кабели и подключение",
                         MiniReferencePage.MODULES to "Каталог модуляторов прицепов",
-                        MiniReferencePage.TRUCK_PARTS to "Артикулы ЭБУ грузовиков",
-                        MiniReferencePage.TRAILER_PARTS to "Артикулы ЭБУ прицепов")
+                        MiniReferencePage.TRUCK_PARTS to "Грузовики — артикулы ЭБУ",
+                        MiniReferencePage.TRAILER_PARTS to "Прицепы — артикулы ЭБУ")
                     val columns=miniAdaptiveColumns()
                     entries.chunked(columns).forEach{items->
                         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
@@ -52,7 +52,8 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                                     MiniReferencePage.TRUCK_CODES,MiniReferencePage.TRAILER_CODES -> "DTC"
                                     MiniReferencePage.GUIDE -> "Разъёмы"
                                     MiniReferencePage.MODULES -> "EBS"
-                                    MiniReferencePage.TRUCK_PARTS,MiniReferencePage.TRAILER_PARTS -> "ECU"
+                                    MiniReferencePage.TRUCK_PARTS -> "ГРУЗОВИКИ"
+                                    MiniReferencePage.TRAILER_PARTS -> "ПРИЦЕПЫ"
                                     else -> "REF"
                                 }
                                 OutlinedCard(onClick={onNavigate(target)},modifier=Modifier.weight(1f).fillMaxHeight()){

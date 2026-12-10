@@ -837,7 +837,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     </div>
   );
   return (
-    <div className={`app ${me ? "role-"+mode : (route.length === 0 ? "guest-app guest-home" : "guest-app")}`}>
+    <div className={`app ${me ? "role-"+mode : (route.length === 0 ? "guest-app guest-home" : "guest-app")}${innerSection?" tr-native-inner-route":""}`}>
       <header className="top">
         {me ? <span className="logo tr-approved-brand-logo"><img src={APPROVED_VISUALS.logo} width="220" height="37" alt="TrakSOS" /></span>
           : <a href="#/" className="logo guest-approved-mark" aria-label="TrakSOS — главная">
@@ -1006,7 +1006,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {innerSection && <MobileSectionChrome title={sectionLabel} homeHref={workspaceHref} route={route} mode={innerRole}/>}
           {approvedInnerRoute && <ApprovedInnerRail mode={browserInnerRole} route={route}/>} 
           {me && route[0] === 'menu'
-            ? <MobileRoleMenu mode={mode} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} />
+            ? <MobileRoleMenu mode={mode} clientRole={browserInnerRole==='driver'?'driver':browserInnerRole==='owner'?'owner':'client'} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} />
             : children}
           {/* Website legal/footer blocks belong to the browser, not beneath
               the signed-in Android app's persistent bottom menu. The same
