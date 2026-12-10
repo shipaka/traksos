@@ -41,7 +41,7 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
     if(!enabled)return ()=>{serial.current++;};
     get<T>(path).then(data=>{
       if(serial.current!==request||scopeRef.current!==currentScope)return;
-      if(data==null || (path==='/api/insurer/finance'
+      if(data==null || (path.startsWith('/api/insurer/finance?')
           ? !(Array.isArray((data as any).entries)&&Array.isArray((data as any).totals))
           : path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?') ? !readQueueForPath(data,path)
           : path.startsWith('/api/insurer/inspections/') ? !(typeof data==='object' && (data as any).kind==='inspection' && (data as any).id===decodeURIComponent(path.split('/').at(-1)??'')) : !Array.isArray(data)))
@@ -154,8 +154,10 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   identityRef.current=accessScope;
   const financeHeading=useRef<HTMLHeadingElement>(null);
   const financeRetryFocus=useRef(false);
-  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null}[];totals:{kind:string;accrued:string;paid:string;balance:string}[]}>(
-    '/api/insurer/finance',accessScope+':finance',canInspect,true);
+  const [financePage,setFinancePage]=useState(1);
+  useEffect(()=>setFinancePage(1),[accessScope]);
+  const finance=usePartnerResource<{entries:{id:string;kind:string;entry_type:string;amount_kopecks:string;note:string|null;created_at:string;request_id?:string|null}[];totals:{kind:string;accrued:string;paid:string;balance:string}[];page?:number;hasMore?:boolean}>(
+    '/api/insurer/finance?page='+financePage,accessScope+':finance:'+financePage,canInspect,true);
   // PostgreSQL monetary counters are text integers in kopecks. Avoid losing
   // precision or printing "NaN ₽" for missing/malformed backend totals.
   const money=(value:string|number|bigint|undefined|null)=>{
@@ -447,6 +449,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             </div>
           </div>
           <h2 ref={financeHeading} tabIndex={-1}>История операций</h2>
+          <div className="row" aria-label="Страницы финансов"><button className="btn ghost small" disabled={financePage===1} onClick={()=>{financeRetryFocus.current=true;setFinancePage(p=>p-1);}}>Назад</button><span role="status">Страница {financePage} · итог по всем операциям</span><button className="btn ghost small" disabled={!(financeData.hasMore??financeData.entries.length===200)} onClick={()=>{financeRetryFocus.current=true;setFinancePage(p=>p+1);}}>Далее</button></div>
           {financeData.entries.length===0?<div className="empty">Подтверждённых операций пока нет.</div>:
             financeData.entries.map(entry=><article className="card between" key={entry.id}>
               <div className="stack"><b>{entry.kind==='insurance'?'Страхование':'Техосмотр'} · {entry.entry_type==='accrual'?'Начисление':entry.entry_type==='payout'?'Выплата':'Корректировка'}</b>
