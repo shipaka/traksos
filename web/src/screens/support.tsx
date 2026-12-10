@@ -2,7 +2,7 @@ import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
 import { useEffect, useRef, useState } from 'react';
-import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken } from '../api.ts';
+import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken,getSessionEpoch,ApiError } from '../api.ts';
 
 const ENTRY_KIND: Record<string, string> = {
   earning: 'Начислено за заявку', payout: 'Выплата', adjustment: 'Корректировка', refund_charge: 'Удержание за возврат',
@@ -36,6 +36,10 @@ function SupportListSession() {
   </main>;
 }
 
+type PendingSupport={topic:string;text:string;reportKey:string|null};
+// Only pending submission snapshots, in this JS session; never persisted to disk.
+const supportPending=new Map<string,PendingSupport>();
+window.addEventListener('traksos-auth-session-change',()=>supportPending.clear());
 export function SupportNew() {
   const { me, mode } = useMe();
   const query = new URLSearchParams(location.hash.split('?')[1] ?? '');
@@ -46,10 +50,11 @@ export function SupportNew() {
   // Reject malformed or mixed context instead of silently creating an unrelated ticket.
   if(deliveryContext&&!validDelivery)return <main><Back to="support"/><h1>Написать в поддержку</h1><p role="alert">Не удалось определить доступную доставку. Откройте её карточку повторно.</p><a href="#/courier/jobs">Мои доставки</a></main>;
   const origin=orderId||deliveryContext?null:readDiagnosticOrigin(location.hash);
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (origin ?? '')} orderId={orderId} deliveryId={deliveryId} origin={origin} />;
+  const scope=JSON.stringify([getSessionEpoch(),me?.id??'guest',mode,orderId??'',deliveryId??'',origin??'']);
+  return <SupportNewSession key={scope} scope={scope} orderId={orderId} deliveryId={deliveryId} origin={origin} />;
 }
 
-function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;deliveryId?: string;origin:DiagnosticOrigin|null }) {
+function SupportNewSession({ orderId,deliveryId,origin,scope }: { scope:string;orderId?: string;deliveryId?: string;origin:DiagnosticOrigin|null }) {
   const alive = useSupportSessionAlive();
   const topics = useLoad(() => get('/api/support/topics'), []);
   const capability = useLoad(() => orderId||deliveryId ? Promise.resolve({enabled:false}) :
@@ -57,16 +62,21 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
   const delivery=useLoad(()=>deliveryId?get<{id:string;orderNumber:number}>('/api/courier/jobs/'+encodeURIComponent(deliveryId)):Promise.resolve(null),[deliveryId]);
   const confirmedDelivery=!!deliveryId&&!delivery.error&&delivery.data?.id===deliveryId&&Number.isSafeInteger(delivery.data?.orderNumber)&&Number(delivery.data?.orderNumber)>0;
   const sessionToken = useRef(getToken());
-  const pending = useRef<{reportKey:string;text:string}|null>(null);
-  const [uncertain,setUncertain] = useState(false);
+  const epoch=useRef(getSessionEpoch()).current;
+  const [initialPending]=useState(()=>supportPending.get(scope)??null);
+  const pending=useRef<PendingSupport|null>(initialPending);
+  const [uncertain,setUncertain] = useState(!!initialPending);
   const [localError,setLocalError] = useState('');
-  const { busy, run } = useAction();
+  const [busy,setBusy]=useState(false);
+  const [reconciled,setReconciled]=useState(false);
+  const current=()=>alive.current&&getToken()===sessionToken.current&&getSessionEpoch()===epoch;
+  const clearPending=()=>{pending.current=null;supportPending.delete(scope);setUncertain(false);setReconciled(false);};
   // Backend deduplicates order-linked tickets, but not standalone requests.
   // A synchronous lock prevents two near-simultaneous taps making two tickets
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
-  const [topic, setTopic] = useState(deliveryId?'Проблема с доставкой':origin?'Не работает приложение':'');
-  const [text, setText] = useState('');
+  const [topic, setTopic] = useState(initialPending?.topic??(deliveryId?'Проблема с доставкой':origin?'Не работает приложение':''));
+  const [text, setText] = useState(initialPending?.text??'');
   const technical = !orderId && !deliveryId && topic==='Не работает приложение';
   const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
   return (
@@ -90,33 +100,35 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
         <span className="note">Проверяем доступность безопасной отправки.</span>
         {capability.error && <button type="button" className="btn ghost small" onClick={()=>void capability.reload()}>Повторить проверку</button>}
       </div>}
-      {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
+      {uncertain&&<div className="stack" role="status"><p className="note">Ответ не подтверждён. {pending.current?.reportKey?'Разрешён только безопасный повтор того же технического отчёта.':'Повторная отправка обычного обращения заблокирована: проверьте список.'}</p>
+        <a className="btn ghost small" href="#/support">Сверить обращения</a>
+        {!pending.current?.reportKey&&<><label className="row"><input type="checkbox" checked={reconciled} onChange={e=>setReconciled(e.target.checked)}/> Проверил список, результат сверки понятен</label><button className="btn ghost small" disabled={!reconciled||busy} onClick={()=>{if(confirm('Завершить сверку без повторной отправки? Новый запрос может создать отдельное обращение.')){clearPending();setLocalError('Сверка завершена. При необходимости можно подготовить новое обращение.');}}}>Завершить сверку</button></>}
+      </div>}
       {localError && <p className="note" role="alert">{localError}</p>}
-      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
-        if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;
-        sendingRef.current = true;
-        setLocalError('');
-        try {
-          const useRetry = technical && (pending.current!==null || capability.data?.enabled===true);
-          if(technical&&!useRetry&&capability.data?.enabled!==false)return;
-          if(useRetry && !pending.current){
-            if(typeof globalThis.crypto?.randomUUID!=='function'){
-              setLocalError('Безопасная отправка недоступна в этом браузере.');
-              return;
-            }
-            pending.current={reportKey:globalThis.crypto.randomUUID(),text:text.trim()};
-          }
-          const payload=pending.current;
-          const r = await run(() => useRetry && payload
-            ? post('/api/support/technical-report',payload)
-            : post('/api/support',{topic,text:text.trim(),...(orderId ? {orderId} : {}),...(deliveryId ? {deliveryId} : {})}), 'Обращение зарегистрировано');
-          if (!alive.current || getToken()!==sessionToken.current) return;
-          if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
-            pending.current=null;
-            setUncertain(false);
-            location.replace(`#/support/${r.id}`+(useRetry?diagnosticOriginQuery(origin):''));
-          }else if(useRetry)setUncertain(true);
-        } finally { sendingRef.current = false; }
+      <button type="button" className="btn" disabled={busy || (uncertain&&!pending.current?.reportKey) || (!!deliveryId&&!confirmedDelivery) || (!uncertain&&!topics.data?.includes(topic)) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+        if (sendingRef.current || !current() || !sessionToken.current || (deliveryId&&!confirmedDelivery) || uncertain&&!pending.current?.reportKey) return;
+        const isRetry=!!pending.current;
+        const useRetry=!!pending.current?.reportKey||technical&&capability.data?.enabled===true;
+        if(!isRetry&&technical&&!capabilityKnown)return;
+        if(!pending.current){
+          if(useRetry&&typeof globalThis.crypto?.randomUUID!=='function'){setLocalError('Безопасная отправка недоступна в этом браузере.');return;}
+          pending.current={topic,text:text.trim(),reportKey:useRetry?globalThis.crypto.randomUUID():null};
+        }
+        const payload=pending.current;
+        supportPending.set(scope,payload);
+        sendingRef.current=true;setBusy(true);setLocalError('');
+        try{
+          const r=payload.reportKey?await post('/api/support/technical-report',{reportKey:payload.reportKey,text:payload.text}):
+            await post('/api/support',{topic:payload.topic,text:payload.text,...(orderId?{orderId}:{}),...(deliveryId?{deliveryId}:{})});
+          if(!current())return;
+          if(r&&typeof r.id==='string'&&/^[0-9a-f-]{36}$/.test(r.id)){
+            clearPending();location.replace(`#/support/${r.id}`+(payload.reportKey?diagnosticOriginQuery(origin):''));
+          }else setUncertain(true);
+        }catch(error){
+          if(!current())return;
+          if(!isRetry&&error instanceof ApiError&&error.status===400){clearPending();setLocalError(error.message||'Сервер отклонил обращение. Исправьте данные.');}
+          else{setUncertain(true);setLocalError('Результат не подтверждён; проверьте обращения.');}
+        }finally{sendingRef.current=false;if(current())setBusy(false);}
       }}>{uncertain?'Повторить отправку':'Отправить'}</button>
     </main>
   );
