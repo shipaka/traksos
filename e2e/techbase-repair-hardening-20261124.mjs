@@ -164,6 +164,23 @@ try{
   await page.getByText('Найдено: 0').waitFor();
   await page.getByRole('textbox',{name:'Код ошибки'}).fill('P0101');
   ensure(await page.getByText('Найдено: 0').count()===0,'Old result presented for edited code');
+  // QA24H-05-09: typing or pasting an invalid FMI must not silently search a different code.
+  await page.getByLabel('Формат поиска кода').selectOption('spn');
+  await page.getByLabel('SPN',{exact:true}).fill('110');
+  await page.getByLabel('FMI',{exact:true}).fill('100');
+  ensure(await page.getByLabel('FMI',{exact:true}).inputValue()==='100','FMI was truncated');
+  ensure(!await page.getByRole('button',{name:'Найти расшифровку'}).isEnabled(),'Invalid FMI allowed search');
+  await page.getByText(/Код не сокращается автоматически/).waitFor();
+  const before=await page.evaluate(()=>window.__techMock.calls.length);
+  await page.getByRole('region',{name:'Коды неисправностей'}).locator('form').dispatchEvent('submit');
+  ensure(await page.evaluate(()=>window.__techMock.calls.length)===before,'Invalid FMI submitted');
+  await page.getByLabel('FMI',{exact:true}).fill('10');
+  ensure(await page.getByRole('button',{name:'Найти расшифровку'}).isEnabled(),'Valid FMI rejected');
+  // Explicit vehicle search must re-enable the vehicle filter after general search.
+  await page.getByLabel('Поиск по модели техники').uncheck();
+  await page.getByRole('button',{name:'Материалы',exact:true}).click();
+  await page.getByRole('button',{name:'Коды для выбранной техники'}).click();
+  ensure(await page.getByLabel('Поиск по модели техники').isChecked(),'Vehicle filter not restored');
   await page.getByRole('button',{name:'Материалы',exact:true}).click();
 
   // A signed-in account change must clear old owner plates and old catalog

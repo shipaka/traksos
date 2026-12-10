@@ -21,3 +21,26 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
  if(!filter&&!code.trim())return 'Введите точный код ошибки.';
  return '';
 }
+
+export const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
+const MAKE_ALIASES:Record<string,string> = {
+  скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
+  мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',
+  ивеко:'iveco',камаз:'kamaz',маз:'maz',
+};
+export const makeKey=(s:string)=>MAKE_ALIASES[normalize(s)]||normalize(s);
+export function catalogTextMatches(query:string,doc:{title:string;system:string;source:string;models:string[];vehicleMake:string|null;componentMake:string|null;warning:string}):boolean{
+ const q=query.trim().toLowerCase();
+ if(!q)return true;
+ const fields=[doc.title,doc.system,doc.source,...doc.models,doc.vehicleMake??'',doc.componentMake??'',doc.warning];
+ if(fields.join(' ').toLowerCase().includes(q))return true;
+ if((doc.vehicleMake||doc.componentMake)&&makeKey(q)===makeKey(doc.vehicleMake||doc.componentMake||''))return true;
+ // Only publication-like identifiers get whitespace normalization; not arbitrary technical text.
+ return /^[a-z]{2,}\s*\d{2,}[a-z0-9-]*$/i.test(q)&&fields.some(v=>normalize(v).includes(normalize(q)));
+}
+export function changeTechModel(scope:TechScope,model:string):TechScope{
+ return {...scope,model,year:normalize(scope.model)===normalize(model)?scope.year:''};
+}
+export function isBrandOnlyMaterial(model:string,models:string[]):boolean{
+ return !!model.trim()&&models.length===0;
+}
