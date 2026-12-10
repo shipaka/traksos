@@ -331,11 +331,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <a href={'#/order/'+current.id} className="and19-order-heading-link"
           aria-label={'Открыть заявку №'+current.number}><OrderTitle order={current}/></a>
         <a className="and19-row-link" href={'#/order/'+current.id}>Открыть текущую заявку ›</a>
-        {current.client_name && <div className="and19-assigned-performer and19-client-contact">
+        {current.client_name && <div className="and19-assigned-performer and19-client-contact" style={{display:'grid',gridTemplateColumns:'auto minmax(0,1fr) auto auto',rowGap:8}}>
           <span className="and19-assigned-icon" aria-hidden="true"><NavGlyph glyph="◉"/></span>
-          <span className="and19-assigned-copy"><strong>{current.client_name}</strong>
+          <span className="and19-assigned-copy" style={{gridColumn:'2 / -1',minWidth:0,overflowWrap:'anywhere',wordBreak:'normal'}}><strong style={{wordBreak:'normal'}}>{current.client_name}</strong>
             <small>Клиент по заявке №{current.number}</small></span>
-          <a href={'#/order/'+current.id+'/client'} aria-label="Контакты клиента по заявке"><NavGlyph glyph="phone"/></a>
+          <a href={'#/order/'+current.id+'/client'} style={{gridColumn:3}} aria-label="Контакты клиента по заявке"><NavGlyph glyph="phone"/></a>
           <a href={'#/order/'+current.id+'/chat'} aria-label="Открыть чат заявки"><NavGlyph glyph="chat"/></a>
         </div>}
         <OrderRoute order={current} role="performer"/>
