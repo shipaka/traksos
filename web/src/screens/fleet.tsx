@@ -57,6 +57,52 @@ function ScopedFleet({scope}:{scope:string}) {
   const settingsDirty=!!baseline&&!!s&&(s.mode!==baseline.mode||limits.perOrder!==(baseline.perOrder==null?'':String(baseline.perOrder/100))||limits.perMonth!==(baseline.perMonth==null?'':String(baseline.perMonth/100))||ALLOW.some(([k])=>s.allow[k]!==baseline.allow[k]));
   const [pdfMessage,setPdfMessage]=useState('');
   const [edo, setEdo] = useState({ edoOperator: '', edoId: '' });
+  type EdoValues={edoOperator:string|null;edoId:string|null};
+  const [edoBase,setEdoBase]=useState<EdoValues|null>(null);
+  const [edoMessage,setEdoMessage]=useState('');
+  const [edoBusy,setEdoBusy]=useState(false),[edoUncertain,setEdoUncertain]=useState(false);
+  const edoLock=useRef(false);
+  const readEdo=(profile:any):EdoValues=>{
+    if(!profile||!('edo_operator' in profile)||!('edo_id' in profile))throw Error('Некорректный ответ ЭДО');
+    return {edoOperator:profile.edo_operator??null,edoId:profile.edo_id??null};
+  };
+  const edoForm=(v:EdoValues)=>({edoOperator:v.edoOperator??'',edoId:v.edoId??''});
+  async function checkEdo(){
+    if(edoLock.current)return;
+    edoLock.current=true;setEdoBusy(true);
+    try{
+      const current=readEdo(await get('/api/me'));
+      if(edoBase){
+        setEdo(old=>({
+          edoOperator:old.edoOperator===(edoBase.edoOperator??'')?current.edoOperator??'':old.edoOperator,
+          edoId:old.edoId===(edoBase.edoId??'')?current.edoId??'':old.edoId,
+        }));
+      }else setEdo(edoForm(current));
+      setEdoBase(current);setEdoUncertain(false);
+      setEdoMessage('Проверено на сервере. Сравните текущие реквизиты с оставшимся черновиком.');
+      f.reload();
+    }catch{setEdoMessage('Не удалось сверить ЭДО. Повторите только чтение.');}
+    finally{edoLock.current=false;setEdoBusy(false);}
+  }
+  async function saveEdo(){
+    if(edoLock.current||!edoBase||edoUncertain)return;
+    const values:EdoValues={edoOperator:edo.edoOperator.trim()||null,edoId:edo.edoId.trim()||null};
+    const changes:Partial<EdoValues>={},expectedEdo:Partial<EdoValues>={};
+    for(const k of ['edoOperator','edoId'] as const)if(edo[k]!== (edoBase[k]??'')){
+      changes[k]=values[k];expectedEdo[k]=edoBase[k];
+    }
+    if(!Object.keys(changes).length){setEdoMessage('Нет изменённых реквизитов.');return;}
+    edoLock.current=true;setEdoBusy(true);setEdoMessage('');
+    try{
+      const current=readEdo(await patch('/api/me',{...changes,expectedEdo}));
+      if((Object.keys(changes) as (keyof EdoValues)[]).some(k=>current[k]!==changes[k])){
+        setEdoUncertain(true);setEdoMessage('Ответ не совпадает с отправленными реквизитами. Сверьте ЭДО.');return;
+      }
+      setEdoBase(current);setEdo(edoForm(current));setEdoMessage('ЭДО сохранено и подтверждено сервером.');
+      reload();f.reload();
+    }catch{setEdoUncertain(true);setEdoMessage('Сохранение не подтверждено. Возможен конфликт реквизитов или потеря ответа. Сначала проверьте ЭДО.');}
+    finally{edoLock.current=false;setEdoBusy(false);}
+  }
   const [qrFor, setQrFor] = useState<string | null>(null);
   const [returnTo]=useState(()=>fleetReturn(scope));
   const [expandedCar, setExpandedCar] = useState<string | null>(returnTo?.carId??null);
@@ -66,7 +112,7 @@ function ScopedFleet({scope}:{scope:string}) {
     const next=s&&baseline?reconcileFleetDraft({settings:s,baseline,limits},f.data.settings):{...freshFleetDraft(f.data.settings),conflicts:[]};
     setS(next.settings);setBaseline(next.baseline);setLimits(next.limits);
     if(next.conflicts.length){const message='Настройки изменились на сервере. Ваш ввод сохранён; проверьте расхождения перед сохранением: '+next.conflicts.join(', ')+'.';setConflict(message);setSettingsMessage(message);}
-    if(!initialEdo.current){initialEdo.current=true;setEdo({ edoOperator: f.data.company.edoOperator ?? '', edoId: f.data.company.edoId ?? '' });}
+    if(!initialEdo.current){initialEdo.current=true;const initial={edoOperator:f.data.company.edoOperator??null,edoId:f.data.company.edoId??null};setEdoBase(initial);setEdo(edoForm(initial));}
   }, [f.data,busy]); // eslint-disable-line
   useEffect(()=>{
     if(settingsDirty&&s&&baseline)cachedFleetDraft={scope,draft:{settings:s,baseline,limits},conflict};
@@ -130,7 +176,7 @@ function ScopedFleet({scope}:{scope:string}) {
       {!d.cars.length&&<p>Автомобилей пока нет. <a href="#/garage">Добавьте машину</a>.</p>}
       {d.cars.map((c:any)=><article key={c.id} className="fleet-mobile-car">
         <a className="fleet-mobile-car-link" href={`#/garage/${c.id}`}
-           aria-label={`История и документы автомобиля ${c.brand} ${c.model??''}`}>
+           aria-label={`История и документы автомобиля ${[c.brand,c.model,c.plate||c.vin||c.year||c.id].filter(Boolean).join(' ')}`}>
           <div className="fleet-mobile-photo">
             <VehicleModelPhoto brand={c.brand} model={c.model} year={c.year}/>
           </div>
@@ -157,9 +203,9 @@ function ScopedFleet({scope}:{scope:string}) {
           <button className="btn ghost small" type="button" aria-expanded={qrFor===c.id} aria-controls={'fleet-qr-'+c.id}
             onClick={()=>setQrFor(qrFor===c.id?null:c.id)}>{qrFor===c.id?'Скрыть QR':'QR-наклейка'}</button>
           <button className="btn ghost small" type="button" disabled={busy} onClick={async()=>{
-            if(!confirm('Выпустить новую наклейку? Старая перестанет пускать, текущий водитель потеряет доступ.'))return;
+            if(!confirm(`Выпустить новую наклейку для ${[c.brand,c.model,c.plate||c.vin||c.id].filter(Boolean).join(' ')}? Старая наклейка перестанет пускать. ${c.driver?'Текущий водитель потеряет доступ.':'Водитель сейчас не назначен.'}`))return;
             const r=await run(()=>post(`/api/fleet/vehicles/${c.id}/new-qr`),
-              'Новая наклейка: прежний водитель потерял доступ');
+              c.driver?'Новая наклейка: прежний водитель потерял доступ':'Новая наклейка выпущена');
             if(r)f.setData(r);
           }}>Новая наклейка</button>
         </div>
@@ -204,12 +250,18 @@ function ScopedFleet({scope}:{scope:string}) {
     <details className="fleet-mobile-settings">
       <summary>Документы и ЭДО <span aria-hidden="true">⌄</span></summary>
       <div className="fleet-mobile-settings-body">
+        <form className="stack" onSubmit={e=>{e.preventDefault();void saveEdo();}}>
         <div className="fleet-mobile-fields">
           <Field label="Оператор ЭДО" hint="Не более 50 символов"><input className="field" maxLength={50} placeholder="СБИС, Диадок…"
-            value={edo.edoOperator} onChange={e=>setEdo({...edo,edoOperator:e.target.value})}/></Field>
+            disabled={edoBusy||edoUncertain} value={edo.edoOperator} onChange={e=>setEdo({...edo,edoOperator:e.target.value})}/></Field>
           <Field label="ID участника" hint="Не более 100 символов"><input className="field" maxLength={100} placeholder="ID участника"
-            value={edo.edoId} onChange={e=>setEdo({...edo,edoId:e.target.value})}/></Field>
+            disabled={edoBusy||edoUncertain} value={edo.edoId} onChange={e=>setEdo({...edo,edoId:e.target.value})}/></Field>
         </div>
+        {edoBase&&<p className="note">На сервере (последняя сверка): {edoBase.edoOperator??'оператор не указан'} · {edoBase.edoId??'ID не указан'}</p>}
+        <button type="submit" className="btn ghost" disabled={busy||edoBusy||edoUncertain||!edoBase||edo.edoOperator.length>50||edo.edoId.length>100}>Сохранить ЭДО</button>
+        <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={()=>void checkEdo()}>Проверить реквизиты ЭДО</button>
+        {edoMessage&&<p role="status">{edoMessage}</p>}
+        </form>
         <label className="fleet-mobile-permission">
           <input type="checkbox" disabled={busy} checked={d.company.pdfOnly} onChange={async e=>{
             setPdfMessage('');
@@ -224,10 +276,6 @@ function ScopedFleet({scope}:{scope:string}) {
           if(current){f.setData(current);setPdfMessage('Показана актуальная настройка PDF с сервера.');}
           else setPdfMessage('Не удалось сверить настройку PDF. Попробуйте снова.');
         }}>Проверить настройку PDF</button>
-        <button className="btn ghost" disabled={busy||edo.edoOperator.length>50||edo.edoId.length>100} onClick={async()=>{
-          if(await run(()=>patch('/api/me',{edoOperator:edo.edoOperator||null,edoId:edo.edoId||null}),
-            'ЭДО сохранено'))reload();
-        }}>Сохранить ЭДО</button>
         {!d.company.inn&&<p>Укажите ИНН компании в <a href="#/profile">профиле</a>.</p>}
       </div>
     </details>
