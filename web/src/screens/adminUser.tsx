@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { MiniSubscriptionAdmin } from './miniCabinet.tsx';
-import { post, rub, fmtPhone, fmtTime, ApiError } from '../api.ts';
+import { post, rub, fmtPhone, fmtTime, ApiError, get, getSessionEpoch } from '../api.ts';
+import {readPendingAdminOperation,preparePendingAdminOperation,clearPendingAdminOperation,type PendingAdminOperation} from './adminPendingOperation20261210.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import {useAction,useMe,Back,RubInput,go} from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
@@ -76,7 +77,10 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
   const [feeReason, setFeeReason] = useState('');
   const [bonus, setBonus] = useState<number | null>(null);
   const [bonusReason, setBonusReason] = useState('');
-  const [pendingBonus,setPendingBonus]=useState<{id:string;amount:number;reason:string}|null>(null);
+  const {me}=useMe();
+  const bonusScope=(me?.id??'signed-out')+':bonus:'+u.id;
+  const [pendingBonus,setPendingBonus]=useState<PendingAdminOperation|null>(()=>readPendingAdminOperation(bonusScope));
+  const [bonusChecking,setBonusChecking]=useState(false);
   const bonusLock=useRef(false);
   const [blockReason, setBlockReason] = useState('');
   const [profileError,setProfileError]=useState('');
@@ -93,18 +97,36 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
     });
   };
 
+  function finishBonus(p:PendingAdminOperation){
+    clearPendingAdminOperation(bonusScope,p.id);setPendingBonus(null);setBonus(null);setBonusReason('');setProfileError('');reload();
+  }
+  async function checkBonus(){
+    if(!pendingBonus||busy||bonusLock.current)return;
+    const p=pendingBonus,epoch=getSessionEpoch();bonusLock.current=true;setBonusChecking(true);
+    try{
+      const result=await run(()=>get<{receipt:{ok:boolean;balance:number}|null}>('/api/admin/operation-receipts/bonus/'+encodeURIComponent(p.id)),null);
+      if(getSessionEpoch()!==epoch)return;
+      if(result?.receipt?.ok===true){finishBonus(p);return;}
+      setProfileError(result?'Квитанции пока нет. Это не доказательство отказа. Для повтора введите точно прежнюю сумму, направление и причину.':'Не удалось проверить квитанцию. Повторите только чтение.');
+    }finally{bonusLock.current=false;setBonusChecking(false);}
+  }
   async function submitBonus(amount:number){
     if(bonusLock.current||busy)return;
-    const reason=bonusReason.trim();
-    if(pendingBonus&&(pendingBonus.amount!==amount||pendingBonus.reason!==reason))return;
-    if(!window.confirm(pendingBonus?'Сверить и повторить то же начисление или списание с прежним номером операции?':'Подтвердить изменение баллов пользователя на '+amount+' ₽?'))return;
-    const intent=pendingBonus??{id:crypto.randomUUID(),amount,reason};
-    bonusLock.current=true;setPendingBonus(intent);setProfileError('');
+    const reason=bonusReason.trim(),epoch=getSessionEpoch();
+    if(!window.confirm(pendingBonus?'Повторить исходное намерение с тем же номером операции?':'Подтвердить изменение баллов пользователя на '+amount+' ₽?'))return;
+    bonusLock.current=true;setBonusChecking(true);setProfileError('');
     try{
-      const result=await run(async()=>{try{return await post('/api/admin/users/'+u.id+'/bonus',{amount:intent.amount,reason:intent.reason,requestId:intent.id});}catch(error){if(error instanceof ApiError&&[400,401,403,404,422].includes(error.status))setPendingBonus(null);throw error;}},'Операция подтверждена');
-      if(result){setPendingBonus(null);setBonus(null);setBonusReason('');reload();}
-      else{setProfileError('Ответ не подтверждён. Повтор того же намерения использует прежний номер операции и возвращает серверную квитанцию.');}
-    }finally{bonusLock.current=false;}
+      const intent=await preparePendingAdminOperation(bonusScope,[u.id,amount,reason],pendingBonus);
+      if(getSessionEpoch()!==epoch)return;
+      setPendingBonus(intent);
+      let rejected=false;
+      const result=await run(async()=>{try{return await post<{ok:boolean}>('/api/admin/users/'+u.id+'/bonus',{amount,reason,requestId:intent.id});}catch(error){rejected=!pendingBonus&&error instanceof ApiError&&[400,422].includes(error.status);throw error;}},null);
+      if(getSessionEpoch()!==epoch)return;
+      if(result?.ok===true)finishBonus(intent);
+      else if(rejected){clearPendingAdminOperation(bonusScope,intent.id);setPendingBonus(null);setProfileError('Операция отклонена. Проверьте сумму и причину.');}
+      else setProfileError('Ответ не подтверждён. Проверьте квитанцию или повторите только исходное намерение.');
+    }catch(error){if(getSessionEpoch()===epoch)setProfileError(error instanceof Error?error.message:'Не удалось подготовить безопасную операцию.');}
+    finally{bonusLock.current=false;setBonusChecking(false);}
   }
   return (
     <div className="stack">
@@ -138,14 +160,14 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
         <div className="between"><b>Бонусы</b><span className="pill good">{rub(c.pricing.bonus)}</span></div>
         <span className="note">Спишутся сами при подтверждении суммы следующей заявки. Минус — списать.</span>
         <div className="compose">
-          <RubInput value={bonus == null ? null : Math.abs(bonus)} onChange={(v) => {if(!pendingBonus)setBonus(v);}} placeholder="Сумма, ₽" />
+          <RubInput value={bonus == null ? null : Math.abs(bonus)} onChange={(v) => {if(!bonusChecking&&!busy)setBonus(v);}} placeholder="Сумма, ₽" />
         </div>
-        <input className="field" placeholder="За что: первый заказ, извинения за ожидание…" value={bonusReason} disabled={!!pendingBonus||busy} onChange={(e) => setBonusReason(e.target.value)} />
+        <input className="field" placeholder="За что: первый заказ, извинения за ожидание…" value={bonusReason} disabled={bonusChecking||busy} onChange={(e) => setBonusReason(e.target.value)} />
         <div className="grid2">
-          <button className="btn ghost small" disabled={busy||!validBonus||bonusReason.trim().length<3||!!pendingBonus&&pendingBonus.amount>0} onClick={()=>void submitBonus(-Math.abs(bonus!))}>{pendingBonus?'Сверить списание':'Списать'}</button>
-          <button className="btn small" disabled={busy||!validBonus||bonusReason.trim().length<3||!!pendingBonus&&pendingBonus.amount<0} onClick={()=>void submitBonus(Math.abs(bonus!))}>{pendingBonus?'Сверить начисление':'Начислить'}</button>
+          <button className="btn ghost small" disabled={busy||!validBonus||bonusReason.trim().length<3||bonusChecking} onClick={()=>void submitBonus(-Math.abs(bonus!))}>{pendingBonus?'Сверить списание':'Списать'}</button>
+          <button className="btn small" disabled={busy||!validBonus||bonusReason.trim().length<3||bonusChecking} onClick={()=>void submitBonus(Math.abs(bonus!))}>{pendingBonus?'Сверить начисление':'Начислить'}</button>
         </div>
-        {pendingBonus&&<p role="status" className="note">Номер незавершённой операции: {pendingBonus.id}. Не закрывайте карточку до сверки.</p>}
+        {pendingBonus&&<p role="status" className="note">Номер незавершённой операции: {pendingBonus.id}. Можно проверить квитанцию без повторной записи. Для повтора введите прежние данные. <button type="button" className="btn ghost small" disabled={busy||bonusChecking} onClick={()=>void checkBonus()}>Проверить квитанцию</button></p>}
         {c.pricing.bonusEntries.length > 0 && (
           <div className="stack" style={{ gap: 4 }}>
             {c.pricing.bonusEntries.slice(0, 10).map((e: any) => (
