@@ -70,6 +70,7 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const [note,setNote]=useState(''),[selected,setSelected]=useState<string|null>(null);
   const [pending,setPending]=useState<CaseMutation|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
   const [verified,setVerified]=useState(false);
+  useEffect(()=>{if(!note.trim()&&selected===null)return;const guard=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[note,selected]);
   const d=c.data?.id===id?c.data:null;
   const busy=sending||chatBusy||!!pending||c.loading;
   useEffect(()=>{
@@ -93,7 +94,7 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
         setPending(null);
       }else setMessage('Ответ не подтверждает отправленное действие. Проверяем дело.');
     }catch(error){if(fence.current()){
-      setMessage(uncertainWrite(error)?'Результат действия неизвестен. Проверяем дело, не повторяем запись.':'Запрос не подтверждён сервером. Проверьте дело перед дальнейшими действиями.');
+      if(!uncertainWrite(error)&&mutation.kind==='decide'){setPending(null);setSelected(null);setMessage(error instanceof Error?error.message:'Решение отклонено сервером. Проверьте ввод.');}else setMessage(uncertainWrite(error)?'Результат действия неизвестен. Проверяем дело, не повторяем запись.':'Запрос не подтверждён сервером. Проверьте дело перед дальнейшими действиями.');
     }}finally{
       if(fence.current()){await c.reload();if(fence.current())setSending(false);}
       fence.lock.current=false;
@@ -168,7 +169,7 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
       {d.status === 'open' ? (
         <div className="card hi">
           <b>Решение</b>
-          <textarea className="field" placeholder="Коротко — стороны увидят" value={note} disabled={busy||selected!==null} onChange={(e)=>setNote(e.target.value)}/>
+          <textarea className="field" placeholder="Коротко — стороны увидят" maxLength={1000} value={note} disabled={busy||selected!==null} onChange={(e)=>setNote(e.target.value)}/>
           <div className="stack">
             {Object.entries(d.decisions as Record<string, string>).map(([k, n]) => (
               <button key={k} className="opt" disabled={busy||selected!==null} onClick={()=>setSelected(k)}><b>{n}</b></button>
@@ -182,7 +183,7 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
           <b>{d.decisionName}</b>
           {d.decisionNote && <span>{d.decisionNote}</span>}
           <span className="note">{fmtTime(d.decidedAt)}</span>
-          <button className="btn ghost small" disabled={busy} onClick={()=>void mutate({kind:'reopen'})}>Вернуть в очередь</button>
+          <button className="btn ghost small" disabled={busy} onClick={()=>{if(confirm(`Вернуть дело №${d.number} в очередь? Закрытое решение будет переоткрыто.`))void mutate({kind:'reopen'});}}>Вернуть в очередь</button>
         </div>
       )}
       {d.log.length > 0 && (
