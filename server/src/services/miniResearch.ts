@@ -74,7 +74,14 @@ export function registerMiniResearch(r:Router,db:Db){
     await db.query('insert into mini_research_keys(id,secret_hash) values ($1,$2)',[id,hash(token)]);
     return {id,token};
   });
-  r.get('/api/admin/mini-research/keys',['admin'],()=>db.query('select id,created_at,revoked_at from mini_research_keys order by created_at desc limit 200'));
+  r.get('/api/admin/mini-research/keys',['admin'],async(c:Ctx)=>{
+    // Preserve the original array contract for older clients; active keys first.
+    if(!c.query.has('status')&&!c.query.has('page'))return db.query('select id,created_at,revoked_at from mini_research_keys order by (revoked_at is not null),created_at desc,id desc limit 200');
+    const status=parse(z.enum(['active','revoked']),c.query.get('status')??'active');
+    const page=parse(z.string().regex(/^[1-9][0-9]{0,5}$/).transform(Number),c.query.get('page')??'1');
+    const rows=await db.query('select id,created_at,revoked_at from mini_research_keys where (revoked_at is null)=$1 order by created_at desc,id desc limit 51 offset $2',[status==='active',(page-1)*50]);
+    return {items:rows.slice(0,50),page,status,hasMore:rows.length>50};
+  });
   r.post('/api/admin/mini-research/keys/:id/revoke',['admin'],async(c:Ctx)=>{
     const id=parse(z.string().uuid(),c.params.id);
     await db.query('update mini_research_keys set revoked_at=now() where id=$1 and revoked_at is null',[id]);
