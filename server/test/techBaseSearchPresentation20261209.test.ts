@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clearTechScope,catalogYearGroup,exactSpnFmi,techSearchHint} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
+import {clearTechScope,catalogYearGroup,exactSpnFmi,spnFmiInputHint,catalogTextMatches,techSearchHint} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
 import {parseDiagnosticRows} from '../../web/src/screens/adminDiagnosticsFilters20261124.ts';
 test('changing vehicle kind clears incompatible scope',()=>{
  const scope={kind:'truck' as const,make:'Scania',model:'R450',year:'2011'};
@@ -28,4 +28,22 @@ test('malformed journal rows cannot be displayed or exported',()=>{
  assert.deepEqual(parseDiagnosticRows({rows:[entry]}),[entry]);
  assert.throws(()=>parseDiagnosticRows({rows:[{...entry,occurred_at:'invalid'}]}));
  assert.throws(()=>parseDiagnosticRows({rows:[{...entry,status:'429'}]}));
+});
+
+test('manual overflow is rejected rather than truncated to another valid DTC',()=>{
+ assert.equal(exactSpnFmi('110','100'),'');
+ assert.match(spnFmiInputHint('110','100'),/FMI/);
+ assert.equal(exactSpnFmi('1234567','0'),'');
+ assert.match(spnFmiInputHint('1234567','0'),/SPN/);
+ assert.equal(spnFmiInputHint('110','10'),'');
+ assert.equal(exactSpnFmi('110','10'),'110:10');
+});
+test('catalog text includes applicability and exact spaced publication identifiers',()=>{
+ assert.equal(catalogTextMatches('североамериканской','Ограничение: для североамериканской версии',false),true);
+ assert.equal(catalogTextMatches('Скания','Scania R guide',true),true);
+ assert.equal(catalogTextMatches('TP 15143','WABCO TP15143',false),true);
+ assert.equal(catalogTextMatches('TP15143','WABCO TP 15143',false),true);
+ assert.equal(catalogTextMatches('TP15143','WABCO TP151430',false),false);
+ assert.equal(catalogTextMatches('TP15143','WABCO XTP15143',false),false);
+ assert.equal(catalogTextMatches('TP15143','WABCO TP15144',false),false);
 });
