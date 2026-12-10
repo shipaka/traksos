@@ -271,13 +271,6 @@ function OrderForSession({id,initialTab,userId}:{
           <a className="btn small" href={`#/services/${d.recommendedCenter.id}/book?from=${d.id}`}>Записаться</a>
         </div>
       )}
-      {d.you === 'client' && d.service !== 'tow' && d.service !== 'consult'
-        && ['accepted','en_route','arrived','working','awaiting_confirmation'].includes(d.status) && (
-        <div className="card stack">
-          <b>Нужен эвакуатор, пока работает мастер?</b>
-          <span className="note">Можно пригласить эвакуатор параллельно, но он не начнёт погрузку до завершения работы мастера. Второй выезд оплачивается отдельно после вашего согласия.</span>
-          <a className="btn ghost small" href={`#/new/tow?parallel=${d.id}`}>Согласовать отдельный выезд эвакуатора</a>
-        </div>)}
       <OrderContinuations order={d} />
       <EcuOrderPanel order={d} />
       <OrderPhotoGallery orderId={id}/>
@@ -1327,11 +1320,11 @@ function WorksCheck({id,number}:{id:string;number:number}) {
   const [sent,setSent]=useState<string|null>(null);
   const [uncertain,setUncertain]=useState(false);
   const lock=useRef(false);
-  const existing=useLoad(()=>readOpenOrderTicket(id,number,page=>get('/api/support/page?'+new URLSearchParams({status:'open',page:String(page),q:String(number),overdue:'0'}))),[id,number]);
-  const ticket=existing.data;
+  const existing=useLoad(async()=>({ticket:await readOpenOrderTicket(id,number,page=>get('/api/support/page?'+new URLSearchParams({status:'open',page:String(page),q:String(number),overdue:'0'})))}),[id,number]);
+  const ticket=existing.data?.ticket;
   if(ticket||sent)return <a className="banner warn" href={'#/support/'+encodeURIComponent(ticket?.id??sent!)} style={{textDecoration:'none',color:'inherit'}}><span>{ticket&&ticket.topic!=='Спор о работах'?'По заявке уже есть открытое обращение в поддержку.':'Спор по работам открыт — модератор уточнит у вас и у мастера.'} Открыть обращение →</span></a>;
   if(existing.error)return <section className="card stack" role="alert"><b>Не удалось проверить открытые обращения.</b><button type="button" className="btn ghost small" onClick={()=>void existing.reload()}>Повторить проверку</button></section>;
-  if(existing.data===null&&!open&&!existing.error&&uncertain)return <section className="card stack"><p role="status">Ответ не подтверждён. Проверьте обращения в поддержку.</p><button className="btn ghost small" onClick={()=>void existing.reload()}>Проверить обращения</button></section>;
+  if(!existing.data)return <section className="card stack" role="status">Проверяем открытые обращения…</section>;
   if(!open)return <button className="btn ghost" style={{borderStyle:'dashed'}} onClick={()=>setOpen(true)}>Работы не совпадают с тем, что указал мастер</button>;
   return <div className="card" style={{background:'var(--warn-soft)',borderColor:'rgba(255,178,122,.45)'}}>
     <b>Что не так с работами?</b>
@@ -1349,7 +1342,7 @@ function WorksCheck({id,number}:{id:string;number:number}) {
         }finally{lock.current=false;}
       }}>Открыть спор</button>
     </div>
-    {uncertain&&!sent&&<button className="btn ghost small" disabled={busy} onClick={async()=>{await existing.reload();setUncertain(false);}}>Проверить открытые обращения</button>}
+    {uncertain&&!sent&&<button className="btn ghost small" disabled={busy} onClick={async()=>{try{const ticket=await readOpenOrderTicket(id,number,page=>get('/api/support/page?'+new URLSearchParams({status:'open',page:String(page),q:String(number),overdue:'0'})));existing.setData({ticket});setUncertain(false);}catch{setUncertain(true);}}}>Проверить открытые обращения</button>}
     <span className="note">Модератор увидит заявку, итог мастера и переписку. Приложите фото или чек в обращении, если есть.</span>
   </div>;
 }
