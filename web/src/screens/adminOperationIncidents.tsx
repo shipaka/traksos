@@ -22,7 +22,14 @@ function IncidentSession({token}:{token:string}){
   const [selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [fetchedAt,setFetchedAt]=useState(''),[active,setActive]=useState(true);
   const [uuidError,setUuidError]=useState(''),[copyStatus,setCopyStatus]=useState<{id:string;ok:boolean}|null>(null);const historyOpener=useRef<HTMLButtonElement|null>(null);const [filtersDirty,setFiltersDirty]=useState(true);const uuidInput=useRef<HTMLInputElement>(null);
+  const historyTitle=useRef<HTMLHeadingElement>(null);
   const mounted=useRef(false),generation=useRef(0),request=useRef<AbortController|null>(null);
+  useLayoutEffect(()=>{
+    // Only react to the explicit, confirmed history read. Do not steal
+    // focus if the operator has moved to another control while it loaded.
+    if(detail&&(document.activeElement===document.body||document.activeElement===historyOpener.current))
+      historyTitle.current?.focus();
+  },[detail]);
   const cancel=()=>{generation.current++;request.current?.abort();request.current=null;};
   const reset=()=>{cancel();setList(null);setDetail(null);setSelected('');setBusy(false);setError('');setFetchedAt('');setUuidError('');setCopyStatus(null);};
   useLayoutEffect(()=>{
@@ -85,15 +92,15 @@ function IncidentSession({token}:{token:string}){
     {list&&!list.items.length&&<p className="note">Для этих фильтров зарегистрированных инцидентов не найдено.</p>}
     {list?.items.map(op=><div className="card stack" key={op.correlationId}>
       <OperationSummary op={op}/>
-      <button type="button" className="btn ghost small" onClick={async()=>{try{await navigator.clipboard.writeText(op.correlationId);if(mounted.current&&getToken()===token)setCopyStatus({id:op.correlationId,ok:true});}catch{if(mounted.current&&getToken()===token)setCopyStatus({id:op.correlationId,ok:false});}}}>Скопировать UUID операции</button>
+      <button type="button" className="btn ghost small" aria-label={'Скопировать UUID операции '+op.correlationId} onClick={async()=>{try{await navigator.clipboard.writeText(op.correlationId);if(mounted.current&&getToken()===token)setCopyStatus({id:op.correlationId,ok:true});}catch{if(mounted.current&&getToken()===token)setCopyStatus({id:op.correlationId,ok:false});}}}>Скопировать UUID операции</button>
       {copyStatus?.id===op.correlationId&&copyStatus.ok&&<small role="status">UUID скопирован</small>}
       {copyStatus?.id===op.correlationId&&!copyStatus.ok&&<small role="status">Не удалось скопировать. Выделите UUID в строке вручную.</small>}
-      <button type="button" className="btn ghost" disabled={busy} onClick={e=>{historyOpener.current=e.currentTarget;void load(op.correlationId);}}>
+      <button type="button" className="btn ghost" disabled={busy} aria-label={'Открыть историю операции '+op.correlationId} onClick={e=>{historyOpener.current=e.currentTarget;void load(op.correlationId);}}>
         {selected===op.correlationId&&busy?'Загрузка истории…':'Открыть историю операции'}
       </button>
       {selected===op.correlationId&&error&&<div role="alert" className="banner warn">{error} <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void load(op.correlationId)}>Повторить загрузку истории</button></div>}
       {selected===op.correlationId&&detail&&<div className="stack">
-        <b>Текущее состояние при запросе истории</b><OperationSummary op={detail.operation}/>
+        <h3 ref={historyTitle} tabIndex={-1}>Текущее состояние при запросе истории</h3><OperationSummary op={detail.operation}/>
         <b>События (новые сверху)</b>
         {detail.truncated&&<p className="note">История ограничена последними 100 событиями.</p>}
         {!detail.events.length&&<p className="note">Событий в выборке нет.</p>}
