@@ -177,7 +177,7 @@ function OfferPageEdition({audience}:{audience:string}) {
       ) : (
         <>
           <div className="card offer-text">
-            <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})} МСК{''}</span>
+            <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})} МСК</span>
             <Markdown text={o.body ?? ''} />
           </div>
           {audience !== 'privacy' && <EconomicsGuide inOffer />}
