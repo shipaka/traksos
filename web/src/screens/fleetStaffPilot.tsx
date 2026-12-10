@@ -89,7 +89,7 @@ function Workspace({token}:{token:string}){
       {!visible(read.data)&&<p className="empty">Нет действующих назначений. Попросите владельца автопарка пригласить ваш личный аккаунт.</p>}
       {read.data.invitations.map(i=><section className="card stack" key={i.id}>
         <b>{i.name} · приглашение: {roleNames[i.role]}</b><span>Действует до {new Date(i.expiresAt).toLocaleString('ru-RU')}</span>
-        <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
+        <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button><p className="note">Если не хотите принимать приглашение, оставьте его без ответа: доступ не будет выдан, а приглашение истечёт в указанную дату.</p>
       </section>)}
       {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} token={token}/>:
         c.role==='accountant'?<Accountant key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>:
@@ -212,8 +212,11 @@ const technicalStatus:Record<string,string>={searching:'Поиск исполн�
 const technicalResult:Record<string,string>={solved:'Проблема решена',cause_found:'Причина найдена',not_found:'Причина не найдена'};
 function MechanicHistory({path,scopeId,after,setAfter}:{path:string;scopeId:string;after:string|null;setAfter:(cursor:string|null)=>void}){
   const read=useStaffRead(async()=>{const result=await get<{scopeId:string;items:TechnicalHistory[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):''));if(result.scopeId!==scopeId)throw Error('Назначение изменилось. Обновите список техники.');return result;},scopeId+':'+(after??''));
+  const heading=useRef<HTMLHeadingElement>(null),focusPage=useRef(false);
+  useEffect(()=>{if(!read.loading&&focusPage.current){focusPage.current=false;heading.current?.focus();}},[read.loading,read.data,read.error]);
   return <section className="stack" aria-label="Технические обращения">
-    <h3>История технических обращений</h3>
+    <h3 ref={heading} tabIndex={-1}>История технических обращений</h3>
+    <p className="note">Здесь доступна только краткая техническая история закреплённой машины. Подробные документы клиента, платёжные данные и закрытые результаты не открываются из этого реестра.</p>
     {read.loading?<p role="status">Загружаем обращения…</p>:read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку</button></div>:read.data&&<>
       {!read.data.items.length&&<p>Нет обращений за период текущего назначения.</p>}
       {read.data.items.map(row=><article className="card stack" key={row.source+':'+row.id}>
@@ -221,9 +224,10 @@ function MechanicHistory({path,scopeId,after,setAfter}:{path:string;scopeId:stri
         <span>{technicalStatus[row.status]??'Статус недоступен'} · {new Date(row.createdAt).toLocaleString('ru-RU')}</span>
         {row.result&&technicalResult[row.result]&&<span>{technicalResult[row.result]}</span>}
       </article>)}
-      {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница обращений</button>}
+      <p role="status">На этой странице: {read.data.items.length} обращений.</p>
+      {read.data.nextCursor&&<button className="btn ghost" onClick={()=>{focusPage.current=true;setAfter(read.data!.nextCursor);}}>Следующая страница обращений</button>}
     </>}
-    {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице обращений</button>}
+    {after&&<button className="btn ghost" onClick={()=>{focusPage.current=true;setAfter(null);}}>К первой странице обращений</button>}
   </section>;
 }
 
