@@ -18,6 +18,7 @@ import {TrakBotMascot} from '../trakbotMascot.tsx';
 import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
+import {isPerformerReview,performerReadEvent} from './performerOfferQa20261210.ts';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability} from './base.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
@@ -391,13 +392,14 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
 
 function PerformDesk({tow}:{tow:boolean}){
   const {me}=useMe();
-  const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>e.type==='order');
-  const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order');
+  const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>performerReadEvent(e.type,'jobs'));
+  const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>performerReadEvent(e.type,'offers'));
   const [mode,setMode]=useState<'work'|'offers'>('work');
   const [chosen,setChosen]=useState('');
   const all=jobs.data||[];
-  const current=all.filter((o:any)=>activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
-  const planned=all.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
+  const review=all.filter(isPerformerReview);
+  const current=all.filter((o:any)=>!isPerformerReview(o)&&activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
+  const planned=all.filter((o:any)=>!isPerformerReview(o)&&activeStates.has(o.status)&&orderDate(o)>todayISO());
   const selected=[...current,...planned].find((o:any)=>String(o.id)===chosen)||current[0]||planned[0];
   const offers=auctions.data||[];
   return <main className="approved-pc approved-pc-performer">
@@ -411,12 +413,11 @@ function PerformDesk({tow}:{tow:boolean}){
       <p>Предложения отобраны сервером по доступным специализациям и зоне работы.</p>
       <a className="approved-pc-small-link" href="#/work/me">Мои параметры →</a></Pane>}
       center={<Pane title={'Новые предложения · '+(auctions.data?offers.length:'—')}>
-        {auctions.error&&<LoadingBlock error={auctions.error} retry={auctions.reload}/>}
-        {!auctions.data?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
+        {auctions.error||!auctions.data?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
           offers.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
             <Photo v={a}/><div><h3>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>
-              <p>{text(a.address||a.estimate?.zoneName,'Место указано в заявке')}</p>
+              <p>{text(a.address||a.estimate?.zoneName,'Место указано в заявке')}{a.destination?` → ${a.destination}`:''}</p>
               {a.my_price!=null&&<b>Отклик отправлен. Ожидаем выбора клиента.</b>}
               {a.limits?<OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} compact onDone={auctions.reload}/>
                 :<a className="approved-pc-small-link" href={'#/order/'+a.order_id}>Подробнее →</a>}
@@ -425,17 +426,18 @@ function PerformDesk({tow}:{tow:boolean}){
       </Pane>}
       right={<><Calendar items={planned}/><Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
       :<WorkLayout left={<><Pane title={'В работе сегодня · '+(jobs.data?current.length:'—')}>
-        {!jobs.data?<LoadingBlock error={jobs.error} retry={jobs.reload}/>:current.length?current.map((o:any)=>
+        {(jobs.error||!jobs.data)&&<LoadingBlock error={jobs.error} retry={jobs.reload}/>}
+        {jobs.data&&(current.length?current.map((o:any)=>
         <RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description,statusName(o))} v={transport(o)}
           badge={statusName(o)} active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))}/>)
-        :<Empty>На сегодня принятых работ нет.</Empty>}
+        :!jobs.error&&<Empty>На сегодня принятых работ нет.</Empty>)}
       </Pane><Pane title={'Запланировано · '+(jobs.data?planned.length:'—')}>
         {planned.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={orderDate(o)} v={transport(o)}
           onClick={()=>setChosen(String(o.id))} badge={statusName(o)}/>)}
-        {jobs.data&&!planned.length&&<Empty>Записей на следующие дни нет.</Empty>}
-      </Pane></>}
+        {jobs.data&&!jobs.error&&!planned.length&&<Empty>Записей на следующие дни нет.</Empty>}
+      </Pane>{review.length>0&&<Pane title={'Сданные работы на проверке · '+review.length}>{review.map((o:any)=><article key={o.id}><a className="approved-pc-small-link" href={'#/order/'+o.id}>Заявка №{text(o.number||o.id)} · {o.unilateral_status==='disputed'||o.status==='disputed'?'Спор рассматривается':'Ожидаем подтверждения клиента'} →</a><p>Физическая работа сдана. Расчёт не подтверждён.</p></article>)}</Pane>}</>}
       center={selected?<SelectedPerformerCase key={selected.id} order={selected} tow={tow}/>:<Pane title={tow?'Рабочая эвакуация':'Рабочая смена'} className="approved-pc-shift-empty">
-        {!jobs.data?<LoadingBlock error={jobs.error} retry={jobs.reload}/>:
+        {jobs.error?<p role="status">Список работ не подтверждён. Повторите чтение в списке слева.</p>:!jobs.data?<p role="status">Загрузка рабочих данных…</p>:
           <div className="approved-pc-shift-empty-body" data-orders="0">
             <div className="approved-pc-shift-empty-copy">
               <strong>{tow?'Готовы к следующей эвакуации':'Готовы к следующему выезду'}</strong>
