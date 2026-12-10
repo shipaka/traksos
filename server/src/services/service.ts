@@ -908,7 +908,7 @@ export class ServiceCenters {
       ...this.settlement(b)},events};
   }
 
-  async financialRegister(user: AuthUser) {
+  async financialRegister(user: AuthUser,page=1) {
     if (!user.roles.includes('admin')) throw forbidden();
     const rows = await this.db.query<any>(
       `select b.id,b.number,b.status,b.amount,b.parts_amount,b.fee_base_amount,b.client_fee,b.discount,b.commission,b.points,
@@ -917,7 +917,7 @@ export class ServiceCenters {
          from service_bookings b
          join service_centers c on c.id=b.center_id
          join users u on u.id=b.client_id
-         where b.amount is not null order by b.invoiced_at desc limit 300`);
+         where b.amount is not null order by b.invoiced_at desc,b.id desc limit 300 offset $1`,[(page-1)*300]);
     return rows.map(b=>({...b,toPay:this.settlement(b).total,
       netReceived:this.settlement(b).netReceived,
       outstanding:this.settlement(b).outstanding,paymentStatus:this.settlement(b).paymentStatus,
