@@ -37,9 +37,9 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       .finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
   },[search]);
-  function queryParams(){
+  function queryParams(modelOnly=false){
     const p=new URLSearchParams({audience});
-    if(exactCode)p.set('code',exactCode);
+    if(exactCode&&!modelOnly)p.set('code',exactCode);
     if(filterVehicle){
       p.set('kind',kind);p.set('make',(canonicalMake?.(make)??make).trim());p.set('model',model.trim());
       if(year.trim())p.set('year',year.trim());
@@ -68,6 +68,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
   const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
   const valid=!hint&&(codeMode!=='spn'||!!exactCode);
+  const validModel=filterVehicle&&!!make.trim()&&!!model.trim()&&validYear;
+  function browseModel(){setCode('');setSpn('');setFmi('');setCodeMode('exact');setSearch(old=>({query:queryParams(true),page:1,attempt:(old?.attempt??0)+1,group:''}));}
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
     <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>
@@ -87,6 +89,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       {hint&&<p className="note" role="status">{hint}</p>}
       {codeMode==='spn'&&!exactCode&&<p className="note">Введите SPN 0–524287 и FMI 0–31.</p>}
       {filterVehicle&&exactCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
+      {filterVehicle&&<button type="button" className="btn ghost" disabled={!validModel||(loading&&!dirty)} onClick={browseModel}>Показать коды модели (без точного кода)</button>}
       <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>Найти расшифровку</button>
     </form>
     {dirty&&<p role="status" className="note">Условия изменены. Нажмите «Найти расшифровку», чтобы обновить результаты.</p>}
