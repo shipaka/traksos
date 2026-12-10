@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { get,getSessionEpoch } from '../api.ts';
 import { techStorageKey,readTechDraft,saveTechDraft,clearTechDrafts,validTechPage,actrosFamilyHint,techDocTypeMatches,boundaryYear,type TechPageDraft } from './techBaseSessionQa20261210.ts';
 import { useMe } from '../ui.tsx';
@@ -41,7 +41,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
 function TechBaseSession({audience,initialVehicleId,owner}:{audience:Audience;initialVehicleId:string;owner:string}){
   const { me } = useMe();
   const storageKey=techStorageKey(owner,audience,initialVehicleId,'page');
-  const epoch=getSessionEpoch();
+  const epoch=useRef(getSessionEpoch()).current;
   const [restored]=useState(()=>readTechDraft(storageKey,validTechPage));
   const isMaster = audience === 'master';
   const [payload,setPayload] = useState<Payload|null>(null);
