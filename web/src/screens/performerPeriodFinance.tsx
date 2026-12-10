@@ -1,4 +1,3 @@
-import './deskHistoryReadability20261210.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {decodePeriodResult,decodeOrderPage,periodLabel,referenceQuery,type Movements,type Report,type Comparison,type OrderPage} from './performerPeriodPresentation20261209.ts';
 import { get, getToken } from '../api.ts';

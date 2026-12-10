@@ -1,5 +1,4 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
-import './deskHistoryReadability20261210.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
