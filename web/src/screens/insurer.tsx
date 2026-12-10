@@ -5,6 +5,7 @@ import { useAction, useMe, useRoute } from '../ui.tsx';
 import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
 import {ServiceQueueSearch} from './serviceQueueSearch.tsx';
+import {inspectionReturn,inspectionStageLabels,inspectionNoteValid,type InspectionListRoute} from '../inspectionListReturn.ts';
 import {insuranceReturnScope,rememberInsuranceReturn,takeInsuranceReturn,type InsuranceListRoute} from '../insuranceListReturn.ts';
 
 const labels: Record<string, string> = {
@@ -165,6 +166,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const [inspectionView,setInspectionView]=useState<'active'|'history'>('active');
   const [inspectionPage,setInspectionPage]=useState(1);
   const [inspectionSearch,setInspectionSearch]=useState('');
+  const [inspectionSearchReset,setInspectionSearchReset]=useState(0);
+  const inspectionListRoute:InspectionListRoute=route[1]==='processing'?'#/inspections/processing':'#/inspections';
+  const backToInspections=inspectionReturn.route(accessScope,inspectionId??'');
   const inspectionUrl=queuePath('/api/insurer/inspections',inspectionView,inspectionPage,inspectionSearch);
   const inspections=usePartnerResource<ServiceQueuePage<any>>(inspectionUrl,accessScope+':inspections:'+inspectionUrl,canInspect&&currentDraft&&!inspectionId,true);
   const detailUrl='/api/insurer/inspections/'+encodeURIComponent(inspectionId??'');
@@ -173,6 +177,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const detailScopeRef=useRef(detailScope);
   detailScopeRef.current=detailScope;
   const [inspectionDraftScope,setInspectionDraftScope]=useState('');
+  const [inspectionError,setInspectionError]=useState<{id:string;message:string}|null>(null);
+  const [pendingInspection,setPendingInspection]=useState<{scope:string;id:string;previous:unknown;status:string;acknowledged:boolean}|null>(null);
+  const pendingHere=pendingInspection?.scope===detailScope?pendingInspection:null;
   const currentInspectionDraft=currentDraft&&inspectionDraftScope===detailScope;
   const hasInspectionDraft=!!inspectionId&&currentInspectionDraft&&
     (!!inspectionNotes[inspectionId]?.trim()||Object.entries(checkedSteps).some(([key,value])=>key.startsWith(inspectionId+':')&&value));
@@ -182,7 +189,23 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     window.addEventListener('beforeunload',warn);
     return ()=>window.removeEventListener('beforeunload',warn);
   },[hasInspectionDraft]);
-  useEffect(()=>{setInspectionDraftScope(detailScope);setCheckedSteps({});setInspectionNotes({});},[detailScope]);
+  useEffect(()=>{setInspectionDraftScope(detailScope);setCheckedSteps({});setInspectionNotes({});setPendingInspection(null);setInspectionError(null);},[detailScope]);
+  useEffect(()=>{
+    if(!inspectionOnly||inspectionId)return;
+    const saved=inspectionReturn.take(accessScope,inspectionListRoute);
+    if(saved){setInspectionView(saved.view);setInspectionPage(saved.page);setInspectionSearch(saved.search);setInspectionSearchReset(n=>n+1);}
+  },[inspectionOnly,inspectionId,accessScope,inspectionListRoute]);
+  useEffect(()=>{
+    if(!pendingHere||!detail.data||detail.loading||detail.error||detail.data===pendingHere.previous)return;
+    const id=pendingHere.id;
+    if(detail.data.id!==id)return;
+    setPendingInspection(null);
+    if(detail.data.status!=='sent_to_partner'){
+      setCheckedSteps(old=>Object.fromEntries(Object.entries(old).filter(([key])=>!key.startsWith(id+':'))));
+      setInspectionNotes(old=>{const values={...old};delete values[id];return values;});
+      setInspectionError(detail.data.status===pendingHere.status?null:{id,message:'Сервер подтвердил другое состояние заявки. Проверьте фактический статус.'});
+    }else setInspectionError({id,message:pendingHere.acknowledged?'Ответ получен, но новое состояние пока не подтверждено. Проверьте актуальность перед повтором.':'При повторном чтении заявка ещё в работе. Решение не подтверждено; проверьте состояние перед ручным повтором.'});
+  },[pendingHere,detail.data,detail.loading,detail.error]);
   const [expires, setExpires] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<'action' | 'active' | 'all' | 'closed'>(
     route[1]==='requests' ? 'all' : 'action');
@@ -238,22 +261,27 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     }else setActionError('Изменение заявки не подтверждено. Обновите очередь перед повторной отправкой.');
   }
   async function decideInspection(id:string,status:'completed'|'rejected') {
-    if(!canInspect||!currentInspectionDraft)return;
+    if(!canInspect||!currentInspectionDraft||busy||pendingHere)return;
     const startedAs=detailScope;
     const note=(currentInspectionDraft?(inspectionNotes[id]??''):'').trim();
-    if(status==='rejected'&&!note){setActionError('Укажите причину отказа.');return;}
-    if(status==='completed'&&note.length<5){
-      setActionError('Укажите фактический результат осмотра (не менее 5 символов).');return;
+    if(!inspectionNoteValid(status,note)){
+      setInspectionError({id,message:status==='rejected'?'Укажите причину отказа.':'Укажите фактический результат осмотра (не менее 5 символов).'});
+      document.getElementById('inspection-note-'+id)?.focus();return;
     }
-    setActionError('');
+    setInspectionError(null);
     const result=await run(()=>patch('/api/insurer/inspections/'+id,{status,note:note||undefined}),
       status==='completed'?'Техосмотр отмечен выполненным':'Заявка отклонена');
     if(detailScopeRef.current!==startedAs)return;
+    if(inspectionId===id){
+      // A lost response is ambiguous: fence writes until a new authorized detail read.
+      setPendingInspection({scope:startedAs,id,previous:detail.data,status,acknowledged:result!==undefined});
+      detail.reload();return;
+    }
     if(result){
       setCheckedSteps(old=>Object.fromEntries(Object.entries(old).filter(([key])=>!key.startsWith(id+':'))));
       setInspectionNotes(old=>{const values={...old};delete values[id];return values;});
       inspections.reload();detail.reload();
-    }else setActionError('Решение по техосмотру не подтверждено. Обновите очередь перед повторной отправкой.');
+    }else {setInspectionError({id,message:'Решение по техосмотру не подтверждено. Откройте карточку и проверьте фактическое состояние перед повторной отправкой.'});inspections.reload();}
   }
   const queue=readQueueForPath<any>(requests.data,queueUrl);
   const rows=queue?.items;
@@ -269,17 +297,18 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   if(inspectionId) {
     const item=detail.data;
     if(!item) return <main className="cabinet-page and20-inspection-detail">
-      <a href="#/inspections" className="and20-return">← К техосмотрам</a>
+      <a href={backToInspections} className="and20-return">← К техосмотрам</a>
       <div className="card" role={detail.error?'alert':'status'}>{!canInspect?'Техосмотр доступен только назначенному партнёру.':detail.error
         ? <>Не удалось загрузить техосмотр: {detail.error}
           <button type="button" className="btn ghost small" onClick={detail.reload}>Повторить загрузку</button></>
         : 'Загрузка назначенного техосмотра…'}</div>
     </main>;
     const canRecord = item.status==='sent_to_partner';
+    const decisionLocked=busy||!!pendingHere||detail.loading;
     const verified = currentInspectionDraft&&['documents','vehicle','result'].every(k=>checkedSteps[inspectionId+':'+k]===true);
     const note=(currentInspectionDraft?(inspectionNotes[inspectionId]??''):'').trim();
     return <main className="cabinet-page and20-inspection-detail">
-      <a href="#/inspections" className="and20-return">← К техосмотрам</a>
+      <a href={backToInspections} className="and20-return">← К техосмотрам</a>
       <section className="and20-role-header">
         <span className="and20-kicker">TRAKSOS · ТЕХОСМОТР</span>
         <h1 title={String(item.id)}>Техосмотр №{partnerCaseDisplayNumber(item)}</h1>
@@ -293,9 +322,11 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         {item.comment&&<p>{item.comment}</p>}
       </section>
       <div className="and20-inspection-stages" aria-label="Ход техосмотра">
-        {['Получено','Назначено','Осмотр','Завершено'].map((step,index)=>
-          <span key={step} className={item.status==='completed'?'passed':index===1?'current':''}>{step}</span>)}
+        {inspectionStageLabels(item.status).map(step=>
+          <span key={step.label} className={step.state} aria-current={step.state==='current'?'step':undefined}>{step.label}</span>)}
       </div>
+      {pendingHere&&<p className="banner warn" role="status">Сверяем решение с сервером. Не отправляйте его повторно.</p>}
+      {!canRecord&&inspectionError?.id===inspectionId&&<p className="banner warn" role="status">{inspectionError.message}</p>}
       {canRecord ? <section className="card and20-inspection-checks">
         <h2>Этапы работы</h2>
         {hasInspectionDraft&&<p className="note" role="status">Черновик ещё не сохранён. При уходе со страницы введённые данные могут быть потеряны.</p>}
@@ -305,19 +336,19 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           ['vehicle','Осмотр транспортного средства'],
           ['result','Результат проверки'],
         ] as const).map(([key,label])=><label key={key} className="and20-inspection-check">
-          <input type="checkbox" checked={currentInspectionDraft&&checkedSteps[inspectionId+':'+key]===true}
+          <input type="checkbox" disabled={decisionLocked} checked={currentInspectionDraft&&checkedSteps[inspectionId+':'+key]===true}
             onChange={e=>setCheckedSteps(old=>({...old,[inspectionId+':'+key]:e.target.checked}))}/>
           <span>{label}</span>
         </label>)}
         <label className="and20-inspection-note">Комментарий / результат осмотра
-          <textarea className="field" maxLength={2000} value={currentInspectionDraft?(inspectionNotes[inspectionId]||''):''}
+          <textarea id={'inspection-note-'+inspectionId} className="field" maxLength={2000} disabled={decisionLocked} aria-invalid={inspectionError?.id===inspectionId&&!note} aria-describedby={inspectionError?.id===inspectionId?'inspection-error-'+inspectionId:undefined} value={currentInspectionDraft?(inspectionNotes[inspectionId]||''):''}
             placeholder="Фактические результаты проверки"
             onChange={e=>setInspectionNotes(old=>({...old,[inspectionId]:e.target.value}))}/>
         </label>
-        {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
-        <button type="button" className="btn" disabled={busy||!verified||note.length<5}
+        {inspectionError?.id===inspectionId&&<div id={'inspection-error-'+inspectionId} className="banner warn" role="alert">{inspectionError.message}</div>}
+        <button type="button" className="btn" disabled={decisionLocked||!verified||!inspectionNoteValid('completed',note)}
           onClick={()=>decideInspection(inspectionId,'completed')}>Внести результат техосмотра</button>
-        <button type="button" className="btn ghost" disabled={busy||note.length<5}
+        <button type="button" className="btn ghost" disabled={decisionLocked||!currentInspectionDraft}
           onClick={()=>decideInspection(inspectionId,'rejected')}>Отказать с указанием причины</button>
         <p className="note">Завершение заявки в TrakSOS не означает выдачу диагностической карты. Её оформляют отдельно в уполномоченной системе.</p>
       </section> : <section className="card">
@@ -384,7 +415,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           <button type="button" className="btn ghost small" onClick={inspections.reload}>Обновить</button>
         </div>
         {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
-        <ServiceQueueSearch key={accessScope+':inspection-search'} label="Найти техосмотр" value={currentDraft?inspectionSearch:''}
+        <ServiceQueueSearch key={accessScope+':inspection-search:'+inspectionSearchReset} label="Найти техосмотр" value={currentDraft?inspectionSearch:''}
           onSearch={value=>{setInspectionSearch(value);setInspectionPage(1);}}/>
         {inspectionQueue&&<div className="row" aria-label="Страницы техосмотров">
           <button type="button" className="btn ghost small" disabled={inspectionPage<=1} onClick={()=>setInspectionPage(p=>p-1)}>Назад</button>
@@ -401,13 +432,14 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           <div className="empty">{inspectionSearch.trim()?'По выбранным условиям техосмотров нет':inspectionView==='history'?'История техосмотров пока пуста':'Активных техосмотров сейчас нет'}</div> :
           inspectionRows.map(r=><article className="card stack" key={r.id}>
             <b>{r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
-            {inspectionOnly&&<a className="btn" href={'#/inspections/'+encodeURIComponent(r.id)}>Открыть техосмотр и этапы →</a>}
+            {inspectionOnly&&<a className="btn" href={'#/inspections/'+encodeURIComponent(r.id)} onClick={event=>inspectionReturn.remember(event,{scope:accessScope,route:inspectionListRoute,caseId:r.id,view:inspectionView,search:inspectionSearch,page:inspectionPage})}>Открыть техосмотр и этапы →</a>}
             <span className="pill">{inspectionStatusLabel(r.status)}</span>
             {r.comment&&<p>{r.comment}</p>}{r.staff_note&&<p className="note">{r.staff_note}</p>}
             {r.status==='sent_to_partner'&&<>
               <label className="stack"><span className="label">Комментарий или причина отказа</span>
-                <textarea className="field" maxLength={2000} value={currentInspectionDraft?(inspectionNotes[r.id]??''):''}
+                <textarea id={'inspection-note-'+r.id} className="field" maxLength={2000} disabled={busy} aria-describedby={inspectionError?.id===r.id?'inspection-error-'+r.id:undefined} value={currentInspectionDraft?(inspectionNotes[r.id]??''):''}
                   onChange={e=>setInspectionNotes(v=>({...v,[r.id]:e.target.value}))}/></label>
+              {inspectionError?.id===r.id&&<div id={'inspection-error-'+r.id} className="banner warn" role="alert">{inspectionError.message}</div>}
               <div className="row">
                 {!inspectionOnly&&<a className="btn small" href={'#/inspections/'+encodeURIComponent(r.id)}>Открыть этапы осмотра</a>}
                 <button type="button" className="btn ghost small" disabled={busy||!currentInspectionDraft}
