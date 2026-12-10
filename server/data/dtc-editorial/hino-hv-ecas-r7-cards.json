@@ -1,0 +1,1787 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0500",
+      "expectedDescription": "Нет сигнала скорости",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет сигнала скорости",
+      "titleEn": "Vehicle speed signal missing",
+      "editorial": {
+        "sourceLocator": "printed 3–22; mirror page=26",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет сигнала скорости; TC 51.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Vehicle speed signal missing; TC 51.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0501",
+      "expectedDescription": "Недостоверная скорость",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Недостоверная скорость",
+      "titleEn": "Implausible vehicle speed",
+      "editorial": {
+        "sourceLocator": "printed 3–22; mirror page=26",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Недостоверная скорость; TC 5B.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Implausible vehicle speed; TC 5B.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0562",
+      "expectedDescription": "Падение низковольтного питания управления",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Падение низковольтного питания управления",
+      "titleEn": "Low-voltage control supply drop",
+      "editorial": {
+        "sourceLocator": "printed 3–22; mirror page=26",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Падение низковольтного питания управления; TC 71.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Low-voltage control supply drop; TC 71.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0617",
+      "expectedDescription": "Вход стартера зафиксирован в высоком состоянии",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Вход стартера зафиксирован в высоком состоянии",
+      "titleEn": "Starter input stuck high",
+      "editorial": {
+        "sourceLocator": "printed 3–22; mirror page=26",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Вход стартера зафиксирован в высоком состоянии; TC 59.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Starter input stuck high; TC 59.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P060B",
+      "expectedDescription": "Сбой АЦП",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Сбой АЦП",
+      "titleEn": "ADC fault",
+      "editorial": {
+        "sourceLocator": "printed 3–22; mirror page=26",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Сбой АЦП; TC B2.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "ADC fault; TC B2.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P062F",
+      "expectedDescription": "Ошибка EEPROM",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Ошибка EEPROM",
+      "titleEn": "EEPROM fault",
+      "editorial": {
+        "sourceLocator": "printed 3–22; mirror page=26",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Ошибка EEPROM; TC B3.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "EEPROM fault; TC B3.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0810",
+      "expectedDescription": "TC 9C: Сбой управления сцеплением, запрет idle stop; TC 9D: Сбой управления сцеплением, idle stop разрешён",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Управление сцеплением — уточнить TC",
+      "titleEn": "Clutch control — confirm TC",
+      "editorial": {
+        "sourceLocator": "printed 3–22; mirror page=26; printed 3–23; mirror page=27",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "TC 9C: Сбой управления сцеплением, запрет idle stop; TC 9D: Сбой управления сцеплением, idle stop разрешён. Без TC конкретный вариант не определён.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "TC 9C: Clutch control fault, idle stop prohibited; TC 9D: Clutch control fault, idle stop permitted. Without TC the specific variant is unresolved.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A01",
+      "expectedDescription": "Недостоверная температура жидкости инвертора",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Недостоверная температура жидкости инвертора",
+      "titleEn": "Implausible inverter coolant temperature",
+      "editorial": {
+        "sourceLocator": "printed 3–23; mirror page=27",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Недостоверная температура жидкости инвертора; TC 7B.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Implausible inverter coolant temperature; TC 7B.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A02",
+      "expectedDescription": "Низкий сигнал температуры жидкости инвертора",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Низкий сигнал температуры жидкости инвертора",
+      "titleEn": "Inverter coolant temperature signal low",
+      "editorial": {
+        "sourceLocator": "printed 3–23; mirror page=27",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Низкий сигнал температуры жидкости инвертора; TC 78.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Inverter coolant temperature signal low; TC 78.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A03",
+      "expectedDescription": "Высокий сигнал температуры жидкости инвертора",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Высокий сигнал температуры жидкости инвертора",
+      "titleEn": "Inverter coolant temperature signal high",
+      "editorial": {
+        "sourceLocator": "printed 3–23; mirror page=27",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Высокий сигнал температуры жидкости инвертора; TC 79.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Inverter coolant temperature signal high; TC 79.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A06",
+      "expectedDescription": "Низкий сигнал управления насосом охлаждения",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Низкий сигнал управления насосом охлаждения",
+      "titleEn": "Cooling pump control signal low",
+      "editorial": {
+        "sourceLocator": "printed 3–23; mirror page=27",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Низкий сигнал управления насосом охлаждения; TC 7F.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Cooling pump control signal low; TC 7F.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A07",
+      "expectedDescription": "Высокий сигнал управления насосом охлаждения",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Высокий сигнал управления насосом охлаждения",
+      "titleEn": "Cooling pump control signal high",
+      "editorial": {
+        "sourceLocator": "printed 3–23; mirror page=27",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Высокий сигнал управления насосом охлаждения; TC 7E.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Cooling pump control signal high; TC 7E.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A0F",
+      "expectedDescription": "Нарушение запуска двигателя гибридной системой",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение запуска двигателя гибридной системой",
+      "titleEn": "Hybrid system engine start fault",
+      "editorial": {
+        "sourceLocator": "printed 3–23; mirror page=27",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение запуска двигателя гибридной системой; TC 31.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Hybrid system engine start fault; TC 31.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A1D",
+      "expectedDescription": "Сбой регистра control CAN в HV ECU",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Сбой регистра control CAN в HV ECU",
+      "titleEn": "HV ECU control CAN register fault",
+      "editorial": {
+        "sourceLocator": "printed 3–23; mirror page=27",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Сбой регистра control CAN в HV ECU; TC 12.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "HV ECU control CAN register fault; TC 12.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A7E",
+      "expectedDescription": "Перегрев тяговой батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Перегрев тяговой батареи",
+      "titleEn": "Traction battery overheating",
+      "editorial": {
+        "sourceLocator": "printed 3–24; mirror page=28",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Перегрев тяговой батареи; TC 48.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Traction battery overheating; TC 48.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A82",
+      "expectedDescription": "Нарушение работы вентилятора батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение работы вентилятора батареи",
+      "titleEn": "Battery fan operation fault",
+      "editorial": {
+        "sourceLocator": "printed 3–24; mirror page=28",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение работы вентилятора батареи; TC 67.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery fan operation fault; TC 67.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A84",
+      "expectedDescription": "Низкий сигнал управления вентилятором батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Низкий сигнал управления вентилятором батареи",
+      "titleEn": "Battery fan control signal low",
+      "editorial": {
+        "sourceLocator": "printed 3–24; mirror page=28",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Низкий сигнал управления вентилятором батареи; TC в архиве не указан.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery fan control signal low; TC not recorded in archive.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A85",
+      "expectedDescription": "Высокий сигнал управления вентилятором батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Высокий сигнал управления вентилятором батареи",
+      "titleEn": "Battery fan control signal high",
+      "editorial": {
+        "sourceLocator": "printed 3–24; mirror page=28",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Высокий сигнал управления вентилятором батареи; TC в архиве не указан.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery fan control signal high; TC not recorded in archive.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A90",
+      "expectedDescription": "Нарушение работы электромотора",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение работы электромотора",
+      "titleEn": "Electric motor operation fault",
+      "editorial": {
+        "sourceLocator": "printed 3–25; mirror page=29",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение работы электромотора; TC 2A.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Electric motor operation fault; TC 2A.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A92",
+      "expectedDescription": "Нарушение мощности зарядки батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение мощности зарядки батареи",
+      "titleEn": "Battery charging power fault",
+      "editorial": {
+        "sourceLocator": "printed 3–25; mirror page=29",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение мощности зарядки батареи; TC 29.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery charging power fault; TC 29.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0A93",
+      "expectedDescription": "Перегрев жидкости инвертора",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Перегрев жидкости инвертора",
+      "titleEn": "Inverter coolant overheating",
+      "editorial": {
+        "sourceLocator": "printed 3–25; mirror page=29",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Перегрев жидкости инвертора; TC 7A.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Inverter coolant overheating; TC 7A.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0AFD",
+      "expectedDescription": "Слишком низкая температура батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Слишком низкая температура батареи",
+      "titleEn": "Battery temperature too low",
+      "editorial": {
+        "sourceLocator": "printed 3–25; mirror page=29",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Слишком низкая температура батареи; TC 6B.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery temperature too low; TC 6B.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0BCA",
+      "expectedDescription": "Высокий сигнал оборотов вентилятора батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Высокий сигнал оборотов вентилятора батареи",
+      "titleEn": "Battery fan speed signal high",
+      "editorial": {
+        "sourceLocator": "printed 3–25; mirror page=29",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Высокий сигнал оборотов вентилятора батареи; TC 68.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery fan speed signal high; TC 68.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P0C73",
+      "expectedDescription": "Нарушение работы насоса охлаждения",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение работы насоса охлаждения",
+      "titleEn": "Cooling pump operation fault",
+      "editorial": {
+        "sourceLocator": "printed 3–25; mirror page=29",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение работы насоса охлаждения; TC 80.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Cooling pump operation fault; TC 80.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3000",
+      "expectedDescription": "Нарушение статуса IG блока батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение статуса IG блока батареи",
+      "titleEn": "Battery controller IG status fault",
+      "editorial": {
+        "sourceLocator": "printed 3–25; mirror page=29",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение статуса IG блока батареи; TC 42.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery controller IG status fault; TC 42.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3001",
+      "expectedDescription": "TC 43: Неисправность системы батареи; TC 44: Неисправность системы батареи; TC 45: Обрыв высоковольтного предохранителя; TC 46: Запрос прекращения разряда; TC 4A: Внешняя перегрузка батареи; TC 4B: Нарушение измерения напряжения батареи; TC 4C: Запрос прекращения зарядки",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Система батареи — уточнить TC",
+      "titleEn": "Battery system — confirm TC",
+      "editorial": {
+        "sourceLocator": "printed 3–26; mirror page=30; printed 3–27; mirror page=31",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "TC 43: Неисправность системы батареи; TC 44: Неисправность системы батареи; TC 45: Обрыв высоковольтного предохранителя; TC 46: Запрос прекращения разряда; TC 4A: Внешняя перегрузка батареи; TC 4B: Нарушение измерения напряжения батареи; TC 4C: Запрос прекращения зарядки. Без TC конкретный вариант не определён.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "TC 43: Battery system fault; TC 44: Battery system fault; TC 45: High-voltage fuse open; TC 46: Discharge stop request; TC 4A: External battery overload; TC 4B: Battery voltage measurement fault; TC 4C: Charge stop request. Without TC the specific variant is unresolved.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3009",
+      "expectedDescription": "Нарушение изоляции",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение изоляции",
+      "titleEn": "Insulation fault",
+      "editorial": {
+        "sourceLocator": "printed 3–27; mirror page=31",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение изоляции; TC 49.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Insulation fault; TC 49.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3128",
+      "expectedDescription": "Низкий сигнал оборотов вентилятора радиатора HV",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Низкий сигнал оборотов вентилятора радиатора HV",
+      "titleEn": "HV radiator fan speed signal low",
+      "editorial": {
+        "sourceLocator": "printed 3–27; mirror page=31",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Низкий сигнал оборотов вентилятора радиатора HV; TC 7D.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "HV radiator fan speed signal low; TC 7D.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P3129",
+      "expectedDescription": "Высокий сигнал оборотов вентилятора радиатора HV",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Высокий сигнал оборотов вентилятора радиатора HV",
+      "titleEn": "HV radiator fan speed signal high",
+      "editorial": {
+        "sourceLocator": "printed 3–27; mirror page=31",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Высокий сигнал оборотов вентилятора радиатора HV; TC 7C.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "HV radiator fan speed signal high; TC 7C.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P314C",
+      "expectedDescription": "Низкий сигнал оборотов насоса охлаждения",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Низкий сигнал оборотов насоса охлаждения",
+      "titleEn": "Cooling pump speed signal low",
+      "editorial": {
+        "sourceLocator": "printed 3–27; mirror page=31",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Низкий сигнал оборотов насоса охлаждения; TC в архиве не указан.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Cooling pump speed signal low; TC not recorded in archive.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P314D",
+      "expectedDescription": "Высокий сигнал оборотов насоса охлаждения",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Высокий сигнал оборотов насоса охлаждения",
+      "titleEn": "Cooling pump speed signal high",
+      "editorial": {
+        "sourceLocator": "printed 3–28; mirror page=32",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Высокий сигнал оборотов насоса охлаждения; TC 81.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Cooling pump speed signal high; TC 81.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P324B",
+      "expectedDescription": "Низкий сигнал реле запуска инвертора",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Низкий сигнал реле запуска инвертора",
+      "titleEn": "Inverter start relay signal low",
+      "editorial": {
+        "sourceLocator": "printed 3–28; mirror page=32",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Низкий сигнал реле запуска инвертора; TC 62.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Inverter start relay signal low; TC 62.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P324C",
+      "expectedDescription": "Высокий сигнал реле запуска инвертора",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Высокий сигнал реле запуска инвертора",
+      "titleEn": "Inverter start relay signal high",
+      "editorial": {
+        "sourceLocator": "printed 3–28; mirror page=32",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Высокий сигнал реле запуска инвертора; TC 61.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Inverter start relay signal high; TC 61.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P33B1",
+      "expectedDescription": "Низкий сигнал реле запуска ЭБУ батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Низкий сигнал реле запуска ЭБУ батареи",
+      "titleEn": "Battery ECU start relay signal low",
+      "editorial": {
+        "sourceLocator": "printed 3–28; mirror page=32",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Низкий сигнал реле запуска ЭБУ батареи; TC 64.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery ECU start relay signal low; TC 64.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "P33B2",
+      "expectedDescription": "Высокий сигнал реле запуска ЭБУ батареи",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Высокий сигнал реле запуска ЭБУ батареи",
+      "titleEn": "Battery ECU start relay signal high",
+      "editorial": {
+        "sourceLocator": "printed 3–28; mirror page=32",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Высокий сигнал реле запуска ЭБУ батареи; TC в архиве не указан.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Battery ECU start relay signal high; TC not recorded in archive.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0073",
+      "expectedDescription": "Нарушение сети control CAN HV",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение сети control CAN HV",
+      "titleEn": "HV control CAN network fault",
+      "editorial": {
+        "sourceLocator": "printed 3–28; mirror page=32",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение сети control CAN HV; TC в архиве не указан.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "HV control CAN network fault; TC not recorded in archive.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0074",
+      "expectedDescription": "Нарушение сети DIAG CAN HV",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нарушение сети DIAG CAN HV",
+      "titleEn": "HV diagnostic CAN network fault",
+      "editorial": {
+        "sourceLocator": "printed 3–28; mirror page=32",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нарушение сети DIAG CAN HV; TC в архиве не указан.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "HV diagnostic CAN network fault; TC not recorded in archive.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0100",
+      "expectedDescription": "Нет связи с двигателем",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет связи с двигателем",
+      "titleEn": "Communication with engine missing",
+      "editorial": {
+        "sourceLocator": "printed 3–29; mirror page=33",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет связи с двигателем; TC 13.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Communication with engine missing; TC 13.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0101",
+      "expectedDescription": "Нет связи с КПП",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет связи с КПП",
+      "titleEn": "Communication with transmission missing",
+      "editorial": {
+        "sourceLocator": "printed 3–29; mirror page=33",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет связи с КПП; TC 18.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Communication with transmission missing; TC 18.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0110",
+      "expectedDescription": "Нет связи с инвертором",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет связи с инвертором",
+      "titleEn": "Communication with inverter missing",
+      "editorial": {
+        "sourceLocator": "printed 3–29; mirror page=33",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет связи с инвертором; TC 14.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Communication with inverter missing; TC 14.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0111",
+      "expectedDescription": "Нет связи с батареей",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет связи с батареей",
+      "titleEn": "Communication with battery missing",
+      "editorial": {
+        "sourceLocator": "printed 3–29; mirror page=33",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет связи с батареей; TC 15.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Communication with battery missing; TC 15.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0121",
+      "expectedDescription": "Нет связи с ABS",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет связи с ABS",
+      "titleEn": "Communication with ABS missing",
+      "editorial": {
+        "sourceLocator": "printed 3–29; mirror page=33",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет связи с ABS; TC 24.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Communication with ABS missing; TC 24.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U0155",
+      "expectedDescription": "Нет связи с комбинацией приборов",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет связи с комбинацией приборов",
+      "titleEn": "Communication with instrument cluster missing",
+      "editorial": {
+        "sourceLocator": "printed 3–29; mirror page=33",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет связи с комбинацией приборов; TC 25.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Communication with instrument cluster missing; TC 25.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U110A",
+      "expectedDescription": "Нет связи с VCU",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет связи с VCU",
+      "titleEn": "Communication with VCU missing",
+      "editorial": {
+        "sourceLocator": "printed 3–29; mirror page=33",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет связи с VCU; TC 26.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Communication with VCU missing; TC 26.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "HYBRID HV ECU REFERENCE",
+      "variant": "155H/195H S7-LXJE03C/LXJE04C CHAPTER 3; EXACT ECU UNRESOLVED",
+      "code": "U1136",
+      "expectedDescription": "Нет связи с блоком сцепления",
+      "sourceUrl": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "titleRu": "Нет связи с блоком сцепления",
+      "titleEn": "Communication with clutch controller missing",
+      "editorial": {
+        "sourceLocator": "printed 3–29; mirror page=33",
+        "ru": {
+          "scope": "Только глава 3 Hino 155h/195h S7-LXJE03C 4/7 США и S7-LXJE04C 4/7 Канада; точный ЭБУ, год и VIN не подтверждены. Высоковольтные работы запрещены в рамках этой карточки.",
+          "meaning": "Нет связи с блоком сцепления; TC 27.",
+          "checks": "При предупреждении гибридной системы безопасно остановить машину. Сохранить доступные диагностические коды и TC без активных команд. Не вскрывать батарею или инвертор, не касаться высоковольтных кабелей, не измерять HV-цепи. Дальнейшая диагностика только квалифицированным специалистом по точной документации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Hino 155h/195h chapter 3 S7-LXJE03C 4/7 USA and S7-LXJE04C 4/7 Canada only; exact ECU, year and VIN unconfirmed. This card does not authorize HV work.",
+          "meaning": "Communication with clutch controller missing; TC 27.",
+          "checks": "If a hybrid warning occurs, stop the vehicle safely. Save available diagnostic codes and TC without active commands. Do not open the battery or inverter, touch high-voltage cables or measure HV circuits. Further diagnosis requires a qualified specialist and exact documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "2",
+      "expectedDescription": "Питание блока",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Питание блока",
+      "titleEn": "Controller supply",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Питание блока",
+          "checks": "На безопасно зафиксированной машине сверить коды и питание низковольтной цепи по точной схеме; не находиться под кузовом без механических опор.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Controller supply",
+          "checks": "With vehicle secured review faults and low-voltage supply using the exact diagram; never work beneath the body without mechanical supports.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "11",
+      "expectedDescription": "Питание датчиков уровня",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Питание датчиков уровня",
+      "titleEn": "Level sensor supply",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Питание датчиков уровня",
+          "checks": "На безопасно зафиксированной машине сверить коды и питание низковольтной цепи по точной схеме; не находиться под кузовом без механических опор.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Level sensor supply",
+          "checks": "With vehicle secured review faults and low-voltage supply using the exact diagram; never work beneath the body without mechanical supports.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "6",
+      "expectedDescription": "Задний левый датчик высоты",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Задний левый датчик высоты",
+      "titleEn": "Rear left height sensor",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Задний левый датчик высоты",
+          "checks": "При перекосе или потере высоты прекратить эксплуатацию. Осмотреть доступные снаружи тяги и разъёмы датчиков уровня. Не находиться под кузовом без механических опор и не выполнять калибровку наугад.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Rear left height sensor",
+          "checks": "Stop operation if leaning or loss of height occurs. Inspect externally accessible level sensor linkages and connectors. Never work beneath the body without mechanical supports or calibrate by guesswork.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "9",
+      "expectedDescription": "Задний правый датчик высоты",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Задний правый датчик высоты",
+      "titleEn": "Rear right height sensor",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Задний правый датчик высоты",
+          "checks": "При перекосе или потере высоты прекратить эксплуатацию. Осмотреть доступные снаружи тяги и разъёмы датчиков уровня. Не находиться под кузовом без механических опор и не выполнять калибровку наугад.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Rear right height sensor",
+          "checks": "Stop operation if leaning or loss of height occurs. Inspect externally accessible level sensor linkages and connectors. Never work beneath the body without mechanical supports or calibrate by guesswork.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "28",
+      "expectedDescription": "Нарушение поддержания высоты в движении",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Нарушение поддержания высоты в движении",
+      "titleEn": "Ride height regulation fault while moving",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Нарушение поддержания высоты в движении",
+          "checks": "При перекосе или потере высоты прекратить эксплуатацию. Осмотреть доступные снаружи тяги и разъёмы датчиков уровня. Не находиться под кузовом без механических опор и не выполнять калибровку наугад.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Ride height regulation fault while moving",
+          "checks": "Stop operation if leaning or loss of height occurs. Inspect externally accessible level sensor linkages and connectors. Never work beneath the body without mechanical supports or calibrate by guesswork.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "12",
+      "expectedDescription": "Левая секция удержания уровня",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Левая секция удержания уровня",
+      "titleEn": "Left level holding section",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Левая секция удержания уровня",
+          "checks": "При перекосе или потере высоты прекратить эксплуатацию. Проверка клапанов только специалистом на зафиксированной машине; не активировать клапаны и не разъединять пневмолинии под давлением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Left level holding section",
+          "checks": "Stop operation if leaning or loss of height occurs. Valve checks require a specialist and secured vehicle; do not actuate valves or disconnect pressurized air lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "13",
+      "expectedDescription": "Секция подачи/выпуска воздуха",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Секция подачи/выпуска воздуха",
+      "titleEn": "Air supply/exhaust section",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Секция подачи/выпуска воздуха",
+          "checks": "При перекосе или потере высоты прекратить эксплуатацию. Проверка клапанов только специалистом на зафиксированной машине; не активировать клапаны и не разъединять пневмолинии под давлением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Air supply/exhaust section",
+          "checks": "Stop operation if leaning or loss of height occurs. Valve checks require a specialist and secured vehicle; do not actuate valves or disconnect pressurized air lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "14",
+      "expectedDescription": "Правая секция удержания уровня",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Правая секция удержания уровня",
+      "titleEn": "Right level holding section",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Правая секция удержания уровня",
+          "checks": "При перекосе или потере высоты прекратить эксплуатацию. Проверка клапанов только специалистом на зафиксированной машине; не активировать клапаны и не разъединять пневмолинии под давлением.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Right level holding section",
+          "checks": "Stop operation if leaning or loss of height occurs. Valve checks require a specialist and secured vehicle; do not actuate valves or disconnect pressurized air lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-hv-ecas-r7-20261210.json",
+      "protocol": "BLINK",
+      "make": "HINO",
+      "ecu": "ELECTRONIC SUSPENSION LEVEL CONTROL REFERENCE",
+      "variant": "HINO 500 EURO 4 SECONDARY PRESENTATION; EXACT ECU UNRESOLVED",
+      "code": "16",
+      "expectedDescription": "Неисправность блока регулирования высоты",
+      "sourceUrl": "https://en.ppt-online.org/480045",
+      "titleRu": "Неисправность блока регулирования высоты",
+      "titleEn": "Height control unit fault",
+      "editorial": {
+        "sourceLocator": "slide 15",
+        "ru": {
+          "scope": "Только вторичная презентация Hino 500 Euro 4 по электронной подвеске; точный ЭБУ, год, VIN и оригинал не подтверждены. Не применять к другим ECAS.",
+          "meaning": "Неисправность блока регулирования высоты",
+          "checks": "Сохранить коды и идентификатор блока, проверить питание и связь по точной схеме; не выполнять калибровку или принудительную регулировку высоты.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Secondary Hino 500 Euro 4 electronic suspension presentation only; exact ECU, year, VIN and original unconfirmed. Do not apply to other ECAS.",
+          "meaning": "Height control unit fault",
+          "checks": "Save faults and controller identifier, verify supply and communication using the exact diagram; do not calibrate or force height adjustment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
