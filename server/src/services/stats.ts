@@ -214,7 +214,7 @@ export class StatsService {
       await q.query('set transaction isolation level repeatable read read only');
     const rows = await q.query(
       `select o.id, o.number, o.service, o.status, o.is_sos, o.created_at, o.address, o.estimate->>'zoneName' as zone,
-              o.accepted_at,o.arrived_at,o.dispatch_started_at,o.case_root_id,
+              o.accepted_at,o.en_route_at,o.arrived_at,o.dispatch_started_at,o.case_root_id,
               e.owner_approval_at, count(*) over()::int as active_total,
               cl.name as client_name, pf.name as performer_name, (o.performer_id is not null) as performer_assigned
          from orders o left join users cl on cl.id=o.client_id left join users pf on pf.id=o.performer_id
