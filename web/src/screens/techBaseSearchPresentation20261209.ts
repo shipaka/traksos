@@ -25,9 +25,9 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
 /** Match the displayed text, or an exact publication identifier with optional whitespace. */
 export function catalogTextMatches(query:string,text:string,makeAliasMatches:boolean):boolean{
  const q=query.trim().toLowerCase();
- if(!q||makeAliasMatches||text.toLowerCase().includes(q))return true;
+ if(!q||makeAliasMatches)return true;
  const id=/^([a-z]{2,12})\s*(\d{3,12})$/i.exec(q);
- if(!id)return false;
+ if(!id)return text.toLowerCase().includes(q);
  return new RegExp('(?:^|[^a-z0-9])'+id[1]+'\\s*'+id[2]+'(?:$|[^a-z0-9])','i').test(text);
 }
 /** Keep invalid manual values intact rather than changing the code being requested. */
