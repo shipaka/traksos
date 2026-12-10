@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { post, fmtPhone, ApiError } from '../api.ts';
+import { post, fmtPhone, ApiError, get, getSessionEpoch } from '../api.ts';
 import { useAction, useMe, useToast } from '../ui.tsx';
+import {readPendingAdminOperation,preparePendingAdminOperation,clearPendingAdminOperation,type PendingAdminOperation} from './adminPendingOperation20261210.ts';
 import {useDeveloperReportRead} from './useDeveloperReportRead20261209.ts';
 import {reportStatus,reportDeliveryHint,reportMsk} from './adminReportPresentation20261209.ts';
 import { InsuranceAccessAdmin } from './insuranceAccessAdmin.tsx';
@@ -54,14 +55,16 @@ export function AdminAccountAccess() {
   const [category, setCategory] = useState<ReportTopic>('registration');
   const [details, setDetails] = useState('');
   const [lastReport, setLastReport] = useState<string | null>(null);
-  const [pendingReport,setPendingReport]=useState<string|null>(null);
+  const reportScope=(me?.id??'signed-out')+':developer_report';
+  const [pendingReport,setPendingReport]=useState<PendingAdminOperation|null>(null);
+  const [reportChecking,setReportChecking]=useState(false);
   const reportLock=useRef(false);
   const [draftScope,setDraftScope]=useState('');
   const [error,setError]=useState('');
   const currentDraft=draftScope===scope;
   useEffect(()=>{
     setPhone('');setName('');setRoles(['client']);setReason('');setCreated(null);setInsurerInvite(null);
-    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setPendingReport(null);setReportQuery('');setReportOffset(0);setExactReport('');
+    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setPendingReport(admin?readPendingAdminOperation(reportScope):null);setReportQuery('');setReportOffset(0);setExactReport('');
     setError('');setDraftScope(scope);
   },[scope]);
 
@@ -96,18 +99,38 @@ export function AdminAccountAccess() {
     else setError('Выдача не подтверждена. Проверьте номер, права и существующую учётную запись.');
   }
 
+  function finishReport(p:PendingAdminOperation,id:string){
+    clearPendingAdminOperation(reportScope,p.id);setLastReport(id);setPendingReport(null);setDetails('');setError('');setReportQuery(id);setReportOffset(0);setExactReport(id);reports.reload();
+    toast('Обращение сохранено. Если канал подключён, уведомление отправится автоматически.');
+  }
+  async function checkReport(){
+    if(!admin||!currentDraft||!pendingReport||busy||reportLock.current)return;
+    const p=pendingReport,startedAs=scope,epoch=getSessionEpoch();reportLock.current=true;setReportChecking(true);
+    try{
+      const result=await run(()=>get<{receipt:{id:string}|null}>('/api/admin/operation-receipts/developer_report/'+encodeURIComponent(p.id)),null);
+      if(scopeRef.current!==startedAs||getSessionEpoch()!==epoch)return;
+      if(typeof result?.receipt?.id==='string'){finishReport(p,result.receipt.id);return;}
+      setError(result?'Квитанции пока нет. Это не доказательство отказа. Для повтора введите точно прежний телефон, категорию и описание.':'Не удалось проверить квитанцию. Повторите только чтение.');
+    }finally{reportLock.current=false;setReportChecking(false);}
+  }
   async function fileReport() {
     if(!admin||busy||reportLock.current||!currentDraft||details.trim().length<10)return;
-    const startedAs=scope;
-    const requestId=pendingReport??crypto.randomUUID();reportLock.current=true;setPendingReport(requestId);
-    setError('');
-    let result:{id:string}|null|undefined;
-    try{result=await run(async()=>{try{return await post<{id:string}>('/api/admin/developer-reports',{phone:reportPhone.trim()||undefined,category,details:details.trim(),requestId});}catch(error){if(scopeRef.current===startedAs&&error instanceof ApiError&&[400,401,403,404,422].includes(error.status))setPendingReport(null);throw error;}},null);}finally{reportLock.current=false;}
-    if(scopeRef.current!==startedAs)return;
-    if(result?.id){
-      setLastReport(result.id);setPendingReport(null);setDetails('');reports.reload();
-      toast('Обращение сохранено. Если канал подключён, уведомление отправится автоматически.');
-    }else setError('Сохранение обращения не подтверждено. Повтор с прежним номером проверит ту же операцию; новое обращение не создаётся.');
+    const startedAs=scope,epoch=getSessionEpoch();
+    const intent={phone:reportPhone.trim()||undefined,category,details:details.trim()};
+    if(pendingReport&&!window.confirm('Повторить исходное обращение с тем же номером операции?'))return;
+    reportLock.current=true;setReportChecking(true);setError('');
+    try{
+      const p=await preparePendingAdminOperation(reportScope,intent,pendingReport);
+      if(scopeRef.current!==startedAs||getSessionEpoch()!==epoch)return;
+      setPendingReport(p);
+      let rejected=false;
+      const result=await run(async()=>{try{return await post<{id:string}>('/api/admin/developer-reports',{...intent,requestId:p.id});}catch(error){rejected=!pendingReport&&error instanceof ApiError&&[400,422].includes(error.status);throw error;}},null);
+      if(scopeRef.current!==startedAs||getSessionEpoch()!==epoch)return;
+      if(typeof result?.id==='string')finishReport(p,result.id);
+      else if(rejected){clearPendingAdminOperation(reportScope,p.id);setPendingReport(null);setError('Обращение отклонено. Проверьте заполнение формы.');}
+      else setError('Сохранение обращения не подтверждено. Проверьте квитанцию или повторите только исходное намерение.');
+    }catch(error){if(scopeRef.current===startedAs&&getSessionEpoch()===epoch)setError(error instanceof Error?error.message:'Не удалось подготовить безопасную операцию.');}
+    finally{reportLock.current=false;setReportChecking(false);}
   }
 
   async function copyReport(report: DevReport) {
@@ -185,22 +208,22 @@ export function AdminAccountAccess() {
       <span className="note">Можно оформить обращение по одному телефону, даже если пользователь ещё не зарегистрирован или вы не открывали его кабинет.</span>
       <label className="stack"><span className="label">Телефон (необязательно)</span>
         <input className="field" type="tel" value={reportPhone} placeholder="+7 ..."
-          disabled={busy||!!pendingReport} onChange={e => {setReportPhone(e.target.value);setLastReport(null);}} />
+          disabled={busy||reportChecking} onChange={e => {setReportPhone(e.target.value);setLastReport(null);}} />
       </label>
       <label className="stack"><span className="label">Тип проблемы</span>
-        <select className="field" value={category} disabled={busy||!!pendingReport} onChange={e => {setCategory(e.target.value as ReportTopic);setLastReport(null);}}>
+        <select className="field" value={category} disabled={busy||reportChecking} onChange={e => {setCategory(e.target.value as ReportTopic);setLastReport(null);}}>
           {REPORT_TOPICS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
       </label>
       <label className="stack"><span className="label">Что не работает?</span>
         <textarea className="field" rows={4} maxLength={3000}
           placeholder="Опишите ошибку, когда появилась и чего ожидали. Пароли и SMS-коды сюда не писать."
-          value={details} disabled={busy||!!pendingReport} onChange={e => {setDetails(e.target.value);setLastReport(null);}} />
+          value={details} disabled={busy||reportChecking} onChange={e => {setDetails(e.target.value);setLastReport(null);}} />
       </label>
-      <button className="btn" type="button" disabled={busy||!currentDraft||details.trim().length<10} onClick={fileReport}>
+      <button className="btn" type="button" disabled={busy||reportChecking||!currentDraft||details.trim().length<10} onClick={fileReport}>
         {pendingReport?'Сверить то же обращение':'Создать обращение разработчику'}
       </button>
-      {pendingReport&&<p className="note" role="status">Номер незавершённой операции: {pendingReport}. Не закрывайте раздел до сверки.</p>}
+      {pendingReport&&<p className="note" role="status">Номер незавершённой операции: {pendingReport.id}. Можно проверить квитанцию без повторной записи. Для повтора введите прежние данные. <button type="button" className="btn ghost small" disabled={busy||reportChecking} onClick={()=>void checkReport()}>Проверить квитанцию</button></p>}
       {lastReport&&currentDraft&&<div className="stack"><span className="note" role="status">Внутреннее обращение № {lastReport} сохранено в очереди.</span><button type="button" className="btn ghost small" onClick={()=>{setReportQuery(lastReport);setReportOffset(0);setExactReport(lastReport);}}>Найти отправленное обращение</button></div>}
       <span className="note">Обращения надёжно сохраняются в админке. При наличии настроенного закрытого HTTPS-канала сервер сам передаёт разработчику только номер обращения и категорию — без телефона, паролей и описания проблемы. Без подключения канала пользуйтесь копированием в закрытый чат.</span>
     </div>
