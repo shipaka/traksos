@@ -195,6 +195,7 @@ function CourierDeliveryForJob({id}:{id:string}){
   const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id],e=>e.type==='shop');
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
+  const verifyLock=useRef(false);
   const [stale,setStale]=useState(()=>!navigator.onLine);
   const staleRef=useRef(!navigator.onLine);
   const [refreshing,setRefreshing]=useState(false);
@@ -251,14 +252,16 @@ function CourierDeliveryForJob({id}:{id:string}){
         <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>
         <input type="text" className="courier-code-input" inputMode="numeric" pattern="[0-9]*"
           autoComplete="one-time-code" maxLength={6} aria-label="Шестизначный код вручения"
-          placeholder="• • • • • •" value={code}
+          placeholder="• • • • • •" value={code} disabled={busy||stale||refreshing}
           onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>
         <button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing||code.length!==6||job.codeAttemptsRemaining===0}
           onClick={async()=>{
-            if(stale||refreshing)return;
-            const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
+            if(stale||refreshing||verifyLock.current||busy)return;
+            verifyLock.current=true;staleRef.current=true;setStale(true);setRefreshing(true);
+            try{await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
               'Код проверен — ожидаем подтверждение получателя');
-            setCode('');if(result)d.reload();
+              setCode('');await d.reload();
+            }finally{verifyLock.current=false;setRefreshing(false);}
           }}>Проверить код вручения</button>
         <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>
       </section>}
