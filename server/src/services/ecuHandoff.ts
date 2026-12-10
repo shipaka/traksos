@@ -67,7 +67,8 @@ export class EcuHandoffService {
   await this.db.query(
    'insert into ecu_stations(performer_id,public_name,address) values($1,$2,$3)' +
    ' on conflict(performer_id) do update set public_name=excluded.public_name,' +
-   ' address=excluded.address,approved_by=null,approved_at=null,updated_at=$4',
+   ' address=excluded.address,approved_by=null,approved_at=null,updated_at=$4'+
+   ' where ecu_stations.public_name is distinct from excluded.public_name or ecu_stations.address is distinct from excluded.address',
    [user.id,publicName.trim(),address.trim(),this.now()]);
   return this.station(user);
  }
@@ -334,6 +335,10 @@ export class EcuHandoffService {
    if(h.state!=='pending')throw conflict('closed_for_quotes','Предложение уже выбрано');
    if(!await this.verified(user.id,q,true))
     throw forbidden('Предложение может дать только проверенная стационарная точка ЭБУ');
+   const existing=await q.one<{diagnosis_price:number;explanation:string}>(
+    'select * from ecu_quotes where handoff_id=$1 and performer_id=$2',[id,user.id]);
+   if(existing&&Number(existing.diagnosis_price)===price&&existing.explanation===clean)
+    return {quote:existing,clientId:h.client_id,changed:false};
    const qrow=await q.one(
     'insert into ecu_quotes(handoff_id,performer_id,diagnosis_price,explanation) values($1,$2,$3,$4)'+
     ' on conflict(handoff_id,performer_id) do update set diagnosis_price=excluded.diagnosis_price,'+
@@ -342,9 +347,9 @@ export class EcuHandoffService {
    await q.query('insert into notifications(user_id,kind,title,body,data) values($1,$2,$3,$4,$5)',
     [h.client_id,'ecu_handoff','Специалист ЭБУ прислал цену диагностики',
      'Цена и описание доступны для отдельного подтверждения.',{handoffId:id}]);
-   return {quote:qrow,clientId:h.client_id};
+   return {quote:qrow,clientId:h.client_id,changed:true};
   });
-  await this.notifier.deliverStored([result.clientId],{type:'ecu_handoff',handoffId:id},
+  if(result.changed)await this.notifier.deliverStored([result.clientId],{type:'ecu_handoff',handoffId:id},
    {kind:'normal',title:'Специалист ЭБУ прислал цену диагностики',
     body:'Цена и описание доступны для отдельного подтверждения.',data:{handoffId:id}}).catch(()=>{});
   return result.quote;
