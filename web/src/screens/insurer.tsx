@@ -175,6 +175,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const detailUrl='/api/insurer/inspections/'+encodeURIComponent(inspectionId??'');
   const detail=usePartnerResource<any>(detailUrl,accessScope+':detail:'+detailUrl,canInspect&&currentDraft&&!!inspectionId,true);
   const detailScope=accessScope+':'+(inspectionId??'');
+  const completedInspectionRef=useRef<HTMLElement>(null);
   const detailScopeRef=useRef(detailScope);
   detailScopeRef.current=detailScope;
   const [inspectionDraftScope,setInspectionDraftScope]=useState('');
@@ -209,7 +210,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     if(detail.data.status!=='sent_to_partner'){
       setCheckedSteps(old=>Object.fromEntries(Object.entries(old).filter(([key])=>!key.startsWith(id+':'))));
       setInspectionNotes(old=>{const values={...old};delete values[id];return values;});
-      setInspectionError(detail.data.status===pendingHere.status?null:{id,message:'Сервер подтвердил другое состояние заявки. Проверьте фактический статус.'});
+      const confirmed=detail.data.status===pendingHere.status;
+      setInspectionError(confirmed?null:{id,message:'Сервер подтвердил другое состояние заявки. Проверьте фактический статус.'});
+      if(confirmed&&document.activeElement===document.body)completedInspectionRef.current?.focus();
     }else setInspectionError({id,message:'При повторном чтении заявка ещё в работе. Решение не подтверждено; проверьте состояние перед ручным повтором.'});
   },[pendingHere,detail.data,detail.loading,detail.error]);
   const [expires, setExpires] = useState<Record<string, string>>({});
@@ -220,6 +223,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const clearInsuranceSearch=()=>{setSearch('');setPage(1);setSearchReset(n=>n+1);};
   const [page,setPage]=useState(1);
   const insuranceListRef=useRef<HTMLHeadingElement>(null);
+  const [insuranceReturnFocus,setInsuranceReturnFocus]=useState<{scope:string;caseId:string;filter:string;page:number;search:string}|null>(null);
   const goToInsuranceList=()=>{
     insuranceListRef.current?.focus({preventScroll:true});
     insuranceListRef.current?.scrollIntoView({block:'start'});
@@ -235,6 +239,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     setDraftScope(accessScope);setCheckedSteps({});setNotes({});
     setInspectionNotes({});setExpires({});setActionError('');
     const saved=inspectionOnly?null:takeInsuranceReturn(returnScope,listRoute);
+    setInsuranceReturnFocus(saved?{scope:accessScope,caseId:saved.caseId,filter:saved.filter,page:saved.page,search:saved.search}:null);
     setSearch(saved?.search??'');setPage(saved?.page??1);setInspectionView('active');setInspectionPage(1);setInspectionSearch('');
     setWorkspace(inspectionOnly?'inspection':'insurance');
     const restoredFilter=saved?.filter;
@@ -299,6 +304,18 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const inspectionPages=inspectionQueue?pageCount(inspectionCount,inspectionQueue.pageSize):1;
   const financeData=finance.data;
   const visible=rows??[];
+  useEffect(()=>{
+    if(!insuranceReturnFocus||insuranceReturnFocus.scope!==accessScope||
+      insuranceReturnFocus.filter!==filter||insuranceReturnFocus.page!==page||insuranceReturnFocus.search!==search||
+      requests.loading||(!queue&&!requests.error))return;
+    if(document.activeElement===document.body){
+      const target=[...document.querySelectorAll<HTMLAnchorElement>('main a[href^="#/insurance/request/"]')]
+        .find(link=>link.hash==='#/insurance/request/'+encodeURIComponent(insuranceReturnFocus.caseId)&&link.getClientRects().length>0)
+        ??insuranceListRef.current;
+      target?.focus();
+    }
+    setInsuranceReturnFocus(null);
+  },[insuranceReturnFocus,accessScope,filter,page,search,queue,requests.loading,requests.error]);
   // A direct case read is independent of the current list window.
   if(inspectionId) {
     const item=detail.data;
@@ -358,7 +375,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           onClick={()=>decideInspection(inspectionId,'rejected')}>Отказать с указанием причины</button>
         <p className="note">Завершение заявки в TrakSOS не означает выдачу диагностической карты. Её оформляют отдельно в уполномоченной системе.</p>
       </section> : <section className="card">
-        <strong>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
+        <strong ref={completedInspectionRef} tabIndex={-1}>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
         {item.status==='completed'&&<p className="note">Официальная диагностическая карта оформляется отдельно уполномоченным оператором. Этот результат не является картой.</p>}
         {inspectionRecordedTime(item,fmtTime)&&<p className="note">{inspectionRecordedTime(item,fmtTime)}</p>}
         {item.staff_note&&<p><b>Результат / причина оператора:</b> {item.staff_note}</p>}
