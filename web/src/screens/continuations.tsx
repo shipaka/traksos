@@ -24,8 +24,9 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
  const alive=useRef(true),actionRef=useRef(false);
  useLayoutEffect(()=>{alive.current=true;return ()=>{alive.current=false;};},[]);
  const current=()=>alive.current&&getToken()===token;
- const recs=usePrivateRead<any[]>(()=>get('/api/orders/'+o.id+'/continuations'),scope,e=>e.orderId===o.id&&e.type==='order');
+ const recs=usePrivateRead<any[]>(()=>get('/api/orders/'+o.id+'/continuations'),scope,e=>e.type==='connection_restored'||(e.orderId===o.id&&e.type==='order'));
  const {busy,run}=useAction();
+ const [checking,setChecking]=useState(false),[uncertain,setUncertain]=useState(false);
  const targets=o.service==='consult'?['master','tow','sto','ecu']
   :o.service==='tow'?['sto']:['tow','sto','ecu'];
  type Target='tow'|'sto'|'master'|'ecu';
@@ -42,16 +43,16 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
  const setReason=(next:string)=>setDraft({scope,target,reason:next});
  const submit=async(request:()=>Promise<any>,message:string,onSuccess?:()=>void)=>{
   if(actionRef.current||!me||!current()||recs.loading||recs.error)return;
-  actionRef.current=true;
+  actionRef.current=true;setChecking(true);setUncertain(false);
   try{
    const result=await run(request,message);
    // A response for account/order A may not clear B's draft or reload B's
    // private resource. Backend writes are authorized independently.
-   if(result && current()){
-    onSuccess?.();
+   if(current()){
+    if(result)onSuccess?.();else setUncertain(true);
     await recs.reload();
    }
-  }finally{actionRef.current=false;}
+  }finally{actionRef.current=false;if(current())setChecking(false);}
  };
  const isPerformer=o.you==='performer';
  const client=o.you==='client';
@@ -84,12 +85,13 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
    <textarea className="field" rows={3} maxLength={1000} value={reason}
     placeholder="Заключение: что обнаружили, почему нужен следующий специалист или эвакуация"
     onChange={e=>setReason(e.target.value)}/>
-   <button className="btn ghost small" disabled={busy||actionRef.current||recs.loading||
+   <button className="btn ghost small" disabled={busy||checking||actionRef.current||recs.loading||
       !!recs.error||reason.trim().length<12||rows.some(r=>r.target_kind===target)}
     onClick={()=>void submit(()=>post('/api/orders/'+o.id+'/continuations',
        {target,summary:reason}),'Рекомендация отправлена владельцу',()=>setReason(''))}>
     Предложить продолжение клиенту</button>
   </>}
+  {uncertain&&<p className="note" role="status">Ответ действия не подтверждён. Проверяем актуальную рекомендацию; автоматического повторения нет.</p>}
   {recs.loading&&<span role="status" className="note">Загружаю рекомендации…</span>}
   {recs.error&&<div role="alert" className="stack">
    <span className="note">Не удалось получить актуальные рекомендации: {String(recs.error)}</span>
@@ -104,17 +106,17 @@ function ContinuationAccount({scope,token,order:o}:{scope:string;token:string;or
    <p>{r.summary}</p>
    <small className="note">{fmtTime(r.created_at)} · Следующую услугу подтверждает владелец; условия оплаты отдельно</small>
    {owner&&r.status==='pending'&&<div className="row">
-    <button className="btn small" disabled={busy||actionRef.current} onClick={()=>
+    <button className="btn small" disabled={busy||checking||actionRef.current} onClick={()=>
       void submit(()=>post('/api/orders/'+o.id+'/continuations/'+r.id+'/decision',
        {approve:true}),'Поиск следующего специалиста разрешён')}>
      Согласовать поиск</button>
-    <button className="btn ghost small" disabled={busy||actionRef.current} onClick={()=>
+    <button className="btn ghost small" disabled={busy||checking||actionRef.current} onClick={()=>
       void submit(()=>post('/api/orders/'+o.id+'/continuations/'+r.id+'/decision',
        {approve:false}),'Продолжение отклонено')}>
      Отказаться</button>
    </div>}
    {owner&&r.status==='approved'&&r.target_kind==='ecu'&&!r.next_ecu_handoff_id&&
-    <button className="btn small" disabled={busy||actionRef.current} onClick={()=>
+    <button className="btn small" disabled={busy||checking||actionRef.current} onClick={()=>
       void submit(()=>post('/api/orders/'+o.id+'/ecu-handoff',
        {summary:r.summary,recommendationId:r.id}),'Заключение направлено мастерским ЭБУ')}>
      Направить заключение специалистам ЭБУ</button>}
