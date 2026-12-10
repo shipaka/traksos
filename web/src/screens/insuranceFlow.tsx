@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {authedImage,fmtTime,get,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,Loading} from '../ui.tsx';
 import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
+import {insuranceFieldLimits,insuranceVehicleError,findInsuranceReadback,availableInsuranceChoice,type InsuranceSubmitted} from './insuranceApplicationQa20261210.ts';
 import { INSURANCE_STAGES, insurancePresentation, insuranceStepIndex } from '../insurancePresentation.ts';
 
 const VEHICLE_FIELDS=[
@@ -71,7 +72,11 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
   const [truck,setTruck]=useState<Record<VehicleKey,string>>(emptyVehicle);
   const [comment,setComment]=useState('');
   const [consent,setConsent]=useState(false);
-  const {busy,run}=useAction();
+  const [busy,setBusy]=useState(false),[pending,setPending]=useState<InsuranceSubmitted|null>(null),[receipt,setReceipt]=useState(''),[submitError,setSubmitError]=useState('');
+  const submitLock=useRef(false),stepHeading=useRef<HTMLSpanElement>(null);
+  const driver=!!me?.owner_id;
+  useEffect(()=>{if(!validationError)stepHeading.current?.focus();},[step]);
+  useEffect(()=>{if(driver&&!selectedVehicleId&&vehicles.data?.length)setSelectedVehicleId(vehicles.data[0].id);},[driver,vehicles.data,selectedVehicleId]);
   useEffect(()=>{
     if(!me?.name)return;
     const words=me.name.trim().split(/\s+/);
@@ -88,16 +93,8 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
       trailerPlate:String(vehicle.trailer_plate??'')});
   },[vehicle?.id]);
   const fill=(key:VehicleKey,value:string)=>setTruck(prev=>({...prev,[key]:value}));
-  const missingVehicleField=():VehicleKey|null=>{
-    for(const key of ['brand','model','year','plate','vin'] as const) {
-      const value=truck[key].trim();
-      if(!value||(key==='year'&&!/^\d{4}$/.test(value))||
-        (key==='vin'&&value.length<11))return key;
-    }
-    return null;
-  };
   const validateStep=(index:number)=>{
-    if(index===0&&!agentId){
+    if(index===0&&!agents.data?.some(a=>a.id===agentId)){
       reportError(0,'agent','Выберите страхового агента.');return false;
     }
     if(index===1&&(!applicant.lastName.trim()||!applicant.firstName.trim())){
@@ -106,10 +103,12 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
       return false;
     }
     if(index===2){
-      const missing=missingVehicleField();
-      if(missing){
-        const label=VEHICLE_FIELDS.find(([key])=>key===missing)?.[1]?.replace(' *','')??'поле';
-        reportError(2,missing,'Проверьте поле «'+label+'» и заполните его корректно.');
+      if(driver&&!selectedVehicleId){reportError(2,'vehicle','Выберите назначенный автомобиль или обратитесь к владельцу парка.');return false;}
+      const invalid=insuranceVehicleError(truck);
+      if(invalid){
+        const label=VEHICLE_FIELDS.find(([key])=>key===invalid.key)?.[1]?.replace(' *','')??'поле';
+        if(!['brand','model','year','plate','vin'].includes(invalid.key))setShowVehicleDetails(true);
+        reportError(2,invalid.key,label+': '+invalid.message);
         return false;
       }
     }
@@ -126,18 +125,42 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
   };
   const submit=async(e:React.FormEvent)=>{
     e.preventDefault();
+    if(submitLock.current||pending||!me?.id)return;
     for(const index of [0,1,2,3]){
       if(!validateStep(index))return;
     }
     setValidationError(null);
-    const result=await run(()=>post<{id:string}>('/api/vehicle-service-requests',{
-      kind:'insurance',...(selectedVehicleId?{vehicleId:selectedVehicleId}:{}),comment,
-      insurance:{agentId,consentToPartner:true,details:{applicant,vehicle:truck}},
-    }),'Заявка отправлена выбранному страховому агенту');
-    if(result)go('insurance/request/'+result.id);
+    const snapshot:InsuranceSubmitted={vehicleId:selectedVehicleId,agentId,applicant:{...applicant},vehicle:{...truck},comment,requester:me.id,startedAt:Date.now()};
+    submitLock.current=true;setBusy(true);setPending(snapshot);setSubmitError('');setReceipt('');
+    try{
+      const result=await post<{id:string}>('/api/vehicle-service-requests',{
+        kind:'insurance',...(snapshot.vehicleId?{vehicleId:snapshot.vehicleId}:{}),comment:snapshot.comment,
+        insurance:{agentId:snapshot.agentId,consentToPartner:true,details:{applicant:snapshot.applicant,vehicle:snapshot.vehicle}},
+      });
+      if(!result||typeof result.id!=='string')throw Error('receipt');
+      setPending(null);go('insurance/request/'+result.id);
+    }catch{await reconcile(snapshot);}
+    finally{submitLock.current=false;setBusy(false);}
   };
+  async function reconcile(snapshot:InsuranceSubmitted){
+    try{
+      const id=findInsuranceReadback(await get('/api/vehicle-service-requests'),snapshot);
+      setReceipt(id??'');
+      setSubmitError(id?'Найдена заявка с отправленными данными. Откройте её вместо повторной отправки.':'Отправка не подтверждена. Проверьте гараж и повторите только сверку. Новая запись заблокирована.');
+    }catch{setSubmitError('Ответ отправки неизвестен. Не удалось сверить заявки. Повторите только чтение.');}
+  }
+  async function checkAgain(){
+    if(!pending||submitLock.current)return;
+    submitLock.current=true;setBusy(true);
+    try{await reconcile(pending);}finally{submitLock.current=false;setBusy(false);}
+  }
+  function newAttempt(){
+    if(confirm('Вы проверили гараж и убедились, что отправленная заявка отсутствует? Начать отдельную попытку?')){setPending(null);setSubmitError('');setReceipt('');}
+  }
+  const locked=busy||!!pending;
+  const agentName=agents.data?.find(a=>a.id===agentId)?.name??'Агент не выбран';
   return <main className="insurance-workflow stack">
-    <a className="insurance-back" href="#/garage">← Мой гараж</a>
+    {!locked&&<a className="insurance-back" href="#/garage">← Мой гараж</a>}
     <section className="insurance-workflow-hero">
       <span>TRAKSOS · СТРАХОВАНИЕ</span><h1>Заявка на страхование грузовика</h1>
       <p>Выберите агента, проверьте свои данные и сведения о технике. Предложения и готовый полис придут в переписку по этой заявке.</p>
@@ -151,6 +174,12 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
       </button>}
     </section>:
     <form ref={formRef} className="stack" onSubmit={submit} noValidate>
+      {busy&&<p role="status">Отправка или сверка заявки…</p>}
+      {submitError&&<p role="alert">{submitError}</p>}
+      {pending&&!busy&&<div className="stack">
+        {receipt?<a className="btn" href={'#/insurance/request/'+receipt}>Открыть найденную заявку</a>:<><button type="button" className="btn ghost" onClick={()=>void checkAgain()}>Сверить отправку</button><a href="#/garage" target="_blank" rel="noopener noreferrer">Проверить гараж в новой вкладке</a><button type="button" className="btn ghost" onClick={newAttempt}>Начать отдельную попытку после сверки</button></>}
+      </div>}
+      <fieldset disabled={locked} className="stack" style={{border:0,padding:0,margin:0,minWidth:0}}>
       <nav className="insurance-step-navigation" aria-label="Этапы страховой заявки">
         {['Агент','Страхователь','Автомобиль','Отправка'].map((label,index)=><button
           type="button" key={label} className={'btn ghost'+(step===index?' active':'')}
@@ -162,21 +191,21 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
           {validationError.message}
         </div>}
       {step===0&&<section className="card stack">
-        <span className="insurance-step-title">01 · Кому отправить</span><h2>Страховой агент</h2>
+        <span ref={stepHeading} tabIndex={-1} className="insurance-step-title">01 · Кому отправить</span><h2>Страховой агент</h2>
         <label>Выберите партнёра
           <select className="field" value={agentId} data-insurance-field="agent"
             aria-invalid={validationError?.key==='agent'||undefined}
             aria-describedby={validationError?.key==='agent'?'insurance-form-error':undefined}
-            onChange={e=>{setAgentId(e.target.value);setValidationError(null);}} required>
+            onChange={e=>{setAgentId(e.target.value);setConsent(false);setValidationError(null);}} required>
             <option value="">Выберите страхового агента</option>
             {agents.data.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           {validationError?.key==='agent'&&<small className="insurance-field-inline-error">{validationError.message}</small>}
         </label>
-        {agents.data.length===0&&<span className="note">Пока нет доступных страховых агентов. Администратор должен подключить партнёра.</span>}
+        {agents.data.length===0&&<div className="stack"><span className="note">Сейчас подать заявку нельзя: нет доступных страховых агентов.</span><button type="button" className="btn ghost" onClick={()=>void agents.reload()}>Проверить доступность</button></div>}
       </section>}
       {step===1&&<section className="card stack">
-        <span className="insurance-step-title">02 · Кто страхует</span><h2>Страхователь</h2>
+        <span ref={stepHeading} tabIndex={-1} className="insurance-step-title">02 · Кто страхует</span><h2>Страхователь</h2>
         <p className="note">Данные из профиля подставлены автоматически, если были заполнены. Проверьте написание перед отправкой.</p>
         <div className="insurance-field-grid">
           {([['lastName','Фамилия'],['firstName','Имя'],['middleName','Отчество (при наличии)']] as const).map(([key,label])=>
@@ -190,20 +219,20 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
         </div>
       </section>}
       {step===2&&<section className="card stack">
-        <span className="insurance-step-title">03 · Что страхуем</span><h2>Грузовой автомобиль</h2>
+        <span ref={stepHeading} tabIndex={-1} className="insurance-step-title">03 · Что страхуем</span><h2>Грузовой автомобиль</h2>
         <label>Автомобиль из гаража (необязательно)
-          <select className="field" value={selectedVehicleId} onChange={e=>setSelectedVehicleId(e.target.value)}>
-            <option value="">Новый автомобиль — заполню данные ниже</option>
+          <select className="field" value={selectedVehicleId} data-insurance-field="vehicle" onChange={e=>{setSelectedVehicleId(e.target.value);setConsent(false);}}>
+            <option value="" disabled={driver}>{driver?'Выберите назначенный автомобиль':'Новый автомобиль — заполню данные ниже'}</option>
             {vehicles.data.map(v=><option key={v.id} value={v.id}>
               {[v.brand,v.model,v.year,v.plate,v.vin ? 'VIN '+String(v.vin).slice(-6) : ''].filter(Boolean).join(' · ')}
             </option>)}
           </select>
         </label>
-        {!selectedVehicleId&&<p className="note">Заполните данные ниже. Если автомобиль ещё не сохранён, система проверит совпадения и добавит его в гараж при отправке заявки.</p>}
+        {!selectedVehicleId&&<p className="note">{driver?'Добавить автомобиль может только владелец парка. Обратитесь к нему.':'Заполните данные ниже. Система проверит совпадения и добавит автомобиль в гараж при отправке заявки.'}</p>}
         <p className="note">Данные выбранного автомобиля подставляются автоматически. Проверьте VIN и обязательные сведения.</p>
         <div className="insurance-field-grid">
           {VEHICLE_FIELDS.filter(([,label])=>label.endsWith('*')).map(([key,label])=><label key={key}>{label}
-            <input className="field" value={truck[key]} maxLength={120} required={label.endsWith('*')}
+            <input className="field" value={truck[key]} maxLength={insuranceFieldLimits[key]} required={label.endsWith('*')}
               inputMode={key==='year'?'numeric':'text'} data-insurance-field={key}
               aria-invalid={validationError?.key===key||undefined}
               aria-describedby={validationError?.key===key?'insurance-form-error':undefined}
@@ -216,28 +245,35 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
         </button>
         {showVehicleDetails&&<div className="insurance-field-grid">
           {VEHICLE_FIELDS.filter(([,label])=>!label.endsWith('*')).map(([key,label])=>
-            <label key={key}>{label}<input className="field" value={truck[key]} maxLength={120}
+            <label key={key}>{label}<input className="field" value={truck[key]} maxLength={insuranceFieldLimits[key]} data-insurance-field={key}
               onChange={e=>fill(key,e.target.value)}/></label>)}
         </div>}
       </section>}
       {step===3&&<section className="card stack">
-        <span className="insurance-step-title">04 · Дополнительно</span>
+        <span ref={stepHeading} tabIndex={-1} className="insurance-step-title">04 · Дополнительно</span>
+        <div className="card stack">
+          <h3>Проверьте перед отправкой</h3>
+          <p>Партнёр: {agentName} <button type="button" className="btn ghost small" onClick={()=>setStep(0)}>Изменить</button></p>
+          <p>Страхователь: {[applicant.lastName,applicant.firstName,applicant.middleName].filter(Boolean).join(' ')} <button type="button" className="btn ghost small" onClick={()=>setStep(1)}>Изменить</button></p>
+          <p>Автомобиль: {truck.brand} {truck.model} · {truck.year} · {truck.plate} <button type="button" className="btn ghost small" onClick={()=>setStep(2)}>Изменить</button></p>
+        </div>
         <label>Комментарий или пожелания
           <textarea className="field" value={comment} maxLength={2000} onChange={e=>setComment(e.target.value)}
             placeholder="Тип полиса, особенности эксплуатации, вопросы для агента"/></label>
         <label className="agree"><input type="checkbox" required checked={consent}
           data-insurance-field="consent" aria-invalid={validationError?.key==='consent'||undefined}
           aria-describedby={validationError?.key==='consent'?'insurance-form-error':undefined}
-          onChange={e=>{setConsent(e.target.checked);setValidationError(null);}}/><span>Согласен на передачу указанных ФИО и данных грузовика выбранному страховому партнёру для обработки заявки. <a href="#/offer/privacy">Подробнее о данных</a></span></label>
+          onChange={e=>{setConsent(e.target.checked);setValidationError(null);}}/><span>Согласен на передачу указанных ФИО и данных грузовика страховому партнёру «{agentName}» для обработки заявки. <a href="#/offer/privacy" target="_blank" rel="noopener noreferrer">Подробнее о данных (новая вкладка)</a></span></label>
         <button className="btn insurance-main-action" type="submit" disabled={busy||!agents.data.length}>
           Отправить заявку страховому агенту
         </button>
       </section>}
       {step<3&&<div className="insurance-wizard-actions">
         {step>0&&<button type="button" className="btn ghost" onClick={()=>{setValidationError(null);setStep(v=>v-1);}}>Назад</button>}
-        <button type="button" className="btn insurance-main-action" onClick={nextStep}>Продолжить</button>
+        <button type="button" className="btn insurance-main-action" disabled={step===0&&!agents.data.length} onClick={nextStep}>Продолжить</button>
       </div>}
       {step===3&&<button type="button" className="btn ghost" onClick={()=>{setValidationError(null);setStep(2);}}>Вернуться к автомобилю</button>}
+      </fieldset>
     </form>}
   </main>;
 }
@@ -281,6 +317,11 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const d=source.data?.request?.id===requestId?source.data:null,r=d?.request;
   const stage=r?.insurance_stage||'';
   const selected=d?.proposals.find(p=>p.id===r?.insurance_choice_id);
+  const currentChoice=availableInsuranceChoice(choice,d?.proposals??[]);
+  const choiceLock=useRef(false);
+  const [choicePending,setChoicePending]=useState('');
+  useEffect(()=>{if(d&&choice&&!currentChoice)setChoice('');},[d,choice,currentChoice]);
+  useEffect(()=>{setChoicePending('');choiceLock.current=false;},[requestId]);
   const isAgent=!!d?.isPartner;
   // The backend deliberately lets staff READ a dossier, but only the applicant
   // and assigned partner may SEND messages. Keep UI actions consistent with ACL.
@@ -417,15 +458,21 @@ export function InsuranceThread({requestId}:{requestId:string}){
                 <strong>{rub(o.premium_kopecks)}</strong>
                 {o.coverage&&<p>{o.coverage}</p>}{o.description&&<small>{o.description}</small>}
                 {d.isClient&&stage==='offers_sent'&&
-                  <button className="btn ghost small" type="button" onClick={()=>setChoice(o.id)}
-                    aria-pressed={choice===o.id}>{choice===o.id?'✓ Выбрано':'Выбрать'}</button>}
+                  <button className="btn ghost small" type="button" disabled={busy||!!choicePending} onClick={()=>{if(!choiceLock.current)setChoice(o.id);}}
+                    aria-pressed={currentChoice===o.id}>{choice===o.id?'✓ Выбрано':'Выбрать'}</button>}
                 {r?.insurance_choice_id===o.id&&<span className="pill good">Выбран клиентом</span>}
               </div>)}
             </div>
             {d.isClient&&stage==='offers_sent'&&
-              <button className="btn" disabled={busy||!choice} type="button"
-                onClick={async()=>{const v=await run(()=>post('/api/insurance/requests/'+requestId+'/choose',
-                  {proposalId:choice}),'Выбор отправлен страховому агенту');if(v)notify();}}>Оформить выбранный вариант</button>}
+              <button className="btn" disabled={busy||!currentChoice||!!choicePending||!!source.error} type="button"
+                onClick={async()=>{
+                  if(choiceLock.current||!currentChoice)return;
+                  choiceLock.current=true;setChoicePending(currentChoice);
+                  try{await run(()=>post('/api/insurance/requests/'+requestId+'/choose',
+                    {proposalId:currentChoice}),'Выбор отправлен страховому агенту');await source.reload();}
+                  finally{choiceLock.current=false;}
+                }}>Оформить выбранный вариант</button>}
+            {choicePending&&stage==='offers_sent'&&<div className="stack"><p role="status">Проверяем выбор: {d.proposals.find(p=>p.id===choicePending)?.company??'ранее выбранное предложение'}. Не отправляйте другой вариант до сверки.</p><button className="btn ghost" disabled={busy} onClick={()=>void source.reload()}>Проверить состояние</button>{!source.error&&!busy&&<button className="btn ghost" onClick={()=>{if(confirm('Сверили текущее состояние? Разрешить отдельный выбор?'))setChoicePending('');}}>Разрешить новый выбор после сверки</button>}</div>}
           </div>}
           {d.hasPolicy&&<div className="insurance-policy">
             <b>✓ Готовый страховой полис</b>
