@@ -9,6 +9,7 @@ import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGu
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
 import { GuestAuthSupport } from './guestInfo.tsx';
 import { partnerJoinAccount, partnerJoinNeedsSpecialties, partnerJoinOffer, partnerJoinLabel, partnerJoinConfirmed, partnerJoinDestination } from './partnerJoinPresentation20261209.ts';
+import { normalizeGuestSmsCode, guestCustomerRoleLabel } from './guestAuthQa20261210.ts';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
 
 const HERO_SLIDES = [
@@ -150,6 +151,16 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     rememberGuestAction(serviceContext as GuestAction,
       serviceContext==='sto'?guestMapStationChoice(mapStationId):undefined);
   }, [serviceContext,mapStationId]);
+  // A service label is carried only across the explicit auth transition, not an unrelated direct visit.
+  const [transitionService] = useState(() => {
+    try {
+      if (entry !== 'register' && entry !== 'login' && entry !== 'reset') return undefined;
+      if (sessionStorage.getItem('traksos.authTransition') !== entry) return undefined;
+      const key = sessionStorage.getItem('traksos.pendingLandingAction');
+      return key && Object.prototype.hasOwnProperty.call(GUEST_SERVICE_NAMES,key) ? key : undefined;
+    } catch { return undefined; }
+  });
+  const visibleService = serviceContext ?? transitionService;
   const [phone, setPhone] = useState(() => {
     try {
       if ((entry !== 'register' && entry !== 'login' && entry !== 'reset') || sessionStorage.getItem('traksos.authTransition') !== entry) return '+7 ';
@@ -173,6 +184,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const [step, setStep] = useState<'phone' | 'code'>('phone');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginPhoneInvalid, setLoginPhoneInvalid] = useState(false);
+  const loginPhoneRef = useRef<HTMLInputElement>(null);
   const [inviteChange, setInviteChange] = useState(false);
   const [inviteNewPassword, setInviteNewPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -254,6 +268,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const changeAuthPhone = (value: string) => {
     authGeneration.current += 1;
     setPhone(value);
+    setLoginPhoneInvalid(false);
+    setShowPassword(false);
     setPassword('');
     setInviteChange(false); setInviteNewPassword('');
     setCode('');
@@ -271,6 +287,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     setStep('phone');
     setCode('');
     setDevCode(null);
+    setShowPassword(false);
     setPassword('');
     setInviteChange(false); setInviteNewPassword('');
     setCodeStatus('');
@@ -300,6 +317,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const backToPublic = () => {
     authGeneration.current += 1;
     setIntent(null);
+    setShowPassword(false);
+    setLoginPhoneInvalid(false);
     setStep('phone');
     setCode('');
     setDevCode(null);
@@ -452,9 +471,12 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       if (loginPending.current !== null) return;
       const generation = ++authGeneration.current;
       setLoginError('');
+      setLoginPhoneInvalid(false);
       const digits = phone.replace(/\D/g, '');
       if (digits.length !== 11 || !/^[78]/.test(digits)) {
         setLoginError('Введите номер телефона полностью: +7 и 10 цифр.');
+        setLoginPhoneInvalid(true);
+        loginPhoneRef.current?.focus();
         return;
       }
       if (password.length > 128) {
@@ -481,7 +503,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       }
       return;
     }
-    if (busy || smsPending.current || password.length < 10 || password.length > 128) return;
+    if (busy || smsPending.current || code.length < 4 || password.length < 10 || password.length > 128) return;
     smsPending.current = true;
     setCodeError('');
     setCodeFieldError('');
@@ -749,6 +771,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const nativeLanding = (
     <main className="public-home public-landing tr-native-welcome" id="public-home"
       aria-label="Главная приложения TrakSOS">
+      <style>{` .tr-native-compact-auth{display:none} @media(max-height:420px) and (orientation:landscape){ .tr-native-compact-auth{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px} .tr-native-welcome .tr-native-welcome-actions{display:none} } `}</style>
+      <nav className="tr-native-compact-auth" aria-label="Вход и регистрация"><a href="#/login" className="tr-native-welcome-login">Войти</a><a href="#/register" className="tr-native-welcome-register">Зарегистрироваться</a></nav>
       <section className="tr-native-welcome-stage" aria-labelledby="tr-native-welcome-title">
         <div className="tr-native-welcome-top">
           <span className="tr-native-welcome-kicker">TRAKSOS · ПОМОЩЬ ГРУЗОВИКАМ</span>
@@ -803,8 +827,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         <a href="#/join" aria-current={intent === 'join' ? 'page' : undefined}>Зарегистрироваться как партнёр</a>
       </nav>}
       <div>
-        {serviceContext && GUEST_SERVICE_NAMES[serviceContext] &&
-          <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[serviceContext]}</span>}
+        {visibleService && GUEST_SERVICE_NAMES[visibleService] &&
+          <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[visibleService]}</span>}
         <h1 id="tr-auth-title">{title}</h1>
         <div className="sub">{serviceContext === 'sos' && intent === 'login'
           ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
@@ -824,10 +848,11 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         </div>
       ) : intent === 'login' ? (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); verify(); }}>
-          <Field label="Телефон"><input className="field" type="tel" autoComplete="username" value={phone} onChange={(e) => { changeAuthPhone(e.target.value); setLoginError(''); }} /></Field>
-          <Field label="Пароль"><input className="field" type="password" autoComplete="current-password" maxLength={128} value={password} onChange={(e) => { authGeneration.current += 1; cancelPendingLogin(); setPassword(e.target.value); setInviteChange(false); setInviteNewPassword(''); setLoginError(''); }} /></Field>
+          <Field label="Телефон"><input className="field" ref={loginPhoneRef} aria-invalid={loginPhoneInvalid} aria-describedby={loginPhoneInvalid && loginError?'auth-login-error':undefined} type="tel" autoComplete="username" value={phone} onChange={(e) => { changeAuthPhone(e.target.value); setLoginError(''); }} /></Field>
+          <Field label="Пароль"><input className="field" type={showPassword?'text':'password'} autoComplete="current-password" maxLength={128} value={password} onChange={(e) => { authGeneration.current += 1; cancelPendingLogin(); setPassword(e.target.value); setInviteChange(false); setInviteNewPassword(''); setLoginError(''); }} /></Field>
+          <button type="button" className="btn ghost" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Скрыть пароль':'Показать пароль'}</button>
           {inviteChange && <Field label="Придумайте свой пароль (от 10 символов)"><input className="field" type="password" autoComplete="new-password" minLength={10} maxLength={128} value={inviteNewPassword} onChange={e=>{authGeneration.current+=1;cancelPendingLogin();setInviteNewPassword(e.target.value);}} /></Field>}
-          {loginError && <div role="alert" className="card" style={{ borderColor: 'var(--danger, #e25b69)' }}>{loginError}</div>}
+          {loginError && <div id="auth-login-error" role="alert" className="card" style={{ borderColor: 'var(--danger, #e25b69)' }}>{loginError}</div>}
           <button className="btn" disabled={loginBusy}>{loginBusy ? 'Входим…' : inviteChange ? 'Установить пароль и войти' : 'Войти'}</button>
           <button type="button" className="btn ghost" onClick={startClientRegistration}>Нет аккаунта? Зарегистрироваться</button>
           <button type="button" className="btn ghost" onClick={() => {
@@ -926,10 +951,11 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             <button type="button" className="btn ghost" disabled={busy} onClick={changeJoinCabinet}>Изменить кабинет</button>
             <span className="note">При смене кабинета потребуется новый запрос кода и согласие с условиями выбранного кабинета.</span>
           </div>}
+          {(intent === 'register' || intent === 'help') && <div className="card stack"><b>Выбранный кабинет: {guestCustomerRoleLabel(customerType)}</b><button type="button" className="btn ghost" disabled={busy} onClick={()=>{if(smsPending.current)return;otherAuthNumber();setAgree(false);setCodeStatus('Выберите кабинет и снова запросите код после доступного интервала.');}}>Изменить кабинет</button><span className="note">При смене кабинета потребуется новый запрос кода и согласие с условиями.</span></div>}
           <Field label={`Код из SMS на ${phone}`} hint={devCode ? `Тестовый режим: код ${devCode}` : undefined}>
-            <input className="field" ref={smsCodeRef} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={code}
+            <input className="field" ref={smsCodeRef} inputMode="numeric" autoComplete="one-time-code" autoFocus value={code}
               aria-invalid={!!codeFieldError} aria-describedby={codeFieldError?'auth-code-field-error':undefined}
-              onChange={(e) => { authGeneration.current += 1; setCodeFieldError(''); setCode(e.target.value.replace(/\D/g, '')); }} style={{ fontSize: 24, letterSpacing: 8, textAlign: 'center' }} />
+              onChange={(e) => { authGeneration.current += 1; setCodeFieldError(''); setCode(normalizeGuestSmsCode(e.target.value)); }} style={{ fontSize: 24, letterSpacing: 8, textAlign: 'center' }} />
             {codeFieldError && <span id="auth-code-field-error" className="note" role="alert">{codeFieldError}</span>}
           </Field>
           <Field label={intent === 'reset' || intent === 'activate' ? 'Новый пароль' : 'Придумайте пароль (минимум 10 символов)'} hint="От 10 до 128 символов">
@@ -943,7 +969,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           <button type="button" className="btn ghost" onClick={otherAuthNumber}>Другой номер</button>
         </form>
       )}
-      {showOverlay && !appealToken && <GuestAuthSupport />}
+      {!appealToken && <GuestAuthSupport />}
       </section>
       {!showOverlay && <aside className={'auth-desktop-showcase partner-showcase partner-art-'+partnerShowcaseKey}
         aria-label="Иллюстрация выбранного направления партнёрства TrakSOS">
