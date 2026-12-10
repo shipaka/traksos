@@ -82,6 +82,7 @@ import { MobileSectionChrome } from './mobileSectionChrome.tsx';
 import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.tsx';
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
 import { GuestCompany, GuestOffers } from './screens/guestInfo.tsx';
+import {publicLegalDetails} from './legalPresentation20261210.ts';
 
 import { SiteQuickSearch } from './screens/siteQuickSearch.tsx';
 import { Invite } from './screens/invite.tsx';
@@ -1069,8 +1070,8 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
     document.documentElement.classList.toggle('traksos-cookie-notice-open',!cookieOk);
     return ()=>document.documentElement.classList.remove('traksos-cookie-notice-open');
   },[cookieOk]);
-  const req = l ? [l.entity, l.inn && `ИНН ${l.inn}`, l.ogrn && `ОГРН ${l.ogrn}`].filter(Boolean).join(' · ') : '';
-  const contacts = l ? [l.phone, l.email].filter(Boolean).join(' · ') : '';
+  const details=publicLegalDetails(l);
+  const req=details.requisites;
   // Older installations still serve the regional PILOT tagline from /api/legal.
   // Correct only that exact retired default for national platform positioning;
   // retain every custom tagline configured by the administrator.
@@ -1089,8 +1090,8 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
       <span className="logo tr-approved-brand-logo"><img src={APPROVED_VISUALS.logo} width="220" height="37" alt="TrakSOS" /></span>
       <span className="note">{tagline}</span>
       {req && <span className="note">{req}</span>}
-      {l?.address && <span className="note">{l.address}</span>}
-      {contacts && <span className="note">Поддержка: {contacts}</span>}
+      {details.address && <span className="note">{details.address}</span>}
+      {(details.phone||details.email) && <span className="row note" style={{gap:8}}>Поддержка: {details.phone&&(details.tel?<a href={details.tel}>{details.phone}</a>:<span>{details.phone}</span>)} {details.email&&(details.mail?<a href={details.mail}>{details.email}</a>:<span>{details.email}</span>)}</span>}
       <span className="row note" style={{ gap: 12 }}>
         <a href="#/company">Компания</a><a href="#/offers">Оферты</a><a href="#/offer/privacy">Персональные данные</a><a href="#/rules">Правила площадки</a>
       </span>
