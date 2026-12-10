@@ -21,6 +21,11 @@ function checkedReport(value:unknown,role:Role):Report{
   if(keys.some(k=>!Object.hasOwn(r.data!,k)))throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
   const counts=role==='accountant'?['entries','platformEntries','clientPaymentEntries','clientRefundEntries']:keys;
   if(counts.some(k=>r.data![k]!=null&&!staffCount(r.data![k])))throw Error('Сервер вернул некорректное количество. Повторите загрузку.');
+  if(role==='analyst'){
+    const keys=['orders','completedOrders','unfulfilledOrders','otherOrders'];
+    const data=r.data!;
+    if(keys.every(k=>typeof data[k]==='string'&&/^\d+$/.test(data[k]!))&&BigInt(data.orders!)!==BigInt(data.completedOrders!)+BigInt(data.unfulfilledOrders!)+BigInt(data.otherOrders!))throw new Error('Показатели отчёта не согласованы: разбивка не совпадает с общим числом заявок');
+  }
   return r as Report;
 }
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
