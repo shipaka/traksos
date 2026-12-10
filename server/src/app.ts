@@ -1586,7 +1586,7 @@ export function createApp(d: Deps) {
     const before=c.query.get('before');
     if(before!==null && !z.string().uuid().safeParse(before).success)
       throw bad('invalid_cursor','Некорректная страница счетов');
-    const state=parse(z.enum(['all','to_pay','unpaid','awaiting','paid','disputed']).optional(),c.query.get('state')??undefined)??'all';
+    const state=parse(z.enum(['all','to_pay','unpaid','awaiting','paid','disputed']),c.query.get('state')??'all');
     if(c.query.getAll('state').length>1||c.query.getAll('before').length>1)
       throw bad('invalid_cursor','Некорректный фильтр счетов');
     return centers.money(c.user,before,state);
