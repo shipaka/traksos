@@ -142,8 +142,8 @@ await m.waitForURL(/work\/profile/);
 await m.locator('input[placeholder="Имя, как увидят клиенты"]').fill('Иван');
 await m.getByRole('button', { name: 'Самозанятый' }).click();
 await m.locator('input[placeholder="ИНН, 12 цифр"]').fill('780000000001');
-await m.locator('input[placeholder="Марка: Lada Largus"]').fill('Lada Largus');
-await m.locator('input[placeholder="Госномер"]').fill('а123вс78');
+await m.getByLabel('Марка',{exact:true}).fill('Lada Largus');
+await m.getByLabel('Госномер',{exact:true}).fill('а123вс78');
 await shot(m, '01-master-profile');
 await m.getByRole('button', { name: 'Дальше — добровольная проверка' }).click();
 // Опциональная фото-проверка остаётся доступной после сохранения профиля

@@ -7,6 +7,7 @@ import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
 import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
+import {validWholeExtra,tariffHint,performerKindLabel,scheduleTimeOptions,adjustScheduleStart,adjustScheduleEnd,hasWorkingDay,carRemovalPrompt} from './performerProfilePresentation20261209.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
 
@@ -36,10 +37,10 @@ export function PerformerHub() {
   if (!p) return <PerformerOnboarding />;
   const cars = (p.cars?.length ? p.cars : p.car ? [p.car] : []) as any[];
   const rows: [string, string, string][] = [
-    ['work/me/about', 'Кто вы', `${me?.name ?? 'Имя не указано'} · ${p.kind === 'tow' ? 'эвакуатор' : 'мастер'}`],
+    ['work/me/about', 'Кто вы', `${me?.name ?? 'Имя не указано'} · ${performerKindLabel(p.kind)}`],
     ['work/me/phone', 'Телефон и вход', fmtPhone(me!.phone)],
     ...(p.kind === 'ecu' ? [['work', 'Моя стационарная мастерская ЭБУ', 'Адрес, диагностика и входящие заключения']] as [string,string,string][] : [['work/me/cars', p.kind === 'tow' ? 'Эвакуаторы' : 'Машины', cars.length ? `${cars.length} из 3 · сегодня: ${p.car?.brand ?? '—'} ${p.car?.plate ?? ''}` : 'не добавлены']] as [string,string,string][]),
-    ['work/me/schedule', 'Распорядок', p.schedule?.on ? `${dayList(p.schedule.days)} · выезды ${p.schedule.from}–${p.schedule.to} · телефон до ${p.schedule.phoneTo}` : 'не задан — заявки идут, пока вы на линии'],
+    ['work/me/schedule', 'Распорядок', p.schedule?.on ? `${dayList(p.schedule.days)} · выезды ${p.schedule.from}–${p.schedule.to} · телефон до ${p.schedule.phoneTo} МСК` : 'не задан — заявки идут, пока вы на линии'],
     ['work/me/tax', 'Налоговый статус', p.tax_status ? `${p.tax_status === 'ip' ? 'ИП' : 'Самозанятый'} · ИНН ${p.inn ?? '—'}` : 'не указан'],
     ['work/me/money', 'Финансы', 'баланс, начисления, списания, выплаты'],
     ...(me && me.roles.includes('master') && p.kind==='master' && 'masterWorkTemplatesEnabled' in me && me.masterWorkTemplatesEnabled===true
@@ -200,10 +201,10 @@ export function PhoneSection() {
 function CarInputs({ car, onChange, tow }: { car: { brand: string; color?: string; plate: string }; onChange: (c: any) => void; tow?: boolean }) {
   return (
     <>
-      <input className="field" maxLength={50} placeholder={tow ? 'Марка эвакуатора: MAN TGS' : 'Марка: Lada Largus'} value={car.brand} onChange={(e) => onChange({ ...car, brand: e.target.value })} />
+      <Field label={tow?'Марка эвакуатора':'Марка'}><input className="field" maxLength={50} placeholder={tow?'MAN TGS':'Lada Largus'} value={car.brand} onChange={(e) => onChange({ ...car, brand: e.target.value })} /></Field>
       <div className="grid2">
-        <input className="field" maxLength={30} placeholder="Цвет" value={car.color ?? ''} onChange={(e) => onChange({ ...car, color: e.target.value })} />
-        <input className="field" maxLength={15} placeholder="Госномер" value={car.plate} onChange={(e) => onChange({ ...car, plate: e.target.value.toUpperCase() })} />
+        <Field label="Цвет"><input className="field" maxLength={30} placeholder="Белый" value={car.color ?? ''} onChange={(e) => onChange({ ...car, color: e.target.value })} /></Field>
+        <Field label="Госномер"><input className="field" maxLength={15} placeholder="А123АА 78" value={car.plate} onChange={(e) => onChange({ ...car, plate: e.target.value.toUpperCase() })} /></Field>
       </div>
     </>
   );
@@ -222,7 +223,8 @@ function CarsSectionForUser() {
   const [today, setToday] = useState<string>(p.car?.plate ?? cars[0]?.plate ?? '');
   const [add, setAdd] = useState({ brand: '', color: '', plate: '' });
   const cleanAdd = { brand: add.brand.trim(), color: add.color.trim(), plate: add.plate.trim().toUpperCase() };
-  const duplicatePlate = cars.some(c => String(c.plate).trim().toUpperCase() === cleanAdd.plate);
+  const duplicateCar = cleanAdd.plate?cars.find(c => String(c.plate).trim().toUpperCase() === cleanAdd.plate):undefined;
+  const duplicatePlate = !!duplicateCar;
   const tow = p.kind === 'tow';
   const commit = (list: any[], t: string) => save({ cars: list, car: list.find((c) => c.plate === t) ?? list[0] ?? null }, 'Машины сохранены');
   return (
@@ -230,7 +232,7 @@ function CarsSectionForUser() {
       <Back to="work/me" label="Профиль" />
       <div><h1>{tow ? 'Эвакуаторы' : 'Машины'}</h1><div className="sub">До трёх. Клиент видит ту, на которой вы сегодня, — и сверяет госномер, когда вы приедете.</div></div>
       {cars.map((c) => (
-        <div key={c.plate} className={`card ${today === c.plate ? 'hi' : ''}`}>
+        <div key={c.plate} id={'performer-car-'+encodeURIComponent(c.plate)} tabIndex={-1} className={`card ${today === c.plate ? 'hi' : ''}`}>
           <div className="between"><b>{c.brand}{c.color ? `, ${c.color}` : ''}</b><span className="pill">{c.plate}</span></div>
           <div className="row">
             {today === c.plate ? <span className="pill good">Сегодня на ней</span>
@@ -238,6 +240,7 @@ function CarsSectionForUser() {
             <button className="btn bad small" disabled={busy || cars.length === 1} onClick={async () => {
               const list = cars.filter((x) => x.plate !== c.plate);
               const t = today === c.plate ? list[0]?.plate ?? '' : today;
+              if(!window.confirm(carRemovalPrompt(c,today,list.find(x=>x.plate===t))))return;
               if (await commit(list, t)) { setCars(list); setToday(t); }
             }}>Убрать</button>
           </div>
@@ -247,6 +250,7 @@ function CarsSectionForUser() {
         <div className="card">
           <b>Добавить {tow ? 'эвакуатор' : 'машину'}</b>
           <CarInputs car={add} onChange={setAdd} tow={tow} />
+          {duplicateCar&&<div className="stack"><p role="alert" className="err">Такой госномер уже добавлен: {duplicateCar.plate}.</p><button type="button" className="btn ghost small" onClick={()=>document.getElementById('performer-car-'+encodeURIComponent(duplicateCar.plate))?.focus()}>Перейти к существующей машине</button></div>}
           <button className="btn" disabled={busy || !cleanAdd.brand || !cleanAdd.plate || duplicatePlate} onClick={async () => {
             const list = [...cars, cleanAdd];
             const t = today || cleanAdd.plate;
@@ -263,7 +267,7 @@ function CarsSectionForUser() {
 
 const WEEK: [string, string][] = [['mon', 'Пн'], ['tue', 'Вт'], ['wed', 'Ср'], ['thu', 'Чт'], ['fri', 'Пт'], ['sat', 'Сб'], ['sun', 'Вс']];
 const dayList = (d: Record<string, boolean>) => WEEK.filter(([k]) => d?.[k]).map(([, n]) => n).join(', ') || 'нет рабочих дней';
-const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+
 
 export function ScheduleSection() {
   const { me } = useMe();
@@ -279,24 +283,27 @@ function ScheduleSectionForUser() {
   const [daysExpanded, setDaysExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const [hoursExpanded, setHoursExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const { reload } = useMe();
-  const [s, setS] = useState(() => p.schedule ?? { on: true, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
+  const [s, setS] = useState(() => p.schedule ? {...p.schedule,phoneTo:p.schedule.phoneTo??p.schedule.to} : { on: false, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
+  const [adjustment,setAdjustment]=useState('');
+  const emptyDays=s.on&&!hasWorkingDay(s.days);
   const sel = (v: string, on: (x: string) => void, min?: string, strictlyLater = false, stopBeforeLast = false) => (
     <select className="field" value={v} onChange={(e) => on(e.target.value)}>
-      {TIMES.filter((t, i) => (!stopBeforeLast || i < TIMES.length - 1) && (!min || (strictlyLater ? t > min : t >= min)))
-        .map((t) => <option key={t} value={t}>{t}</option>)}
+      {scheduleTimeOptions(v,min,strictlyLater,stopBeforeLast).map((t) => <option key={t} value={t}>{t}</option>)}
     </select>
   );
   // Keep all three times valid after changing the beginning of the day.
   const changeStart = (from: string) => {
-    const to = s.to > from ? s.to : TIMES.find(t => t > from)!;
-    setS({ ...s, from, to, phoneTo: s.phoneTo >= to ? s.phoneTo : to });
+    const next=adjustScheduleStart(s,from);
+    setAdjustment([next.to!==s.to?'Конец выездов: '+next.to:'',next.phoneTo!==s.phoneTo?'Телефон до: '+next.phoneTo:''].filter(Boolean).join(' · '));
+    setS({...s,...next});
   };
   return (
     <main className="performer-schedule stack">
       <Back to="work/me" label="Профиль" />
-      <div><h1>Распорядок</h1><div className="sub">По нему решаем, звонить ли вам. Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
+      <div><h1>Распорядок</h1><div className="sub">Все часы — московское время (МСК). Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
       <VacationToggle />
-      <button className="opt performer-schedule-enabled" aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
+      {emptyDays&&<p role="alert" className="err">Нет рабочих дней: автоматически заявки не будут предлагаться. Выберите рабочий день или включите паузу в отдельной настройке выше. «Без графика» не является паузой.</p>}
+      <button className="opt performer-schedule-enabled" aria-pressed={s.on} onClick={() => {setS({ ...s, on: !s.on });setAdjustment('');}}>
         <b>{s.on ? '✓ Работаю по графику' : 'Без графика'}</b><small>{s.on ? 'Заявки — только в рабочие дни и часы' : 'Заявки идут всегда, пока вы на линии'}</small>
       </button>
       {s.on && (
@@ -313,14 +320,15 @@ function ScheduleSectionForUser() {
           </details>
           <details className="performer-schedule-accordion" open={hoursExpanded}
             onToggle={event => setHoursExpanded(event.currentTarget.open)}>
-            <summary><span>Выезды и телефон<small>Выезды {s.from}–{s.to} · связь до {s.phoneTo}</small></span><span aria-hidden="true">⌄</span></summary>
+            <summary><span>Выезды и телефон<small>Выезды {s.from}–{s.to} · связь до {s.phoneTo} МСК</small></span><span aria-hidden="true">⌄</span></summary>
             <div className="performer-schedule-panel">
               <div className="grid2">
                 <label>Начало выездов{sel(s.from, changeStart, undefined, false, true)}</label>
-                <label>Конец выездов{sel(s.to, v => setS({ ...s, to: v, phoneTo: s.phoneTo < v ? v : s.phoneTo }), s.from, true)}</label>
+                <label>Конец выездов{sel(s.to, v => {const next=adjustScheduleEnd(s,v);setAdjustment(next.phoneTo!==s.phoneTo?'Телефон до: '+next.phoneTo:'');setS({...s,...next});}, s.from, true)}</label>
               </div>
-              <span className="note">В эти часы приходят все заявки.</span>
-              <label>На телефоне до{sel(s.phoneTo, v => setS({ ...s, phoneTo: v }), s.to)}</label>
+              <span className="note">В эти часы приходят все заявки. Интервал должен заканчиваться в те же сутки МСК; ночная смена через полночь пока не поддерживается. Для работы вне графика используйте ручной выход на линию.</span>
+              {adjustment&&<p role="status" className="note">Автоматически подстроено: {adjustment}. Проверьте перед сохранением.</p>}
+              <label>На телефоне до{sel(s.phoneTo, v => {setS({ ...s, phoneTo: v });setAdjustment('');}, s.to)}</label>
               <span className="note">После выездов — только консультации по телефону. Не нужно — установите время окончания выездов.</span>
             </div>
           </details>
@@ -329,7 +337,8 @@ function ScheduleSectionForUser() {
           </div>
         </>
       )}
-      <button className="btn" disabled={busy} onClick={async () => { if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) reload(); }}>Сохранить</button>
+      {adjustment&&<p className="note">Перед сохранением: {adjustment} (МСК).</p>}
+      <button className="btn" disabled={busy||emptyDays} onClick={async () => { if(emptyDays)return; if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setAdjustment('');reload();} }}>Сохранить</button>
     </main>
   );
 }
@@ -544,7 +553,7 @@ function FilterSectionForUser() {
   if (!p) return <PerformerOnboarding />;
   const set = (patch: Partial<typeof f>) => setF({ ...f, ...patch });
   const isTow = p.kind === 'tow';
-  const corridor = pricing.data?.tiers;
+  const corridor = tariffHint(pricing.data,f.tier);
   const extraNumbers: [string, number, number, string][] = [
     ['weekendPct', 0, 100, 'Выходные'],
     ['nightPct', 0, 100, 'Ночь'],
@@ -556,7 +565,7 @@ function FilterSectionForUser() {
   const invalidExtra = extraNumbers.find(([key, min, max]) => {
     if(x[key]==null||x[key]==='')return false;
     const value=key==='maxMass'?massValue:Number(x[key]);
-    return !Number.isFinite(value)||value<min||value>max;
+    return key==='maxMass'?(!Number.isFinite(value)||value<min||value>max):!validWholeExtra(x[key],min,max);
   });
   const selectedBrands = BRANDS.filter(b => b !== 'Прочие' && Object.prototype.hasOwnProperty.call(f.brands,b));
   const tuned = selectedBrands.length;
@@ -565,7 +574,8 @@ function FilterSectionForUser() {
     : { specialties: f.specialties, brands: f.brands, tier: f.tier, callOutPrice: f.callOutPrice, hourPrice: f.hourPrice, kmRate: f.kmRate, acceptsGroup: f.acceptsGroup };
   const extrasBody = () => {
     const pick = (k: string) => (x[k] === '' || x[k] == null ? undefined : x[k]);
-    const b: any = { weekendPct: pick('weekendPct'), nightPct: pick('nightPct'), holidayPct: pick('holidayPct'), waitRate: pick('waitRate') };
+    const numberPick=(k:string)=>pick(k)===undefined?undefined:Number(pick(k));
+    const b: any = { weekendPct: numberPick('weekendPct'), nightPct: numberPick('nightPct'), holidayPct: numberPick('holidayPct'), waitRate: numberPick('waitRate') };
     if (isTow) Object.assign(b, { takes: x.takes, towType: pick('towType'), maxMass: pick('maxMass')===undefined?undefined:massValue, prepAck: !!x.prepAck });
     else Object.assign(b, { stock: x.stock, prepay: x.prepay });
     return b;
@@ -573,8 +583,9 @@ function FilterSectionForUser() {
   const tabs: [string, string][] = isTow ? [['take', 'Что везу'], ['prices', 'Цены'], ['prep', 'Сборы']]
     : [['services', 'Услуги'], ['brands', `Марки${tuned ? ` · ${tuned}` : ''}`], ['stock', 'С собой'], ['prices', 'Цены']];
   const cur = tab;
+  const invalidTab=invalidExtra?.[0]==='maxMass'?'take':'prices';
   const num = (k: string, ph: string, label: string) => (
-    <Field label={label}><input className="field" inputMode="numeric" placeholder={ph} value={x[k] ?? ''} onChange={(e) => setX({ ...x, [k]: e.target.value === '' ? '' : Number(e.target.value.replace(/\D/g, '')) })} /></Field>
+    <Field label={label}><input className="field" inputMode="numeric" placeholder={ph} value={x[k] ?? ''} aria-invalid={x[k]!=null&&x[k]!==''&&!validWholeExtra(x[k],0,k==='waitRate'?1_000_000:100)} onChange={(e) => setX({ ...x, [k]: e.target.value })} /></Field>
   );
   const STOCK_GROUPS = [
     { title: 'Электрика и диагностика', items: ['Предохранители', 'Лампы 24V', 'Клеммы АКБ', 'Пусковое устройство', 'Сканер под марку'] },
@@ -587,7 +598,7 @@ function FilterSectionForUser() {
     <main>
       <Back to="work" label="Линия" />
       <div><h1>Настройки заявок</h1><div className="sub">Выберите, какие заявки получать. Специализации, марки и тип груза влияют на подбор; оснащение, отдельные условия и цены сохраняются в профиле, но сами по себе не повышают очередь.</div></div>
-      <div className="scroll-x">{tabs.map(([id, n]) => <button key={id} className="chip" aria-pressed={cur === id} onClick={() => setTab(id)}>{n}</button>)}</div>
+      <div className="scroll-x">{tabs.map(([id, n]) => <button key={id} className="chip" aria-pressed={cur === id} onClick={() => setTab(id)}>{n}{invalidExtra&&id===invalidTab?' · исправить':''}</button>)}</div>
 
       {cur === 'stock' && (
         <div className="card">
@@ -708,12 +719,12 @@ function FilterSectionForUser() {
         <div className="card">
           {!isTow && (
             <div className="grid2">
-              <Field label="Выезд по городу"><RubInput value={f.callOutPrice} onChange={(v) => set({ callOutPrice: v })} placeholder={corridor ? rub(corridor[f.tier].callOut) : ''} /></Field>
-              <Field label="Час работы"><RubInput value={f.hourPrice} onChange={(v) => set({ hourPrice: v })} placeholder={corridor ? rub(corridor[f.tier].hour) : ''} /></Field>
+              <Field label="Выезд по городу"><RubInput value={f.callOutPrice} onChange={(v) => set({ callOutPrice: v })} placeholder={corridor ? rub(corridor.callOut) : ''} /></Field>
+              <Field label="Час работы"><RubInput value={f.hourPrice} onChange={(v) => set({ hourPrice: v })} placeholder={corridor ? rub(corridor.hour) : ''} /></Field>
             </div>
           )}
           {!isTow && <span className="note">Пусто — тариф выбранного уровня по умолчанию. Актуальные суммы загружаются из настроек площадки.</span>}
-          {pricing.error && <div className="stack"><span className="note" role="status">Тарифные подсказки временно недоступны. Введённые вами суммы можно сохранить после проверки ограничений на сервере.</span>
+          {(pricing.error||(!isTow&&pricing.data&&!corridor)) && <div className="stack"><span className="note" role="status">Тарифные подсказки временно недоступны. Введённые вами суммы можно сохранить после проверки ограничений на сервере.</span>
             <button type="button" className="btn ghost small" onClick={()=>void pricing.reload()}>Повторить загрузку цен</button></div>}
           <Field label="За КАД, ₽ за км" hint="Считается расстояние × 1,5 — дорога туда и половина обратно.">
             <RubInput value={f.kmRate} onChange={(v) => set({ kmRate: v })} placeholder={isTow ? '110 ₽' : '50 ₽'} />
@@ -739,7 +750,7 @@ function FilterSectionForUser() {
         </div>
       )}
 
-      {invalidExtra && <p className="err" role="alert">{invalidExtra[3]}: допустимый диапазон от {invalidExtra[1]} до {invalidExtra[2]}. Исправьте значение перед сохранением.</p>}
+      {invalidExtra && <div className="stack"><p className="err" role="alert">{invalidExtra[3]}: {invalidExtra[0]==='maxMass'?'число':'целое число без знака и разделителя'} от {invalidExtra[1]} до {invalidExtra[2]}. Исправьте значение перед сохранением.</p>{cur!==invalidTab&&<button type="button" className="btn ghost small" onClick={()=>setTab(invalidTab)}>{invalidTab==='prices'?'Исправить в ценах':'Исправить массу'}</button>}</div>}
       {isTow&&!x.prepAck&&<div className="card stack"><span className="note">Для сохранения подтвердите время на сборы.</span><button type="button" className="btn ghost small" onClick={()=>setTab('prep')}>Перейти к сборам</button></div>}
       {!isTow&&!f.specialties.length&&<div className="card stack"><span className="note">Выберите хотя бы одну специализацию.</span><button type="button" className="btn ghost small" onClick={()=>setTab('services')}>Перейти к услугам</button></div>}
       <button className="btn" disabled={busy || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
@@ -769,8 +780,8 @@ function LevelSectionForUser() {
   return (
     <main>
       <Back to="work/me" label="Профиль" />
-      <div><h1>Мой уровень</h1><div className="sub">Считается сам — по заказам, рейтингу, неприездам и спорам за 90 дней. Видно только вам.</div></div>
-      {!d ? <Loading error={s.error} /> : <>
+      <div><h1>Мой уровень</h1><div className="sub">Считается по завершённым заказам за всю историю, текущему рейтингу, неприездам и проигранным спорам за последние 90 дней. Видно только вам.</div></div>
+      {!d ? <><Loading error={s.error} />{s.error&&<button type="button" className="btn ghost small" onClick={()=>void s.reload()}>Повторить загрузку уровня</button>}</> : <>
         <div className="card">
           {LEVELS.map(([k, n, h]) => (
             <div key={k} className="between">
@@ -779,10 +790,10 @@ function LevelSectionForUser() {
             </div>
           ))}
           <dl className="kv">
-            <dt>Выполнено заказов</dt><dd>{d.jobs}</dd>
-            <dt>Рейтинг</dt><dd>{d.rating ? `★ ${d.rating.toFixed(2)}` : 'пока нет'}</dd>
+            <dt>Выполнено заказов за всю историю</dt><dd>{d.jobs}</dd>
+            <dt>Текущий рейтинг</dt><dd>{d.rating ? `★ ${d.rating.toFixed(2)}` : 'пока нет'}</dd>
             <dt>Неприезды за 90 дней</dt><dd>{d.drops}</dd>
-            <dt>Проигранные споры</dt><dd>{d.lostDisputes}</dd>
+            <dt>Проигранные споры за 90 дней</dt><dd>{d.lostDisputes}</dd>
           </dl>
           {d.toBest && <span className="note">До «Лучшего»: {d.toBest.jobs ? `ещё ${d.toBest.jobs} заказов` : 'по заказам — уже'}{!d.toBest.ratingOk ? `, рейтинг от ${d.toBest.rating}` : ''}{!d.toBest.clean ? ', 90 дней без неприездов и проигранных споров' : ''}.</span>}
           <span className="note">Что даёт уровень — заявки раньше, комиссия ниже, выплаты быстрее — включим, когда наберётся статистика; сейчас уровень виден только вам.</span>

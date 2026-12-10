@@ -193,8 +193,8 @@ try{
  await render('CarsSection','first');
  await page.getByText('А111АА').waitFor();
  check(await page.getByText('А111АА').count()===1,'First car missing');
- const brand=page.getByPlaceholder('Марка: Lada Largus');
- const plate=page.getByPlaceholder('Госномер');
+ const brand=page.getByLabel('Марка',{exact:true});
+ const plate=page.getByLabel('Госномер',{exact:true});
  const addCar=page.getByRole('button',{name:'Добавить',exact:true});
  await brand.fill('   ');
  await plate.fill('   ');
@@ -202,6 +202,8 @@ try{
  await brand.fill(' Volvo  ');
  await plate.fill(' а111аа ');
  check(await addCar.isDisabled(),'Duplicate plate with padding/case not detected');
+ await page.getByRole('button',{name:'Перейти к существующей машине'}).click();
+ check(await page.evaluate(()=>document.activeElement?.id==='performer-car-'+encodeURIComponent('А111АА')),'Duplicate vehicle shortcut did not focus existing vehicle');
  await plate.fill(' в333вв ');
  check(await addCar.isEnabled(),'Valid new vehicle incorrectly rejected');
  await addCar.click();
