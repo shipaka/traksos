@@ -55,7 +55,7 @@ function BankMovements({id,close,reload}:{id:string;close:()=>void;reload:()=>vo
     if(scopeRef.current!==startedAs)return;
     if(result){
       setAmount('');setReference('');d.reload();reload();
-    }else {setUncertain(true);setError('Операция не подтверждена. Сверьте банковский журнал и банковский документ; автоматического повтора нет.');d.reload();reload();}
+    }else {setUncertain(true);setError('Операция не подтверждена. Сверьте банковский журнал и банковский документ; автоматического повтора нет.');d.reload();}
   }
   const events=Array.isArray(d.data?.events)?d.data.events:null;
   const valid=inv&&events;
