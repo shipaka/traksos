@@ -37,3 +37,11 @@ export function spnFmiInputHint(spn:string,fmi:string):string{
  if(!/^\d{1,2}$/.test(fmi)||Number(fmi)>31)return 'FMI: от 1 до 2 цифр, значение 0–31.';
  return '';
 }
+
+export function changeTechModel(scope:TechScope,model:string):TechScope{
+ const key=(s:string)=>s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
+ return {...scope,model,year:key(scope.model)===key(model)?scope.year:''};
+}
+export function isBrandOnlyMaterial(model:string,models:string[]):boolean{
+ return !!model.trim()&&models.length===0;
+}
