@@ -1,6 +1,6 @@
 // Live admin command center. It ONLY reads server data; elapsed-time flags are
 // operational prompts, never proof of a worker's misconduct or road ETA.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { get, getToken } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useMe, Loading } from '../ui.tsx';
@@ -28,6 +28,17 @@ export function DispatcherDesk() {
   const [now, setNow] = useState(() => Date.now());
   const [view, setView] = useState<View>('all');
   const [query, setQuery] = useState('');
+  const restoreOrderFocus=useRef<string|null>(null);
+  const liveRegion=useRef<HTMLDivElement>(null);
+  const previousScope=useRef(scope);
+  useEffect(()=>{if(previousScope.current!==scope){restoreOrderFocus.current=null;previousScope.current=scope;}},[scope]);
+  useEffect(()=>{if(live.loading||!live.data||live.error||!restoreOrderFocus.current)return;
+    const id=restoreOrderFocus.current;restoreOrderFocus.current=null;
+    if(document.activeElement!==document.body)return;
+    const link=Array.from(liveRegion.current?.querySelectorAll<HTMLAnchorElement>('[data-dispatch-order]')??[]).find(el=>el.dataset.dispatchOrder===id);
+    (link??liveRegion.current)?.focus();
+  },[live.loading,live.data,live.error,scope]);
+  useEffect(()=>{if(live.error)restoreOrderFocus.current=null;},[live.error]);
   // Last *attempt*, not a fake successful sync if one of two requests fails.
   const [lastAttempt, setLastAttempt] = useState<number | null>(null);
   const refresh = () => {
@@ -101,7 +112,7 @@ export function DispatcherDesk() {
     {liveCurrent&&<p className="note">{total===null?'Показано '+rows.length+'; полнота выборки не подтверждена.':`Показано ${rows.length} из ${total} активных заявок.`} Фильтры и счётчики относятся к показанному окну.</p>}
     {!liveCurrent ? <Loading error={live.error} /> : shown.length === 0 ?
       <div className="empty">{rows.length ? 'По выбранному фильтру заявок нет.' : 'Сейчас активных заявок нет.'}</div> :
-      <div className="dispatcher-table-wrap">
+      <div className="dispatcher-table-wrap" ref={liveRegion} tabIndex={-1} onFocusCapture={e=>{const el=e.target as HTMLElement;restoreOrderFocus.current=el.dataset.dispatchOrder??null;}} onBlurCapture={e=>{if(e.relatedTarget&&e.relatedTarget!==document.body)restoreOrderFocus.current=null;}}>
         <p className="note dispatcher-scroll-hint">На узком экране каждая заявка показана отдельной компактной карточкой.</p>
         <div className="dispatcher-table-scroll" role="region" aria-label="Таблица активных заявок — прокрутка по горизонтали" tabIndex={0}>
         <table className="dispatcher-table">
@@ -119,7 +130,7 @@ export function DispatcherDesk() {
                 {risk && <small className="dispatcher-warning-detail">{risk}</small>}
                 {o.events?.[0]&&<small>Событие: {snapshotTime(o.events[0].at)}</small>}</td>
               <td><strong>{ageLabel(ageMinutes(o.created_at, now))}</strong><small>с создания</small><small>{since?'Текущий этап: '+ageLabel(ageMinutes(since,now)):'Время этапа не подтверждено'}</small></td>
-              <td><a className="btn small" href={'#/order/'+encodeURIComponent(o.id)} aria-label={'Открыть заявку №'+o.number}>Открыть</a></td>
+              <td><a className="btn small" data-dispatch-order={o.id} href={'#/order/'+encodeURIComponent(o.id)} aria-label={'Открыть заявку №'+o.number}>Открыть</a></td>
             </tr>;
           })}</tbody>
         </table>

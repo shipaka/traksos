@@ -2097,9 +2097,25 @@ export function createApp(d: Deps) {
             o.call_out_amount, o.work_amount, c.phone as client_phone, p.name as performer_name
        from orders o join users c on c.id=o.client_id left join users p on p.id=o.performer_id
       where ($1::text is null or o.status=$1) order by o.created_at desc limit 200`, [c.query.get('status')]));
-  r.get('/api/admin/chat/flagged', staff, () => d.db.query(
-    `select m.id::int as id, m.order_id, m.body, m.created_at, u.phone from chat_messages m left join users u on u.id=m.sender_id
-      where m.flagged order by m.id desc limit 200`));
+  r.get('/api/admin/chat/flagged', staff, async (c: AuthedCtx) => {
+    const page=c.query.get('page'), rawBefore=c.query.get('before'), rawMessage=c.query.get('message');
+    const parseId=(v:string|null)=>{
+      if(v===null)return null;
+      if(!/^\d{1,10}$/.test(v)||!Number.isSafeInteger(Number(v))||Number(v)<1||Number(v)>2147483647)
+        throw bad('bad_cursor','Некорректный номер сообщения');
+      return Number(v);
+    };
+    const before=parseId(rawBefore), message=parseId(rawMessage);
+    if(before!==null&&message!==null)throw bad('bad_cursor','Выберите страницу или сообщение');
+    const paged=page==='1'||before!==null||message!==null;
+    const rows=await d.db.query<{id:number}>(
+      `select m.id::int as id, m.order_id, o.number as order_number, m.body, m.created_at, u.phone
+        from chat_messages m join orders o on o.id=m.order_id left join users u on u.id=m.sender_id
+        where m.flagged and ($1::int is null or m.id<$1) and ($2::int is null or m.id=$2)
+        order by m.id desc limit $3`,[before,message,paged?201:200]);
+    if(!paged)return rows;
+    return {items:rows.slice(0,200),nextBefore:rows.length>200?rows[199].id:null};
+  });
   r.post('/api/admin/reviews/:id', staff, (c: AuthedCtx) =>
     reviews.moderate(c.user, c.params.id, parse(z.object({ disputed: z.boolean().optional(), hidden: z.boolean().optional() }), c.body)));
   r.post('/api/admin/offers', ['admin'], (c: AuthedCtx) => offers.publish(c.user, parse(z.object({
