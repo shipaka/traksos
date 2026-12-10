@@ -333,14 +333,16 @@ try {
       await page.locator('.public-service-tiles').waitFor();
     }
 
-    // Last approved 19 Nov layout has login in the desktop/mobile header;
-    // the public hero is intentionally registration-first, without a duplicate login.
+    // PUB47 uses the persistent desktop/mobile header for both entry actions;
+    // verify that registration remains visible and works without a duplicate hero CTA.
     await page.locator('.guest-header-actions').getByRole('link', { name: 'Войти', exact: true }).click();
     await page.getByRole('heading', { name: 'Вход по номеру телефона' }).waitFor();
     assert(await page.getByText('Помогите — нужна помощь').count() === 0,
       width + 'px: legacy help button is still displayed');
     await page.goto(BASE + '/#/');
-    await page.locator('.public-actions').getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
+    const registration = page.locator('.guest-header-actions a[href="#/register"]');
+    assert(await registration.isVisible(), width + 'px: header registration must be visible');
+    await registration.click();
     await page.getByRole('heading', { name: 'Регистрация в TrakSOS' }).waitFor();
     for (const name of ['Владелец / автопарк','Водитель автопарка']) {
       assert(await page.getByRole('button', { name }).isVisible(),
