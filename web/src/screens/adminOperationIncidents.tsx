@@ -68,8 +68,8 @@ function IncidentSession({token}:{token:string}){
         {[25,50,100,200].map(n=><option key={n} value={n}>{n}</option>)}
       </select></label>
     </div>
-    {filtersDirty&&<p className="note" role="status">Фильтры ещё не применены. Загрузите список по выбранным условиям.</p>}
-    <button type="button" className="btn ghost" onClick={()=>void load()} disabled={busy}>{busy&&!selected?'Загрузка…':filtersDirty?'Применить фильтры':'Обновить список инцидентов'}</button>
+    {filtersDirty&&<p className="note" role="status">Фильтры ещё не применены. Нажмите «Обновить список инцидентов», чтобы применить выбранные условия.</p>}
+    <button type="button" className="btn ghost" onClick={()=>void load()} disabled={busy}>{busy&&!selected?'Загрузка…':'Обновить список инцидентов'}</button>
     {error&&!selected&&<div className="banner warn" role="alert">{error}</div>}
     {list&&<p className="note" role="status">Показано: {list.items.length}. Всего зарегистрированных инцидентов по выбранным фильтрам: {list.matchingCount===null?'Не определено':list.matchingCount}. {list.truncated?'Есть ещё записи; уточните фильтры.':'Лимит не превышен.'} Запрос: {time(fetchedAt)}.</p>}
     {list&&<div className="card stack">
