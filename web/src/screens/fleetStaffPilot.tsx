@@ -52,12 +52,38 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
   const token=getToken();if(!token)return null;
   return <Session key={accountId+':'+token} token={token}/>;
 }
-type MechanicSelection={scopeId:string;after:string|null};
+type MechanicSelection={scopeId:string;after:string|null;anchor?:HTMLElement|null;offset?:number};
+function mechanicScrollRoot(anchor:HTMLElement):Element|null{
+  for(let parent=anchor.parentElement;parent&&parent!==document.body&&parent!==document.documentElement;parent=parent.parentElement){
+    if(/^(auto|scroll|overlay)$/.test(getComputedStyle(parent).overflowY)&&parent.scrollHeight>parent.clientHeight)return parent;
+  }
+  return document.scrollingElement;
+}
+function mechanicViewport(anchor:HTMLElement){
+  const root=mechanicScrollRoot(anchor);
+  const page=root===document.scrollingElement;
+  const top=page?0:(root?.getBoundingClientRect().top??0)+(root?.clientTop??0);
+  return {root,top,bottom:top+(page?window.innerHeight:(root?.clientHeight??window.innerHeight))};
+}
 function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   const selection=useRef(new Map<string,MechanicSelection>());
   useLayoutEffect(()=>{
-    const focusRefresh=()=>setEpoch(v=>v+1);
+    const focusRefresh=()=>{
+      // Capture only a currently visible selected assignment, before the hard read.
+      // No DOM, account data or offset survives a session/visibility/fleet reset.
+      let captured=false;
+      for(const entry of selection.current.values()){
+        delete entry.offset;
+        const anchor=entry.anchor;
+        if(captured||!anchor?.isConnected||!anchor.getClientRects().length)continue;
+        const bounds=anchor.getBoundingClientRect(),viewport=mechanicViewport(anchor);
+        if(bounds.bottom>viewport.top&&bounds.top<viewport.bottom){
+          entry.offset=bounds.top-viewport.top;captured=true;
+        }
+      }
+      setEpoch(v=>v+1);
+    };
     const reset=()=>{selection.current.clear();setEpoch(v=>v+1);};
     const invalidate=()=>{selection.current.clear();setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
@@ -158,6 +184,18 @@ function Mechanic({context,leave,busy,selection}:{context:Context;leave:()=>void
     else selection.delete(selectionKey);
     setSelectedState(scopeId);
   };
+  const restorePosition=(scopeId:string,confirmed:boolean)=>{
+    const remembered=selection.get(selectionKey);
+    if(!remembered||remembered.scopeId!==scopeId||remembered.after!==after)return;
+    if(!confirmed){delete remembered.offset;return;}
+    const anchor=remembered.anchor,offset=remembered.offset;
+    if(offset===undefined||!anchor?.isConnected||!anchor.getClientRects().length)return;
+    const viewport=mechanicViewport(anchor);
+    if(!viewport.root)return;
+    delete remembered.offset;
+    const delta=anchor.getBoundingClientRect().top-viewport.top-offset;
+    if(Number.isFinite(delta))viewport.root.scrollTop+=delta;
+  };
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{vehicles:(Vehicle&{scopeId:string})[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
   useEffect(()=>{
@@ -171,10 +209,13 @@ function Mechanic({context,leave,busy,selection}:{context:Context;leave:()=>void
     {read.loading&&<p role="status">Загружаем технику…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:
       read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
-        {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId}><b>{caption(v)}</b>
+        {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId} ref={node=>{
+          const remembered=selection.get(selectionKey);
+          if(remembered?.scopeId===v.scopeId)remembered.anchor=node;
+        }}><b>{caption(v)}</b>
           <span className="note">Назначение · {v.scopeId.slice(-8)}</span>
           <button className="btn ghost" type="button" aria-expanded={selected===v.scopeId} onClick={()=>setSelected(selected===v.scopeId?null:v.scopeId)}>{selected===v.scopeId?'Закрыть карточку':'Открыть карточку техники'}</button>
-          {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId} reloadVehicles={()=>{setSelected(null);void read.reload();}}/>}
+          {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId} onOverviewReady={confirmed=>restorePosition(v.scopeId,confirmed)} reloadVehicles={()=>{setSelected(null);void read.reload();}}/>}
         </div>)}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>{setSelected(null);setAfter(read.data!.nextCursor);}}>Следующая страница</button>}
       </div>}
@@ -189,10 +230,13 @@ type VehicleOverview={
   tasks:{assigned:number;inProgress:number;awaitingOwner:number;accepted:number;cancelled:number;nextDueOn:string|null};
   history:{orders:number;inspections:number;latestAt:string|null};
 };
-function MechanicVehicleCard({path,scopeId,reloadVehicles}:{path:string;scopeId:string;reloadVehicles:()=>void}){
+function MechanicVehicleCard({path,scopeId,reloadVehicles,onOverviewReady}:{path:string;scopeId:string;reloadVehicles:()=>void;onOverviewReady:(confirmed:boolean)=>void}){
   const read=useStaffRead(()=>get<VehicleOverview>(path+'/overview'),scopeId,true);
   const [historyOpen,setHistoryOpen]=useState(false),[historyAfter,setHistoryAfter]=useState<string|null>(null);
   const data=read.data?.scopeId===scopeId?read.data:null;
+  useLayoutEffect(()=>{
+    if(!read.loading)onOverviewReady(!read.error&&!!data);
+  },[read.loading,read.error,data,onOverviewReady]);
   return <section className="stack" aria-label="Карточка техники">
     {read.loading&&<p role="status">Проверяем карточку техники…</p>}
     {read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку карточки</button></div>:
