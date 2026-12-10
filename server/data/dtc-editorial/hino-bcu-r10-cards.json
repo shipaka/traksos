@@ -1,0 +1,2051 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P018C",
+      "expectedDescription": "Слишком низкий сигнал давления топлива модуля распыления",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Слишком низкий сигнал давления топлива модуля распыления",
+      "titleEn": "Fuel atomizer pressure signal low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-18",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Слишком низкий сигнал давления топлива модуля распыления. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Fuel atomizer pressure signal low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P018D",
+      "expectedDescription": "Слишком высокий сигнал давления топлива модуля распыления",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Слишком высокий сигнал давления топлива модуля распыления",
+      "titleEn": "Fuel atomizer pressure signal high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-23",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Слишком высокий сигнал давления топлива модуля распыления. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Fuel atomizer pressure signal high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0351",
+      "expectedDescription": "Неисправность узла розжига",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Неисправность узла розжига",
+      "titleEn": "Ignition assembly fault",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-29",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Неисправность узла розжига. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания и обесточивания осмотреть доступные разъёмы и жгут узла розжига. Не подавать внешнее питание и не выполнять пробный розжиг.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Ignition assembly fault. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling and isolation inspect accessible ignition connectors and harness. Do not apply external power or attempt test ignition.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0413",
+      "expectedDescription": "Высокий уровень в цепи основного воздушного клапана распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий уровень в цепи основного воздушного клапана распылителя",
+      "titleEn": "Main atomizer air valve circuit high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-39",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий уровень в цепи основного воздушного клапана распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Main atomizer air valve circuit high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0414",
+      "expectedDescription": "Низкий уровень в цепи основного воздушного клапана распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий уровень в цепи основного воздушного клапана распылителя",
+      "titleEn": "Main atomizer air valve circuit low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-46",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий уровень в цепи основного воздушного клапана распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Main atomizer air valve circuit low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0416",
+      "expectedDescription": "Высокий уровень цепи клапана воздуха распыления",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий уровень цепи клапана воздуха распыления",
+      "titleEn": "Atomizing air valve circuit high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-52",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий уровень цепи клапана воздуха распыления. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizing air valve circuit high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0417",
+      "expectedDescription": "Низкий уровень цепи клапана воздуха распыления",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий уровень цепи клапана воздуха распыления",
+      "titleEn": "Atomizing air valve circuit low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-57",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий уровень цепи клапана воздуха распыления. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizing air valve circuit low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0545",
+      "expectedDescription": "Низкий сигнал температуры перед горелкой",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий сигнал температуры перед горелкой",
+      "titleEn": "Upstream burner temperature signal low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-61",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий сигнал температуры перед горелкой. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Upstream burner temperature signal low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0546",
+      "expectedDescription": "Высокий сигнал температуры перед горелкой",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий сигнал температуры перед горелкой",
+      "titleEn": "Upstream burner temperature signal high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-67",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий сигнал температуры перед горелкой. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Upstream burner temperature signal high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0562",
+      "expectedDescription": "Недостаточное питание датчиков BCU",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостаточное питание датчиков BCU",
+      "titleEn": "BCU sensor supply too low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-73",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Недостаточное питание датчиков BCU. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "BCU sensor supply too low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0563",
+      "expectedDescription": "Избыточное питание датчиков BCU",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Избыточное питание датчиков BCU",
+      "titleEn": "BCU sensor supply too high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-76",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Избыточное питание датчиков BCU. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "BCU sensor supply too high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P060C",
+      "expectedDescription": "Внутренняя температура BCU вне диапазона",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Внутренняя температура BCU вне диапазона",
+      "titleEn": "BCU internal temperature out of range",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-79",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Внутренняя температура BCU вне диапазона. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "BCU internal temperature out of range. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P062F",
+      "expectedDescription": "Нарушение сохранённых данных BCU",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нарушение сохранённых данных BCU",
+      "titleEn": "BCU stored data fault",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-82",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Нарушение сохранённых данных BCU. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды и конфигурацию, исключить внешние проблемы питания, масс и связи по точной документации до решения о замене блока.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "BCU stored data fault. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and configuration; rule out external power, ground and communication issues using exact documentation before ECU replacement.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0642",
+      "expectedDescription": "Низкий уровень внутреннего измерения питания датчиков",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий уровень внутреннего измерения питания датчиков",
+      "titleEn": "Internal sensor supply measurement low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-85",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий уровень внутреннего измерения питания датчиков. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Internal sensor supply measurement low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P0643",
+      "expectedDescription": "Высокий уровень внутреннего измерения питания датчиков",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий уровень внутреннего измерения питания датчиков",
+      "titleEn": "Internal sensor supply measurement high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-91",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий уровень внутреннего измерения питания датчиков. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Internal sensor supply measurement high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1400",
+      "expectedDescription": "Горелка не достигает заданной температуры",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Горелка не достигает заданной температуры",
+      "titleEn": "Burner fails to reach target temperature",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-97",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Горелка не достигает заданной температуры. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве, дыме или запахе топлива безопасно прекратить эксплуатацию. После остывания изучить сохранённые коды BCU и ЭБУ двигателя. Не запускать принудительную регенерацию или розжиг до подтверждения причины и безопасной процедуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner fails to reach target temperature. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation safely if overheating, smoke or fuel odor occurs. After cooling review stored BCU and engine ECU faults. Do not force regeneration or ignition until cause and safe procedure are established.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1401",
+      "expectedDescription": "Недостоверная внутренняя температура BCU",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостоверная внутренняя температура BCU",
+      "titleEn": "Implausible BCU internal temperature",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-141",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Недостоверная внутренняя температура BCU. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Implausible BCU internal temperature. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1402",
+      "expectedDescription": "Давление топлива распылителя не возвращается к нулю",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Давление топлива распылителя не возвращается к нулю",
+      "titleEn": "Atomizer fuel pressure fails to return to zero",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-146",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Давление топлива распылителя не возвращается к нулю. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer fuel pressure fails to return to zero. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1403",
+      "expectedDescription": "Недостаточное давление топлива распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостаточное давление топлива распылителя",
+      "titleEn": "Atomizer fuel pressure too low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-151",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Недостаточное давление топлива распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer fuel pressure too low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1404",
+      "expectedDescription": "Недостоверность давления воздуха распылителя, проверка 1",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостоверность давления воздуха распылителя, проверка 1",
+      "titleEn": "Atomizing air pressure plausibility check 1",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-159",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Недостоверность давления воздуха распылителя, проверка 1. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizing air pressure plausibility check 1. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1405",
+      "expectedDescription": "Избыточное давление топлива распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Избыточное давление топлива распылителя",
+      "titleEn": "Atomizer fuel pressure too high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-166",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Избыточное давление топлива распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer fuel pressure too high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1406",
+      "expectedDescription": "Нарушение давления у сопла распыления",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нарушение давления у сопла распыления",
+      "titleEn": "Atomizer nozzle pressure fault",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-176",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Нарушение давления у сопла распыления. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer nozzle pressure fault. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1407",
+      "expectedDescription": "Неисправность регулирования давления топлива распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Неисправность регулирования давления топлива распылителя",
+      "titleEn": "Atomizer fuel pressure regulation fault",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-190",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Неисправность регулирования давления топлива распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer fuel pressure regulation fault. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1408",
+      "expectedDescription": "Форсунка распылителя застряла открытой",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Форсунка распылителя застряла открытой",
+      "titleEn": "Atomizer injector stuck open",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-202",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Форсунка распылителя застряла открытой. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer injector stuck open. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P1409",
+      "expectedDescription": "Форсунка распылителя застряла закрытой",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Форсунка распылителя застряла закрытой",
+      "titleEn": "Atomizer injector stuck closed",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-207",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Форсунка распылителя застряла закрытой. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer injector stuck closed. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P140A",
+      "expectedDescription": "Блокировка ротора топливного насоса горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Блокировка ротора топливного насоса горелки",
+      "titleEn": "Burner fuel pump rotor locked",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-212",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Блокировка ротора топливного насоса горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner fuel pump rotor locked. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P140B",
+      "expectedDescription": "Неисправность топливного насоса горелки, тип 1",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Неисправность топливного насоса горелки, тип 1",
+      "titleEn": "Burner fuel pump fault, type 1",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-218",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Неисправность топливного насоса горелки, тип 1. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner fuel pump fault, type 1. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P140C",
+      "expectedDescription": "Неисправность топливного насоса горелки, тип 2",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Неисправность топливного насоса горелки, тип 2",
+      "titleEn": "Burner fuel pump fault, type 2",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-231",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Неисправность топливного насоса горелки, тип 2. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner fuel pump fault, type 2. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P140D",
+      "expectedDescription": "Неудачный розжиг горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Неудачный розжиг горелки",
+      "titleEn": "Burner ignition unsuccessful",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-243",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Неудачный розжиг горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве, дыме или запахе топлива безопасно прекратить эксплуатацию. После остывания изучить сохранённые коды BCU и ЭБУ двигателя. Не запускать принудительную регенерацию или розжиг до подтверждения причины и безопасной процедуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner ignition unsuccessful. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation safely if overheating, smoke or fuel odor occurs. After cooling review stored BCU and engine ECU faults. Do not force regeneration or ignition until cause and safe procedure are established.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P140E",
+      "expectedDescription": "Погасло пламя горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Погасло пламя горелки",
+      "titleEn": "Burner flame extinguished",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-291",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Погасло пламя горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве, дыме или запахе топлива безопасно прекратить эксплуатацию. После остывания изучить сохранённые коды BCU и ЭБУ двигателя. Не запускать принудительную регенерацию или розжиг до подтверждения причины и безопасной процедуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner flame extinguished. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation safely if overheating, smoke or fuel odor occurs. After cooling review stored BCU and engine ECU faults. Do not force regeneration or ignition until cause and safe procedure are established.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P140F",
+      "expectedDescription": "Перегрев на выходе горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Перегрев на выходе горелки",
+      "titleEn": "Burner outlet overheating",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-337",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Перегрев на выходе горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве, дыме или запахе топлива безопасно прекратить эксплуатацию. После остывания изучить сохранённые коды BCU и ЭБУ двигателя. Не запускать принудительную регенерацию или розжиг до подтверждения причины и безопасной процедуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner outlet overheating. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation safely if overheating, smoke or fuel odor occurs. After cooling review stored BCU and engine ECU faults. Do not force regeneration or ignition until cause and safe procedure are established.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P141B",
+      "expectedDescription": "Низкий сигнал датчика температуры пламени",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий сигнал датчика температуры пламени",
+      "titleEn": "Flame temperature sensor signal low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-370",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий сигнал датчика температуры пламени. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Flame temperature sensor signal low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P141C",
+      "expectedDescription": "Высокий сигнал датчика температуры пламени",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий сигнал датчика температуры пламени",
+      "titleEn": "Flame temperature sensor signal high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-377",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий сигнал датчика температуры пламени. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Flame temperature sensor signal high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P141D",
+      "expectedDescription": "Недостоверная температура пламени",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостоверная температура пламени",
+      "titleEn": "Implausible flame temperature",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-383",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Недостоверная температура пламени. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Implausible flame temperature. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2029",
+      "expectedDescription": "Избыточная температура газов перед горелкой",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Избыточная температура газов перед горелкой",
+      "titleEn": "Excessive exhaust temperature upstream of burner",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-391",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Избыточная температура газов перед горелкой. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Excessive exhaust temperature upstream of burner. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2032",
+      "expectedDescription": "Низкий сигнал температуры после горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий сигнал температуры после горелки",
+      "titleEn": "Downstream burner temperature signal low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-406",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий сигнал температуры после горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Downstream burner temperature signal low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2033",
+      "expectedDescription": "Высокий сигнал температуры после горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий сигнал температуры после горелки",
+      "titleEn": "Downstream burner temperature signal high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-413",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий сигнал температуры после горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Downstream burner temperature signal high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2080",
+      "expectedDescription": "Недостоверная температура перед горелкой",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостоверная температура перед горелкой",
+      "titleEn": "Implausible upstream burner temperature",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-419",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Недостоверная температура перед горелкой. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Implausible upstream burner temperature. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2084",
+      "expectedDescription": "Недостоверная температура после горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостоверная температура после горелки",
+      "titleEn": "Implausible downstream burner temperature",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-426",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Недостоверная температура после горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При перегреве прекратить эксплуатацию. После остывания сопоставить температурные данные с окружающими условиями и проверить разъёмы; значения сопротивления только по точному артикулу.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Implausible downstream burner temperature. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if overheating. After cooling compare temperature data with ambient conditions and inspect connectors; resistance limits require the exact part.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P20D3",
+      "expectedDescription": "Низкий уровень цепи форсунки распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий уровень цепи форсунки распылителя",
+      "titleEn": "Atomizer injector circuit low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-433",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий уровень цепи форсунки распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer injector circuit low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P20D4",
+      "expectedDescription": "Высокий уровень цепи форсунки распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий уровень цепи форсунки распылителя",
+      "titleEn": "Atomizer injector circuit high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-437",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий уровень цепи форсунки распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizer injector circuit high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2300",
+      "expectedDescription": "Обрыв либо замыкание на массу цепи катушки розжига",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Обрыв либо замыкание на массу цепи катушки розжига",
+      "titleEn": "Ignition coil circuit open or short to ground",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-441",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Обрыв либо замыкание на массу цепи катушки розжига. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания и обесточивания осмотреть доступные разъёмы и жгут узла розжига. Не подавать внешнее питание и не выполнять пробный розжиг.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Ignition coil circuit open or short to ground. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling and isolation inspect accessible ignition connectors and harness. Do not apply external power or attempt test ignition.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2301",
+      "expectedDescription": "Замыкание цепи катушки розжига на питание",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Замыкание цепи катушки розжига на питание",
+      "titleEn": "Ignition coil circuit short to supply",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-452",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Замыкание цепи катушки розжига на питание. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания и обесточивания осмотреть доступные разъёмы и жгут узла розжига. Не подавать внешнее питание и не выполнять пробный розжиг.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Ignition coil circuit short to supply. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling and isolation inspect accessible ignition connectors and harness. Do not apply external power or attempt test ignition.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2302",
+      "expectedDescription": "Обрыв цепи катушки розжига, отдельная проверка",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Обрыв цепи катушки розжига, отдельная проверка",
+      "titleEn": "Ignition coil open circuit, separate check",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-458",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Обрыв цепи катушки розжига, отдельная проверка. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания и обесточивания осмотреть доступные разъёмы и жгут узла розжига. Не подавать внешнее питание и не выполнять пробный розжиг.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Ignition coil open circuit, separate check. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling and isolation inspect accessible ignition connectors and harness. Do not apply external power or attempt test ignition.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2430",
+      "expectedDescription": "Недостоверность давления воздуха распылителя, проверка 2",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Недостоверность давления воздуха распылителя, проверка 2",
+      "titleEn": "Atomizing air pressure plausibility check 2",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-461",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Недостоверность давления воздуха распылителя, проверка 2. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizing air pressure plausibility check 2. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2431",
+      "expectedDescription": "Нарушение подачи воздуха из ресивера",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Нарушение подачи воздуха из ресивера",
+      "titleEn": "Air supply from reservoir fault",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-467",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Нарушение подачи воздуха из ресивера. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Air supply from reservoir fault. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2432",
+      "expectedDescription": "Низкий сигнал давления воздуха распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий сигнал давления воздуха распылителя",
+      "titleEn": "Atomizing air pressure signal low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-472",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий сигнал давления воздуха распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizing air pressure signal low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2433",
+      "expectedDescription": "Высокий сигнал давления воздуха распылителя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий сигнал давления воздуха распылителя",
+      "titleEn": "Atomizing air pressure signal high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-477",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий сигнал давления воздуха распылителя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Atomizing air pressure signal high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2437",
+      "expectedDescription": "Низкий сигнал давления у сопла",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий сигнал давления у сопла",
+      "titleEn": "Nozzle pressure signal low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-483",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий сигнал давления у сопла. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Nozzle pressure signal low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2438",
+      "expectedDescription": "Высокий сигнал давления у сопла",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий сигнал давления у сопла",
+      "titleEn": "Nozzle pressure signal high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-488",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий сигнал давления у сопла. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "После безопасного остывания сравнить сохранённые показания давления с состоянием системы, осмотреть доступные соединения и разъёмы. Не разъединять тракт под давлением; нормативы только по точному руководству.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Nozzle pressure signal high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "After safe cooling compare recorded pressure readings with system state and inspect accessible connections. Do not disconnect pressurized lines; use exact manual limits.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2440",
+      "expectedDescription": "Воздушный клапан горения застрял закрытым",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Воздушный клапан горения застрял закрытым",
+      "titleEn": "Combustion air valve stuck closed",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-494",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Воздушный клапан горения застрял закрытым. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Combustion air valve stuck closed. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2441",
+      "expectedDescription": "Воздушный клапан горения застрял открытым",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Воздушный клапан горения застрял открытым",
+      "titleEn": "Combustion air valve stuck open",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-497",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Воздушный клапан горения застрял открытым. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Combustion air valve stuck open. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2506",
+      "expectedDescription": "Внутреннее измерение питания исполнительных устройств вне диапазона",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Внутреннее измерение питания исполнительных устройств вне диапазона",
+      "titleEn": "Internal actuator supply measurement out of range",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-508",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Внутреннее измерение питания исполнительных устройств вне диапазона. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Internal actuator supply measurement out of range. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2507",
+      "expectedDescription": "Низкое внутреннее измерение напряжения батареи",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкое внутреннее измерение напряжения батареи",
+      "titleEn": "Internal battery voltage measurement low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-514",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкое внутреннее измерение напряжения батареи. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Internal battery voltage measurement low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2508",
+      "expectedDescription": "Высокое внутреннее измерение напряжения батареи",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокое внутреннее измерение напряжения батареи",
+      "titleEn": "Internal battery voltage measurement high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-519",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокое внутреннее измерение напряжения батареи. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Internal battery voltage measurement high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2531",
+      "expectedDescription": "Низкий внутренний сигнал питания от замка зажигания",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий внутренний сигнал питания от замка зажигания",
+      "titleEn": "Internal ignition switch supply signal low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-524",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий внутренний сигнал питания от замка зажигания. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Internal ignition switch supply signal low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2532",
+      "expectedDescription": "Высокий внутренний сигнал питания от замка зажигания",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий внутренний сигнал питания от замка зажигания",
+      "titleEn": "Internal ignition switch supply signal high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-527",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий внутренний сигнал питания от замка зажигания. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить коды, проверить питание и массы по схеме конкретного BCU. Не подавать внешнее напряжение в сигнальные цепи; не считать внутреннее измерение подтверждённым напряжением на выводе.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Internal ignition switch supply signal high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save codes and verify supply and grounds using the exact BCU diagram. Do not apply external voltage to signal circuits; internal readings are not verified pin voltages.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2633",
+      "expectedDescription": "Низкий уровень цепи топливного насоса горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий уровень цепи топливного насоса горелки",
+      "titleEn": "Burner fuel pump circuit low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-530",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий уровень цепи топливного насоса горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner fuel pump circuit low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P2634",
+      "expectedDescription": "Высокий уровень цепи топливного насоса горелки",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий уровень цепи топливного насоса горелки",
+      "titleEn": "Burner fuel pump circuit high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-534",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий уровень цепи топливного насоса горелки. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "При утечке, дыме или запахе топлива остановить эксплуатацию. На остывшем узле осмотреть доступные соединения; проверить сохранённые данные. Не активировать насос, форсунку или горелку принудительно.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Burner fuel pump circuit high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Stop operation if fuel leakage, smoke or fuel odor is present. When cool inspect accessible connections and recorded data. Do not force pump, injector or burner activation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P3040",
+      "expectedDescription": "Низкий уровень цепи воздушного клапана горения",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Низкий уровень цепи воздушного клапана горения",
+      "titleEn": "Combustion air valve circuit low",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-539",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Низкий уровень цепи воздушного клапана горения. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Combustion air valve circuit low. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "P3041",
+      "expectedDescription": "Высокий уровень цепи воздушного клапана горения",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "Высокий уровень цепи воздушного клапана горения",
+      "titleEn": "Combustion air valve circuit high",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-543",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "Высокий уровень цепи воздушного клапана горения. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сопоставить сохранённые параметры воздуха и статус клапана. Проверить доступные соединения только после безопасного остывания и снятия давления по OEM. Не обходить блокировки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "Combustion air valve circuit high. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Compare recorded air data and valve status. Inspect accessible connections only after safe cooling and OEM depressurization. Do not bypass interlocks.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "hino-bcu-r10-20261210.json",
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "BURNER BCU REFERENCE",
+      "variant": "S7-UNAE10C-3 BURNER BCU; EXACT ECU UNRESOLVED",
+      "code": "U0100",
+      "expectedDescription": "BCU не получает обмен от ЭБУ двигателя",
+      "sourceUrl": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "titleRu": "BCU не получает обмен от ЭБУ двигателя",
+      "titleEn": "BCU communication from engine ECU missing",
+      "editorial": {
+        "sourceLocator": "table 6–11 through 6–18, procedure 6-548",
+        "ru": {
+          "scope": "Только глава BCU S7-UNAE10C-3; точная модификация, год, рынок и VIN не подтверждены.",
+          "meaning": "BCU не получает обмен от ЭБУ двигателя. P141F — связанное сообщение ЭБУ двигателя, не отдельный код BCU.",
+          "checks": "Сохранить ошибки обоих блоков, проверить доступные соединения и питание по точной схеме; не назначать скорость сети или распиновку по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "S7-UNAE10C-3 BCU chapter only; exact variant, year, market and VIN unconfirmed.",
+          "meaning": "BCU communication from engine ECU missing. P141F is an associated engine ECU reporting code, not a separate BCU code.",
+          "checks": "Save faults from both controllers and inspect accessible connections and power using the exact diagram; do not infer bus speed or pinout from one code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

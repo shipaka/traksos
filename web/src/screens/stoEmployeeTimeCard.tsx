@@ -1,5 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
+import {stoReadFailure} from './stoEmployeeTimePresentation20261209.ts';
 import {StoEmployeeTimeControls,type StoTimeWriteCapability} from './stoEmployeeTimeControls.tsx';
 import {StoEmployeeTimeCorrectionEditor,type StoTimeCorrectionCapability} from './stoEmployeeTimeCorrectionEditor.tsx';
 import {StoEmployeeTimeHistoryPanel,type StoTimeHistoryCapability} from './stoEmployeeTimeHistoryPanel.tsx';
@@ -20,7 +21,7 @@ type Props={
   correction?:StoTimeCorrectionCapability;
   history?:StoTimeHistoryCapability;
 };
-type State={kind:'idle'|'loading'|'unavailable'}|
+type State={kind:'idle'|'loading'|'unavailable'|'denied'|'stale'|'returned'}|
   {kind:'ready';value:StoTimeView;receivedAt:number};
 const epoch=(x:unknown)=>typeof x==='string'&&x.length>0&&x.length<=128;
 function current(cap:StoTimeCardCapability,verify:Props['isCurrent']) {
@@ -42,9 +43,9 @@ function ScopedCard({cap,isCurrent,write,correction,history}:{cap:StoTimeCardCap
   const verify=useRef(isCurrent),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const capRef=useRef(cap);
   const clearTimer=()=>{if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}};
-  const invalidate=()=>{
+  const invalidate=(kind:'idle'|'stale'|'returned'='idle')=>{
     generation.current++;active.current=false;clearTimer();
-    if(mounted.current)setState({kind:'idle'});
+    if(mounted.current)setState({kind});
   };
   useLayoutEffect(()=>{
     verify.current=isCurrent;capRef.current=cap;
@@ -52,27 +53,28 @@ function ScopedCard({cap,isCurrent,write,correction,history}:{cap:StoTimeCardCap
   },[cap,isCurrent]);
   useLayoutEffect(()=>{
     mounted.current=true;
-    const visibility=()=>invalidate();
+    const visibility=()=>invalidate('returned');
+    const secureReset=()=>invalidate();
     document.addEventListener('visibilitychange',visibility);
     window.addEventListener('pagehide',visibility);
     window.addEventListener('blur',visibility);
-    window.addEventListener('offline',visibility);
-    window.addEventListener('traksos-auth-external-change',visibility);
-    window.addEventListener('traksos-auth-expired',visibility);
+    window.addEventListener('offline',secureReset);
+    window.addEventListener('traksos-auth-external-change',secureReset);
+    window.addEventListener('traksos-auth-expired',secureReset);
     return ()=>{
       mounted.current=false;invalidate();
       document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('pagehide',visibility);
       window.removeEventListener('blur',visibility);
-      window.removeEventListener('offline',visibility);
-      window.removeEventListener('traksos-auth-external-change',visibility);
-      window.removeEventListener('traksos-auth-expired',visibility);
+      window.removeEventListener('offline',secureReset);
+      window.removeEventListener('traksos-auth-external-change',secureReset);
+      window.removeEventListener('traksos-auth-expired',secureReset);
     };
   },[]);
   // Even an unopened/idle card is hidden after its parent lease expires.
   useEffect(()=>{
     const remaining=cap.expiresAtMonotonicMs-performance.now();
-    const timeout=setTimeout(invalidate,Math.max(0,Math.min(remaining,2147483647)));
+    const timeout=setTimeout(()=>invalidate(),Math.max(0,Math.min(remaining,2147483647)));
     return ()=>clearTimeout(timeout);
   },[cap.expiresAtMonotonicMs]);
   async function refresh(){
@@ -92,9 +94,9 @@ function ScopedCard({cap,isCurrent,write,correction,history}:{cap:StoTimeCardCap
       if(!stillCurrent())return;
       setState({kind:'ready',value,receivedAt});
       const remaining=Math.min(STO_TIME_VIEW_MAX_AGE_MS,requestCap.expiresAtMonotonicMs-receivedAt);
-      timer.current=setTimeout(()=>{if(generation.current===request)invalidate();},Math.max(0,remaining));
-    }catch{
-      if(stillCurrent())setState({kind:'unavailable'});
+      timer.current=setTimeout(()=>{if(generation.current===request)invalidate('stale');},Math.max(0,remaining));
+    }catch(error){
+      if(stillCurrent())setState({kind:stoReadFailure(error)==='denied'?'denied':'unavailable'});
     }finally{
       if(generation.current===request){
         active.current=false;
@@ -110,10 +112,15 @@ function ScopedCard({cap,isCurrent,write,correction,history}:{cap:StoTimeCardCap
       {value?<div className="stack">
         <b>{stoTimeLabels[value.state]}</b>
         <span>Зафиксировано: {formatStoClosedTime(value.recordedClosedMs)}</span>
-        {value.state==='working'&&<span className="note">Текущий незавершённый интервал не включён в итог.</span>}
+        {value.state==='working'&&value.activeSinceMs!==null&&<span className="note">Текущий интервал с {new Date(value.activeSinceMs).toISOString()} (UTC). Незавершённый интервал не включён в итог.</span>}
+        {value.state==='finished'&&value.finishedAtMs!==null&&<span className="note">Завершено: {new Date(value.finishedAtMs).toISOString()} (UTC).</span>}
+        <span className="note">Снимок получен при последнем обновлении; действителен не более 30 секунд и только при актуальном доступе.</span>
         {value.corrections>0&&<span className="note">Корректировок: {value.corrections}</span>}
       </div>:state.kind==='loading'?<span className="note">Получаем данные…</span>:
-        state.kind==='unavailable'?<span role="alert" className="note">Данные недоступны. Проверьте доступ и обновите.</span>:
+        state.kind==='denied'?<span role="alert" className="note">Доступ к учёту времени не подтверждён. Данные скрыты.</span>:
+        state.kind==='unavailable'?<span role="alert" className="note">Не удалось прочитать состояние. Повторите обновление; изменения не отправлялись.</span>:
+        state.kind==='stale'?<span className="note">Срок актуальности снимка истёк. Обновите состояние.</span>:
+        state.kind==='returned'?<span className="note">Вернулись к заявке — обновите состояние.</span>:
         <span className="note">Обновите, чтобы получить состояние работ.</span>}
     </div>
     <button className="btn ghost small" type="button" disabled={state.kind==='loading'} onClick={refresh}>

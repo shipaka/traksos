@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800" role="img" aria-labelledby="name detail">
+<title id="name">Роли пяти портов Bendix TABS-6 Advanced MC</title>
+<desc id="detail">По таблице SD-13-47672A, стр. 19: P1 — питание воздухом, внутренний код 00EC00; P4 — управляющий вход, 00EE00; P42 — давление нагрузки, 00F000; P21/P22 — давление на двух выходах, 00F200/00F400. Без направления трубок или положения портов.</desc>
+<rect width="640" height="800" rx="22" fill="#141e2d"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="34" y="58" font-size="29" fill="#9ae7d1" font-weight="700">BENDIX TABS-6 ADVANCED MC</text>
+<text x="34" y="112" font-size="39" fill="#fff" font-weight="700">Что обозначает порт</text>
+<text x="34" y="151" font-size="26" fill="#c6d5e4">Внутренние измерения давления</text>
+<g fill="#25364b">
+<rect x="34" y="182" width="572" height="91" rx="14"/><rect x="34" y="286" width="572" height="91" rx="14"/>
+<rect x="34" y="390" width="572" height="91" rx="14"/><rect x="34" y="494" width="572" height="91" rx="14"/>
+<rect x="34" y="598" width="572" height="91" rx="14"/>
+</g>
+<g fill="#ffd396" font-size="39" font-weight="700"><text x="56" y="242">P1</text><text x="56" y="346">P4</text><text x="56" y="450">P42</text><text x="56" y="554">P21</text><text x="56" y="658">P22</text></g>
+<g fill="#fff" font-size="30"><text x="175" y="219">Питание воздухом</text><text x="175" y="323">Управляющий вход</text><text x="175" y="427">Давление нагрузки</text><text x="175" y="531">Выход 21</text><text x="175" y="635">Выход 22</text></g>
+<g fill="#b9c9df" font-size="24"><text x="175" y="253">0x00EC00 · индекс 7–5</text><text x="175" y="357">0x00EE00 · индекс 7–1</text><text x="175" y="461">0x00F000 · индекс 7–2</text><text x="175" y="565">0x00F200 · индекс 7–3</text><text x="175" y="669">0x00F400 · индекс 7–4</text></g>
+<text x="34" y="742" font-size="27" fill="#9ae7d1" font-weight="700">Не монтажная схема</text>
+<text x="34" y="775" font-size="24" fill="#c6d5e4">SD-13-47672A · cтр. 19</text>
+</g>
+</svg>

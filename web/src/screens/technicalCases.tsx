@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { get, post } from '../api.ts';
+import { ApiError, get, post } from '../api.ts';
+import {caseSearchTerm,caseIdentityLabel,caseFormErrors,caseSubmissionReceipt,caseReviewReceipt} from './technicalCasePresentation20261209.ts';
 import { Back, useMe } from '../ui.tsx';
 
 interface RepairCase {
   id: string; make: string; model: string; production_year: number|null;
   ecu: string; code: string; symptoms: string; checks_performed: string;
-  verified_fix: string; provenance_note: string; created_at?: string;
+  verified_fix: string; provenance_note: string; created_at?: string; reviewed_at?: string; author_id?: string;
 }
 const empty = {
   make: '', model: '', productionYear: '', ecu: '', code: '',
@@ -14,11 +15,25 @@ const empty = {
 export function RepairCases() {
   const { me } = useMe();
   const [term, setTerm] = useState('');
+  const [appliedTerm,setAppliedTerm]=useState('');
   const [items, setItems] = useState<RepairCase[]>([]);
   const [value, setValue] = useState(empty);
   const [editor, setEditor] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitting,setSubmitting] = useState(false);
+  const [submitError,setSubmitError]=useState('');
+  const [uncertainSubmit,setUncertainSubmit]=useState(false);
+  const submitLock=useRef(false);
+  const requestId=useRef<string|null>(null);
+  const supportsRetry=useRef(false);
+  const editorTrigger=useRef<HTMLButtonElement>(null);
+  const editorHeading=useRef<HTMLElement>(null);
+  const editorFocus=useRef(false);
+  const makeField=useRef<HTMLInputElement>(null);
+  const yearField=useRef<HTMLInputElement>(null);
+  const [validation,setValidation]=useState(false);
+  const fields=caseFormErrors(value.make,value.productionYear);
+  useEffect(()=>{if(editorFocus.current){editorFocus.current=false;if(editor)editorHeading.current?.focus();else editorTrigger.current?.focus();}},[editor]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const permitted = !!me?.roles.some((r)=>['admin','moderator'].includes(r)) ||
@@ -33,14 +48,15 @@ export function RepairCases() {
   const currentItems=permitted&&visibleIdentity===identity?items:[];
   const change = (field: keyof typeof empty, v: string) => setValue((prev)=>({...prev, [field]:v}));
 
-  const load = async (searchTerm=term) => {
+  const load = async (searchTerm:string) => {
     const requestId=++requestSerial.current;
     const requestedBy=identity;
     setLoading(true);setError('');
     try {
-      const result=await get<{items:RepairCase[]}>('/api/tech/repair-cases?q='+encodeURIComponent(searchTerm.trim().slice(0,80)));
+      const result=await get<{items:RepairCase[];requestIdentity?:boolean}>('/api/tech/repair-cases?q='+encodeURIComponent(caseSearchTerm(searchTerm)));
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
       if(!Array.isArray(result?.items))throw new Error('Некорректный ответ каталога ремонтов');
+      supportsRetry.current=result.requestIdentity===true;
       setItems(result.items);
     } catch(e:any) {
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
@@ -53,9 +69,10 @@ export function RepairCases() {
   useEffect(()=>{
     // Invalidate a previous user's in-flight GET and any private editor data.
     requestSerial.current++;
+    requestId.current=null;supportsRetry.current=false;
     setVisibleIdentity(identity);
-    setItems([]);setTerm('');setValue(empty);setEditor(false);
-    setError('');setNotice('');setSubmitting(false);
+    setItems([]);setTerm('');setAppliedTerm('');setValue(empty);setEditor(false);
+    setError('');setNotice('');setSubmitting(false);setSubmitError('');setUncertainSubmit(false);submitLock.current=false;setValidation(false);
     if(permitted)void load('');
     else setLoading(false);
   },[identity]); // eslint-disable-line
@@ -65,19 +82,23 @@ export function RepairCases() {
     <Back to="tech/codes" />
     <h1>Реальная практика ремонтов</h1>
     <p className="sub">Проверенные кейсы специалистов TrakSOS. Это опыт ремонта конкретной машины, а не заводская инструкция для всех модификаций.</p>
-    <form className="compose" onSubmit={(e)=>{e.preventDefault();void load();}}>
+    <form className="compose" onSubmit={(e)=>{e.preventDefault();const next=caseSearchTerm(term);setAppliedTerm(next);void load(next);}}>
       <input className="field" aria-label="Поиск кейса" placeholder="Марка, блок или код" value={term} onChange={(e)=>setTerm(e.target.value)}/>
-      <button className="btn small" disabled={loading||submitting}>{loading?'...':'Поиск'}</button>
+      <button className="btn small" disabled={loading||submitting}>{loading?'Загрузка…':'Поиск'}</button>
     </form>
+    {caseSearchTerm(term)!==appliedTerm&&<p className="note">Нажмите «Поиск», чтобы применить новый запрос.</p>}
+    <p className="note" role="status">{loading?'Загружаем случаи ремонта…':error?'Поиск не завершён.':`Найдено в текущей выборке: ${currentItems.length}.`} Запрос: {appliedTerm||'все случаи'}.</p>
+    {!loading&&!error&&<p className="note">Показано не более 30 первых результатов. {currentItems.length>=30?'Уточните запрос: другие случаи могут не отображаться.':''}</p>}
     {error && <div className="banner warn" role="alert">{error}
-      <button type="button" className="btn ghost small" onClick={()=>void load()} disabled={loading}>
+      <button type="button" className="btn ghost small" onClick={()=>void load(appliedTerm)} disabled={loading}>
         Повторить загрузку кейсов
       </button>
     </div>}
     {notice && <p className="note" role="status">{notice}</p>}
     {currentItems.map((item)=><details key={item.id} className="card">
-      <summary><b>{item.make} {item.model}</b> · {item.code || item.ecu || 'Неисправность'} {item.production_year || ''}</summary>
+      <summary><b>{item.make} {item.model}</b> · {caseIdentityLabel(item)}</summary>
       <div className="stack">
+        {item.reviewed_at&&<span className="note">Проверено: {new Date(item.reviewed_at).toLocaleString('ru-RU')}</span>}
         <span className="label">Симптомы</span><p style={{whiteSpace:'pre-wrap'}}>{item.symptoms}</p>
         <span className="label">Что проверили</span><p style={{whiteSpace:'pre-wrap'}}>{item.checks_performed}</p>
         <span className="label">Что помогло в том случае</span><p style={{whiteSpace:'pre-wrap'}}>{item.verified_fix}</p>
@@ -86,34 +107,49 @@ export function RepairCases() {
     </details>)}
     {!loading && !error && !currentItems.length && <p className="note">Проверенных случаев по запросу пока нет.</p>}
     <div className="card">
-      <button type="button" className="btn ghost" onClick={()=>setEditor(!editor)}>
+      <button ref={editorTrigger} type="button" className="btn ghost" aria-expanded={editor} aria-controls="repair-case-editor" disabled={submitting} onClick={()=>{editorFocus.current=true;setEditor(!editor);}}>
         {editor?'Скрыть форму':'Добавить случай ремонта'}
       </button>
-      {editor && <form className="stack" onSubmit={async(e)=>{
+      {editor && <form id="repair-case-editor" className="stack" onSubmit={async(e)=>{
         e.preventDefault();
-        if(submitting)return;
+        if(submitLock.current||submitting||(uncertainSubmit&&!requestId.current))return;
+        setValidation(true);setSubmitError('');
+        if(fields.make||fields.year){(fields.make?makeField:yearField).current?.focus();return;}
         const submittedBy=identity;
-        setSubmitting(true);setError('');setNotice('');
+        const wasUncertain=uncertainSubmit;
+        if(!requestId.current&&supportsRetry.current&&typeof globalThis.crypto?.randomUUID==='function')requestId.current=globalThis.crypto.randomUUID();
+        const key=requestId.current;
+        submitLock.current=true;setSubmitting(true);setNotice('');
         try{
-          await post('/api/tech/repair-cases',{
+          const receipt=await post(key?'/api/tech/repair-cases/retryable':'/api/tech/repair-cases',{
             ...value,
             productionYear:value.productionYear?Number(value.productionYear):undefined,
+            ...(key?{requestId:key}:{}),
           });
           if(identityRef.current!==submittedBy)return;
-          setNotice('Спасибо! Кейс отправлен на техническую проверку и пока никому не показывается.');
-          setValue(empty);setEditor(false);
+          if(!caseSubmissionReceipt(receipt)||(key&&(receipt as {requestId?:string}).requestId!==key)){setUncertainSubmit(true);setSubmitError(key?'Квитанция не подтверждена. Можно повторить ту же отправку с прежним идентификатором.':'Квитанция не подтверждена. Возможно, кейс принят. Повторная отправка заблокирована; уточните результат в поддержке.');return;}
+          requestId.current=null;setUncertainSubmit(false);
+          setNotice('Получена квитанция отправки кейса №'+receipt.id+' на техническую проверку. Текущий статус публикации проверяется отдельно.');
+          setValue(empty);setValidation(false);editorFocus.current=true;setEditor(false);
         }catch(e:any){
-          if(identityRef.current===submittedBy)setError(e?.message||'Не удалось отправить кейс');
+          if(identityRef.current===submittedBy){
+            if(!wasUncertain&&e instanceof ApiError&&[400,401,403,422].includes(e.status)){requestId.current=null;setSubmitError(e.message);}
+            else {if(e instanceof ApiError&&e.status===409&&e.code==='repair_case_request_conflict')requestId.current=null;setUncertainSubmit(true);setSubmitError(requestId.current?'Ответ об отправке не подтверждён. Повторите только эту же отправку с прежним идентификатором.':'Ответ об отправке не подтверждён. Не отправляйте этот кейс повторно. Уточните результат в поддержке.');}
+          }
         }finally{
-          if(identityRef.current===submittedBy)setSubmitting(false);
+          if(identityRef.current===submittedBy){submitLock.current=false;setSubmitting(false);}
         }
       }}>
-        <b>Какой ремонт действительно помог?</b>
+        <b ref={editorHeading} tabIndex={-1}>Какой ремонт действительно помог?</b>
         <span className="note">Не прикладывай VIN, номер машины, телефон клиента и текст из чужой платной документации. Публикация только после проверки.</span>
+        {submitError&&<div role="alert" className="banner warn">{submitError}{uncertainSubmit&&<> <a href="#/support/new">Обратиться в поддержку</a>. Черновик останется до выхода из этого раздела.</>}</div>}
+        <fieldset disabled={submitting||uncertainSubmit} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
         <div className="grid2">
-          <input className="field" required maxLength={60} placeholder="Марка" aria-label="Марка" value={value.make} onChange={e=>change('make',e.target.value)} />
+          <input ref={makeField} aria-invalid={validation&&!!fields.make} aria-describedby={validation&&fields.make?'repair-make-error':undefined} className="field" required maxLength={60} placeholder="Марка" aria-label="Марка" value={value.make} onChange={e=>change('make',e.target.value)} />
+          {validation&&fields.make&&<span id="repair-make-error" className="err">{fields.make}</span>}
           <input className="field" maxLength={80} placeholder="Модель" aria-label="Модель" value={value.model} onChange={e=>change('model',e.target.value)} />
-          <input className="field" inputMode="numeric" maxLength={4} placeholder="Год" aria-label="Год" value={value.productionYear} onChange={e=>change('productionYear',e.target.value.replace(/\D/g,'').slice(0,4))} />
+          <input ref={yearField} aria-invalid={validation&&!!fields.year} aria-describedby={validation&&fields.year?'repair-year-error':undefined} className="field" inputMode="numeric" maxLength={4} placeholder="Год" aria-label="Год" value={value.productionYear} onChange={e=>change('productionYear',e.target.value.replace(/\D/g,'').slice(0,4))} />
+          {validation&&fields.year&&<span id="repair-year-error" className="err">{fields.year}</span>}
           <input className="field" maxLength={80} placeholder="Блок управления" aria-label="Блок управления" value={value.ecu} onChange={e=>change('ecu',e.target.value)} />
           <input className="field" maxLength={35} placeholder="Код ошибки" aria-label="Код ошибки" value={value.code} onChange={e=>change('code',e.target.value)} />
         </div>
@@ -121,7 +157,9 @@ export function RepairCases() {
         <textarea className="field" required minLength={15} maxLength={2000} rows={3} placeholder="Что проверяли?" aria-label="Проверки" value={value.checksPerformed} onChange={e=>change('checksPerformed',e.target.value)} />
         <textarea className="field" required minLength={15} maxLength={2000} rows={3} placeholder="Подтверждённый результат ремонта" aria-label="Результат" value={value.verifiedFix} onChange={e=>change('verifiedFix',e.target.value)} />
         <textarea className="field" maxLength={800} rows={2} placeholder="Источник: своя практика, дата, особенности (без личных данных)" aria-label="Источник" value={value.provenanceNote} onChange={e=>change('provenanceNote',e.target.value)} />
-        <button className="btn" disabled={submitting}>{submitting?'Отправляем…':'Отправить на проверку'}</button>
+        <button className="btn" disabled={submitting||uncertainSubmit}>{submitting?'Отправляем…':'Отправить на проверку'}</button>
+        </fieldset>
+        {uncertainSubmit&&requestId.current&&<button type="submit" className="btn ghost" disabled={submitting}>Повторить ту же отправку</button>}
       </form>}
     </div>
   </main>;
@@ -141,6 +179,8 @@ export function TechnicalCasesReview() {
   const [notice,setNotice]=useState('');
   const [loading,setLoading]=useState(false);
   const [reviewingId,setReviewingId]=useState<string|null>(null);
+  const [uncertainId,setUncertainId]=useState<string|null>(null);
+  const reviewLock=useRef(false);
   const currentItems=admin&&visibleIdentity===identity?items:[];
 
   const load=async()=>{
@@ -153,6 +193,7 @@ export function TechnicalCasesReview() {
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
       if(!Array.isArray(response?.items))throw new Error('Некорректный ответ очереди проверки');
       setItems(response.items);
+      return response.items;
     }catch(e:any){
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
       setItems([]);
@@ -166,31 +207,39 @@ export function TechnicalCasesReview() {
     // Invalidate old requests immediately when the signed-in user changes.
     requestSerial.current++;
     setVisibleIdentity(identity);setItems([]);setNotes({});
-    setError('');setNotice('');setReviewingId(null);
+    setError('');setNotice('');setReviewingId(null);setUncertainId(null);reviewLock.current=false;
     if(admin)void load();
     else setLoading(false);
   },[identity]); // eslint-disable-line
 
   const review=async(id:string,approve:boolean)=>{
-    if(!admin||reviewingId||loading)return;
+    if(!admin||reviewLock.current||reviewingId||uncertainId||loading||currentItems.find(x=>x.id===id)?.author_id===me?.id)return;
     const note=(notes[id]??'').trim();
     if(approve&&note.length<10){
       setError('Для одобрения необходимо основание проверки не менее 10 символов.');
       return;
     }
+    if(!approve&&!window.confirm('Отклонить технический кейс №'+id+'? '+(note?'Основание: '+note:'Основание не указано.')))return;
     const requestedBy=identity;
-    setReviewingId(id);setError('');setNotice('');
+    reviewLock.current=true;setReviewingId(id);setError('');setNotice('');
     try{
-      await post('/api/admin/tech/repair-cases/'+id+'/review',{approve,note});
+      const receipt=await post('/api/admin/tech/repair-cases/'+id+'/review',{approve,note});
       if(identityRef.current!==requestedBy)return;
+      if(!caseReviewReceipt(receipt,id,approve))throw new Error('Решение в ответе не совпадает с запросом');
       setItems(old=>old.filter(item=>item.id!==id));
       setNotes(old=>{const next={...old};delete next[id];return next;});
       setNotice(approve?'Кейс одобрен после проверки.':'Кейс отклонён.');
       await load();
     }catch(e:any){
-      if(identityRef.current===requestedBy)setError(e?.message||'Ошибка проверки кейса');
+      if(identityRef.current===requestedBy){
+        setUncertainId(id);setNotice('Решение по кейсу №'+id+' не подтверждено. Проверяем очередь; повторная запись заблокирована.');
+        const fresh=await load();
+        if(identityRef.current!==requestedBy)return;
+        if(fresh?.some(x=>x.id===id)){setUncertainId(null);setNotice('Кейс №'+id+' по свежей очереди ещё ожидает проверки. Проверьте данные перед новым решением.');}
+        else setNotice('Исход решения по кейсу №'+id+' неизвестен. Отсутствие в очереди не доказывает одобрение или отклонение.');
+      }
     }finally{
-      if(identityRef.current===requestedBy)setReviewingId(null);
+      if(identityRef.current===requestedBy){reviewLock.current=false;setReviewingId(null);}
     }
   };
   if(!admin)return <main><Back to="tech/codes"/><h1>Модерация технических кейсов</h1>
@@ -204,21 +253,25 @@ export function TechnicalCasesReview() {
         onClick={()=>void load()}>Повторить загрузку очереди</button>
     </div>}
     {notice&&<p role="status" className="note">{notice}</p>}
+    {uncertainId&&<button className="btn ghost small" disabled={loading||!!reviewingId} onClick={async()=>{const id=uncertainId;const requestedBy=identity;const fresh=await load();if(identityRef.current!==requestedBy)return;if(fresh?.some(x=>x.id===id)){setUncertainId(null);setNotice('Кейс №'+id+' ещё ожидает проверки.');}else setNotice('Исход решения по кейсу №'+id+' не подтверждён. Проверьте через администратора.');}}>Сверить очередь повторно</button>}
     {loading&&<div className="empty" role="status">Обновляем очередь технических кейсов…</div>}
     {!currentItems.length&&!loading&&!error&&<div className="empty">Кейсов на проверке нет</div>}
     {currentItems.map((item)=><section key={item.id} className="card stack">
-      <h3>{item.make} {item.model} · {item.code || item.ecu}</h3>
+      <h3>{item.make} {item.model} · {caseIdentityLabel(item)}</h3>
+      <span className="note">Кейс №{item.id}{item.created_at?' · поступил '+new Date(item.created_at).toLocaleString('ru-RU'):''}</span>
+      {item.author_id===me?.id&&<p className="note">Ваш кейс. Нужен другой администратор.</p>}
       <span className="label">Симптомы</span><p style={{whiteSpace:'pre-wrap'}}>{item.symptoms}</p>
       <span className="label">Проверки</span><p style={{whiteSpace:'pre-wrap'}}>{item.checks_performed}</p>
       <span className="label">Исправление</span><p style={{whiteSpace:'pre-wrap'}}>{item.verified_fix}</p>
       <span className="note">{item.provenance_note}</span>
       <textarea className="field" placeholder="Основание решения (обязательно для одобрения)" aria-label={'Основание проверки '+item.id}
-        maxLength={1000} disabled={!!reviewingId}
+        maxLength={1000} disabled={!!reviewingId||!!uncertainId||item.author_id===me?.id}
         value={notes[item.id]??''} onChange={(e)=>setNotes(x=>({...x,[item.id]:e.target.value}))}/>
+      <span className="note">Для одобрения — не менее 10 символов. Для отклонения укажите причину, если она известна.</span>
       <div className="row">
-        <button className="btn" disabled={loading||!!reviewingId||(notes[item.id]??'').trim().length<10}
+        <button className="btn" disabled={loading||!!reviewingId||!!uncertainId||item.author_id===me?.id||(notes[item.id]??'').trim().length<10}
           onClick={()=>void review(item.id,true)}>{reviewingId===item.id?'Проверяем…':'Одобрить'}</button>
-        <button className="btn ghost" disabled={loading||!!reviewingId}
+        <button className="btn ghost" disabled={loading||!!reviewingId||!!uncertainId||item.author_id===me?.id}
           onClick={()=>void review(item.id,false)}>Отклонить</button>
       </div>
     </section>)}

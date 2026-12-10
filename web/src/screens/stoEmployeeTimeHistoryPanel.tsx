@@ -1,5 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
+import {stoReadFailure} from './stoEmployeeTimePresentation20261209.ts';
 import {formatStoClosedTime,isStoTimeViewFresh,stoTimeQuery,STO_TIME_VIEW_MAX_AGE_MS,type StoTimeScope} from './stoEmployeeTimeView.ts';
 import {currentStoTimeHistory,decodeStoTimeHistory,formatStoHistoryUtc,type StoTimeHistorySnapshot,type StoTimeHistoryEntry} from './stoEmployeeTimeHistoryView.ts';
 import type {StoTimeSnapshot} from './stoEmployeeTimeCommand.ts';
@@ -29,7 +30,7 @@ function Intervals({items}:{items:StoTimeHistoryEntry['before']}){
 }
 export function StoEmployeeTimeHistoryPanel(p:Props){
   const [history,setHistory]=useState<StoTimeHistorySnapshot|null>(null);
-  const [status,setStatus]=useState<'idle'|'loading'|'unavailable'>('idle');
+  const [status,setStatus]=useState<'idle'|'loading'|'unavailable'|'denied'>('idle');
   const latest=useRef(p),generation=useRef(0),mounted=useRef(false),loading=useRef(false);
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   function clear(){
@@ -70,7 +71,7 @@ export function StoEmployeeTimeHistoryPanel(p:Props){
       setHistory({value,receivedAt});setStatus('idle');
       timer.current=setTimeout(clear,Math.max(0,Math.min(STO_TIME_VIEW_MAX_AGE_MS,
         summary.receivedAt+STO_TIME_VIEW_MAX_AGE_MS-receivedAt)));
-    }catch{if(current())setStatus('unavailable');}
+    }catch(error){if(current())setStatus(stoReadFailure(error)==='denied'?'denied':'unavailable');}
     finally{if(generation.current===request){loading.current=false;if(!current())clear();}}
   }
   if(!allowed(p)||!p.snapshot||!isStoTimeViewFresh(p.snapshot.receivedAt,performance.now()))return null;
@@ -78,9 +79,10 @@ export function StoEmployeeTimeHistoryPanel(p:Props){
   return <section className="stack" aria-label="Журнал корректировок рабочего времени">
     <b>Журнал корректировок</b>
     <button className="btn ghost small" type="button" disabled={status==='loading'} onClick={load}>
-      {status==='loading'?'Загрузка…':value?'Обновить журнал':'Показать журнал'}
+      {status==='loading'?'Загрузка…':value?'Обновить журнал':status==='unavailable'?'Повторить загрузку журнала':'Показать журнал'}
     </button>
-    {status==='unavailable'&&<span role="alert" className="note">Журнал недоступен. Обновите состояние заявки и повторите запрос.</span>}
+    {status==='unavailable'&&<span role="alert" className="note">Не удалось прочитать журнал. Повторите загрузку при актуальном снимке.</span>}
+    {status==='denied'&&<span role="alert" className="note">Доступ к журналу не подтверждён. Данные скрыты.</span>}
     {value&&<>
       <span className="note">Все даты и время в UTC. Записей: {value.corrections}</span>
       {value.entries.length===0?<span>Корректировок нет.</span>:value.entries.map((entry,i)=>

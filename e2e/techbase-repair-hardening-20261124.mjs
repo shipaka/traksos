@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 
 const stubs={
   '../api.ts':`
+    export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
     export function get(path){
       const m=window.__techMock;
       m.calls.push({method:'GET',path});
@@ -14,7 +15,7 @@ const stubs={
     export function post(path,body){
       const m=window.__techMock;
       m.calls.push({method:'POST',path,body});
-      return new Promise((resolve,reject)=>m.pending.push({method:'POST',path,body,resolve,reject}));
+      return new Promise((resolve,reject)=>m.pending.push({method:'POST',path,body,resolve,reject,rejectApi:(status,code,message)=>reject(new ApiError(status,code,message))}));
     }
   `,
   '../ui.tsx':`
@@ -103,7 +104,8 @@ try{
     await page.evaluate(({method,path,index,kind,value})=>{
       const x=window.__techMock.pending.filter(p=>p.method===method&&p.path===path)[index];
       if(!x)throw Error('Missing synthetic request '+method+' '+path+' #'+index);
-      x[kind](kind==='reject'?new Error(value):value);
+      if(kind==='rejectApi')x.rejectApi(value.status,value.code,value.message);
+      else x[kind](kind==='reject'?new Error(value):value);
     },{method,path,index,kind,value});
   };
   const catalog='/api/techbase?audience=driver';
@@ -227,14 +229,28 @@ try{
   await page.getByRole('textbox',{name:'Результат'}).fill('Тестовая замена детали устранила синтетическую ошибку');
   await page.getByRole('button',{name:'Отправить на проверку'}).click();
   await pending('POST','/api/tech/repair-cases',1);
-  await settle('POST','/api/tech/repair-cases',0,'reject','offline POST');
-  await page.getByRole('button',{name:'Повторить загрузку кейсов'}).waitFor();
+  await settle('POST','/api/tech/repair-cases',0,'rejectApi',{status:422,code:'invalid_case',message:'Уточните описание ремонта'});
+  await page.getByRole('alert').getByText('Уточните описание ремонта').waitFor();
   ensure((await page.getByRole('textbox',{name:'Симптомы'}).inputValue()).includes('Синтетические'),
     'Failed submission erased technical draft');
   await page.getByRole('button',{name:'Отправить на проверку'}).click();
   await pending('POST','/api/tech/repair-cases',2);
-  await settle('POST','/api/tech/repair-cases',1,'resolve',{id:'new-case',reviewState:'pending',published:false});
-  await page.getByText(/Кейс отправлен на техническую проверку/).waitFor();
+  await settle('POST','/api/tech/repair-cases',1,'resolve',{id:'12345',reviewState:'pending',published:false});
+  await page.getByText(/Получена квитанция отправки кейса №12345 на техническую проверку\. Текущий статус публикации проверяется отдельно\./).waitFor();
+  // An uncertain transport failure is NOT a definitive rejection. Keep the
+  // draft and forbid a second write rather than creating duplicate cases.
+  await page.getByRole('button',{name:'Добавить случай ремонта'}).click();
+  await page.getByRole('textbox',{name:'Марка',exact:true}).fill('DAF');
+  await page.getByRole('textbox',{name:'Симптомы'}).fill('Синтетические симптомы для неизвестного исхода');
+  await page.getByRole('textbox',{name:'Проверки'}).fill('Проведена проверка синтетического электроблока');
+  await page.getByRole('textbox',{name:'Результат'}).fill('Тестовая замена детали устранила синтетическую ошибку');
+  await page.getByRole('button',{name:'Отправить на проверку'}).click();
+  await pending('POST','/api/tech/repair-cases',3);
+  await settle('POST','/api/tech/repair-cases',2,'reject','offline POST');
+  await page.getByText(/Ответ об отправке не подтверждён/).waitFor();
+  ensure(await page.getByRole('button',{name:'Отправить на проверку'}).isDisabled(),'Unknown outcome allowed duplicate POST');
+  ensure((await page.getByRole('textbox',{name:'Симптомы'}).inputValue()).includes('неизвестного исхода'),'Unknown outcome erased draft');
+  ensure(await page.evaluate(()=>window.__techMock.calls.filter(p=>p.method==='POST'&&p.path==='/api/tech/repair-cases').length)===3,'Unexpected case replay');
 
   // The moderation queue belongs to ADMIN, not the current specialist.
   await page.evaluate(()=>{

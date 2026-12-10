@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 444" role="img" aria-labelledby="title desc">
+<title id="title">AGS GE1 · четыре разных источника скорости</title>
+<desc id="desc">B3 показывает обороты промежуточного вала. B113 показывает обороты выхода коробки. B113.1 дополнительный датчик на полноприводном исполнении из учебного пособия GE1; комплектацию сверить. Скорость автомобиля — отдельное значение в отчёте. Не схема проводки или расположения.</desc>
+<rect width="640" height="444" rx="22" fill="#121e2f"/>
+<g fill="#f3f6fa" font-family="system-ui,sans-serif">
+<text x="30" y="46" font-size="26" font-weight="700">Atego AGS · не путать скорости</text>
+<text x="30" y="75" font-size="18" fill="#bed1e6">Учебный GE1 · не монтажная схема</text>
+<rect x="30" y="96" width="580" height="65" rx="13" fill="#21364c"/>
+<text x="49" y="136" font-size="22" fill="#8addff">B3</text><text x="177" y="136" font-size="21">Промежуточный вал</text>
+<rect x="30" y="170" width="580" height="65" rx="13" fill="#21364c"/>
+<text x="49" y="210" font-size="22" fill="#8addff">B113</text><text x="177" y="210" font-size="21">Выходной вал КПП</text>
+<rect x="30" y="244" width="580" height="78" rx="13" fill="#21364c"/>
+<text x="49" y="282" font-size="22" fill="#f9d296">B113.1</text><text x="177" y="282" font-size="21">Дополнительный датчик</text>
+<text x="177" y="307" font-size="17" fill="#bed1e6">Полноприводный пример; сверить исполнение</text>
+<rect x="30" y="331" width="580" height="65" rx="13" fill="#21364c"/>
+<text x="49" y="371" font-size="20">Скорость автомобиля · отдельный сигнал</text>
+<text x="30" y="424" font-size="16" fill="#bed1e6">Одинаковое слово «скорость» не означает один датчик.</text>
+</g></svg>
