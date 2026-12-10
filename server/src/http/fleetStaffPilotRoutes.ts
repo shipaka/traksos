@@ -231,7 +231,7 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
   });
   r.get(p+'/accounting/invoices',true,async(c:AuthedCtx)=>{
     const org=c.params.org;await requirePilotOrg(org);
-    return readFleetAccountantCabinet(db,c.user.id,org,50,c.query.get('after'));
+    return readFleetAccountantCabinet(db,c.user.id,org,50,c.query.get('after'),{number:c.query.get('number')??'',document:c.query.get('document')??'',bank:c.query.get('bank')??''});
   });
   return true;
 }
