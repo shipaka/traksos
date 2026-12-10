@@ -5,6 +5,7 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright';
 
 const apiStub=`
+  export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
   function request(method,path,body){
     const m=window.__financeMock;
     m.calls.push({method,path,body});
