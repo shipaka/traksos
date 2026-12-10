@@ -14,11 +14,10 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const current=scope??localScope;
   const {kind,make,model,year}=current;
   const [extra,setExtra]=useState({key:'',generation:'',variant:''});
-  const [yearReview,setYearReview]=useState<{key:string;generation:string;variant:string}|null>(null);
   const resultHeading=useRef<HTMLHeadingElement>(null),groupFocus=useRef<HTMLSelectElement>(null),pendingFocus=useRef<'group'|'result'|null>(null);
   const contextKey=JSON.stringify([kind,make,model,year]);
   const generation=extra.key===contextKey?extra.generation:'',variant=extra.key===contextKey?extra.variant:'';
-  const update=(next:TechScope)=>{if(next.kind!==kind||next.make!==make||next.model!==model)setYearReview(null);else if(next.year!==year&&(generation||variant||yearReview)){setYearReview({key:JSON.stringify([next.kind,next.make,next.model,next.year]),generation:generation||yearReview?.generation||'',variant:variant||yearReview?.variant||''});setExtra({key:'',generation:'',variant:''});}if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
+  const update=(next:TechScope)=>{if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
   const options=optionsFor?.(kind,make)??{makes:[],models:[]};
   const exactCode=codeMode==='spn'?exactSpnFmi(spn,fmi):code.trim();
   const [filterVehicle,setFilterVehicle]=useState(!!initialMake);
@@ -52,7 +51,6 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     return p.toString();
   }
   const dirty=!!search&&search.query!==queryParams();
-  const needsYearReview=yearReview?.key===contextKey;
   const groupData=groupSnapshot&&groupSnapshot.query===search?.query&&!dirty?groupSnapshot:null;
   useEffect(()=>{if(data&&!dirty&&pendingFocus.current){const target=pendingFocus.current;pendingFocus.current=null;if(document.activeElement===document.body)(target==='group'?groupFocus.current??resultHeading.current:resultHeading.current)?.focus();}},[data,dirty]);
   // Keep the full published record and revision intact. Only label the
@@ -73,7 +71,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function selectGroup(group:string){pendingFocus.current='group';setData(null);setLoading(true);setSearch(old=>old?{...old,group,page:1}:null);}
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
   const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
-  const valid=!hint&&(!filterVehicle||!needsYearReview)&&(codeMode!=='spn'||!!exactCode);
+  const valid=!hint&&(codeMode!=='spn'||!!exactCode);
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
     <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>
@@ -88,7 +86,6 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <label className="stack"><b>Год выпуска</b><input className="field" inputMode="numeric" maxLength={4} value={year} aria-invalid={!validYear} onChange={e=>update({...current,year:e.target.value})}/></label>
         <label className="stack"><b>Поколение (если известно)</b><input className="field" maxLength={120} value={generation} onChange={e=>setExtra({key:contextKey,generation:e.target.value,variant})}/></label>
         <label className="stack"><b>Вариант ЭБУ (если известен)</b><input className="field" maxLength={120} value={variant} onChange={e=>setExtra({key:contextKey,generation,variant:e.target.value})}/></label>
-        {needsYearReview&&<div className="banner warn" role="status">Год изменился. Проверьте прежние уточнения: {yearReview?.generation||'—'} / {yearReview?.variant||'—'}.<div className="row"><button type="button" className="btn ghost small" onClick={()=>{if(yearReview)setExtra({key:contextKey,generation:yearReview.generation,variant:yearReview.variant});setYearReview(null);}}>Использовать после сверки</button><button type="button" className="btn ghost small" onClick={()=>setYearReview(null)}>Очистить уточнения</button></div></div>}
         <p className="note">При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}

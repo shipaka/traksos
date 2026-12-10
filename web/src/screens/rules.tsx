@@ -52,7 +52,7 @@ export function Rules() {
               <button className="between" style={{ background: 'none', border: 0, color: 'inherit', padding: 0, textAlign: 'left', font: 'inherit' }} aria-expanded={open === h} onClick={() => setOpen(open === h ? null : h)}>
                 <b>{h}</b><span aria-hidden="true">{open === h ? '−' : '+'}</span>
               </button>
-              {open === h && <span className="note" style={{ color: 'var(--fg)', lineHeight: 1.5 }}>{t}{h==='Персональные данные'&&<> {!me&&'Для управления своими данными необходимо войти.'} <a href="#/offer/privacy">Политика обработки персональных данных</a></>}</span>}
+              {open === h && <span className="note" style={{ color: 'var(--fg)', lineHeight: 1.5 }}>{t}</span>}
             </div>
           ))}
         </div>

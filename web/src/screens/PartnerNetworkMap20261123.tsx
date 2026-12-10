@@ -288,8 +288,6 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     setPartnerListOpen(false);
     setSelected(null);
     setExpandedCluster(null);
-    const next=clamp(view.zoom+delta,MIN_ZOOM,MAX_ZOOM);
-    if(next===MIN_ZOOM||next===MAX_ZOOM)surface.current?.focus();
     setView(v=>({...v,zoom:clamp(v.zoom+delta,MIN_ZOOM,MAX_ZOOM)}));
   }
   return <div className="tr-network-backdrop" role="presentation"
@@ -302,7 +300,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         <button type="button" className="tr-network-close" ref={closeRef} onClick={onClose}
           aria-label="Закрыть карту">✕ <span>Закрыть</span></button>
       </header>
-      <div className="tr-network-viewport" ref={surface} aria-label={`Интерактивная карта подтверждённых партнёров${view.zoom===MIN_ZOOM?' · минимальный масштаб':view.zoom===MAX_ZOOM?' · максимальный масштаб':''}`}
+      <div className="tr-network-viewport" ref={surface} aria-label="Интерактивная карта подтверждённых партнёров"
         onPointerDown={event=>{
           // Capturing a pointer for panning must never steal a click from
           // the verified partner's login link, zoom buttons or detail panels.

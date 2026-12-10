@@ -18,13 +18,12 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const garageMoreLock=useRef(false);
   const [garageBusy,setGarageBusy]=useState(true),[garageError,setGarageError]=useState(''),[garageConfirmed,setGarageConfirmed]=useState(false);
   const [historyBusy,setHistoryBusy]=useState(false),[historyError,setHistoryError]=useState(''),[historyLoaded,setHistoryLoaded]=useState(false),[failedCursor,setFailedCursor]=useState<Cursor|null>(null);
-  const historyHeading=useRef<HTMLHeadingElement>(null);
   const [uncertainDelete,setUncertainDelete]=useState<string|null>(null);
   const filterRef=useRef(vehicleId),historySeq=useRef(0),garageSeq=useRef(0),subSeq=useRef(0),alive=useRef(true),mutation=useRef(false);
   filterRef.current=vehicleId;
   const scope=miniFilterState(vehicleId,vehicles,trailers,garageConfirmed);
   const allowed=scope==='all'||scope==='confirmed';
-  async function run(fn:()=>Promise<void>){if(mutation.current)return;mutation.current=true;setBusy(true);setMsg('');try{await fn();}catch(error){if(error instanceof ApiError&&[400,401,403,422].includes(error.status)){setMsg('Операция отклонена. Проверьте подписку и доступ; запрос не повторён.');}else setMsg('Не удалось подтвердить результат операции.');}finally{mutation.current=false;if(alive.current)setBusy(false);}}
+  async function run(fn:()=>Promise<void>){if(mutation.current)return;mutation.current=true;setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось подтвердить результат операции.');}finally{mutation.current=false;if(alive.current)setBusy(false);}}
   async function refreshSub(){const n=++subSeq.current;setSubBusy(true);setSubError('');setSubLoaded(false);try{
     const value=await api<Sub>('GET','/api/me/mini-subscription');
     if(alive.current&&n===subSeq.current){setSub(value);setSubLoaded(true);}
@@ -59,9 +58,9 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const historyStatus=miniHistoryStatus(historyBusy,historyError,historyLoaded,rows.length);
   async function removeReport(id:string){
     if(uncertainDelete||!confirm('Удалить этот отчёт из личного кабинета? Переданная сводка также будет отозвана.'))return;
-    await run(async()=>{let deleted=false;try{await api('DELETE','/api/me/mini-reports/'+id);deleted=true;setRows(old=>old.filter(r=>r.id!==id));setMsg('Отчёт удалён.');requestAnimationFrame(()=>historyHeading.current?.focus());}
-      catch(error){if(error instanceof ApiError&&[400,401,403,422].includes(error.status)){setMsg('Удаление отклонено. Проверьте доступ к отчёту; повтор не отправлен.');return;}setUncertainDelete(id);setMsg('Результат удаления не подтверждён. Перечитываем историю; повтор не отправляется автоматически.');}
-      try{await load();}catch{setMsg(deleted?'Удаление подтверждено сервером, но историю не удалось обновить. Повторите только чтение.':'Не удалось сверить историю. Повторите только чтение.');}
+    await run(async()=>{try{await api('DELETE','/api/me/mini-reports/'+id);}
+      catch{setUncertainDelete(id);setMsg('Результат удаления не подтверждён. Перечитываем историю; повтор не отправляется автоматически.');}
+      try{await load();}catch{setMsg('Не удалось сверить историю. Повторите только чтение.');}
     });
   }
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
@@ -71,7 +70,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
         const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});
       });}}> {sub.hasKey?'Перевыпустить ключ':'Получить ключ'}</button>}</>:<p>Подписка ещё не оформлена. Обратитесь в TrakSOS.</p>)}
       {token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
-    <h2 ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
+    <h2>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {garageError&&<div role="alert">{garageError} <button onClick={()=>void refreshGarage()}>Повторить загрузку гаража</button></div>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}
@@ -96,7 +95,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     {allowed&&historyStatus==='empty'&&<p>Пока нет синхронизированных записей.</p>}
     {allowed&&next&&!historyError&&<button disabled={busy||historyBusy} onClick={()=>void load(next).catch(()=>{})}>Показать ещё</button>}
     {allowed&&<ReceivedMiniReports key={vehicleId} vehicleId={vehicleId}/>}
-    {msg&&<p role="status">{msg}</p>}
+    {msg&&<p>{msg}</p>}
   </main>;
 }
 export function MiniSubscriptionAdmin({id}:{id:string}){

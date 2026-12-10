@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api.ts';
 
 /** Read-only public pages; legal documents are served from the active server version. */
@@ -38,8 +38,6 @@ export function GuestOffers() {
       <div className="guest-info-grid">
         <a href="#/offer/client"><b>Оферта для клиентов</b><small>Пользование сервисом</small></a>
         <a href="#/offer/performer"><b>Условия для партнёров</b><small>Работа через TrakSOS</small></a>
-        <a href="#/offer/insurer"><b>Договор страхового партнёра</b><small>Условия страхового партнёра</small></a>
-        <a href="#/offer/inspection"><b>Договор оператора техосмотра</b><small>Условия оператора техосмотра</small></a>
         <a href="#/offer/privacy"><b>Обработка персональных данных</b><small>Политика конфиденциальности</small></a>
         <a href="#/rules"><b>Правила площадки</b><small>Порядок работы сервиса</small></a>
       </div>
@@ -54,7 +52,6 @@ export function GuestOffers() {
 export function GuestAuthSupport() {
   const [open,setOpen]=useState(false);
   const [attempt,setAttempt]=useState(0);
-  const retryFocus=useRef(false),contacts=useRef<HTMLDivElement>(null);
   const [result,setResult]=useState<{status:'loading'|'ready'|'error';phone?:string;email?:string}>({status:'loading'});
   useEffect(()=>{
     if(!open)return;
@@ -69,20 +66,19 @@ export function GuestAuthSupport() {
       }).catch(()=>{if(!controller.signal.aborted)setResult({status:'error'});});
     return ()=>controller.abort();
   },[open,attempt]);
-  useEffect(()=>{if(!open){retryFocus.current=false;return;}if(retryFocus.current&&result.status!=='loading'){retryFocus.current=false;(contacts.current?.querySelector<HTMLElement>('a[href],button')??contacts.current)?.focus();}},[open,result.status]);
   const dial=result.phone?.replace(/[\s()-]/g,'');
   const validPhone=!!dial&&/^\+?[0-9]{5,15}$/.test(dial);
   const validEmail=!!result.email&&/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(result.email);
   return <details className="guest-auth-support" open={open}
     onToggle={event=>setOpen(event.currentTarget.open)}>
     <summary className="note">Не удаётся войти?</summary>
-    <div ref={contacts} tabIndex={-1} className="stack note" style={{overflowWrap:'anywhere',marginTop:8}}>
+    <div className="stack note" style={{overflowWrap:'anywhere',marginTop:8}}>
       <span>Для обращений по заявкам нужен вход в личный кабинет. Если забыли пароль, воспользуйтесь восстановлением по SMS.</span>
       <span>Если восстановить доступ не получается, используйте опубликованные контакты площадки. Не сообщайте пароль или SMS-код.</span>
       {result.status==='loading'?<span role="status">Загружаем контакты…</span>:
         result.status==='error'?<>
           <span role="status">Не удалось загрузить контакты.</span>
-          <button type="button" className="btn ghost" onClick={()=>{retryFocus.current=true;setResult({status:'loading'});setAttempt(n=>n+1);}}>Повторить загрузку контактов</button>
+          <button type="button" className="btn ghost" onClick={()=>setAttempt(n=>n+1)}>Повторить загрузку контактов</button>
         </>:<>
           {result.phone&&<span>Телефон: {validPhone?<a href={'tel:'+dial}>{result.phone}</a>:result.phone}</span>}
           {result.email&&<span>Почта: {validEmail?<a href={'mailto:'+result.email}>{result.email}</a>:result.email}</span>}
