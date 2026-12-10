@@ -90,6 +90,21 @@ try{
       await page.getByRole('button',{name:'Сохранить',exact:true}).click();
       await page.getByText('Распорядок сохранён').waitFor();
       await page.screenshot({path:OUT+'/schedule-accordion-'+label+'.png'});
+      // A labelled destination is not generic history.back(). Rejecting
+      // departure keeps the draft; accepting opens the performer profile.
+      await page.goto(BASE+'/#/work');
+      await page.goto(BASE+'/#/work/me/schedule');
+      await page.getByRole('heading',{name:'Распорядок',exact:true}).waitFor();
+      await page.locator('.performer-schedule-enabled').first().click();
+      const profileLink=page.locator('main').getByRole('link',{name:'← Профиль',exact:true});
+      const reject=page.waitForEvent('dialog').then(async d=>{assert.equal(d.type(),'confirm');await d.dismiss();});
+      await Promise.all([reject,profileLink.click()]);
+      assert.equal(new URL(page.url()).hash,'#/work/me/schedule');
+      await page.getByText('График изменён, но ещё не сохранён.',{exact:false}).waitFor();
+      const accept=page.waitForEvent('dialog').then(d=>d.accept());
+      await Promise.all([accept,profileLink.click()]);
+      await page.waitForURL(u=>u.hash==='#/work/me');
+
       if(width<900){
         await page.goto(BASE+'/#/menu');
         const menu=page.locator('.tr-mobile-menu-page');

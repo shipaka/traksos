@@ -1,9 +1,10 @@
+import {MyWarrantyClaims} from './warrantyClaims.tsx';
 import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type OrderGps} from './orderLocationInput.ts';
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
@@ -26,6 +27,7 @@ import {decodeCollaborators,previousCallService,confirmedCollaborator,type Colla
 import { ClientCalendar } from './clientCalendar.tsx';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 import { readTrakbotConsultation, clearTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
+import {checkedOrderPricing,vehicleDraft,vehicleDelta,vehicleConflicts} from './fleetGarageQa20261210.ts';
 
 // Главная: «Что случилось?» и услуги — как в демо --------------------------
 
@@ -33,7 +35,7 @@ import { readTrakbotConsultation, clearTrakbotConsultation } from '../trakbotCon
 export function usePrices() {
   const pricing = useLoad(() => get('/api/pricing'), []);
   const p = pricing.data;
-  const fill = (t: string) => !p ? t.replace(/\{\w+\}/g, '…') : t
+  const fill = (t: string) => !p?.tiers?.eco || !p?.tiers?.pro ? t.replace(/\{\w+\}/g, '…') : t
     .replace('{consult}', rub(p.consult?.price ?? 70_000))
     .replace('{eco}', rub(p.tiers.eco.callOut)).replace('{pro}', rub(p.tiers.pro.callOut))
     .replace('{tow}', rub(p.towBase ?? 3_000_000));
@@ -65,8 +67,32 @@ function ClientHomeForAccount() {
   const restrictionCopy=fleetRules.error?'Не удалось проверить права — повторите запрос'
     :fleetRules.loading?'Проверяем разрешения автопарка…'
       :'Ограниченный доступ · разрешает владелец';
-  const active = usePrivateRead<any[]>(()=>get('/api/orders'),
-    'home-orders:'+(me?.id??'guest'),e=>e.type==='order');
+  // Preserve only a navigation ID, never a private order snapshot or stale actions.
+  const lastOrder=useRef<{id:string;epoch:number}|null>(null);
+  const orderReadSerial=useRef(0);
+  const [unconfirmedOrder,setUnconfirmedOrder]=useState<{id:string;epoch:number}|null>(null);
+  const active = usePrivateRead<any[]>(async()=>{
+    const serial=++orderReadSerial.current,epoch=getSessionEpoch();
+    setUnconfirmedOrder(null);
+    try{
+      const data=await get<any[]>('/api/orders');
+      if(!Array.isArray(data))throw new Error('Некорректный ответ списка заявок');
+      if(serial===orderReadSerial.current&&epoch===getSessionEpoch()){
+        const current=data.find(o=>['accepted','en_route','arrived','working','awaiting_confirmation'].includes(o.status))
+          ??data.find(o=>o.status==='searching');
+        lastOrder.current=typeof current?.id==='string'&&current.id?{id:current.id,epoch}:null;
+      }
+      return data;
+    }catch(error){
+      if(serial===orderReadSerial.current&&epoch===getSessionEpoch()){
+        if(error instanceof ApiError&&error.status>=500&&error.status<600&&lastOrder.current?.epoch===epoch)
+          setUnconfirmedOrder(lastOrder.current);
+        else lastOrder.current=null;
+      }
+      throw error;
+    }
+  },'home-orders:'+(me?.id??'guest'),e=>e.type==='order');
+  const staleOrder=active.error&&unconfirmedOrder?.epoch===getSessionEpoch()?unconfirmedOrder:null;
   const services = usePrivateRead<any[]>(()=>get('/api/vehicle-service-requests'),
     'home-services:'+(me?.id??'guest'),
     e=>e.type==='vehicle_service'||e.type==='connection_restored');
@@ -87,6 +113,11 @@ function ClientHomeForAccount() {
       <b>Не удалось проверить активные страховые обращения</b>
       <button type="button" className="btn ghost small"
         onClick={()=>{void services.reload();}}>Повторить загрузку обращений</button>
+    </section>}
+    {staleOrder&&<section className="card stack" role="status">
+      <b>Последняя известная активная заявка</b>
+      <p>Статус не подтверждён: сервер временно недоступен. Карточка проверит актуальные данные и доступ заново.</p>
+      <a className="btn ghost" href={'#/order/'+encodeURIComponent(staleOrder.id)}>Открыть последнюю заявку</a>
     </section>}
     <AndroidClientWorkspace orders={live} loading={!active.data && !active.error} error={active.error}
       retry={active.reload} me={me} insuranceInProgress={insuranceInProgress}
@@ -552,7 +583,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
   const { me } = useMe();
   const { busy, run } = useAction();
   const scope=formScope;
-  const pricing=usePrivateRead<any>(()=>get('/api/pricing'),'order-price:'+scope);
+  const pricing=usePrivateRead<any>(()=>get('/api/pricing').then(checkedOrderPricing),'order-price:'+scope);
   const vehicles=usePrivateRead<any[]>(()=>get('/api/vehicles'),'order-vehicles:'+scope);
   const trailers=usePrivateRead<{items:{id:string,brand:string,model:string,plate:string,archived_at:string|null,truck_id:string|null}[]}>(()=>get('/api/me/mini-trailers'),'order-trailers:'+scope);
   const pastPerformers=usePrivateRead<CollaborationRow[]>(()=>preferredPerformerId
@@ -709,7 +740,7 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
 
   async function submit() {
     if(preferredPerformerId&&!selectedPerformer)return;
-    if (!methods?.[method] || plannedTime || geoState==='wait'||geoState==='confirm'||(roadside&&!validRoadKm(roadKm))) return;
+    if (!pricing.data || !methods?.[method] || plannedTime || geoState==='wait'||geoState==='confirm'||(roadside&&!validRoadKm(roadKm))) return;
     const r = await run(() => postOrder( {
       service, isSos, problem: sos?.id, description: description || undefined, address: address || undefined,
       lat: geo?.lat, lng: geo?.lng, regionId: regionId || undefined, zoneId: zoneId || 'phone',
@@ -1202,6 +1233,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
         </button>
       </section>}
       {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
+      {as === 'client' && ctab === 'hist' && <MyWarrantyClaims/>}
       {as === 'client' && ctab === 'hist' && <TaskArchive orders={list.data?.filter((o: any) => !live(o))??null} orderError={list.error} retryOrders={()=>void list.reload()} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :
       as === 'client' && ctab === 'hist' ? null : !list.data ? <Loading error={list.error} /> : !shown!.length ?
@@ -1389,6 +1421,16 @@ function GarageForAccount({focusVehicleId,userId}:{
   const focusTrailerId=focusVehicleId?.startsWith('trailer-')?focusVehicleId.slice(8):undefined;
   const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusTrailerId?null:focusVehicleId ?? null);
   const focusedTruck=useRef<string|null>(null);
+  const pendingGarageFocus=useRef<string|null>(null);
+  useEffect(()=>{
+    const id=pendingGarageFocus.current;
+    if(!id||expandedVehicleId!==id||vehicleQuery||!list.data?.some(v=>v.id===id))return;
+    const frame=requestAnimationFrame(()=>{
+      const heading=document.getElementById('garage-vehicle-heading-'+id);
+      if(heading){pendingGarageFocus.current=null;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[expandedVehicleId,vehicleQuery,list.data]);
   useEffect(() => {
     if (focusVehicleId && !focusTrailerId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
     focusedTruck.current=null;
@@ -1449,7 +1491,7 @@ function GarageForAccount({focusVehicleId,userId}:{
             <span className="insurance-step-title">{[r.brand??vehicle?.brand,r.model??vehicle?.model,r.plate??vehicle?.plate].filter(Boolean).join(' · ')||'Активная страховка'}</span>
             <strong>{state.label}</strong><p>{state.next}</p>
             {r.insurance_stage?<a className="btn small" href={'#/insurance/request/'+encodeURIComponent(r.id)}>Открыть заявку и предложения →</a>
-              :vehicle?<button className="btn ghost small" type="button" onClick={()=>{setVehicleQuery('');setExpandedVehicleId(vehicle.id);}}>Открыть машину</button>:null}
+              :vehicle?<button className="btn ghost small" type="button" onClick={()=>{pendingGarageFocus.current=vehicle.id;setVehicleQuery('');setExpandedVehicleId(vehicle.id);const heading=document.getElementById('garage-vehicle-heading-'+vehicle.id);if(heading){pendingGarageFocus.current=null;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}}}>Открыть машину</button>:null}
           </article>;
         })}
       </section>}
@@ -1494,7 +1536,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           </button>}
           {expanded && <>
           <VehiclePhotoLink brand={v.brand} model={v.model} year={v.year} plate={v.plate} href={`#/garage/${v.id}`}/>
-          <div className="between"><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><span className="pill">{v.plate ?? 'без номера'}</span></div>
+          <div className="between"><b id={'garage-vehicle-heading-'+v.id} tabIndex={-1}>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><span className="pill">{v.plate ?? 'без номера'}</span></div>
           {v.trailer_plate && <span className="note">Прицеп {v.trailer_plate}</span>}
           {v.fixed_at && <span className="pill good" style={{ alignSelf: 'flex-start' }}>уточнено мастером · {fmtTime(v.fixed_at)}</span>}
           {seriesHint(v.brand, v.year) && <span className="note" style={{ color: 'var(--accent)' }}>{seriesHint(v.brand, v.year)}</span>}
@@ -1557,11 +1599,13 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
   const [vin,setVin]=useState(v.vin??'');
   const [engine,setEngine]=useState(v.engine??'');
   const [notes,setNotes]=useState(v.configuration_notes??'');
+  const [detailsBaseline,setDetailsBaseline]=useState(()=>vehicleDraft(v));
+  const [detailsConflict,setDetailsConflict]=useState('');
   const {busy,run}=useAction();
   const fields=[v.vin,v.engine,v.configuration_notes].filter((x:any)=>!!String(x??'').trim()).length;
   const validVin=!vin.trim()||/^[A-HJ-NPR-Z0-9]{17}$/.test(vin.trim().toUpperCase());
   return <div className="stack" style={{gap:7}}>
-    <button type="button" className="linkrow" onClick={()=>setOpen(x=>!x)}
+    <button type="button" className="linkrow" onClick={()=>{if(!open){const base=vehicleDraft(v);setDetailsBaseline(base);setVin(base.vin);setEngine(base.engine);setNotes(base.configurationNotes);setDetailsConflict('');}setOpen(x=>!x);}}
       aria-expanded={open} aria-label="Дополнительные данные машины">
       <span><b>Характеристики для точного подбора запчастей</b>
         <small>{fields===3?'Заполнены VIN, двигатель и особенности комплектации'
@@ -1593,11 +1637,24 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
           <textarea className="field" maxLength={500} value={notes} onChange={e=>setNotes(e.target.value)}
             placeholder="Уточнения по коробке, мостам, установленным агрегатам и изменённым деталям"/>
         </label>
+        {detailsConflict&&<div className="banner warn" role="alert">{detailsConflict}
+          <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(confirm('Перечитать карточку и сбросить черновик характеристик?'))onSaved();}}>Перечитать карточку</button>
+        </div>}
         <button type="button" className="btn small" disabled={busy||!validVin}
           onClick={async()=>{
-            const result=await run(()=>patch('/api/vehicles/'+v.id+'/details',
-              {vin:vin.trim()||null,engine:engine.trim()||null,configurationNotes:notes.trim()||null}),
-              'Характеристики обновлены');
+            const delta=vehicleDelta(detailsBaseline,{vin,engine,configurationNotes:notes});
+            if(!Object.keys(delta).length){setDetailsConflict('Нет изменённых характеристик.');return;}
+            setDetailsConflict('');
+            const epoch=getSessionEpoch();
+            const result=await run(async()=>{
+              const vehicles=await get('/api/vehicles');
+              if(epoch!==getSessionEpoch())return undefined;
+              const latest=Array.isArray(vehicles)?vehicles.find(row=>row.id===v.id):null;
+              if(!latest){setDetailsConflict('Машина больше не подтверждена в гараже. Перечитайте карточку.');return undefined;}
+              const conflicts=vehicleConflicts(detailsBaseline,vehicleDraft(latest),delta);
+              if(conflicts.length){const labels={vin:'VIN',engine:'двигатель',configurationNotes:'комплектация'};setDetailsConflict('На сервере изменены те же поля: '+conflicts.map(k=>labels[k]).join(', ')+'. Черновик сохранён; перечитайте карточку перед новой правкой.');return undefined;}
+              return patch('/api/vehicles/'+v.id+'/details',delta);
+            },null);
             if(result){onSaved();setOpen(false);}
           }}>Сохранить характеристики</button>
       </>}
