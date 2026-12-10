@@ -207,14 +207,18 @@ function StationAvailabilitySession({token}:{token:string|null}){
 type StationTab = 'req' | 'cars' | 'expected' | 'ready' | 'done';
 export function BaseHome({ initialTab='req' }: { initialTab?: StationTab } = {}) {
   const { me } = useMe();
-  return <BaseHomePanel key={(me?.id ?? 'guest')+':'+initialTab} initialTab={initialTab} />;
+  const returnId=query().get('returnId');
+  const tab=query().get('tab')==='expected'?'expected':initialTab;
+  return <BaseHomePanel key={(me?.id ?? 'guest')+':'+tab+':'+(returnId??'')} initialTab={tab} returnId={returnId} />;
 }
-function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
+function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnId:string|null }) {
   const { me } = useMe();
   const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
   const [tab, setTab] = useState<'req' | 'cars' | 'expected' | 'ready' | 'done'>(initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
   const history=useStoRecentHistory<any>(cab.data?.groups?.done??[]);
+  const restored=useRef(false);
+  useEffect(()=>{if(!returnId||restored.current||tab!=='expected'||!cab.data)return;const frame=requestAnimationFrame(()=>{const el=document.getElementById('sto-expected-'+returnId);if(el){restored.current=true;el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}});return ()=>cancelAnimationFrame(frame);},[returnId,tab,cab.data]);
   const { busy, run } = useAction();
   if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} reload={cab.reload} /></main>;
   const { center, groups } = cab.data;
@@ -275,21 +279,21 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
           <b>Раз в неделю: приём всё так же, как отмечено?</b>
           <span className="note">{center.accepts.map((a: string) => ACCEPTS[a]?.[0]).join(' · ') || 'не отмечено'}</span>
           <div className="grid2">
-            <button className="btn" disabled={busy} onClick={async () => { if (await run(() => basePost('/api/base/confirm-accepts',{}), 'Спасибо, следующий вопрос — через неделю')) cab.reload(); }}>Да, всё так</button>
+            <button className="btn" disabled={busy} onClick={async () => { if (await run(() => basePost('/api/base/confirm-accepts',{expected:center.accepts}), 'Спасибо, следующий вопрос — через неделю')) cab.reload(); else cab.reload(); }}>Да, всё так</button>
             <button className="btn ghost" onClick={() => go(baseRoutePath('base/me'))}>Изменить</button>
           </div>
         </div>
       )}
       {focus&&<section className="and20-sto-focus" aria-label="Текущий ремонт или ближайшая запись">
         <div className="and20-sto-focus-heading">
-          <strong>{groups.repair.length?'Текущий ремонт':stoDeliveryState(focus.status)?STO_DELIVERY_LABELS[stoDeliveryState(focus.status)!]:'Ближайшая запись'}</strong>
+          <strong>{groups.repair.length?'Текущий ремонт':stoDeliveryState(focus.status)?STO_DELIVERY_LABELS[stoDeliveryState(focus.status)!]:(focus.whenDay&&focus.whenDay<mskDay()?'Просроченная запись':'Ближайшая запись')}</strong>
           <span className="and20-state">{focus.statusName||'В работе'}</span>
         </div>
         <div className="and20-sto-focus-vehicle">
           <VehicleModelPhoto brand={focus.vehicle?.brand} model={focus.vehicle?.model}
             year={focus.vehicle?.year} className="and20-sto-photo"/>
           <div><strong>{carName(focus.vehicle)}</strong>
-            <p>{focus.needName||'Работы по заявке'}</p>
+            <p>{focus.needName||'Работы по заявке'}</p>{focus.status==='expected'&&<small>{focus.whenDay?fmtDay(focus.whenDay):'Дата уточняется'}{(focus.acceptTime||focus.whenTime)?' к '+(focus.acceptTime||focus.whenTime):''}</small>}
             <small>{focus.client?.name||'Клиент из заявки'}</small>
           </div>
         </div>
@@ -308,8 +312,8 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
         ? groups.requests.map((b: any) => <RequestCard key={b.id} b={b} onDone={cab.reload} />)
         : <div className="empty">Новых запросов пока нет.</div>)}
       {tab === 'expected' && (groups.expected.length ? <div className="rows">
-        {groups.expected.map((b:any)=><a key={b.id} className="list-item"
-          href={baseRouteHref(`base/car/${b.id}`)}>
+        {groups.expected.map((b:any)=><a key={b.id} id={'sto-expected-'+b.id} className="list-item"
+          href={baseRouteHref(`base/car/${b.id}?returnExpected=1`)}>
           <div className="stack" style={{gap:2}}>
             <b>{carName(b.vehicle)}</b>
             <span className="note">{b.client?.name||'Клиент'} · {b.needName||'Осмотр'}
@@ -375,6 +379,9 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
   const [time, setTime] = useState(b.whenTime ?? '');
   const [q, setQ] = useState('');
   const responding = useRef(false);
+  const clarifyButton=useRef<HTMLButtonElement>(null),clarifyHeading=useRef<HTMLSpanElement>(null),returnClarify=useRef(false);
+  useEffect(()=>{if(mode==='clarify')clarifyHeading.current?.focus();else if(mode===''&&returnClarify.current){returnClarify.current=false;clarifyButton.current?.focus();}},[mode]);
+  const repeatedQuestion=(value:string)=>b.status==='clarify'&&String(b.clarifyQ??'').trim()===value.trim();
   const respond = async (body: any, okText: string) => {
     if (responding.current) return;
     responding.current = true;
@@ -386,7 +393,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
   };
   return (
     <div className="card hi">
-      <div className="between"><b>Новый запрос · {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.statusName}</span></div>
+      <div className="between"><b>{b.status==='clarify'&&!b.clientAnswer?'Ждём ответ клиента':b.status==='clarify'?'Ответ клиента получен':'Новый запрос'} · поступил {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.status==='clarify'&&!b.clientAnswer?'Ожидание':b.statusName}</span></div>
       <dl className="kv">
         {b.trailer&&<><dt>Прицеп</dt><dd>{carName(b.trailer)} · {b.trailer.plate||'без номера'}</dd></>}
         <dt>Машина</dt><dd>{carName(b.vehicle)}{b.vehicle?.plate ? ` · ${b.vehicle.plate}` : ''}{b.vehicle?.trailerPlate ? ` · прицеп ${b.vehicle.trailerPlate}` : ''}</dd>
@@ -402,7 +409,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       {mode === '' && (
         <div className="grid3">
           <button className="btn" disabled={busy} onClick={() => setMode('accept')}>Готовы принять</button>
-          <button className="btn ghost" disabled={busy} onClick={() => setMode('clarify')}>Уточнить</button>
+          <button className="btn ghost" disabled={busy} ref={clarifyButton} onClick={() => setMode('clarify')}>Уточнить</button>
           <button className="btn ghost" disabled={busy} onClick={() => setMode('decline')}>Не можем</button>
         </div>
       )}
@@ -417,12 +424,12 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       )}
       {mode === 'clarify' && (
         <div className="stack">
-          <span className="label">Что уточнить у клиента?</span>
-          {CLARIFY.map((x) => <button key={x} className="opt" disabled={busy} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}</button>)}
+          <span className="label" ref={clarifyHeading} tabIndex={-1}>Что уточнить у клиента?</span>
+          {CLARIFY.map((x) => <button key={x} className="opt" disabled={busy||repeatedQuestion(x)} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}{repeatedQuestion(x)?' — уже задан':''}</button>)}
           <input className="field" placeholder="Свой вопрос" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="grid2">
-            <button className="btn" disabled={busy || q.trim().length < 3} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
-            <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
+            <button className="btn" disabled={busy || q.trim().length < 3||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
+            <button className="btn ghost" onClick={() => {returnClarify.current=true;setMode('');}}>Назад</button>
           </div>
         </div>
       )}
@@ -453,7 +460,8 @@ function BaseCarPanel({ id }: { id: string }) {
   const [company, setCompany] = useState<any>(null);
   const acting = useRef(false);
   const d = b.data;
-  if (!d) return <main><Back to={baseRoutePath('base')} label="Рембаза" /><StationLoading error={b.error} reload={b.reload} /></main>;
+  const back=query().get('returnExpected')==='1'?<div className="row"><a href={baseRouteHref('base/inbox?tab=expected&returnId='+encodeURIComponent(id))}>← Записи</a><a href={baseRouteHref('base')}>Рембаза</a></div>:<Back to={baseRoutePath('base')} label="Рембаза" />;
+  if (!d) return <main>{back}<StationLoading error={b.error} reload={b.reload} /></main>;
   const act = async (path: string, body: any, okText: string) => {
     if (acting.current) return undefined;
     acting.current = true;
@@ -467,7 +475,7 @@ function BaseCarPanel({ id }: { id: string }) {
   const deliveryState=stoDeliveryState(d.status);
   return (
     <main>
-      <Back to={baseRoutePath('base')} label="Рембаза" />
+      {back}
       <div>
         <h1>{d.trailer?'Прицеп · '+carName(d.trailer):carName(d.vehicle)}</h1>
         {d.trailer&&<p className="note">Прицеп: {d.trailer.plate||'без номера'} · Тягач: {carName(d.vehicle)}</p>}
@@ -475,7 +483,7 @@ function BaseCarPanel({ id }: { id: string }) {
       </div>
       <div className="card">
         <dl className="kv">
-          <dt>Приехал</dt><dd>{d.needName}{d.comment ? ` — «${d.comment}»` : ''}</dd>
+          <dt>Что нужно сделать</dt><dd>{d.needName}{d.comment ? ` — «${d.comment}»` : ''}</dd>
           <dt>Как</dt><dd>{d.arrival === 'tow' ? 'На эвакуаторе' : 'Своим ходом'}</dd>
           <dt>{d.status === 'expected' ? 'Ожидаем' : 'Записан'}</dt><dd>{fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime}` : ''}</dd>
           {d.arrivedAt && <><dt>В ремонте с</dt><dd>{fmtTime(d.arrivedAt)} · {d.daysInRepair} дн.</dd></>}
@@ -617,21 +625,45 @@ function BaseSetupPanel() {
   const cab = useBaseLoad(() => baseGet('/api/base'), []);
   const { busy, run } = useAction();
   const [f, setF] = useState<any>(null);
+  const [baseline,setBaseline]=useState<any>(null);
+  const [saving,setSaving]=useState(false);
+  const [pending,setPending]=useState<Record<string,any>|null>(null);
+  const [saveNotice,setSaveNotice]=useState('');
+  const snapshot=(c:any)=>c?{name:c.name,address:c.address,hours:c.hours,inn:c.inn??'',lat:c.lat,lng:c.lng,brands:c.brands,staff:c.staff,conditions:c.conditions,accepts:c.accepts,closedDays:(c.closed_days??[]).map((x:string)=>x.slice(0,10)).filter((x:string)=>x>=mskDay()),paused:c.paused}:{name:'',address:'',hours:'08:00–20:00',inn:'',lat:null,lng:null,brands:[],staff:{electric:'own'},conditions:['parking'],accepts:['quick','day'],closedDays:[],paused:false};
+  const same=(x:any,y:any)=>JSON.stringify(x!==null&&typeof x==='object'&&!Array.isArray(x)?Object.entries(x).sort(([a],[b])=>a.localeCompare(b)):Array.isArray(x)?[...x].sort():x)===JSON.stringify(y!==null&&typeof y==='object'&&!Array.isArray(y)?Object.entries(y).sort(([a],[b])=>a.localeCompare(b)):Array.isArray(y)?[...y].sort():y);
   const [day, setDay] = useState('');
   const [gpsStatus, setGpsStatus] = useState<'idle'|'loading'|'ok'|'error'>('idle');
   const [gpsError, setGpsError] = useState('');
   useEffect(() => {
     if (!cab.data || f) return;
     const c = cab.data.center;
-    setF(c ? { name: c.name, address: c.address, hours: c.hours, inn: c.inn ?? '', lat: c.lat, lng: c.lng, brands: c.brands, staff: c.staff, conditions: c.conditions, accepts: c.accepts, closedDays: (c.closed_days ?? []).map((x: string) => x.slice(0, 10)), paused: c.paused }
-      : { name: '', address: '', hours: '08:00–20:00', inn: '', lat: null, lng: null, brands: [], staff: { electric: 'own' }, conditions: ['parking'], accepts: ['quick', 'day'], closedDays: [], paused: false });
+    const initial=snapshot(c);setF(initial);setBaseline(initial);
   }, [cab.data]); // eslint-disable-line
-  if (!f) return <main><StationLoading error={cab.error} reload={cab.reload} /></main>;
+  useEffect(()=>{
+    if(!pending||!cab.data||cab.loading||cab.error)return;
+    const fresh=snapshot(cab.data.center);
+    const remaining=Object.fromEntries(Object.entries(pending).filter(([k,v])=>!same(v,fresh[k])));
+    setBaseline(fresh);setF({...fresh,...remaining});setPending(null);
+    setSaveNotice(Object.keys(remaining).length?'Карточка сверена. Некоторые отправленные поля отличаются от сохранённых. Проверьте оставшийся черновик перед повтором.':'Карточка сверена: отправленные изменения сохранены.');
+  },[cab.data,cab.loading,cab.error,pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!f||!baseline) return <main><StationLoading error={cab.error} reload={cab.reload} /></main>;
   const first = !cab.data?.center;
-  const set = (k: string, v: any) => setF({ ...f, [k]: v });
+  const locked=busy||saving||!!pending;
+  const set = (k: string, v: any) => {if(!locked)setF((old:any)=>({...old,[k]:v}));};
+  const invalidInn=!!f.inn&&!/^(?:\d{10}|\d{12})$/.test(f.inn);
+  const cannotClearInn=!!baseline.inn&&!f.inn;
+  const mapDirty=!!cab.data?.center&&['name','address','lat','lng'].some(k=>!same(f[k],cab.data.center[k]));
   async function save() {
-    const body = { ...f, inn: f.inn || null, closedDays: f.closedDays.filter((d: string) => d >= mskDay()) };
-    if (await run(() => basePut('/api/base', body), first ? 'Карточка сохранена — осталось пройти проверку' : 'Карточка сервиса сохранена')) { await reload(); go(baseRoutePath('base')); }
+    if(locked||invalidInn||cannotClearInn||gpsStatus==='loading'||cab.loading||cab.error)return;
+    const desired={...f,closedDays:f.closedDays.filter((d:string)=>d>=mskDay())};
+    const changed=Object.fromEntries(Object.entries(desired).filter(([k,v])=>first||!same(v,baseline[k])));
+    if(!Object.keys(changed).length){setSaveNotice('Изменений нет.');return;}
+    const body={...changed,...(changed.inn===''?{inn:null}:{})};
+    setSaving(true);setSaveNotice('');
+    try{
+      if(await run(()=>basePut('/api/base',body),first?'Карточка сохранена — осталось пройти проверку':'Карточка сервиса сохранена')){await reload();go(baseRoutePath('base'));}
+      else{setPending(changed);await cab.reload();}
+    }finally{setSaving(false);}
   }
   function locate() {
     if(!navigator.geolocation){
@@ -660,6 +692,9 @@ function BaseSetupPanel() {
         <h1>Карточка сервиса</h1>
         <div className="sub">Один раз отметьте, что принимаете, кто у вас есть и условия. Цены не нужны: итог зависит от осмотра.</div>
       </div>
+      {saveNotice&&<div role="status" className="note">{saveNotice}</div>}
+      {pending&&<div className="card stack" role="status">Проверяем результат сохранения. {cab.error&&<><span>{cab.error}</span><button type="button" className="btn ghost small" onClick={()=>void cab.reload()}>Сверить карточку</button></>}</div>}
+      <fieldset disabled={locked} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>
       <div className="card">
         <Field label="Название"><input className="field" value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Например, Шушары-Трак" /></Field>
         <Field label="Фактический адрес въезда на СТО"><input className="field" value={f.address} onChange={(e) => set('address', e.target.value)} placeholder="Шушары, Московское ш., 50" /></Field>
@@ -672,11 +707,13 @@ function BaseSetupPanel() {
         {!first && (Number.isFinite(f.lat) || Number.isFinite(f.lng)) &&
           <button type="button" className="btn ghost small" disabled={busy}
             onClick={async()=>{
+              if(!window.confirm('Удалить координаты и скрыть СТО с публичной карты? Для повторной публикации потребуется новая проверка.'))return;
               // This is an immediate protected API update, not a cosmetic
               // local clear: it atomically revokes public opt-in and geo proof.
               if(await run(()=>basePut('/api/base',{lat:null,lng:null}),
                 'Координаты удалены. Публичная точка скрыта; для повторной публикации потребуется новая проверка.')){
                 setF((old:any)=>({...old,lat:null,lng:null}));
+                setBaseline((old:any)=>({...old,lat:null,lng:null}));
                 setGpsStatus('idle');
                 setGpsError('');
                 cab.reload();
@@ -689,7 +726,7 @@ function BaseSetupPanel() {
           address={f.address} synthetic={false}/>
         <div className="grid2">
           <Field label="Часы работы"><input className="field" value={f.hours} onChange={(e) => set('hours', e.target.value)} /></Field>
-          <Field label="ИНН компании"><input className="field" inputMode="numeric" value={f.inn} onChange={(e) => set('inn', e.target.value.replace(/\D/g, '').slice(0, 12))} /></Field>
+          <Field label="ИНН компании" hint="10 цифр для организации или 12 для ИП."><input className="field" inputMode="numeric" value={f.inn} aria-invalid={invalidInn||cannotClearInn||undefined} onChange={(e) => set('inn', e.target.value.replace(/\D/g, '').slice(0, 12))} />{invalidInn&&<span className="note" role="alert">Введите 10 или 12 цифр.</span>}{cannotClearInn&&<span className="note" role="alert">Удаление сохранённого ИНН недоступно в этой карточке. Восстановите номер или обратитесь в поддержку.</span>}</Field>
         </div>
       </div>
       <div className="card">
@@ -734,8 +771,9 @@ function BaseSetupPanel() {
         {f.closedDays.length ? <div className="row">{f.closedDays.map((d: string) => <button key={d} type="button" className="chip" aria-pressed onClick={() => set('closedDays', f.closedDays.filter((x: string) => x !== d))}>{fmtDay(d)} ✕</button>)}</div> : <span className="note">Пока нет — работаете по графику.</span>}
         <div className="row" style={{ flexWrap: 'nowrap' }}>
           <input className="field" type="date" min={mskDay()} value={day} onChange={(e) => setDay(e.target.value)} />
-          <button type="button" className="btn ghost small" disabled={!day || f.closedDays.includes(day)} onClick={() => { set('closedDays', [...f.closedDays, day].sort()); setDay(''); }}>Добавить</button>
+          <button type="button" className="btn ghost small" disabled={!day || day<mskDay() || f.closedDays.includes(day)} onClick={() => { set('closedDays', [...f.closedDays, day].sort()); setDay(''); }}>Добавить</button>
         </div>
+        {day&&day<mskDay()&&<span className="note" role="alert">Нельзя добавить прошедшую дату (московское время).</span>}
         <span className="note">Стоит, пока сами не поменяете. В эти дни записаться к вам нельзя.</span>
       </div>
       {!first && cab.data?.center && <section className="card stack" aria-label="Публикация СТО на карте партнёров">
@@ -760,9 +798,10 @@ function BaseSetupPanel() {
               'Услуги подтверждены, публикация снова доступна'))cab.reload();
           }}>Подтвердить актуальность услуг</button>
         </div>}
+        {mapDirty&&<span className="note">Изменены название, адрес или координаты. Сначала сохраните и дождитесь проверки новой точки. Сейчас разрешение относится к сохранённому адресу: {cab.data.center.address}.</span>}
         <button type="button" className={'btn'+(cab.data.center.public_map_opt_in?' ghost':'')}
           disabled={busy || (!cab.data.center.public_map_opt_in &&
-            (cab.data.center.verification!=='approved' ||
+            (mapDirty||cab.data.center.verification!=='approved' ||
               cab.data.center.paused || cab.data.center.confirmDue ||
               !cab.data.center.public_map_location_verified_at))}
           onClick={async()=>{
@@ -774,7 +813,8 @@ function BaseSetupPanel() {
             ? 'Отозвать разрешение и скрыть точку'
             : 'Разрешить показать нашу СТО на карте'}</button>
       </section>}
-      <button className="btn" disabled={busy || f.name.trim().length < 2 || f.address.trim().length < 3} onClick={save}>{first ? 'Сохранить и пройти проверку' : 'Сохранить'}</button>
+      <button className="btn" disabled={locked||cab.loading||!!cab.error||gpsStatus==='loading'||invalidInn||cannotClearInn || f.name.trim().length < 2 || f.address.trim().length < 3} onClick={save}>{first ? 'Сохранить и пройти проверку' : 'Сохранить'}</button>
+      </fieldset>
     </main>
   );
 }

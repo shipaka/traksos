@@ -148,3 +148,26 @@ test('technical cases recheck verification and admin role for a previously authe
     assert.equal((await svc.approved(capturedExpert,'Scania')).items.length,1);
   }finally{await t.close();}
 });
+
+test('repair-case retry identity prevents concurrent duplicate writes and remains author scoped',
+  {timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const {admin,expert,client}=await specialist(t);
+    const requestId='7bdc782f-9a7e-44cd-8e38-b6c08dfade00';
+    const endpoint='/api/tech/repair-cases/retryable';
+    const payload={...base,requestId};
+    const receipts=await Promise.all(Array.from({length:6},()=>t.api('POST',endpoint,payload,expert.token)));
+    const ids=receipts.map(x=>ok(x).id);
+    assert.ok(ids[0]);assert.equal(new Set(ids).size,1);
+    assert.equal(ok(receipts[0]).requestId,requestId);
+    assert.equal((await t.api('POST',endpoint,{...payload,model:'P'},expert.token)).status,409);
+    assert.equal((await t.api('POST',endpoint,payload,client.token)).status,403);
+    const other=ok(await t.api('POST',endpoint,payload,admin.token));
+    assert.notEqual(other.id,ids[0]);
+    assert.equal((await t.db.one<{n:number}>('select count(*)::int n from technical_repair_cases'))?.n,2);
+    assert.equal(ok(await t.api('GET','/api/tech/repair-cases',undefined,expert.token)).requestIdentity,true);
+    await t.db.query("update performer_profiles set verification='rejected' where user_id=$1",[expert.id]);
+    assert.equal((await t.api('POST',endpoint,payload,expert.token)).status,403);
+  }finally{await t.close();}
+});

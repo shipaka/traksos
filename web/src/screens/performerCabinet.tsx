@@ -4,7 +4,7 @@ import {InnInput,validInnLength} from '../innInput.tsx';
 
 import { useEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
-import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
+import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
@@ -222,20 +222,38 @@ function CarsSectionForUser() {
   const [today, setToday] = useState<string>(p.car?.plate ?? cars[0]?.plate ?? '');
   const [add, setAdd] = useState({ brand: '', color: '', plate: '' });
   const cleanAdd = { brand: add.brand.trim(), color: add.color.trim(), plate: add.plate.trim().toUpperCase() };
-  const duplicatePlate = cars.some(c => String(c.plate).trim().toUpperCase() === cleanAdd.plate);
+  const plateKey=(value:string)=>value.toUpperCase().replace(/[\s-]/g,'').replace(/[ABEKMHOPCTYX]/g,c=>({'A':'А','B':'В','E':'Е','K':'К','M':'М','H':'Н','O':'О','P':'Р','C':'С','T':'Т','Y':'У','X':'Х'} as Record<string,string>)[c]);
+  const duplicatePlate = cars.some(c => plateKey(String(c.plate)) === plateKey(cleanAdd.plate));
+  const dirty=!!(add.brand.trim()||add.color.trim()||add.plate.trim());
+  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
+  const [checking,setChecking]=useState(false);
+  const [carNotice,setCarNotice]=useState('');
+  const [uncertain,setUncertain]=useState(false);
+  const readCars=async()=>{
+    setChecking(true);
+    try{const current=await get<any>('/api/me');if(current.id!==me!.id||!current.performer)throw Error('Профиль изменился');const next=current.performer;const list=next.cars?.length?next.cars:next.car?[next.car]:[];setCars(list);setToday(next.car?.plate??'');setUncertain(false);setCarNotice('Сверено с сервером: текущая машина '+(next.car?.plate??'не выбрана'));}
+    catch{setUncertain(true);setCarNotice('Не удалось проверить сохранённые машины. Повторите чтение, не запись.');}
+    finally{setChecking(false);}
+  };
   const tow = p.kind === 'tow';
-  const commit = (list: any[], t: string) => save({ cars: list, car: list.find((c) => c.plate === t) ?? list[0] ?? null }, 'Машины сохранены');
+  const commit = async(list:any[],t:string)=>{
+    if(checking||uncertain)return;
+    const result=await save({cars:list,car:list.find(c=>c.plate===t)??list[0]??null},'Машины сохранены');
+    if(!result)await readCars();else setCarNotice('');
+    return result;
+  };
   return (
     <main>
       <Back to="work/me" label="Профиль" />
       <div><h1>{tow ? 'Эвакуаторы' : 'Машины'}</h1><div className="sub">До трёх. Клиент видит ту, на которой вы сегодня, — и сверяет госномер, когда вы приедете.</div></div>
+      {carNotice&&<div role="status" className="note">{carNotice}{uncertain&&<button type="button" className="btn ghost small" disabled={checking} onClick={()=>void readCars()}>Сверить машины</button>}</div>}
       {cars.map((c) => (
         <div key={c.plate} className={`card ${today === c.plate ? 'hi' : ''}`}>
           <div className="between"><b>{c.brand}{c.color ? `, ${c.color}` : ''}</b><span className="pill">{c.plate}</span></div>
           <div className="row">
             {today === c.plate ? <span className="pill good">Сегодня на ней</span>
-              : <button className="btn ghost small" disabled={busy} onClick={async () => { if (await commit(cars, c.plate)) setToday(c.plate); }}>Сегодня на этой</button>}
-            <button className="btn bad small" disabled={busy || cars.length === 1} onClick={async () => {
+              : <button className="btn ghost small" disabled={busy||checking||uncertain} onClick={async () => { if (await commit(cars, c.plate)) setToday(c.plate); }}>Сегодня на этой</button>}
+            <button className="btn bad small" disabled={busy||checking||uncertain || cars.length === 1} onClick={async () => {
               const list = cars.filter((x) => x.plate !== c.plate);
               const t = today === c.plate ? list[0]?.plate ?? '' : today;
               if (await commit(list, t)) { setCars(list); setToday(t); }
@@ -247,11 +265,12 @@ function CarsSectionForUser() {
         <div className="card">
           <b>Добавить {tow ? 'эвакуатор' : 'машину'}</b>
           <CarInputs car={add} onChange={setAdd} tow={tow} />
-          <button className="btn" disabled={busy || !cleanAdd.brand || !cleanAdd.plate || duplicatePlate} onClick={async () => {
+          <button className="btn" disabled={busy||checking||uncertain || !cleanAdd.brand || !cleanAdd.plate || duplicatePlate} onClick={async () => {
             const list = [...cars, cleanAdd];
             const t = today || cleanAdd.plate;
             if (await commit(list, t)) { setCars(list); setToday(t); setAdd({ brand: '', color: '', plate: '' }); }
           }}>Добавить</button>
+          {duplicatePlate&&cleanAdd.plate&&<span className="note" role="alert">Машина с таким госномером уже добавлена.</span>}
           {cars.length > 0 && <span className="note">Новую машину модератор может попросить подтвердить фото.</span>}
         </div>
       )}
@@ -280,8 +299,12 @@ function ScheduleSectionForUser() {
   const [hoursExpanded, setHoursExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const { reload } = useMe();
   const [s, setS] = useState(() => p.schedule ?? { on: true, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
+  const scheduleKey=(value:typeof s)=>JSON.stringify([value.on,value.from,value.to,value.phoneTo,...WEEK.map(([day])=>!!value.days?.[day])]);
+  const [savedKey,setSavedKey]=useState(()=>scheduleKey(s));
+  const dirty=scheduleKey(s)!==savedKey;
+  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
   const sel = (v: string, on: (x: string) => void, min?: string, strictlyLater = false, stopBeforeLast = false) => (
-    <select className="field" value={v} onChange={(e) => on(e.target.value)}>
+    <select className="field" disabled={busy} value={v} onChange={(e) => on(e.target.value)}>
       {TIMES.filter((t, i) => (!stopBeforeLast || i < TIMES.length - 1) && (!min || (strictlyLater ? t > min : t >= min)))
         .map((t) => <option key={t} value={t}>{t}</option>)}
     </select>
@@ -296,7 +319,7 @@ function ScheduleSectionForUser() {
       <Back to="work/me" label="Профиль" />
       <div><h1>Распорядок</h1><div className="sub">По нему решаем, звонить ли вам. Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
       <VacationToggle />
-      <button className="opt performer-schedule-enabled" aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
+      <button className="opt performer-schedule-enabled" disabled={busy} aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
         <b>{s.on ? '✓ Работаю по графику' : 'Без графика'}</b><small>{s.on ? 'Заявки — только в рабочие дни и часы' : 'Заявки идут всегда, пока вы на линии'}</small>
       </button>
       {s.on && (
@@ -306,7 +329,7 @@ function ScheduleSectionForUser() {
             <summary><span>Рабочие дни<small>{dayList(s.days)}</small></span><span aria-hidden="true">⌄</span></summary>
             <div className="performer-schedule-panel">
               <div className="grid7" role="group" aria-label="Выбрать рабочие дни">{WEEK.map(([k, n]) => (
-                <button key={k} type="button" className="seg" aria-pressed={!!s.days[k]}
+                <button key={k} type="button" className="seg" disabled={busy} aria-pressed={!!s.days[k]}
                   onClick={() => setS({ ...s, days: { ...s.days, [k]: !s.days[k] } })}>{n}</button>
               ))}</div>
             </div>
@@ -329,7 +352,8 @@ function ScheduleSectionForUser() {
           </div>
         </>
       )}
-      <button className="btn" disabled={busy} onClick={async () => { if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) reload(); }}>Сохранить</button>
+      {dirty&&<span className="note">График изменён, но ещё не сохранён. Изменение графика завершит действующее временное исключение для ручного выхода на линию.</span>}
+      <button className="btn" disabled={busy||!dirty} onClick={async () => { const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);await reload();} }}>Сохранить</button>
     </main>
   );
 }
@@ -517,18 +541,25 @@ function AskAbout({ entryId, onDone, onCancel }: { entryId: number; onDone: (tic
 }
 
 // Фильтр заявок ---------------------------------------------------------------
+const towKeys=['kmRate','prepMinutes','weekendPct','nightPct','holidayPct','waitRate','takes','towType','maxMass','prepAck'] as const;
+const towSnapshot=(p:any):Record<string,unknown>=>Object.fromEntries(towKeys.map(k=>[k,k==='kmRate'?p?.km_rate??null:k==='prepMinutes'?p?.prep_minutes??0:p?.extras?.[k]??null]));
+const towEqual=(k:string,a:unknown,b:unknown)=>JSON.stringify(a??(k==='takes'?[]:k==='prepAck'?false:null))===JSON.stringify(b??(k==='takes'?[]:k==='prepAck'?false:null));
+type RequestFilterForm={specialties:string[];brands:Record<string,string>;tier:'eco'|'comfort'|'pro';callOutPrice:number|null;hourPrice:number|null;kmRate:number|null;prepMinutes:number;acceptsGroup:boolean};
+let towDraftCache:{scope:string;form:RequestFilterForm;extras:any;baseline:Record<string,unknown>;uncertain:boolean}|null=null;
 
 export function FilterSection() {
   const { me } = useMe();
   // An account switch must discard the previous user's form draft and API data.
-  return <FilterSectionForUser key={me?.id ?? 'signed-out'} />;
+  const scope=(me?.id??'signed-out')+':'+getSessionEpoch();
+  return <FilterSectionForUser key={scope} scope={scope}/>;
 }
-function FilterSectionForUser() {
+function FilterSectionForUser({scope}:{scope:string}) {
   const { me, reload } = useMe();
   const p = me?.performer;
   const pricing = useLoad(() => get('/api/pricing'), []);
   const { busy, run } = useAction();
-  const [f, setF] = useState(() => ({
+  const restored=p?.kind==='tow'&&towDraftCache?.scope===scope?towDraftCache:null;
+  const [f, setF] = useState<RequestFilterForm>(() => (restored?.form??{
     specialties: (p?.specialties ?? ['electric']) as string[],
     brands: (p?.brands ?? {}) as Record<string, string>,
     tier: p?.tier ?? 'eco',
@@ -538,9 +569,19 @@ function FilterSectionForUser() {
     prepMinutes: p?.prep_minutes ?? 0,
     acceptsGroup: p?.accepts_group ?? true,
   }));
-  const [x, setX] = useState<any>(() => ({ prepay: 'low', stock: [], takes: [], ...(p?.extras ?? {}) }));
+  const [x, setX] = useState<any>(() => (restored?.extras??{ prepay: 'low', stock: [], takes: [], ...(p?.extras ?? {}) }));
+  const [towBase,setTowBase]=useState<Record<string,unknown>>(()=>restored?.baseline??towSnapshot(p));
+  const [towUncertain,setTowUncertain]=useState(()=>restored?.uncertain??false);
+  const [towChecking,setTowChecking]=useState(false),[towNotice,setTowNotice]=useState('');
+  const towLock=useRef(false);
   const [tab, setTab] = useState<string>(p?.kind === 'tow' ? 'take' : 'services');
   const [brandPickerOpen,setBrandPickerOpen] = useState(false);
+  useEffect(()=>{
+    if(p?.kind!=='tow'){if(towDraftCache?.scope!==scope)towDraftCache=null;return;}
+    const raw:Record<string,unknown>={...x,kmRate:f.kmRate,prepMinutes:f.prepMinutes};
+    const dirty=towKeys.some(k=>!towEqual(k,k==='maxMass'&&typeof raw[k]==='string'&&raw[k]!==''&&Number.isFinite(Number((raw[k] as string).replace(',','.')))?Number((raw[k] as string).replace(',','.')):raw[k],towBase[k]));
+    towDraftCache=dirty||towUncertain?{scope,form:f,extras:x,baseline:towBase,uncertain:towUncertain}:null;
+  },[p?.kind,scope,f,x,towBase,towUncertain]);
   if (!p) return <PerformerOnboarding />;
   const set = (patch: Partial<typeof f>) => setF({ ...f, ...patch });
   const isTow = p.kind === 'tow';
@@ -570,6 +611,49 @@ function FilterSectionForUser() {
     else Object.assign(b, { stock: x.stock, prepay: x.prepay });
     return b;
   };
+  function towChanges(){
+    const profile:Record<string,unknown>={},extras:Record<string,unknown>={},expected:Record<string,unknown>={};
+    const desired:Record<string,unknown>={...body(),...extrasBody()};
+    for(const k of towKeys){
+      if(desired[k]===undefined||towEqual(k,desired[k],towBase[k]))continue;
+      (k==='kmRate'||k==='prepMinutes'?profile:extras)[k]=desired[k];expected[k]=towBase[k]??null;
+    }
+    return {profile,extras,expected,desired};
+  }
+  function applyTowRead(current:any,retainDraft:boolean){
+    if(!current||current.kind!=='tow'||typeof current.prep_minutes!=='number'||typeof current.extras!=='object')throw Error('Не удалось проверить настройки эвакуатора');
+    const fresh=towSnapshot(current),{expected,desired}=towChanges();
+    if(retainDraft){
+      const conflicts=Object.keys(expected).filter(k=>!towEqual(k,towBase[k],fresh[k])&&!towEqual(k,desired[k],fresh[k]));
+      if(conflicts.length&&!window.confirm('Серверные настройки изменились: '+conflicts.map(k=>({kmRate:'цена за км',prepMinutes:'сборы',weekendPct:'выходные',nightPct:'ночь',holidayPct:'праздники',waitRate:'ожидание',takes:'виды груза',towType:'тип эвакуатора',maxMass:'масса',prepAck:'подтверждение сборов'} as Record<string,string>)[k]??k).join(', ')+'. Оставить ваш черновик этих полей для ручной проверки?')){setTowNotice('Сохранение заблокировано до сверки.');return false;}
+    }
+    const keep=(k:string)=>retainDraft&&Object.prototype.hasOwnProperty.call(expected,k);
+    setF((old:typeof f)=>({...old,kmRate:keep('kmRate')?old.kmRate:current.km_rate??null,prepMinutes:keep('prepMinutes')?old.prepMinutes:current.prep_minutes}));
+    setX((old:any)=>{const next={...old};for(const k of towKeys.filter(k=>k!=='kmRate'&&k!=='prepMinutes'))if(!keep(k))next[k]=fresh[k]??(k==='takes'?[]:k==='prepAck'?false:undefined);return next;});
+    setTowBase(fresh);setTowUncertain(false);return true;
+  }
+  async function checkTow(){
+    if(towLock.current)return;towLock.current=true;setTowChecking(true);
+    try{if(applyTowRead(await get('/api/performer/profile'),true))setTowNotice('Настройки сверены. Неизменённые поля обновлены; проверьте оставшийся черновик.');}
+    catch{setTowNotice('Не удалось проверить настройки. Повторите только чтение.');}
+    finally{towLock.current=false;setTowChecking(false);}
+  }
+  async function saveTow(){
+    if(towLock.current||towUncertain)return;
+    const {profile,extras,expected,desired}=towChanges();
+    if(!Object.keys(expected).length){setTowNotice('Нет изменённых настроек.');return;}
+    towLock.current=true;setTowChecking(true);setTowNotice('');
+    // Persist the uncertainty before issuing the request so navigation cannot
+    // cause a blind replay on returning to this same session.
+    towDraftCache={scope,form:f,extras:x,baseline:towBase,uncertain:true};
+    setTowUncertain(true);
+    try{
+      const result=await put('/api/performer/request-settings',{profile:{kind:'tow',...profile},extras,expectedTow:expected});
+      if(!result||Object.keys(expected).some(k=>!towEqual(k,towSnapshot(result)[k],desired[k]))||!applyTowRead(result,false))throw Error('Invalid settings response');
+      setTowNotice('Сохранение настроек подтверждено сервером.');await reload();
+    }catch{setTowNotice('Результат сохранения не подтверждён или настройки изменились. Сначала проверьте сервер, не повторяйте запись.');}
+    finally{towLock.current=false;setTowChecking(false);}
+  }
   const tabs: [string, string][] = isTow ? [['take', 'Что везу'], ['prices', 'Цены'], ['prep', 'Сборы']]
     : [['services', 'Услуги'], ['brands', `Марки${tuned ? ` · ${tuned}` : ''}`], ['stock', 'С собой'], ['prices', 'Цены']];
   const cur = tab;
@@ -587,6 +671,9 @@ function FilterSectionForUser() {
     <main>
       <Back to="work" label="Линия" />
       <div><h1>Настройки заявок</h1><div className="sub">Выберите, какие заявки получать. Специализации, марки и тип груза влияют на подбор; оснащение, отдельные условия и цены сохраняются в профиле, но сами по себе не повышают очередь.</div></div>
+      {isTow&&towNotice&&<p role="status">{towNotice}</p>}
+      {isTow&&<button type="button" className="btn ghost small" disabled={towChecking||busy} onClick={()=>void checkTow()}>Проверить настройки на сервере</button>}
+      <fieldset disabled={busy||(isTow&&(towChecking||towUncertain))} style={{display:'contents'}}>
       <div className="scroll-x">{tabs.map(([id, n]) => <button key={id} className="chip" aria-pressed={cur === id} onClick={() => setTab(id)}>{n}</button>)}</div>
 
       {cur === 'stock' && (
@@ -622,7 +709,7 @@ function FilterSectionForUser() {
       {cur === 'prep' && (
         <div className="card">
           <b>Время на сборы</b>
-          <div className="grid4" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>{[0, 15, 30, 45, 60].map((m) => (
+          <div className="grid4" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>{[...new Set([0,15,30,45,60,f.prepMinutes as number])].sort((a,b)=>a-b).map((m) => (
             <button key={m} type="button" className="seg" style={{ fontSize: 13, padding: 0 }} aria-pressed={f.prepMinutes === m} onClick={() => set({ prepMinutes: m })}>{m} мин</button>
           ))}</div>
           <div className="banner warn"><span><b>Клиент увидит: подача = {f.prepMinutes} мин на сборы + дорога.</b> Опоздание больше 40 минут от этого времени снижает рейтинг. Ставьте честно.</span></div>
@@ -743,6 +830,7 @@ function FilterSectionForUser() {
       {isTow&&!x.prepAck&&<div className="card stack"><span className="note">Для сохранения подтвердите время на сборы.</span><button type="button" className="btn ghost small" onClick={()=>setTab('prep')}>Перейти к сборам</button></div>}
       {!isTow&&!f.specialties.length&&<div className="card stack"><span className="note">Выберите хотя бы одну специализацию.</span><button type="button" className="btn ghost small" onClick={()=>setTab('services')}>Перейти к услугам</button></div>}
       <button className="btn" disabled={busy || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
+        if(isTow){await saveTow();return;}
         const extras = extrasBody();
         Object.keys(extras).forEach((k) => extras[k] === undefined && delete extras[k]);
         const result = await run(
@@ -751,6 +839,7 @@ function FilterSectionForUser() {
         );
         if (result) await reload();
       }}>Сохранить всё</button>
+      </fieldset>
     </main>
   );
 }

@@ -86,6 +86,12 @@ test('ECU handoff: named original worker, no money, verified station, versioned 
   {decision:'approved'},admin.token));
  ok(await t.api('POST','/api/admin/ecu/stations/'+expert.id+'/verify',
   {approved:true},admin.token));
+ const approvedStation=ok(await t.api('GET','/api/ecu/station',undefined,expert.token)).station;
+ assert.ok(approvedStation.approved_at);
+ const noChange=ok(await t.api('PUT','/api/ecu/station',{
+  publicName:'Стенд ЭБУ Север',address:'Санкт-Петербург, улица Салова, 45'
+ },expert.token));
+ assert.equal(noChange.station.approved_at,approvedStation.approved_at,'unchanged address retains approval');
  const inbox=ok(await t.api('GET','/api/ecu/handoffs',undefined,expert.token));
  assert.equal(inbox.some((x:any)=>x.id===sent.id),true);
  const activePage=ok(await t.api('GET','/api/ecu/handoffs/page?view=active&page=1',undefined,expert.token));
@@ -117,6 +123,15 @@ test('ECU handoff: named original worker, no money, verified station, versioned 
   diagnosisPrice:250000,explanation:'Диагностика на стенде, проверка питания и связи ЭБУ'
  },expert.token));
  assert.equal(q1.version,1);
+ const replay=ok(await t.api('POST','/api/ecu/handoffs/'+sent.id+'/quote',{
+  diagnosisPrice:250000,explanation:'Диагностика на стенде, проверка питания и связи ЭБУ'
+ },expert.token));
+ assert.equal(replay.id,q1.id);
+ assert.equal(replay.version,1);
+ assert.equal((await t.db.one<{n:number}>(
+  "select count(*)::int as n from notifications where user_id=$1 and title='Специалист ЭБУ прислал цену диагностики' and data->>'handoffId'=$2",
+  [owner.id,sent.id]))?.n,1);
+
  const q2=ok(await t.api('POST','/api/ecu/handoffs/'+sent.id+'/quote',{
   diagnosisPrice:350000,explanation:'Диагностика на стенде с осциллографом и заключением'
  },expert.token));
@@ -170,10 +185,19 @@ test('ECU handoff: named original worker, no money, verified station, versioned 
  }finally{
   await t.db.exec('drop trigger reject_ecu_note_close_inbox on notifications; drop function reject_ecu_note_close_inbox();');
  }
- const note=ok(await t.api('POST','/api/ecu/handoffs/'+sent.id+'/notes',{
-  body:'Нужна доставка блока. Позвоните +7 999 123 45 67'
- },expert.token));
+ const noteRequest='1203baad-ec01-48ef-9e11-4a7c3d89e001';
+ const notePayload={body:'Нужна доставка блока. Позвоните +7 999 123 45 67',requestId:noteRequest};
+ const note=ok(await t.api('POST','/api/ecu/handoffs/'+sent.id+'/notes',notePayload,expert.token));
  assert.match(note.body,/номер скрыт/);
+ const repeatedNote=ok(await t.api('POST','/api/ecu/handoffs/'+sent.id+'/notes',notePayload,expert.token));
+ assert.equal(repeatedNote.id,note.id);
+ assert.equal((await t.api('POST','/api/ecu/handoffs/'+sent.id+'/notes',{
+  body:'Другой текст в той же попытке',requestId:noteRequest
+ },expert.token)).status,409);
+ const myNotes=ok(await t.api('GET','/api/ecu/handoffs/'+sent.id,undefined,expert.token)).notes;
+ assert.equal(myNotes.find((n:any)=>n.id===note.id)?.request_id,noteRequest);
+ const ownerNotes=ok(await t.api('GET','/api/ecu/handoffs/'+sent.id,undefined,owner.token)).notes;
+ assert.equal(ownerNotes.find((n:any)=>n.id===note.id)?.request_id,null);
  assert.equal((await t.api('POST','/api/ecu/handoffs/'+sent.id+'/notes',
   {body:'Вы не участник'},outsider.token)).status,403);
  ok(await t.api('POST','/api/ecu/handoffs/'+sent.id+'/close',{

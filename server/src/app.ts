@@ -427,6 +427,7 @@ export function createApp(d: Deps) {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
+      expectedEdo: z.object({edoOperator:z.string().max(50).nullable().optional(),edoId:z.string().max(100).nullable().optional()}).strict().optional(),
     }), c.body));
     return profileWithTemplateCapability(c);
   });
@@ -650,8 +651,7 @@ export function createApp(d: Deps) {
   // Repair experience is private to verified specialists until an admin approves it.
   r.get('/api/tech/repair-cases', true, (c: AuthedCtx) =>
     technicalCases.approved(c.user, c.query.get('q') ?? ''));
-  r.post('/api/tech/repair-cases', true, (c: AuthedCtx) =>
-    technicalCases.submit(c.user, parse(z.object({
+  const repairCaseSchema = z.object({
       make: z.string().min(2).max(60),
       model: z.string().max(80).optional(),
       productionYear: z.number().int().min(1980).max(2100).optional(),
@@ -661,7 +661,13 @@ export function createApp(d: Deps) {
       checksPerformed: z.string().min(15).max(2000),
       verifiedFix: z.string().min(15).max(2000),
       provenanceNote: z.string().max(800).optional(),
-    }), c.body)));
+    });
+  r.post('/api/tech/repair-cases', true, (c: AuthedCtx) =>
+    technicalCases.submit(c.user, parse(repairCaseSchema, c.body)));
+  r.post('/api/tech/repair-cases/retryable', true, (c: AuthedCtx) => {
+    const {requestId,...data}=parse(repairCaseSchema.extend({requestId:z.string().uuid()}),c.body);
+    return technicalCases.submit(c.user,data,requestId);
+  });
   r.get('/api/admin/tech/repair-cases', ['admin'], (c: AuthedCtx) =>
     technicalCases.pending(c.user));
   r.post('/api/admin/tech/repair-cases/:id/review', ['admin'], (c: AuthedCtx) => {
@@ -833,7 +839,7 @@ export function createApp(d: Deps) {
       engine: z.string().trim().max(80).nullable().optional(),
       configurationNotes: z.string().trim().max(500).nullable().optional(),
     }).strict(),c.body)));
-  r.get('/api/vehicles/:id/history', true, (c: AuthedCtx) => profiles.vehicleHistory(c.user, c.params.id));
+  r.get('/api/vehicles/:id/history', true, (c: AuthedCtx) => profiles.vehicleHistory(c.user, c.params.id, z.coerce.number().int().min(1).max(1000).parse(c.query.get('page')??'1')));
   r.delete('/api/vehicles/:id', true, async (c: AuthedCtx) => (await profiles.removeVehicle(c.user, c.params.id), { ok: true }));
   r.post('/api/vehicles/:id/driver', true, (c: AuthedCtx) => profiles.assignDriver(c.user, c.params.id, parse(z.object({ phone: z.string().nullable() }), c.body).phone));
 
@@ -878,8 +884,9 @@ export function createApp(d: Deps) {
     const body = parse(z.object({
       profile: performerProfileSchema,
       extras: performerExtrasSchema,
+      expectedTow:z.record(z.string().max(40),z.unknown()).refine(v=>Object.keys(v).length<=10).optional(),
     }).strict(), c.body);
-    const result = await profiles.upsertPerformer(c.user, body.profile, body.extras);
+    const result = await profiles.upsertPerformer(c.user, body.profile, body.extras,body.expectedTow);
     if (body.extras.vacation !== undefined) availabilityChanged(c.user.id);
     return result;
   });
@@ -1017,10 +1024,10 @@ export function createApp(d: Deps) {
     ecuHandoffs.close(c.user,c.params.id,parse(z.object({
       reason:z.string().trim().min(10).max(1000),
     }),c.body).reason));
-  r.post('/api/ecu/handoffs/:id/notes', true, (c: AuthedCtx) =>
-    ecuHandoffs.note(c.user,c.params.id,parse(z.object({
-      body:z.string().trim().min(2).max(1500),
-    }),c.body).body));
+  r.post('/api/ecu/handoffs/:id/notes', true, (c: AuthedCtx) => {
+    const b=parse(z.object({body:z.string().trim().min(2).max(1500),requestId:z.string().uuid().optional()}),c.body);
+    return ecuHandoffs.note(c.user,c.params.id,b.body,b.requestId);
+  });
 
   // Заявки -------------------------------------------------------------------
   r.post('/api/orders', true, async (c: AuthedCtx) => {
@@ -1521,7 +1528,7 @@ export function createApp(d: Deps) {
     centers.availability(c.user, parse(z.object({paused:z.boolean()}).strict(), c.body).paused));
   r.get('/api/base', true, (c: AuthedCtx) => centers.cabinet(c.user));
   r.put('/api/base', true, (c: AuthedCtx) => centers.save(c.user, parse(centerSchema, c.body)));
-  r.post('/api/base/confirm-accepts', ['service'], (c: AuthedCtx) => centers.confirmAccepts(c.user));
+  r.post('/api/base/confirm-accepts', ['service'], (c: AuthedCtx) => centers.confirmAccepts(c.user,parse(z.object({expected:z.array(z.string().max(40)).max(20).optional()}).strict(),c.body??{}).expected));
   r.post('/api/base/bookings/:id/respond', ['service'], (c: AuthedCtx) => centers.respond(c.user, c.params.id, parse(z.object({
     action: z.enum(['accept', 'clarify', 'decline', 'undo']), time: z.string().max(20).optional(), q: z.string().max(300).optional(), reason: z.string().max(200).optional(),
   }), c.body)));

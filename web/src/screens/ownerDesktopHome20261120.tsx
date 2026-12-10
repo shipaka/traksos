@@ -143,7 +143,7 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
         </div>
         <button type="button" className="owner20-map-footer-open" onClick={openMap}>Подробнее о покрытии →</button>
       </aside>
-      {mapOpen && !overlayBackground && <PartnerNetworkMap onClose={closeMap}/>} 
+      {mapOpen && !overlayBackground && <PartnerNetworkMap onClose={closeMap}/>}
     </section>
     <nav className="owner20-quick" aria-label="Основные услуги" id="public-services">
       {primary.map(([title,hint,key])=>key==='trakbot'
