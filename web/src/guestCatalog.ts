@@ -161,3 +161,18 @@ export function rememberGuestAction(service: GuestAction, item?: string) {
 export function rememberGuestService(service: ServiceId | 'inspection', item?: string) {
   rememberGuestAction(service, item);
 }
+
+/** Public search uses the same service context as the promotional cards. */
+export function guestExplorePath(action: GuestAction): string { return '/explore/' + action; }
+
+const normalizeGuestSearch = (value:string) => value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+/** All significant words must match within one section, across its fields. */
+export function guestSearchScore(query:string, title:string, hint:string, tags:string):number {
+  const normalized=normalizeGuestSearch(query);
+  const words=normalized.match(/[\p{L}\p{N}]+/gu) ?? [];
+  if(!words.length)return 0;
+  const name=normalizeGuestSearch(title);
+  const corpus=normalizeGuestSearch([title,hint,tags].join(' '));
+  if(!words.every(word=>corpus.includes(word)))return 0;
+  return name===normalized?4:name.includes(normalized)?3:corpus.includes(normalized)?2:1;
+}

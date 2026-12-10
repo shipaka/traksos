@@ -204,12 +204,19 @@ try {
         await guestAuth(page,key,selector,landing);
       }
 
-      // The second hero action now opens login rather than an old public guide.
+      // PUB47: the single service CTA preserves context; both auth routes
+      // remain available in the header without repeating them in the slide.
+      for(const [index,key,label] of [[1,'sos','Узнать о помощи SOS'],[2,'tow','Узнать об эвакуации'],[3,'sto','Узнать о СТО']]){
+        await page.goto(BASE+'/#/');
+        await page.getByRole('button',{name:new RegExp('^Показать услугу '+index+':')}).click();
+        await page.locator('.public-actions').getByRole('button',{name:label,exact:true}).click();
+        await page.waitForURL('**/'+target(key));
+        await page.getByRole('dialog',{name:'Вход по номеру телефона'}).getByText('Вы выбрали:',{exact:false}).waitFor();
+      }
       await page.goto(BASE+'/#/');
-      const signin=page.locator('.public-actions a.public-button-outline');
-      check(await signin.count()===1 &&
-        await signin.getAttribute('href')==='#/login',
-        'Second hero CTA must lead to sign-in, not a guide');
+      const signin=page.locator('.guest-header-actions a[href="#/login"]');
+      check(await signin.count()===1&&await signin.isVisible(),
+        'Header must retain exactly one visible sign-in link');
       await signin.click();
       await page.waitForURL('**/#/login');
       await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();

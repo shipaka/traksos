@@ -80,15 +80,17 @@ try {
      ]);
      const rect=(selector)=>{const r=document.querySelector(selector)?.getBoundingClientRect();return r&&{x:r.x,y:r.y,w:r.width,h:r.height};};
      return {
-       photo:pick(photo,'::after'),map:pick(map),renderedScenes,
+       photo:pick(photo,'::after'),photoMask:getComputedStyle(photo,'::after').maskImage,map:pick(map),renderedScenes,
        logo:logo?.querySelector('img')?.getAttribute('src')||'',sprite,approvedHero,approvedLogo,
        head:rect('.owner20-top'),hero:rect('.owner20-hero'),
        quick:rect('.owner20-quick'),features:rect('.owner20-features'),
        bottom:rect('.owner20-bottom'),coverage:rect('.owner20-map'),
      };
    });
-   const expectedHero=width>=1281?'owner20-photo-background-approved-retouched.webp':'owner20-artwork-sprite-retouched.webp';
-   if(!art.photo.includes(expectedHero) ||
+   // PUB47-01: same approved 617 photograph at every PC width, with a
+   // soft edge instead of the abruptly clipped narrow sprite crop.
+   const expectedHero='owner20-photo-background-approved-retouched.webp';
+   if(!art.photo.includes(expectedHero) || !art.photoMask.includes('linear-gradient') ||
       !art.map.includes('owner20-artwork-sprite-retouched.webp') ||
       !art.logo.includes('traksos-brand-logo-approved-618.png') ||
       art.photo.includes('tracksos-approved-hero-owner-20261119') ||

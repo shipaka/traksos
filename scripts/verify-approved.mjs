@@ -501,13 +501,14 @@ expect(shell.includes("route[0] === 'explore'") && shell.includes("route[0] === 
   'public catalogue, Company and Offers have real routes');
 expect(shell.includes('guest-mobile-catalog') && shell.includes('guest-nav-group'),
   'guest catalogue links work on mobile and desktop');
-// A guest now enters the approved auth sheet, not a stale guided tour.
-// Keep the primary registration action and verify the new secondary destination.
-expect(landing.includes("heroSlide === 0 ? go('register')") &&
-  landing.includes("heroSlide === 0 ? 'Зарегистрироваться'") &&
-  landing.includes('href="#/login">Войти в TrakSOS</a>') &&
+// PUB47-07: authentication remains on the first screen in the guest header;
+// the service slide has a single contextual action, not duplicate auth or an old tour.
+expect(unifiedShell.includes('className="guest-header-actions"><a href="#/login">Войти</a><a href="#/register"') &&
+  landing.includes("heroSlide === 0 ? go('explore/sos')") &&
+  landing.includes("heroSlide === 0 ? 'Узнать о помощи SOS'") &&
+  !landing.includes('href="#/login">Войти в TrakSOS</a>') &&
   !landing.includes('href="#/explore/guide">Как это работает</a>'),
-  'approved mobile hero retains registration and opens sign-in, not old guide');
+  'approved mobile header retains both auth actions; hero opens the selected service');
 expect(ownerPcHeader.includes("['Специалисты ЭБУ'") &&
   !/^\s*\[(?:[^\n]*?,)?\s*'ЭБУ',/m.test(ownerPcHeader) &&
   ownerPcHeader.includes('aria-label="Развернуть карту партнёров"') &&

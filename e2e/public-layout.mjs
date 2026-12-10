@@ -30,10 +30,17 @@ async function verifyPage(page, label) {
 
 async function verifyMobileBrowserHome(page,suffix,width,mobile){
   await page.getByRole('heading', { name: /TrakSOS.*помощь.*в пути/i }).waitFor();
-  check(await page.locator('.public-actions').getByRole('button', { name: 'Зарегистрироваться', exact: true }).isVisible(), 'Hero registration is not visible');
-  check(await page.locator('.public-actions a.public-button-outline[href="#/login"]')
-    .getByText('Войти в TrakSOS',{exact:true}).isVisible(),
-    'Hero must open sign-in, not obsolete guide');
+  const entries=page.locator('.guest-header-actions');
+  for(const [hash,label] of [['login','Войти'],['register','Зарегистрироваться']]){
+    const link=entries.getByRole('link',{name:label,exact:true});
+    check(await link.count()===1&&await link.isVisible()&&await link.getAttribute('href')==='#/'+hash,
+      suffix+': first-screen entry '+label+' missing or duplicated');
+    check(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&r.width>0&&r.height>0;}),
+      suffix+': entry is outside the first screen: '+label);
+  }
+  const action=page.locator('.public-actions');
+  check(await action.locator('button,a').count()===1&&await action.getByRole('button',{name:'Узнать о помощи SOS',exact:true}).isVisible(),
+    suffix+': slide must show one contextual SOS action, not duplicate authentication');
   const image = await page.locator('.public-hero-visual').evaluate(async el => {
     const bg = [getComputedStyle(el).backgroundImage, getComputedStyle(el,'::after').backgroundImage].join(' | ');
     const match = bg.match(/url\(["']?([^"')]+)["']?\)/);
@@ -79,11 +86,44 @@ async function verifyMobileBrowserHome(page,suffix,width,mobile){
       suffix + ': both entry actions must be visible in the mobile header');
     check(heroGeometry.actionsTop >= heroGeometry.paragraphTop-2,
       suffix + ': banner actions overlap its paragraph: ' + JSON.stringify(heroGeometry));
-    check(heroGeometry.copyBottom < heroGeometry.carouselTop-2,
-      suffix + ': carousel controls overlap text and actions: ' + JSON.stringify(heroGeometry));
+    check(heroGeometry.pictureBottom<=heroGeometry.carouselTop+2 &&
+      heroGeometry.carouselTop+heroGeometry.carouselHeight<=heroGeometry.paragraphTop+2,
+      suffix + ': stable carousel must sit between photograph and variable service text: ' + JSON.stringify(heroGeometry));
     check(heroGeometry.carouselHeight>=44,
       suffix + ': hero carousel too small for touch: '+JSON.stringify(heroGeometry));
   }
+  // PUB47-04/05/06: keep the same approved photograph and the same control
+  // position through all three service slides, without overlapping tap targets.
+  const carousel=page.getByRole('group',{name:'Услуги TrakSOS'});
+  const next=carousel.getByRole('button',{name:'Следующая услуга'});
+  const prev=carousel.getByRole('button',{name:'Предыдущая услуга'});
+  const geometry=()=>carousel.evaluate(el=>{
+    const hero=el.closest('.public-brand-hero').getBoundingClientRect();
+    const photo=el.closest('.public-brand-hero').querySelector('.public-hero-mobile-photo');
+    const buttons=[...el.querySelectorAll('button')].map(btn=>{const r=btn.getBoundingClientRect();return {x:r.x-hero.x,y:r.y-hero.y,w:r.width,h:r.height};});
+    return {photo:photo.getAttribute('src'),buttons};
+  });
+  const first=await geometry();
+  check(first.buttons.length===5&&first.buttons.every(b=>b.w>=40&&b.h>=44),
+    suffix+': service controls too small '+JSON.stringify(first));
+  for(let i=0;i<first.buttons.length;i++)for(let j=i+1;j<first.buttons.length;j++){
+    const a=first.buttons[i],b=first.buttons[j];
+    check(a.x+a.w<=b.x+1||b.x+b.w<=a.x+1||a.y+a.h<=b.y+1||b.y+b.h<=a.y+1,
+      suffix+': service tap targets overlap');
+  }
+  for(const label of ['Узнать об эвакуации','Узнать о СТО','Узнать о помощи SOS']){
+    await next.click();
+    await action.getByRole('button',{name:label,exact:true}).waitFor();
+    const current=await geometry();
+    check(current.photo===first.photo&&current.buttons.length===first.buttons.length&&
+      current.buttons.every((b,i)=>Math.abs(b.x-first.buttons[i].x)<=2&&Math.abs(b.y-first.buttons[i].y)<=2),
+      suffix+': service switch moved controls or replaced the approved photograph');
+  }
+  await prev.click();
+  await action.getByRole('button',{name:'Узнать о СТО',exact:true}).waitFor();
+  await next.click();
+  await action.getByRole('button',{name:'Узнать о помощи SOS',exact:true}).waitFor();
+  await page.evaluate(()=>window.scrollTo(0,0));
   await verifyPage(page, suffix + ':home');
   // Preserve the post-close layout regression from the superseded map PR #781.
   // Map behavior itself is covered in public-service-routing.mjs.

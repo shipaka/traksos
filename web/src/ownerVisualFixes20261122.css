@@ -1604,3 +1604,45 @@ html.traksos-native .guest-app .auth-desktop-layout:not(.tr-auth-panel){
     position:fixed!important;right:24px!important;bottom:18px!important;max-height:calc(100vh - 36px)!important;
   }
 }
+
+/* PUB47: keep the approved photographic source, remove hard edges at its
+   painted bounds; keep service tiles as a single four-cell atlas crop. */
+@media(min-width:900px){
+ .guest-app.guest-home .owner20-home .owner20-photo::after{
+   left:0!important;top:0!important;width:100%!important;height:100%!important;
+   background-image:url('/owner20-photo-background-approved-retouched.webp')!important;
+   background-size:cover!important;background-position:center center!important;
+   -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%)!important;
+   mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%)!important;
+ }
+ .guest-app.guest-home .owner20-home .owner20-quick>a>.tr-service-illustration{
+   width:140px!important;height:84px!important;top:50%!important;bottom:auto!important;
+   transform:translateY(-50%)!important;background-size:560px 84px!important;
+   background-color:transparent!important;
+   -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%)!important;
+   mask-image:linear-gradient(90deg,transparent 0%,#000 32%)!important;
+ }
+ .guest-app.guest-home .owner20-home .owner20-quick>a>.tr-service-illustration--repair{background-position:0 0!important}
+ .guest-app.guest-home .owner20-home .owner20-quick>a>.tr-service-illustration--tow{background-position:-140px 0!important}
+ .guest-app.guest-home .owner20-home .owner20-quick>a>.tr-service-illustration--service{background-position:-280px 0!important}
+ .guest-app.guest-home .owner20-home .owner20-quick>a>.tr-service-illustration--consult{background-position:-420px 0!important}
+ .guest-app.guest-home .owner20-home .owner20-quick>a:not(.owner20-quick-trakbot)::before{
+   background:linear-gradient(90deg,#0c202af0 0%,#0c202ad0 30%,#10263366 58%,transparent 100%);
+ }
+ .guest-app.guest-home .owner20-home .owner20-bottom > :is(.owner20-bottom-air,.owner20-bottom-club){
+   background-image:linear-gradient(0deg,#071924 0%,#07192466 28%,transparent 68%),linear-gradient(90deg,#071924f5,#071924a0 55%,#07192422),url('/traksos-service-scenes-desktop-hq.webp')!important;
+   background-size:100% 100%,100% 100%,auto 100%!important;
+   background-position:center,center,100% 50%!important;
+   background-repeat:no-repeat!important;
+ }
+ .guest-app.guest-home .owner20-home .owner20-bottom > .owner20-bottom-club{background-position:center,center,72% 50%!important}
+ .guest-app.guest-home .owner20-home #public-services:focus-visible{outline:2px solid #ff9d58;outline-offset:3px}
+}
+
+@media(min-width:900px){
+ .guest-app.guest-home .owner20-home .owner20-compact-menu .owner20-compact-services{
+   color:inherit;background:transparent;border:0;text-align:left;font:inherit;padding:8px 9px;border-radius:7px;cursor:pointer;
+ }
+ .guest-app.guest-home .owner20-home .owner20-compact-menu .owner20-compact-services:hover{background:#1a3642}
+ .guest-app.guest-home .owner20-home .owner20-compact-menu .owner20-compact-services:focus-visible{outline:2px solid #ff9d58}
+}

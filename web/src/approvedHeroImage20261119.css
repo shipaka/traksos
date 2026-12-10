@@ -88,3 +88,22 @@
 .guest-app .public-landing .public-app-card .public-app-phone>span:last-child{
   display:none!important;
 }
+
+/* PUB47: one stable photo, controls before variable-length service copy.
+   Visible dot stays small but the actual tap target is independent. */
+@media(max-width:899px){
+ html.traksos-compact-guest .guest-app .public-landing .public-brand-hero > .public-hero-visual{order:0!important}
+ html.traksos-compact-guest .guest-app .public-landing .public-brand-hero > .public-hero-carousel{order:1!important;gap:4px!important}
+ html.traksos-compact-guest .guest-app .public-landing .public-brand-hero > .public-hero-copy{order:2!important}
+ html.traksos-compact-guest .guest-app .public-landing .public-hero-carousel .public-hero-dots{gap:2px!important}
+ html.traksos-compact-guest .guest-app .public-landing .public-hero-carousel button.public-hero-dot{
+   width:40px!important;height:44px!important;min-width:40px!important;min-height:44px!important;
+   background:transparent!important;border:0!important;position:relative!important;
+ }
+ html.traksos-compact-guest .guest-app .public-landing .public-hero-carousel button.public-hero-dot::before{
+   content:"";width:10px;height:10px;border-radius:50%;background:#1b607f;border:1px solid #53b5db;
+ }
+ html.traksos-compact-guest .guest-app .public-landing .public-hero-carousel button.public-hero-dot.active::before{background:#08caf0;border-color:#08caf0}
+ html.traksos-compact-guest .guest-app .public-landing .public-hero-carousel :is(.public-hero-prev,.public-hero-next){width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ html.traksos-compact-guest .guest-app .public-landing .public-hero-carousel .public-hero-slide-status{min-height:2.6em!important}
+}
