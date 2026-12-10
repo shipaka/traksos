@@ -70,7 +70,44 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const [note,setNote]=useState(''),[selected,setSelected]=useState<string|null>(null);
   const [pending,setPending]=useState<CaseMutation|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
   const [verified,setVerified]=useState(false);
-  useEffect(()=>{if(!note.trim()&&selected===null)return;const guard=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};const linkGuard=(e:MouseEvent)=>{const a=e.target instanceof Element?e.target.closest('a[href]'):null;if(!a||e.defaultPrevented||!a.getAttribute('href')?.startsWith('#/')||a.getAttribute('href')===location.hash)return;if(!confirm('Уйти из дела? Несохранённое решение и пояснение будут потеряны.')){e.preventDefault();e.stopPropagation();}};window.addEventListener('beforeunload',guard);document.addEventListener('click',linkGuard,true);return()=>{window.removeEventListener('beforeunload',guard);document.removeEventListener('click',linkGuard,true);};},[note,selected]);
+  useEffect(()=>{
+    if(!note.trim()&&selected===null)return;
+    const message='Уйти из дела? Несохранённое решение и пояснение будут потеряны.';
+    let currentHash=location.hash,approvedHash:string|null=null;
+    const guard=(e:BeforeUnloadEvent)=>{
+      if(!fence.current())return;
+      e.preventDefault();e.returnValue='';
+    };
+    const linkGuard=(e:MouseEvent)=>{
+      if(!fence.current()||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+      const a=e.target instanceof Element?e.target.closest('a[href]'):null;
+      const href=a?.getAttribute('href');
+      if(!a||!href?.startsWith('#/')||href===location.hash||a.hasAttribute('download')||(a.getAttribute('target')&&!['_self',''].includes(a.getAttribute('target')!)))return;
+      if(!window.confirm(message)){e.preventDefault();e.stopPropagation();return;}
+      approvedHash=href;
+      // Do not carry approval from a click whose navigation was intercepted.
+      window.setTimeout(()=>{if(approvedHash===href)approvedHash=null;},1000);
+    };
+    const hashGuard=(e:HashChangeEvent)=>{
+      const next=location.hash,approved=approvedHash===next;
+      approvedHash=null;
+      if(!fence.current()||next===currentHash)return;
+      if(approved||window.confirm(message)){currentHash=next;return;}
+      // Back already changed the address. Restore it before the hash router
+      // reads the new location, without issuing a second hashchange.
+      try{window.history.pushState(window.history.state,'',currentHash);
+        e.stopImmediatePropagation();
+      }catch{ /* If restoration is unavailable, do not pretend the draft is saved. */ }
+    };
+    window.addEventListener('beforeunload',guard);
+    document.addEventListener('click',linkGuard,true);
+    window.addEventListener('hashchange',hashGuard,true);
+    return()=>{
+      window.removeEventListener('beforeunload',guard);
+      document.removeEventListener('click',linkGuard,true);
+      window.removeEventListener('hashchange',hashGuard,true);
+    };
+  },[note,selected]);
   const d=c.data?.id===id?c.data:null;
   const busy=sending||chatBusy||!!pending||c.loading;
   useEffect(()=>{
