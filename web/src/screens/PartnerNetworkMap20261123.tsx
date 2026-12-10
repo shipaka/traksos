@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { readPartnerMapReturn, rememberPartnerMapReturn, clearPartnerMapReturn } from './partnerMapReturn20261210.ts';
 import { geographicCenter, mustExpandCluster } from './partnerNetworkGeometry20261123.ts';
 import './partnerNetworkMap20261123.css';
 
@@ -61,6 +62,9 @@ function clusterPoints(points:PartnerPoint[],v:View,width:number,height:number):
   return [...buckets.values()];
 }
 export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
+  const [resume]=useState(readPartnerMapReturn);
+  const resumePending=useRef(resume);
+  useLayoutEffect(()=>{clearPartnerMapReturn();},[]);
   const [view,setView]=useState<View>({lat:60,lng:93,zoom:3});
   const [size,setSize]=useState({width:850,height:490});
   const [points,setPoints]=useState<PartnerPoint[]>([]);
@@ -69,7 +73,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const [retryCount,setRetryCount]=useState(0);
   const [selected,setSelected]=useState<PartnerPoint|null>(null);
   const [partnerListOpen,setPartnerListOpen]=useState(false);
-  const [partnerQuery,setPartnerQuery]=useState('');
+  const [partnerQuery,setPartnerQuery]=useState(resume?.query??'');
   const partnerListTrigger=useRef<HTMLButtonElement|null>(null);
   const partnerListSearch=useRef<HTMLInputElement|null>(null);
   const selectedFromList=useRef<string|null>(null);
@@ -191,6 +195,16 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0));
           if(controller.signal.aborted)return;
           setPoints(safe);
+          const intent=resumePending.current;
+          if(intent){
+            resumePending.current=null;
+            const fresh=safe.find(p=>p.id===intent.id);
+            if(fresh){
+              setView(intent.view);
+              selectedFromList.current=intent.fromList?fresh.id:null;
+              setSelected(fresh);
+            }else if(intent.fromList&&safe.length){setPartnerListOpen(true);}
+          }
           // Keep React state identity when verified data did not change.
           // Replacing the selected object on every focus/interval refresh
           // would re-focus its close button while the user clicks a link.
@@ -421,7 +435,11 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           <button type="button" ref={selectedDismiss} className="tr-network-dismiss" onClick={dismissSelected} aria-label="Скрыть карточку">✕</button>
           <b>{selected.name}</b><span>Проверенная стационарная СТО · партнёр сети</span>
           <small>Координаты опубликованы с согласия СТО. Наличие свободного времени уточняется при обращении.</small>
-          <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={onClose}>Войти для выбора сервиса</a>
+          <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={event=>{
+            if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+            rememberPartnerMapReturn({view,query:partnerQuery,id:selected.id,fromList:selectedFromList.current===selected.id});
+            onClose();
+          }}>Войти для выбора сервиса</a>
         </aside>}
         {state!=='ready'&&<div className="tr-network-notice" role="status">
           <span>{state==='loading'?'Получаем подтверждённые точки партнёров…'

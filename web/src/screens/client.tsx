@@ -3,7 +3,7 @@ import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
@@ -65,8 +65,32 @@ function ClientHomeForAccount() {
   const restrictionCopy=fleetRules.error?'Не удалось проверить права — повторите запрос'
     :fleetRules.loading?'Проверяем разрешения автопарка…'
       :'Ограниченный доступ · разрешает владелец';
-  const active = usePrivateRead<any[]>(()=>get('/api/orders'),
-    'home-orders:'+(me?.id??'guest'),e=>e.type==='order');
+  // Preserve only a navigation ID, never a private order snapshot or stale actions.
+  const lastOrder=useRef<{id:string;epoch:number}|null>(null);
+  const orderReadSerial=useRef(0);
+  const [unconfirmedOrder,setUnconfirmedOrder]=useState<{id:string;epoch:number}|null>(null);
+  const active = usePrivateRead<any[]>(async()=>{
+    const serial=++orderReadSerial.current,epoch=getSessionEpoch();
+    setUnconfirmedOrder(null);
+    try{
+      const data=await get<any[]>('/api/orders');
+      if(!Array.isArray(data))throw new Error('Некорректный ответ списка заявок');
+      if(serial===orderReadSerial.current&&epoch===getSessionEpoch()){
+        const current=data.find(o=>['accepted','en_route','arrived','working','awaiting_confirmation'].includes(o.status))
+          ??data.find(o=>o.status==='searching');
+        lastOrder.current=typeof current?.id==='string'&&current.id?{id:current.id,epoch}:null;
+      }
+      return data;
+    }catch(error){
+      if(serial===orderReadSerial.current&&epoch===getSessionEpoch()){
+        if(error instanceof ApiError&&error.status>=500&&error.status<600&&lastOrder.current?.epoch===epoch)
+          setUnconfirmedOrder(lastOrder.current);
+        else lastOrder.current=null;
+      }
+      throw error;
+    }
+  },'home-orders:'+(me?.id??'guest'),e=>e.type==='order');
+  const staleOrder=active.error&&unconfirmedOrder?.epoch===getSessionEpoch()?unconfirmedOrder:null;
   const services = usePrivateRead<any[]>(()=>get('/api/vehicle-service-requests'),
     'home-services:'+(me?.id??'guest'),
     e=>e.type==='vehicle_service'||e.type==='connection_restored');
@@ -87,6 +111,11 @@ function ClientHomeForAccount() {
       <b>Не удалось проверить активные страховые обращения</b>
       <button type="button" className="btn ghost small"
         onClick={()=>{void services.reload();}}>Повторить загрузку обращений</button>
+    </section>}
+    {staleOrder&&<section className="card stack" role="status">
+      <b>Последняя известная активная заявка</b>
+      <p>Статус не подтверждён: сервер временно недоступен. Карточка проверит актуальные данные и доступ заново.</p>
+      <a className="btn ghost" href={'#/order/'+encodeURIComponent(staleOrder.id)}>Открыть последнюю заявку</a>
     </section>}
     <AndroidClientWorkspace orders={live} loading={!active.data && !active.error} error={active.error}
       retry={active.reload} me={me} insuranceInProgress={insuranceInProgress}
