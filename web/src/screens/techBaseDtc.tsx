@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { get } from '../api.ts';
-import {clearTechScope,exactSpnFmi,spnFmiInputHint,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {clearTechScope,exactSpnFmi,spnFmiInputHint,techSearchHint,changeTechModel,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
 type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string;evidence_url?:string|null};
@@ -16,8 +16,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const [extra,setExtra]=useState({key:'',generation:'',variant:''});
   const contextKey=JSON.stringify([kind,make,model,year]);
   const generation=extra.key===contextKey?extra.generation:'',variant=extra.key===contextKey?extra.variant:'';
-  useEffect(()=>{setExtra({key:contextKey,generation:'',variant:''});},[contextKey]);
-  const update=(next:TechScope)=>{setExtra({key:'',generation:'',variant:''});if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
+  useEffect(()=>{setExtra(old=>old.key===contextKey?old:{key:contextKey,generation:'',variant:''});},[contextKey]);
+  const update=(next:TechScope)=>{if(JSON.stringify([next.kind,next.make,next.model,next.year])!==contextKey)setExtra({key:'',generation:'',variant:''});if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
   const options=optionsFor?.(kind,make)??{makes:[],models:[]};
   const exactCode=codeMode==='spn'?exactSpnFmi(spn,fmi):code.trim();
   const [filterVehicle,setFilterVehicle]=useState(!!initialMake);
@@ -84,14 +84,14 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       {filterVehicle&&<div className="grid2">
         <label className="stack"><b>Тип техники</b><select className="field" value={kind} onChange={e=>update(clearTechScope(current,e.target.value as Kind))}><option value="truck">Грузовик</option><option value="trailer">Прицеп</option><option value="component">Агрегат</option></select></label>
         <label className="stack"><b>Марка</b><input className="field" list="techbase-code-makes" maxLength={120} value={make} onChange={e=>update({...current,make:e.target.value,model:'',year:''})}/><datalist id="techbase-code-makes">{options.makes.map(v=><option key={v} value={v}/>)}</datalist></label>
-        <label className="stack"><b>Модель</b><input className="field" list="techbase-code-models" maxLength={120} value={model} onChange={e=>update({...current,model:e.target.value,year:''})}/><datalist id="techbase-code-models">{options.models.map(v=><option key={v} value={v}/>)}</datalist></label>
+        <label className="stack"><b>Модель</b><input className="field" list="techbase-code-models" maxLength={120} value={model} onChange={e=>update(changeTechModel(current,e.target.value))}/><datalist id="techbase-code-models">{options.models.map(v=><option key={v} value={v}/>)}</datalist></label>
         <label className="stack"><b>Год выпуска</b><input className="field" inputMode="numeric" maxLength={4} value={year} aria-invalid={!validYear} onChange={e=>update({...current,year:e.target.value})}/></label>
         <label className="stack"><b>Поколение (если известно)</b><input className="field" maxLength={120} value={generation} onChange={e=>setExtra({key:contextKey,generation:e.target.value,variant})}/></label>
         <label className="stack"><b>Вариант ЭБУ (если известен)</b><input className="field" maxLength={120} value={variant} onChange={e=>setExtra({key:contextKey,generation,variant:e.target.value})}/></label>
         <p className="note">При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}
-      {spnHint&&<p className="note" role="status">{spnHint} Неверный код не отправляется.</p>}
+      {spnHint&&<p className="note" role="status">{spnHint} Код не сокращается автоматически. Неверный код не отправляется.</p>}
       {filterVehicle&&exactCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
       <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>Найти расшифровку</button>
     </form>
@@ -112,7 +112,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       </label>}
       {!data.records.length&&<p>Опубликованных расшифровок для этого запроса пока нет. Это не означает отсутствие неисправности.</p>}
       {data.records.map(r=><article key={r.id} className="card stack techbase-document">
-        <h3>{r.code} — {r.title_ru||r.title_en}</h3>
+        <h3>{r.code} — <span lang={r.title_ru?'ru':'en'}>{r.title_ru||r.title_en}</span></h3>
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}{r.revision&&<> · Редакция: <span style={{overflowWrap:'anywhere'}}>{r.revision}</span></>}</span>
         {!r.detail_ru&&r.detail_en&&<span className="note">Оригинал на английском</span>}
         {(r.detail_ru||r.detail_en)&&<p lang={r.detail_ru?'ru':'en'} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.detail_ru||r.detail_en}</p>}
