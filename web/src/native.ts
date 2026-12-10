@@ -12,6 +12,7 @@ const bridge = (window as any).TrakSOSNative as undefined | {
   performerOnline(): void;
   notificationStatus?(): string;
   openNotificationSettings?(): void;
+  openSecuritySettings?(): void;
   appLockEnabled(): boolean;
   setAppLockEnabled(enabled: boolean): boolean;
 };
@@ -50,6 +51,12 @@ export const native = {
   },
   openNotificationSettings() {
     try { bridge?.openNotificationSettings?.(); } catch { /* Older APK: use system settings manually. */ }
+  },
+  canOpenSecuritySettings(): boolean {
+    try { return typeof bridge?.openSecuritySettings==='function'; } catch { return false; }
+  },
+  openSecuritySettings(): boolean {
+    try { if(typeof bridge?.openSecuritySettings!=='function')return false;bridge.openSecuritySettings();return true; } catch { return false; }
   },
   /** Android optionally unlocks the same saved session with fingerprint or system device PIN. */
   appLockEnabled(): boolean {

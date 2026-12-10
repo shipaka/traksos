@@ -1697,6 +1697,8 @@ function ProfileForAccount() {
   const [passwordSaved, setPasswordSaved] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [appLock, setAppLock] = useState(() => native.appLockEnabled());
+  const [appLockError,setAppLockError]=useState('');
+  useEffect(()=>{if(!native.isApp)return;const refresh=()=>setAppLock(native.appLockEnabled());window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};},[]);
   const [reducedMotion, setReducedMotion] = useState(() => localStorage.getItem('traksos.reduceMotion') === '1');
   const toggleMotion = (enabled: boolean) => {
     setReducedMotion(enabled);
@@ -1754,11 +1756,13 @@ function ProfileForAccount() {
         <label className="row" style={{ alignItems: 'center' }}>
           <input type="checkbox" checked={appLock} onChange={(e) => {
             const value = e.target.checked;
-            if (native.setAppLockEnabled(value)) setAppLock(value);
-            else window.alert('Чтобы включить защиту, настройте отпечаток пальца или код блокировки телефона.');
+            if (native.setAppLockEnabled(value)) {setAppLock(native.appLockEnabled());setAppLockError('');}
+            else {setAppLock(native.appLockEnabled());setAppLockError(value?'Защита не включена. Настройте отпечаток пальца или PIN/пароль блокировки телефона, затем повторите.':'Не удалось отключить защиту. Проверьте текущее состояние и повторите.');}
           }} />
           <span>Разблокировать TrakSOS отпечатком или PIN телефона</span>
         </label>
+        {appLockError&&<p role="alert">{appLockError}</p>}
+        {!appLock&&<><p className="note">Для быстрого входа необходима системная блокировка экрана. После настройки включите защиту здесь.</p>{native.canOpenSecuritySettings()?<button type="button" className="btn ghost small" onClick={()=>{if(!native.openSecuritySettings())setAppLockError('Не удалось открыть настройки. Откройте настройки безопасности телефона вручную.');}}>Настройки безопасности телефона</button>:<p className="note">Откройте настройки Android → Безопасность → Блокировка экрана.</p>}</>}
         <span className="note">При возвращении в приложение после перерыва. Статус «На линии» и входящие вызовы не отключаются.</span>
       </div>}
       <a href="#/invite" className="card" style={{ textDecoration: 'none', color: 'inherit', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

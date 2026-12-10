@@ -12,6 +12,8 @@ type Cluster={key:string;x:number;y:number;members:PartnerPoint[]};
 const TILE=256;
 const MIN_ZOOM=2;
 const MAX_ZOOM=12;
+let modalHistorySerial=0;
+const modalHistoryKey='traksosPartnerMap';
 function clamp(value:number,min:number,max:number){return Math.min(max,Math.max(min,value));}
 function world(lat:number,lng:number,zoom:number){
   const scale=TILE*2**zoom;
@@ -61,6 +63,21 @@ function clusterPoints(points:PartnerPoint[],v:View,width:number,height:number):
   return [...buckets.values()];
 }
 export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
+  const closeCallback=useRef(onClose);closeCallback.current=onClose;
+  const historyEntry=useRef<number|null>(null);
+  const historyClosing=useRef(false);
+  useEffect(()=>{
+    const id=++modalHistorySerial;
+    try{history.pushState({...history.state,[modalHistoryKey]:id},'',location.href);historyEntry.current=id;}catch{/* The close control still works if browser history is unavailable. */}
+    const onPop=()=>{if(historyEntry.current!==null&&history.state?.[modalHistoryKey]!==id){historyEntry.current=null;closeCallback.current();}};
+    window.addEventListener('popstate',onPop);
+    return ()=>{window.removeEventListener('popstate',onPop);if(history.state?.[modalHistoryKey]===id){try{const next={...history.state};delete next[modalHistoryKey];history.replaceState(next,'',location.href);}catch{/* no route change */}}historyEntry.current=null;};
+  },[]);
+  function closeMap(){
+    if(historyClosing.current)return;
+    if(historyEntry.current!==null&&history.state?.[modalHistoryKey]===historyEntry.current){historyClosing.current=true;history.back();}
+    else closeCallback.current();
+  }
   const [view,setView]=useState<View>({lat:60,lng:93,zoom:3});
   const [size,setSize]=useState({width:850,height:490});
   const [points,setPoints]=useState<PartnerPoint[]>([]);
@@ -163,7 +180,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           restoreMarkerFocus(clusterTrigger.current);
         }else if(selected){
           dismissSelected();
-        }else onClose();
+        }else closeMap();
         return;
       }
       if(event.key==='Tab' && modal.current){
@@ -295,13 +312,13 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     setView(v=>({...v,zoom:clamp(v.zoom+delta,MIN_ZOOM,MAX_ZOOM)}));
   }
   return <div className="tr-network-backdrop" role="presentation"
-    onMouseDown={event=>{if(event.target===event.currentTarget)onClose();}}>
+    onMouseDown={event=>{if(event.target===event.currentTarget)closeMap();}}>
     <section className="tr-network-dialog" ref={modal} role="dialog"
       aria-modal="true" aria-labelledby="tr-network-title">
       <header className="tr-network-heading">
         <div><b id="tr-network-title">Карта партнёров TrakSOS</b>
           <small>Только подтвердившие адрес СТО, добровольно разрешившие публикацию</small><small id="tr-network-controls">Стрелки перемещают карту, кнопки меняют масштаб. Escape закрывает открытый слой.</small>{partial&&<small role="status">Часть данных партнёров недоступна. Показаны корректные записи.</small>}</div>
-        <button type="button" className="tr-network-close" ref={closeRef} onClick={onClose}
+        <button type="button" className="tr-network-close" ref={closeRef} onClick={closeMap}
           aria-label="Закрыть карту">✕ <span>Закрыть</span></button>
       </header>
       <div className="tr-network-viewport" ref={surface} aria-label="Интерактивная карта подтверждённых партнёров" aria-describedby="tr-network-controls"
@@ -434,7 +451,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           <button type="button" ref={selectedDismiss} className="tr-network-dismiss" onClick={dismissSelected} aria-label="Скрыть карточку">✕</button>
           <b>{selected.name}</b><span>Проверенная стационарная СТО · партнёр сети</span>
           <small>Координаты опубликованы с согласия СТО. Наличие свободного времени уточняется при обращении.</small>
-          <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={onClose}>Войти для выбора сервиса</a>
+          <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;if(historyEntry.current!==null&&history.state?.[modalHistoryKey]===historyEntry.current){event.preventDefault();location.replace(event.currentTarget.href);}closeCallback.current();}}>Войти для выбора сервиса</a>
         </aside>}
         {state!=='ready'&&<div className="tr-network-notice" role="status">
           <span>{state==='loading'?'Получаем подтверждённые точки партнёров…'
