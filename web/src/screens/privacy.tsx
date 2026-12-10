@@ -28,6 +28,10 @@ function PrivacyAccount({token,owner,isDriver}:{token:string;owner:string;isDriv
   const [status, setStatus] = useState<{owner:string; value:any}|null>(null);
   const [loadError, setLoadError] = useState<{owner:string; message:string}|null>(null);
   const [retry, setRetry] = useState(0);
+  const [resultNotice,setResultNotice]=useState('');
+  const heading=useRef<HTMLElement>(null);
+  const focusStatus=useRef(false);
+  useLayoutEffect(()=>{if(focusStatus.current&&(status||loadError)){heading.current?.focus();focusStatus.current=false;}},[status,loadError]);
   useEffect(() => {
     let active = true;
     setStatus(null);
@@ -61,6 +65,24 @@ function PrivacyAccount({token,owner,isDriver}:{token:string;owner:string;isDriv
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });}
+  async function changeDeletion(request:boolean){
+    if(!current())return;
+    setResultNotice('Проверяем результат…');
+    focusStatus.current=true;
+    try{
+      if(request)await post('/api/me/delete');else await del('/api/me/delete');
+    }catch{/* A lost response is not proof of failure; read current status. */}
+    if(!current())return;
+    try{
+      const value=await get('/api/me/privacy');
+      if(!current())return;
+      if(!value||!Number.isInteger(value.graceDays)||value.graceDays<=0)throw Error('Invalid privacy status');
+      applyStatus(value);
+      setResultNotice(value.deleteRequestedAt?'Сервер подтверждает: запрос на удаление принят.':'Сервер подтверждает: активного запроса на удаление нет.');
+    }catch{
+      if(current()){setStatus(null);setLoadError({owner,message:'Не удалось проверить результат. Перечитайте статус без повторной записи.'});setResultNotice('');}
+    }
+  }
   const s = status?.owner === owner ? status.value : null;
   const statusError = loadError?.owner === owner ? loadError.message : null;
   const applyStatus = (value:any) => {
@@ -83,16 +105,17 @@ function PrivacyAccount({token,owner,isDriver}:{token:string;owner:string;isDriv
       <span className="note">В файл входят до 500 последних уведомлений и до 500 собственных сообщений Эфира. В разделе exportLimits файла указано общее число, число включённых записей и признак неполной выгрузки.</span>
       <button className="btn ghost" onClick={() => { location.hash = '#/profile'; }}>Исправить данные — в профиле</button>
       <div className="card">
-        <b>Удалить аккаунт и данные</b>
+        <b ref={heading} tabIndex={-1}>Удалить аккаунт и данные</b>
+        {resultNotice&&<p role="status">{resultNotice}</p>}
         {!s ? (
           <div className="empty" role={statusError ? 'alert' : 'status'}>
             {statusError ?? 'Загружаем статус удаления аккаунта…'}
-            {statusError && <button type="button" className="btn ghost" onClick={() => setRetry(value => value + 1)}>Попробовать снова</button>}
+            {statusError && <button type="button" className="btn ghost" onClick={() => {focusStatus.current=true;setResultNotice('');setRetry(value => value + 1);}}>Попробовать снова</button>}
           </div>
         ) : s.deleteRequestedAt ? (
           <>
             <span className="note" style={{ color: 'var(--warn)' }}>Запрос принят {fmtTime(s.deleteRequestedAt)}. Плановая дата — {fmtTime(s.deleteAt)}; если есть незавершённые заявки, заказы, ремонты или доставки, удаление откладывается до их закрытия. До этого можно передумать.</span>
-            <button className="btn ghost" disabled={busy} onClick={()=>void action(async()=>{const r=await run(()=>del('/api/me/delete'),'Запрос на удаление отменён');if(r)applyStatus(r);else if(current()){setStatus(null);setRetry(value=>value+1);}})}>Не удалять</button>
+            <button className="btn ghost" disabled={busy} onClick={()=>void action(()=>changeDeletion(false))}>Не удалять</button>
           </>
         ) : (
           <>
@@ -102,7 +125,7 @@ function PrivacyAccount({token,owner,isDriver}:{token:string;owner:string;isDriv
               if (!confirm('Первое подтверждение: вы хотите закрыть аккаунт TrakSOS и отправить запрос на удаление данных?')) return;
               if (!confirm('Второе подтверждение: вы действительно уверены? Действующие заявки необходимо завершить; после подтверждения начнётся установленная законом процедура удаления.')) return;
               if(!current())return;
-              const r = await run(() => post('/api/me/delete'), 'Запрос на удаление принят — срок указан в разделе'); if (r) applyStatus(r);else if(current()){setStatus(null);setRetry(value=>value+1);}
+              await changeDeletion(true);
             })}>Удалить аккаунт</button>
           </>
         )}
