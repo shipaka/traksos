@@ -32,6 +32,7 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
  }catch{if(n===seq.current){if(!cursor){setRows([]);setNext(null);}setFailedCursor(cursor??null);setMsg('Не удалось загрузить полученные отчёты');}}finally{if(n===seq.current)setBusy(false);}}
  useEffect(()=>{void load();return()=>{seq.current++;};},[]);
  return <section><h2>Диагностики от мастеров</h2><button disabled={busy} onClick={()=>void load()}>Обновить</button>
+  {busy&&<p role="status">Загружаем полученные отчёты…</p>}
   {!busy&&!rows.length&&!msg&&<p>Переданных отчётов пока нет.</p>}
   {rows.map(r=><details key={r.id} className="card"><summary>{new Date(r.summary.observedAt).toLocaleString('ru-RU')} · {r.summary.blockLabel||'Неизвестный блок'}</summary>
     <p>{r.summary.maker} {r.summary.model} · {r.summary.part||'Артикул неизвестен'} · {r.summary.format}</p>
@@ -42,6 +43,6 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
     <button disabled={busy||!!uncertainDelete} onClick={async()=>{if(!confirm('Удалить полученную сводку из кабинета?'))return;setBusy(true);try{await api('DELETE','/api/me/mini-shared-reports/'+r.id);}catch{setUncertainDelete(r.id);}finally{await load();}}}>Удалить полученную сводку</button>
   </details>)}
   {next&&!msg&&<button disabled={busy} onClick={()=>void load(next)}>Показать ещё</button>}{msg&&<div role="alert">{msg} <button disabled={busy} onClick={()=>void load(failedCursor??undefined)}>Повторить загрузку</button></div>}
-  {uncertainDelete&&<div role="alert">Результат удаления не подтверждён. Список перечитан; отсутствие записи на странице не доказывает удаление. <button disabled={busy||!!msg} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
+  {uncertainDelete&&<div role="alert">Результат удаления не подтверждён. {busy?'Запрошена сверка списка…':msg?'Сверка списка не подтверждена. Повторите чтение.':'Список успешно перечитан; отсутствие записи на странице не доказывает удаление.'} <button disabled={busy||!!msg} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
  </section>;
 }
