@@ -26,6 +26,10 @@ const action = (name:string) => ({
   resolved_cancel:'Администратор отменил заказ'
 } as Record<string,string>)[name]||name.replaceAll('_',' ');
 const status = (s?:string) => (s&&STATUS[s]?.name)||s||'—';
+const bookingStatus=(s:string)=>({requested:'Запрошено',accepted:'Подтверждено',arrived:'Прибыл',working:'В работе',waiting_part:'Ждём запчасть',ready:'Готово',closed:'Закрыто',cancelled:'Отменено',declined:'Отказано',expected:'Ожидаем',invoiced:'Счёт выставлен',disputed:'Спор'} as Record<string,string>)[s]??'Неизвестный статус';
+const workLabel=(s:unknown)=>typeof s==='string'?(SERVICES[s]?.name??s):'Работы не указаны';
+const paymentKind=(s:string)=>({call_out:'Выезд',work:'Работа',preauth:'Предавторизация'} as Record<string,string>)[s]??'Другой тип записи';
+const paymentStatus=(s:string)=>({captured:'Списание зафиксировано',authorized:'Авторизация',paid:'Выплата отмечена',pending:'Ожидается',cancelled:'Отменено',refunded:'Возврат',failed:'Ошибка'} as Record<string,string>)[s]??'Неизвестный статус';
 
 // Mounted separately for each account, selected case, history kind and refresh.
 function CaseHistoryPages({caseId,rootId,kind,renderItem}:{caseId:string;rootId:string;kind:'events'|'chat'|'vehicle_orders'|'vehicle_bookings';renderItem:(item:any)=>ReactNode}){
@@ -101,6 +105,7 @@ export function AdminCaseCenter() {
   const [q,setQ]=useState('');
   const [scope,setScope]=useState<Scope>('all');
   const [refresh,setRefresh]=useState(0);
+  const [detailRefresh,setDetailRefresh]=useState(0);
   const [listCursors,setListCursors]=useState<(string|null)[]>([null]);
   const [listState,setListState]=useState<{key:string;rows:any[];hasMore:boolean;nextBefore:string|null}|null>(null);
   const [listFailure,setListFailure]=useState<{key:string;message:string}|null>(null);
@@ -110,6 +115,10 @@ export function AdminCaseCenter() {
   const [actionError,setActionError]=useState('');
   const [tab,setTab]=useState<DetailTab>('overview');
   const [focused,setFocused]=useState<FocusCard|null>(null);
+  const drillStack=useRef<{card:FocusCard|null;label:string|null}[]>([]);
+  const returnLabel=useRef<string|null>(null);
+  const [noteReceipt,setNoteReceipt]=useState('');
+  const [noteOperation,setNoteOperation]=useState<{id:string;comment:string}|null>(null);
   const [comment,setComment]=useState('');
   const [saving,setSaving]=useState(false);
   const [exporting,setExporting]=useState(false);
@@ -121,7 +130,7 @@ export function AdminCaseCenter() {
   active.current={id:selected,owner:me?.id??null};
   const listBefore=listCursors[listCursors.length-1];
   const listKey=JSON.stringify([me?.id??null,q,scope,refresh,listBefore]);
-  const detailKey=JSON.stringify([me?.id??null,selected,refresh]);
+  const detailKey=JSON.stringify([me?.id??null,selected,detailRefresh]);
   // Only show data returned for this exact filter, owner and selected case.
   // Late calls can finish but cannot populate a new identity's workspace.
   const listPage=listState?.key===listKey&&listFailure?.key!==listKey?listState:null;
@@ -134,13 +143,13 @@ export function AdminCaseCenter() {
     // re-login under the same ID must fetch again rather than reuse old data.
     setListCursors([null]);setListState(null);setListFailure(null);
     setDetailState(null);setDetailFailure(null);
-    setSelected(null);setFocused(null);setComment('');setActionError('');
+    setSelected(null);setFocused(null);setComment('');setActionError('');setNoteOperation(null);setNoteReceipt('');drillStack.current=[];
   },[me?.id]);
   useEffect(()=>{
     if(!me?.id)return;
     let live=true;
     const handle=window.setTimeout(()=>{
-      const query=new URLSearchParams({q,scope,limit:'100'});
+      const query=new URLSearchParams({q:q.trim().replace(/^№\s*(\d+)$/u,'$1'),scope,limit:'100'});
       if(listBefore!==null)query.set('before',listBefore);
       void get('/api/admin/cases?'+query)
         .then((value:any)=>{
@@ -162,7 +171,7 @@ export function AdminCaseCenter() {
     void get('/api/admin/cases/'+encodeURIComponent(selected))
       .then((value:any)=>{
         if(!live)return;
-        if(!Array.isArray(value?.stages))throw new Error('Сервер вернул неполные сведения об обращении');
+        if(!Array.isArray(value?.stages)||value.root_id!==selected||!value.stages.some((stage:any)=>stage?.id===selected))throw new Error('Ответ не соответствует выбранному обращению');
         setDetailState({key:detailKey,value});setDetailFailure(null);
       }).catch((reason:any)=>{
         if(live)setDetailFailure({key:detailKey,message:String(reason?.message||reason)});
@@ -174,16 +183,17 @@ export function AdminCaseCenter() {
     const focusBack=opener.current;
     opener.current=null;
     if(focusBack?.isConnected)focusBack.focus();
+    else document.querySelector<HTMLElement>('.case-reg-filters input')?.focus();
   },[selected]);
   useEffect(()=>{
     if(!selected)return;
-    dialog.current?.focus();
+    if(returnLabel.current){const label=returnLabel.current;returnLabel.current=null;const target=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button,a')??[]).find(el=>el.textContent?.trim()===label);(target??dialog.current)?.focus();}else dialog.current?.focus();
     const previousOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
     const keydown=(e:KeyboardEvent)=>{
       if(e.key==='Escape'){
         e.preventDefault();
-        if(focused)setFocused(null); else close();
+        if(focused)backDrill(); else close();
         return;
       }
       if(e.key!=='Tab'||!dialog.current)return;
@@ -200,33 +210,39 @@ export function AdminCaseCenter() {
     };
     document.addEventListener('keydown',keydown);
     return ()=>{document.removeEventListener('keydown',keydown);document.body.style.overflow=previousOverflow;};
-  },[selected,focused]);
+  },[selected,focused,comment,noteOperation]);
   const close=()=>{
+    if(savingRef.current)return;
+    if((comment.trim()||noteOperation)&&!confirm('Закрыть обращение? Несохранённая заметка будет потеряна. При неизвестном результате сначала сверяйте журнал.'))return;
     active.current={id:null,owner:me?.id??null};
-    setFocused(null);setSelected(null);setActionError('');
+    setFocused(null);setSelected(null);setActionError('');setComment('');setNoteOperation(null);setNoteReceipt('');drillStack.current=[];
   };
   const open=(id:string)=>{
     opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     active.current={id,owner:me?.id??null};
-    setTab('overview');setFocused(null);setComment('');setActionError('');
+    setTab('overview');setFocused(null);setComment('');setActionError('');setNoteReceipt('');setNoteOperation(null);drillStack.current=[];
     setSelected(id);
   };
+  const backDrill=()=>{const previous=drillStack.current.pop();returnLabel.current=previous?.label??null;setFocused(previous?.card??null);};
   const drill=(kind:FocusCard['kind'],id?:string|null)=>{
-    if(id){setFocused({kind,id});dialog.current?.focus();}
+    if(id){drillStack.current.push({card:focused,label:document.activeElement?.textContent?.trim()??null});setFocused({kind,id});}
   };
   const save=async()=>{
     if(!selected||!me?.id||comment.trim().length<5||comment.trim().length>1500||
        savingRef.current)return;
     const target=selected,owner=me.id;
-    savingRef.current=true;setSaving(true);setActionError('');
+    const operation=noteOperation??{id:crypto.randomUUID(),comment:comment.trim()};
+    setNoteOperation(operation);
+    savingRef.current=true;setSaving(true);setActionError('');setNoteReceipt('');
     try{
       await post('/api/admin/cases/'+encodeURIComponent(target)+'/notes',
-        {comment:comment.trim()});
+        {comment:operation.comment,operationId:operation.id});
       if(active.current.id!==target||active.current.owner!==owner)return;
-      setComment('');setRefresh(x=>x+1);
+      setComment('');setNoteOperation(null);setNoteReceipt('Заметка сохранена. Журнал перечитывается.');setDetailRefresh(x=>x+1);
     }catch(reason){
-      if(active.current.id===target&&active.current.owner===owner)
-        setActionError(reason instanceof Error?reason.message:'Не удалось сохранить комментарий');
+      if(active.current.id===target&&active.current.owner===owner){
+        setActionError('Результат сохранения неизвестен. Перечитываем журнал; повтор с тем же ключом не создаст вторую заметку.');setDetailRefresh(x=>x+1);
+      }
     }finally{savingRef.current=false;setSaving(false);}
   };
   const downloadCsv=async()=>{
@@ -253,6 +269,7 @@ export function AdminCaseCenter() {
         setActionError(reason instanceof Error?reason.message:'Не удалось выгрузить CSV');
     }finally{exportingRef.current=false;setExporting(false);}
   };
+  useEffect(()=>{if(noteOperation&&detail?.notes?.some((n:any)=>n.actor_id===me?.id&&n.data?.operationId===noteOperation.id)){setNoteOperation(null);setComment('');setActionError('');setNoteReceipt('Сервер подтверждает запись заметки в журнале.');}},[detail,noteOperation,me?.id]);
   const stages=detail?.stages||[],bookings=detail?.bookings||[],ecuReferrals=detail?.ecu_referrals||[];
   const currentOrder=focused?.kind==='order'?stages.find((s:any)=>s.id===focused.id):null;
   const currentBooking=focused?.kind==='booking'?bookings.find((b:any)=>b.id===focused.id):null;
@@ -275,7 +292,7 @@ export function AdminCaseCenter() {
         onChange={e=>{setQ(e.target.value);setListCursors([null]);}}
         placeholder="№ 78456, М-000041 или номер ТС"
         aria-label="Найти заявку, мультизаявку или автомобиль"/>
-      <button type="button" className="btn ghost small" onClick={()=>{setListCursors([null]);setRefresh(x=>x+1);}}>Обновить</button>
+      <button type="button" className="btn ghost small" onClick={()=>setRefresh(x=>x+1)}>Обновить</button>
     </div>
     <div className="case-reg-tabs" role="group" aria-label="Фильтр обращений">
       {scopes.map(x=><button key={x.id} type="button"
@@ -334,15 +351,16 @@ export function AdminCaseCenter() {
             aria-current={tab===x.id?'page':undefined} onClick={()=>{setFocused(null);setTab(x.id);}}>{x.name}</button>)}
         </nav>
         <div className="case-detail-body">
+          {noteReceipt&&<p role="status" className="note">{noteReceipt}</p>}
           {error&&<div className="case-reg-error" role="alert">{error}
             {detailFailure?.key===detailKey&&<button type="button" className="btn ghost small"
-              onClick={()=>setRefresh(x=>x+1)}>Повторить загрузку обращения</button>}
+              onClick={()=>setDetailRefresh(x=>x+1)}>Повторить загрузку обращения</button>}
           </div>}
           {!detail&&!error&&<p className="note" role="status">Загружаю историю обращения…</p>}
 
           {detail&&focused&&<div className="case-inspect-pane">
             <div className="case-inspect-top">
-              <button type="button" className="case-detail-link case-inspect-back" onClick={()=>setFocused(null)}>← Вернуться к обращению</button>
+              <button type="button" className="case-detail-link case-inspect-back" onClick={backDrill}>← Вернуться назад</button>
               <span className="case-reg-chip">Просмотр администратора · операции по правам</span>
             </div>
             {focused.kind==='vehicle'&&<>
@@ -357,7 +375,7 @@ export function AdminCaseCenter() {
                 </div>}
               <h4>Владелец и водитель</h4>
               <div className="case-inspect-links">
-                {detail.vehicle?.owner_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('person',detail.vehicle.owner_id)}>Владелец · открыть профиль <span>›</span></button>}
+                {detail.vehicle?.owner_id&&<a className="case-inspect-target" href={'#/admin/user/'+detail.vehicle.owner_id}>Владелец · открыть профиль <span>›</span></a>}
                 {detail.vehicle?.driver_id&&<a className="case-inspect-target" href={'#/admin/user/'+detail.vehicle.driver_id}>Водитель · полная карточка <span>›</span></a>}
               </div>
               <h4>История обращений этого ТС</h4>
@@ -391,13 +409,13 @@ export function AdminCaseCenter() {
                 <h4>Запись СТО №{currentBooking.number}</h4>
                 <div className="case-inspect-grid">
                   <div><span>Сервис</span><b>{currentBooking.center_name||'—'}</b></div>
-                  <div><span>Статус</span><b>{currentBooking.status}</b></div>
-                  <div><span>Записан</span><b>{String(currentBooking.when_day||'—')} {currentBooking.when_time||''}</b></div>
+                  <div><span>Статус</span><b>{bookingStatus(currentBooking.status)}</b></div>
+                  <div><span>Запрошено</span><b>{String(currentBooking.when_day||'—')} {currentBooking.when_time||''}</b></div><div><span>Время подтверждено СТО</span><b>{currentBooking.accept_time||'Не подтверждено'}</b></div>
                   <div><span>Прибыл</span><b>{date(currentBooking.arrived_at)}</b></div>
                   <div><span>Готов</span><b>{date(currentBooking.ready_at)}</b></div>
                   <div><span>Закрыт</span><b>{date(currentBooking.closed_at)}</b></div>
                 </div>
-                <p>{currentBooking.need||'Работы не указаны'}</p>
+                <p>{workLabel(currentBooking.need)}</p>
                 {currentBooking.center_id&&<a className="case-inspect-target" href={'#/services/'+currentBooking.center_id}>Открыть страницу СТО <span>›</span></a>}
                 <a className="case-inspect-target" href={'#/booking/'+currentBooking.id}>Открыть полную запись и документы СТО <span>›</span></a>
               </>}
@@ -475,10 +493,10 @@ export function AdminCaseCenter() {
                 <div className="case-detail-between">
                   <button type="button" className="case-inspect-text-link" onClick={()=>drill('booking',item.id)}>
                     {item.stage_no==null?'Номер этапа не зафиксирован':'Этап '+item.stage_no} · СТО · запись №{item.number} ↗</button>
-                  <span className="case-reg-chip">{item.status}</span>
+                  <span className="case-reg-chip">{bookingStatus(item.status)}</span>
                 </div>
-                <div>{item.center_name} · {item.need}</div>
-                <small>Запись: {String(item.when_day||'—')} {item.when_time||''}</small>
+                <div>{item.center_name} · {workLabel(item.need)}</div>
+                <small>Запрошено: {String(item.when_day||'—')} {item.when_time||''} · Подтверждено СТО: {item.accept_time||'нет'}</small>
                 <div className="case-detail-stage-dates">
                   <span>Приезд: {date(item.arrived_at)}</span>
                   <span>Готова: {date(item.ready_at)}</span>
@@ -539,7 +557,7 @@ export function AdminCaseCenter() {
               <div className="case-detail-between">
                 <button type="button" className="case-inspect-text-link" onClick={()=>drill('order',p.order_id)}>
                   Заказ №{stages.find((s:any)=>s.id===p.order_id)?.number||'—'} ↗</button>
-                <span className="case-reg-chip">{p.status}</span>
+                <span className="case-reg-chip">{paymentStatus(p.status)}</span>
               </div>
               <div className="case-detail-between"><span>Сумма в реестре выплат</span><b>{cash(p.amount)}</b></div>
               <div className="case-detail-between"><span>Комиссия по записи</span><b>{cash(p.commission)}</b></div>
@@ -549,7 +567,7 @@ export function AdminCaseCenter() {
             {!detail.payments?.length?<p className="note">Сопоставленных платежей нет.</p>
             :detail.payments.map((p:any)=><div className="case-detail-payment" key={p.id}>
               <button type="button" className="case-inspect-text-link" onClick={()=>drill('order',p.order_id)}>
-                Заказ №{stages.find((s:any)=>s.id===p.order_id)?.number||'—'} · {p.kind} · {p.status} ↗</button>
+                Заказ №{stages.find((s:any)=>s.id===p.order_id)?.number||'—'} · {paymentKind(p.kind)} · {paymentStatus(p.status)} ↗</button>
               <b>{cash(p.total)}</b>
             </div>)}
             <p className="note">Построчные детали и отчёты агента появятся только после подтверждённых смет, деталей, первичных документов и фискальных чеков.</p>
@@ -575,10 +593,10 @@ export function AdminCaseCenter() {
               </div>)}
             <label className="case-detail-note-label" htmlFor="case-admin-note">Добавить комментарий к обращению</label>
             <textarea id="case-admin-note" className="field" rows={4} maxLength={1500}
-              value={comment} disabled={saving} onChange={e=>setComment(e.target.value)}
+              value={comment} disabled={saving||!!noteOperation} onChange={e=>setComment(e.target.value)}
               placeholder="Опишите ситуацию, основание действия или решение. Комментарий будет сохранён в журнале."/>
             <button type="button" className="btn" disabled={saving||comment.trim().length<5} onClick={()=>void save()}>
-              {saving?'Сохранение…':'Добавить в журнал'}
+              {saving?'Сохранение…':noteOperation?'Повторить с тем же ключом':'Добавить в журнал'}
             </button>
             <p className="note">История не удаляется; изменение статуса или суммы выполняется только через разрешённое действие с обязательной причиной.</p>
           </>}
