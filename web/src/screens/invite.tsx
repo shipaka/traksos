@@ -29,7 +29,17 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
   const current=()=>active.current && getToken()===token;
   const toast = useToast();
   const linkInput = useRef<HTMLInputElement>(null);
-  if (d.error) return <main><div className="card stack" role="alert"><span>Не удалось загрузить актуальные баллы и приглашения.</span><button type="button" className="btn small" onClick={()=>void d.reload()}>Повторить загрузку</button>{invitedPage>0&&<button type="button" className="btn ghost small" onClick={()=>setInvitedPage(n=>Math.max(0,n-1))}>К предыдущей странице</button>}</div></main>;
+  const pageHeading=useRef<HTMLSpanElement>(null);
+  const errorHeading=useRef<HTMLHeadingElement>(null);
+  const requestedFocus=useRef(false);
+  useLayoutEffect(()=>{
+    if(!requestedFocus.current||d.loading)return;
+    if(d.error)errorHeading.current?.focus();else if(d.data)pageHeading.current?.focus();else return;
+    requestedFocus.current=false;
+  },[invitedPage,d.loading,d.error,d.data]);
+  const changePage=(next:number)=>{requestedFocus.current=true;setInvitedPage(next);};
+  const retry=()=>{requestedFocus.current=true;setInvitedOpen(true);void d.reload();};
+  if (d.error) return <main><h1 ref={errorHeading} tabIndex={-1}>Пригласить в TrakSOS</h1><p className="sub">Баллы за приглашения гасят сбор и комиссию TrakSOS. 1 балл = 1 ₽ скидки, в деньги не выводятся.</p><div className="card stack" role="alert"><span>Не удалось загрузить актуальные баллы и приглашения. Страница {invitedPage+1}.</span><button type="button" className="btn small" onClick={retry}>Повторить загрузку страницы {invitedPage+1}</button>{invitedPage>0&&<button type="button" className="btn ghost small" onClick={()=>changePage(Math.max(0,invitedPage-1))}>К предыдущей странице</button>}</div><span className="note">Условия программы: <a href="#/economics">Комиссии, баллы и рефералы</a>.</span></main>;
   if (!d.data) return <main><Loading /></main>;
   const r = d.data.rules;
   const total = Number.isSafeInteger(d.data.invitedTotal) && d.data.invitedTotal >= 0 ? d.data.invitedTotal : null;
@@ -114,10 +124,10 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
               <div key={i} className="sum"><span>{x.name}<small className="note" style={{ display: 'block' }}>{WHO[x.who]??WHO.other} · с {fmtTime(x.at)}</small></span><b>+{pts(x.earned)}</b></div>
             ))}
           {pageSize!==null&&total!==null&&<div className="stack">
-            <span className="note">Страница {invitedPage+1} · показано {d.data.invited.length} из {total}. Список обновляется при загрузке.</span>
+            <span ref={pageHeading} tabIndex={-1} role="status" className="note">Страница {invitedPage+1} · показано {d.data.invited.length} из {total}. Список обновляется при загрузке.</span>
             <div className="row" role="group" aria-label="Страницы приглашённых">
-              <button type="button" className="btn ghost small" disabled={invitedPage===0} onClick={()=>setInvitedPage(n=>Math.max(0,n-1))}>Предыдущая</button>
-              <button type="button" className="btn ghost small" disabled={!canNext} onClick={()=>setInvitedPage(n=>n+1)}>Следующая</button>
+              <button type="button" className="btn ghost small" disabled={invitedPage===0} onClick={()=>changePage(Math.max(0,invitedPage-1))}>Предыдущая</button>
+              <button type="button" className="btn ghost small" disabled={!canNext} onClick={()=>changePage(invitedPage+1)}>Следующая</button>
             </div>
           </div>}
         </div>
