@@ -1379,6 +1379,9 @@ function GarageForAccount({focusVehicleId,userId}:{
   const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId);
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
+  const addLock=useRef(false);
+  const addAttempt=useRef<{requestId:string;payload:{brand:string;model?:string;year?:number;plate?:string;trailerPlate?:string}}|null>(null);
+  const [adding,setAdding]=useState(false),[addPending,setAddPending]=useState(false),[addNotice,setAddNotice]=useState('');
   const [driverFor, setDriverFor] = useState<string | null>(null);
   const [driverPhone, setDriverPhone] = useState('+7 ');
   const isDriver = !!me?.owner_id;
@@ -1427,12 +1430,31 @@ function GarageForAccount({focusVehicleId,userId}:{
   }, []);
 
   async function add() {
-    if(!validPlates||busy)return;
-    const r = await run(() => post('/api/vehicles', {
-      brand: form.brand, model: form.model || undefined, year: form.year ? Number(form.year) : undefined,
-      plate: form.plate || undefined, trailerPlate: form.trailerPlate || undefined,
-    }), 'Машина добавлена');
-    if (r) { setForm({ brand: '', model: '', year: '', plate: '', trailerPlate: '' }); list.reload(); }
+    if(!validPlates||busy||addLock.current||!form.brand)return;
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>getToken()===token&&getSessionEpoch()===epoch;
+    if(!addAttempt.current){
+      const bytes=crypto.getRandomValues(new Uint8Array(16));
+      bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      const requestId=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+      addAttempt.current={requestId,payload:{brand:form.brand,model:form.model||undefined,year:form.year?Number(form.year):undefined,plate:form.plate||undefined,trailerPlate:form.trailerPlate||undefined}};
+    }
+    const attempt=addAttempt.current;
+    addLock.current=true;setAdding(true);setAddPending(true);setAddNotice('Сохраняем машину…');
+    try{
+      const result=await post('/api/vehicles',{...attempt.payload,requestId:attempt.requestId});
+      if(!current())return;
+      if(!result||typeof result.id!=='string')throw new Error('Invalid vehicle receipt');
+      addAttempt.current=null;setAddPending(false);setAddNotice('Машина добавлена.');setForm({brand:'',model:'',year:'',plate:'',trailerPlate:''});void list.reload();
+    }catch(error){
+      if(!current())return;
+      if(error instanceof ApiError&&error.status===400){
+        addAttempt.current=null;setAddPending(false);setAddNotice(error.message);
+      }else if(error instanceof ApiError&&error.code==='vehicle_request_removed'){
+        addAttempt.current=null;setAddPending(false);setAddNotice('Машина этой попытки больше недоступна. Проверьте гараж перед новой отправкой.');void list.reload();
+      }else setAddNotice('Результат не подтверждён. Повтор той же попытки проверит её на сервере и не создаст вторую машину.');
+    }finally{addLock.current=false;if(current())setAdding(false);}
   }
 
   return (
@@ -1540,14 +1562,17 @@ function GarageForAccount({focusVehicleId,userId}:{
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
           <b>Добавить машину</b>
+          <fieldset disabled={adding||addPending} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
           <VehicleFields value={{ brand: form.brand, model: form.model, year: form.year }} onChange={(v) => setForm({ ...form, ...v })} />
           <div className="grid2">
             <input className="field" placeholder="Госномер тягача" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
             <input className="field" placeholder="Прицеп" value={form.trailerPlate} onChange={(e) => setForm({ ...form, trailerPlate: e.target.value })} />
           </div>
+          </fieldset>
           <span className="note">Год влияет на подбор мастера: у разных поколений своя электрика.</span>
           {!validPlates&&<span role="alert" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>}
-          <button className="btn" disabled={busy || !form.brand || !validPlates}>Сохранить</button>
+          {addNotice&&<p role="status">{addNotice}</p>}
+          <button className="btn" disabled={busy||adding||!form.brand||!validPlates}>{adding?'Сохранение…':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
         </form>
       )}
     </main>
@@ -1563,7 +1588,33 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
   const [vin,setVin]=useState(v.vin??'');
   const [engine,setEngine]=useState(v.engine??'');
   const [notes,setNotes]=useState(v.configuration_notes??'');
-  const {busy,run}=useAction();
+  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[uncertain,setUncertain]=useState(false);
+  const lock=useRef(false);
+  const sent=useRef<{vin:string|null;engine:string|null;configurationNotes:string|null}|null>(null);
+  async function readBack(token:ReturnType<typeof getToken>,epoch:number){
+    const expected=sent.current;
+    if(!expected)return;
+    const rows=await get('/api/vehicles');
+    if(getToken()!==token||getSessionEpoch()!==epoch)return;
+    if(!Array.isArray(rows))throw new Error('Invalid garage response');
+    const fresh=rows.find((x:any)=>x.id===v.id);
+    if(!fresh)throw new Error('Vehicle unavailable');
+    const actual={vin:fresh.vin??null,engine:fresh.engine??null,configurationNotes:fresh.configuration_notes??null};
+    const matches=Object.keys(expected).every(k=>actual[k as keyof typeof actual]===expected[k as keyof typeof expected]);
+    setUncertain(false);sent.current=null;
+    if(matches){setVin(actual.vin??'');setEngine(actual.engine??'');setNotes(actual.configurationNotes??'');setNotice('Сервер подтверждает сохранённые характеристики.');onSaved();}
+    else{setNotice('На сервере другие характеристики: VIN '+(actual.vin??'—')+', двигатель '+(actual.engine??'—')+', комплектация '+(actual.configurationNotes??'—')+'. Проверьте черновик перед новой отправкой.');}
+  }
+  async function save(checkOnly=false){
+    if(lock.current||(!checkOnly&&uncertain))return;
+    lock.current=true;setBusy(true);
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>getToken()===token&&getSessionEpoch()===epoch;
+    if(!checkOnly){sent.current={vin:vin.trim().toUpperCase()||null,engine:engine.trim()||null,configurationNotes:notes.trim()||null};setUncertain(true);setNotice('Сверяем характеристики…');
+      try{await patch('/api/vehicles/'+v.id+'/details',sent.current);}catch(error){if(current()&&error instanceof ApiError&&error.status===400){setUncertain(false);sent.current=null;setNotice(error.message);lock.current=false;setBusy(false);return;}}
+    }
+    try{if(current())await readBack(token,epoch);}catch{if(current())setNotice('Не удалось сверить характеристики. Проверьте сервер без повторной записи.');}finally{lock.current=false;if(current())setBusy(false);}
+  }
   const fields=[v.vin,v.engine,v.configuration_notes].filter((x:any)=>!!String(x??'').trim()).length;
   const validVin=!vin.trim()||/^[A-HJ-NPR-Z0-9]{17}$/.test(vin.trim().toUpperCase());
   const dirty=vin!==(v.vin??'')||engine!==(v.engine??'')||notes!==(v.configuration_notes??'');
@@ -1585,28 +1636,24 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
       </div> : <>
         <label className="stack" style={{gap:3}}>
           <span className="label">VIN (необязательно)</span>
-          <input className="field" value={vin} disabled={busy} maxLength={17} autoCapitalize="characters"
+          <input className="field" value={vin} disabled={busy||uncertain} maxLength={17} autoCapitalize="characters"
             onChange={e=>setVin(e.target.value.toUpperCase())}
             placeholder="17 символов — можно оставить пустым"/>
           {!validVin&&<span role="alert" className="note">Проверьте VIN: 17 символов, буквы I, O, Q не используются</span>}
         </label>
         <label className="stack" style={{gap:3}}>
           <span className="label">Фактический двигатель</span>
-          <input className="field" maxLength={80} value={engine} disabled={busy} onChange={e=>setEngine(e.target.value)}
+          <input className="field" maxLength={80} value={engine} disabled={busy||uncertain} onChange={e=>setEngine(e.target.value)}
             placeholder="Например, DCI 11 / D13 / двигатель заменён"/>
         </label>
         <label className="stack" style={{gap:3}}>
           <span className="label">Комплектация и замены</span>
-          <textarea className="field" maxLength={500} value={notes} disabled={busy} onChange={e=>setNotes(e.target.value)}
+          <textarea className="field" maxLength={500} value={notes} disabled={busy||uncertain} onChange={e=>setNotes(e.target.value)}
             placeholder="Уточнения по коробке, мостам, установленным агрегатам и изменённым деталям"/>
         </label>
-        <button type="button" className="btn small" disabled={busy||!validVin}
-          onClick={async()=>{
-            const result=await run(()=>patch('/api/vehicles/'+v.id+'/details',
-              {vin:vin.trim()||null,engine:engine.trim()||null,configurationNotes:notes.trim()||null}),
-              'Характеристики обновлены');
-            if(result){onSaved();setOpen(false);}
-          }}>Сохранить характеристики</button>
+        {notice&&<p role="status">{notice}</p>}
+        {uncertain&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>void save(true)}>Проверить характеристики без повтора</button>}
+        <button type="button" className="btn small" disabled={busy||uncertain||!validVin||!dirty} onClick={()=>void save()}>Сохранить характеристики</button>
       </>}
     </div>}
   </div>;
