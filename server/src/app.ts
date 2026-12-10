@@ -1502,6 +1502,7 @@ export function createApp(d: Deps) {
     return orders.ownerDecision(c.user, c.params.id, b.approve, b.reason);
   });
   r.get('/api/qr/:code', false, (c: Ctx) => fleet.qrInfo(c.params.code));
+  r.get('/api/qr/:code/status', true, (c: AuthedCtx) => fleet.qrJoinStatus(c.user, c.params.code));
   r.post('/api/qr/:code/join', true, (c: AuthedCtx) => fleet.qrJoin(c.user, c.params.code));
 
   // Рембаза: кабинет сервиса ---------------------------------------------------

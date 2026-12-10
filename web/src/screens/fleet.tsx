@@ -1,6 +1,6 @@
 // «Мой парк» владельца и вход водителя по QR-наклейке в кабине.
 import { useEffect, useRef, useState } from 'react';
-import { get, getSessionEpoch, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
+import { ApiError, get, getSessionEpoch, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
 import { freshFleetDraft, reconcileFleetDraft, fleetDriverLabel, type FleetSettingsDraft } from './fleetArchiveQa20261210.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { usePrivateRead } from './privateRead20261124.ts';
@@ -324,37 +324,72 @@ function Sticker({ car }: { car: any }) {
 
 /** QR-страница: пароль для существующего аккаунта или SMS при регистрации; привязка — только после явного подтверждения. */
 export function QrJoin({ code }: { code: string }) {
+  return <QrJoinCase key={code} code={code}/>;
+}
+function QrJoinCase({code}:{code:string}){
   const { me, reload } = useMe();
-  const info = useLoad(() => get(`/api/qr/${code}`), [code]);
-  const { busy, run } = useAction();
-  useEffect(() => { try { sessionStorage.setItem('traksos.qr', code); } catch { /* */ } }, [code]);
-  if (!info.data) return <main><Loading error={info.error} /></main>;
-  const v = info.data;
-  const join = async () => {
-    const r = await run(() => post(`/api/qr/${code}/join`), 'Готово — вы водитель этой машины');
-    // A failed join must keep the QR intent for retry after a transient error.
-    // Never clear it before the server confirms that vehicle access was granted.
-    if (r) {
-      try { sessionStorage.removeItem('traksos.qr'); } catch { /* private browsing */ }
-      await reload();
-      go('');
-    }
-  };
-  return (
-    <main>
-      <div>
-        <h1>{v.brand} {v.model ?? ''}</h1>
-        <div className="sub">{v.plate ?? ''} · парк «{v.owner}». Войдите в аккаунт, затем подтвердите привязку к этой машине. После привязки будут доступны разрешённые действия: SOS, мастер, эвакуатор.</div>
-      </div>
-      {me ? (
-        <div className="card">
-          <b>Вы вошли как {me.name ?? me.phone}</b>
-          <span className="note">Прежний водитель этой машины потеряет доступ. Все ваши заказы и чаты по ней видит владелец.</span>
-          <button className="btn" disabled={busy} onClick={join}>Я водитель этой машины</button>
-        </div>
-      ) : <Login driver />}
-    </main>
-  );
+  const [info,setInfo]=useState<any>(null),[readError,setReadError]=useState(''),[loading,setLoading]=useState(true);
+  const [attempt,setAttempt]=useState(0),[inactive,setInactive]=useState(false);
+  const [busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[status,setStatus]=useState('');
+  const [verified,setVerified]=useState(false);
+  const lock=useRef(false),epoch=useRef(0);
+  const path='/api/qr/'+encodeURIComponent(code);
+  useEffect(()=>{
+    try{sessionStorage.setItem('traksos.qr',code);}catch{/* private browsing */}
+    let wasOffline=false;
+    const restored=(e:Event)=>{const online=(e as CustomEvent).detail?.online;if(online===false)wasOffline=true;else if(online===true&&wasOffline){wasOffline=false;setAttempt(n=>n+1);}};
+    window.addEventListener('traksos-connection',restored);
+    window.addEventListener('online',retry);
+    function retry(){setAttempt(n=>n+1);}
+    return()=>{window.removeEventListener('traksos-connection',restored);window.removeEventListener('online',retry);};
+  },[code]);
+  useEffect(()=>{
+    let active=true;setLoading(true);setReadError('');
+    get(path).then(v=>{
+      if(!v||typeof v.brand!=='string')throw Error('response');
+      if(active){setInfo(v);setInactive(false);}
+    }).catch(e=>{if(active){setInactive(e instanceof ApiError&&e.status===404);setReadError(e instanceof ApiError&&e.status===404?'Наклейка не действует — попросите у владельца новую.':'Не удалось проверить наклейку. Повторите чтение.');}}).finally(()=>{if(active)setLoading(false);});
+    return()=>{active=false;};
+  },[path,attempt]);
+  useEffect(()=>{epoch.current++;lock.current=false;setBusy(false);setUncertain(false);setVerified(false);setStatus('');return()=>{epoch.current++;};},[me?.id]);
+  async function checkJoin(e=epoch.current){
+    try{
+      const result=await get(path+'/status');
+      if(e!==epoch.current)return;
+      if(!result||typeof result.joined!=='boolean')throw Error('response');
+      setVerified(result.joined);
+      if(result.joined){setStatus('Сервер подтвердил привязку к этой машине.');}
+      else setStatus('Привязка не подтверждена. После сверки можно отдельно подтвердить новую попытку.');
+    }catch{if(e===epoch.current)setStatus('Не удалось сверить привязку. Повторите только чтение.');}
+  }
+  async function finish(){
+    try{sessionStorage.removeItem('traksos.qr');}catch{/* private browsing */}
+    await reload();go('');
+  }
+  async function join(){
+    if(lock.current||uncertain||loading||readError)return;
+    const e=epoch.current;lock.current=true;setBusy(true);setStatus('');setVerified(false);
+    try{
+      const r=await post(path+'/join');
+      if(e!==epoch.current)return;
+      if(!r||typeof r.vehicleId!=='string')throw Error('receipt');
+      await finish();
+    }catch(error){
+      if(e!==epoch.current)return;
+      if(error instanceof ApiError&&error.status>=400&&error.status<500){setStatus(error.message);return;}
+      setUncertain(true);setStatus('Ответ привязки неизвестен. Сначала сверим состояние.');await checkJoin(e);
+    }finally{if(e===epoch.current){lock.current=false;setBusy(false);}}
+  }
+  async function retryCheck(){if(lock.current)return;const e=epoch.current;lock.current=true;setBusy(true);try{await checkJoin(e);}finally{if(e===epoch.current){lock.current=false;setBusy(false);}}}
+  if(!info||inactive)return <main className="stack"><h1>QR-наклейка автомобиля</h1>{loading?<Loading/>:<p role="alert">{readError}</p>}{!loading&&!inactive&&<button className="btn ghost" onClick={()=>setAttempt(n=>n+1)}>Повторить</button>}<a href="#/" onClick={()=>{try{sessionStorage.removeItem('traksos.qr');}catch{/* private browsing */}}}>На главную</a></main>;
+  return <main className="stack">
+    <div><h1>{info.brand} {info.model??''}</h1><div className="sub">{info.plate??''} · парк «{info.owner}». Войдите в аккаунт, затем подтвердите привязку к этой машине.</div></div>
+    {readError&&<p role="alert">{readError} <button className="btn ghost" onClick={()=>setAttempt(n=>n+1)}>Повторить</button></p>}
+    {me?<div className="card stack"><b>Вы вошли как {me.name??me.phone}</b><span className="note">Прежний водитель этой машины потеряет доступ. Все ваши заказы и чаты по ней видит владелец.</span>
+      {status&&<p role="status">{status}</p>}
+      {verified?<button className="btn" disabled={busy} onClick={()=>void finish()}>Перейти в кабинет</button>:uncertain?<><button className="btn ghost" disabled={busy} onClick={()=>void retryCheck()}>Сверить привязку</button>{status.startsWith('Привязка не подтверждена.')&&<button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('После сверки начать отдельную попытку привязки?')){setUncertain(false);setStatus('');}}}>Разрешить новую попытку</button>}</>:<button className="btn" disabled={busy||loading||!!readError} onClick={()=>void join()}>Я водитель этой машины</button>}
+    </div>:<Login driver qrContext={[info.brand,info.model,info.plate,info.owner].filter(Boolean).join(' · ')}/>}
+  </main>;
 }
 
 /** Водителю в форме заявки: что разрешено и до какой суммы */

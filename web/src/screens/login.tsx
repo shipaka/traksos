@@ -112,8 +112,8 @@ const GUEST_SERVICE_NAMES: Record<string,string> = {
   air:'Эфир водителей',club:'Клуб TrakSOS',tech:'ТехБаза',
   garage:'Мой гараж',training:'Обучение',trakbot:'TrakBot'
 };
-export function Login({ driver, entry, serviceContext, mapStationId }: {
-  driver?: boolean; entry?: Intent; serviceContext?: string; mapStationId?:string;
+export function Login({ driver, entry, serviceContext, mapStationId, qrContext }: {
+  driver?: boolean; entry?: Intent; serviceContext?: string; mapStationId?:string; qrContext?:string;
 } = {}) {
   const { reload } = useMe();
   const { busy, run } = useAction();
@@ -160,6 +160,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     } catch { return '+7 '; }
   });
   const startClientRegistration = () => {
+    if(smsPending.current)return;
+    if(driver){otherAuthNumber();setCustomerType('driver');setAgree(false);setIntent('register');return;}
     authGeneration.current += 1;
     cancelPendingLogin();
     try {
@@ -203,11 +205,11 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   };
   const [loginBusy, setLoginBusy] = useState(false);
   const [devCode, setDevCode] = useState<string | null>(null);
-  const [role, setRole] = useState<JoinRole | null>(null);
+  const [role, setRole] = useState<JoinRole | null>(()=>entry==='join'&&location.hash==='#/join/insurer'?'insurer':null);
   const joinRoleGroupRef = useRef<HTMLDivElement>(null);
   const joinSpecialtiesRef = useRef<HTMLDetailsElement>(null);
   const [joinFieldError, setJoinFieldError] = useState<'role' | 'specialties' | null>(null);
-  const [customerType, setCustomerType] = useState<'owner' | 'driver'>('owner');
+  const [customerType, setCustomerType] = useState<'owner' | 'driver'>(driver?'driver':'owner');
   const [specialties, setSpecialties] = useState<string[]>([]);
   const [hybridMasterService, setHybridMasterService] = useState(false);
   // A single vetted company may run both the mobile master and the fixed STO.
@@ -215,6 +217,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const [specialtiesOpen, setSpecialtiesOpen] = useState(true);
   const [insurerOnly, setInsurerOnly] = useState(false);
   const [agree, setAgree] = useState(false);
+  const agreeRef=useRef<HTMLInputElement>(null);
+  const [agreeError,setAgreeError]=useState(false),[showNewPassword,setShowNewPassword]=useState(false),[smsUncertain,setSmsUncertain]=useState(false);
   const toast = useToast();
   // The desktop "Услуги" link also works when opened from the sign-in form.
   // The destination is a real section, never a second/legacy landing page.
@@ -252,6 +256,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   }, [phone, intent, password, code, role, customerType, hybridMasterService, specialties, inviteNewPassword]);
 
   const changeAuthPhone = (value: string) => {
+    if(smsPending.current)return;
+    setSmsUncertain(false);setAgreeError(false);setShowNewPassword(false);
     authGeneration.current += 1;
     setPhone(value);
     setPassword('');
@@ -266,6 +272,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     if (step === 'code') setStep('phone');
   };
   const otherAuthNumber = () => {
+    if(smsPending.current)return;
+    setSmsUncertain(false);setAgreeError(false);setShowNewPassword(false);
     authGeneration.current += 1;
     cancelPendingLogin();
     setStep('phone');
@@ -282,6 +290,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // Keep the reverse transition in sync with the route, just like registration.
   // Same-route or embedded driver forms retain their existing local behavior.
   const startPasswordLogin = () => {
+    if(smsPending.current)return;
     otherAuthNumber();
     if (!entry || driver || location.hash === '#/login') {
       setIntent('login');
@@ -298,6 +307,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // Otherwise the guest header links to #/login, #/register or #/join
   // have no effect after a previous visit to the same unchanged hash.
   const backToPublic = () => {
+    if(smsPending.current)return;
+    setSmsUncertain(false);setShowNewPassword(false);
+    if(driver){try{sessionStorage.removeItem('traksos.qr');}catch{/* private browsing */}go('');return;}
     authGeneration.current += 1;
     setIntent(null);
     setStep('phone');
@@ -381,6 +393,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     if (busy || smsPending.current) return;
     otherAuthNumber();
     setRole('insurer');
+    if(!driver){go('join/insurer');}
     setIntent('join');
     setHybridMasterService(false);
     setSpecialties([]);
@@ -392,6 +405,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     if (busy || smsPending.current || (smsDeadline?.phone === smsDigits && smsDeadline.until > Date.now())) return;
     const generation = ++authGeneration.current;
     setCodeError('');
+    setAgreeError(false);setSmsUncertain(false);
     setJoinFieldError(null);
     const digits = phone.replace(/\D/g, '');
     if (digits.length !== 11 || !/^[78]/.test(digits)) {
@@ -411,6 +425,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     }
     if (needAgree && !agree) {
       setCodeError('Для продолжения подтвердите согласие с условиями и обработкой данных.');
+      setAgreeError(true);agreeRef.current?.focus();
       return;
     }
     setInsurerOnly(false);
@@ -427,6 +442,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         if (generation !== authGeneration.current) return null;
         if (e instanceof ApiError && e.code === 'insurer_only') setInsurerOnly(true);
         if (e instanceof ApiError && e.code === 'too_often') startSmsCooldown(digits);
+        if(intent==='reset'&&( !(e instanceof ApiError)||e.status===0||e.status>=500)){
+          startSmsCooldown(digits);setSmsUncertain(true);setCodeError('Ответ не получен. SMS могло быть отправлено. Если код пришёл, перейдите к его вводу.');return null;
+        }
         setCodeError(authErrorMessage(e, 'Не удалось связаться с сервером. Проверьте интернет и повторите попытку.'));
         // Show one persistent, actionable error instead of repeating it in a toast.
         return null;
@@ -438,7 +456,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       startSmsCooldown(digits);
       setCode('');
       setCodeFieldError('');
-      setDevCode(r.devCode ?? null);
+      setDevCode(r.devCode ?? null);setSmsUncertain(false);
       setStep('code');
       setCodeError('');
     } else if (r) {
@@ -806,6 +824,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         {serviceContext && GUEST_SERVICE_NAMES[serviceContext] &&
           <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[serviceContext]}</span>}
         <h1 id="tr-auth-title">{title}</h1>
+        {driver&&qrContext&&<p className="note">Вход по QR: {qrContext}. Привязка только после отдельного подтверждения.</p>}
         <div className="sub">{serviceContext === 'sos' && intent === 'login'
           ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
           : serviceContext==='sto' && guestMapStationChoice(mapStationId)
@@ -847,8 +866,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             <span className="label">Как вы пользуетесь TrakSOS?</span>
             <span className="note">Выберите подходящий кабинет. Для клиента и исполнителя используются разные рабочие разделы.</span>
             <div className="grid2">
-              <button type="button" className="seg" aria-pressed={customerType === 'owner'} onClick={() => setCustomerType('owner')}>Владелец / автопарк</button>
-              <button type="button" className="seg" aria-pressed={customerType === 'driver'} onClick={() => setCustomerType('driver')}>Водитель автопарка</button>
+              <button type="button" className="seg" aria-pressed={customerType === 'owner'} disabled={busy||!!driver} onClick={() => {if(!smsPending.current)setCustomerType('owner');}}>Владелец / автопарк</button>
+              <button type="button" className="seg" aria-pressed={customerType === 'driver'} disabled={busy} onClick={() => {if(!smsPending.current)setCustomerType('driver');}}>Водитель автопарка</button>
             </div>
             {customerType === 'driver' && <span className="note">После входа владелец сможет привязать вас к своей машине по приглашению или QR-коду.</span>}
             <span className="note">Для регистрации мастера, эвакуаторщика, СТО или страхового агента откройте «Для партнёров».</span>
@@ -856,8 +875,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           {intent === 'help' && <div className="stack" role="group" aria-label="Тип клиента">
             <span className="label">Как вы пользуетесь транспортом?</span>
             <div className="grid2">
-              <button type="button" className="seg" aria-pressed={customerType === 'owner'} onClick={() => setCustomerType('owner')}>Владелец / автопарк</button>
-              <button type="button" className="seg" aria-pressed={customerType === 'driver'} onClick={() => setCustomerType('driver')}>Водитель автопарка</button>
+              <button type="button" className="seg" aria-pressed={customerType === 'owner'} disabled={busy||!!driver} onClick={() => {if(!smsPending.current)setCustomerType('owner');}}>Владелец / автопарк</button>
+              <button type="button" className="seg" aria-pressed={customerType === 'driver'} disabled={busy} onClick={() => {if(!smsPending.current)setCustomerType('driver');}}>Водитель автопарка</button>
             </div>
             {customerType === 'driver' && <span className="note">После входа владелец сможет привязать вас к своей машине по приглашению или QR-коду.</span>}
           </div>}
@@ -903,7 +922,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             </details>}
           </div>}
           <Field label="Телефон">
-            <input className="field" type="tel" inputMode="tel" autoComplete="tel" value={phone} disabled={intent === 'join' && busy} onChange={(e) => changeAuthPhone(e.target.value)} />
+            <input className="field" type="tel" inputMode="tel" autoComplete="tel" value={phone} disabled={busy} onChange={(e) => changeAuthPhone(e.target.value)} />
           </Field>
           {insurerOnly && <div className="card stack" role="alert">
             <b>Для этого номера доступен только страховой кабинет</b>
@@ -911,13 +930,14 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             <button className="btn" type="button" disabled={busy} onClick={switchToInsurer}>Перейти к регистрации страхового агента</button>
           </div>}
           {needAgree && <label className="row note" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-            <input type="checkbox" checked={agree} disabled={intent === 'join' && busy} onChange={(e) => setAgree(e.target.checked)} style={{ marginTop: 3 }} />
+            <input type="checkbox" checked={agree} ref={agreeRef} aria-invalid={agreeError||undefined} aria-describedby={agreeError?'auth-agree-error':undefined} disabled={busy} onChange={(e) => {if(!smsPending.current){setAgree(e.target.checked);setAgreeError(false);}}} style={{ marginTop: 3 }} />
             <span>{intent === 'activate' ? 'Согласен на ' : <>Согласен с {intent === 'join' ? <a href={partnerJoinOffer(role)} target="_blank" rel="noreferrer">агентским договором</a> : <a href="#/offer/client" target="_blank" rel="noreferrer">офертой</a>} и на </>}<a href="#/offer/privacy" target="_blank" rel="noreferrer">обработку персональных данных</a></span>
           </label>}
-          {codeError && <div className="card" role="alert" style={{ borderColor: 'var(--danger, #e25b69)' }}>{codeError}</div>}
+          {codeError && <div id={agreeError?'auth-agree-error':undefined} className="card" role="alert" style={{ borderColor: 'var(--danger, #e25b69)' }}>{codeError}</div>}
+          {smsUncertain&&intent==='reset'&&<button type="button" className="btn ghost" disabled={busy} onClick={()=>{setStep('code');setCodeError('Ответ на запрос SMS не подтверждён. Используйте только полученный код.');setCode('');setDevCode(null);}}>У меня уже есть код</button>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
           <button className="btn" disabled={busy || resendSeconds > 0}>{busy ? 'Отправляем…' : resendSeconds > 0 ? 'Получить код через '+resendSeconds+' с' : 'Получить код'}</button>
-          {intent !== 'login' && <button type="button" className="btn ghost" onClick={startPasswordLogin}>Уже есть аккаунт? Войти по паролю</button>}
+          {intent !== 'login' && <button type="button" className="btn ghost" disabled={busy} onClick={startPasswordLogin}>Уже есть аккаунт? Войти по паролю</button>}
           {!driver && <button type="button" className="btn ghost" onClick={backToPublic}>Назад</button>}
         </form>
       ) : (
@@ -933,14 +953,15 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             {codeFieldError && <span id="auth-code-field-error" className="note" role="alert">{codeFieldError}</span>}
           </Field>
           <Field label={intent === 'reset' || intent === 'activate' ? 'Новый пароль' : 'Придумайте пароль (минимум 10 символов)'} hint="От 10 до 128 символов">
-            <input className="field" type="password" autoComplete="new-password" value={password} onChange={(e) => { authGeneration.current += 1; setPassword(e.target.value); }} minLength={10} maxLength={128} />
+            <input className="field" type={showNewPassword?'text':'password'} autoComplete="new-password" value={password} onChange={(e) => { authGeneration.current += 1; setPassword(e.target.value); }} minLength={10} maxLength={128} />
+            {(intent==='reset'||intent==='activate')&&<button type="button" className="btn ghost small" aria-pressed={showNewPassword} onClick={()=>setShowNewPassword(v=>!v)}>{showNewPassword?'Скрыть пароль':'Показать пароль'}</button>}
           </Field>
           {codeError && <div className="card" role="alert">{codeError}</div>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
           <button className="btn" disabled={busy || code.length < 4 || password.length < 10 || password.length > 128}>{intent === 'reset' ? 'Изменить пароль' : intent === 'activate' ? 'Активировать аккаунт' : 'Зарегистрироваться'}</button>
           {insurerOnly && <button type="button" className="btn" disabled={busy} onClick={switchToInsurer}>Перейти к страховому кабинету</button>}
           <button type="button" className="btn ghost" disabled={busy || resendSeconds > 0} onClick={sendCode}>{resendSeconds > 0 ? 'Отправить код ещё раз через '+resendSeconds+' с' : 'Отправить код ещё раз'}</button>
-          <button type="button" className="btn ghost" onClick={otherAuthNumber}>Другой номер</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={otherAuthNumber}>Другой номер</button>
         </form>
       )}
       {showOverlay && !appealToken && <GuestAuthSupport />}
