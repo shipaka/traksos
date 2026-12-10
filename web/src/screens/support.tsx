@@ -1,3 +1,4 @@
+import {invoiceDraft} from './historyQa20261210.ts';
 import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
@@ -41,15 +42,16 @@ export function SupportNew() {
   const query = new URLSearchParams(location.hash.split('?')[1] ?? '');
   const orderId = query.get('order') ?? undefined;
   const deliveryId = query.get('delivery') ?? undefined;
+  const invoiceContext=query.has('invoiceNumber')&&!orderId&&!deliveryId&&mode==='service'&&!!me?.roles.includes('service')?invoiceDraft(query.get('invoiceNumber')):'';
   const deliveryContext = deliveryId !== undefined;
   const validDelivery = deliveryContext && !query.has('order') && mode==='courier' && !!me?.roles.includes('courier') && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(deliveryId??'');
   // Reject malformed or mixed context instead of silently creating an unrelated ticket.
   if(deliveryContext&&!validDelivery)return <main><Back to="support"/><h1>Написать в поддержку</h1><p role="alert">Не удалось определить доступную доставку. Откройте её карточку повторно.</p><a href="#/courier/jobs">Мои доставки</a></main>;
   const origin=orderId||deliveryContext?null:readDiagnosticOrigin(location.hash);
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (origin ?? '')} orderId={orderId} deliveryId={deliveryId} origin={origin} />;
+  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (origin ?? '') + ':' + invoiceContext} orderId={orderId} deliveryId={deliveryId} origin={origin} invoiceContext={invoiceContext} />;
 }
 
-function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;deliveryId?: string;origin:DiagnosticOrigin|null }) {
+function SupportNewSession({ orderId,deliveryId,origin,invoiceContext }: { orderId?: string;deliveryId?: string;origin:DiagnosticOrigin|null;invoiceContext:string }) {
   const alive = useSupportSessionAlive();
   const topics = useLoad(() => get('/api/support/topics'), []);
   const capability = useLoad(() => orderId||deliveryId ? Promise.resolve({enabled:false}) :
@@ -66,13 +68,14 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
   const [topic, setTopic] = useState(deliveryId?'Проблема с доставкой':origin?'Не работает приложение':'');
-  const [text, setText] = useState('');
+  const [text, setText] = useState(invoiceContext);
   const technical = !orderId && !deliveryId && topic==='Не работает приложение';
   const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
   return (
     <main>
-      {deliveryId?<a className="note" href={'#/courier/jobs/'+encodeURIComponent(deliveryId)}>← Вернуться к доставке</a>:<Back to={orderId ? `order/${orderId}` : 'support'} />}
+      {deliveryId?<a className="note" href={'#/courier/jobs/'+encodeURIComponent(deliveryId)}>← Вернуться к доставке</a>:<Back to={orderId ? `order/${orderId}` : invoiceContext?'base/money':'support'} />}
       <h1>{orderId ? 'Позвать поддержку' : 'Написать в поддержку'}</h1>
+      {invoiceContext&&<p className="note">Номер счёта перенесён в редактируемое описание. Это не подтверждённая сервером привязка; проверьте номер и добавьте вопрос.</p>}
       {deliveryId&&(confirmedDelivery?<p className="note">Обращение по доставке №{delivery.data!.orderNumber}</p>:
         <div className="stack" role={delivery.error||delivery.data?'alert':'status'}>
           <span>{delivery.error||delivery.data?'Не удалось подтвердить доступ к доставке. Отправка недоступна.':'Проверяем доставку…'}</span>

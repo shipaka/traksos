@@ -1,6 +1,7 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
+import {invoiceState,readReturn,writeReturn,restoredObject,restoredCursors,focusReturnedLink,type InvoiceState} from './historyQa20261210.ts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, put, rub, fmtTime, onEvent, getToken } from '../api.ts';
+import { get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
 import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { WorkerNotices } from './ops.tsx';
@@ -584,6 +585,7 @@ function BaseCarPanel({ id }: { id: string }) {
       )}
       {['invoiced', 'closed', 'disputed'].includes(d.status) && d.amount != null && (
         <div className="card">
+          {d.number!=null&&<div className="between"><b>Счёт №{d.number}</b><span className="pill">{d.statusName??d.status}</span></div>}
           <b>{d.status === 'closed' ? 'Клиент подтвердил работы' : d.status === 'disputed' ? 'Клиент не согласен — модератор свяжется с обеими сторонами' : 'Агентский счёт сформирован · ждём сверки клиента'}</b>
           <dl className="kv">
             <dt>Работы</dt><dd>{d.works.length} поз. · {rub(d.feeBaseAmount??d.amount)}</dd>
@@ -1490,15 +1492,30 @@ export function BaseMoney() {
 function BaseMoneyPanel() {
   // Each cursor identifies a separate private server snapshot; never merge
   // invoices from different reads or compute financial totals in the browser.
-  const [trail,setTrail]=useState<(string|null)[]>([null]);
-  const before=trail[trail.length-1];
-  const m = useBaseLoad(() => baseGet('/api/base/money'+(before?'?before='+encodeURIComponent(before):'')), [before],
+  const {me}=useMe(),scope=(me?.id??'guest')+':'+getSessionEpoch(),route='#/base/money';
+  const [saved]=useState(()=>restoredObject(readReturn(scope,route,'invoices')));
+  const [trail,setTrail]=useState<(string|null)[]>(()=>restoredCursors(saved.trail));
+  const [filter,setFilter]=useState<InvoiceState>(()=>invoiceState(saved.filter));
+  const [expanded,setExpanded]=useState<string|null>(typeof saved.invoiceId==='string'?saved.invoiceId:null);
+  const before=trail[trail.length-1],params=new URLSearchParams();
+  if(before)params.set('before',before);
+  if(filter!=='all')params.set('state',filter);
+  const m = useBaseLoad(() => baseGet('/api/base/money'+(params.toString()?'?'+params.toString():'')), [before,filter],
     e=>isBookingEvent(e)||e.type==='connection_restored');
   const pts = useBaseLoad(() => baseGet('/api/me/referral'), [], (e) => e.type === 'points');
-  const [filter, setFilter] = useState<'all' | 'to_pay' | 'unpaid' | 'awaiting' | 'paid' | 'disputed'>('all');
-  const first=()=>setTrail([null]);
-  const previous=()=>setTrail(old=>old===trail&&old.length>1?old.slice(0,-1):old);
-  if (!m.data) return <main><StationLoading error={m.error} reload={m.reload} />
+  const heading=useRef<HTMLSpanElement>(null),pageFocus=useRef(false);
+  const restore=useRef<string|null>(typeof saved.invoiceId==='string'?'qa16-invoice-'+saved.invoiceId:null);
+  useEffect(()=>{
+    if(!m.loading&&(m.data||m.error)&&(restore.current||pageFocus.current)){
+      focusReturnedLink(restore.current,heading.current);restore.current=null;pageFocus.current=false;
+      writeReturn(scope,route,'invoices',{filter,trail});
+    }
+  },[m.data,m.error,m.loading,scope,filter,trail]);
+  const first=()=>{pageFocus.current=true;setTrail([null]);setExpanded(null);};
+  const previous=()=>{pageFocus.current=true;setTrail(old=>old===trail&&old.length>1?old.slice(0,-1):old);setExpanded(null);};
+  const choose=(state:InvoiceState)=>{if(state!==filter){pageFocus.current=true;setFilter(state);setTrail([null]);setExpanded(null);}};
+  const remember=(id:string)=>writeReturn(scope,route,'invoices',{filter,trail,invoiceId:id});
+  if (!m.data) return <main><span ref={heading} tabIndex={-1} className="note">Счета · страница {trail.length}</span><StationLoading error={m.error} reload={m.reload} />
     {trail.length>1&&<div className="row"><button type="button" className="btn ghost small" onClick={previous}>Предыдущая страница</button>
       <button type="button" className="btn ghost small" onClick={first}>К первым счетам</button></div>}
   </main>;
@@ -1506,8 +1523,9 @@ function BaseMoneyPanel() {
   const paged=Number.isSafeInteger(m.data.totalCount)&&m.data.totalCount>=items.length&&typeof m.data.hasMore==='boolean';
   const nextCursor=paged&&m.data.hasMore&&typeof m.data.nextBefore==='string'&&m.data.nextBefore&&
     !trail.includes(m.data.nextBefore)?m.data.nextBefore:null;
-  const next=()=>{if(nextCursor)setTrail(old=>old===trail?[...old,nextCursor]:old);};
-  const shown = items.filter((x: any) => filter === 'all' || x.state === filter);
+  const next=()=>{if(nextCursor){pageFocus.current=true;setExpanded(null);setTrail(old=>old===trail?[...old,nextCursor]:old);}};
+  const filterVerified=filter==='all'||m.data.stateFilter===filter;
+  const shown = filterVerified?items.filter((x: any) => filter === 'all' || x.state === filter):[];
   return (
     <main>
       <div>
@@ -1520,7 +1538,7 @@ function BaseMoneyPanel() {
         <div className="sum total"><span>К выплате</span><span>{rub(s.toPay)}</span></div>
         <div className="sum"><span>Ждёт сверки клиента</span><span>{rub(s.awaiting)}</span></div>
         {s.unpaid > 0 && <div className="sum"><span>Клиент подтвердил работы, оплата ещё не поступила</span><span>{rub(s.unpaid)}</span></div>}
-        {s.disputed > 0 && <div className="sum"><span>В споре</span><span>{rub(s.disputed)}</span></div>}
+        {s.disputed > 0 && <div className="sum"><span>В споре</span><span>{rub(s.disputed)}</span><button type="button" className="btn ghost small" onClick={()=>choose('disputed')}>Все спорные счета</button></div>}
         <div className="sum"><span>Уже выплачено</span><span>{rub(s.paid)}</span></div>
         <span className="note">Выплата возможна после подтверждения клиентом работ и поступления денег. Платёж проверяет TrakSOS по банковским/кассовым документам. Отчёт агента и акт — раз в месяц.</span>
       </div>
@@ -1557,17 +1575,18 @@ function BaseMoneyPanel() {
         </div>
       </details>}
 
-      <span className="label">Счета</span>
-      {paged&&<p className="note" role="status">Всего счетов: {m.data.totalCount} · страница {trail.length} · на странице: {items.length}. Фильтр применяется к текущей странице.</p>}
+      <span className="label" ref={heading} tabIndex={-1}>Счета · страница {trail.length}</span>
+      {paged&&<p className="note" role="status">Всего счетов: {m.data.totalCount} · в выбранном разделе: {m.data.filteredCount??(filter==='all'?m.data.totalCount:'не подтверждено')} · на странице: {items.length}. Фильтр применяется до разбиения на страницы.</p>}
+      {!filterVerified&&<p role="alert" className="note">Сервер не подтвердил фильтр. Обновите список или выберите «Все».</p>}
       <div className="scroll-x">
         {([['all', 'Все'], ['to_pay', 'К выплате'], ['unpaid', 'Ждут оплаты'], ['awaiting', 'Ждут сверки'], ['paid', 'Выплачено'], ['disputed', 'Споры']] as const).map(([k, n]) =>
-          <button key={k} className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{n}</button>)}
+          <button key={k} className="chip" aria-pressed={filter === k} onClick={() => choose(k)}>{n}</button>)}
       </div>
       {!shown.length ? <div className="empty">{items.length ? 'На этой странице нет счетов с выбранным статусом' : paged&&m.data.totalCount===0 ? 'Счетов пока нет — появятся после «Выставить счёт»' : 'На этой странице счетов нет'}</div> : (
         <div className="stack">
           {shown.map((x: any) => (
-            <details key={x.id} className="card" style={{ gap: 6 }}>
-              <summary style={{ cursor: 'pointer', listStyle: 'none' }}>
+            <details key={x.id} className="card" style={{ gap: 6 }} open={expanded===x.id} onToggle={e=>{const opened=e.currentTarget.open;setExpanded(old=>opened?x.id:old===x.id?null:old);}}>
+              <summary id={'qa16-invoice-'+x.id} style={{ cursor: 'pointer', listStyle: 'none' }}>
                 <div className="between"><b>Счёт №{x.number}</b><b>{rub(x.payout)}</b></div>
                 <div className="between" style={{ marginTop: 4 }}>
                   <span className="note">{x.client}{x.vehicle ? ` · ${carName(x.vehicle)}` : ''} · {fmtDay(x.closedAt ?? x.invoicedAt)}</span>
@@ -1584,20 +1603,20 @@ function BaseMoneyPanel() {
                 {x.state === 'unpaid' && <span className="note">Клиент подтвердил работы. Выплата ожидает поступления оплаты.</span>}
                 {x.paidOutAt && <span className="note">Выплачено {fmtDay(x.paidOutAt)}</span>}
                 <div className="row" style={{ gap: 6, marginTop: 4 }}>
-                  <a className="btn ghost small" href={baseRouteHref(`base/car/${x.id}`)}>Открыть счёт</a>
-                  <a className="btn ghost small" href="#/support/new">Вопрос по счёту</a>
+                  <a className="btn ghost small" href={baseRouteHref(`base/car/${x.id}`)} onClick={()=>remember(x.id)}>Открыть счёт</a>
+                  <a className="btn ghost small" href={'#/support/new?invoiceNumber='+encodeURIComponent(String(x.number))} onClick={()=>remember(x.id)}>Вопрос по счёту</a>
                 </div>
               </div>
             </details>
           ))}
         </div>
       )}
-      {(trail.length>1||nextCursor)&&<div className="row" aria-label="Страницы счетов">
+      {filterVerified&&(trail.length>1||nextCursor)&&<div className="row" aria-label="Страницы счетов">
         {trail.length>1&&<><button type="button" className="btn ghost small" onClick={previous}>Предыдущая страница</button>
           <button type="button" className="btn ghost small" onClick={first}>К первым счетам</button></>}
         {nextCursor&&<button type="button" className="btn ghost small" onClick={next}>Более ранние счета</button>}
       </div>}
-      {paged&&m.data.hasMore&&!nextCursor&&<p className="note" role="alert">Не удалось открыть следующую страницу. <button className="btn ghost small" type="button" onClick={m.reload}>Обновить счета</button></p>}
+      {filterVerified&&paged&&m.data.hasMore&&!nextCursor&&<p className="note" role="alert">Не удалось открыть следующую страницу. <button className="btn ghost small" type="button" onClick={m.reload}>Обновить счета</button></p>}
     </main>
   );
 }
