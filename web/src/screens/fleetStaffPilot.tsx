@@ -88,7 +88,7 @@ function Workspace({token}:{token:string}){
     <div hidden={read.loading} style={read.loading?{display:'none'}:undefined}>
       {!visible(read.data)&&<p className="empty">Нет действующих назначений. Попросите владельца автопарка пригласить ваш личный аккаунт.</p>}
       {read.data.invitations.map(i=><section className="card stack" key={i.id}>
-        <b>{i.name} · приглашение: {roleNames[i.role]}</b><span>Действует до {new Date(i.expiresAt).toLocaleString('ru-RU')}</span>
+        <b>{i.name} · приглашение: {roleNames[i.role]}</b><span>Действует до {new Date(i.expiresAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'}</span>
         <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
       </section>)}
       {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} token={token}/>:
@@ -124,14 +124,14 @@ function Owner({context,token}:{context:Context;token:string}){
         <p className="note">Приглашение адресное, действует один час. Сотрудник принимает его после обычного входа.</p>
       </form>
       <h3>Ожидают принятия</h3>{read.data.pending.length===0&&<p>Нет приглашений.</p>}
-      {read.data.pending.map(i=><div className="row" key={i.id}><span>{i.name} · {roleNames[i.role]} · до {new Date(i.expiresAt).toLocaleTimeString('ru-RU')}</span>
-        <button className="btn ghost small" disabled={busy} onClick={()=>void run('/invitations/'+i.id+'/revoke',{})}>Отозвать</button></div>)}
+      {read.data.pending.map(i=><div className="row" key={i.id}><span>{i.name} · {roleNames[i.role]} · до {new Date(i.expiresAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'}</span>
+        <button className="btn ghost small" disabled={busy} onClick={()=>{if(confirm('Отозвать приглашение: '+i.name+' · '+roleNames[i.role]+'? Доступ по нему не будет выдан.'))void run('/invitations/'+i.id+'/revoke',{});}}>Отозвать</button></div>)}
       <h3>Сотрудники</h3>{read.data.employees.length===0&&<p>Нет назначенных сотрудников.</p>}
       {read.data.employees.map(m=><div className="card stack" key={m.id}><b>{m.name} · {roleNames[m.role]}</b>
         {read.data!.grants.filter(g=>g.membershipId===m.id).map(g=><div className="card stack" key={g.id}>
           <span>{read.data!.vehicles.find(v=>v.id===g.vehicleId)?caption(read.data!.vehicles.find(v=>v.id===g.vehicleId)!):'Назначенная техника'}</span>
           <FleetMechanicTaskPanel path={p+'/grants/'+g.id+'/tasks'} role="owner"/>
-          <button className="btn ghost small" disabled={busy} onClick={()=>void run('/grants/'+g.id+'/revoke',{})}>Снять назначение</button></div>)}
+          <button className="btn ghost small" disabled={busy} onClick={()=>{const v=read.data!.vehicles.find(v=>v.id===g.vehicleId);if(confirm('Снять закрепление '+(v?caption(v):'техники')+' у сотрудника '+m.name+'?'))void run('/grants/'+g.id+'/revoke',{});}}>Снять назначение</button></div>)}
         <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить доступ сотрудника к этому автопарку?'))void run('/members/'+m.id+'/end',{reason:'Отзыв владельцем'});}}>Прекратить доступ</button>
       </div>)}
       {read.data.employees.some(m=>m.role==='mechanic')&&read.data.vehicles.length>0&&<form className="stack" onSubmit={e=>{e.preventDefault();if(!busy&&!read.loading&&!read.data!.grants.some(g=>g.membershipId===member&&g.vehicleId===vehicle))void run('/members/'+member+'/vehicles',{vehicleId:vehicle});}}>
@@ -235,7 +235,8 @@ function money(k:string){
   const n=BigInt(k);return (n/100n).toLocaleString('ru-RU')+','+(n%100n).toString().padStart(2,'0')+' ₽';
 }
 function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
-  const [after,setAfter]=useState<string|null>(null);
+  const [cursors,setCursors]=useState<(string|null)[]>([null]);
+  const after=cursors[cursors.length-1];
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
   return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3>
@@ -247,9 +248,9 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
           <span>{documentLabels[i.documentStatus]??'Статус недоступен'} · {staffDate(i.issuedAt)}</span>
           <span>{i.bankStatus?bankLabels[i.bankStatus]??'Нет данных банка':'Нет данных банка об оплате'}</span>
         </article>)}
-        {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
+        {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setCursors(old=>[...old,read.data!.nextCursor])}>Следующая страница</button>}
       </>}
-    {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
+    {after&&<><p role="status">Страница {cursors.length}</p><button className="btn ghost" onClick={()=>setCursors(old=>old.slice(0,-1))}>Предыдущая страница</button><button className="btn ghost" onClick={()=>setCursors([null])}>К первой странице</button></>}
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }
