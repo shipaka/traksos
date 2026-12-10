@@ -141,7 +141,22 @@ function SupportThreadSession({ id }: { id: string }) {
   const sessionToken = useRef(getToken());
   const current = () => alive.current && !!sessionToken.current && getToken() === sessionToken.current;
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [th.data?.messages.length]);
+  const followLatest = useRef(true);
+  const lastMessageCount = useRef(0);
+  const [unreadBelow, setUnreadBelow] = useState(false);
+  const scrollLatest = () => {
+    followLatest.current = true;
+    box.current?.scrollTo(0, box.current.scrollHeight);
+    setUnreadBelow(false);
+  };
+  useEffect(() => {
+    const count = th.data?.messages.length ?? 0;
+    if (count > lastMessageCount.current) {
+      if (followLatest.current) scrollLatest();
+      else setUnreadBelow(true);
+    }
+    lastMessageCount.current = count;
+  }, [th.data?.messages.length]);
   // useLoad already owns the matching support event subscription. A second
   // subscription used to launch two competing GETs for each single event.
   const staff = mode === 'admin' || mode === 'moderator';
@@ -182,7 +197,7 @@ function SupportThreadSession({ id }: { id: string }) {
         </div>
       )}
       <div className="card">
-        <div className="msgs" ref={box}>
+        <div className="msgs" ref={box} onScroll={e=>{const el=e.currentTarget;followLatest.current=el.scrollHeight-el.scrollTop-el.clientHeight<48;if(followLatest.current)setUnreadBelow(false);}}>
           {t.messages.map((m: any) => {
             const sys = !m.sender_id;
             const mine = m.sender_id === me?.id;
@@ -194,6 +209,7 @@ function SupportThreadSession({ id }: { id: string }) {
             );
           })}
         </div>
+        {unreadBelow && <button type="button" className="btn ghost small" onClick={scrollLatest}>Новые сообщения — к последнему</button>}
         {isOpen && (
           <form className="compose" onSubmit={async (e) => {
             e.preventDefault();
@@ -204,6 +220,7 @@ function SupportThreadSession({ id }: { id: string }) {
               const posted = await run(() => post(`/api/support/${id}/messages`, { body: submitted }), null);
               if (posted && current()) {
                 setText(draft => draft === submitted ? '' : draft);
+                followLatest.current = true;
                 void th.reload();
               }
               // On an uncertain timeout the original draft remains visible;
