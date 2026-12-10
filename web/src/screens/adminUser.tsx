@@ -113,7 +113,7 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
   async function submitBonus(amount:number){
     if(bonusLock.current||busy)return;
     const reason=bonusReason.trim(),epoch=getSessionEpoch();
-    if(!window.confirm(pendingBonus?'Повторить исходное намерение с тем же номером операции?':'Подтвердить изменение баллов пользователя на '+amount+' ₽?'))return;
+    if(!window.confirm(pendingBonus?'Повторить исходное намерение с тем же номером операции?':'Подтвердить изменение баллов пользователя на '+rub(amount)+'?'))return;
     bonusLock.current=true;setBonusChecking(true);setProfileError('');
     try{
       const intent=await preparePendingAdminOperation(bonusScope,[u.id,amount,reason],pendingBonus);
