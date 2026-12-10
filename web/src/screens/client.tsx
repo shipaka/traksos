@@ -7,7 +7,8 @@ import { get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, 
 import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
-import { BookingRows, BookingList, isOpenBooking } from './base.tsx';
+import { BookingList, isOpenBooking } from './base.tsx';
+import { groupClosedCases } from './fleetArchiveQa20261210.ts';
 import { DriverRules } from './fleet.tsx';
 import { VehicleServiceApplication, VehicleServiceHistory } from './vehicleServices.tsx';
 import { native } from '../native.ts';
@@ -1199,7 +1200,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
         </button>
       </section>}
       {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
-      {as === 'client' && ctab === 'hist' && list.data && <TaskArchive orders={list.data.filter((o: any) => !live(o))} />}
+      {as === 'client' && ctab === 'hist' && list.data && <TaskArchive orders={list.data.filter((o: any) => !live(o))} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :
       as === 'client' && ctab === 'hist' ? null : !list.data ? <Loading error={list.error} /> : !shown!.length ?
         showingNow && (!bookings.data || activeBookings.length > 0)
@@ -1218,7 +1219,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
         </div>
       )}
       {showingNow && <section className="stack" aria-label="Активные записи на СТО">
-        <h2>Записи на СТО · {activeBookings.length}</h2>
+        <h2>Записи на СТО{bookings.error||!bookings.data?'':` · ${activeBookings.length}`}</h2>
         {bookings.error ? <div className="card stack" role="alert">
           <span className="note">Не удалось загрузить записи на СТО: {bookings.error}</span>
           <button type="button" className="btn ghost small"
@@ -1499,7 +1500,7 @@ function GarageForAccount({focusVehicleId,userId}:{
             <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины · доступность каталога</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
-          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} onSaved={()=>list.reload()} />
+          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={()=>list.reload()} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
           <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
@@ -1546,10 +1547,11 @@ function GarageForAccount({focusVehicleId,userId}:{
 }
 
 /** More accurate spare-parts matching without making SOS registration onerous. */
-function VehicleExtendedDetails({vehicle:v,isDriver,onSaved}:{
-  vehicle:any;isDriver:boolean;onSaved:()=>void
+function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
+  vehicle:any;isDriver:boolean;onSaved:()=>void;initialOpen?:boolean
 }) {
-  const [open,setOpen]=useState(false);
+  const [open,setOpen]=useState(initialOpen);
+  useEffect(()=>{if(initialOpen)setOpen(true);},[initialOpen,v.id]);
   const [vin,setVin]=useState(v.vin??'');
   const [engine,setEngine]=useState(v.engine??'');
   const [notes,setNotes]=useState(v.configuration_notes??'');
@@ -1966,27 +1968,14 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
 }
 
 /** Архив задач: одна поломка — одна задача. Консультация, выезды по ней и ремонт в сервисе по совету мастера — вместе. */
-function TaskArchive({ orders }: { orders: any[] }) {
-  const b = useLoad(() => get('/api/bookings'), []);
-  const bookings = ((b.data ?? []) as any[]).filter((x) => !isOpenBooking(x));
-  const root = (o: any) => o.consult_of ?? o.id;
-  const groups = new Map<string, { orders: any[]; bookings: any[] }>();
-  for (const o of [...orders].sort((x, y) => +new Date(x.created_at) - +new Date(y.created_at))) {
-    const k = root(o);
-    if (!groups.has(k)) groups.set(k, { orders: [], bookings: [] });
-    groups.get(k)!.orders.push(o);
-  }
-  const loose: any[] = [];
-  for (const bk of bookings) {
-    const o = bk.fromOrderId && orders.find((x) => x.id === bk.fromOrderId);
-    if (o && groups.has(root(o))) groups.get(root(o))!.bookings.push(bk); else loose.push(bk);
-  }
-  const list = [...groups.values()].sort((x, y) => +new Date(y.orders[y.orders.length - 1].created_at) - +new Date(x.orders[x.orders.length - 1].created_at));
-  if (!list.length && !loose.length) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
+function TaskArchive({ orders,bookings,bookingError,retryBookings }: { orders:any[];bookings:any[]|null;bookingError:string|null;retryBookings:()=>void }) {
+  const {list,loose}=groupClosedCases(orders,(bookings??[]).filter(x=>!isOpenBooking(x)));
+  if (!list.length && !loose.length && bookings && !bookingError) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
   const sum = (o: any) => o.status === 'completed' ? (o.call_out_amount ?? 0) + (o.work_amount ?? 0) : 0;
   return (
     <div className="stack">
       <span className="note">Одна поломка — одна задача: консультация, выезды, эвакуатор и сервис по ней собраны вместе.</span>
+      {bookingError?<div className="card stack" role="alert"><b>Не удалось загрузить историю записей на СТО.</b><button type="button" className="btn ghost small" onClick={retryBookings}>Повторить загрузку записей</button></div>:!bookings?<Loading/>:null}
       {list.map((g) => {
         const first = g.orders[0];
         const total = g.orders.reduce((a, o) => a + sum(o), 0) + g.bookings.reduce((a, x) => a + (x.status === 'closed' ? x.toPay ?? 0 : 0), 0);
@@ -2009,13 +1998,13 @@ function TaskArchive({ orders }: { orders: any[] }) {
               ))}
               {g.bookings.map((x) => (
                 <li key={x.id}><i className={x.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${x.id}`}><b>Ремонт на рембазе «{x.center.name}»</b></a>
-                  <small>{x.statusName}{x.toPay ? ` · ${rub(x.toPay)}` : ''}</small></li>
+                  <small>{x.number!=null?`№${x.number} · `:''}{x.statusName}{x.toPay ? ` · ${rub(x.toPay)}` : ''}</small></li>
               ))}
             </ol>
           </div>
         );
       })}
-      {loose.length > 0 && <BookingRows live={false} />}
+      {loose.length > 0 && <BookingList rows={loose} />}
     </div>
   );
 }
