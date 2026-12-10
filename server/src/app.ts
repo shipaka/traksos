@@ -48,6 +48,7 @@ import { OffersService } from './services/offers.ts';
 import { AuctionService } from './services/auction.ts';
 import { DocumentsService } from './services/documents.ts';
 import { AdminService } from './services/admin.ts';
+import {lookupAdminReceipt} from './services/adminOperationReceipt20261210.ts';
 import { AdminCaseCenter } from './services/adminCaseCenter.ts';
 import { AdminRegistry } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
@@ -1911,6 +1912,7 @@ export function createApp(d: Deps) {
       phone: z.string().min(1).max(40), name: z.string().max(120).optional(),
       reason: z.string().trim().min(10).max(500),
     }).strict(), c.body)));
+  r.get('/api/admin/operation-receipts/:operation/:requestId',['admin'],(c:AuthedCtx)=>lookupAdminReceipt(d.db,c.user.id,parse(z.enum(['bonus','developer_report']),c.params.operation),parse(z.string().uuid(),c.params.requestId)));
   // Внутренняя очередь: не отправлять персональные данные в публичный GitHub.
   r.post('/api/admin/developer-reports', ['admin'], (c: AuthedCtx) =>
     adminAccess.fileReport(c.user, parse(z.object({
