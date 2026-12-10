@@ -82,7 +82,7 @@ export function GuestAuthSupport() {
         </>:<>
           {result.phone&&<span>Телефон: {validPhone?<a href={'tel:'+dial}>{result.phone}</a>:result.phone}</span>}
           {result.email&&<span>Почта: {validEmail?<a href={'mailto:'+result.email}>{result.email}</a>:result.email}</span>}
-          {!result.phone&&!result.email&&<span role="status">Контакты поддержки пока не опубликованы.</span>}
+          {!validPhone&&!validEmail&&<><span role="status">{result.phone||result.email?'Опубликованные контакты недоступны для звонка или письма.':'Контакты поддержки пока не опубликованы.'}</span><button type="button" className="btn ghost" onClick={()=>setAttempt(n=>n+1)}>Повторить загрузку контактов</button></>}
         </>}
     </div>
   </details>;
