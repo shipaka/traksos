@@ -86,7 +86,7 @@ function OfferModal({ item, left, onDone, token }: { item: any; left: number; on
     <div className="call tr-offer-consent" role="dialog" aria-modal="true" aria-label={item.name}>
       <span className="label" style={{ color: 'var(--accent)' }}>Условия изменились{left > 1 ? ` · ещё ${left - 1}` : ''}</span>
       <h1>{item.name}</h1>
-      <span className="note">Редакция {item.current.version} · с {new Date(item.current.effective_at).toLocaleDateString('ru-RU')}</span>
+      <span className="note">Редакция {item.current.version} · с {new Date(item.current.effective_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})} МСК</span>
       {String(item.current.version).toLowerCase().includes('черновик') && <p className="note" role="note">Тестовый черновик для проверки интерфейса. Это не согласованный юридический документ и не окончательный текст для публикации.</p>}
       {item.current.summary && <div className="card"><b>Что изменилось</b><span>{item.current.summary}</span></div>}
       <div className="card offer-text">{loadError ? (
@@ -157,7 +157,7 @@ function OfferPageEdition({audience}:{audience:string}) {
 
   return (
     <main className="public-offer-page">
-      <a href="#/" className="guest-explore-back">← На главную</a>
+      <nav aria-label="Навигация по документам" className="row"><a href="#/offers" className="guest-explore-back">← К документам</a><a href="#/" className="guest-explore-back">На главную</a></nav>
       {loadError ? (
         <section className="offer-unpublished" role="alert">
           <h1>{title}</h1>
@@ -177,7 +177,7 @@ function OfferPageEdition({audience}:{audience:string}) {
       ) : (
         <>
           <div className="card offer-text">
-            <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleDateString('ru-RU')}</span>
+            <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})} МСК{''}</span>
             <Markdown text={o.body ?? ''} />
           </div>
           {audience !== 'privacy' && <EconomicsGuide inOffer />}
