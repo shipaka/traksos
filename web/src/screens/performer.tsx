@@ -567,6 +567,10 @@ export function IncomingCall() {
 function IncomingCallForAccount({token}:{token:string}) {
   const toast = useToast();
   const [calls,setCalls]=useState<any[]>([]);
+  const [pinned,setPinned]=useState<any|null>(null);
+  const [readError,setReadError]=useState('');
+  const [readBusy,setReadBusy]=useState(false);
+  const loadRef=useRef<()=>Promise<any[]|null>>(async()=>null);
   const syncRef=useRef<ReturnType<typeof createCallSnapshotSync>|null>(null);
   const isCurrent=()=>syncRef.current?.current()===true;
 
@@ -577,19 +581,23 @@ function IncomingCallForAccount({token}:{token:string}) {
       sync.invalidate();
       setCalls(c=>c.filter(x=>x.orderId!==orderId));
     };
-    const load=async()=>{
-      if(!sync.current())return;
-      const ticket=sync.begin();
+    const load=async():Promise<any[]|null>=>{
+      if(!sync.current())return null;
+      const ticket=sync.begin();setReadBusy(true);
       try{
         const list=await get('/api/performer/incoming');
-        if(!sync.accepts(ticket)||!Array.isArray(list))return;
+        if(!sync.accepts(ticket))return null;
+        if(!Array.isArray(list))throw Error('Некорректная очередь вызовов');
         const now=Date.now();
         const incoming=list.filter(r=>typeof r?.order_id==='string'&&
           Number.isFinite(Date.parse(r.ring_until))&&Date.parse(r.ring_until)>now).map(fromIncoming);
         // A priority snapshot is not the auction catalogue.
         setCalls(c=>[...incoming,...c.filter(x=>x.type==='auction'&&!incoming.some(r=>r.orderId===x.orderId))]);
-      }catch{/* Next online/hello/visible event retries the read. */}
+        setReadError('');return incoming;
+      }catch{if(sync.accepts(ticket))setReadError('Не удалось проверить входящие заявки.');return null;}
+      finally{if(sync.accepts(ticket))setReadBusy(false);}
     };
+    loadRef.current=load;
     void load();
     const off=onEvent(e=>{
       if(!sync.current())return;
@@ -600,7 +608,8 @@ function IncomingCallForAccount({token}:{token:string}) {
       }
       if(e.type==='order'&&e.status==='lost')toast('Клиент выбрал другого исполнителя');
       if(e.type==='order'&&e.status==='accepted'&&!location.hash.includes(e.orderId)){
-        toast('Клиент выбрал вас');go(`order/${e.orderId}`);
+        toast('Клиент выбрал вас. Заявка доступна на рабочем столе.');
+        if(!/^#\/order\/[^/?]+/.test(location.hash))go(`order/${e.orderId}`);
       }
       if(e.type==='call_missed'||(e.type==='order'&&e.status!=='searching')){
         remove(e.orderId);
@@ -612,7 +621,7 @@ function IncomingCallForAccount({token}:{token:string}) {
     const onOnline=()=>{void load();};
     const onOffline=()=>{
       if(!sync.current())return;
-      sync.invalidate();setCalls([]);
+      sync.invalidate();setCalls([]);setReadBusy(false);setReadError('Нет связи для проверки входящих заявок.');
     };
     const offNative=native.onCallAction((orderId,action,handled)=>{
       if(!sync.current())return;
@@ -629,7 +638,7 @@ function IncomingCallForAccount({token}:{token:string}) {
     window.addEventListener('offline',onOffline);
     return ()=>{
       sync.dispose();
-      if(syncRef.current===sync)syncRef.current=null;
+      if(syncRef.current===sync){syncRef.current=null;loadRef.current=async()=>null;}
       off();offNative();
       document.removeEventListener('visibilitychange',onVisible);
       window.removeEventListener('online',onOnline);
@@ -637,16 +646,17 @@ function IncomingCallForAccount({token}:{token:string}) {
     };
   },[token]);
 
-  const call=calls[0];
-  if(!call||getToken()!==token)return null;
+  const call=pinned??calls[0];
+  if(getToken()!==token)return null;
+  if(!call)return readError?<div className="banner warn" role="status">{readError} <button type="button" className="btn ghost small" disabled={readBusy} onClick={()=>void loadRef.current()}>Проверить входящие</button></div>:null;
   const close=()=>{
     if(!isCurrent())return;
     syncRef.current?.invalidate();
-    setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
+    setPinned(null);setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
   };
   return call.type==='auction'
     ? <AuctionCallScreen key={call.orderId} call={call} onClose={close}/>
-    : <CallScreen key={call.orderId} call={call} onClose={close} isCurrent={isCurrent}/>;
+    : <CallScreen key={call.orderId} call={call} onClose={close} isCurrent={isCurrent} onPin={active=>setPinned(active?call:null)} onRead={()=>loadRef.current()}/>;
 }
 
 function fromIncoming(r: any) {
@@ -654,41 +664,68 @@ function fromIncoming(r: any) {
     distanceKm: r.distance_km, brand: r.brand, callOut: r.estimate?.callOut, ringUntil: r.ring_until, description: r.description };
 }
 
-function CallScreen({ call, onClose, isCurrent }: { call: any; onClose: () => void; isCurrent:()=>boolean }) {
-  const { busy, run } = useAction();
-  const left = useCountdown(call.ringUntil);
-  const stopRing = useRinging();
-  useEffect(() => { if (left <= 0) { stopRing(); onClose(); } }, [left]); // eslint-disable-line
+function CallScreen({call,onClose,isCurrent,onPin,onRead}:{call:any;onClose:()=>void;isCurrent:()=>boolean;onPin:(v:boolean)=>void;onRead:()=>Promise<any[]|null>}){
+  const {busy,run}=useAction();
+  const toast=useToast();
+  const left=useCountdown(call.ringUntil);
+  const stopRing=useRinging();
+  const [pending,setPending]=useState<'sending'|'checking'|'uncertain'|null>(null);
+  const lock=useRef(false);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const headline=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    const node=dialog.current;if(!node)return;
+    const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    node.showModal();headline.current?.focus();
+    return ()=>{if(node.open)node.close();if(previous?.isConnected)previous.focus();};
+  },[]);
+  useEffect(()=>{if(left<=0){stopRing();if(!pending&&!lock.current)onClose();}},[left,pending]); // eslint-disable-line
 
-  async function answer(action: 'accept' | 'decline') {
+  async function check(){
+    setPending('checking');
+    const fresh=await onRead();
     if(!isCurrent())return;
-    stopRing();
-    const r = await run(() => post(`/api/orders/${call.orderId}/${action}`), action === 'accept' ? 'Заявка ваша' : 'Отклонено');
-    if(!isCurrent())return;
-    onClose();
-    if (r && action === 'accept') go(`order/${call.orderId}`);
+    if(fresh===null){setPending('uncertain');return;}
+    if(fresh.some(r=>r.orderId===call.orderId)){
+      setPending(null);onPin(false);
+      toast('Вызов ещё ожидает ответа. Можно принять решение заново.');
+    }else{
+      toast('Вызов больше не ожидает ответа. Проверьте текущие заявки.');onClose();
+    }
   }
-
+  async function answer(action:'accept'|'decline'){
+    if(!isCurrent()||lock.current||left<=0)return;
+    lock.current=true;onPin(true);setPending('sending');stopRing();
+    const origin=location.hash;
+    try{
+      const r=await run(()=>post('/api/orders/'+call.orderId+'/'+action),action==='accept'?'Заявка ваша':'Отклонено');
+      if(!isCurrent())return;
+      if(r===undefined){await check();return;}
+      onClose();
+      if(action==='accept'){
+        if(location.hash===origin)go('order/'+call.orderId);
+        else toast('Принятие подтверждено. Новая заявка доступна на рабочем столе.');
+      }
+    }finally{lock.current=false;}
+  }
+  const retry=async()=>{if(lock.current)return;lock.current=true;try{await check();}finally{lock.current=false;}};
   return (
-    <div className="call" role="alertdialog" aria-label="Входящая заявка">
-      <div className="stack" style={{ textAlign: 'center', gap: 16 }}>
-        <span className="label" style={{ color: 'var(--accent)' }}>{call.sos ? 'SOS-вызов' : 'Новая заявка'}</span>
-        <div className="ring">⚡</div>
-        <h1>{SERVICES[call.service]?.name ?? 'Заявка'} · {call.brand ?? 'грузовик'}</h1>
-        <div className="sub" style={{ fontSize: 15 }}>
-          {call.service === 'consult' ? 'По телефону — без выезда' : <>{call.address ?? call.zone}{call.distanceKm != null ? ` · ${call.distanceKm} км` : ''}</>}
-        </div>
-        {call.description && <div className="note" style={{ fontSize: 14 }}>{call.description}</div>}
-        <div className="pill accent" style={{ alignSelf: 'center', fontSize: 15 }}>{call.service === 'consult' ? 'Консультация' : 'Выезд'} {rub(call.callOut)}</div>
+    <dialog ref={dialog} className="call" role="alertdialog" aria-modal="true" aria-label="Входящая заявка"
+      onCancel={e=>e.preventDefault()} style={{width:'100%',maxWidth:'none',height:'100%',maxHeight:'none',margin:0,border:0,boxSizing:'border-box',color:'var(--fg)',padding:'max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom))',gap:8,overflow:'hidden'}}>
+      <div className="stack" style={{textAlign:'center',gap:8,flex:'1 1 0',minHeight:0,overflowY:'auto',overflowWrap:'anywhere'}}>
+        <span className="label" style={{color:'var(--accent)'}}>{call.sos?'SOS-вызов':'Новая заявка'}</span>
+        <h1 ref={headline} tabIndex={-1}>{SERVICES[call.service]?.name??'Заявка'} · {call.brand??'грузовик'}</h1>
+        <div className="sub" style={{fontSize:15}}>{call.service==='consult'?'По телефону — без выезда':<>{call.address??call.zone}{call.distanceKm!=null?' · '+call.distanceKm+' км':''}</>}</div>
+        <div className="pill accent" style={{alignSelf:'center'}}>{call.service==='consult'?'Консультация':'Выезд'} {rub(call.callOut)}</div>
+        {call.description&&<div className="note" style={{fontSize:14}}>{call.description}</div>}
       </div>
-      <div className="stack" style={{ gap: 16 }}>
-        <div className="timer">{left}</div>
-        <div className="acts">
-          <button className="btn bad" disabled={busy} onClick={() => answer('decline')}>Отклонить</button>
-          <button className="btn good" disabled={busy} onClick={() => answer('accept')}>Беру</button>
-        </div>
+      <div className="stack" style={{gap:8,flexShrink:0}}>
+        <div className="timer" style={{fontSize:32}}>{left}</div>
+        {pending&&<div role="status" className="note">{pending==='sending'?'Отправляем решение, ожидаем подтверждение…':pending==='checking'?'Проверяем актуальное состояние вызова…':'Результат не подтверждён. Повторите только чтение.'}</div>}
+        {pending==='uncertain'?<div className="acts"><button type="button" className="btn ghost" onClick={()=>void retry()}>Проверить вызов</button><button type="button" className="btn ghost" onClick={onClose}>Закрыть без подтверждения</button></div>:
+          <div className="acts"><button type="button" className="btn bad" disabled={busy||!!pending||left<=0} onClick={()=>void answer('decline')}>Отклонить</button><button type="button" className="btn good" disabled={busy||!!pending||left<=0} onClick={()=>void answer('accept')}>Беру</button></div>}
       </div>
-    </div>
+    </dialog>
   );
 }
 
