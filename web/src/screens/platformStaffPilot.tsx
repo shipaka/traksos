@@ -112,7 +112,7 @@ function Manage({run,busy,resume,accessChecking}:{run:Run;busy:boolean;resume:Se
   const data=useStaffRead(()=>get<{items:Assignment[];hasMore?:boolean}>(root+'/manage?'+new URLSearchParams({page:String(page),view})),'manage:'+view+':'+page);
   const [draft,setDraft]=useState(()=>resume.draft);
   const {phone,role,uncertain:inviteUncertain,message}=draft;
-  const set=(change:Partial<ManageDraft>)=>setDraft(old=>{const next={...old,...change};resume.draft=next;return next;});
+  const set=(change:Partial<ManageDraft>)=>{const next={...resume.draft,...change};resume.draft=next;setDraft(next);};
   const phoneRef=useRef<HTMLInputElement>(null),roleRef=useRef<HTMLSelectElement>(null);
   useEffect(()=>{
     if(accessChecking||data.loading||data.error||!data.data)return;
@@ -123,6 +123,7 @@ function Manage({run,busy,resume,accessChecking}:{run:Run;busy:boolean;resume:Se
   const invite=async()=>{
     if(busy||inviteUncertain||data.loading||data.error||!data.data)return;
     if(!staffInvitationPhoneValid(phone)){set({message:'Введите корректный телефон существующего аккаунта.'});phoneRef.current?.focus();return;}
+    set({uncertain:true,message:'Отправляем приглашение; проверяем результат.'});
     const result=await run('/invite',{phone,role},data.reload);
     if(result==='ok')set({phone:'',message:'Приглашение отправлено.',uncertain:false});
     else if(result==='rejected'){set({message:'Приглашение отклонено. Проверьте номер и должность.',uncertain:false});phoneRef.current?.focus();}
@@ -135,7 +136,7 @@ function Manage({run,busy,resume,accessChecking}:{run:Run;busy:boolean;resume:Se
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <p className="note" id="platform-invite-help" role="status">{message||'Приглашение доступно только для существующего аккаунта.'}</p>
       <button className="btn" type="submit" disabled={busy||inviteUncertain||data.loading||!!data.error||!data.data||!phone.trim()}>Пригласить сотрудника</button>
-      {inviteUncertain&&<div className="stack" role="alert"><p>Сверьте список назначений. Телефон получателя в списке недоступен. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||data.loading||!!data.error||!data.data} onClick={()=>set({phone:'',uncertain:false,message:''})}>Очистить черновик после сверки</button></div>}
+      {inviteUncertain&&!busy&&<div className="stack" role="alert"><p>Сверьте список назначений. Телефон получателя в списке недоступен. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||data.loading||!!data.error||!data.data} onClick={()=>set({phone:'',uncertain:false,message:''})}>Очистить черновик после сверки</button></div>}
     </form>
     <div className="row" role="group" aria-label="Список назначений">
       <button type="button" className="chip" aria-pressed={view==='current'} onClick={()=>{setView('current');setPage(1);}}>Текущие</button>
