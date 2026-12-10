@@ -19,7 +19,7 @@ import { SupportQueue } from './support.tsx';
 import { Stats } from './stats.tsx';
 import { OpsDashboard, WorkerCommunications } from './ops.tsx';
 import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
-import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
+import { get, post, put, rub, fmtPhone, fmtTime, authedImage, getToken, getSessionEpoch } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
@@ -426,7 +426,7 @@ function Payments() {
 
 export function Flagged() {
   const {me,mode}=useMe();
-  return <FlaggedQueue key={JSON.stringify([me?.id,mode])}/>;
+  return <FlaggedQueue key={JSON.stringify([me?.id,mode,getToken(),getSessionEpoch()])}/>;
 }
 function FlaggedQueue(){
   const [before,setBefore]=useState<number|null>(null);
