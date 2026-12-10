@@ -1,6 +1,6 @@
 // «Мой парк» владельца и вход водителя по QR-наклейке в кабине.
 import { useEffect, useRef, useState } from 'react';
-import { get, getSessionEpoch, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
+import { get, getSessionEpoch, post, put, patch, rub, fmtTime, API_URL, ApiError } from '../api.ts';
 import { freshFleetDraft, reconcileFleetDraft, fleetDriverLabel, type FleetSettingsDraft } from './fleetArchiveQa20261210.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { usePrivateRead } from './privateRead20261124.ts';
@@ -10,11 +10,12 @@ import { Login } from './login.tsx';
 import { VehicleModelPhoto, vehicleReferencePhoto } from '../vehicleVisual.tsx';
 import { FleetMaintenanceDatesPanel, FleetMaintenanceReminderPanel } from './fleetMaintenancePanel.tsx';
 import { InsuranceReminderSettings } from './insuranceReminderSettings.tsx';
+import {fleetSettingsDirty} from './fleetGarageQa20261210.ts';
 
 const ALLOW: [string, string, string][] = [
   ['repair', 'Вызов мастера', 'электрик, пневматика, автономка, шиномонтаж'],
   ['tow', 'Эвакуатор', 'вне SOS'],
-  ['consult', 'Консультация по телефону', '700 ₽'],
+  ['consult', 'Консультация по телефону', 'Стоимость уточняется в форме консультации'],
   ['service', 'Запись в сервис', 'рембазы-партнёры'],
   ['shop', 'Магазин', 'покупки запчастей'],
   ['insurance', 'Страхование', 'подача заявок только с разрешения владельца'],
@@ -54,7 +55,7 @@ function ScopedFleet({scope}:{scope:string}) {
   const [limits,setLimits]=useState(()=>restored?.draft.limits??{perOrder:'',perMonth:''});
   const [settingsMessage,setSettingsMessage]=useState(()=>restored?.conflict??'');
   const [conflict,setConflict]=useState(()=>restored?.conflict??'');
-  const settingsDirty=!!baseline&&!!s&&(s.mode!==baseline.mode||limits.perOrder!==(baseline.perOrder==null?'':String(baseline.perOrder/100))||limits.perMonth!==(baseline.perMonth==null?'':String(baseline.perMonth/100))||ALLOW.some(([k])=>s.allow[k]!==baseline.allow[k]));
+  const settingsDirty=fleetSettingsDirty(s,baseline,limits);
   const [pdfMessage,setPdfMessage]=useState('');
   const [edo, setEdo] = useState({ edoOperator: '', edoId: '' });
   const [qrFor, setQrFor] = useState<string | null>(null);
@@ -81,13 +82,13 @@ function ScopedFleet({scope}:{scope:string}) {
     catch(e){return {value:null,error:(e as Error).message};}
   };
   const perOrder=parseLimit('perOrder'),perMonth=parseLimit('perMonth');
+  const hiddenLimits=s.mode==='approve';
   async function save() {
-    if(!baseline||busy||perOrder.error||perMonth.error)return;
-    if(conflict&&!confirm('Серверные настройки изменились. Сохранить именно ваши изменённые параметры?'))return;
+    if(!baseline||busy||conflict||(!hiddenLimits&&(perOrder.error||perMonth.error)))return;
     const body:Record<string,unknown>={};
     if(s.mode!==baseline.mode)body.mode=s.mode;
-    if(perOrder.value!==(baseline.perOrder??null))body.perOrder=perOrder.value;
-    if(perMonth.value!==(baseline.perMonth??null))body.perMonth=perMonth.value;
+    if(!hiddenLimits&&perOrder.value!==(baseline.perOrder??null))body.perOrder=perOrder.value;
+    if(!hiddenLimits&&perMonth.value!==(baseline.perMonth??null))body.perMonth=perMonth.value;
     const changedAllow=Object.fromEntries(ALLOW.filter(([k])=>s.allow[k]!==baseline.allow[k]).map(([k])=>[k,s.allow[k]]));
     if(Object.keys(changedAllow).length)body.allow=changedAllow;
     if(!Object.keys(body).length){setSettingsMessage('Нет изменённых параметров.');return;}
@@ -187,10 +188,10 @@ function ScopedFleet({scope}:{scope:string}) {
           <span><strong>{n}</strong><small>{h}</small></span>
         </label>)}
         <p>Срочный SOS доступен водителю независимо от ограничений.</p>
-        <button className="btn" disabled={busy||!!perOrder.error||!!perMonth.error} onClick={save}>Сохранить настройки</button>
+        <button className="btn" disabled={busy||!!conflict||(!hiddenLimits&&(!!perOrder.error||!!perMonth.error))} onClick={save}>Сохранить настройки</button>
         {settingsMessage&&<p role="status">{settingsMessage}</p>}
         {settingsDirty&&<p className="note">Несохранённые изменения сохранены в памяти текущей сессии.</p>}
-        {conflict&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{const next=freshFleetDraft(f.data.settings);setS(next.settings);setBaseline(next.baseline);setLimits(next.limits);setConflict('');setSettingsMessage('Показаны текущие настройки сервера.');}}>Использовать настройки сервера</button>}
+        {conflict&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(!confirm('Заменить черновик актуальными настройками сервера?'))return;const next=freshFleetDraft(f.data.settings);setS(next.settings);setBaseline(next.baseline);setLimits(next.limits);setConflict('');setSettingsMessage('Показаны текущие настройки сервера.');}}>Использовать настройки сервера</button>}
       </div>
     </details>
     <details className="fleet-mobile-settings">
@@ -325,10 +326,13 @@ function Sticker({ car }: { car: any }) {
 /** QR-страница: пароль для существующего аккаунта или SMS при регистрации; привязка — только после явного подтверждения. */
 export function QrJoin({ code }: { code: string }) {
   const { me, reload } = useMe();
-  const info = useLoad(() => get(`/api/qr/${code}`), [code]);
+  const info = usePrivateRead(async()=>{
+    try{return await get(`/api/qr/${code}`);}
+    catch(e){if(e instanceof ApiError&&(e.status===404||e.status===410))throw Error('Наклейка не найдена или больше не действует. Попросите владельца проверить QR.');throw e;}
+  },'qr:'+code+':'+(me?.id??'guest')+':'+getSessionEpoch());
   const { busy, run } = useAction();
   useEffect(() => { try { sessionStorage.setItem('traksos.qr', code); } catch { /* */ } }, [code]);
-  if (!info.data) return <main><Loading error={info.error} /></main>;
+  if (!info.data) return <main><Loading error={info.error} />{info.error&&<button type="button" className="btn ghost" disabled={info.loading} onClick={()=>{void info.reload();}}>Повторить проверку наклейки</button>}</main>;
   const v = info.data;
   const join = async () => {
     const r = await run(() => post(`/api/qr/${code}/join`), 'Готово — вы водитель этой машины');
@@ -360,8 +364,9 @@ export function QrJoin({ code }: { code: string }) {
 /** Водителю в форме заявки: что разрешено и до какой суммы */
 export function DriverRules() {
   const { me } = useMe();
-  const r = useLoad(() => (me?.owner_id ? get('/api/fleet/rules') : Promise.resolve(null)), [me?.owner_id]);
-  if (!r.data) return null;
+  const r=usePrivateRead<any>(()=>me?.owner_id?get('/api/fleet/rules'):Promise.resolve(null),'driver-rules:'+me?.id+':'+me?.owner_id+':'+getSessionEpoch(),e=>e.type==='connection_restored'||e.type==='fleet');
+  if(!me?.owner_id)return null;
+  if (!r.data) return <div className="banner warn" role="status">{r.error?'Правила парка пока не проверены.':'Проверяем правила парка…'}{r.error&&<button type="button" className="btn ghost small" onClick={()=>{void r.reload();}}>Повторить проверку правил</button>}</div>;
   const d = r.data;
   return (
     <div className="banner col">

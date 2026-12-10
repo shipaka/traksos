@@ -8,7 +8,7 @@ const blank={brand:'',model:'',year:'',plate:''};
 export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks?:Truck[],readOnly?:boolean,focusTrailerId?:string}){
  const [rows,setRows]=useState<Trailer[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
  const [form,setForm]=useState(blank),[editing,setEditing]=useState<Trailer|null>(null),[archived,setArchived]=useState(false);
- const [coupling,setCoupling]=useState<Trailer|null>(null),[truckId,setTruckId]=useState(''),[history,setHistory]=useState<Coupling[]>([]),[historyId,setHistoryId]=useState('');
+ const [coupling,setCoupling]=useState<Trailer|null>(null),[truckId,setTruckId]=useState(''),[history,setHistory]=useState<Coupling[]>([]),[historyId,setHistoryId]=useState(''),[historyStale,setHistoryStale]=useState(false);
  const endpoint='/api/me/mini-trailers';
  const inFlight=useRef<AbortController|null>(null),active=useRef(false),[fresh,setFresh]=useState(false),[sessionEnded,setSessionEnded]=useState(false);
  const visibleRows=rows.filter(t=>archived||!t.archived_at||(!readOnly&&t.id===focusTrailerId));
@@ -30,6 +30,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
    const r=await api<{items:Trailer[]}>('GET',endpoint,undefined,{signal});
    if(signal.aborted)return;
    setRows(r.items);setLoaded(true);setFresh(true);
+   if(historyId){if(!r.items.some(t=>t.id===historyId)){setHistoryId('');setHistory([]);}else setHistoryStale(true);}
    // Never silently submit a draft with an obsolete revision, or rebase
    // user-entered values over a change made elsewhere.
    const outdated=(t:Trailer)=>!r.items.some(next=>next.id===t.id&&next.revision===t.revision&&!next.archived_at);
@@ -38,7 +39,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
    if(!afterWrite&&((editing&&outdated(editing))||(coupling&&outdated(coupling))))
     setMsg('Карточка изменилась. Откройте редактирование заново.');
   }
-  catch{if(!signal.aborted){setFresh(false);setMsg(afterWrite?'Изменение принято, но список не удалось обновить. Нажмите «Обновить».':'Не удалось загрузить список прицепов. Нажмите «Обновить».');}}
+  catch{if(!signal.aborted){setFresh(false);setHistoryStale(true);setMsg(afterWrite?'Изменение принято, но список не удалось обновить. Нажмите «Обновить».':'Не удалось загрузить список прицепов. Нажмите «Обновить».');}}
  }
  async function run(fn:(signal:AbortSignal)=>Promise<void>,write=false){
   if(!active.current||inFlight.current)return;
@@ -76,14 +77,14 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
     {!readOnly&&<><div className="row">
       {!t.archived_at&&<button type="button" className="btn ghost small" disabled={writeDisabled} onClick={()=>{setCoupling(t);setTruckId(t.truck_id??'');}}>Изменить сцепку</button>}
       <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(async signal=>{
-        if(historyId===t.id){setHistoryId('');setHistory([]);return;}
-        const r=await api<{items:Coupling[]}>('GET',endpoint+'/'+t.id+'/couplings',undefined,{signal});if(signal.aborted)return;setHistory(r.items);setHistoryId(t.id);
-      })}>История сцепок</button></div>
+        if(historyId===t.id&&!historyStale){setHistoryId('');setHistory([]);return;}
+        const r=await api<{items:Coupling[]}>('GET',endpoint+'/'+t.id+'/couplings',undefined,{signal});if(signal.aborted)return;setHistory(r.items);setHistoryId(t.id);setHistoryStale(false);
+      })}>{historyId===t.id?(historyStale?'Перечитать историю сцепок':'Свернуть историю сцепок'):'История сцепок'}</button></div>
       {coupling?.id===t.id&&<div className="stack"><label>Тягач<select className="field" value={truckId} disabled={writeDisabled} onChange={e=>setTruckId(e.target.value)}>
        <option value="">Без сцепки</option>{trucks.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}</select></label>
        <button type="button" className="btn" disabled={writeDisabled} onClick={()=>void run(async signal=>{await api('POST',endpoint+'/'+t.id+'/coupling',{truckId:truckId||null,revision:t.revision},{signal});if(signal.aborted)return;setCoupling(null);setHistoryId('');setHistory([]);await load(signal,true);},true)}>Сохранить сцепку</button>
        <button type="button" className="btn ghost" disabled={busy} onClick={()=>setCoupling(null)}>Отмена</button></div>}
-      {historyId===t.id&&<div>{history.length===0&&<p>Истории пока нет.</p>}{history.map(h=><p key={h.id}>{h.truck_label||'Тягач недоступен'} · {new Date(h.started_at).toLocaleString('ru-RU')} — {h.ended_at?new Date(h.ended_at).toLocaleString('ru-RU'):'сейчас'}</p>)}</div>}
+      {historyId===t.id&&<div>{historyStale&&<p role="status">История не сверена после обновления карточки. Перечитайте историю.</p>}{history.length===0&&<p>Истории пока нет.</p>}{history.map(h=><p key={h.id}>{h.truck_label||'Тягач недоступен'} · {new Date(h.started_at).toLocaleString('ru-RU')} — {h.ended_at?new Date(h.ended_at).toLocaleString('ru-RU'):historyStale?'на момент предыдущего чтения':'сейчас'}</p>)}</div>}
     <div className="row">{!t.archived_at&&<button type="button" className="btn ghost small" disabled={writeDisabled} onClick={()=>edit(t)}>Изменить</button>}
     <button type="button" className="btn ghost small" disabled={writeDisabled} onClick={()=>{if(confirm(t.archived_at?'Восстановить карточку?':'Перенести прицеп в архив? История сохранится.'))void run(async signal=>{await api('POST',endpoint+'/'+t.id+'/archive',{revision:t.revision,archived:!t.archived_at},{signal});if(signal.aborted)return;if(editing?.id===t.id){setEditing(null);setForm(blank);}if(coupling?.id===t.id)setCoupling(null);await load(signal,true);},true);}}>{t.archived_at?'Восстановить':'В архив'}</button></div></>}
   </div>)}
