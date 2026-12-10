@@ -79,7 +79,7 @@ const incident=(note,reviewedAt)=>({
   id:'order-A',number:17,service:'electric',status:'no_performer',is_sos:true,
   created_at:'2026-11-24T07:00:00Z',zone_id:'test-zone',
   address:'Только синтетический адрес',elapsed_minutes:15,
-  review_state:'investigating',review_note:note,reviewed_at:reviewedAt,
+  review_state:'investigating',review_note:note,reviewed_at:reviewedAt,review_version:reviewedAt,
 });
 const demand=(total,note='')=>({
   summary:{total,unfilled:1,cancelled_before_acceptance:0,waiting_now:0,
@@ -127,19 +127,30 @@ try{
   assert((await note.inputValue())==='Новое решение коллеги',
     'Old locally held review note survived an updated review version');
 
-  // Failed refresh must hide previous report rather than advertising stale KPIs.
+  // Same-account refresh retains an edited draft, but a newer server version
+  // must be shown as a conflict and block saving until explicitly reconciled.
+  await note.fill('Несохранённый черновик');
   await page.getByRole('button',{name:'Обновить данные'}).click();
   await waitFor(thirty,3);
-  await finish(thirty,2,'offline admin demand',true);
-  await page.getByText('offline admin demand').waitFor();
-  assert(await page.locator('.tile-value').count()===0,
-    'Stale totals visible after administrative GET failed');
+  await finish(thirty,2,demand(10,'Ещё одно решение коллеги'));
+  await page.getByText('Сервер: investigating · Ещё одно решение коллеги. Ваш черновик сохранён отдельно.').waitFor();
+  assert(await note.inputValue()==='Несохранённый черновик','Refresh lost an edited draft');
+  assert(await page.getByRole('button',{name:'Сохранить разбор'}).isDisabled(),'Conflicting draft could be saved');
+
+  // A failed refresh retains only a visibly marked last snapshot and blocks writes.
+  await page.getByRole('button',{name:'Обновить данные'}).click();
+  await waitFor(thirty,4);
+  await finish(thirty,3,'offline admin demand',true);
+  await page.getByText('Последний доступный снимок: offline admin demand. Изменения заблокированы до успешного чтения.').waitFor();
+  assert((await page.locator('.tile-value').first().innerText())==='10','Last successful snapshot not preserved');
+  assert(await note.isDisabled(),'Draft editable during failed verification');
+  assert(await page.getByRole('button',{name:'Сохранить разбор'}).isDisabled(),'Stale snapshot allowed write');
 
   // Changing admin identity must not inherit A's report or unsent form.
   await switchTo('dashboard','admin-B',['admin']);
   await waitFor(seven,2);
-  assert(await page.getByText('Старая запись').count()===0,
-    "Former admin's private report visible to replacement session");
+  assert(await page.locator('.tile-value').count()===0 && await note.count()===0,
+    "Former admin's private report or draft visible to replacement session");
   await finish(seven,1,demand(5));
   await page.waitForFunction(()=>document.querySelector('.tile-value')?.textContent?.trim()==='5');
 
