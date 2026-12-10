@@ -1500,7 +1500,7 @@ function BaseMoneyPanel() {
   const before=trail[trail.length-1],params=new URLSearchParams();
   if(before)params.set('before',before);
   if(filter!=='all')params.set('state',filter);
-  const m = useBaseLoad(() => baseGet('/api/base/money'+(params.size?'?'+params.toString():'')), [before,filter],
+  const m = useBaseLoad(() => baseGet('/api/base/money'+(params.toString()?'?'+params.toString():'')), [before,filter],
     e=>isBookingEvent(e)||e.type==='connection_restored');
   const pts = useBaseLoad(() => baseGet('/api/me/referral'), [], (e) => e.type === 'points');
   const heading=useRef<HTMLSpanElement>(null),pageFocus=useRef(false);
@@ -1513,7 +1513,7 @@ function BaseMoneyPanel() {
   },[m.data,m.error,m.loading,scope,filter,trail]);
   const first=()=>{pageFocus.current=true;setTrail([null]);setExpanded(null);};
   const previous=()=>{pageFocus.current=true;setTrail(old=>old===trail&&old.length>1?old.slice(0,-1):old);setExpanded(null);};
-  const choose=(state:InvoiceState)=>{if(state!==filter){setFilter(state);setTrail([null]);setExpanded(null);}};
+  const choose=(state:InvoiceState)=>{if(state!==filter){pageFocus.current=true;setFilter(state);setTrail([null]);setExpanded(null);}};
   const remember=(id:string)=>writeReturn(scope,route,'invoices',{filter,trail,invoiceId:id});
   if (!m.data) return <main><span ref={heading} tabIndex={-1} className="note">Счета · страница {trail.length}</span><StationLoading error={m.error} reload={m.reload} />
     {trail.length>1&&<div className="row"><button type="button" className="btn ghost small" onClick={previous}>Предыдущая страница</button>
@@ -1611,12 +1611,12 @@ function BaseMoneyPanel() {
           ))}
         </div>
       )}
-      {(trail.length>1||nextCursor)&&<div className="row" aria-label="Страницы счетов">
+      {filterVerified&&(trail.length>1||nextCursor)&&<div className="row" aria-label="Страницы счетов">
         {trail.length>1&&<><button type="button" className="btn ghost small" onClick={previous}>Предыдущая страница</button>
           <button type="button" className="btn ghost small" onClick={first}>К первым счетам</button></>}
         {nextCursor&&<button type="button" className="btn ghost small" onClick={next}>Более ранние счета</button>}
       </div>}
-      {paged&&m.data.hasMore&&!nextCursor&&<p className="note" role="alert">Не удалось открыть следующую страницу. <button className="btn ghost small" type="button" onClick={m.reload}>Обновить счета</button></p>}
+      {filterVerified&&paged&&m.data.hasMore&&!nextCursor&&<p className="note" role="alert">Не удалось открыть следующую страницу. <button className="btn ghost small" type="button" onClick={m.reload}>Обновить счета</button></p>}
     </main>
   );
 }

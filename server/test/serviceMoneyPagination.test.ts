@@ -68,6 +68,11 @@ test('STO full totals and monthly history include invoices older than 300; pages
     assert.equal(unpaid.hasMore,false);
     assert.equal((await t.api('GET',route+'?state=unpaid&before='+paid!.id,undefined,service.token)).status,400);
     assert.equal((await t.api('GET',route+'?state=invalid',undefined,service.token)).status,400);
+    await t.db.query(`update service_bookings set status='disputed' where id=$1`,[booking.id]);
+    const disputed=ok(await t.api('GET',route+'?state=disputed',undefined,service.token));
+    assert.equal(disputed.filteredCount,1);
+    assert.equal(disputed.summary.disputed,19000);
+    assert.deepEqual(disputed.items.map((x:any)=>x.id),[booking.id]);
     assert.equal((await t.api('GET',route+'?before='+foreign!.id,undefined,service.token)).status,400);
     assert.equal((await t.api('GET',route+'?before=invalid',undefined,service.token)).status,400);
     assert.equal((await t.api('GET',route,undefined,client.token)).status,403);
