@@ -39,6 +39,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     try{
       const params=new URLSearchParams();if(cursor){params.set('beforeAt',cursor.beforeAt);params.set('beforeId',cursor.beforeId);}if(filter)params.set(filter.startsWith('trailer-')?'trailerId':'vehicleId',filter.startsWith('trailer-')?filter.slice(8):filter);
       const r=await api<{items:Report[],next:Cursor|null}>('GET','/api/me/mini-reports?'+params);
+      if(!r||!Array.isArray(r.items)||!r.items.every(x=>x&&typeof x.id==='string'&&x.payload&&Array.isArray(x.payload.details)&&x.payload.details.every(d=>typeof d==='string'))||!(r.next===null||(r.next&&typeof r.next.beforeAt==='string'&&typeof r.next.beforeId==='string')))throw new Error('Invalid private report page');
       if(alive.current&&n===historySeq.current&&filter===filterRef.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setHistoryLoaded(true);}
     }catch(error){if(alive.current&&n===historySeq.current&&filter===filterRef.current){setHistoryError('Не удалось загрузить историю диагностик');setFailedCursor(cursor??null);}throw error;}
     finally{if(alive.current&&n===historySeq.current)setHistoryBusy(false);}
