@@ -86,7 +86,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const selectedTrigger=useRef<HTMLButtonElement|null>(null);
   const firstClusterOption=useRef<HTMLButtonElement|null>(null);
   const selectedDismiss=useRef<HTMLButtonElement|null>(null);
-  useLayoutEffect(()=>{if(selected)selectedDismiss.current?.focus();},[selected]);
+  useLayoutEffect(()=>{if(selected)selectedDismiss.current?.focus();},[selected?.id]);
   // Moving focus into a list makes its choices reachable immediately, even
   // when many other markers precede the expanded cluster in Tab order.
   useLayoutEffect(()=>{if(expandedCluster)firstClusterOption.current?.focus();},[expandedCluster]);
@@ -158,7 +158,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       }
       if(event.key==='Tab' && modal.current){
         const nodes=[...modal.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]),a[href],input:not([disabled]),[tabindex="0"]'
+          'button:not([disabled]):not([tabindex="-1"]),a[href],input:not([disabled]),[tabindex="0"]'
         )].filter(node=>node.getClientRects().length);
         if(!nodes.length)return;
         const first=nodes[0],last=nodes[nodes.length-1];
@@ -190,7 +190,12 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             typeof p.id==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
             Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0));
           if(controller.signal.aborted)return;
+          const focusedRow=(document.activeElement as HTMLElement|null)?.closest<HTMLButtonElement>('[data-partner-list-id]');
+          const focusedId=focusedRow?.dataset.partnerListId;
           setPoints(safe);
+          if(focusedId&&!safe.some(p=>p.id===focusedId))requestAnimationFrame(()=>{
+            if(!focusedRow?.isConnected&&document.activeElement===document.body)partnerListSearch.current?.focus();
+          });
           // Keep React state identity when verified data did not change.
           // Replacing the selected object on every focus/interval refresh
           // would re-focus its close button while the user clicks a link.
@@ -250,6 +255,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     return ()=>{ob?.disconnect();window.removeEventListener('resize',update);};
   },[]);
   const tiles=useMemo(()=>tileSet(view,size.width,size.height),[view,size]);
+  const [tileRetry,setTileRetry]=useState(0);
   const [tileFailure,setTileFailure]=useState<'none'|'partial'|'unavailable'>('none');
   // Inspect only tiles intersecting the current viewport, not prefetch margins.
   // The DOM belongs to the current view: events for removed images cannot
@@ -265,7 +271,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     const failed=visible.filter(img=>img.dataset.failed==='true').length;
     setTileFailure(failed===0?'none':failed===visible.length?'unavailable':'partial');
   }
-  useLayoutEffect(refreshTileFailure,[tiles]);
+  useLayoutEffect(refreshTileFailure,[tiles,tileRetry]);
   const clusters=useMemo(()=>clusterPoints(points,view,size.width,size.height),[points,view,size]);
   function pan(px:number,py:number){
     setView(v=>{
@@ -275,12 +281,11 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     });
   }
   function zoom(delta:number){
-    selectedFromList.current=null;
-    setPartnerListOpen(false);
-    setSelected(null);
     setExpandedCluster(null);
     setView(v=>({...v,zoom:clamp(v.zoom+delta,MIN_ZOOM,MAX_ZOOM)}));
   }
+  const selectedPosition=selected?pointInViewport(selected,view,size.width,size.height):null;
+  const selectedOutside=!!selectedPosition&&(selectedPosition.x<0||selectedPosition.x>size.width||selectedPosition.y<0||selectedPosition.y>size.height);
   return <div className="tr-network-backdrop" role="presentation"
     onMouseDown={event=>{if(event.target===event.currentTarget)onClose();}}>
     <section className="tr-network-dialog" ref={modal} role="dialog"
@@ -328,7 +333,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           if(event.key==='ArrowDown'){pan(0,95);event.preventDefault();}
         }} tabIndex={0}>
         <div className="tr-network-tiles" aria-hidden="true">
-          {tiles.map(t=><img key={t.key+':'+t.src} src={t.src} alt="" loading="lazy" draggable={false}
+          {tiles.map(t=><img key={tileRetry+':'+t.key+':'+t.src} src={t.src} alt="" loading="lazy" draggable={false}
             ref={img=>{
               if(img?.complete){
                 if(img.naturalWidth>0){img.dataset.ready='true';delete img.dataset.failed;}
@@ -346,8 +351,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             style={{left:t.left,top:t.top}}/>)}
         </div>
         <div className="tr-network-zoom" aria-label="Масштаб карты">
-          <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
-          <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
+          <button type="button" aria-label="Приблизить карту" aria-disabled={view.zoom===MAX_ZOOM} onClick={()=>{if(view.zoom<MAX_ZOOM)zoom(1);}}>+</button>
+          <button type="button" aria-label="Отдалить карту" aria-disabled={view.zoom===MIN_ZOOM} onClick={()=>{if(view.zoom>MIN_ZOOM)zoom(-1);}}>−</button>
           <button type="button" aria-label="Показать Россию" onClick={()=>{selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
         </div>
         {state==='ready'&&points.length>0&&<button type="button" className="tr-network-list-trigger"
@@ -374,7 +379,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
               {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
             </div>
           </aside>}
-        {clusters.map(cluster=><button key={cluster.key} type="button"
+        {clusters.filter(c=>c.x>=0&&c.x<=size.width&&c.y>=0&&c.y<=size.height).map(cluster=><button key={cluster.key} type="button"
           className={'tr-network-marker'+(cluster.members.length>1?' is-cluster':'')}
           style={{left:cluster.x,top:cluster.y}}
           aria-label={cluster.members.length>1
@@ -392,6 +397,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
                 setSelected(null);
               }else{
                 const center=geographicCenter(cluster.members);
+                surface.current?.focus();
                 setView(v=>({...center,zoom:clamp(v.zoom+2,MIN_ZOOM,MAX_ZOOM)}));
                 setExpandedCluster(null);
                 setSelected(null);
@@ -419,7 +425,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         </aside>}
         {selected&&<aside className="tr-network-partner" aria-label="Карточка партнёра">
           <button type="button" ref={selectedDismiss} className="tr-network-dismiss" onClick={dismissSelected} aria-label="Скрыть карточку">✕</button>
-          <b>{selected.name}</b><span>Проверенная стационарная СТО · партнёр сети</span>
+          <b>{selected.name}</b>{selectedOutside&&<div role="status">Точка вне видимой области карты. <button type="button" onClick={()=>setView(v=>({...v,lat:clamp(selected.lat,-85.05,85.05),lng:selected.lng}))}>Показать точку</button></div>}<span>Проверенная стационарная СТО · партнёр сети</span>
           <small>Координаты опубликованы с согласия СТО. Наличие свободного времени уточняется при обращении.</small>
           <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={onClose}>Войти для выбора сервиса</a>
         </aside>}
@@ -438,6 +444,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             <div className="tr-network-tile-status" role="status">
               {tileFailure==='unavailable'?'Подложка карты не загрузилась.':'Часть подложки карты не загрузилась.'}
               {points.length>0?' Список СТО доступен.':''}
+              <button type="button" className="tr-network-retry" onClick={()=>{surface.current?.focus();setTileFailure('none');setTileRetry(n=>n+1);}}>Повторить загрузку карты</button>
             </div>}
           Карта © OpenStreetMap contributors ·
           <span>жёлтые точки: подтверждённые СТО, не текущий GPS мастеров</span></div>
