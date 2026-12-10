@@ -37,10 +37,10 @@ export function MiniDisplayResearch(){
     try{
       const items=await load(page);
       const fresh=items.find(r=>key(r.group_key)===key(row.group_key));
+      await loadHistory(row.group_key,0);
       if(fresh){setLatest(fresh);setMessage('Получена актуальная ревизия. Сверьте её с черновиком перед новой записью.');}
       else{setMessage('Группа не найдена на этой странице. Черновик сохранён, повторная запись заблокирована.');}
-      await loadHistory(row.group_key,0);
-    }catch(e){clearOnDenied(e);setMessage('Не удалось сверить текущую ревизию. Черновик сохранён, повторная запись заблокирована.');}
+    }catch(e){setLatest(null);setStale(true);clearOnDenied(e);setMessage('Не удалось сверить текущую ревизию. Черновик сохранён, повторная запись заблокирована.');}
   }
   return <section className="card"><h2>Отображаемые коды — отдельное исследование</h2>
     <p>Ручные справочные наблюдения, не электронные DTC. Максимум сохранений в загруженном снимке, не число автомобилей. DOCUMENTED не публикует расшифровку.</p>
