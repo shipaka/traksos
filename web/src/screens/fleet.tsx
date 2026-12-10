@@ -388,7 +388,7 @@ function QrJoinCase({code}:{code:string}){
     {me?<div className="card stack"><b>Вы вошли как {me.name??me.phone}</b><span className="note">Прежний водитель этой машины потеряет доступ. Все ваши заказы и чаты по ней видит владелец.</span>
       {status&&<p role="status">{status}</p>}
       {verified?<button className="btn" disabled={busy} onClick={()=>void finish()}>Перейти в кабинет</button>:uncertain?<><button className="btn ghost" disabled={busy} onClick={()=>void retryCheck()}>Сверить привязку</button>{status.startsWith('Привязка не подтверждена.')&&<button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('После сверки начать отдельную попытку привязки?')){setUncertain(false);setStatus('');}}}>Разрешить новую попытку</button>}</>:<button className="btn" disabled={busy||loading||!!readError} onClick={()=>void join()}>Я водитель этой машины</button>}
-    </div>:<Login driver/>}
+    </div>:<Login driver qrContext={[info.brand,info.model,info.plate,info.owner].filter(Boolean).join(' · ')}/>}
   </main>;
 }
 
