@@ -1,0 +1,2216 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "27-15",
+      "expectedDescription": "Положение EGR недостоверно.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Положение EGR: недостоверное значение",
+      "titleEn": "EGR valve position: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 27-15 относится к группе «Положение EGR»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить позицию 27-15/17 от электрических кодов привода 2791 и не считать их взаимозаменяемыми.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 27-15 to egr valve position: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate position codes 27-15/17 from the 2791 actuator circuit codes; they are not aliases.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "27-17",
+      "expectedDescription": "Положение EGR недостоверно.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Положение EGR: недостоверное значение",
+      "titleEn": "EGR valve position: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 27-17 относится к группе «Положение EGR»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить позицию 27-15/17 от электрических кодов привода 2791 и не считать их взаимозаменяемыми.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 27-17 to egr valve position: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate position codes 27-15/17 from the 2791 actuator circuit codes; they are not aliases.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "91-2",
+      "expectedDescription": "Педаль: недостоверность.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Сигнал педали акселератора: недостоверное значение",
+      "titleEn": "Accelerator pedal signal: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 91-2 относится к группе «Сигнал педали акселератора»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить записанные значения педали и время события; один высокий или низкий сигнал не доказывает положение педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 91-2 to accelerator pedal signal: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare recorded pedal readings and timing; signal voltage alone does not establish pedal position.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "91-3",
+      "expectedDescription": "Педаль: высокий сигнал.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Сигнал педали акселератора: высокое напряжение сигнала",
+      "titleEn": "Accelerator pedal signal: high signal voltage",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 91-3 относится к группе «Сигнал педали акселератора»: высокое напряжение сигнала. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить записанные значения педали и время события; один высокий или низкий сигнал не доказывает положение педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 91-3 to accelerator pedal signal: high signal voltage. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare recorded pedal readings and timing; signal voltage alone does not establish pedal position.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "91-4",
+      "expectedDescription": "Педаль: низкий сигнал.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Сигнал педали акселератора: низкое напряжение сигнала",
+      "titleEn": "Accelerator pedal signal: low signal voltage",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 91-4 относится к группе «Сигнал педали акселератора»: низкое напряжение сигнала. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить записанные значения педали и время события; один высокий или низкий сигнал не доказывает положение педали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 91-4 to accelerator pedal signal: low signal voltage. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare recorded pedal readings and timing; signal voltage alone does not establish pedal position.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "100-2",
+      "expectedDescription": "Реле давления масла: механическая неисправность.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Неисправность выключателя давления масла",
+      "titleEn": "Oil pressure switch mechanical fault",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Источник называет выключатель, не реле из краткого описания архива. Код не измеряет фактическое давление.",
+          "checks": "Отделить от 100-31. При предупреждении о давлении безопасно остановить двигатель и передать отчёт сервису.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "The source names a pressure switch rather than a relay as in the archive label. The code is not an oil pressure measurement.",
+          "checks": "Distinguish from 100-31. If an oil pressure warning is present, shut down safely and arrange service.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "100-31",
+      "expectedDescription": "Низкое давление масла.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Низкое давление масла",
+      "titleEn": "Low engine oil pressure",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Это сообщение о низком давлении, не равнозначное механической неисправности выключателя 100-2.",
+          "checks": "Безопасно остановить двигатель. Не продолжать работу или повторные запуски до проверки причины сервисом.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This reports low oil pressure, distinct from the pressure-switch fault in 100-2.",
+          "checks": "Shut down safely. Do not continue operating or restart repeatedly before professional assessment.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "102-0",
+      "expectedDescription": "Избыточный наддув.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Показание давления наддува: выше допустимого",
+      "titleEn": "Boost pressure reading: above expected range",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 102-0 относится к группе «Показание давления наддува»: выше допустимого. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить заданное и измеренное значения, если они уже записаны. Не угадывать настройку турбины или реальное давление по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 102-0 to boost pressure reading: above expected range. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep saved target and actual readings where available. Do not infer turbo settings or physical pressure from the code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "102-1",
+      "expectedDescription": "Недостаточный наддув.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Показание давления наддува: ниже допустимого",
+      "titleEn": "Boost pressure reading: below expected range",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 102-1 относится к группе «Показание давления наддува»: ниже допустимого. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить заданное и измеренное значения, если они уже записаны. Не угадывать настройку турбины или реальное давление по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 102-1 to boost pressure reading: below expected range. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep saved target and actual readings where available. Do not infer turbo settings or physical pressure from the code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "102-15",
+      "expectedDescription": "Недостоверный наддув.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Показание давления наддува: недостоверное значение",
+      "titleEn": "Boost pressure reading: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 102-15 относится к группе «Показание давления наддува»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить заданное и измеренное значения, если они уже записаны. Не угадывать настройку турбины или реальное давление по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 102-15 to boost pressure reading: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep saved target and actual readings where available. Do not infer turbo settings or physical pressure from the code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "102-17",
+      "expectedDescription": "Недостоверный наддув.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Показание давления наддува: недостоверное значение",
+      "titleEn": "Boost pressure reading: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 102-17 относится к группе «Показание давления наддува»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить заданное и измеренное значения, если они уже записаны. Не угадывать настройку турбины или реальное давление по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 102-17 to boost pressure reading: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep saved target and actual readings where available. Do not infer turbo settings or physical pressure from the code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "110-0",
+      "expectedDescription": "Датчик ОЖ: высокое напряжение.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик температуры ОЖ: высокое напряжение сигнала",
+      "titleEn": "Coolant temperature sensor: high signal voltage",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 110-0 относится к группе «Датчик температуры ОЖ»: высокое напряжение сигнала. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить с сохранённой температурой и другими сообщениями охлаждения; высокое напряжение не означает высокой температуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 110-0 to coolant temperature sensor: high signal voltage. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare saved temperature and related cooling faults; high voltage does not mean high coolant temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "110-1",
+      "expectedDescription": "Датчик ОЖ: низкое напряжение.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик температуры ОЖ: низкое напряжение сигнала",
+      "titleEn": "Coolant temperature sensor: low signal voltage",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 110-1 относится к группе «Датчик температуры ОЖ»: низкое напряжение сигнала. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить с сохранённой температурой и другими сообщениями охлаждения; высокое напряжение не означает высокой температуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 110-1 to coolant temperature sensor: low signal voltage. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare saved temperature and related cooling faults; high voltage does not mean high coolant temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "110-12",
+      "expectedDescription": "Датчик ОЖ: недостоверность.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик температуры ОЖ: недостоверное значение",
+      "titleEn": "Coolant temperature sensor: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 110-12 относится к группе «Датчик температуры ОЖ»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить с сохранённой температурой и другими сообщениями охлаждения; высокое напряжение не означает высокой температуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 110-12 to coolant temperature sensor: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare saved temperature and related cooling faults; high voltage does not mean high coolant temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "110-31",
+      "expectedDescription": "Датчик ОЖ: недостоверность.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик температуры ОЖ: недостоверное значение",
+      "titleEn": "Coolant temperature sensor: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 110-31 относится к группе «Датчик температуры ОЖ»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить с сохранённой температурой и другими сообщениями охлаждения; высокое напряжение не означает высокой температуры.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 110-31 to coolant temperature sensor: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare saved temperature and related cooling faults; high voltage does not mean high coolant temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "111-1",
+      "expectedDescription": "Низкий уровень ОЖ.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Низкий уровень охлаждающей жидкости",
+      "titleEn": "Low coolant level",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Уровень и электрический сигнал температуры 110 — разные данные.",
+          "checks": "При предупреждении безопасно остановиться. Не открывать горячую систему; передать в сервис.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Coolant level differs from the temperature sensor signal in 110.",
+          "checks": "Stop safely if warned. Do not open the hot cooling system; arrange service.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "129-16",
+      "expectedDescription": "Давление рампы недостоверно.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Давление в рампе: недостоверное значение",
+      "titleEn": "Rail pressure value: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 129-16 относится к группе «Давление в рампе»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сравнить записанные заданное и фактическое давление и соседние 156/1442. Не разъединять трубки рампы для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 129-16 to rail pressure value: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare recorded target/actual pressure and 156/1442 entries. Do not open rail lines for a check.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "129-18",
+      "expectedDescription": "Давление рампы недостоверно.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Давление в рампе: недостоверное значение",
+      "titleEn": "Rail pressure value: implausible value",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 129-18 относится к группе «Давление в рампе»: недостоверное значение. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сравнить записанные заданное и фактическое давление и соседние 156/1442. Не разъединять трубки рампы для проверки.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 129-18 to rail pressure value: implausible value. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare recorded target/actual pressure and 156/1442 entries. Do not open rail lines for a check.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "156-0",
+      "expectedDescription": "Датчик рампы: высокое напряжение.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик давления рампы: высокое напряжение сигнала",
+      "titleEn": "Rail pressure sensor: high signal voltage",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 156-0 относится к группе «Датчик давления рампы»: высокое напряжение сигнала. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить сигнал датчика от записанного давления 129 и электрических ошибок клапана 1442; магистраль не вскрывать.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 156-0 to rail pressure sensor: high signal voltage. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate the sensor signal from pressure value 129 and regulator 1442 circuit faults; do not open the fuel rail.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "156-1",
+      "expectedDescription": "Датчик рампы: низкое напряжение.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик давления рампы: низкое напряжение сигнала",
+      "titleEn": "Rail pressure sensor: low signal voltage",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 156-1 относится к группе «Датчик давления рампы»: низкое напряжение сигнала. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить сигнал датчика от записанного давления 129 и электрических ошибок клапана 1442; магистраль не вскрывать.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 156-1 to rail pressure sensor: low signal voltage. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate the sensor signal from pressure value 129 and regulator 1442 circuit faults; do not open the fuel rail.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "156-16",
+      "expectedDescription": "Неисправность датчика рампы.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик давления рампы: неисправность датчика",
+      "titleEn": "Rail pressure sensor: sensor fault",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 156-16 относится к группе «Датчик давления рампы»: неисправность датчика. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить сигнал датчика от записанного давления 129 и электрических ошибок клапана 1442; магистраль не вскрывать.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 156-16 to rail pressure sensor: sensor fault. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate the sensor signal from pressure value 129 and regulator 1442 circuit faults; do not open the fuel rail.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "156-18",
+      "expectedDescription": "Неисправность датчика рампы.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик давления рампы: неисправность датчика",
+      "titleEn": "Rail pressure sensor: sensor fault",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 156-18 относится к группе «Датчик давления рампы»: неисправность датчика. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить сигнал датчика от записанного давления 129 и электрических ошибок клапана 1442; магистраль не вскрывать.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 156-18 to rail pressure sensor: sensor fault. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate the sensor signal from pressure value 129 and regulator 1442 circuit faults; do not open the fuel rail.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "158-0",
+      "expectedDescription": "Повышенное напряжение АКБ.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Напряжение аккумулятора: выше нормы",
+      "titleEn": "Battery voltage: above expected range",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 158-0 относится к группе «Напряжение аккумулятора»: выше нормы. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить время события с зарядкой, запуском и питанием других контроллеров; не угадывать порог по коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 158-0 to battery voltage: above expected range. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Correlate the event with charging, cranking and other controller supplies; do not infer a voltage limit from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "158-1",
+      "expectedDescription": "Пониженное напряжение АКБ.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Напряжение аккумулятора: ниже нормы",
+      "titleEn": "Battery voltage: below expected range",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 158-1 относится к группе «Напряжение аккумулятора»: ниже нормы. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить время события с зарядкой, запуском и питанием других контроллеров; не угадывать порог по коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 158-1 to battery voltage: below expected range. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Correlate the event with charging, cranking and other controller supplies; do not infer a voltage limit from the code.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "174-0",
+      "expectedDescription": "Датчик температуры топлива: высокое напряжение.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик температуры топлива: высокое напряжение сигнала",
+      "titleEn": "Fuel temperature sensor: high signal voltage",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 174-0 относится к группе «Датчик температуры топлива»: высокое напряжение сигнала. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить записанное значение температуры и статус цепи; отклонение напряжения не равно температуре топлива.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 174-0 to fuel temperature sensor: high signal voltage. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep recorded temperature and circuit status; signal voltage is not fuel temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "174-1",
+      "expectedDescription": "Датчик температуры топлива: низкое напряжение.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик температуры топлива: низкое напряжение сигнала",
+      "titleEn": "Fuel temperature sensor: low signal voltage",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 174-1 относится к группе «Датчик температуры топлива»: низкое напряжение сигнала. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить записанное значение температуры и статус цепи; отклонение напряжения не равно температуре топлива.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 174-1 to fuel temperature sensor: low signal voltage. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep recorded temperature and circuit status; signal voltage is not fuel temperature.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "190-3",
+      "expectedDescription": "Датчик оборотов: КЗ на плюс.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик оборотов двигателя: замыкание на плюс",
+      "titleEn": "Engine speed sensor: short to supply",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 190-3 относится к группе «Датчик оборотов двигателя»: замыкание на плюс. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить данные оборотов и фазу события. Сравнить с 636-9, не выполнять проверку на вращающемся двигателе по карточке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 190-3 to engine speed sensor: short to supply. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Retain speed readings and event phase. Compare 636-9; do not test against a rotating engine based on this card.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "190-4",
+      "expectedDescription": "Датчик оборотов: КЗ на массу.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик оборотов двигателя: замыкание на массу",
+      "titleEn": "Engine speed sensor: short to ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 190-4 относится к группе «Датчик оборотов двигателя»: замыкание на массу. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить данные оборотов и фазу события. Сравнить с 636-9, не выполнять проверку на вращающемся двигателе по карточке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 190-4 to engine speed sensor: short to ground. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Retain speed readings and event phase. Compare 636-9; do not test against a rotating engine based on this card.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "190-5",
+      "expectedDescription": "Датчик оборотов: обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик оборотов двигателя: обрыв",
+      "titleEn": "Engine speed sensor: open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 190-5 относится к группе «Датчик оборотов двигателя»: обрыв. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить данные оборотов и фазу события. Сравнить с 636-9, не выполнять проверку на вращающемся двигателе по карточке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 190-5 to engine speed sensor: open circuit. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Retain speed readings and event phase. Compare 636-9; do not test against a rotating engine based on this card.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "190-12",
+      "expectedDescription": "Датчик оборотов: перегрев.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Датчик оборотов двигателя: перегрев компонента",
+      "titleEn": "Engine speed sensor: component overtemperature",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 190-12 относится к группе «Датчик оборотов двигателя»: перегрев компонента. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить данные оборотов и фазу события. Сравнить с 636-9, не выполнять проверку на вращающемся двигателе по карточке.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 190-12 to engine speed sensor: component overtemperature. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Retain speed readings and event phase. Compare 636-9; do not test against a rotating engine based on this card.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "355-31",
+      "expectedDescription": "Требуется замена масла.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Требуется обслуживание масла",
+      "titleEn": "Oil change service indication",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Сервисное сообщение не равно ошибке низкого давления 100-31 и не устанавливает состояние масла само по себе.",
+          "checks": "Сверить историю обслуживания и процедуру точного двигателя, не сбрасывать запись вместо обслуживания.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This service indication is not 100-31 low pressure, and does not establish oil condition by itself.",
+          "checks": "Confirm maintenance history and the correct engine service schedule; do not clear it instead of servicing.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "636-9",
+      "expectedDescription": "Потеря сигнала коленвала.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Потерян сигнал коленвала",
+      "titleEn": "Crankshaft signal lost",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Ошибочное обновление сигнала коленвала; это не автоматический диагноз механического привода.",
+          "checks": "Сохранить сопутствующие 190 и условия появления. Не продолжать запускать резко глохнущий двигатель.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "The crankshaft signal update is missing or abnormal; this is not a mechanical timing diagnosis by itself.",
+          "checks": "Retain accompanying 190 codes and event conditions. Do not keep restarting a repeatedly stalling engine.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "651-3",
+      "expectedDescription": "Форсунка цилиндра 1: КЗ.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 1: короткое замыкание без уточнения полярности",
+      "titleEn": "Cylinder 1 injector: short circuit with polarity unspecified",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 651 в этой таблице относится к цилиндру 1; режим неисправности: короткое замыкание без уточнения полярности. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 651-3 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 651 relates to cylinder 1 in this table; indicated condition: short circuit with polarity unspecified. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 651-3 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "651-5",
+      "expectedDescription": "Форсунка цилиндра 1: электрическая неисправность/обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 1: электрический сбой или обрыв",
+      "titleEn": "Cylinder 1 injector: electrical fault or open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 651 в этой таблице относится к цилиндру 1; режим неисправности: электрический сбой или обрыв. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 651-5 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 651 relates to cylinder 1 in this table; indicated condition: electrical fault or open circuit. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 651-5 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "651-6",
+      "expectedDescription": "Форсунка цилиндра 1: КЗ плюс–масса.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 1: замыкание между плюсом и массой",
+      "titleEn": "Cylinder 1 injector: short between positive and ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 651 в этой таблице относится к цилиндру 1; режим неисправности: замыкание между плюсом и массой. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 651-6 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 651 relates to cylinder 1 in this table; indicated condition: short between positive and ground. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 651-6 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "652-3",
+      "expectedDescription": "Форсунка цилиндра 3: КЗ.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 3: короткое замыкание без уточнения полярности",
+      "titleEn": "Cylinder 3 injector: short circuit with polarity unspecified",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 652 в этой таблице относится к цилиндру 3; режим неисправности: короткое замыкание без уточнения полярности. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 652-3 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 652 relates to cylinder 3 in this table; indicated condition: short circuit with polarity unspecified. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 652-3 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "652-5",
+      "expectedDescription": "Форсунка цилиндра 3: электрическая неисправность/обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 3: электрический сбой или обрыв",
+      "titleEn": "Cylinder 3 injector: electrical fault or open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 652 в этой таблице относится к цилиндру 3; режим неисправности: электрический сбой или обрыв. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 652-5 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 652 relates to cylinder 3 in this table; indicated condition: electrical fault or open circuit. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 652-5 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "652-6",
+      "expectedDescription": "Форсунка цилиндра 3: КЗ плюс–масса.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 3: замыкание между плюсом и массой",
+      "titleEn": "Cylinder 3 injector: short between positive and ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 652 в этой таблице относится к цилиндру 3; режим неисправности: замыкание между плюсом и массой. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 652-6 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 652 relates to cylinder 3 in this table; indicated condition: short between positive and ground. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 652-6 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "653-3",
+      "expectedDescription": "Форсунка цилиндра 4: КЗ.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 4: короткое замыкание без уточнения полярности",
+      "titleEn": "Cylinder 4 injector: short circuit with polarity unspecified",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 653 в этой таблице относится к цилиндру 4; режим неисправности: короткое замыкание без уточнения полярности. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 653-3 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 653 relates to cylinder 4 in this table; indicated condition: short circuit with polarity unspecified. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 653-3 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "653-5",
+      "expectedDescription": "Форсунка цилиндра 4: электрическая неисправность/обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 4: электрический сбой или обрыв",
+      "titleEn": "Cylinder 4 injector: electrical fault or open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 653 в этой таблице относится к цилиндру 4; режим неисправности: электрический сбой или обрыв. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 653-5 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 653 relates to cylinder 4 in this table; indicated condition: electrical fault or open circuit. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 653-5 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "653-6",
+      "expectedDescription": "Форсунка цилиндра 4: КЗ плюс–масса.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 4: замыкание между плюсом и массой",
+      "titleEn": "Cylinder 4 injector: short between positive and ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 653 в этой таблице относится к цилиндру 4; режим неисправности: замыкание между плюсом и массой. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 653-6 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 653 relates to cylinder 4 in this table; indicated condition: short between positive and ground. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 653-6 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "654-3",
+      "expectedDescription": "Форсунка цилиндра 2: КЗ.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 2: короткое замыкание без уточнения полярности",
+      "titleEn": "Cylinder 2 injector: short circuit with polarity unspecified",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 654 в этой таблице относится к цилиндру 2; режим неисправности: короткое замыкание без уточнения полярности. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 654-3 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 654 relates to cylinder 2 in this table; indicated condition: short circuit with polarity unspecified. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 654-3 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "654-5",
+      "expectedDescription": "Форсунка цилиндра 2: электрическая неисправность/обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 2: электрический сбой или обрыв",
+      "titleEn": "Cylinder 2 injector: electrical fault or open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 654 в этой таблице относится к цилиндру 2; режим неисправности: электрический сбой или обрыв. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 654-5 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 654 relates to cylinder 2 in this table; indicated condition: electrical fault or open circuit. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 654-5 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "654-6",
+      "expectedDescription": "Форсунка цилиндра 2: КЗ плюс–масса.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Форсунка цилиндра 2: замыкание между плюсом и массой",
+      "titleEn": "Cylinder 2 injector: short between positive and ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Группа 654 в этой таблице относится к цилиндру 2; режим неисправности: замыкание между плюсом и массой. Это не порядок работы цилиндров и не доказательство неисправности форсунки в сборе.",
+          "checks": "Сохранить точный код 654-6 и соседние коды форсунок. Передать специалисту; не активировать форсунку, не подавать питание и не вскрывать топливную систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: соответствие группы кода цилиндру, не порядок зажигания или монтажная схема."
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "Family 654 relates to cylinder 2 in this table; indicated condition: short between positive and ground. This is not a firing order or proof of a mechanically failed injector.",
+          "checks": "Record exact code 654-6 and companion injector entries. Refer to service; do not actuate or externally power the injector or open the fuel system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "fuso-4p10-injector-code-map.svg: OEM code families by cylinder; not firing order or a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "676-3",
+      "expectedDescription": "Накаливание: КЗ на плюс.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Система накаливания: замыкание на плюс",
+      "titleEn": "Glow control system: short to supply",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 676-3 относится к группе «Система накаливания»: замыкание на плюс. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить наблюдение запуска и питание; код системы не указывает конкретную свечу. Не подавать питание на свечу или блок как тест.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 676-3 to glow control system: short to supply. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Retain starting and supply details; a system code does not identify a particular plug. Do not directly power a plug or controller for a test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "676-4",
+      "expectedDescription": "Накаливание: КЗ на массу.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Система накаливания: замыкание на массу",
+      "titleEn": "Glow control system: short to ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 676-4 относится к группе «Система накаливания»: замыкание на массу. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить наблюдение запуска и питание; код системы не указывает конкретную свечу. Не подавать питание на свечу или блок как тест.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 676-4 to glow control system: short to ground. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Retain starting and supply details; a system code does not identify a particular plug. Do not directly power a plug or controller for a test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "676-5",
+      "expectedDescription": "Накаливание: обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Система накаливания: обрыв",
+      "titleEn": "Glow control system: open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 676-5 относится к группе «Система накаливания»: обрыв. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить наблюдение запуска и питание; код системы не указывает конкретную свечу. Не подавать питание на свечу или блок как тест.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 676-5 to glow control system: open circuit. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Retain starting and supply details; a system code does not identify a particular plug. Do not directly power a plug or controller for a test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "676-12",
+      "expectedDescription": "Накаливание: перегрев.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Система накаливания: перегрев компонента",
+      "titleEn": "Glow control system: component overtemperature",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 676-12 относится к группе «Система накаливания»: перегрев компонента. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить наблюдение запуска и питание; код системы не указывает конкретную свечу. Не подавать питание на свечу или блок как тест.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 676-12 to glow control system: component overtemperature. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Retain starting and supply details; a system code does not identify a particular plug. Do not directly power a plug or controller for a test.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "677-3",
+      "expectedDescription": "Реле стартера: КЗ на плюс.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Реле стартера: замыкание на плюс",
+      "titleEn": "Starter relay: short to supply",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 677-3 относится к группе «Реле стартера»: замыкание на плюс. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить условия запуска и соседние ошибки питания; не перемыкать реле для воспроизведения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 677-3 to starter relay: short to supply. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep starting conditions and related supply faults; do not jumper the relay to reproduce the issue.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "677-4",
+      "expectedDescription": "Реле стартера: КЗ на массу.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Реле стартера: замыкание на массу",
+      "titleEn": "Starter relay: short to ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 677-4 относится к группе «Реле стартера»: замыкание на массу. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить условия запуска и соседние ошибки питания; не перемыкать реле для воспроизведения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 677-4 to starter relay: short to ground. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep starting conditions and related supply faults; do not jumper the relay to reproduce the issue.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "677-5",
+      "expectedDescription": "Реле стартера: обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Реле стартера: обрыв",
+      "titleEn": "Starter relay: open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 677-5 относится к группе «Реле стартера»: обрыв. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить условия запуска и соседние ошибки питания; не перемыкать реле для воспроизведения.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 677-5 to starter relay: open circuit. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Keep starting conditions and related supply faults; do not jumper the relay to reproduce the issue.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "931-3",
+      "expectedDescription": "Электронасос топлива: КЗ на плюс.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Электрический топливный насос: замыкание на плюс",
+      "titleEn": "Electric fuel pump: short to supply",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 931-3 относится к группе «Электрический топливный насос»: замыкание на плюс. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить статус насоса и сопутствующие ошибки топлива. Не запускать насос напрямую и не вскрывать топливные линии.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 931-3 to electric fuel pump: short to supply. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Preserve pump status and accompanying fuel faults. Do not directly power the pump or open fuel lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "931-4",
+      "expectedDescription": "Электронасос топлива: КЗ на массу.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Электрический топливный насос: замыкание на массу",
+      "titleEn": "Electric fuel pump: short to ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 931-4 относится к группе «Электрический топливный насос»: замыкание на массу. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить статус насоса и сопутствующие ошибки топлива. Не запускать насос напрямую и не вскрывать топливные линии.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 931-4 to electric fuel pump: short to ground. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Preserve pump status and accompanying fuel faults. Do not directly power the pump or open fuel lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "931-5",
+      "expectedDescription": "Электронасос топлива: обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Электрический топливный насос: обрыв",
+      "titleEn": "Electric fuel pump: open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 931-5 относится к группе «Электрический топливный насос»: обрыв. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить статус насоса и сопутствующие ошибки топлива. Не запускать насос напрямую и не вскрывать топливные линии.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 931-5 to electric fuel pump: open circuit. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Preserve pump status and accompanying fuel faults. Do not directly power the pump or open fuel lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "931-12",
+      "expectedDescription": "Электронасос топлива: перегрев.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Электрический топливный насос: перегрев компонента",
+      "titleEn": "Electric fuel pump: component overtemperature",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 931-12 относится к группе «Электрический топливный насос»: перегрев компонента. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сохранить статус насоса и сопутствующие ошибки топлива. Не запускать насос напрямую и не вскрывать топливные линии.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 931-12 to electric fuel pump: component overtemperature. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Preserve pump status and accompanying fuel faults. Do not directly power the pump or open fuel lines.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "1442-3",
+      "expectedDescription": "Регулятор рампы: КЗ на плюс.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан регулирования давления рампы: замыкание на плюс",
+      "titleEn": "Rail pressure regulating valve: short to supply",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 1442-3 относится к группе «Клапан регулирования давления рампы»: замыкание на плюс. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить с 129 и 156, не путать регулятор с отдельным ограничительным клапаном. Без активации и разгерметизации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 1442-3 to rail pressure regulating valve: short to supply. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare 129 and 156, and distinguish the regulator from the separate pressure limiting valve. Do not actuate it or open the pressure system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "1442-4",
+      "expectedDescription": "Регулятор рампы: КЗ на массу.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан регулирования давления рампы: замыкание на массу",
+      "titleEn": "Rail pressure regulating valve: short to ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 1442-4 относится к группе «Клапан регулирования давления рампы»: замыкание на массу. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить с 129 и 156, не путать регулятор с отдельным ограничительным клапаном. Без активации и разгерметизации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 1442-4 to rail pressure regulating valve: short to ground. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare 129 and 156, and distinguish the regulator from the separate pressure limiting valve. Do not actuate it or open the pressure system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "1442-5",
+      "expectedDescription": "Регулятор рампы: обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан регулирования давления рампы: обрыв",
+      "titleEn": "Rail pressure regulating valve: open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 1442-5 относится к группе «Клапан регулирования давления рампы»: обрыв. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить с 129 и 156, не путать регулятор с отдельным ограничительным клапаном. Без активации и разгерметизации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 1442-5 to rail pressure regulating valve: open circuit. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare 129 and 156, and distinguish the regulator from the separate pressure limiting valve. Do not actuate it or open the pressure system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "1442-12",
+      "expectedDescription": "Регулятор рампы: перегрев.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан регулирования давления рампы: перегрев компонента",
+      "titleEn": "Rail pressure regulating valve: component overtemperature",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 1442-12 относится к группе «Клапан регулирования давления рампы»: перегрев компонента. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Сопоставить с 129 и 156, не путать регулятор с отдельным ограничительным клапаном. Без активации и разгерметизации.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 1442-12 to rail pressure regulating valve: component overtemperature. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Compare 129 and 156, and distinguish the regulator from the separate pressure limiting valve. Do not actuate it or open the pressure system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "2791-3",
+      "expectedDescription": "EGR: КЗ на плюс.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан EGR: замыкание на плюс",
+      "titleEn": "EGR valve: short to supply",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 2791-3 относится к группе «Клапан EGR»: замыкание на плюс. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить состояние привода от показания позиции 27. Передать отчёт сервису, не принуждать привод и не отключать систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 2791-3 to egr valve: short to supply. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate valve behavior from position readings under 27. Refer the report to service; do not force the actuator or disable the system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "2791-4",
+      "expectedDescription": "EGR: КЗ на массу.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан EGR: замыкание на массу",
+      "titleEn": "EGR valve: short to ground",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 2791-4 относится к группе «Клапан EGR»: замыкание на массу. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить состояние привода от показания позиции 27. Передать отчёт сервису, не принуждать привод и не отключать систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 2791-4 to egr valve: short to ground. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate valve behavior from position readings under 27. Refer the report to service; do not force the actuator or disable the system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "2791-5",
+      "expectedDescription": "EGR: обрыв.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан EGR: обрыв",
+      "titleEn": "EGR valve: open circuit",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 2791-5 относится к группе «Клапан EGR»: обрыв. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить состояние привода от показания позиции 27. Передать отчёт сервису, не принуждать привод и не отключать систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 2791-5 to egr valve: open circuit. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate valve behavior from position readings under 27. Refer the report to service; do not force the actuator or disable the system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "2791-7",
+      "expectedDescription": "EGR: механическая неисправность.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан EGR: механическая неисправность",
+      "titleEn": "EGR valve: mechanical fault",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 2791-7 относится к группе «Клапан EGR»: механическая неисправность. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить состояние привода от показания позиции 27. Передать отчёт сервису, не принуждать привод и не отключать систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 2791-7 to egr valve: mechanical fault. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate valve behavior from position readings under 27. Refer the report to service; do not force the actuator or disable the system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "2791-12",
+      "expectedDescription": "EGR: перегрев.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан EGR: перегрев компонента",
+      "titleEn": "EGR valve: component overtemperature",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 2791-12 относится к группе «Клапан EGR»: перегрев компонента. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить состояние привода от показания позиции 27. Передать отчёт сервису, не принуждать привод и не отключать систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 2791-12 to egr valve: component overtemperature. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate valve behavior from position readings under 27. Refer the report to service; do not force the actuator or disable the system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "2791-31",
+      "expectedDescription": "EGR: повышенное потребление.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Клапан EGR: повышенное потребление мощности",
+      "titleEn": "EGR valve: excessive power consumption",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В этой редакции 2791-31 относится к группе «Клапан EGR»: повышенное потребление мощности. Не заменять дефис универсальной трактовкой FMI.",
+          "checks": "Отделить состояние привода от показания позиции 27. Передать отчёт сервису, не принуждать привод и не отключать систему.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "This edition assigns 2791-31 to egr valve: excessive power consumption. Do not substitute a generic FMI description for the hyphenated code.",
+          "checks": "Separate valve behavior from position readings under 27. Refer the report to service; do not force the actuator or disable the system.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "2900-2",
+      "expectedDescription": "Недостоверное сообщение КПП.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Сообщение блока КПП недостоверно",
+      "titleEn": "Transmission controller message invalid",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "Полученное сообщение коробки не принято как корректное; отдельный тайм-аут 2900-9.",
+          "checks": "Сопоставить исходные отчёты двигателя и коробки по времени; не объявлять неисправным блок КПП по одному сообщению.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "The received transmission message is invalid; 2900-9 is a distinct timeout entry.",
+          "checks": "Correlate the original engine and gearbox reports; this code alone does not establish a failed transmission unit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "fuso-engine-r3-20261206.json",
+      "protocol": "OEM",
+      "make": "MITSUBISHI FUSO",
+      "ecu": "ENGINE REFERENCE",
+      "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+      "code": "2900-9",
+      "expectedDescription": "Тайм-аут CAN КПП.",
+      "sourceUrl": "https://www.scribd.com/document/932565911/FUSO-4P10",
+      "titleRu": "Ошибка обмена CAN (2900-9)",
+      "titleEn": "CAN timeout (2900-9)",
+      "editorial": {
+        "sourceLocator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+        "ru": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, раздел 13E. OEM-код с дефисом; не J1939 SPN:FMI и не 4M50. Год выпуска, VIN, рынок и распиновка машины не установлены.",
+          "meaning": "В кратком архиве названа КПП, строка руководства описывает тайм-аут обмена без идентификатора сообщения. Источник конкретного кадра не подтверждён.",
+          "checks": "Зафиксировать точный код и отчёты соседних блоков, не переносить источник 2900-2 автоматически на 2900-9.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "FUSO 4P10T2/T4/T6, Shop Manual July 2011, section 13E. OEM hyphenated code, not J1939 SPN:FMI or 4M50. Vehicle year, VIN, region and pinout are not established.",
+          "meaning": "The archive names the transmission, but the manual row describes a CAN timeout without a message identifier. The frame source is unconfirmed.",
+          "checks": "Keep the exact code and adjacent module reports; do not automatically apply 2900-2 message origin to 2900-9.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

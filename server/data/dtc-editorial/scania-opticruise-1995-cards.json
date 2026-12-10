@@ -1,0 +1,2117 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E003",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Сбой RAM. Сохранить журнал, проверить питание и повторный самотест; блок проверять в сервисе.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Сбой памяти RAM",
+      "titleEn": "RAM fault",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E003",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Сбой памяти RAM. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сохранить текущие ошибки и события питания блока. Запись не определяет, требуется ли замена ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "RAM fault. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Retain current faults and module supply events. This entry does not establish that the controller must be replaced.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E004",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Ненормальный ток UX, выход 36 (+24 В). Проверить питаемые датчики, органы управления и жгут; внешнее питание на выход не подавать.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Ненормальный ток выходного питания UX",
+      "titleEn": "Abnormal UX supply current",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E004",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Ненормальный ток выходного питания UX. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Общая ветвь UX может затрагивать несколько входных устройств. Сопоставить их ошибки; не подавать внешнее питание на выход.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Abnormal UX supply current. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "The UX branch can affect multiple inputs. Correlate their faults; do not externally power the output.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E005",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Внутренний контроль U15 не подтверждён. Проверить питание и массу, учитывать возможную потерю новых записей EEPROM.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нарушен внутренний контроль U15",
+      "titleEn": "Internal U15 monitoring not confirmed",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E005",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Нарушен внутренний контроль U15. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Важна запись при включении/выключении и состояние питания. Сохранить отчёт до очистки памяти.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Internal U15 monitoring not confirmed. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Keep the power-transition record and supply status. Save the original report before any fault clearing.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E007",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Сбой контрольного реле watchdog; выходы могут обесточиться. Проверить питание и ЭБУ в сервисе.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Сбой контрольного реле watchdog",
+      "titleEn": "Watchdog relay fault",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E007",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Сбой контрольного реле watchdog. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Наличие обесточенных выходов не доказывает неисправность каждого клапана. Передать полный отчёт сервису.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Watchdog relay fault. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Loss of output power does not establish failure of each valve. Give service the full report.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E014",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Неверное управление оборотами при смене передачи. Проверить подтверждение нейтрали, механическую часть КПП и данные EDC по CAN 38/20.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Управление оборотами при смене передачи не совпало",
+      "titleEn": "Shift speed control did not match",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E014",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Управление оборотами при смене передачи не совпало. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сопоставить подтверждение нейтрали, фазу смены передачи и сохранённые цели/фактические обороты. Не проводить дорожный эксперимент.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Shift speed control did not match. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Compare neutral feedback, shift phase and saved target/actual speed. Do not perform a road experiment.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E015",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "EDC не выполняет запрос момента. Проверить коды EDC, совместимость блока и данные управления топливоподачей.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "EDC не выполняет запрос момента",
+      "titleEn": "EDC does not meet torque request",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E015",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "EDC не выполняет запрос момента. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сравнить сохранённые события Opticruise и EDC. Ошибка запроса момента сама по себе не устанавливает неисправность регулятора топлива.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "EDC does not meet torque request. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Compare stored Opticruise and EDC events. The torque-request fault alone does not establish a fuel regulator fault.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E019",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Противоречивые сигналы селектора. Проверить пары контактов 10/28, 48/29, 48/47, 11/47 по схеме.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Противоречивые состояния селектора",
+      "titleEn": "Conflicting selector states",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E019",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Противоречивые состояния селектора. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Отделить команды селектора от подтверждения движения механизма; сохранить состояния из отчёта, а не угадывать пины.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Conflicting selector states. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Separate selector requests from mechanism feedback. Retain states from the report rather than inferring terminals.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E022",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Несовместимые состояния выключателей сцепления 8 и 45; при срабатывании замыкаются на массу. Проверить последовательность и проводку.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Несовместимые состояния двух выключателей сцепления",
+      "titleEn": "Conflicting clutch switch states",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E022",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Несовместимые состояния двух выключателей сцепления. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сохранить показания обоих выключателей. Один код не выбирает между настройкой, выключателем и проводкой.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Conflicting clutch switch states. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Retain both switch states. The code does not choose between adjustment, switch and harness.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E023",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нижний выключатель сцепления постоянно активен, вход 8. Проверить возврат и цепь.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нижний выключатель сцепления постоянно активен",
+      "titleEn": "Lower clutch switch remains active",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E023",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Нижний выключатель сцепления постоянно активен. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сравнить с сохранённым состоянием верхнего выключателя; не путать с отдельным E024.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Lower clutch switch remains active. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Compare with the recorded upper switch state; keep distinct from E024.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E024",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Верхний выключатель сцепления постоянно активен, вход 45. Проверить выключатель и регулировку.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Верхний выключатель сцепления постоянно активен",
+      "titleEn": "Upper clutch switch remains active",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E024",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Верхний выключатель сцепления постоянно активен. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сохранить состояние обоих входов и историю недавних работ. Не регулировать узел по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Upper clutch switch remains active. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Record both inputs and recent service work. Do not adjust the part from this code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E026",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Постоянный сигнал моторного тормоза, вход 27, активный +24 В. Проверить выключатель и RET.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Постоянное состояние входа моторного тормоза",
+      "titleEn": "Engine brake input remains active",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E026",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Постоянное состояние входа моторного тормоза. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Код сообщает о входе, не о подтверждённом торможении. Сверить записанные сигналы управления и связанные ошибки RET.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Engine brake input remains active. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "This reports an input, not confirmed braking. Compare recorded controls and accompanying RET entries.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E027",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Залипание диагностической кнопки, вход 30 (активный 0 В). Проверить возврат и жгут.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Диагностический выключатель остаётся активным",
+      "titleEn": "Diagnostic switch remains active",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E027",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Диагностический выключатель остаётся активным. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Уточнить состояние кнопки и была ли диагностическая сессия; не замыкать вход для имитации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Diagnostic switch remains active. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Check the button state and whether a diagnostics session was underway; do not bridge the input to reproduce this.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E028",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Расхождение скорости T17 (31/49) и тахографа (32). Сопоставить частоты и проверить разъёмы.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Расходятся скорости T17 и тахографа",
+      "titleEn": "T17 and tachograph speeds disagree",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E028",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Расходятся скорости T17 и тахографа. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Два разных источника, не автоматический диагноз одного из них. Сохранить обе величины без калибровки тахографа по карточке.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "T17 and tachograph speeds disagree. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "These are separate sources, not a diagnosis of either one. Keep both readings without changing tachograph calibration based on the card.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E031",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Прерывистый сигнал T17, контакты 31/49. Проверить датчик выходного вала, зазор и жгут.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Прерывистый сигнал датчика T17",
+      "titleEn": "T17 signal intermittent",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E031",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Прерывистый сигнал датчика T17. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Отделить нестабильный сигнал от электрического обрыва/КЗ E034. Сохранить условия появления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "T17 signal intermittent. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Distinguish an intermittent signal from the circuit open/short in E034. Retain event conditions.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E034",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Обрыв/КЗ T17, контакты 31/49. Проверять обесточенную цепь и тип датчика.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Обрыв или замыкание в цепи T17",
+      "titleEn": "T17 circuit open or shorted",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E034",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Обрыв или замыкание в цепи T17. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Код не выбирает между обрывом и коротким замыканием; точное исполнение датчика сверить до проверки в сервисе.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "T17 circuit open or shorted. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "The number does not choose open versus short. Verify exact sensor configuration before service checks.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E036",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: вперёд слева, вход 43/42. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: продольный ход вперёд слева",
+      "titleEn": "Feedback missing: forward stroke on left",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E036",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: продольный ход вперёд слева. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: forward stroke on left. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E037",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: назад слева, вход 6/42. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: продольный ход назад слева",
+      "titleEn": "Feedback missing: rearward stroke on left",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E037",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: продольный ход назад слева. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: rearward stroke on left. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E038",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: вперёд по центру, вход 43. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: продольный ход вперёд по центру",
+      "titleEn": "Feedback missing: forward stroke at centre",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E038",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: продольный ход вперёд по центру. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: forward stroke at centre. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E039",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: назад по центру, вход 6. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: продольный ход назад по центру",
+      "titleEn": "Feedback missing: rearward stroke at centre",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E039",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: продольный ход назад по центру. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: rearward stroke at centre. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E040",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: вперёд справа, вход 43/24. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: продольный ход вперёд справа",
+      "titleEn": "Feedback missing: forward stroke on right",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E040",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: продольный ход вперёд справа. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: forward stroke on right. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E041",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: назад справа, вход 6/24. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: продольный ход назад справа",
+      "titleEn": "Feedback missing: rearward stroke on right",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E041",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: продольный ход назад справа. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: rearward stroke on right. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E042",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: влево, вход 42. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: поперечный ход влево",
+      "titleEn": "Feedback missing: left lateral stroke",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E042",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: поперечный ход влево. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: left lateral stroke. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E043",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: вправо, вход 24. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: поперечный ход вправо",
+      "titleEn": "Feedback missing: right lateral stroke",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E043",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: поперечный ход вправо. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: right lateral stroke. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E044",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Не подтверждён возврат к центру, входы 42/24; порог запуска контроля нейтрали 10 В. Проверить выпуск воздуха, пружины и датчики.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Не подтверждён возврат к центру",
+      "titleEn": "Return to centre not confirmed",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E044",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Не подтверждён возврат к центру. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сохранить исходные состояния поперечного хода. Это не то же, что потеря сигнала после подтверждённого переключения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Return to centre not confirmed. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Keep original lateral-stroke states. This differs from loss of feedback after a confirmed shift.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E045",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: вперёд, вход 43. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: продольный ход вперёд",
+      "titleEn": "Feedback lost: forward longitudinal stroke",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E045",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: продольный ход вперёд. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: forward longitudinal stroke. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E046",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: назад, вход 6. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: продольный ход назад",
+      "titleEn": "Feedback lost: rearward longitudinal stroke",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E046",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: продольный ход назад. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: rearward longitudinal stroke. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E047",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: вправо, вход 24. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: поперечный ход вправо",
+      "titleEn": "Feedback lost: right lateral stroke",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E047",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: поперечный ход вправо. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: right lateral stroke. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E048",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: влево, вход 42. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: поперечный ход влево",
+      "titleEn": "Feedback lost: left lateral stroke",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E048",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: поперечный ход влево. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: left lateral stroke. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E049",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: нейтраль, вход 7. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: нейтраль",
+      "titleEn": "Feedback lost: neutral",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E049",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: нейтраль. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: neutral. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E052",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Несовместимые положения: 7/43, 7/6, 43/6, 24/42, 41/5 или 4/23. Проверить датчики положения и проводку.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Подтверждения положений противоречат друг другу",
+      "titleEn": "Position confirmations conflict",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E052",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждения положений противоречат друг другу. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сравнить записанные состояния обоих направлений, ряда и делителя; один код не определяет, какой датчик неисправен.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Position confirmations conflict. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Compare recorded directional, range and splitter states; the code does not identify a failed sensor by itself.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E053",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: нижний ряд, вход 41. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: нижний диапазон",
+      "titleEn": "Feedback missing: low range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E053",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: нижний диапазон. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: low range. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E054",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: верхний ряд, вход 5. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: верхний диапазон",
+      "titleEn": "Feedback missing: high range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E054",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: верхний диапазон. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: high range. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E055",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: нижний делитель, вход 4. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: нижний делитель",
+      "titleEn": "Feedback missing: low split",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E055",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: нижний делитель. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: low split. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E056",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Нет подтверждения: верхний делитель, вход 23. Проверить подачу воздуха, датчик положения, клапан и жгут; исключить самопроизвольное переключение.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет подтверждения: верхний делитель",
+      "titleEn": "Feedback missing: high split",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E056",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Контроллер не получил ожидаемого подтверждения: верхний делитель. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Сопоставить в исходном отчёте запрос и отметку датчика, сохранить остальные позиции. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The controller did not receive expected feedback: high split. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Compare the request and sensor state in the original report and keep adjacent states. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E057",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: нижний ряд, вход 41. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: нижний диапазон",
+      "titleEn": "Feedback lost: low range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E057",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: нижний диапазон. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: low range. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E058",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: верхний ряд, вход 5. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: верхний диапазон",
+      "titleEn": "Feedback lost: high range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E058",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: верхний диапазон. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: high range. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E059",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: нижний делитель, вход 4. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: нижний делитель",
+      "titleEn": "Feedback lost: low split",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E059",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: нижний делитель. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: low split. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E060",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря подтверждения: верхний делитель, вход 23. Контроль начинается через 5 с после переключения; проверить датчик, разъём и удержание ступени механикой.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Пропало подтверждение: верхний делитель",
+      "titleEn": "Feedback lost: high split",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E060",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Подтверждение уже было и затем исчезло: верхний делитель. Положение штока не равно направлению движения машины.",
+          "location": null,
+          "checks": "Отделить момент исчезновения сигнала от момента включения, сохранить контекст и сопутствующие коды. Не активировать клапаны для воспроизведения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Feedback had been present and then disappeared: high split. Stroke direction is not travel direction.",
+          "location": null,
+          "checks": "Separate feedback loss from initial engagement and retain other events. Do not command valves to reproduce the event.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E061",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан вперёд: напряжение на выходе 3 без команды. Проверить замыкание на +24 В и выходной каскад при безопасном отключении.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан ход вперёд: напряжение без команды",
+      "titleEn": "Forward Stroke valve: voltage without request",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E061",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксировано напряжение без соответствующей команды. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed voltage without the corresponding request. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E062",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан назад: напряжение на выходе 22 без команды. Проверить замыкание на +24 В и выходной каскад при безопасном отключении.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан ход назад: напряжение без команды",
+      "titleEn": "Rearward Stroke valve: voltage without request",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E062",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксировано напряжение без соответствующей команды. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed voltage without the corresponding request. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E063",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан нейтраль: напряжение на выходе 40 без команды. Проверить замыкание на +24 В и выходной каскад при безопасном отключении.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан нейтраль: напряжение без команды",
+      "titleEn": "Neutral valve: voltage without request",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E063",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксировано напряжение без соответствующей команды. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed voltage without the corresponding request. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E064",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан нижний ряд: напряжение на выходе 39 без команды. Проверить замыкание на +24 В и выходной каскад при безопасном отключении.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан нижний диапазон: напряжение без команды",
+      "titleEn": "Low Range valve: voltage without request",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E064",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксировано напряжение без соответствующей команды. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed voltage without the corresponding request. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E065",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан вперёд, выход 3: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан ход вперёд: ток вне допуска",
+      "titleEn": "Forward Stroke valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E065",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E066",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан назад, выход 22: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан ход назад: ток вне допуска",
+      "titleEn": "Rearward Stroke valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E066",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E067",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан вправо, выход 17: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан ход вправо: ток вне допуска",
+      "titleEn": "Right Stroke valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E067",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E068",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан влево, выход 53: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан ход влево: ток вне допуска",
+      "titleEn": "Left Stroke valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E068",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E069",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан нейтраль, выход 40: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан нейтраль: ток вне допуска",
+      "titleEn": "Neutral valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E069",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E070",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан нижний ряд, выход 39: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан нижний диапазон: ток вне допуска",
+      "titleEn": "Low Range valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E070",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E071",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан верхний ряд, выход 54: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан верхний диапазон: ток вне допуска",
+      "titleEn": "High Range valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E071",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E072",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан нижний делитель, выход 2: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан нижний делитель: ток вне допуска",
+      "titleEn": "Low Split valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E072",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E073",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Клапан верхний делитель, выход 18: ток вне допуска. Проверить катушку и жгут при снятом питании; сопротивление по номеру детали, не подавать напряжение напрямую.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Клапан верхний делитель: ток вне допуска",
+      "titleEn": "High Split valve: current out of range",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E073",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Для указанного выхода зафиксирован ток вне ожидаемого диапазона. Это электрическое событие, не доказанное заклинивание клапана.",
+          "location": null,
+          "checks": "Сохранить точный код и контекст. Сверить маркировку модуля и схему версии; не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: запрос, подтверждение и удержание — разные события. Не схема проводки."
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "The specified output showed current outside the expected range. This is an electrical event, not proven mechanical sticking.",
+          "location": null,
+          "checks": "Retain the exact code and context. Verify module identification and applicable drawing; do not externally power the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "scania-opticruise-feedback-phases.svg: request, position feedback and retention are distinct. Not a wiring diagram."
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E075",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Потеря U30 при выключении, возможна потеря записей EEPROM. Проверить постоянное питание, предохранитель, соединения.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Потеря постоянного питания U30 при выключении",
+      "titleEn": "U30 lost at shutdown",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E075",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Потеря постоянного питания U30 при выключении. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "История последних событий могла не сохраниться. Проверять хронологию питания, а не считать пустой журнал подтверждением исправности.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "U30 lost at shutdown. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "The latest history may not have been saved. Compare supply timing rather than treating an empty log as a clean bill of health.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E076",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "EDC передаёт недостоверную педаль акселератора. Проверить ошибки EDC и фактические данные.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "EDC: недостоверные данные — педаль акселератора",
+      "titleEn": "EDC: implausible accelerator pedal data",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E076",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Полученные данные EDC для «педаль акселератора» признаны недостоверными. Это не то же, что отсутствие сообщений EDC (E083).",
+          "location": null,
+          "checks": "Сохранить одновременные сообщения EDC и Opticruise. Не подбирать замену датчика из записи второго ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Received EDC accelerator pedal data is implausible. It differs from absent EDC messages in E083.",
+          "location": null,
+          "checks": "Keep synchronized EDC and Opticruise records. Do not select a replacement sensor from the second controller’s entry.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E077",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "EDC передаёт недостоверные обороты двигателя. Проверить ошибки EDC и датчики оборотов.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "EDC: недостоверные данные — обороты двигателя",
+      "titleEn": "EDC: implausible engine speed data",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E077",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Полученные данные EDC для «обороты двигателя» признаны недостоверными. Это не то же, что отсутствие сообщений EDC (E083).",
+          "location": null,
+          "checks": "Сохранить одновременные сообщения EDC и Opticruise. Не подбирать замену датчика из записи второго ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Received EDC engine speed data is implausible. It differs from absent EDC messages in E083.",
+          "location": null,
+          "checks": "Keep synchronized EDC and Opticruise records. Do not select a replacement sensor from the second controller’s entry.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E078",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "EDC передаёт недостоверную скорость. Проверить данные EDC и источник скорости.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "EDC: недостоверные данные — скорость автомобиля",
+      "titleEn": "EDC: implausible vehicle speed data",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E078",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Полученные данные EDC для «скорость автомобиля» признаны недостоверными. Это не то же, что отсутствие сообщений EDC (E083).",
+          "location": null,
+          "checks": "Сохранить одновременные сообщения EDC и Opticruise. Не подбирать замену датчика из записи второго ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Received EDC vehicle speed data is implausible. It differs from absent EDC messages in E083.",
+          "location": null,
+          "checks": "Keep synchronized EDC and Opticruise records. Do not select a replacement sensor from the second controller’s entry.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E079",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "EDC передаёт недостоверное положение тормозной педали. Проверить EDC и цепь педали на месте.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "EDC: недостоверные данные — педаль тормоза",
+      "titleEn": "EDC: implausible brake pedal state data",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E079",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Полученные данные EDC для «педаль тормоза» признаны недостоверными. Это не то же, что отсутствие сообщений EDC (E083).",
+          "location": null,
+          "checks": "Сохранить одновременные сообщения EDC и Opticruise. Не подбирать замену датчика из записи второго ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Received EDC brake pedal state data is implausible. It differs from absent EDC messages in E083.",
+          "location": null,
+          "checks": "Keep synchronized EDC and Opticruise records. Do not select a replacement sensor from the second controller’s entry.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E080",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "EDC передаёт недостоверную температуру ОЖ. Сопоставить показания на холодном двигателе.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "EDC: недостоверные данные — температура ОЖ",
+      "titleEn": "EDC: implausible coolant temperature data",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E080",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Полученные данные EDC для «температура ОЖ» признаны недостоверными. Это не то же, что отсутствие сообщений EDC (E083).",
+          "location": null,
+          "checks": "Сохранить одновременные сообщения EDC и Opticruise. Не подбирать замену датчика из записи второго ЭБУ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Received EDC coolant temperature data is implausible. It differs from absent EDC messages in E083.",
+          "location": null,
+          "checks": "Keep synchronized EDC and Opticruise records. Do not select a replacement sensor from the second controller’s entry.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E081",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Сбой памяти интерфейса связи. Проверить питание и ЭБУ; не считать это доказанным обрывом CAN.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Сбой памяти интерфейса связи",
+      "titleEn": "Communication interface memory fault",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E081",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Сбой памяти интерфейса связи. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Это интерфейсная память, отдельно от электрической неисправности сети E082. Сохранить идентификатор блока и журнал.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Communication interface memory fault. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "This concerns interface memory, distinct from electrical bus fault E082. Keep module ID and report.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E082",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Электрический дефект CAN, контакты 38 (H) и 20 (L). Проверить сеть по схеме, без подачи напряжения.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Электрический дефект CAN",
+      "titleEn": "Electrical CAN fault",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E082",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Электрический дефект CAN. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Код о физической сети; не следует подменять им отсутствующее сообщение EDC/ABS. Ветвь проверяется по точному исполнению.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Electrical CAN fault. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "This concerns the physical bus; it is not an alias for a missing EDC or ABS message. Verify fitted network documentation.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E083",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Отсутствуют сообщения EDC. Проверить EDC, питание и CAN 38/20.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет сообщений EDC",
+      "titleEn": "EDC messages absent",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E083",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Нет сообщений EDC. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Не получены данные EDC; это не доказывает замену EDC. Сопоставить питание, физическую сеть и журнал удалённого блока.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "EDC messages absent. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "EDC data is not received; this is not reason by itself to replace EDC. Compare supply, network and the remote-module report.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E084",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Отсутствуют сообщения ABS. Проверить питание ABS, его ошибки и CAN; безопасность тормозов обязательна.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Нет сообщений ABS",
+      "titleEn": "ABS messages absent",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E084",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Нет сообщений ABS. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Не получены данные ABS. При предупреждении о тормозах нужна оценка сервиса до движения; не проверять дорожной пробой.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "ABS messages absent. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "ABS data is not received. Brake warnings require service assessment before driving; do not diagnose with a road test.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E085",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Kickdown активен вне полного хода педали, вход 44 (активный 0 В). Проверить выключатель и код E076.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Kickdown активен вне полного хода педали",
+      "titleEn": "Kickdown active outside full pedal travel",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E085",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Kickdown активен вне полного хода педали. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сохранить уже записанные положение педали и состояние входа. Одним кодом регулировку не назначать.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Kickdown active outside full pedal travel. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Keep already recorded pedal position and input state; the code alone does not justify adjustment.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E086",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Передаточное отношение не соответствует включённой ступени. Проверить сцепление, датчики положения и конфигурацию КПП.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Передаточное отношение не совпало со ступенью",
+      "titleEn": "Ratio inconsistent with engaged gear",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E086",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Передаточное отношение не совпало со ступенью. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Сопоставить сохранённое подтверждение ступени и обороты. Несогласованность не указывает, какой узел неисправен; проверка в сервисе.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "Ratio inconsistent with engaged gear. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "Compare recorded gear confirmation and shaft speeds. The discrepancy does not identify the failed component; refer to service.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "protocol": "OEM",
+      "make": "SCANIA",
+      "ecu": "SCANIA_OPTICRUISE_1995",
+      "variant": "SCANIA 05:05-02 ISSUE 1 EN, 1995",
+      "code": "E087",
+      "package": "scania-workshop-r1-20261206.json",
+      "expectedDescription": "Расхождение T17 (31/49) и скорости от ABS (38/20). Сопоставить сигналы, проверить ABS и жгут.",
+      "sourceUrl": "https://manualmachine.com/scania/opticruise/16368456-troubleshooting/",
+      "titleRu": "Расходятся скорости T17 и ABS",
+      "titleEn": "T17 and ABS speeds disagree",
+      "editorial": {
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E087",
+        "ru": {
+          "scope": "Исторический Scania Opticruise 05:05-02, issue 1 en, 1995. Только эта редакция; не современный GMS, EBS или индикация марки по VIN. Год выпуска ТС и применимость к конкретному жгуту не подтверждены.",
+          "meaning": "Расходятся скорости T17 и ABS. Код описывает сообщение системы, а не готовый диагноз причины.",
+          "location": null,
+          "checks": "Источник сравнения ABS, не тахограф как в E028. Сохранить обе записи и связанные сетевые ошибки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Historic Scania Opticruise 05:05-02, issue 1 en, 1995. This edition only, not current GMS/EBS or a VIN match. Vehicle year and harness fitment not established.",
+          "meaning": "T17 and ABS speeds disagree. The report describes the system observation, not an established root cause.",
+          "location": null,
+          "checks": "The comparison source is ABS, not the tachograph as in E028. Retain both records and related communications faults.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}

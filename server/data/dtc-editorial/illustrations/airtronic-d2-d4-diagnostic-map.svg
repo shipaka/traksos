@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="556" viewBox="0 0 510 556" role="img" aria-labelledby="title description">
+  <title id="title">Airtronic D2/D4: как выбрать раздел по коду</title>
+  <desc id="description">Сверьте табличку отопителя и контроллер. Питание 010, 011, 091, 099; свеча и розжиг 018–022, 052; вентилятор 031–034; дозирующий насос 047–049; пламя 051, 053–057, 064–065; защита и блокировка 012–015, 017, 050, 071–072, 074. Новый контроллер и H-Kit подтверждаются отдельно. Указатель, не схема проводки.</desc>
+  <rect x="1" y="1" width="508" height="554" rx="18" fill="#f3f6fa" stroke="#607383"/>
+  <g font-family="system-ui, sans-serif" fill="#142639">
+    <text x="24" y="40" font-weight="700" font-size="24">Airtronic D2/D4</text>
+    <text x="24" y="64" font-size="14">Куда перейти по коду · не монтажная схема</text>
+    <rect x="24" y="85" width="462" height="64" rx="8" fill="#173950"/>
+    <text x="40" y="110" font-size="17" font-weight="700" fill="#fff">1. Сверьте табличку и исполнение блока</text>
+    <text x="40" y="133" font-size="14" fill="#fff">12 / 24 В · новый контроллер и H-Kit отдельно</text>
+    <text x="24" y="180" font-size="17" font-weight="700">2. Выберите группу, а не замену детали</text>
+    <g fill="#e1edf4" stroke="#8da8b9">
+      <rect x="24" y="202" width="222" height="70" rx="8"/><rect x="264" y="202" width="222" height="70" rx="8"/>
+      <rect x="24" y="288" width="222" height="70" rx="8"/><rect x="264" y="288" width="222" height="70" rx="8"/>
+      <rect x="24" y="374" width="222" height="84" rx="8"/><rect x="264" y="374" width="222" height="84" rx="8"/>
+    </g>
+    <g font-weight="700" font-size="15"><text x="40" y="228">Питание</text><text x="280" y="228">Свеча и розжиг</text><text x="40" y="314">Вентилятор</text><text x="280" y="314">Дозирующий насос</text><text x="40" y="400">Пламя</text><text x="280" y="400">Защита и блокировка</text></g>
+    <g font-size="14">
+      <text x="40" y="249">010, 011, 091, 099</text><text x="280" y="249">018–022, 052</text>
+      <text x="40" y="336">031–034</text><text x="280" y="336">047–049</text>
+      <text x="40" y="424">051, 053–057, 064–065</text><text x="280" y="424">012–015, 017, 050</text><text x="280" y="444">071–072, 074</text>
+      <text x="24" y="492">Группы выборочные. Остальные коды — в карточках.</text>
+      <text x="24" y="516">Без распиновки, цветов проводов и указаний по монтажу.</text>
+      <text x="24" y="538">Основание: 25.2115.95.1901, 01/2019, PDF 23–27.</text>
+    </g>
+  </g>
+</svg>
