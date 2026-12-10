@@ -305,6 +305,11 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const [expiresOn,setExpiresOn]=useState('');
   const [pdf,setPdf]=useState<File|null>(null);
   const threadRef=useRef<HTMLElement>(null);
+  const nextStatusRef=useRef<HTMLElement>(null);
+  const caseScope=(me?.id??'signed-out')+':'+requestId;
+  const caseScopeRef=useRef(caseScope);
+  caseScopeRef.current=caseScope;
+  const [acceptFocus,setAcceptFocus]=useState<{scope:string;stage:string}|null>(null);
   const policyFileRef=useRef<HTMLInputElement>(null);
   const [actionError,setActionError]=useState<{scope:'offers'|'policy'|'download';message:string}|null>(null);
   const reportActionError=(scope:'offers'|'policy'|'download',message:string,selector?:string)=>{
@@ -316,11 +321,17 @@ export function InsuranceThread({requestId}:{requestId:string}){
   useEffect(()=>{
     setMessage('');setChatExpanded(false);
     setDrafts([{company:'',product:'',price:'',description:'',coverage:''}]);
-    setChoice('');setExpiresOn('');setPdf(null);setActionError(null);
+    setChoice('');setExpiresOn('');setPdf(null);setActionError(null);setAcceptFocus(null);
     if(policyFileRef.current)policyFileRef.current.value='';
   },[requestId]);
   const d=source.data?.request?.id===requestId?source.data:null,r=d?.request;
   const stage=r?.insurance_stage||'';
+  useEffect(()=>{
+    if(acceptFocus?.scope!==caseScope||acceptFocus.stage!==stage)return;
+    const target=nextStatusRef.current;
+    if(target&&document.activeElement===document.body)target.focus();
+    setAcceptFocus(null);
+  },[acceptFocus,caseScope,stage]);
   const selected=d?.proposals.find(p=>p.id===r?.insurance_choice_id);
   const currentChoice=availableInsuranceChoice(choice,d?.proposals??[]);
   const choiceLock=useRef(false);
@@ -427,7 +438,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
           <span className="insurance-live-orb" aria-hidden="true">{status.tone==='done'?'✓':status.tone==='action'?'!':'◉'}</span>
           <div className="insurance-live-copy">
             <span className="insurance-live-kicker">ТЕКУЩИЙ ЭТАП · {isStaffViewer?'ПРОСМОТР СОТРУДНИКА':isAgent?'КАБИНЕТ СТРАХОВЩИКА':'МОЯ СТРАХОВКА'}</span>
-            <strong>{status.label}</strong>
+            <strong ref={nextStatusRef} tabIndex={-1}>{status.label}</strong>
             <p>{status.detail}</p>
             {!isStaffViewer&&<span className="insurance-live-next">{status.next}</span>}
           </div>
@@ -538,8 +549,11 @@ export function InsuranceThread({requestId}:{requestId:string}){
             <p className="note">{stage==='received'?'Вы получили заявку. Примите её для подготовки предложений.':
               'Клиент выбрал вариант. Примите его в работу и оформите полис у страховой компании.'}</p>
             <button className="btn" type="button" disabled={busy}
-              onClick={async()=>{const v=await run(()=>post('/api/insurance/requests/'+requestId+'/accept'),
-                'Принято в работу');if(v)notify();}}>Принято в работу</button>
+              onClick={async()=>{
+                const nextStage=stage==='received'?'preparing':'processing';
+                const v=await run(()=>post('/api/insurance/requests/'+requestId+'/accept'),'Принято в работу');
+                if(v&&caseScopeRef.current===caseScope){setAcceptFocus({scope:caseScope,stage:nextStage});notify();}
+              }}>Принять в работу</button>
           </section>}
           {isAgent&&stage==='preparing'&&<section className="card stack">
             <b>Предложения от страховых компаний</b>

@@ -380,8 +380,12 @@ try{
   await agentPage.locator('.insurance-dossier-toggle').click();
   await agentPage.getByText('XLRTE47XS0E123456',{exact:true}).waitFor();
   await agentPage.screenshot({path:OUT+'/agent-dossier.png',fullPage:true});
-  await agentPage.getByRole('button',{name:'Принято в работу'}).click();
+  await agentPage.getByRole('button',{name:'Принять в работу'}).click();
   await agentPage.getByRole('button',{name:'Отправить готовый полис клиенту'}).waitFor();
+  await agentPage.waitForFunction(()=>document.activeElement?.matches('.insurance-live-copy > strong'));
+  assert(!(await agentPage.locator('.tr-inner-hero[data-route^="insurance/request/"]').count()),
+    'An exact insurance case owns its heading rather than the generic home hero');
+
   await agentPage.screenshot({path:OUT+'/agent-mobile-policy-action.png',fullPage:true});
   await agentPage.locator('input[type=date]').fill('2000-01-01');
   await agentPage.getByRole('button',{name:'Отправить готовый полис клиенту'}).click();
