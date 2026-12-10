@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { get, fmtTime } from '../api.ts';
-import { useLoad, useMe, Loading } from '../ui.tsx';
-
-type RoutePoint = { lat: number; lng: number; received_at: string; performer_id: string };
+import { useRef, useState } from 'react';
+import { get, getToken, getSessionEpoch } from '../api.ts';
+import { useMe, Loading } from '../ui.tsx';
+import {usePrivateRead} from './privateRead20261124.ts';
+import {decodeGpsPoints,moscowGpsTime,type RoutePoint} from './modGpsQa20261210.ts';
 const mercator = (lat: number) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
 const distanceKm = (a: RoutePoint, b: RoutePoint) => {
   const radians = Math.PI / 180;
@@ -14,30 +14,26 @@ const distanceKm = (a: RoutePoint, b: RoutePoint) => {
 };
 export function AdminRouteMap({ orderId }: { orderId: string }) {
   const { me } = useMe();
-  const route=useLoad<{ownerId:string|null;orderId:string;payload:any}>(
-    async()=>({ownerId:me?.id??null,orderId,
-      payload:await get(`/api/admin/orders/${encodeURIComponent(orderId)}/route`)}),
-    [orderId,me?.id]);
-  const payload=!route.error && !!me?.id && route.data?.ownerId===me.id &&
-    route.data.orderId===orderId ? route.data.payload : null;
-  const [externalFor,setExternalFor]=useState('');
-  const externalKey=String(me?.id??'')+':'+orderId;
+  const externalKey=JSON.stringify([me?.id,getSessionEpoch(),getToken(),orderId]);
+  return <ScopedRouteMap key={externalKey} orderId={orderId}/>;
+}
+function ScopedRouteMap({orderId}:{orderId:string}){
+  const route=usePrivateRead(async()=>{
+    const payload=await get('/api/admin/orders/'+encodeURIComponent(orderId)+'/route');
+    if(!payload||payload.orderId!==orderId)throw Error('GPS-история не соответствует заявке');
+    return {...payload,points:decodeGpsPoints(payload.points)};
+  },orderId);
+  const payload=route.data;
+  const [externalOpen,setExternalOpen]=useState(false);
+  const [mapAttempt,setMapAttempt]=useState(0);
+  const openRef=useRef<HTMLButtonElement>(null),closeRef=useRef<HTMLButtonElement>(null);
   if (!payload) return <section className="card stack">
     <b>Карта GPS-маршрута · только администратор</b>
     <Loading error={route.error}/>
     {route.error && <button type="button" className="btn ghost small"
-      onClick={()=>void route.reload()}>Повторить загрузку GPS-истории</button>}
+      onClick={()=>{setExternalOpen(false);void route.reload();}}>Повторить загрузку GPS-истории</button>}
   </section>;
-  // Never connect samples with missing coordinates or timestamps: a zero coerced
-  // from null would falsely place a performer near the Gulf of Guinea.
-  const points: RoutePoint[] = (Array.isArray(payload.points) ? payload.points : [])
-    .filter((p: RoutePoint | null) => p != null &&
-      typeof p.lat === 'number' && Number.isFinite(p.lat) &&
-      typeof p.lng === 'number' && Number.isFinite(p.lng) &&
-      Math.abs(p.lat) <= 85 && Math.abs(p.lng) <= 180 &&
-      typeof p.performer_id === 'string' && p.performer_id.length > 0 &&
-      typeof p.received_at === 'string' && !Number.isNaN(Date.parse(p.received_at)))
-    .sort((a: RoutePoint, b: RoutePoint) => Date.parse(a.received_at) - Date.parse(b.received_at));
+  const points:RoutePoint[]=payload.points;
   if (!points.length) return <section className="card"><b>Карта GPS-маршрута</b><p className="note">Точек по этой заявке пока нет или истёк срок хранения (30 дней).</p></section>;
   // A malformed or unexpectedly large API response must not overflow the
   // JavaScript argument stack or freeze the administrator's dashboard.
@@ -101,31 +97,36 @@ export function AdminRouteMap({ orderId }: { orderId: string }) {
     Number(last.lat).toFixed(6) + '/' + Number(last.lng).toFixed(6);
   return <section className="card stack" aria-label="Карта истории GPS исполнителя">
     <div className="between"><b>Маршрут исполнителя · №{payload.number}</b><span className="pill">Только администратор</span></div>
-    <p className="note">Принятых GPS-точек: {points.length}. Разрывов маршрута (смена исполнителя, паузы, скачки GPS): {gapCount}. Сумма прямых отрезков между достоверно последовательными точками: {straightLineKm.toFixed(1)} км (не дорожный пробег). Первая: {fmtTime(first.received_at)}. Последняя: {fmtTime(last.received_at)}.</p>
+    <p className="note">Принятых GPS-точек: {points.length}. Разрывов маршрута (смена исполнителя, паузы, скачки GPS): {gapCount}. Сумма прямых отрезков между достоверно последовательными точками: {straightLineKm.toFixed(1)} км (не дорожный пробег). Первая: {moscowGpsTime(first.received_at)}. Последняя: {moscowGpsTime(last.received_at)}.</p>
+    {points.length===1&&<p role="status">Одна принятая точка. Направление движения не подтверждено.</p>}
     {crossesDateLine && <p className="note">Маршрут пересекает линию перемены дат: карта показывает район последней точки, а схема ниже — всю траекторию.</p>}
     <div style={{minHeight:160,borderRadius:14,overflow:'hidden',background:'#152638'}}>
-      {externalFor===externalKey
-        ? <iframe title="Карта OpenStreetMap района движения" src={url}
-            loading="lazy" referrerPolicy="no-referrer"
-            style={{width:'100%',height:360,border:0}}/>
+      {externalOpen
+        ? <div className="stack" style={{padding:8}}>
+            <div className="row"><button ref={closeRef} type="button" className="btn ghost small" onClick={()=>{setExternalOpen(false);requestAnimationFrame(()=>openRef.current?.focus());}}>Закрыть внешнюю карту</button>
+              <button type="button" className="btn ghost small" onClick={()=>setMapAttempt(v=>v+1)}>Повторить открытие карты</button></div>
+            <p className="note">Загрузка внешней карты не подтверждается приложением. Если карта недоступна, закройте её и используйте локальную схему ниже.</p>
+            <iframe key={mapAttempt} title="Карта OpenStreetMap района движения" src={url}
+              loading="lazy" referrerPolicy="no-referrer" style={{width:'100%',height:360,border:0}}/>
+          </div>
         : <div className="stack" style={{padding:18,gap:10}}>
             <b>Внешняя карта выключена для защиты GPS</b>
             <p className="note">Схема с точками ниже доступна без передачи геолокации сторонним сервисам.
               Если открыть карту OpenStreetMap, её сервер получит примерный район последних
               GPS-координат и сетевые данные браузера.</p>
             <button type="button" className="btn ghost small"
-              onClick={()=>setExternalFor(externalKey)}>Открыть внешнюю карту с GPS</button>
+              ref={openRef} onClick={()=>{setExternalOpen(true);requestAnimationFrame(()=>closeRef.current?.focus());}}>Открыть внешнюю карту с GPS</button>
           </div>}
     </div>
     <div className="stack" style={{gap:6}}>
       <b>История движения · схема по принятым точкам</b>
-      <svg viewBox="0 0 1000 600" role="img" aria-label="Траектория GPS с начальной и последней точкой"
+      <svg viewBox="0 0 1000 600" role="img" aria-label={points.length===1?"Одна принятая GPS-точка":"Траектория GPS с начальной и последней точкой"}
         style={{width:'100%',height:'auto',maxHeight:290,borderRadius:12,background:'#142437'}}>
         <path d={trace} fill="none" stroke="#16c9f5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
-        <circle cx={x(first)} cy={y(first)} r="12" fill="#1bc98e" stroke="#fff" strokeWidth="3"/>
-        <circle cx={x(last)} cy={y(last)} r="12" fill="#ffb34b" stroke="#fff" strokeWidth="3"/>
+        <circle cx={x(first)} cy={y(first)} r="12" fill={points.length===1?'#16c9f5':'#1bc98e'} stroke="#fff" strokeWidth="3"/>
+        {points.length>1&&<circle cx={x(last)} cy={y(last)} r="12" fill="#ffb34b" stroke="#fff" strokeWidth="3"/>}
       </svg>
-      <p className="note">Зелёная точка — начало, оранжевая — последняя. Схема показывает последовательность принятых GPS-точек отдельно от интерактивной карты. При смене исполнителя, перерыве более 15 минут, одинаковых временных отметках или скачке координат быстрее 180 км/ч линия прерывается: неподтверждённое движение не дорисовывается. Это не доказательство дорожного маршрута или прибытия.</p>
+      <p className="note">{points.length===1?'Голубая точка — единственное наблюдение.':'Зелёная точка — начало, оранжевая — последняя.'} Схема показывает последовательность принятых GPS-точек отдельно от интерактивной карты. При смене исполнителя, перерыве более 15 минут, одинаковых временных отметках или скачке координат быстрее 180 км/ч линия прерывается: неподтверждённое движение не дорисовывается. Это не доказательство дорожного маршрута или прибытия.</p>
     </div>
     <details className="card">
       <summary>Журнал GPS-точек · последние 20 записей</summary>
@@ -138,11 +139,11 @@ export function AdminRouteMap({ orderId }: { orderId: string }) {
             const hasPrevious = originalIndex > 0;
             const interrupted = hasPrevious && breaksSegment(points[originalIndex - 1], point);
             return <tr key={originalIndex}>
-              <td>{fmtTime(point.received_at)}</td>
+              <td>{moscowGpsTime(point.received_at)}</td>
               <td>{point.lat.toFixed(6)}</td>
               <td>{point.lng.toFixed(6)}</td>
               <td title={point.performer_id}>{point.performer_id.slice(0, 8)}…</td>
-              <td>{!hasPrevious ? 'Начало' : interrupted ? 'Разрыв / скачок' : 'Последовательно'}</td>
+              <td>{points.length===1?'Единственная точка':!hasPrevious ? 'Начало' : interrupted ? 'Разрыв / скачок' : 'Последовательно'}</td>
               <td><a href={`https://www.openstreetmap.org/?mlat=${point.lat.toFixed(6)}&mlon=${point.lng.toFixed(6)}#map=16/${point.lat.toFixed(6)}/${point.lng.toFixed(6)}`}
                 target="_blank" rel="noopener noreferrer" aria-label={`Открыть GPS-точку ${originalIndex + 1} на карте`}>На карте</a></td>
             </tr>;
