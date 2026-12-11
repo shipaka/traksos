@@ -97,9 +97,30 @@ function Desk({token}:{token:string}){
 }
 type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<boolean|'invalid'>;
 function Manage({run,busy}:{run:Run;busy:boolean}){
-  const data=useStaffRead(()=>get<{items:Assignment[]}>(root+'/manage'),'manage');
+  const [page,setPage]=useState(1);
+  const data=useStaffRead(async()=>{
+    const result=await get<{items:Assignment[];page:number;pageSize:number;total:number}>(root+'/manage?page='+page);
+    if(!result||result.page!==page||result.pageSize!==30||!Number.isSafeInteger(result.total)||result.total<0||
+       !Array.isArray(result.items)||result.items.length>result.pageSize)
+      throw Error('Список назначений не подтвердился. Повторите загрузку.');
+    return result;
+  },'manage:'+page);
   const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant'),[inviteUncertain,setInviteUncertain]=useState(false);
-  const invite=async()=>{if(busy||inviteUncertain||data.loading||data.error||!data.data)return;const ok=await run('/invite',{phone,role},data.reload);if(ok===true)setPhone('');else if(ok!=='invalid')setInviteUncertain(true);};
+  const invite=async()=>{
+    if(busy||inviteUncertain||data.loading||data.error||!data.data)return;
+    const ok=await run('/invite',{phone,role},data.reload);
+    if(ok===true){setPhone('');setPage(1);}
+    else if(ok!=='invalid')setInviteUncertain(true);
+  };
+  const pages=data.data?Math.max(1,Math.ceil(data.data.total/data.data.pageSize)):null;
+  const pageNote=useRef<HTMLSpanElement>(null),awaitFocus=useRef(false);
+  function move(p:number){awaitFocus.current=true;setPage(p);}
+  useLayoutEffect(()=>{
+    if(awaitFocus.current&&data.data){
+      awaitFocus.current=false;
+      if(document.activeElement===document.body||pageNote.current?.parentElement?.contains(document.activeElement))pageNote.current?.focus();
+    }
+  },[data.data]);
   return <section className="card stack"><h2>Сотрудники платформы</h2>
     <form className="stack" onSubmit={e=>{e.preventDefault();void invite();}}>
       <label>Телефон существующего аккаунта<input type="tel" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
@@ -108,11 +129,20 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
       <button className="btn" type="submit" disabled={busy||inviteUncertain||data.loading||!!data.error||!data.data||!phone.trim()}>Пригласить сотрудника</button>
       {inviteUncertain&&<div className="stack" role="alert"><p>Сверьте список назначений. Телефон получателя в списке недоступен. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||data.loading||!!data.error||!data.data} onClick={()=>{setPhone('');setInviteUncertain(false);}}>Очистить черновик после сверки</button></div>}
     </form>
+    {(page>1||(pages??0)>1)&&<nav className="row" aria-label="Страницы назначений платформы">
+      <button type="button" className="btn ghost small" disabled={busy||page<=1} onClick={()=>move(page-1)}>Назад</button>
+      <span ref={pageNote} tabIndex={-1} role="status">{pages===null?`Страница ${page}`:`Страница ${page} из ${pages} · всего ${data.data?.total}`}</span>
+      <button type="button" className="btn ghost small" disabled={busy||pages===null||page>=pages||page>=1000} onClick={()=>move(page+1)}>Далее</button>
+      {pages!==null&&page>pages&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>move(pages)}>К последней странице</button>}
+    </nav>}
     {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<StaffReadError error={data.error} reload={data.reload}/>:data.data&&<>
-      {!data.data.items.length&&<p>Нет назначений.</p>}
+      {!data.data.items.length&&<p>{data.data.total?'На этой странице больше нет назначений.':'Нет назначений.'}</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
         <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>
-        <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить рабочий доступ сотрудника?'))void run('/'+a.id+'/end',{},data.reload);}}>Отозвать доступ</button>
+        <button className="btn ghost" disabled={busy} onClick={()=>{
+          const text=a.state==='active'?'Прекратить рабочий доступ сотрудника?':'Убрать приглашение из списка?';
+          if(confirm(text))void run('/'+a.id+'/end',{},data.reload);
+        }}>{a.state==='active'?'Отозвать доступ':a.state==='expired'?'Убрать истёкшее приглашение':'Отменить приглашение'}</button>
       </div>)}
     </>}
   </section>;

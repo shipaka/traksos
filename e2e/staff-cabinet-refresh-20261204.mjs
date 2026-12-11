@@ -33,7 +33,8 @@ window.__get=path=>{
  if(path===window.__failPath)return Promise.reject(Error('Временная ошибка HTTP 503'));
  let value;
  if(path==='/api/fleet/staff')value={enabled:true,contexts:window.__mode==='revoked'?[]:[context(window.__mode)],invitations:[]};
- else if(path.endsWith('/manage'))value=path.startsWith('/api/fleet')?{employees:[],vehicles:[],grants:[],pending:[]}:{items:[]};
+ else if(path==='/api/platform-staff/cabinet/manage?page=1')value={page:1,pageSize:30,total:0,items:[]};
+ else if(path.endsWith('/manage'))value={employees:[],vehicles:[],grants:[],pending:[]};
  else if(path.includes('/accounting/invoices'))value=path.includes('?after=')?{invoices:[{id:'second',invoiceNumber:'PAGE-TWO',amountKopecks:'150',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:null}:{invoices:[{id:'first',invoiceNumber:'PAGE-ONE',amountKopecks:'100',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:'second'};
  else if(path.endsWith('/vehicles'))value={vehicles:[],nextCursor:null};
  else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode==='owner',assignments:window.__mode.startsWith('platform_')?[{id:'assignment',role:window.__mode.slice(9),state:'active',expiresAt:'2026-12-31'}]:[]};
@@ -117,7 +118,7 @@ try{
  // access discovery. Retry the failed endpoint without refreshing the page.
  for(const [kind,mode,path,label] of [
    ['fleet','owner','/api/fleet/staff/organizations/org-ci/manage','Нет назначенных сотрудников.'],
-   ['platform','owner','/api/platform-staff/cabinet/manage','Нет назначений.'],
+   ['platform','owner','/api/platform-staff/cabinet/manage?page=1','Нет назначений.'],
    ['fleet','accountant','/api/fleet/staff/organizations/org-ci/accounting/invoices','Счёт № PAGE-ONE'],
    ['fleet','mechanic','/api/fleet/staff/organizations/org-ci/vehicles','Техника ещё не назначена.'],
    ['platform','platform_accountant','/api/platform-staff/cabinet/assignment/report/accountant','Сводка существующих проводок'],
