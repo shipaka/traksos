@@ -1,0 +1,56 @@
+{
+  "status": "editorial_no_publication",
+  "path_ru": ["Прицепы", "WABCO TEBS E", "PREV и PEM", "Обычная пневмоподвеска", "Подача и управление"],
+  "source": {
+    "id": "8150100933",
+    "edition": "EN 2025-12",
+    "url": "https://www.wabco-customercentre.com/catalog/docs/8150100933.pdf",
+    "sha256": "89d7c3eb483b87d65c9bb80a1aaee08079451103202e185ce4773b1ca7e05da7",
+    "locations": {
+      "reference_configuration": {"section": "5.1.2", "pdf_pages": [18,19,20]},
+      "with_pem_ports": {"section": "9.3", "pdf_pages": [165]},
+      "variant_check": {"section": "13.1", "pdf_pages": [214,215]}
+    }
+  },
+  "applicability": {
+    "reference_configuration": "Пример изготовителя: TEBS E с PREV, PEM и обычным краном уровня пола.",
+    "vehicle_make_model_year": "Не установлены: сверить конкретный прицеп, номера изделий и его схему.",
+    "not_interchangeable": ["без PEM", "электронная ECAS", "iEBS", "другая схема PREV"]
+  },
+  "nodes": [
+    {"id":"supply_head","label":"Питающая магистраль от тягача","items":[3],"page":18},
+    {"id":"control_head","label":"Управляющая тормозная магистраль","items":[2],"page":18},
+    {"id":"prev","label":"Клапан PREV","items":[20],"page":19},
+    {"id":"pem","label":"Пневмомодуль PEM","items":[5],"page":18},
+    {"id":"charge_valve","label":"Клапан наполнения в PEM","items":[6],"page":18},
+    {"id":"overload_valve","label":"Защита от сложения тормозных усилий в PEM","items":[7],"page":18},
+    {"id":"brake_tank","label":"Ресивер рабочих тормозов","items":[10],"page":18},
+    {"id":"suspension_tank","label":"Ресивер пневмоподвески","items":[11],"page":18},
+    {"id":"modulator","label":"Модулятор TEBS E","items":[19],"page":19},
+    {"id":"service_chamber","label":"Рабочая камера Tristop","items":[8,9],"page":18},
+    {"id":"spring_chamber","label":"Стояночная камера Tristop","items":[9],"page":19},
+    {"id":"height_valve","label":"Кран уровня пола","items":[17],"page":20},
+    {"id":"bellows","label":"Опорные пневмоподушки","items":[15],"page":20},
+    {"id":"brake_test","label":"Контрольный вывод рабочего тормоза","items":[],"page":165}
+  ],
+  "functional_paths": [
+    {"id":"brake_supply", "path":["supply_head","prev","pem","brake_tank","modulator"],"pages":[18,19]},
+    {"id":"suspension_branch", "path":["pem","charge_valve","suspension_tank"],"pages":[18,19]},
+    {"id":"vehicle_height", "path":["pem","height_valve","bellows"],"pages":[18,20]},
+    {"id":"brake_command", "path":["control_head","prev","modulator","service_chamber"],"pages":[18,19]},
+    {"id":"combined_braking_protection", "path":["pem","overload_valve","spring_chamber"],"pages":[18,19]}
+  ],
+  "port_roles": [
+    {"mark":"1","role":"Подача от тормозного ресивера; в другом ракурсе страницы тем же номером обозначено присоединение к PREV 1–2. Сверить ракурс, узел и исполнение."},
+    {"mark":"1.1","role":"Питание пневмоподвески."},
+    {"mark":"2.1 / 2.2","role":"Выходы рабочего тормозного давления к цилиндрам."},
+    {"mark":"2.3","role":"Контур стояночной камеры Tristop к выводу 12."},
+    {"mark":"2.4","role":"Контрольный вывод рабочего тормоза, не подача."},
+    {"mark":"4","role":"Управляющее давление от PREV 21 для показанного выхода/ракурса."},
+    {"mark":"4.2","role":"Управляющее давление от PREV 22 для соответствующего исполнения."},
+    {"mark":"5","role":"Вход давления от пневмоподушек."}
+  ],
+  "source_only": ["Места установки на конкретном прицепе", "Точные трубки, размеры и давление", "Работа на технике и подтверждение применимости"],
+  "not_installation_or_test_guide": true,
+  "illustrations": ["supply.svg","control.svg"]
+}
