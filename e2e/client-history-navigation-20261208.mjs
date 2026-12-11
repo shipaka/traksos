@@ -83,6 +83,37 @@ try{
         await active(routes[0]);
         await page.goForward();
         await active(routes[1]);
+        // The API contract is also exercised through actual cancellation in server tests.
+        // Here fixed rows isolate presentation: a cancelled appointment is never active.
+        const day='2026-12-15', calendarHash='#/orders/calendar/'+day+'/day';
+        const cards=[
+          {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd401',number:8401,requested_time:'11:00',confirmed_time:'12:00'},
+          {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd402',number:8402,requested_time:'11:30',confirmed_time:null},
+          {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd403',number:8403,requested_time:null,confirmed_time:null},
+        ].map(x=>({...x,kind:'service',service:'electric',brand:'DAF',model:'XF',day,confirmation:'cancelled'}));
+        await context.route('**/api/client/calendar?*',async request=>{
+          const {searchParams}=new URL(request.request().url());
+          if(searchParams.get('from')!==day||searchParams.get('to')!==day)return request.continue();
+          assert.equal(request.request().method(),'GET');
+          await request.fulfill({json:{timezone:'Europe/Moscow',from:day,to:day,items:cards,truncated:false}});
+        });
+        await page.goto(base+'/'+calendarHash);
+        for(const [card,label] of cards.map((c,i)=>[c,[
+          'Согласованное до отмены время: 12:00',
+          'Желаемое время: 11:30 · не было подтверждено',
+          'Время не было согласовано',
+        ][i]])){
+          const row=page.locator(`a[href="#/booking/${card.id}"]`);
+          await row.getByText(label,{exact:true}).waitFor();
+          await row.getByText('Отменено',{exact:true}).waitFor();
+          assert.equal(await row.locator('.pill.good').count(),0);
+          if(card.confirmed_time)assert.doesNotMatch(await row.innerText(),/11:00|Желаемое время/);
+        }
+        await page.goBack();
+        await active(routes[0]);
+        await page.goForward();
+        await page.waitForURL(url=>url.hash===calendarHash);
+        await page.getByText('Согласованное до отмены время: 12:00',{exact:true}).waitFor();
         assert.deepEqual(errors,[],role+' '+width+' JS errors');
         console.log('PASS client history navigation',role,width);
       }finally{await context.close();}

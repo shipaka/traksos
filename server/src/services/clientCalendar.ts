@@ -35,7 +35,8 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
       select 'service' as kind, b.id, b.number, b.status, b.need as service,
         b.vehicle_id, b.vehicle->>'brand' as brand, b.vehicle->>'model' as model,
         to_char(b.when_day, 'YYYY-MM-DD') as day, b.when_time as requested_time,
-        case when b.status in ('expected','arrived','diagnostics','in_work','waiting_part','agreeing','ready','invoiced','disputed','closed')
+        -- Cancellation preserves accept_time; undo clears it. Never fall back to when_time.
+        case when b.status in ('expected','arrived','diagnostics','in_work','waiting_part','agreeing','ready','invoiced','disputed','closed','cancelled')
           then b.accept_time else null end as confirmed_time,
         null::timestamptz as starts_at, null::timestamptz as ends_at,
         case when b.status='expected' then 'confirmed'

@@ -46,6 +46,10 @@ function timeLabel(item:CalendarItem){
     const from=intervalLabel(item.starts_at),to=intervalLabel(item.ends_at);
     return from&&to?(item.confirmation==='confirmed'?'Резерв: ':'Интервал: ')+from+' — '+to:'Время не указано';
   }
+  if(item.confirmation==='cancelled'){
+    if(item.confirmed_time)return 'Согласованное до отмены время: '+item.confirmed_time;
+    return item.requested_time?'Желаемое время: '+item.requested_time+' · не было подтверждено':'Время не было согласовано';
+  }
   if(['confirmed','in_progress','ready','invoiced','disputed','completed'].includes(item.confirmation))
     return item.confirmed_time?'Согласованное время записи: '+item.confirmed_time:'Дата записи, согласованное время не указано';
   return item.requested_time?'Желаемое время: '+item.requested_time:'Время не указано';
