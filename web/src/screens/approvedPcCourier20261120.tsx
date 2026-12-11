@@ -8,7 +8,8 @@ import {addressMapLinks} from './destinationPoint.ts';
  */
 import {useState} from 'react';
 import {get,put} from '../api.ts';
-import {useAction,useLoad,useMe} from '../ui.tsx';
+import {useAction,useMe} from '../ui.tsx';
+import {usePrivateRead} from './privateRead20261124.ts';
 import {useCourierQueueRead} from './courierQueueRead.ts';
 import {APPROVED_VISUALS} from '../approvedVisuals.ts';
 import './approvedPcCourier20261120.css';
@@ -41,7 +42,12 @@ export function ApprovedPcCourier(){
 }
 function ApprovedPcCourierAccount(){
   const jobs=useCourierQueueRead<Job>('active',1,'');
-  const presence=useLoad<{online:boolean}>(()=>get('/api/courier/presence'),[]);
+  const {me}=useMe();
+  const presence=usePrivateRead<{online:boolean}>(async()=>{
+    const result=await get<{online:boolean}>('/api/courier/presence');
+    if(typeof result?.online!=='boolean')throw Error('Не удалось проверить статус линии');
+    return result;
+  },'courier-presence:'+(me?.id??'guest'),e=>e.type==='courier_presence_changed'||e.type==='connection_restored');
   const {busy,run}=useAction();
   const [selected,setSelected]=useState<string|null>(null);
   const all=jobs.data?.items??[];
@@ -58,11 +64,12 @@ function ApprovedPcCourierAccount(){
       <button type="button" role="switch" className={'courier-pc-presence'+(presence.data?.online?' on':'')}
         aria-checked={!!presence.data?.online} disabled={!presence.data||busy}
         onClick={async()=>{if(!presence.data)return;const next=!presence.data.online;
-          const ok=await run(()=>put('/api/courier/presence',{online:next}),next?'Вы на линии':'Вы не на линии');
-          if(ok)presence.reload();}}>
+          await run(()=>put('/api/courier/presence',{online:next}),null);
+          void presence.reload();}}>
         <span className="courier-pc-light" aria-hidden="true"/>
-        {!presence.data?'Статус загружается':presence.data.online?'На линии':'Не на линии'}
+        {!presence.data?(presence.error?'Статус не подтверждён':'Статус загружается'):presence.data.online?'На линии':'Не на линии'}
         <i aria-hidden="true"/></button>
+      {presence.error&&<button type="button" className="btn ghost small" onClick={()=>void presence.reload()}>Повторить проверку статуса линии</button>}
     </header>
     <div className="courier-pc-grid">
       <div className="courier-pc-primary">
