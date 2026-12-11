@@ -83,6 +83,56 @@ try{
         await active(routes[0]);
         await page.goForward();
         await active(routes[1]);
+        // CAL-01: read-only long history; back and reload restore a link-relative position.
+        const scrollRows=Array.from({length:28},(_,i)=>({
+          id:'79010000-0000-4000-8000-'+String(i+1).padStart(12,'0'),
+          number:9500+i,service:'electric',description:'Учебный архив '+i,
+          created_at:new Date(Date.UTC(2026,11,1,i)).toISOString(),status:'completed',payment_method:'cash'
+        }));
+        const scrollOrders='**/api/orders?as=client',scrollBookings='**/api/bookings',scrollClaims='**/api/warranty-claims';
+        const mockOrders=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({json:scrollRows});};
+        const mockBookings=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({json:[]});};
+        const mockClaims=async r=>{assert.equal(r.request().method(),'GET');await new Promise(resolve=>setTimeout(resolve,200));return r.fulfill({json:[{id:'fixture-claim',number:1,orderNumber:9500,status:'reviewing'}]});};
+        const targetId=scrollRows[13].id;
+        const detailPattern='**/api/orders/'+targetId;
+        const mockDetail=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({status:404,json:{error:'Учебная карточка'}});};
+        await context.route(scrollOrders,mockOrders);
+        await context.route(scrollBookings,mockBookings);
+        await context.route(scrollClaims,mockClaims);
+        await context.route(detailPattern,mockDetail);
+        await page.goto(base+'/#/orders/history');
+        await active(routes[0]);
+        const target=page.locator('a[href="#/order/'+targetId+'"]');
+        await target.waitFor();
+        await page.getByText('Претензия №1 · заявка №9500',{exact:true}).waitFor();
+        await target.evaluate(a=>window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-190,behavior:'instant'}));
+        const top=await target.evaluate(a=>a.getBoundingClientRect().top);
+        assert.ok(await page.evaluate(()=>window.scrollY)>100,'fixture must scroll');
+        await target.click();
+        await page.waitForURL(url=>url.hash==='#/order/'+targetId);
+        await page.goBack();
+        await active(routes[0]);
+        await target.waitFor();
+        await page.waitForFunction(({id,top})=>{
+          const a=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top});
+        // Move before reloading to prove F5 stores the current position, not the old click.
+        await target.evaluate(a=>window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-260,behavior:'instant'}));
+        const reloadTop=await target.evaluate(a=>a.getBoundingClientRect().top);
+        await page.reload({waitUntil:'domcontentloaded'});
+        await active(routes[0]);
+        await page.waitForFunction(({id,top})=>{
+          const a=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
+        await context.unroute(scrollOrders,mockOrders);
+        await context.unroute(scrollBookings,mockBookings);
+        await context.unroute(scrollClaims,mockClaims);
+        await context.unroute(detailPattern,mockDetail);
+        await page.getByRole('tab',{name:routes[1][1]}).click();
+        await active(routes[1]);
+        console.log('PASS client history back and reload position',role,width);
         // The API contract is also exercised through actual cancellation in server tests.
         // Here fixed rows isolate presentation: a cancelled appointment is never active.
         const day='2026-12-15', calendarHash='#/orders/calendar/'+day+'/day';
