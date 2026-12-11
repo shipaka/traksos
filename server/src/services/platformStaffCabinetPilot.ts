@@ -46,6 +46,30 @@ export class PlatformStaffCabinetPilot {
       return {items:items.map(a=>({...view(a),name:a.name??'Сотрудник'}))};
     });
   }
+  async listPage(actor:AuthUser,page:number){
+    const pageSize=30;
+    if(!Number.isSafeInteger(page)||page<1||page>1000)throw bad('invalid_staff_page');
+    return this.db.tx(async q=>{
+      if(!owner((await accounts(q,actor.id)).get(actor.id)))throw forbidden();
+      // Same manager scope as the legacy list. A single statement computes
+      // the count and page from the same snapshot, with a stable tie-break.
+      const rows=await q.query<{total:string;item:(Assignment&{name:string|null})|null}>(`with scoped as (
+        select s.id,s.subject_id,s.issuer_id,s.staff_role,s.accepted_at,s.ended_at,s.expires_at,
+          s.expires_at<=statement_timestamp() as expired,u.name,s.invited_at
+        from platform_staff_cabinet_assignments s join users u on u.id=s.subject_id
+        where s.issuer_id=$1 and s.ended_at is null
+      ), numbered as (
+        select row_number() over(order by case when accepted_at is not null then 0 when not expired then 1 else 2 end, invited_at desc,id asc) as pos,
+          id,subject_id,issuer_id,staff_role,accepted_at,ended_at,expires_at,expired,name
+        from scoped
+      ) select (select count(*)::text from scoped) as total,
+          case when n.id is not null then row_to_json(n) else null end as item
+        from (select 1) seed left join numbered n on n.pos>$2 and n.pos<=$2+$3
+        order by n.pos`,[actor.id,(page-1)*pageSize,pageSize]);
+      return {page,pageSize,total:Number(rows[0]?.total??0),
+        items:rows.flatMap(({item})=>item?[{...view(item),name:item.name??'Сотрудник'}]:[])};
+    });
+  }
   async invite(actor:AuthUser,phoneInput:string,role:PlatformStaffRole){
     const phone=normalizePhone(phoneInput);
     if(!phone||!roles.includes(role))throw bad('invalid_staff_invitation');
