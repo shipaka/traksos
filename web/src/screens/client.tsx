@@ -23,6 +23,7 @@ import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx'
 import { ApprovedOrderTruck } from '../approvedOrderTruck.tsx';
 import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import {decodeCollaborators,previousCallService,confirmedCollaborator,type CollaborationRow} from './clientPerformerRecovery20261209.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
@@ -1221,6 +1222,21 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     'orders:'+userId+':'+as+':'+readOrders,e=>readOrders&&e.type==='order');
   const bookings=usePrivateRead<any[]>(()=>clientOrdersVisible?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as+':'+clientOrdersVisible,e=>clientOrdersVisible&&e.type==='booking');
+  const currentOrdersRetry=useRef<HTMLButtonElement|null>(null);
+  const currentOrdersRetryButton=useRef<HTMLButtonElement>(null);
+  const currentOrdersHeading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    const anchor=currentOrdersRetry.current;
+    if(!anchor)return;
+    if(as!=='client'||ctab!=='now'){currentOrdersRetry.current=null;return;}
+    if(list.loading)return;
+    currentOrdersRetry.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==anchor)return;
+    const target=list.error?currentOrdersRetryButton.current:list.data?currentOrdersHeading.current:null;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[as,ctab,list.loading,list.error,list.data]);
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
   if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
@@ -1257,11 +1273,16 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       )}
       {clientOrdersVisible&&ctab==='now'&&list.error&&<section className="card stack" role="alert">
         <b>Не удалось загрузить заявки</b>
-        <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>
+        <button ref={currentOrdersRetryButton} type="button" className="btn ghost small"
+          style={{scrollMarginBlock:'84px 76px'}} onClick={e=>{
+            currentOrdersRetry.current=e.currentTarget;
+            void list.reload();
+          }}>
           Повторить загрузку заявок
         </button>
       </section>}
-      {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
+      {showingNow&&list.data&&<h2 ref={currentOrdersHeading} tabIndex={-1}
+        style={{scrollMarginBlock:'84px 76px'}}>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
       {as === 'client' && ctab === 'hist' && <MyWarrantyClaims/>}
       {as === 'client' && ctab === 'hist' && <TaskArchive orders={list.data?.filter((o: any) => !live(o))??null} orderError={list.error} retryOrders={()=>void list.reload()} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :

@@ -10,6 +10,7 @@ on:
       - 'e2e/performer-assigned-read-20261211.mjs'
       - 'e2e/performer-offer-read-recovery-20261211.mjs'
       - 'e2e/client-history-navigation-20261208.mjs'
+      - 'e2e/client-current-orders-retry-20261211.mjs'
       - 'e2e/owner-garage-mini-edo-20261211.mjs'
       - 'e2e/fleet-history-performers-retry-20261211.mjs'
       - 'e2e/partner-background-queue-20261211.mjs'
@@ -94,6 +95,7 @@ jobs:
           bash scripts/ci-wait-health.sh "$pid" /tmp/workdesk.log 120 38125
           curl --fail --silent http://127.0.0.1:38125/api/health | jq -e '.sandbox == true and .db == true'
           node --import tsx e2e/client-history-navigation-20261208.mjs
+          node --import tsx e2e/client-current-orders-retry-20261211.mjs
           node --import tsx e2e/workdesk-priorities-20261208.mjs
           node --import tsx e2e/courier-history-recovery-20261211.mjs
           node --import tsx e2e/sto-catalog-booking-profile-20261208.mjs
