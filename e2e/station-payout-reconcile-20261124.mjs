@@ -7,6 +7,7 @@ const apiStub=`
 export const requests=()=>window.__sto.pending;
 // The mounted night-agreement component shares this same synthetic session.
 export const getToken=()=>window.__sto.me?'ci-sto:'+window.__sto.me.id:null;
+export const getSessionEpoch=()=>0;
 export function get(path) {
   return new Promise((resolve,reject)=>{
     window.__sto.pending.push({method:'GET',path,resolve,reject});

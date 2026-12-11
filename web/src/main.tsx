@@ -46,6 +46,7 @@ import './nativeWide20261121.css';
 import './approvedPublicInner20261120.css';
 // Approved inner 617/618 visuals decorate existing functional pages only.
 import './approvedInnerExperience.css';
+import './screens/deskHistoryReadability20261210.css';
 import './androidInnerStudio20261121.css';
 import './approvedInnerDepth20261121.css';
 import './approvedStaffInnerCompact20261121.css';
