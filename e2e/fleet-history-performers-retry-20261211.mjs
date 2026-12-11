@@ -83,3 +83,43 @@ for(const [w,h] of sizes){
  await q.close()
 }
 }finally{await browser.close()}
+
+// QA24H-78-01: an accepted 44-character unbroken display name on both tabs.
+const cardBrowser=await chromium.launch({executablePath:process.env.QA_CHROMIUM});
+const longName='Александров'.repeat(4);
+const people=[
+ {id:'c7710000-0000-4000-8000-000000000001',name:longName,kind:'master',jobs:3,last_service:'diag',rating:4.9,line_status:'on_job'},
+ {id:'c7710000-0000-4000-8000-000000000002',name:longName,kind:'tow',jobs:1,last_service:'tow',line_status:'online',pref:'hide'}
+];
+try{await Promise.all([['owner',owner],['driver',driver]].flatMap(([role,token])=>sizes.map(async([w,h])=>{
+ const c=await cardBrowser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+   ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ try{
+  await c.addInitScript(tok=>{localStorage.setItem('traksos.token',tok);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
+  await c.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   if(u.origin!==base||r.request().method()!=='GET')return r.abort();
+   return u.pathname==='/api/my-performers'?r.fulfill({json:people}):r.continue();
+  });
+  const p=await c.newPage();p.setDefaultTimeout(7500);
+  for(const tab of ['masters','blacklist']){
+   await p.goto(base+'/#/orders/'+tab);
+   const name=p.getByText(longName,{exact:true});await name.waitFor();
+   await name.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+   await shot(p,role+'-'+tab+'-name',w);
+   const fit=await name.evaluate(e=>{
+    const row=e.closest('.between'),badge=row.querySelector('.pill'),bounds=row.getBoundingClientRect(),pill=badge.getBoundingClientRect();
+    const range=document.createRange();range.selectNodeContents(e);
+    const text=Array.from(range.getClientRects());
+    return text.length>0&&text.every(r=>r.left>=bounds.left-1&&r.right<=pill.left+1)&&
+      pill.right<=bounds.right+1&&badge.scrollWidth<=badge.clientWidth+1&&
+      document.documentElement.scrollWidth<=innerWidth+1;
+   });
+   assert.ok(fit,role+' '+tab+' '+w+'x'+h+' name or status outside its own column');
+   const action=p.getByRole('button',{name:tab==='masters'?/Пригласить снова/: 'Убрать из чёрного списка'});
+   await action.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+   assert.ok(await action.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=32&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
+   console.log('PASS known performer name and status',role,tab,w,h);
+  }
+ }finally{await c.close();}
+})));}finally{await cardBrowser.close();}
