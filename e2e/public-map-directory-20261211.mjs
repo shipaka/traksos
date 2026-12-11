@@ -138,4 +138,76 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   assert.equal(await search.inputValue(),'Север');
   console.log('PASS partner map responsive continuity',from,to);
  }finally{await c.close();}
+}));
+// #432 QA24H-69-01/02: guest keyboard continuity without any server writes.
+await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,height])=>{
+ const c=await browser.newContext({viewport:{width,height},isMobile:width<900,hasTouch:width<900,
+  userAgent:width<900?devices['Pixel 7'].userAgent:undefined,locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block'});
+ const p=await c.newPage();p.setDefaultTimeout(8500);
+ await c.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
+ let points=[],release;
+ const ready=new Promise(r=>release=r);
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await c.route('**/*',async r=>{
+  const q=r.request(),u=new URL(q.url());
+  if(q.method()!=='GET')return r.abort();
+  if(u.hostname==='tile.openstreetmap.org')return r.fulfill({body:svg,contentType:'image/svg+xml'});
+  if(u.origin!==base)return r.abort();
+  if(u.pathname==='/api/public/partner-map'){
+   await ready;return r.fulfill({json:{source:'verified_stationary_opt_in',points}});
+  }
+  if(u.pathname==='/api/offers/current/privacy')return r.fulfill({json:{
+   audience:'privacy',version:'QA-69',effective_at:'2026-12-10T00:00:00Z',body:'# Учебная политика QA-69'}});
+  return r.continue();
+ });
+ const focus=e=>e===document.activeElement;
+ const shot=label=>out?p.screenshot({path:out+'/continuity-'+label+'-'+width+'.png'}):undefined;
+ try{
+  await p.goto(base+'/#/');
+  await p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+  const map=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+  const surface=map.locator('.tr-network-viewport');
+  const actualWidth=await surface.evaluate(el=>el.clientWidth);
+  // One old grid bucket intentionally away from the new map center.
+  const rel=Math.floor(actualWidth/108)*54+81-actualWidth/2;
+  const labels=['Север Дизель','Запад Дизель'];
+  points=[-8,8].map((delta,i)=>({kind:'service',id:'qa69-'+i,name:labels[i],
+   lat:60,lng:93+(rel+delta)*360/2048}));
+  release();
+  const group=map.getByRole('button',{name:'Показать 2 партнёров поблизости',exact:true});
+  await group.focus();await shot('cluster');
+  await p.keyboard.press('Enter');
+  const first=map.getByRole('button',{name:'СТО '+labels[0],exact:true});
+  const second=map.getByRole('button',{name:'СТО '+labels[1],exact:true});
+  await first.waitFor();await second.waitFor();
+  assert.ok(await first.evaluate(focus),'the first of the new pins owns keyboard focus');
+  const firstBox=await first.boundingBox(),surfaceBox=await surface.boundingBox();
+  assert.ok(firstBox.x+firstBox.width/2>surfaceBox.x&&firstBox.x+firstBox.width/2<surfaceBox.x+surfaceBox.width);
+  await shot('first-pin');
+  await p.keyboard.press('Tab');assert.ok(await second.evaluate(focus),'the next pin stays in order');
+  await p.keyboard.press('Enter');await map.getByRole('complementary',{name:'Карточка партнёра'}).getByText(labels[1],{exact:true}).waitFor();
+  await map.getByRole('button',{name:'Закрыть карту',exact:true}).click();
+  await map.waitFor({state:'hidden'});
+
+  await p.goto(base+'/#/offers');
+  const card=p.locator('.guest-info-grid a[href="#/offer/privacy"]');
+  await card.focus();
+  await p.keyboard.press('Enter');
+  await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();
+  for(let n=0;n<2;n++){
+   await p.goBack();await card.waitFor();
+   await p.waitForFunction(el=>{
+    const b=el.getBoundingClientRect();
+    return el===document.activeElement&&b.top>=0&&b.bottom<=innerHeight;
+   },await card.elementHandle());
+   if(n===0){await shot('document-back');await p.goForward();await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();}
+  }
+  await p.keyboard.press('Tab');
+  assert.ok(await p.locator('.guest-info-grid a[href="#/offer/insurer"]').evaluate(focus));
+  // A new gallery entry is independent of the previous history entry.
+  await p.goto(base+'/#/');await p.goto(base+'/#/offers');await card.waitFor();
+  assert.equal(await card.evaluate(focus),false);
+  assert.deepEqual(errors,[]);
+  console.log('PASS guest map and document keyboard continuity',width,height);
+ }finally{release();await c.close();}
 }));}finally{await browser.close();}

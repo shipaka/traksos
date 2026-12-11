@@ -98,6 +98,65 @@ try{
   await retry.waitFor();assert.equal(await link.isVisible(),false);
   assert.equal(await p.getByText(record.title,{exact:true}).count(),0);
 
+  // GAR33-03/06/11/18. These are read-only card fixtures; confirming an
+  // archive is deliberately not attempted in this browser scenario.
+  const archivedId='44110000-0000-4000-8000-000000000033';
+  const activeId='44110000-0000-4000-8000-000000000034';
+  const unknownId='44110000-0000-4000-8000-000000000035';
+  const archiveRow={id:archivedId,brand:'Архивный учебный прицеп',model:'A',plate:'ФИКС A',year:2021,
+   archived_at:time,revision:2,truck_id:null,truck_label:null};
+  const activeRow={...archiveRow,id:activeId,brand:'Активный учебный прицеп',plate:'ФИКС Б',archived_at:null,
+   revision:1,truck_id:car.id,truck_label:'DAF XF · УЧЕБНЫЙ'};
+  let failTrailers=true,attemptedArchives=0;
+  await p.route('**/api/me/mini-trailers',r=>r.request().method()==='GET'
+   ?r.fulfill(failTrailers?{status:503,json:{error:'fixture'}}:{json:{items:[activeRow,archiveRow]}}):r.abort());
+  await p.route('**/api/me/mini-trailers/*/timeline',r=>r.fulfill({json:{items:[]}}));
+  await p.route('**/api/me/mini-trailers/*/archive',r=>{attemptedArchives++;return r.abort();});
+  const trailers=p.locator('#garage-trailers-section');
+  const absent=trailers.getByText('Прицеп по ссылке не найден в доступном списке.',{exact:true});
+  await p.goto(base+'/#/');
+  await p.goto(base+'/#/garage/trailer-'+unknownId);
+  await trailers.getByText(/Не удалось загрузить список прицепов/).waitFor();
+  assert.equal(await absent.count(),0,'network failure is not a missing card');
+  failTrailers=false;await trailers.getByRole('button',{name:'Обновить',exact:true}).click();
+  await absent.waitFor();
+  const back=trailers.getByRole('link',{name:'К списку в гараже',exact:true});
+  await back.click();await p.waitForURL('**/#/garage');await absent.waitFor({state:'detached'});
+  assert.equal(await trailers.locator('#garage-trailer-'+archivedId).count(),0);
+  await p.goto(base+'/#/garage/trailer-'+archivedId);
+  const old=trailers.locator('#garage-trailer-'+archivedId);
+  const copied=old.getByText(/Архивная карточка открыта по прямой ссылке/);
+  await copied.waitFor();
+  const filter=trailers.getByRole('checkbox',{name:'Показать архив'});
+  assert.equal(await filter.isChecked(),false);
+  await filter.check();await copied.waitFor({state:'detached'});
+  await filter.uncheck();await copied.waitFor();
+  if(out)await p.screenshot({path:out+'/trailer-direct-archive-'+width+'.png'});
+  const selected=trailers.locator('#garage-trailer-'+activeId);
+  const archive=selected.getByRole('button',{name:'В архив',exact:true});
+  const checkPrompt=new Promise(resolve=>p.once('dialog',async dialog=>{
+   const text=dialog.message();
+   await dialog.dismiss();
+   resolve(text);
+  }));
+  await archive.press('Enter');
+  const prompt=await checkPrompt;
+  assert.match(prompt,/Сцепка с тягачом «DAF XF · УЧЕБНЫЙ» будет завершена/);
+  assert.match(prompt,/История сохранится/);
+  assert.equal(attemptedArchives,0,'cancel never sends archive');
+  const form=trailers.locator('form');
+  const year=form.getByRole('textbox',{name:'Год',exact:true});
+  const commit=form.getByRole('button',{name:'Сохранить',exact:true});
+  await form.getByRole('textbox',{name:'Марка',exact:true}).fill('Учебный');
+  await year.fill('1959');assert.equal(await year.getAttribute('aria-invalid'),'true');
+  assert.match(await year.evaluate(el=>document.getElementById(el.getAttribute('aria-describedby'))?.textContent),/1960 до 2100/);
+  assert.equal(await commit.isDisabled(),true);
+  for(const sample of ['1960','2100','']){
+   await year.fill(sample);assert.equal(await commit.isEnabled(),true);
+  }
+  await year.fill('2101');assert.equal(await commit.isDisabled(),true);
+  console.log('PASS trailer missing/archived route, coupling warning and year',width,height);
+
   const setOther=async value=>{
    const current=await ok(await fetch(base+'/api/me',{headers:headers(second)}));
    return ok(await fetch(base+'/api/me',{method:'PATCH',headers:headers(second),
