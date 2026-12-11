@@ -14,6 +14,9 @@ if(offer?.id)assert.ok((await fetch(base+'/api/offers/'+offer.id+'/accept',{meth
 const out=process.env.QA_CAPTURE_DIR;if(out)await mkdir(out,{recursive:true});
 const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const id='b2000000-0000-4000-8000-000000000001';
+const colors=value=>[...value.matchAll(/rgb\((\d+), (\d+), (\d+)\)/g)].map(m=>m.slice(1).map(Number));
+const luma=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+ .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
 try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async ([width,height])=>{
  const c=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  try{
@@ -29,7 +32,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async ([wid
    reads.push({page,view,q});
    if(view==='history'&&page===2&&fail)return r.fulfill({status:503,json:{message:'Учебный сбой страницы'}});
    const total=shrink?1:91;
-   return r.fulfill({json:{view,page,pageSize:30,total,totalUnits:total,items:page===1||!shrink?[{id,shopOrderId:id,orderNumber:8201,status:'received',items:[{name:'Учебная посылка',qty:1}],deliveryAddress:'Учебная улица, 1'}]:[]}});
+   return r.fulfill({json:{view,page,pageSize:30,total,totalUnits:total,items:page===1||!shrink?[{id,shopOrderId:id,orderNumber:8201,status:view==='history'?'received':'picked_up',items:[{name:'Учебная посылка',qty:1}],deliveryAddress:'Учебная улица, 1'}]:[]}});
   });
   const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));
   const frame=async n=>{if(out)await p.screenshot({path:out+'/'+width+'-'+n+'.png'});};
@@ -37,6 +40,18 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async ([wid
   await p.goto(base+'/#/courier/jobs');
   const m=p.locator('main'),nav=m.getByRole('navigation',{name:'Страницы доставок'});
   const search=m.getByRole('searchbox',{name:'Номер заказа'});
+  const badge=m.locator('.courier-trip-state').filter({hasText:'Забрал'});
+  await badge.waitFor();
+  const {fg,bg}=await badge.evaluate(e=>{const s=getComputedStyle(e);return {fg:s.color,bg:s.backgroundImage};});
+  const [ink]=colors(fg), stops=colors(bg);
+  assert.ok(ink && stops.length>=2,'actual badge colors must be measurable');
+  for(const stop of stops){
+    const [dark,light]=[luma(ink),luma(stop)].sort((a,b)=>a-b);
+    assert.ok((light+.05)/(dark+.05)>=4.5,'status must remain readable across the gradient');
+  }
+  await badge.evaluate(e=>e.scrollIntoView({block:'center'}));
+  await frame('status-contrast');
+  console.log('PASS courier badge contrast',width,height);
   await search.fill('82');
   await m.getByRole('button',{name:'История',exact:true}).click();
   const first=m.getByText(/страница 1 из 4/i),next=nav.getByRole('button',{name:'Следующая страница'}),previous=nav.getByRole('button',{name:'Предыдущая страница'});

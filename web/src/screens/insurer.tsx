@@ -378,7 +378,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <span>{item.plate||'Госномер не указан'}</span>
         {item.vin&&<span>VIN: {item.vin}</span>}
         {item.customer_name&&<span>Клиент: {item.customer_name}</span>}
-        {item.comment&&<p><b>Комментарий клиента:</b> {item.comment}</p>}
+        {item.comment&&<p style={{overflowWrap:'anywhere'}}><b>Комментарий клиента:</b> {item.comment}</p>}
       </section>
       <div className="and20-inspection-stages" aria-label="Ход техосмотра">
         {inspectionStageLabels(item.status).map(step=>
