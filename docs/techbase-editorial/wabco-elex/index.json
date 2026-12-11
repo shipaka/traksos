@@ -1,0 +1,2352 @@
+{
+  "status": "editorial_no_publication",
+  "namespace": "WABCO_ELEX_SMARTBOARD",
+  "archive": "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/WabcoElexReference.kt",
+  "vehicle_fitment": "not_established",
+  "no_numeric_conversion": [
+    "SPN/FMI",
+    "ABS/EBS Code Reader",
+    "SmartBoard TEBS without ELEX"
+  ],
+  "sources": {
+    "driver_en": {
+      "id": "8150101383",
+      "url": "https://www.wabco-customercentre.com/catalog/docs/8150101383.pdf",
+      "sha256": "adb86d4b51752d0f3fda5078ce0fa73b7f8ee6980df3dc56bef02472f578f10c",
+      "pdf_range": [
+        29,
+        41
+      ]
+    },
+    "system_en": {
+      "id": "8150102603",
+      "url": "https://www.wabco-customercentre.com/catalog/docs/8150102603.pdf",
+      "sha256": "87c2f08e65de0e1f3d0989ccb70dbe319a744b18067df807dda01d969f95d74d",
+      "pdf_range": [
+        30,
+        34
+      ]
+    },
+    "system_ru": {
+      "id": "8150802603",
+      "url": "https://www.wabco-customercentre.com/catalog/docs/8150802603.pdf",
+      "sha256": "8080c5f29f1e0a9ff8c52e6aed88191e10a4ca3aad0cf50168fa5c405c4c4a22",
+      "pdf_range": [
+        30,
+        34
+      ]
+    }
+  },
+  "nodes": {
+    "ultrasonic_main": {
+      "label": "Ультразвук · основной уровень",
+      "count": 21
+    },
+    "ultrasonic_extra": {
+      "label": "Ультразвук · дополнительный уровень",
+      "count": 20
+    },
+    "ultrasonic_gio16": {
+      "label": "Ультразвук · отдельная группа GIO16",
+      "count": 30
+    },
+    "ultrasonic_unspecified": {
+      "label": "Датчики расстояния · уточнить группу",
+      "count": 15
+    },
+    "sensor_link_power": {
+      "label": "Связь и питание датчиков",
+      "count": 19
+    },
+    "tailguard_air_braking": {
+      "label": "TailGUARD · пневматика и торможение",
+      "count": 18
+    },
+    "tailguard_controls": {
+      "label": "TailGUARD · состояние системы",
+      "count": 9
+    },
+    "vehicle_signals": {
+      "label": "Сигналы движения и освещение",
+      "count": 13
+    },
+    "vehicle_network": {
+      "label": "Обмен между блоками",
+      "count": 4
+    },
+    "elex_power_configuration": {
+      "label": "ELEX · питание и конфигурация",
+      "count": 8
+    },
+    "gio_and_subsystems": {
+      "label": "Входы GIO и Subsystems",
+      "count": 40
+    },
+    "location_held": {
+      "label": "Положение датчика требует сверки",
+      "count": 1
+    }
+  },
+  "index": [
+    {
+      "display": "1552-03",
+      "diagnostic": "2483503",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1552-04",
+      "diagnostic": "2483604",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1568-03",
+      "diagnostic": "2509103",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1568-04",
+      "diagnostic": "2509204",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1632-03",
+      "diagnostic": "2611503",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1632-04",
+      "diagnostic": "2611604",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1632-05",
+      "diagnostic": "2611705",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1632-11",
+      "diagnostic": "2612311",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1648-04",
+      "diagnostic": "2637204",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1648-05",
+      "diagnostic": "2637305",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1648-11",
+      "diagnostic": "2637911",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1664-03",
+      "diagnostic": "2662703",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1664-04",
+      "diagnostic": "2662804",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1664-05",
+      "diagnostic": "2662905",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1664-11",
+      "diagnostic": "2663511",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1680-03",
+      "diagnostic": "2688303",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1680-04",
+      "diagnostic": "2688404",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1680-11",
+      "diagnostic": "2689111",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1696-03",
+      "diagnostic": "2713903",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1696-04",
+      "diagnostic": "2714004",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1696-05",
+      "diagnostic": "2714105",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1696-11",
+      "diagnostic": "2714711",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1712-03",
+      "diagnostic": "2739503",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 30
+      },
+      "hold": null
+    },
+    {
+      "display": "1712-04",
+      "diagnostic": "2739604",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1712-05",
+      "diagnostic": "2739705",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1712-11",
+      "diagnostic": "2740311",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1728-03",
+      "diagnostic": "2765103",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1728-04",
+      "diagnostic": "2765204",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1728-05",
+      "diagnostic": "2765305",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1728-11",
+      "diagnostic": "2765911",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1744-03",
+      "diagnostic": "2790703",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1744-04",
+      "diagnostic": "2790804",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1744-05",
+      "diagnostic": "2790905",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1744-11",
+      "diagnostic": "2791511",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1760-03",
+      "diagnostic": "2816303",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1760-04",
+      "diagnostic": "2816404",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1760-05",
+      "diagnostic": "2816505",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1760-11",
+      "diagnostic": "2817111",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1905-03",
+      "diagnostic": "3048303",
+      "node": "elex_power_configuration",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1905-04",
+      "diagnostic": "3048404",
+      "node": "elex_power_configuration",
+      "pdf_page": {
+        "driver_en": 30,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1920-02",
+      "diagnostic": "3072202",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1920-03",
+      "diagnostic": "3072303",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1920-04",
+      "diagnostic": "3072404",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1921-03",
+      "diagnostic": "3073903",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1921-04",
+      "diagnostic": "3074004",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1936-02",
+      "diagnostic": "3097802",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1936-03",
+      "diagnostic": "3097903",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1936-04",
+      "diagnostic": "3098004",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1937-03",
+      "diagnostic": "3099503",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1937-04",
+      "diagnostic": "3099604",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1952-12",
+      "diagnostic": "3124412",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1968-12",
+      "diagnostic": "3150012",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1968-14",
+      "diagnostic": "3150214",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1969-12",
+      "diagnostic": "3151612",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1984-12",
+      "diagnostic": "3175612",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "1985-12",
+      "diagnostic": "3177212",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2032-02",
+      "diagnostic": "3251402",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2032-03",
+      "diagnostic": "3251503",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2032-04",
+      "diagnostic": "3251604",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 31,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2032-05",
+      "diagnostic": "3251705",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2032-11",
+      "diagnostic": "3252311",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2048-02",
+      "diagnostic": "3277002",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2048-03",
+      "diagnostic": "3277103",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2048-04",
+      "diagnostic": "3277204",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2048-05",
+      "diagnostic": "3277305",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2048-11",
+      "diagnostic": "3277911",
+      "node": "gio_and_subsystems",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2080-03",
+      "diagnostic": "3328303",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2081-03",
+      "diagnostic": "3329903",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2080-04",
+      "diagnostic": "3328404",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2081-04",
+      "diagnostic": "3330004",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2080-05",
+      "diagnostic": "3328505",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2080-09",
+      "diagnostic": "3328909",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2081-13",
+      "diagnostic": "3330913",
+      "node": "ultrasonic_unspecified",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2097-12",
+      "diagnostic": "3356412",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2098-00",
+      "diagnostic": "3356800",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2099-00",
+      "diagnostic": "3358400",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2100-12",
+      "diagnostic": "3361212",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2101-12",
+      "diagnostic": "3362812",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 32,
+        "system_en": 31,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2102-12",
+      "diagnostic": "3364412",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 31
+      },
+      "hold": null
+    },
+    {
+      "display": "2103-05",
+      "diagnostic": "3365305",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2113-12",
+      "diagnostic": "3382012",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2114-00",
+      "diagnostic": "3382400",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2115-00",
+      "diagnostic": "3384000",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2116-12",
+      "diagnostic": "3386812",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2117-12",
+      "diagnostic": "3388412",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2118-12",
+      "diagnostic": "3390012",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2119-05",
+      "diagnostic": "3390905",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2129-12",
+      "diagnostic": "3407612",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2130-00",
+      "diagnostic": "3408000",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2131-00",
+      "diagnostic": "3409600",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2132-12",
+      "diagnostic": "3412412",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2133-12",
+      "diagnostic": "3414012",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2134-12",
+      "diagnostic": "3415612",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 33,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2135-05",
+      "diagnostic": "3416505",
+      "node": "ultrasonic_main",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2145-12",
+      "diagnostic": "3433212",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2146-00",
+      "diagnostic": "3433600",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2147-00",
+      "diagnostic": "3435200",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2148-12",
+      "diagnostic": "3438012",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2149-12",
+      "diagnostic": "3439612",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2150-12",
+      "diagnostic": "3441212",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2151-05",
+      "diagnostic": "3442105",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2161-12",
+      "diagnostic": "3458812",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2162-00",
+      "diagnostic": "3459200",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2163-00",
+      "diagnostic": "3460800",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2164-12",
+      "diagnostic": "3463612",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2165-12",
+      "diagnostic": "3465212",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2166-12",
+      "diagnostic": "3466812",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 34,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2167-05",
+      "diagnostic": "3467705",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2177-12",
+      "diagnostic": "3484412",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2178-00",
+      "diagnostic": "3484800",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2179-00",
+      "diagnostic": "3486400",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2180-12",
+      "diagnostic": "3489212",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2181-12",
+      "diagnostic": "3490812",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2182-12",
+      "diagnostic": "3492412",
+      "node": "location_held",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": "sensor_level_side_mismatch"
+    },
+    {
+      "display": "2183-05",
+      "diagnostic": "3493305",
+      "node": "ultrasonic_extra",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2192-03",
+      "diagnostic": "3507503",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 32
+      },
+      "hold": null
+    },
+    {
+      "display": "2208-02",
+      "diagnostic": "3533002",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2209-10",
+      "diagnostic": "3535410",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2224-03",
+      "diagnostic": "3558703",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 32,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2224-04",
+      "diagnostic": "3558804",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2224-05",
+      "diagnostic": "3558905",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2224-12",
+      "diagnostic": "3559612",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2225-03",
+      "diagnostic": "3560303",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 35,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2225-04",
+      "diagnostic": "3560404",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2225-05",
+      "diagnostic": "3560505",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2225-12",
+      "diagnostic": "3561212",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2243-11",
+      "diagnostic": "3589911",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2257-12",
+      "diagnostic": "3612412",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2260-12",
+      "diagnostic": "3617212",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2261-12",
+      "diagnostic": "3618812",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2262-12",
+      "diagnostic": "3620412",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2263-12",
+      "diagnostic": "3622012",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2273-12",
+      "diagnostic": "3638012",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2276-12",
+      "diagnostic": "3642812",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2277-12",
+      "diagnostic": "3644412",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2278-12",
+      "diagnostic": "3646012",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2279-12",
+      "diagnostic": "3647612",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2289-12",
+      "diagnostic": "3663612",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2292-12",
+      "diagnostic": "3668412",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 36,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2293-12",
+      "diagnostic": "3670012",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2294-12",
+      "diagnostic": "3671612",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2295-12",
+      "diagnostic": "3673212",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2305-12",
+      "diagnostic": "3689212",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2308-12",
+      "diagnostic": "3694012",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2309-12",
+      "diagnostic": "3695612",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2310-12",
+      "diagnostic": "3697212",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2311-12",
+      "diagnostic": "3698812",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2321-12",
+      "diagnostic": "3714812",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2324-12",
+      "diagnostic": "3719612",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2325-12",
+      "diagnostic": "3721212",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2326-12",
+      "diagnostic": "3722812",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2327-12",
+      "diagnostic": "3724412",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 37,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2337-12",
+      "diagnostic": "3740412",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2340-12",
+      "diagnostic": "3745212",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2341-12",
+      "diagnostic": "3746812",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2342-12",
+      "diagnostic": "3748412",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2343-12",
+      "diagnostic": "3750012",
+      "node": "ultrasonic_gio16",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2352-03",
+      "diagnostic": "3763503",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2352-04",
+      "diagnostic": "3763604",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2352-05",
+      "diagnostic": "3763705",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 33
+      },
+      "hold": null
+    },
+    {
+      "display": "2352-09",
+      "diagnostic": "3764109",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2353-13",
+      "diagnostic": "3766113",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2368-02",
+      "diagnostic": "3789002",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 33,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2368-12",
+      "diagnostic": "3790012",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2384-03",
+      "diagnostic": "3814703",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2384-04",
+      "diagnostic": "3814804",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2384-14",
+      "diagnostic": "3815814",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2385-03",
+      "diagnostic": "3816303",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 38,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2385-04",
+      "diagnostic": "3816404",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2400-05",
+      "diagnostic": "3840505",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2416-00",
+      "diagnostic": "3865600",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2416-01",
+      "diagnostic": "3865701",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2432-12",
+      "diagnostic": "3892412",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2448-03",
+      "diagnostic": "3917103",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2448-04",
+      "diagnostic": "3917204",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2448-05",
+      "diagnostic": "3917305",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2464-03",
+      "diagnostic": "3942703",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2464-04",
+      "diagnostic": "3942804",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2464-05",
+      "diagnostic": "3942905",
+      "node": "vehicle_signals",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2480-03",
+      "diagnostic": "3968303",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2480-04",
+      "diagnostic": "3968404",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2480-05",
+      "diagnostic": "3968505",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2496-09",
+      "diagnostic": "3994509",
+      "node": "vehicle_network",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2512-12",
+      "diagnostic": "4020412",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 39,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2513-12",
+      "diagnostic": "4022012",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2514-12",
+      "diagnostic": "4023612",
+      "node": "tailguard_air_braking",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2944-09",
+      "diagnostic": "4711309",
+      "node": "vehicle_network",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "2945-09",
+      "diagnostic": "4712909",
+      "node": "vehicle_network",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "3520-09",
+      "diagnostic": "5632909",
+      "node": "vehicle_network",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4000-03",
+      "diagnostic": "6400303",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4000-04",
+      "diagnostic": "6400404",
+      "node": "sensor_link_power",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4016-03",
+      "diagnostic": "6425903",
+      "node": "elex_power_configuration",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4016-04",
+      "diagnostic": "6426004",
+      "node": "elex_power_configuration",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4017-03",
+      "diagnostic": "6427503",
+      "node": "elex_power_configuration",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4017-04",
+      "diagnostic": "6427604",
+      "node": "elex_power_configuration",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4048-14",
+      "diagnostic": "6478214",
+      "node": "tailguard_controls",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4049-02",
+      "diagnostic": "6478602",
+      "node": "elex_power_configuration",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    },
+    {
+      "display": "4064-12",
+      "diagnostic": "6503612",
+      "node": "elex_power_configuration",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": null
+    }
+  ],
+  "source_only": [
+    {
+      "display": "1648-03",
+      "diagnostic": "2637103",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": "needs_gio16_configuration_review"
+    },
+    {
+      "display": "1680-05",
+      "diagnostic": "2688505",
+      "pdf_page": {
+        "driver_en": 29,
+        "system_en": 30,
+        "system_ru": 30
+      },
+      "hold": "same_source_description_as_1680-04_do_not_merge"
+    },
+    {
+      "display": "4065-12",
+      "diagnostic": "6505212",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": "needs_exact_hardware_and_source_review"
+    },
+    {
+      "display": "4066-12",
+      "diagnostic": "6506812",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": "needs_exact_hardware_and_source_review"
+    },
+    {
+      "display": "4067-12",
+      "diagnostic": "6508412",
+      "pdf_page": {
+        "driver_en": 40,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": "needs_exact_hardware_and_source_review"
+    },
+    {
+      "display": "4068-12",
+      "diagnostic": "6510012",
+      "pdf_page": {
+        "driver_en": 41,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": "needs_exact_hardware_and_source_review"
+    },
+    {
+      "display": "4069-12",
+      "diagnostic": "6511612",
+      "pdf_page": {
+        "driver_en": 41,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": "needs_exact_hardware_and_source_review"
+    },
+    {
+      "display": "4088-12",
+      "diagnostic": "6542012",
+      "pdf_page": {
+        "driver_en": 41,
+        "system_en": 34,
+        "system_ru": 34
+      },
+      "hold": "needs_exact_hardware_and_source_review"
+    }
+  ]
+}
