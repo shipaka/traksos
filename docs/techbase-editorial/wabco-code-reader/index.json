@@ -1,0 +1,2108 @@
+{
+  "status": "editorial_no_publication",
+  "source": {
+    "id": "8159802423",
+    "url": "https://www.wabco-customercentre.com/catalog/docs/8159802423.pdf",
+    "revision": "Edition 2 / EN Version 1 (12.2019)",
+    "sha256": "35a093a8f92ef3fc48889cee1889f23e082b9c1a15e23b9a7efaf828921bd084"
+  },
+  "archive": "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/WabcoCodeReaderReference.kt",
+  "vehicle_fitment": "not_established",
+  "confirmed_pairings": [],
+  "no_auto_join": [
+    "SmartBoard",
+    "Compact Tester",
+    "ABS C",
+    "SAE J1939"
+  ],
+  "index": [
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 3,
+      "printed_page": 19,
+      "pdf_page": 20,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 4,
+      "printed_page": 19,
+      "pdf_page": 20,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 5,
+      "printed_page": 19,
+      "pdf_page": 20,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 6,
+      "printed_page": 19,
+      "pdf_page": 20,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 7,
+      "printed_page": 19,
+      "pdf_page": 20,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 9,
+      "printed_page": 19,
+      "pdf_page": 20,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 10,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 11,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 211,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 212,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 213,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 214,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 215,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 216,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 217,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 218,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 251,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 253,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "VCSII",
+      "field": "SPN",
+      "value": 254,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 0,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 1,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 2,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 3,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 4,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 5,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 6,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 7,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 8,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 9,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 10,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 11,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 12,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 13,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 14,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "VCSII",
+      "field": "FMI",
+      "value": 15,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 1,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 2,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 3,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 4,
+      "printed_page": 20,
+      "pdf_page": 21,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 7,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 8,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 10,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 58,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 59,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 61,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 62,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 69,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 75,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 76,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 77,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 78,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 81,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 82,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 83,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 84,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 85,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 86,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 88,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 220,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 221,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 232,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 246,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 251,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 253,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "SPN",
+      "value": 254,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 0,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 1,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 2,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 3,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 4,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 5,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 6,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 7,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 8,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 9,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 10,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 11,
+      "printed_page": 21,
+      "pdf_page": 22,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 12,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 13,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 14,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-D",
+      "field": "FMI",
+      "value": 15,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 1,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 2,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 3,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 4,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 5,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 6,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 7,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 9,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 10,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 58,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 59,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 61,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 62,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 69,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 75,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 76,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 77,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 78,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 80,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 81,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 82,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 83,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 84,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 85,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 86,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 88,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 89,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 90,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 91,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 92,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 93,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 94,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 95,
+      "printed_page": 22,
+      "pdf_page": 23,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 96,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 97,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 100,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 101,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 102,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 103,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 104,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 105,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 106,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 107,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 108,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 109,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 110,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 111,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 112,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 113,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 114,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 115,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 116,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 117,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 118,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 119,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 120,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 121,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 122,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 123,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 124,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 125,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 126,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 127,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 128,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 129,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 130,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 131,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 132,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 133,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 134,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 137,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 138,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "колёсные датчики и скорость"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 139,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 140,
+      "printed_page": 23,
+      "pdf_page": 24,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 141,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 142,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 143,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 144,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 145,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 146,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 148,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 156,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 157,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 158,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 159,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 160,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 163,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 165,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 167,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 168,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 170,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 172,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 178,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 179,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 180,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 185,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 186,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 187,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 188,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 189,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 190,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 191,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 192,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 193,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 195,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 196,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 197,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 198,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 199,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 200,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 201,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 202,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 203,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 204,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 205,
+      "printed_page": 24,
+      "pdf_page": 25,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 206,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 207,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 208,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 209,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 210,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 212,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 213,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 214,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 215,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 216,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "прочие узлы и функции"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 217,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "подвеска, оси и нагрузка"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 220,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 250,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "сеть и внешние блоки"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 251,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "питание и сигнализация"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 253,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "настройки и ГИО"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 254,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "магистрали, давление и модулятор"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 0,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 1,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 2,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 3,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 4,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 5,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 6,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 7,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 8,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 9,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 10,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 11,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 12,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 13,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 14,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    },
+    {
+      "family": "TEBS-E",
+      "field": "FMI",
+      "value": 15,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "node": "тип сигнала/неисправности (отдельное поле)"
+    }
+  ],
+  "family_selection_required": [
+    {
+      "value": 1,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 2,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 3,
+      "families": [
+        "VCSII",
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 4,
+      "families": [
+        "VCSII",
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 5,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 6,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 7,
+      "families": [
+        "VCSII",
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 9,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 10,
+      "families": [
+        "VCSII",
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 58,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 59,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 61,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 62,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 69,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 75,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 76,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 77,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 78,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 81,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 82,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 83,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 84,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 85,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 86,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 88,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 212,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 213,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 214,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 215,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 216,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 217,
+      "families": [
+        "VCSII",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 220,
+      "families": [
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 251,
+      "families": [
+        "VCSII",
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 253,
+      "families": [
+        "VCSII",
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    },
+    {
+      "value": 254,
+      "families": [
+        "VCSII",
+        "TEBS-D",
+        "TEBS-E"
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "family": "TEBS-E",
+      "field": "SPN",
+      "value": 255,
+      "printed_page": 25,
+      "pdf_page": 26,
+      "reason": "unassigned_not_a_component"
+    }
+  ]
+}
