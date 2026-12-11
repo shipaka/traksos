@@ -19,6 +19,9 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const update=(next:TechScope)=>{if(onScopeChange)onScopeChange(next);else setLocalScope(next);};
   const options=optionsFor?.(kind,make)??{makes:[],models:[]};
   const exactCode=codeMode==='spn'?exactSpnFmi(spn,fmi):code.trim();
+  const pairStarted=codeMode==='spn'&&(spn!==''||fmi!=='');
+  const malformedPair=pairStarted&&!exactCode;
+
   const [filterVehicle,setFilterVehicle]=useState(!!initialMake);
   useEffect(()=>{if(make.trim())setFilterVehicle(true);},[kind,make,model,year]);
   const [search,setSearch]=useState<{query:string;page:number;attempt:number;group:string}|null>(null);
@@ -64,7 +67,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     }
     return p.toString();
   }
-  const dirty=!!search&&search.query!==queryParams();
+  const dirty=!!search&&(malformedPair||search.query!==queryParams());
   const groupData=groupSnapshot?.query===search?.query&&!dirty?groupSnapshot:null;
   useLayoutEffect(()=>{
     if(dirty){pendingFocus.current=null;return;}
@@ -99,13 +102,19 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
 
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
   const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
-  const valid=!hint&&(codeMode!=='spn'||!!exactCode);
+  const valid=!hint&&!malformedPair;
+  const submitLabel=filterVehicle&&!exactCode&&!pairStarted?'Показать коды модели':'Найти расшифровку';
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
     <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>
     <form className="stack" onSubmit={e=>{e.preventDefault();if(valid)submit();}}>
       <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>setCodeMode(e.target.value as 'exact'|'spn')}><option value="exact">Точный код производителя</option><option value="spn">SPN:FMI (запись через двоеточие)</option></select></label>
-      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" inputMode="numeric" maxLength={6} value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" maxLength={2} value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p className="note">Ищем точную запись {exactCode||'SPN:FMI'}. Проверьте протокол в результате; коды производителя не преобразуются.</p></div>}
+      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi(spn,"0")} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi("0",fmi)} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
+        {malformedPair?'SPN: до 6 цифр (0–524287); FMI: до 2 (0–31). Запрос не отправлен.'
+          :exactCode?'Ищем точную запись '+exactCode+'. Проверьте протокол в результате.'
+          :filterVehicle?'Оставьте оба поля пустыми для поиска по модели или введите SPN и FMI.'
+          :'Для точного поиска введите SPN (0–524287) и FMI (0–31).'}
+      </p></div>}
       <label><input type="checkbox" checked={filterVehicle} onChange={e=>setFilterVehicle(e.target.checked)}/> Поиск по модели техники</label>
       {filterVehicle&&<div className="grid2">
         <label className="stack"><b>Тип техники</b><select className="field" value={kind} onChange={e=>update(clearTechScope(current,e.target.value as Kind))}><option value="truck">Грузовик</option><option value="trailer">Прицеп</option><option value="component">Агрегат</option></select></label>
@@ -117,11 +126,10 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <p className="note">При изменении года введённые поколение и вариант ЭБУ сохраняются; проверьте, относятся ли они к новому году. При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}
-      {codeMode==='spn'&&!exactCode&&<p className="note">Введите SPN 0–524287 и FMI 0–31.</p>}
       {filterVehicle&&exactCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
-      <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>Найти расшифровку</button>
+      <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>{submitLabel}</button>
     </form>
-    {dirty&&<p role="status" className="note">Условия изменены. Нажмите «Найти расшифровку», чтобы обновить результаты.</p>}
+    {dirty&&<p role="status" className="note">Условия изменены. {valid?'Нажмите «'+submitLabel+'», чтобы обновить результаты.':'Исправьте ввод, чтобы обновить результаты.'}</p>}
     {loading&&!dirty&&<p role="status">Ищем в ТехБазе…</p>}
     {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" ref={retryFocus} className="btn ghost small" onClick={retry}>Повторить поиск</button></div>}
       {groupData&&(groupData.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
