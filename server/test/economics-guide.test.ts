@@ -178,6 +178,8 @@ test('settings editor explanation does not grant moderator rights or amend publi
   assert.ok(admin);
   assert.match(admin.text,/только изменённое поле/);
   assert.match(admin.text,/последнее сохранение/);
+  assert.match(admin.text,/конфликт одного поля отклоняет запись/);
+  assert.match(admin.text,/перечитайте актуальные значения/);
   assert.match(admin.text,/не публикует оферту и не получает согласия/);
   assert.equal(financeGuide(defaultSettings,'moderator').paragraphs.find(x=>x.title==='Сохранение параметра'),undefined);
   for(const audience of ['client','performer','insurer','inspection'] as const)

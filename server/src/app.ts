@@ -1864,6 +1864,19 @@ export function createApp(d: Deps) {
       registrationOpen: policy.registrationOpen, registeredCount: Number(counts?.count ?? 0) };
   });
   r.get('/api/admin/settings', ['admin'], () => settings.all());
+  const dispatchCompareFields=z.object({
+    auctionMinutes:z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    sosAuctionSeconds:z.number().int().min(30).max(Number.MAX_SAFE_INTEGER),
+    offerFloor:z.number().min(.5).max(1),
+    offerCeil:z.number().min(1).max(2)
+  }).partial().strict();
+  r.get('/api/admin/settings/dispatch/compare',['admin'],async()=>({dispatch:await settings.dispatchForEdit()}));
+  r.put('/api/admin/settings/dispatch/compare',['admin'],(c:AuthedCtx)=>{
+    const b=parse(z.object({patch:dispatchCompareFields,expected:dispatchCompareFields}).strict(),c.body);
+    const fields=Object.keys(b.patch).sort();
+    if(!fields.length||fields.join(',')!==Object.keys(b.expected).sort().join(','))throw bad('dispatch_compare_fields','Набор изменённых и сверяемых полей должен совпадать');
+    return settings.set('dispatch',b.patch,c.user.id,b.expected);
+  });
   r.put('/api/admin/settings/:key', ['admin'], (c: AuthedCtx) => {
     if (!(c.params.key in defaultSettings)) throw notFound('Нет такой настройки');
     if(c.params.key==='dispatch'&&c.body?.ringSeconds!==undefined&&(!Number.isSafeInteger(c.body.ringSeconds)||c.body.ringSeconds<1))
