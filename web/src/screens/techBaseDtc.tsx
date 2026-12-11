@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get } from '../api.ts';
 import {clearTechScope,exactSpnFmi,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
@@ -7,7 +7,7 @@ type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:
 type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;source_url:string;applicability:Association[]};
 type Group={id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number};
 type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
-export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,onScopeChange,optionsFor,canonicalMake}:{audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string}){
+export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,scopeRequest=0,onScopeChange,optionsFor,canonicalMake}:{audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;scopeRequest?:number;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string}){
   const [code,setCode]=useState('');
   const [codeMode,setCodeMode]=useState<'exact'|'spn'>('exact'),[spn,setSpn]=useState(''),[fmi,setFmi]=useState('');
   const [localScope,setLocalScope]=useState<TechScope>({kind:initialKind,make:initialMake,model:initialModel,year:initialYear?String(initialYear):''});
@@ -25,6 +25,16 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const [data,setData]=useState<Result|null>(null);
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(false);
+  const seenScopeRequest=useRef(scopeRequest);
+  useLayoutEffect(()=>{
+    if(seenScopeRequest.current===scopeRequest)return;
+    seenScopeRequest.current=scopeRequest;
+    // The explicit Materials action starts a fresh scoped search, but must
+    // leave entered code untouched and never send the request on its own.
+    setFilterVehicle(true);
+    setExtra({key:'',generation:'',variant:''});
+    setSearch(null);setData(null);setError('');setLoading(false);
+  },[scopeRequest]);
   useEffect(()=>{
     if(!search)return;
     let active=true;
