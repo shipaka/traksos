@@ -25,6 +25,7 @@ import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.
 import { usePrivateRead } from './privateRead20261124.ts';
 import {decodeCollaborators,previousCallService,confirmedCollaborator,type CollaborationRow} from './clientPerformerRecovery20261209.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
+import {archiveReturnKey,readArchiveReturn,archiveReturnY} from './clientArchiveReturn20261211.ts';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 import { readTrakbotConsultation, clearTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
 import {checkedOrderPricing,vehicleDraft,vehicleDelta,vehicleConflicts} from './fleetGarageQa20261210.ts';
@@ -1196,6 +1197,22 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     'orders:'+userId+':'+as+':'+readOrders,e=>readOrders&&e.type==='order');
   const bookings=usePrivateRead<any[]>(()=>clientOrdersVisible?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as+':'+clientOrdersVisible,e=>clientOrdersVisible&&e.type==='booking');
+  const archiveMain=useRef<HTMLElement|null>(null);
+  const archiveRestored=useRef(false);
+  const isArchive=as==='client'&&ctab==='hist';
+  useLayoutEffect(()=>{
+    if(!isArchive){archiveRestored.current=false;return;}
+    if(archiveRestored.current||list.loading||bookings.loading||list.error||bookings.error||!list.data||!bookings.data)return;
+    const saved=readArchiveReturn(history.state,userId);
+    if(!saved){archiveRestored.current=true;return;}
+    const frame=requestAnimationFrame(()=>{
+      if(location.hash!=='#/orders/history'||!archiveMain.current)return;
+      const link=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>a.getAttribute('href')===saved.href);
+      window.scrollTo({top:archiveReturnY(saved,window.scrollY,link?.getBoundingClientRect().top??null),behavior:'instant'});
+      archiveRestored.current=true;
+    });
+    return()=>cancelAnimationFrame(frame);
+  },[isArchive,userId,list.loading,bookings.loading,list.error,bookings.error,list.data,bookings.data]);
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
   if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
@@ -1209,7 +1226,14 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
   const activeBookings = (bookings.data ?? []).filter(isOpenBooking);
   const showingNow = as === 'client' && ctab === 'now';
   return (
-    <main className={as === 'performer' ? 'performer-orders-page' : 'client-orders-page'}>
+    <main ref={archiveMain} className={as === 'performer' ? 'performer-orders-page' : 'client-orders-page'} onClickCapture={e=>{
+      if(!isArchive||userId==='guest'||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+      const link=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[href]'):null;
+      const href=link?.getAttribute('href');
+      if(!link||!href||!/^#\/(?:order|booking)\/[^/?#]+$/.test(href))return;
+      const entry={account:userId,href,top:link.getBoundingClientRect().top,y:window.scrollY};
+      try{history.replaceState({...history.state,[archiveReturnKey]:entry},'');}catch{/* Navigation must still work when history state is unavailable. */}
+    }}>
       <h1>{as === 'performer' ? 'История' : 'Заявки'}</h1>
       {as === 'performer' && <><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a></>}
       {as === 'client' && (
