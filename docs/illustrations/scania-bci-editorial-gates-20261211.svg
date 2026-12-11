@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="495" viewBox="0 0 340 495" role="img" aria-labelledby="t d">
+  <title id="t">Как выбрать ветку справочника Scania BCI</title>
+  <desc id="d">Сначала подтвердить шасси и вариант оборудования, выбрать источник по виду задачи и проверить конфигурацию. Номер детали не служит подтверждением совместимости. Это не электрическая схема.</desc>
+  <rect width="340" height="495" rx="22" fill="#111d2b"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f6f9ff">
+    <text x="20" y="29" font-size="13" fill="#ffc08b" font-weight="bold">TRAKSOS · СПРАВОЧНАЯ КАРТА</text>
+    <text x="20" y="57" font-size="24" font-weight="bold">Scania · BCI</text>
+    <text x="20" y="79" font-size="15" fill="#d4e5f3">Надстройка · не электросхема</text>
+    <rect x="20" y="98" width="300" height="68" rx="12" fill="#203649"/>
+    <text x="34" y="124" font-size="17" font-weight="bold">1. Уточни машину</text>
+    <text x="34" y="147" font-size="14">Шасси, поколение и комплектация</text>
+    <path d="M170 171v15m-5-5 5 5 5-5" stroke="#ffc08b" stroke-width="2" fill="none"/>
+    <rect x="20" y="192" width="300" height="128" rx="12" fill="#203649"/>
+    <text x="34" y="218" font-size="17" font-weight="bold">2. Выбери раздел</text>
+    <rect x="34" y="231" width="272" height="23" rx="7" fill="#152635"/>
+    <rect x="34" y="257" width="272" height="23" rx="7" fill="#152635"/>
+    <rect x="34" y="283" width="272" height="23" rx="7" fill="#152635"/>
+    <text x="44" y="247" font-size="14">Описание интерфейса надстройки</text>
+    <text x="44" y="273" font-size="14">Каталожный номер детали</text>
+    <text x="44" y="299" font-size="14">Проверка конфигурации BCI</text>
+    <path d="M170 324v15m-5-5 5 5 5-5" stroke="#ffc08b" stroke-width="2" fill="none"/>
+    <rect x="20" y="346" width="300" height="95" rx="12" fill="#2b3941" stroke="#ffc08b"/>
+    <text x="34" y="373" font-size="17" font-weight="bold" fill="#ffc08b">3. Сверь применимость</text>
+    <text x="34" y="398" font-size="14">Номер из каталога не доказывает</text>
+    <text x="34" y="420" font-size="14">совместимость с этим шасси.</text>
+    <text x="20" y="467" font-size="14" fill="#d4e5f3">Нет точного исполнения? Уточните.</text>
+  </g>
+</svg>
