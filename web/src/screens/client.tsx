@@ -2080,9 +2080,11 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
   const {list,loose}=groupClosedCases(orders??[],(bookings??[]).filter(x=>!isOpenBooking(x)));
   if (!list.length && !loose.length && orders && bookings && !orderError && !bookingError) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
   const sum = (o: any) => o.status === 'completed' ? (o.call_out_amount ?? 0) + (o.work_amount ?? 0) : 0;
+  const paymentInOrder=(o:any)=>o.status==='completed'&&o.payment_method!=='cash';
   return (
     <div className="stack">
       <span className="note">Одна поломка — одна задача: консультация, выезды, эвакуатор и сервис по ней собраны вместе.</span>
+      {list.some(g=>g.orders.some(paymentInOrder))&&<span className="note">Сумма по заявке не означает, что оплата поступила.</span>}
       {orderError?<div className="card stack" role="alert"><b>Не удалось загрузить историю заявок.</b><button type="button" className="btn ghost small" onClick={retryOrders}>Повторить загрузку заявок</button></div>:!orders?<Loading/>:null}
       {(!orders||!bookings)&&<span className="note" role="status">История неполная: связи и суммы задач уточнятся после загрузки обеих частей.</span>}
       {bookingError?<div className="card stack" role="alert"><b>Не удалось загрузить историю записей на СТО.</b><button type="button" className="btn ghost small" onClick={retryBookings}>Повторить загрузку записей</button></div>:!bookings?<Loading/>:null}
@@ -2093,7 +2095,8 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
         const title = first.problem ? (SYMPTOMS.find((p) => p.id === first.problem)?.name ?? first.description) : first.description || SERVICES[first.service]?.name;
         if (steps === 1) return (
           <a key={first.id} href={`#/order/${first.id}`} className="list-item">
-            <div className="stack" style={{ gap: 2 }}><b>{title || `№${first.number}`}</b><span className="note">№{first.number} · {SERVICES[first.service]?.name} · {fmtTime(first.created_at)}{total ? ` · ${rub(total)}` : ''}</span></div>
+            <div className="stack" style={{ gap: 2, minWidth: 0 }}><b>{title || `№${first.number}`}</b><span className="note">№{first.number} · {SERVICES[first.service]?.name} · {fmtTime(first.created_at)}{total ? ` · ${paymentInOrder(first)?'По заявке: ':''}${rub(total)}` : ''}</span>
+              {paymentInOrder(first)&&<span className="note">Статус оплаты в карточке</span>}</div>
             <span className={`pill ${STATUS[first.status]?.tone}`}>{STATUS[first.status]?.name}</span>
           </a>
         );
@@ -2104,7 +2107,8 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
             <ol className="tl">
               {closedCaseTimeline(g).map(step=>step.kind==='order'?(
                 <li key={'order:'+step.row.id}><i className={step.row.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${step.row.id}`}><b>{SERVICES[step.row.service]?.name ?? step.row.service}</b></a>
-                  <small>{step.day||'Дата не указана'} · №{step.row.number} · {STATUS[step.row.status]?.name}{sum(step.row) ? ` · ${rub(sum(step.row))}` : ''}</small></li>
+                  <small>{step.day||'Дата не указана'} · №{step.row.number} · {STATUS[step.row.status]?.name}{sum(step.row) ? ` · ${paymentInOrder(step.row)?'По заявке: ':''}${rub(sum(step.row))}` : ''}</small>
+                  {paymentInOrder(step.row)&&<small>Статус оплаты в карточке</small>}</li>
               ):(
                 <li key={'booking:'+step.row.id}><i className={step.row.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${step.row.id}`}><b>Ремонт на рембазе «{step.row.center.name}»</b></a>
                   <small>{step.day||'Дата не указана'} · {step.row.number!=null?`№${step.row.number} · `:''}{step.row.statusName}{step.row.toPay ? ` · ${rub(step.row.toPay)}` : ''}</small></li>
