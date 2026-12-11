@@ -161,13 +161,13 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
       <div className="card">
         <b>{u.status === 'blocked' ? 'Пользователь заблокирован' : 'Блокировка'}</b>
         <span className="note">Блокировка сразу выкидывает со всех устройств; заявки в работе остаются — разберите их во вкладке «Заявки».</span>
-        {u.status !== 'blocked' && <input className="field" placeholder="Причина" value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />}
-        <button className={`btn ${u.status === 'blocked' ? '' : 'bad'}`} disabled={busy || (u.status !== 'blocked' && blockReason.length < 3)} onClick={() =>
+        {u.status !== 'blocked' && <input className="field" placeholder="Причина" maxLength={300} value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />}
+        <button className={`btn ${u.status === 'blocked' ? '' : 'bad'}`} disabled={busy || (u.status !== 'blocked' && blockReason.trim().length < 3)} onClick={() =>
           act(()=>post(`/api/admin/users/${u.id}/block`,
             {blocked:u.status!=='blocked',reason:blockReason.trim()||undefined}),
             u.status==='blocked'?'Разблокирован':'Заблокирован',
             u.status==='blocked'?'Подтвердить снятие блокировки пользователя?':
-              'Подтвердить блокировку и немедленное завершение сеансов пользователя?')}>
+              'Подтвердить блокировку и немедленное завершение сеансов пользователя? Причина: '+blockReason.trim())}>
           {u.status === 'blocked' ? 'Разблокировать' : 'Заблокировать'}
         </button>
       </div>
@@ -193,14 +193,18 @@ function OrderList({ list, empty }: { list: any[]; empty: string }) {
   );
 }
 
+function UserOrderPages({id,role}:{id:string;role:'client'|'performer'}){
+  const {me}=useMe();const [offset,setOffset]=useState(0);
+  const scope=(me?.id??'signed-out')+':user-orders:'+id+':'+role;
+  const page=useAdminScopedResource<{items:any[];total:number;nextOffset:number|null}>(`/api/admin/users/${encodeURIComponent(id)}/orders?role=${role}&offset=${offset}`,scope,!!me?.roles.includes('admin'));
+  const data=page.data;
+  return <section className="stack"><h3>{role==='client'?'Как клиент':'Как исполнитель'}</h3>
+    {page.loading?<p role="status">Загружаем заявки…</p>:page.error?<div role="alert">{page.error} <button type="button" className="btn ghost small" onClick={page.reload}>Повторить чтение</button></div>:data&&Array.isArray(data.items)?<><p className="note" role="status">Показано {data.items.length?offset+1:0}–{offset+data.items.length} из {data.total}. Сначала активные заявки, затем архив.</p><OrderList list={data.items} empty="На странице заявок нет"/></>:null}
+    <div className="row"><button type="button" className="btn ghost small" disabled={!offset||page.loading} onClick={()=>setOffset(v=>Math.max(0,v-200))}>Предыдущая страница</button><button type="button" className="btn ghost small" disabled={page.loading||!data||data.nextOffset===null} onClick={()=>{if(data?.nextOffset!=null)setOffset(data.nextOffset);}}>Следующая страница</button></div>
+  </section>;
+}
 function OrdersTab({ c }: { c: any }) {
-  return (
-    <div className="stack">
-      <span className="label">Как клиент · {c.asClient.length}</span>
-      <OrderList list={c.asClient} empty="Заявок нет" />
-      {c.performer && <><span className="label">Как исполнитель · {c.asPerformer.length}</span><OrderList list={c.asPerformer} empty="Выездов нет" /></>}
-    </div>
-  );
+  return <div className="stack"><UserOrderPages key={c.user.id+':client'} id={c.user.id} role="client"/>{c.performer&&<UserOrderPages key={c.user.id+':performer'} id={c.user.id} role="performer"/>}</div>;
 }
 
 function CarsTab({ c }: { c: any }) {

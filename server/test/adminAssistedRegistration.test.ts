@@ -80,3 +80,19 @@ test('special operator roles may be provisioned, but unrelated users cannot see 
   assert.equal(closed.status, 'resolved');
   assert.equal((await t.db.query("select id from audit_log where target=$1 and action='developer_report.create'", [report.id])).length, 1);
 });
+
+test('admin developer report exact search reaches old queued records and supports paging',async()=>{
+  const endpoint='/api/admin/developer-reports';
+  const old=ok(await t.api('POST',endpoint,{category:'other',details:'Старое открытое тестовое обращение'},admin.token));
+  await t.db.query("update admin_developer_reports set created_at='2025-01-01' where id=$1",[old.id]);
+  await t.db.query("insert into admin_developer_reports(created_by,category,details) select $1,'other','Тестовая запись очереди' from generate_series(1,102)",[admin.id]);
+  const first=ok(await t.api('GET',endpoint,undefined,admin.token));
+  assert.equal(first.length,100);assert.ok(!first.some((r:any)=>r.id===old.id));
+  const second=ok(await t.api('GET',endpoint+'?offset=100',undefined,admin.token));
+  assert.ok(second.some((r:any)=>r.id===old.id));
+  const exact=ok(await t.api('GET',endpoint+'?id='+old.id,undefined,admin.token));
+  assert.equal(exact.length,1);assert.equal(exact[0].id,old.id);assert.equal(exact[0].status,'queued');
+  assert.equal((await t.api('GET',endpoint+'?id='+old.id,undefined,client.token)).status,403);
+  assert.equal((await t.api('GET',endpoint+'?id=invalid',undefined,admin.token)).status,400);
+  assert.equal((await t.api('GET',endpoint+'?offset=-1',undefined,admin.token)).status,400);
+});
