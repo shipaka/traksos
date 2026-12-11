@@ -102,7 +102,10 @@ try {
     const active=p.locator('.and19-main-order');
     await active.waitFor();
     await before(active,tiles);
-    await firstScreen(active.getByRole('link',{name:'Открыть текущую заявку ›',exact:true}));
+    const currentLink=active.getByRole('link',{name:'Открыть заявку ›',exact:true});
+    assert.ok(['#/order/'+repair.id,'#/order/'+tow.id].includes(await currentLink.getAttribute('href')),
+      'priority action targets one of the two accepted training orders');
+    await firstScreen(currentLink);
     const consult=tiles.getByRole('link',{name:'Консультация',exact:true});
     assert.equal(await consult.evaluate(e=>{
       const label=e.querySelector('.and19-service-label');
