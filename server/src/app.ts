@@ -857,11 +857,11 @@ export function createApp(d: Deps) {
   });
   const performerExtrasSchema = z.object({
     weekendPct: z.number().int().min(0).max(100).optional(), nightPct: z.number().int().min(0).max(100).optional(),
-    holidayPct: z.number().int().min(0).max(100).optional(), waitRate: z.number().int().min(0).max(1_000_000).optional(),
+    holidayPct: z.number().int().min(0).max(100).optional(), waitRate: z.number().int().min(0).max(1_000_000).nullable().optional(),
     prepay: z.enum(['never', 'low', 'always']).optional(), vacation: z.boolean().optional(),
     stock: z.array(z.string().max(40)).max(20).optional(),
     takes: z.array(z.enum(['tractor', 'semitrailer', 'coupling', 'truck12', 'bus', 'special'])).max(6).optional(),
-    towType: z.enum(['partial', 'break', 'crane']).optional(), maxMass: z.number().min(1).max(100).optional(), prepAck: z.boolean().optional(),
+    towType: z.enum(['partial', 'break', 'crane']).optional(), maxMass: z.number().min(1).max(100).nullable().optional(), prepAck: z.boolean().optional(),
     ring: z.boolean().optional(),
     // Баллы: гасить ли ими комиссию и сколько максимум с одной заявки (копейки, null — сколько можно)
     pointsAuto: z.boolean().optional(), pointsMax: money.nullable().optional(),

@@ -473,3 +473,11 @@ test('completed work payment course separates confirmation from payment and prev
     assert.equal(chooseScenarioOption(item,stage,1).recommended,false);
   }
 });
+
+
+test('optional performer settings reset course remains role-scoped',()=>{
+  const id='performer-reset-optional-settings';
+  for(const role of ['master','tow'] as const)assert.ok(allowedScenario(role,id));
+  assert.equal(allowedScenario('owner',id),null);
+  assert.equal(allowedScenario('driver',id),null);
+});
