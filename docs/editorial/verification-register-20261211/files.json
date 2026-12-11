@@ -1,0 +1,62 @@
+{
+  "1108": {
+    "head": "d228bf20d252a991179f3d6562d14aea37d018ca",
+    "path": "docs/research/thermo-king-na-alarms-20261211/index.json",
+    "blob": "b17793b1975ef4226b1b6d2b4a3db48a27716105",
+    "illustrations": [
+      "docs/research/thermo-king-na-alarms-20261211/map.svg"
+    ]
+  },
+  "1112": {
+    "head": "a1df1f40860748a5419e53be1e25dd1f093c3f3c",
+    "path": "docs/research/airtronic2-can-lin-20261211/index.json",
+    "blob": "9562164fae9d2d186ecb0e6daf09ad5541d9d0cb",
+    "illustrations": [
+      "docs/research/airtronic2-can-lin-20261211/map.svg"
+    ]
+  },
+  "1115": {
+    "head": "858dca404beac9952572fb1c22e90a6c7845e21c",
+    "path": "docs/editorial/freightliner-m2-epa2007-light/cards.json",
+    "blob": "63ccf33c4c6c34a1b7945cfed8f6a091124b587d",
+    "illustrations": [
+      "docs/editorial/freightliner-m2-epa2007-light/low.svg",
+      "docs/editorial/freightliner-m2-epa2007-light/pdm.svg"
+    ]
+  },
+  "1116": {
+    "head": "c9a8d1d1441763c5283d909368121c7127c4ac99",
+    "path": "docs/editorial/onguard-mm1306-2022/reference.tsv",
+    "blob": "cc2bbdac702c3a034a783b32d7e4c7055c163a14",
+    "illustrations": [
+      "docs/editorial/onguard-mm1306-2022/lookup.svg"
+    ]
+  },
+  "1119": {
+    "head": "c0e05ebbf4b02344d4a28c36155dd6f094c422aa",
+    "path": "docs/editorial/scania-gb-body-lighting/routes.json",
+    "blob": "e3db683a75b3ef101f18b847ea3bdbcbc196017f",
+    "illustrations": [
+      "docs/editorial/scania-gb-body-lighting/beacon.svg",
+      "docs/editorial/scania-gb-body-lighting/c450.svg",
+      "docs/editorial/scania-gb-body-lighting/c489.svg",
+      "docs/editorial/scania-gb-body-lighting/tail.svg"
+    ]
+  },
+  "1120": {
+    "head": "1d10a6b1db34d4b534eb5c2a0d5fed87e1c4077c",
+    "path": "docs/editorial/wabco-eap-mm1696/pairs.tsv",
+    "blob": "502bf874fc458683587f1fd979f15ec174ce22d8",
+    "illustrations": [
+      "docs/editorial/wabco-eap-mm1696/lookup.svg"
+    ]
+  },
+  "1124": {
+    "head": "90e6c6982be66d66870a6a1e858c97d53045a74e",
+    "path": "docs/editorial/wabco-mbsp-wheel-abs/index.tsv",
+    "blob": "fb05b2fcbe34b5ebe4da41655ced124361d063f2",
+    "illustrations": [
+      "docs/editorial/wabco-mbsp-wheel-abs/axles.svg"
+    ]
+  }
+}
