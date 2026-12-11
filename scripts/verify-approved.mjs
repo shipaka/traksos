@@ -512,9 +512,21 @@ expect(ownerPcHeader.includes("['Специалисты ЭБУ'") &&
   !/^\s*\[(?:[^\n]*?,)?\s*'ЭБУ',/m.test(ownerPcHeader) &&
   ownerPcHeader.includes('aria-label="Развернуть карту партнёров"') &&
   ownerPcHeader.includes('className="owner20-map-footer-open"') &&
-  ownerPcHeader.includes('<PartnerNetworkMap onClose={closeMap}/>') &&
+  ownerPcHeader.includes('useGuestPartnerMap()') &&
+  (ownerPcHeader.match(/onClick=\{event=>partnerMap\.show\(event\.currentTarget\)\}/g) ?? []).length === 2 &&
   ownerPcHeader.includes('owner20-map-demo-tag'),
   '617 preserves approved compact map and opens the real partner network without duplicate ECU');
+// Require the same real map for both guest layouts, above the replaceable
+// shell. The resize/browser suite separately exercises both entry points.
+const guestMapScope = await read('web/src/screens/guestPartnerMapScope20261211.tsx');
+expect(shell.includes("<GuestPartnerMapScope key={route.join('/')}>{guestShell}</GuestPartnerMapScope>") &&
+  landing.includes('useGuestPartnerMap()') &&
+  landing.includes('data-guest-partner-map-primary aria-haspopup="dialog"') &&
+  landing.includes('onClick={event=>partnerMap.show(event.currentTarget)}') &&
+  guestMapScope.includes("import {PartnerNetworkMap} from './PartnerNetworkMap20261123.tsx'") &&
+  guestMapScope.includes('{open&&<PartnerNetworkMap onClose={()=>setOpen(false)}/>}') &&
+  guestMapScope.includes('inert={open||undefined}'),
+  '617 and mobile guest home open one real partner map outside the responsive shell');
 expect(ownerPcHeader.includes("['TrakBot · ИИ','Наш технический помощник','trakbot']") &&
   ownerPcHeader.includes('requestTrakBotOpen(event.currentTarget)') &&
   ownerPcHeader.includes('className="owner20-quick-trakbot"') &&

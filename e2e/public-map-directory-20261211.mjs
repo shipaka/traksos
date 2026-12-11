@@ -121,6 +121,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   await p.waitForFunction(w=>matchMedia('(min-width: 900px)').matches===(w>=900),to);
   await action.press('Escape');await search.waitFor();assert.equal(await search.inputValue(),'Север');
   await search.press('Escape');
+  await p.waitForFunction(()=>document.activeElement?.classList.contains('tr-network-list-trigger'));
   await dialog.getByRole('button',{name:'Закрыть карту',exact:true}).press('Enter');
   await dialog.waitFor({state:'hidden'});await opener(to).waitFor();
   assert.equal(await opener(to).evaluate(focused),true,'closing focuses visible opener of current layout');

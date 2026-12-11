@@ -1,4 +1,4 @@
-import {createContext,useContext,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {PartnerNetworkMap} from './PartnerNetworkMap20261123.tsx';
 import {readPartnerMapReturn} from './partnerMapReturn20261210.ts';
 
@@ -14,6 +14,17 @@ export function GuestPartnerMapScope({children}:{children:ReactNode}){
   const background=useRef<HTMLDivElement>(null);
   const opener=useRef<HTMLButtonElement|null>(null);
   const restoreFocus=useRef(open);
+  // A quick Back can land on the same still-mounted guest scope before
+  // React commits the intervening auth route. Consume the history cue then too.
+  useEffect(()=>{
+    const resume=()=>{
+      if(!readPartnerMapReturn())return;
+      restoreFocus.current=true;
+      setOpen(true);
+    };
+    window.addEventListener('popstate',resume);
+    return ()=>window.removeEventListener('popstate',resume);
+  },[]);
   useLayoutEffect(()=>{
     if(open||!restoreFocus.current)return;
     restoreFocus.current=false;
