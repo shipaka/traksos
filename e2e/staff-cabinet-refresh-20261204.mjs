@@ -88,6 +88,31 @@ try{
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await input.waitFor();
  assert(await input.inputValue()==='79990000001','Fleet draft lost on routine refresh');
+ // Ordinary focus must recheck access, not discard an authorized owner draft.
+ await page.evaluate(()=>{window.__hold=true;window.dispatchEvent(new Event('focus'));});
+ await page.getByText('Проверяем назначения…').waitFor();
+ await page.waitForFunction(()=>window.__pending.length>0);
+ assert(!await input.isVisible(),'Owner draft exposed during focus access check');
+ await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
+ await input.waitFor();
+ assert(await input.inputValue()==='79990000001','Fleet draft lost on same-scope focus refresh');
+ // Live assignment changes must still hard-reset drafts, even at the same scope.
+ await page.evaluate(()=>{window.__hold=true;window.__event('fleet_staff');});
+ await page.getByText('Проверяем назначения…').waitFor();
+ await page.waitForFunction(()=>window.__pending.length>0);
+ assert(await input.count()===0,'Live assignment change kept the old draft mounted');
+ await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
+ await input.waitFor();
+ assert(await input.inputValue()==='','Live assignment change retained owner draft');
+ await input.fill('79990000001');
+ // Denied discovery during focus must remove the owner form and its draft.
+ await page.evaluate(()=>{window.__mode='revoked';window.dispatchEvent(new Event('focus'));});
+ await page.getByText(/Нет действующих назначений/).waitFor();
+ assert(await input.count()===0,'Focus refresh retained a revoked owner draft');
+ await page.evaluate(()=>{window.__mode='owner';window.__event('fleet_staff');});
+ await input.waitFor();
+ assert(await input.inputValue()==='','Old draft revived after fresh assignment');
+ await input.fill('79990000001');
  await verifyOfflineBoundary(page,input,'/api/fleet/staff','Проверяем назначения…');
  await page.evaluate(()=>{window.__mode='accountant';window.__event('fleet_staff');});
  await page.getByText('Счёт № PAGE-ONE').waitFor();
