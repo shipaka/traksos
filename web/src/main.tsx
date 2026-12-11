@@ -834,6 +834,9 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     (mode === 'insurer' && route[0] === 'insurance' && !route[1]) ||
     (mode === 'inspection' && route[0] === 'inspections' && !route[1])
   );
+  const stationHasInlineHelper=!!me&&me.roles.includes('service')&&mobileShell&&(
+    (mode==='service'&&route.length===0)||(route[0]==='base'&&!route[1])
+  );
   const menuGroups=groupCabinetMenu(accountLinks,helpLinks);
   const safeLogout = () => {
     if (me?.roles.some(r => r === 'master' || r === 'tow') &&
@@ -1045,7 +1048,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
       )}
       {/* 618.png has no overlapping floating robot. The same approved talking-truck
           TrakBot remains in Android Menu > TrakBot and on the desktop. */}
-      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && <TrakBotDock authenticated={!!me} />}
+      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} />}
       {me && <RoleTour page={route[0] ?? ''} />}
     </div>
   );

@@ -828,6 +828,14 @@ for (const oldPath of ['web/src/screens/servicePreview.tsx','web/src/demo/servic
   expect(!remains, 'retired STO preview source must be deleted: '+oldPath);
 }
 const pcSource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const stationSource=await read('web/src/screens/base.tsx');
+const stationDesktop=pcSource.match(/function ServiceDeskAccount\(\)\{[\s\S]*?^\}/m)?.[0]??'';
+const stationQueue=stationSource.match(/export function useStationQueue\(\)\{[\s\S]*?^\}/m)?.[0]??'';
+expect(stationDesktop.includes('const data=useStationQueue()') &&
+  stationQueue.includes("baseGet('/api/base')") &&
+  stationQueue.includes("event.type==='connection_restored'") &&
+  stationDesktop.includes('canRespond={data.canUseQueue}'),
+  'desktop STO queue reads real API via shared hook and guards decisions after reconnect');
 const pcCss=await read('web/src/approvedPcCabinets20261120.css');
 const courierPcCss=await read('web/src/screens/approvedPcCourier20261120.css');
 const pcGeoService=await read('server/src/services/stats.ts');
@@ -848,7 +856,6 @@ expect(courierPcCss.includes('@media(min-width:900px)') &&
 expect(pcSource.includes("get<any[]>('/api/orders')") &&
   pcSource.includes("get<any[]>('/api/orders?as=performer')") &&
   pcSource.includes("get<any[]>('/api/performer/auctions')") &&
-  pcSource.includes("get<any>('/api/base')") &&
   pcSource.includes("'/api/insurer/inspections'") &&
   pcSource.includes("'/api/insurer/requests'") &&
   pcSource.includes("get<any>('/api/admin/summary')") &&

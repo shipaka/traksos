@@ -19,7 +19,7 @@ import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
-import {BaseHome, RequestCard, StationAvailability} from './base.tsx';
+import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {native} from '../native.ts';
 import {OwnerPendingOrders} from './androidWorkspaces.tsx';
@@ -527,7 +527,8 @@ function ServiceDesk(){
   return <ServiceDeskAccount key={me?.id??'guest'}/>;
 }
 function ServiceDeskAccount(){
-  const data=useLoad(()=>get<any>('/api/base'),[],e=>e.type==='booking');
+  const data=useStationQueue();
+  const queueBlocked=data.loading||!!data.error;
   const [mode,setMode]=useState<'req'|'repair'|'ready'|'done'>('repair');
   const [chosen,setChosen]=useState('');
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
@@ -543,6 +544,7 @@ function ServiceDeskAccount(){
       badge={b.statusName} active={selected?.id===b.id} onClick={()=>setChosen(String(b.id))} v={b.vehicle}/>;
   return <main className="approved-pc approved-pc-service">
     <Heading title="СТО / рембаза" roleArt="service" roleIcon="service" description={data.data?.center?.name||'Входящие обращения, ремонт, ожидание и выдача транспорта'}/>
+    {g&&<StationQueueFreshness loading={data.loading} error={data.error} checkedAt={data.checkedAt} reload={data.reload}/>}
     {g&&buckets.req.length>0&&mode!=='req'&&<button type="button" className="approved-pc-primary desk-priority-action"
       onClick={()=>{setMode('req');setChosen('')}}>Требуют ответа · {buckets.req.length} →</button>}
     <Tabs active={mode} onChange={(id)=>{setMode(id as typeof mode);setChosen('')}} items={[
@@ -564,7 +566,7 @@ function ServiceDeskAccount(){
       center={selected?(mode==='req'
        ?<section className="approved-pc-case approved-pc-service-case"><header><div><small>ВХОДЯЩЕЕ ОБРАЩЕНИЕ</small><h2>Новая заявка · {vehicleLabel(selected.vehicle)}</h2></div>
           <span className="approved-pc-stage">{text(selected.statusName,'Ожидает ответа')}</span></header>
-          <RequestCard key={selected.id} b={selected} onDone={data.reload}/></section>
+          <RequestCard key={selected.id} b={selected} onDone={data.reload} blocked={queueBlocked} canRespond={data.canUseQueue}/></section>
        :<SelectedServiceCase key={selected.id} booking={selected}/>):<Pane title="Рабочий стол рембазы"><Empty>Выберите машину слева или откройте новые обращения.</Empty>
         <a href="#/base/inbox" className="approved-pc-primary">Входящие заявки</a></Pane>}
       right={<><Calendar kind="service" items={[...expected,...buckets.repair]}/><Pane title="Управление"><StationAvailability/>

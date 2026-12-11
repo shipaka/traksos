@@ -5,6 +5,7 @@ on:
       - 'e2e/staff-workspace-ux-20261208.mjs'
       - 'e2e/workdesk-priorities-20261208.mjs'
       - 'e2e/sto-catalog-booking-profile-20261208.mjs'
+      - 'e2e/sto-reconnect-helper-20261211.mjs'
       - 'e2e/client-history-navigation-20261208.mjs'
       - 'e2e/owner-garage-mini-edo-20261211.mjs'
       - 'web/src/screens/*StaffPilot.tsx'
@@ -86,4 +87,5 @@ jobs:
           node --import tsx e2e/client-history-navigation-20261208.mjs
           node --import tsx e2e/workdesk-priorities-20261208.mjs
           node --import tsx e2e/sto-catalog-booking-profile-20261208.mjs
+          node --import tsx e2e/sto-reconnect-helper-20261211.mjs
           node --import tsx e2e/owner-garage-mini-edo-20261211.mjs
