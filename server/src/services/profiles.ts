@@ -140,7 +140,7 @@ export class ProfilesService {
       );
       if (extras !== undefined) {
         await q.query(
-          'update performer_profiles set extras = extras || $2::jsonb, updated_at=now() where user_id=$1',
+          `update performer_profiles set extras = (extras || $2::jsonb) - array(select key from jsonb_each($2::jsonb) where key in ('waitRate','maxMass') and value='null'::jsonb), updated_at=now() where user_id=$1`,
           [user.id, JSON.stringify(extras)],
         );
       }
@@ -197,7 +197,7 @@ export class ProfilesService {
     const p = await this.performer(userId);
     if (!p) throw notFound('Сначала заполните профиль исполнителя');
     if (p.kind === 'tow' && e.prepAck === false) throw bad('need_ack', 'Отметьте, что отвечаете за время на сборы');
-    await this.db.query(`update performer_profiles set extras = extras || $2::jsonb, updated_at=now() where user_id=$1`, [userId, JSON.stringify(e)]);
+    await this.db.query(`update performer_profiles set extras = (extras || $2::jsonb) - array(select key from jsonb_each($2::jsonb) where key in ('waitRate','maxMass') and value='null'::jsonb), updated_at=now() where user_id=$1`, [userId, JSON.stringify(e)]);
     return this.performer(userId);
   }
 
