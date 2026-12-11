@@ -66,7 +66,7 @@ const check=(condition,message)=>{if(!condition)throw Error(message);};
 const bot=(id,body)=>({id,role:'bot',body,created_at:'2026-11-24T00:00:00Z'});
 const human=(id,body)=>({id,role:'user',body,created_at:'2026-11-24T00:00:00Z'});
 const response=(messages,aiAvailable=false)=>({messages,freePilot:true,aiAvailable,aiTransport:'api'});
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']} : {});
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},locale:'ru-RU'});
   const errors=[];
@@ -81,7 +81,7 @@ try {
   const finish=(method,path,index,what,data)=>page.evaluate(({method,path,index,what,data})=>{
     const q=window.__botMock.pending.filter(x=>x.method===method&&x.path===path)[index];
     if(!q)throw Error('Missing '+method+' '+path+' #'+index);
-    q[what](what==='reject'?Error(data):data);
+    q[what](what==='reject' ? (typeof data==='string' ? Error(data) : Object.assign(Error(data.message),data)) : data);
   },{method,path,index,what,data});
   // Let resolved deferred promises and React rendering settle before negative assertions.
   const settleRender=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -248,6 +248,109 @@ try {
   check(parts.join('|')==='TIMELINE-FIRST|TIMELINE-SECOND|TIMELINE-LATEST','Expected older messages before the retained latest page');
   check(await page.getByRole('button',{name:'Показать более ранние сообщения'}).count()===0,'End of history still offered another page');
   check(await count('POST',A)===2,'Earlier history view sent a message');
+  for (const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
+    await page.setViewportSize({width,height});
+    const startGet=await count('GET',H), startPost=await count('POST',A), startDelete=await count('DELETE',H);
+    await page.evaluate(w=>window.__setBotMe({id:'recover-'+w,roles:['client']}),width);
+    await wait('GET',H,startGet+1);
+    const previous=bot('old-'+width,'RETAINED-TIMELINE-'+width);
+    await finish('GET',H,startGet,'resolve',response([previous]));
+    await page.getByText(previous.body).waitFor();
+    const year=page.getByRole('textbox',{name:'Год выпуска'});
+    const submit=page.getByRole('button',{name:'Отправить'});
+    const verify=page.getByRole('button',{name:'Проверить историю',exact:true});
+    await messages.fill('AB-123');
+    for (const invalid of ['202','0000','1979','2101']) {
+      await year.fill(invalid);
+      await submit.press('Enter');
+      await page.getByText('Укажите год от 1980 до 2100 или оставьте поле пустым.').waitFor();
+      check(await year.evaluate(el=>el===document.activeElement),'Invalid year did not focus the field: '+width);
+      check(await year.getAttribute('aria-invalid')==='true','Invalid year not marked: '+width);
+      check(await count('POST',A)===startPost,'Invalid year was sent or silently omitted: '+width);
+      check(await messages.inputValue()==='AB-123','Invalid year removed draft: '+width);
+    }
+    await year.fill('1980');
+    await submit.press('Enter');
+    await wait('POST',A,startPost+1);
+    const acceptedYear=await page.evaluate(({A,startPost})=>window.__botMock.calls.filter(x=>x.method==='POST'&&x.path===A)[startPost].body.vehicle.year,{A,startPost});
+    check(acceptedYear===1980,'Valid year not sent: '+width);
+    await finish('POST',A,startPost,'reject',{status:400,code:'validation',message:'Контрольный отказ формы'});
+    await page.getByText('Контрольный отказ формы').waitFor();
+    check(await count('GET',H)===startGet+1 && await verify.count()===0,'Known refusal did not act as pre-write: '+width);
+    check(await messages.inputValue()==='AB-123','Server refusal removed draft: '+width);
+    await year.fill('');
+    await submit.press('Enter');
+    await wait('POST',A,startPost+2);
+    const omittedYear=await page.evaluate(({A,startPost})=>Object.hasOwn(window.__botMock.calls.filter(x=>x.method==='POST'&&x.path===A)[startPost+1].body.vehicle,'year'),{A,startPost});
+    check(!omittedYear,'Optional blank year was sent: '+width);
+    await finish('POST',A,startPost+1,'reject',{status:503,code:'error',message:'Ответ потерян'});
+    await wait('GET',H,startGet+2);
+    await finish('GET',H,startGet+1,'reject','offline');
+    await verify.waitFor();
+    check(await submit.isDisabled()&&await clearButton.isDisabled(),'Ambiguous POST left a write enabled: '+width);
+    check(await messages.inputValue()==='AB-123','Ambiguous POST removed draft: '+width);
+    await verify.press('Enter');
+    await wait('GET',H,startGet+3);
+    await finish('GET',H,startGet+2,'resolve',response([
+      previous,human('found-'+width,'AB-123'),bot('reply-'+width,'RECOVERED-ANSWER-'+width),
+    ]));
+    const matched=page.getByText('В истории появился такой же вопрос и ответ.',{exact:false});
+    await matched.waitFor();
+    check(await matched.evaluate(el=>el===document.activeElement),'POST recovery lost keyboard focus: '+width);
+    check(await messages.inputValue()==='' && await count('POST',A)===startPost+2,'POST recovery resent or retained matching draft: '+width);
+    await messages.fill('Ещё не отправлено');
+    await clearButton.press('Enter');
+    await wait('DELETE',H,startDelete+1);
+    if (width===568) await finish('DELETE',H,startDelete,'resolve',null);
+    else await finish('DELETE',H,startDelete,'reject',{status:503,code:'error',message:'Ответ потерян'});
+    await verify.press('Enter');
+    await wait('GET',H,startGet+4);
+    await finish('GET',H,startGet+3,'resolve',{messages:null});
+    await page.getByText('Не удалось проверить историю.',{exact:false}).waitFor();
+    check(await submit.isDisabled()&&await clearButton.isDisabled(),'Malformed read unlocked writes: '+width);
+    check(await page.getByText('RECOVERED-ANSWER-'+width).count()===1,'Malformed read erased the timeline: '+width);
+    await verify.press('Enter');
+    await wait('GET',H,startGet+5);
+    await finish('GET',H,startGet+4,'resolve',response(width===320?[previous]:[]));
+    const deletion=page.getByText(width===320?'История обновлена: в ней есть сообщения.':'История обновлена: сообщений нет.',{exact:width!==320});
+    await deletion.waitFor();
+    check(await deletion.evaluate(el=>el===document.activeElement),'DELETE recovery lost keyboard focus: '+width);
+    check(await count('DELETE',H)===startDelete+1,'Readback silently repeated deletion: '+width);
+    check(await messages.inputValue()==='Ещё не отправлено','DELETE recovery erased unsent text: '+width);
+    console.log('PASS: TrakBot year + explicit refusal + POST/DELETE readback '+width+'×'+height);
+  }
+  await page.setViewportSize({width:320,height:568});
+  const compactGet=await count('GET',H), compactPost=await count('POST',A);
+  await page.evaluate(()=>{window.__setBotMe({id:'recovery-compact',roles:['client']});window.__setBotScreen('compact');});
+  await wait('GET',H,compactGet+1);
+  await finish('GET',H,compactGet,'resolve',response([]));
+  const vehicleDetails=page.locator('.trakbot-vehicle');
+  const year=page.getByRole('textbox',{name:'Год выпуска'});
+  const submit=page.getByRole('button',{name:'Отправить'});
+  await vehicleDetails.locator('summary').click();
+  await year.fill('202');
+  await vehicleDetails.locator('summary').click();
+  await messages.fill('Новый вопрос');
+  await submit.press('Enter');
+  await page.getByText('Укажите год от 1980 до 2100 или оставьте поле пустым.').waitFor();
+  check(await vehicleDetails.evaluate(el=>el.open)&&await year.evaluate(el=>el===document.activeElement),'Collapsed vehicle options did not open and focus');
+  await year.fill('2100');
+  await submit.press('Enter');
+  await wait('POST',A,compactPost+1);
+  await finish('POST',A,compactPost,'reject','offline');
+  await wait('GET',H,compactGet+2);
+  await finish('GET',H,compactGet+1,'resolve',response([]));
+  await page.getByRole('button',{name:'Проверить историю',exact:true}).press('Enter');
+  await wait('GET',H,compactGet+3);
+  await year.focus();
+  await finish('GET',H,compactGet+2,'resolve',response([]));
+  await page.getByText('Такой вопрос с ответом не найден.',{exact:false}).waitFor();
+  check(await year.evaluate(el=>el===document.activeElement),'Readback stole focus after focus moved');
+  check(await messages.inputValue()==='Новый вопрос','Non-matching readback lost the draft');
+  await page.evaluate(()=>window.confirm=()=>false);
+  await submit.press('Enter');
+  check(await count('POST',A)===compactPost+1,'Canceled manual retry sent the draft');
+  console.log('PASS: TrakBot compact disclosure, no focus theft and canceled retry');
   check(errors.length===0,'React runtime exceptions: '+errors.join('; '));
   console.log('PASS: TrakBot chat history, AI consent, pending POST/DELETE, retry and technical codes are isolated');
 } finally { await browser.close(); }
