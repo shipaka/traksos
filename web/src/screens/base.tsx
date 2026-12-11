@@ -207,6 +207,10 @@ function StationAvailabilitySession({token}:{token:string|null}){
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState(false);
   const pending=useRef(false),mounted=useRef(true);
+  const statusButton=useRef<HTMLButtonElement>(null);
+  const focusAfterChoice=useRef(false);
+  const requestedStatus=useRef<boolean|null>(null);
+  const [notice,setNotice]=useState('');
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const current=()=>mounted.current&&getToken()===token;
   useEffect(()=>{
@@ -217,9 +221,25 @@ function StationAvailabilitySession({token}:{token:string|null}){
     return()=>{window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',visible);};
   },[state.reload,token]);
   const confirmed=!state.loading&&!state.error&&typeof state.data?.paused==='boolean';
+  useLayoutEffect(()=>{
+    if(!focusAfterChoice.current||state.loading||saving)return;
+    if(!confirmed)return;
+    focusAfterChoice.current=false;
+    const expected=requestedStatus.current;
+    requestedStatus.current=null;
+    if(expected!==null){
+      const actual=state.data!.paused;
+      setNotice(actual===expected?(actual?'Приём приостановлен. Статус подтверждён сервером.':'Приём разрешён. Статус подтверждён сервером.')
+        :'Запрошенный статус не подтверждён. Показано текущее состояние.');
+    }
+    statusButton.current?.focus({preventScroll:true});
+  },[confirmed,state.loading,state.data,saving]);
   async function choose(paused:boolean){
     if(!confirmed||pending.current||!current())return;
-    if(state.data!.paused===paused){setOpen(false);return;}
+    focusAfterChoice.current=true;
+    requestedStatus.current=paused;
+    setNotice('');
+    if(state.data!.paused===paused){setOpen(false);statusButton.current?.focus({preventScroll:true});focusAfterChoice.current=false;requestedStatus.current=null;return;}
     pending.current=true;setSaving(true);setError(false);
     let failed=false;
     try{await basePut('/api/base/availability',{paused});}
@@ -233,8 +253,8 @@ function StationAvailabilitySession({token}:{token:string|null}){
     }
   }
   return <div className="stack" aria-label="Доступность СТО для новых записей">
-    <button className="opt" type="button" disabled={!confirmed||saving} aria-expanded={open&&confirmed}
-      onClick={()=>{setOpen(v=>!v);setError(false);}}>
+    <button ref={statusButton} className="opt" type="button" disabled={!confirmed||saving} aria-expanded={open&&confirmed}
+      onClick={()=>{setOpen(v=>!v);setError(false);setNotice('');}}>
       <span className={'dot '+(confirmed&&!state.data!.paused&&state.data!.verification==='approved'?'on':'')} aria-hidden="true"/>
       Статус · {confirmed?(state.data!.paused?'Приём приостановлен':'Приём разрешён'):'Уточняется'} ⌄
     </button>
@@ -242,6 +262,7 @@ function StationAvailabilitySession({token}:{token:string|null}){
     {confirmed&&<small>Часы работы: {state.data!.hours}. Запись зависит также от графика.</small>}
     {state.error&&<div role="alert">Не удалось проверить статус. <button type="button" onClick={()=>void state.reload()}>Повторить</button></div>}
     {saving&&<small role="status">Проверяем сохранённый статус…</small>}
+    {confirmed&&!saving&&notice&&<small role="status">{notice}</small>}
     {error&&<small role="alert">Не удалось подтвердить изменение. Проверьте статус и повторите при необходимости.</small>}
     {open&&confirmed&&<div className="stack">
       <button className="opt" type="button" disabled={saving} aria-pressed={!state.data!.paused} onClick={()=>void choose(false)}>Разрешить новые записи</button>
@@ -489,7 +510,7 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
   };
   return (
     <div className="card hi">
-      <div className="between"><b>{b.status==='clarify'&&!b.clientAnswer?'Ждём ответ клиента':b.status==='clarify'?'Ответ клиента получен':'Новый запрос'} · поступил {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.status==='clarify'&&!b.clientAnswer?'Ожидание':b.statusName}</span></div>
+      <div className="between"><b>{b.status==='clarify'&&!b.clientAnswer?'Ждём ответ клиента':b.status==='clarify'?'Ответ клиента получен':'Новый запрос'}{b.number!=null?` · №${b.number}`:''} · поступил {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.status==='clarify'&&!b.clientAnswer?'Ожидание':b.statusName}</span></div>
       <dl className="kv">
         {b.trailer&&<><dt>Прицеп</dt><dd>{carName(b.trailer)} · {b.trailer.plate||'без номера'}</dd></>}
         <dt>Машина</dt><dd>{carName(b.vehicle)}{b.vehicle?.plate ? ` · ${b.vehicle.plate}` : ''}{b.vehicle?.trailerPlate ? ` · прицеп ${b.vehicle.trailerPlate}` : ''}</dd>
