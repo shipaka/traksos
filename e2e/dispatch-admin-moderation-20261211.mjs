@@ -48,8 +48,12 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]])await
    const panel=p.locator('.dispatcher-desk');
    const search=panel.getByRole('searchbox'),rows=panel.getByRole('link',{name:/Открыть заявку №630/});
    await rows.first().waitFor();assert.match(await rows.first().getAttribute('aria-label'),/6301$/);
-   const size=await search.evaluate(e=>[e.getBoundingClientRect().width,e.closest('.dispatcher-tools').getBoundingClientRect().width]);
-   if(!before&&width<900)assert.ok(size[0]>=size[1]-2,size.join('/'));
+   const size=await search.evaluate(e=>[e.getBoundingClientRect().width,e.closest('.dispatcher-tools').getBoundingClientRect().width,
+     (e.closest('.dispatcher-search-controls')??e).getBoundingClientRect().width]);
+   if(!before&&width<900){
+    assert.ok(size[2]>=size[1]-2,size.join('/'));
+    assert.ok(size[0]>=size[2]/2,'search input must remain the wider control');
+   }
    if(before&&[390,568].includes(width))assert.ok(size[0]<size[1]/3,size.join('/'));
    await search.fill('несуществующая улица');
    await panel.getByText('По выбранному фильтру заявок нет.',{exact:true}).waitFor();
