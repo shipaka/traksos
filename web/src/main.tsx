@@ -1,3 +1,5 @@
+import { publicOperatorContacts } from './publicOperatorContacts.ts';
+import './publicOperatorContacts.css';
 import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
 import './styles.css';
 import './partnerQueue20261211.css';
@@ -1122,7 +1124,8 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
     return ()=>document.documentElement.classList.remove('traksos-cookie-notice-open');
   },[cookieOk]);
   const req = l ? [l.entity, l.inn && `ИНН ${l.inn}`, l.ogrn && `ОГРН ${l.ogrn}`].filter(Boolean).join(' · ') : '';
-  const contacts = l ? [l.phone, l.email].filter(Boolean).join(' · ') : '';
+  const {dial,mail}=publicOperatorContacts(l);
+  const contacts=[dial,mail].filter((contact)=>contact!==null);
   // Older installations still serve the regional PILOT tagline from /api/legal.
   // Correct only that exact retired default for national platform positioning;
   // retain every custom tagline configured by the administrator.
@@ -1142,7 +1145,8 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
       <span className="note">{tagline}</span>
       {req && <span className="note">{req}</span>}
       {l?.address && <span className="note">{l.address}</span>}
-      {contacts && <span className="note">Поддержка: {contacts}</span>}
+      {contacts.length>0 && <span className="note site-footer-contacts">Поддержка: {contacts.map((contact,index)=>
+        <span key={contact.href}>{index>0?' · ':''}<a href={contact.href}>{contact.label}</a></span>)}</span>}
       <span className="row note" style={{ gap: 12 }}>
         <a href="#/company">Компания</a><a href="#/offers">Оферты</a><a href="#/offer/privacy">Персональные данные</a><a href="#/rules">Правила площадки</a>
       </span>
