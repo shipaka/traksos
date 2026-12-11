@@ -13,9 +13,15 @@ await fs.mkdir(shots,{recursive:true});
 const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:undefined);
 const observedAt=Date.UTC(2026,11,1);
 const cursor={beforeAt:new Date(observedAt).toISOString(),beforeId:'11111111-1234-4111-8111-111111111111'};
-const payload=(blockLabel)=>({observedAt,blockLabel,details:[]});
-const privateReport=(id,block)=>({id,observed_at:cursor.beforeAt,received_at:cursor.beforeAt,payload:payload(block)});
-const sharedReport=(id,block)=>({id,order_id:id,shared_at:cursor.beforeAt,summary:payload(block)});
+const payload=(blockLabel)=>({
+ observedAt,blockLabel,details:[],maker:'Scania',model:'R450',vehicle:'TRUCK',format:'J1939_DM1',
+ origin:'TRAKSOS',route:'TRUCK_PORT',outcome:'DECODED',kind:'OFFLINE_IMPORT',apkVersion:2,
+});
+const longBlock='BCIR450'.repeat(12),longPart='1918498A'.repeat(12);
+const subject=(id,block)=>id.endsWith('-1')&&process.env.QA_MINI_PAGINATION_BASELINE!=='true'
+ ? {...payload(longBlock),part:longPart} : payload(block);
+const privateReport=(id,block)=>({id,observed_at:cursor.beforeAt,received_at:cursor.beforeAt,payload:subject(id,block)});
+const sharedReport=(id,block)=>({id,order_id:id,shared_at:cursor.beforeAt,summary:subject(id,block)});
 const widths=[[320,568],[390,844],[568,320],[1440,900]];
 const baseline=process.env.QA_MINI_PAGINATION_BASELINE==='true';
 try {
@@ -74,6 +80,19 @@ await Promise.all(widths.map(async([width,height])=>{
     const sharedMore=received.getByRole('button',{name:'Ещё сводки мастеров',exact:true});
     await ownMore.waitFor();await sharedMore.waitFor();
     assert.equal(await legacy.count(),0);
+    // Keep both cards expanded: the previous overflow also intercepted taps
+    // on the next section, even though its own pagination was healthy.
+    for(const region of [own,received]){
+      const summary=region.locator('summary').first();
+      await summary.press('Enter');
+      const ID=region.getByText(longPart,{exact:false}).first();
+      await ID.waitFor();
+      assert.match(await summary.innerText(),new RegExp(longBlock));
+      for(const item of [summary,ID]){
+        assert.ok(await item.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'long identifier must wrap inside the card');
+      }
+    }
+    assert.ok(await p.evaluate(w=>document.documentElement.scrollWidth<=w+1,width),'expanded reports must not widen the page');
     for(const b of [ownMore,sharedMore]){
       await b.evaluate(el=>el.scrollIntoView({block:'center'}));
       assert.ok(await b.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));

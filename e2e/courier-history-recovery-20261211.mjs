@@ -1,0 +1,62 @@
+// Local read-only history recovery, no live deliveries or status changes.
+import assert from 'node:assert/strict';
+import {chromium,devices} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+import {issueSandboxTicket} from '../server/src/services/sandboxTickets.ts';
+const base=process.env.SANDBOX_BROWSER_BASE_URL??process.env.BASE_URL;
+assert.match(base??'',/^http:\/\/127\.0\.0\.1:\d+$/);
+assert.equal((await fetch(base+'/api/health').then(r=>r.json())).sandbox,true);
+const auth=await fetch(base+'/api/sandbox/exchange',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ticket:issueSandboxTicket('courier',process.env.SANDBOX_SHARED_SECRET)})});
+assert.equal(auth.status,200);const {token}=await auth.json();
+const headers={authorization:'Bearer '+token,'content-type':'application/json'};
+const offer=await fetch(base+'/api/offers/current/privacy',{headers}).then(r=>r.json());
+if(offer?.id)assert.ok((await fetch(base+'/api/offers/'+offer.id+'/accept',{method:'POST',headers,body:'{}'})).ok);
+const out=process.env.QA_CAPTURE_DIR;if(out)await mkdir(out,{recursive:true});
+const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
+const id='b2000000-0000-4000-8000-000000000001';
+try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async ([width,height])=>{
+ const c=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ try{
+  const reads=[],writes=[],errors=[];
+  let fail=true,shrink=false;
+  await c.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.cookie','1')},token);
+  await c.route('**/*',r=>{
+   const req=r.request(),u=new URL(req.url());
+   if(u.origin!==base)return r.abort();
+   if(req.method()!=='GET'){if(u.pathname!=='/api/auth/realtime-ticket')writes.push(req.method()+u.pathname);return r.abort();}
+   if(u.pathname!='/api/courier/jobs/page')return r.continue();
+   const page=Number(u.searchParams.get('page')),view=u.searchParams.get('view'),q=u.searchParams.get('q');
+   reads.push({page,view,q});
+   if(view==='history'&&page===2&&fail)return r.fulfill({status:503,json:{message:'Учебный сбой страницы'}});
+   const total=shrink?1:91;
+   return r.fulfill({json:{view,page,pageSize:30,total,totalUnits:total,items:page===1||!shrink?[{id,shopOrderId:id,orderNumber:8201,status:'received',items:[{name:'Учебная посылка',qty:1}],deliveryAddress:'Учебная улица, 1'}]:[]}});
+  });
+  const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));
+  const frame=async n=>{if(out)await p.screenshot({path:out+'/'+width+'-'+n+'.png'});};
+  const focused=l=>l.evaluate(e=>e===document.activeElement);
+  await p.goto(base+'/#/courier/jobs');
+  const m=p.locator('main'),nav=m.getByRole('navigation',{name:'Страницы доставок'});
+  const search=m.getByRole('searchbox',{name:'Номер заказа'});
+  await search.fill('82');
+  await m.getByRole('button',{name:'История',exact:true}).click();
+  const first=m.getByText(/страница 1 из 4/i),next=nav.getByRole('button',{name:'Следующая страница'}),previous=nav.getByRole('button',{name:'Предыдущая страница'});
+  const retry=m.getByRole('button',{name:'Повторить',exact:true});
+  await first.waitFor();await next.press('Enter');await retry.waitFor();
+  assert.ok(await focused(retry)&&await previous.isEnabled()&&!await next.isEnabled());
+  await frame('failed');
+  await previous.press('Enter');await first.waitFor();assert.ok(await focused(first));
+  await next.press('Enter');await retry.waitFor();
+  fail=false;shrink=true;await retry.press('Enter');
+  const gone=m.getByText(/Страница 2 больше недоступна. Последняя доступная: 1\./);
+  await gone.waitFor();assert.ok(await focused(gone));
+  assert.equal(await m.getByText(/страница 2 из 1/i).count(),0);
+  await frame('range');
+  await nav.getByRole('button',{name:'К последней доступной странице'}).press('Enter');
+  const recovered=m.getByText(/страница 1 из 1/i);await recovered.waitFor();
+  assert.ok(await focused(recovered)&&!await next.isEnabled());assert.equal(await search.inputValue(),'82');
+  assert.equal(await m.getByRole('link',{name:'Открыть доставку'}).count(),1);
+  assert.deepEqual(reads.filter(r=>r.view==='history').map(r=>[r.page,r.q]),[[1,'82'],[2,'82'],[1,'82'],[2,'82'],[2,'82'],[1,'82']]);
+  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+  console.log('PASS courier history failure/last page',width,height);
+ }finally{await c.close();}
+}));}finally{await b.close();}

@@ -5,7 +5,7 @@ import {addressMapLinks} from './destinationPoint.ts';
 /* Real courier role: approved 20 Nov twin Android screens. Never fake stops,
  * codes, locations, contact numbers, payments or customer receipt.
  */
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent,type RefObject} from 'react';
 import {get,put,post,onEvent} from '../api.ts';
 import {useCourierQueueRead,type CourierQueueView} from './courierQueueRead.ts';
 import {useAction,useLoad,useMe} from '../ui.tsx';
@@ -107,12 +107,15 @@ function CourierJobLink({job,focus=false}:{job:CourierJob;focus?:boolean}){
   </article>;
 }
 type QueueView=CourierQueueView;
+type CourierQueueFocus={key:string;origin:HTMLElement};
+const courierQueueKey=(view:QueueView,page:number,number:string)=>JSON.stringify([view,page,number]);
 function CourierQueue(){
   const [view,setView]=useState<QueueView>('active');
   const [page,setPage]=useState(1);
   const [draft,setDraft]=useState('');
   const [number,setNumber]=useState('');
   const input=useRef<HTMLInputElement>(null);
+  const queueFocus=useRef<CourierQueueFocus|null>(null);
   const select=(next:QueueView)=>{setView(next);setNumber(draft);setPage(1);};
   return <main className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
     <div className="courier-role"><b>Курьер TrakSOS</b><CourierStatusSwitch/></div>
@@ -128,26 +131,45 @@ function CourierQueue(){
         {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{input.current?.focus();setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
     </form>
     {draft!==number&&<p className="note" role="status">Поиск изменён; сейчас показан {number?'номер '+number:'весь список'}. Нажмите «Найти» или выберите раздел.</p>}
-    <CourierQueuePage key={view+':'+page+':'+number} view={view} page={page} number={number} move={setPage}/>
+    <CourierQueuePage key={courierQueueKey(view,page,number)} view={view} page={page} number={number} move={setPage} focus={queueFocus}/>
   </main>;
 }
-function CourierQueuePage({view,page,number,move}:{view:QueueView;page:number;number:string;move:(page:number)=>void}){
+function CourierQueuePage({view,page,number,move,focus}:{view:QueueView;page:number;number:string;move:(page:number)=>void;focus:RefObject<CourierQueueFocus|null>}){
   const current=useCourierQueueRead<CourierJob>(view,page,number);
-  if(current.error)return <section className="courier-trip" role="alert">
-    Не удалось загрузить доставки
-    <button className="courier-primary" type="button" onClick={current.reload}>Повторить</button>
-  </section>;
-  if(!current.data)return <section className="courier-trip" role="status">Загружаем доставки…</section>;
-  const {total,items,pageSize}=current.data;
-  const pages=Math.max(1,Math.ceil(total/pageSize));
+  const status=useRef<HTMLParagraphElement>(null),retry=useRef<HTMLButtonElement>(null);
+  const key=courierQueueKey(view,page,number);
+  const keyboardTarget=(e:MouseEvent<HTMLButtonElement>,targetPage:number)=>{
+    focus.current=e.detail===0?{key:courierQueueKey(view,targetPage,number),origin:e.currentTarget}:null;
+  };
+  const go=(e:MouseEvent<HTMLButtonElement>,target:number)=>{keyboardTarget(e,target);move(target);};
+  useLayoutEffect(()=>{
+    const f=focus.current;
+    if(!f||f.key!==key||(!current.data&&!current.error))return;
+    focus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==f.origin)return;
+    const target=current.error?retry.current:status.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[key,current.data,current.error,focus]);
+  const data=current.data;
+  const pages=data?Math.max(1,Math.ceil(data.total/data.pageSize)):null;
+  const outOfRange=pages!==null&&page>pages;
   return <>
-    <p className="note" role="status">Найдено: {total} · страница {page} из {pages}</p>
-    {items.length?items.map(j=><CourierJobLink job={j} key={j.id}/>):
-      <section className="courier-trip">{page>pages?'Страница больше недоступна. Вернитесь к началу списка.':'В этом разделе доставок не найдено.'}</section>}
-    <div className="row">
-      <button type="button" className="btn ghost small" disabled={page===1} onClick={()=>move(Math.min(pages,page-1))}>Предыдущая страница</button>
-      <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>move(page+1)}>Следующая страница</button>
-    </div>
+    {current.error?<section className="courier-trip" role="alert">
+      Не удалось загрузить доставки
+      <button ref={retry} className="courier-primary" type="button" onClick={e=>{keyboardTarget(e,page);current.reload();}}>Повторить</button>
+    </section>:!data?<section className="courier-trip" role="status">Загружаем доставки…</section>:<>
+      <p ref={status} className="note" role="status" tabIndex={-1}>
+        {outOfRange?`Найдено: ${data.total} · Страница ${page} больше недоступна. Последняя доступная: ${pages}.`:`Найдено: ${data.total} · страница ${page} из ${pages}`}
+      </p>
+      {!outOfRange&&(data.items.length?data.items.map(j=><CourierJobLink job={j} key={j.id}/>):
+        <section className="courier-trip">В этом разделе доставок не найдено.</section>)}
+    </>}
+    {(page>1||data)&&<nav className="row" aria-label="Страницы доставок">
+      <button type="button" className="btn ghost small" disabled={page===1}
+        onClick={e=>go(e,outOfRange?pages!:page-1)}>{outOfRange?'К последней доступной странице':'Предыдущая страница'}</button>
+      <button type="button" className="btn ghost small" disabled={pages===null||page>=pages} onClick={e=>go(e,page+1)}>Следующая страница</button>
+    </nav>}
   </>;
 }
 export function CourierDesk({section='home'}:{section?:'home'|'jobs'|'chat'}={}){
