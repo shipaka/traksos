@@ -1667,6 +1667,7 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
   const {me}=useMe();
   const [open, setOpen] = useState(initialOpen);
   const [page,setPage]=useState(1);
+  const [diagnosticsOpen,setDiagnosticsOpen]=useState(false);
   useEffect(()=>{
     if(!initialOpen)return;
     setOpen(true);
@@ -1683,22 +1684,20 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
       Повторить загрузку истории
     </button>{paging}
   </div>:page>1?<div>Загрузка…{paging}</div>:null;
-  const diagnosticRows:DiagnosticTimelineItem[]=page===1?(d.diagnostics??[]):[];
-  const timeline=[...d.items.map((o:any)=>({type:'repair' as const,at:o.created_at,id:o.id,o})),...diagnosticRows.map(item=>({type:'diagnostic' as const,at:item.at,id:item.kind+':'+item.id,item}))].sort((a,b)=>+new Date(b.at)-+new Date(a.at)||a.id.localeCompare(b.id));
-  if (!timeline.length) return <div><span className="note">На этой странице нет записей.</span>{paging}</div>;
-  const last = fmtTime(timeline[0].at);
+  const diagnosticRows:DiagnosticTimelineItem[]=d.diagnostics??[];
+  const miniHref='#/mini-diagnostic/'+encodeURIComponent(id);
+  const repairs=[...d.items].sort((a,b)=>+new Date(b.created_at)-+new Date(a.created_at)||a.id.localeCompare(b.id));
+  const last=repairs.length?fmtTime(repairs[0].created_at):null;
   return (
     <div className="stack" style={{ gap: 8 }}>
       <button type="button" className="linkrow" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span><b>История · {d.summary.isPage?'на странице ':''}обращений {d.summary.total} · диагностик {diagnosticRows.length}</b>
-          <small>последнее {last}{d.summary.spent != null && d.summary.spent > 0 ? ` · ${d.summary.isPage?'за показанные завершённые обращения':'всего'} ${rub(d.summary.spent)}` : ''}</small></span>
+        <span><b>История · {d.summary.isPage?'на странице ':''}обращений {d.summary.total}</b>
+          <small>{last?'Последнее обращение: '+last:'На этой странице нет обращений'}{d.summary.spent != null && d.summary.spent > 0 ? ` · ${d.summary.isPage?'за показанные завершённые обращения':'всего'} ${rub(d.summary.spent)}` : ''}</small></span>
         <span aria-hidden="true">{open ? '˄' : '˅'}</span>
       </button>
-      {open && (
+      {open && repairs.length>0 && (
         <ol className="tl">
-          {timeline.map(entry => {
-            if(entry.type==='diagnostic')return <li key={entry.id}><i className="ok"/><DiagnosticTimelineContent item={entry.item} href={'#/mini-diagnostic/'+encodeURIComponent(id)}/></li>;
-            const o=entry.o;
+          {repairs.map(o => {
             return <li key={'repair:'+o.id}>
               <i className={o.status === 'completed' ? 'ok' : o.status === 'cancelled' || o.status === 'no_performer' ? 'off' : 'now'} />
               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
@@ -1724,6 +1723,17 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
         </ol>
       )}
       {open&&(page>1||d.nextPage)&&paging}
+      {diagnosticRows.length>0&&<details className="card" aria-label="Диагностики этой машины" open={diagnosticsOpen}>
+        {/* The next repair page can replace this node before the native
+            asynchronous toggle event. Remember the user's action here. */}
+        <summary onClick={event=>{event.preventDefault();setDiagnosticsOpen(value=>!value);}}>
+          <b>Диагностики Mini · показано {diagnosticRows.length}</b>
+        </summary>
+        <p className="note">Диагностики относятся к машине и не меняются при перелистывании ремонтов.</p>
+        <ol className="tl">{diagnosticRows.map(item=><li key={item.kind+':'+item.id}>
+          <i className="ok"/><DiagnosticTimelineContent item={item} href={miniHref}/>
+        </li>)}</ol>
+      </details>}
     </div>
   );
 }
