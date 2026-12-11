@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 670" role="img" aria-labelledby="title desc">
+<title id="title">DAF / ZF: выбор справочника по установленному блоку</title>
+<desc id="desc">Две отдельные ветки: AS Tronic с номерами без дефиса и Intarder EST42 с полными составными кодами. Редакционный указатель, не схема подключения.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102538"/><stop offset="1" stop-color="#07141f"/></linearGradient></defs>
+<rect width="360" height="670" rx="18" fill="url(#bg)"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="22" y="32" font-size="12" fill="#f4b560" font-weight="bold" letter-spacing="1">ТЕХБАЗА · РЕДАКТОР</text>
+<text x="22" y="69" font-size="27" fill="#fff" font-weight="bold">DAF / ZF</text>
+<text x="22" y="97" font-size="15" fill="#c7dbe7">Сначала установите версию блока</text>
+<rect x="22" y="118" width="316" height="68" rx="12" fill="#1c3b50" stroke="#70bcc7"/>
+<text x="36" y="144" font-size="16" fill="#fff" font-weight="bold">Машина → система → блок</text>
+<text x="36" y="169" font-size="13" fill="#d6e9ee">Год и комплектация требуют сверки.</text>
+<path d="M180 186v16m-5-5 5 5 5-5" stroke="#f1b369" fill="none" stroke-width="2"/>
+<rect x="22" y="211" width="316" height="143" rx="12" fill="#142e43" stroke="#78a7d0"/>
+<text x="36" y="242" font-size="20" font-weight="bold" fill="#eaf6ff">AS Tronic</text>
+<text x="36" y="268" font-size="14" fill="#b9daee">КПП · 8 узлов · 60 архивных ключей</text>
+<text x="36" y="297" font-size="15" fill="#fff">Узел → исходный номер</text>
+<rect x="36" y="310" width="78" height="30" rx="6" fill="#28475b"/>
+<text x="48" y="331" font-size="16" font-family="monospace" fill="#fff">3012</text>
+<text x="126" y="331" font-size="13" fill="#c7dbe7">Не SPN/FMI</text>
+<rect x="22" y="369" width="316" height="143" rx="12" fill="#142e43" stroke="#78a7d0"/>
+<text x="36" y="400" font-size="20" font-weight="bold" fill="#eaf6ff">Intarder EST42</text>
+<text x="36" y="426" font-size="14" fill="#b9daee">Ретардер · 6 узлов · 37 ключей</text>
+<text x="36" y="455" font-size="15" fill="#fff">Узел → полный код с дефисом</text>
+<rect x="36" y="468" width="78" height="30" rx="6" fill="#28475b"/>
+<text x="47" y="489" font-size="16" font-family="monospace" fill="#fff">71-13</text>
+<text x="126" y="489" font-size="13" fill="#c7dbe7">Суффикс не FMI</text>
+<rect x="22" y="531" width="316" height="114" rx="12" fill="#282631" stroke="#f1b369"/>
+<text x="36" y="562" font-size="16" font-weight="bold" fill="#ffcf94">Не схема подключения</text>
+<text x="36" y="586" font-size="13" fill="#f0e4d8">Архив не подтверждает VIN или год.</text>
+<text x="36" y="608" font-size="13" fill="#f0e4d8">Не переносить коды в другие блоки.</text>
+<text x="36" y="630" font-size="13" fill="#f0e4d8">Нет источника — нет распиновки.</text>
+</g></svg>
