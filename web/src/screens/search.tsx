@@ -411,12 +411,12 @@ function OfferFormForOrder({ orderId, limits, myPrice, onDone, compact }: OfferF
       ) : (
         <div className="card">
           <div className="between">
-            <button className="btn ghost small" style={{ width: 52 }} aria-label={`Уменьшить цену на ${rub(step)}`} disabled={busy || price - step < limits.floor} onClick={() => setPrice(p => p - step)}>−</button>
+            <button className="btn ghost small" style={{ width: 52 }} aria-label={`Уменьшить цену на ${rub(step)}`} disabled={busy || price - step < limits.floor} onClick={() => setPrice(p => p - step >= limits.floor ? p - step : p)}>−</button>
             <div className="stack" style={{ alignItems: 'center', gap: 2 }}>
               <b className="offer-price" aria-live="polite" aria-atomic="true">{rub(price)}</b>
               <span className="note">{diff === 0 ? 'обычная цена' : `${diff > 0 ? '+' : ''}${diff}% к обычной`}</span>
             </div>
-            <button className="btn ghost small" style={{ width: 52 }} aria-label={`Увеличить цену на ${rub(step)}`} disabled={busy || price + step > limits.ceil} onClick={() => setPrice(p => p + step)}>+</button>
+            <button className="btn ghost small" style={{ width: 52 }} aria-label={`Увеличить цену на ${rub(step)}`} disabled={busy || price + step > limits.ceil} onClick={() => setPrice(p => p + step <= limits.ceil ? p + step : p)}>+</button>
           </div>
           <span className="note">От {rub(limits.floor)} до {rub(limits.ceil)}. Скидка не поднимает в «Рекомендуем» — там важнее рейтинг и подача.</span>
           <button className="btn" disabled={busy} onClick={() => send(price)}>Предложить {rub(price)}</button>
