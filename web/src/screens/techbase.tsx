@@ -45,6 +45,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [view,setView] = useState<'materials'|'codes'>('materials');
   const codesEntry = useRef<HTMLDivElement>(null);
   const moveToCodes = useRef(false);
+  const [codeScopeRequest, setCodeScopeRequest] = useState(0);
   useEffect(()=>{
     if(view!=='codes'||!moveToCodes.current)return;
     moveToCodes.current=false;
@@ -233,7 +234,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <div className="row" style={{flexWrap:'wrap',gap:8}}>
         <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Отдельные агрегаты</button>}
-        {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>{moveToCodes.current=true;setView('codes');}}>Коды для выбранной техники</button>}
+        {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>{moveToCodes.current=true;setCodeScopeRequest(n=>n+1);setView('codes');}}>Коды для выбранной техники</button>}
       </div>
       {kind==='component'&&<p className="note">Это самостоятельный справочник агрегатов. Проверяйте маркировку установленного блока; совместимость с машиной не установлена.</p>}
       {chosen && <div className="techbase-context">Выбрано из гаража: {chosen.brand} {chosen.model||''} {chosen.year||''}.
@@ -265,7 +266,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
         <p className="techbase-warning">{d.warning}</p>
-        <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer">{sourceAction(d)} ↗</a></div>
+        <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>
       </article>)}
         </div>
       </details>)}
@@ -273,7 +274,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     </div>
     <div hidden={view!=='codes'} ref={codesEntry} className="techbase-codes-entry" role="group" aria-label="Поиск кодов для техники" tabIndex={-1}>
       {payload?.audiences.includes(audience) ? <TechBaseDtc key={JSON.stringify([me?.id,audience])}
-        audience={audience} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
+        audience={audience} scopeRequest={codeScopeRequest} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
         scope={{kind:dtcKind,make:selectedMake,model:selectedModel,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :
         error?<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>Повторить загрузку каталога</button></div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
     </div>
