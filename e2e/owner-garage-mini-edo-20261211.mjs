@@ -54,6 +54,24 @@ try{
   assert.equal(await p.getByText('Было: Учебный ремонт 1',{exact:true}).count(),0);
   assert.deepEqual(historyCalls.slice(-2),[1,2]);
   if(out)await p.screenshot({path:out+'/garage-mini-'+width+'.png'});
+  // Fast route change before the details element emits its queued toggle.
+  // Keep the real keyboard path above and exercise this event ordering too.
+  if(width===1440){
+   await p.getByRole('button',{name:'Назад',exact:true}).press('Enter');
+   await p.getByText('Было: Учебный ремонт 1',{exact:true}).waitFor();
+   await mini.locator('summary').press('Enter');
+   await link.waitFor({state:'hidden'});
+   await p.getByRole('button',{name:'Далее',exact:true}).evaluate(nextButton=>{
+    const summary=document.querySelector('details[aria-label="Диагностики этой машины"] > summary');
+    if(!(summary instanceof HTMLElement))throw Error('diagnostics control missing');
+    summary.click();
+    nextButton.click();
+   });
+   await p.getByText('Было: Учебный ремонт 2',{exact:true}).waitFor();
+   await link.waitFor();
+   assert.equal(await link.getAttribute('href'),'#/mini-diagnostic/'+car.id);
+  }
+
   const setOther=async value=>{
    const current=await ok(await fetch(base+'/api/me',{headers:headers(second)}));
    return ok(await fetch(base+'/api/me',{method:'PATCH',headers:headers(second),

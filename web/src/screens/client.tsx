@@ -1723,8 +1723,12 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
         </ol>
       )}
       {open&&(page>1||d.nextPage)&&paging}
-      {diagnosticRows.length>0&&<details className="card" aria-label="Диагностики этой машины" open={diagnosticsOpen} onToggle={event=>setDiagnosticsOpen(event.currentTarget.open)}>
-        <summary><b>Диагностики Mini · показано {diagnosticRows.length}</b></summary>
+      {diagnosticRows.length>0&&<details className="card" aria-label="Диагностики этой машины" open={diagnosticsOpen}>
+        {/* The next repair page can replace this node before the native
+            asynchronous toggle event. Remember the user's action here. */}
+        <summary onClick={event=>{event.preventDefault();setDiagnosticsOpen(value=>!value);}}>
+          <b>Диагностики Mini · показано {diagnosticRows.length}</b>
+        </summary>
         <p className="note">Диагностики относятся к машине и не меняются при перелистывании ремонтов.</p>
         <ol className="tl">{diagnosticRows.map(item=><li key={item.kind+':'+item.id}>
           <i className="ok"/><DiagnosticTimelineContent item={item} href={miniHref}/>
