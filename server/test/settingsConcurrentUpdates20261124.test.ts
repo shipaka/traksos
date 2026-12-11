@@ -201,3 +201,29 @@ test('nested consult and cancellation patches preserve siblings under the settin
   assert.equal((await t.api('PUT','/api/admin/settings/legal',{email:'not-an-email'},admin.token)).status,400);
  }finally{await t.close();}
 });
+
+
+test('dispatch compare: disjoint changes succeed and a stale same-field edit is rejected',{timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const admin=await t.login('+79990000001');
+  const initial=await new SettingsService(t.db).get('dispatch');
+  const call=(patch:unknown,expected:unknown)=>t.api('PUT','/api/admin/settings/dispatch/compare',{patch,expected},admin.token);
+  assert.equal((await call({sosAuctionSeconds:initial.sosAuctionSeconds+20},{sosAuctionSeconds:initial.sosAuctionSeconds})).status,200);
+  assert.equal((await call({auctionMinutes:initial.auctionMinutes+1},{auctionMinutes:initial.auctionMinutes})).status,200);
+  assert.equal((await call({sosAuctionSeconds:initial.sosAuctionSeconds+30},{sosAuctionSeconds:initial.sosAuctionSeconds})).status,409);
+  const latest=await new SettingsService(t.db).get('dispatch');
+  assert.equal(latest.sosAuctionSeconds,initial.sosAuctionSeconds+20);
+  assert.equal(latest.auctionMinutes,initial.auctionMinutes+1);
+  assert.equal((await call({auctionMinutes:initial.auctionMinutes+2},{sosAuctionSeconds:initial.sosAuctionSeconds+20})).status,400);
+  assert.equal((await call({},{})).status,400);
+  assert.equal((await call({offerFloor:0.1},{offerFloor:initial.offerFloor})).status,400);
+  const race=await Promise.all([call({auctionMinutes:initial.auctionMinutes+2},{auctionMinutes:initial.auctionMinutes+1}),call({auctionMinutes:initial.auctionMinutes+3},{auctionMinutes:initial.auctionMinutes+1})]);
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+  const fresh=await t.api('GET','/api/admin/settings/dispatch/compare',undefined,admin.token);
+  assert.equal(fresh.status,200);
+  const final=await new SettingsService(t.db).dispatchForEdit();
+  assert.ok([initial.auctionMinutes+2,initial.auctionMinutes+3].includes(final.auctionMinutes));
+  assert.equal(final.sosAuctionSeconds,initial.sosAuctionSeconds+20);
+ }finally{await t.close();}
+});
