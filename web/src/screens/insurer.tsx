@@ -2,6 +2,8 @@
 import {inspectionRecordedTime} from './warrantyCourierQa20261210.ts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, patch, fmtTime, onEvent } from '../api.ts';
+import {offerRequired} from './offerConsentEvents.ts';
+import {inspectionTermsAccepted,inspectionConsentRefusal} from './inspectionDetailRecovery20261211.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
 import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
@@ -35,6 +37,20 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
   });
   const serial=useRef(0);
   const pendingFocus=useRef<{scope:string;element:HTMLElement;failed:boolean}|null>(null);
+  const detailFocus=useRef<{scope:string;id:string;start:number;end:number;direction:'forward'|'backward'|'none'}|null>(null);
+  useLayoutEffect(()=>{
+    const saved=detailFocus.current;
+    if(!saved)return;
+    if(!enabled||saved.scope!==scope){detailFocus.current=null;return;}
+    if(state.scope!==scope||state.loading)return;
+    detailFocus.current=null;
+    if(state.error||!state.data||document.activeElement!==document.body)return;
+    const field=document.getElementById(saved.id);
+    if(field instanceof HTMLTextAreaElement&&!field.disabled){
+      field.focus({preventScroll:true});
+      field.setSelectionRange(saved.start,saved.end,saved.direction);
+    }
+  },[state,scope,enabled]);
   useLayoutEffect(()=>{
     const previous=pendingFocus.current;
     pendingFocus.current=null;
@@ -61,6 +77,12 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
   useEffect(()=>{
     const request=++serial.current;
     const currentScope=scope;
+    const active=document.activeElement;
+    // Capture only selection offsets for the current authorized detail, never a private snapshot.
+    if(enabled&&version.background&&path.startsWith('/api/insurer/inspections/')&&!queuePath&&
+      active instanceof HTMLTextAreaElement&&active.id==='inspection-note-'+decodeURIComponent(path.split('/').at(-1)??'')){
+      detailFocus.current={scope:currentScope,id:active.id,start:active.selectionStart,end:active.selectionEnd,direction:active.selectionDirection};
+    }else if(!version.background||detailFocus.current?.scope!==currentScope)detailFocus.current=null;
     setState(previous=>({scope:currentScope,
       data:enabled&&version.background&&retainOnBackground&&previous.scope===currentScope?previous.data:null,
       error:'',loading:enabled}));
@@ -215,6 +237,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   detailScopeRef.current=detailScope;
   const [inspectionDraftScope,setInspectionDraftScope]=useState('');
   const [inspectionError,setInspectionError]=useState<{id:string;message:string}|null>(null);
+  const [termsBlock,setTermsBlock]=useState<{scope:string;message:string}|null>(null);
+  const blockedTerms=termsBlock?.scope===detailScope?termsBlock:null;
   const [pendingInspection,setPendingInspection]=useState<{scope:string;id:string;previous:unknown;status:string;acknowledged:boolean}|null>(null);
   const pendingHere=pendingInspection?.scope===detailScope?pendingInspection:null;
   const currentInspectionDraft=currentDraft&&inspectionDraftScope===detailScope;
@@ -226,7 +250,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     window.addEventListener('beforeunload',warn);
     return ()=>window.removeEventListener('beforeunload',warn);
   },[hasInspectionDraft]);
-  useEffect(()=>{setInspectionDraftScope(detailScope);setCheckedSteps({});setInspectionNotes({});setPendingInspection(null);setInspectionError(null);},[detailScope]);
+  useEffect(()=>{setInspectionDraftScope(detailScope);setCheckedSteps({});setInspectionNotes({});setPendingInspection(null);setInspectionError(null);setTermsBlock(null);},[detailScope]);
   useEffect(()=>{
     if(!inspectionOnly||inspectionId)return;
     const saved=inspectionReturn.take(accessScope,inspectionListRoute);
@@ -306,8 +330,17 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       requests.reload();
     }else setActionError('Изменение заявки не подтверждено. Обновите очередь перед повторной отправкой.');
   }
+  async function checkInspectionTerms(){
+    if(!blockedTerms||busy||!canInspect||!currentInspectionDraft)return;
+    const startedAs=detailScope;
+    const audience=me?.roles.includes('inspection_operator')?'inspection':'insurer';
+    const accepted=await run(async()=>inspectionTermsAccepted(await get('/api/me/offers'),audience),null);
+    if(detailScopeRef.current!==startedAs)return;
+    if(accepted===true){setTermsBlock(null);setInspectionError(null);detail.reload();}
+    else if(accepted===false){offerRequired.dispatchEvent(new Event('need'));}
+  }
   async function decideInspection(id:string,status:'completed'|'rejected') {
-    if(!canInspect||!currentInspectionDraft||busy||pendingHere)return;
+    if(!canInspect||!currentInspectionDraft||busy||pendingHere||blockedTerms||(inspectionId===id&&detail.loading))return;
     const startedAs=detailScope;
     const note=(currentInspectionDraft?(inspectionNotes[id]??''):'').trim();
     if(!inspectionNoteValid(status,note)){
@@ -315,9 +348,20 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       document.getElementById('inspection-note-'+id)?.focus();return;
     }
     setInspectionError(null);
-    const result=await run(()=>patch('/api/insurer/inspections/'+id,{status,note:note||undefined}),
-      status==='completed'?'Техосмотр отмечен выполненным':'Заявка отклонена');
+    let refusedTerms:string|undefined;
+    const result=await run(async()=>{
+      try{return await patch('/api/insurer/inspections/'+id,{status,note:note||undefined});}
+      catch(error){
+        refusedTerms=inspectionConsentRefusal(error);
+        throw error;
+      }
+    },status==='completed'?'Техосмотр отмечен выполненным':'Заявка отклонена');
     if(detailScopeRef.current!==startedAs)return;
+    if(inspectionId===id&&refusedTerms!==undefined){
+      // An explicit consent refusal is not an ambiguous write. Keep the draft and gate manual retry.
+      setTermsBlock({scope:startedAs,message:refusedTerms||'Примите действующие условия.'});
+      detail.reload();return;
+    }
     if(inspectionId===id){
       // A lost response is ambiguous: fence writes until a new authorized detail read.
       setPendingInspection({scope:startedAs,id,previous:detail.data,status,acknowledged:result!==undefined});
@@ -384,6 +428,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         {inspectionStageLabels(item.status).map(step=>
           <span key={step.label} className={step.state} aria-current={step.state==='current'?'step':undefined}>{step.label}</span>)}
       </div>
+      {blockedTerms&&canRecord&&<div className="banner warn" role="alert">{blockedTerms.message} Примите действующие условия в окне согласия, затем проверьте их принятие. Черновик сохранён на этой странице. <button type="button" className="btn ghost small" disabled={busy||detail.loading} onClick={checkInspectionTerms}>Проверить принятие условий</button></div>}
       {pendingHere&&<div className="banner warn" role="status">Решение ещё сверяется с сервером. Не отправляйте его повторно. <button type="button" className="btn ghost small" disabled={detail.loading} onClick={detail.reload}>Перечитать заявку</button></div>}
       {!canRecord&&inspectionError?.id===inspectionId&&<p className="banner warn" role="status">{inspectionError.message}</p>}
       {canRecord ? <section className="card and20-inspection-checks">
@@ -405,9 +450,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             onChange={e=>setInspectionNotes(old=>({...old,[inspectionId]:e.target.value}))}/>
         </label>
         {inspectionError?.id===inspectionId&&<div id={'inspection-error-'+inspectionId} className="banner warn" role="alert">{inspectionError.message}</div>}
-        <button type="button" className="btn" disabled={decisionLocked||!verified||!inspectionNoteValid('completed',note)}
+        <button type="button" className="btn" disabled={decisionLocked||!!blockedTerms||!verified||!inspectionNoteValid('completed',note)}
           onClick={()=>decideInspection(inspectionId,'completed')}>Внести результат техосмотра</button>
-        <button type="button" className="btn ghost" disabled={decisionLocked||!currentInspectionDraft}
+        <button type="button" className="btn ghost" disabled={decisionLocked||!!blockedTerms||!currentInspectionDraft}
           onClick={()=>decideInspection(inspectionId,'rejected')}>Отказать с указанием причины</button>
         <p className="note">Завершение заявки в TrakSOS не означает выдачу диагностической карты. Её оформляют отдельно в уполномоченной системе.</p>
       </section> : <section className="card">
