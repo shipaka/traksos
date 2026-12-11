@@ -391,28 +391,27 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
 
 function PerformDesk({tow}:{tow:boolean}){
   const {me}=useMe();
-  const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>e.type==='order');
-  const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order');
+  const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>e.type==='order'||e.type==='connection_restored');
+  const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order'||e.type==='connection_restored');
   const [mode,setMode]=useState<'work'|'offers'>('work');
   const [chosen,setChosen]=useState('');
   const all=jobs.data||[];
   const current=all.filter((o:any)=>activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
   const planned=all.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
   const selected=[...current,...planned].find((o:any)=>String(o.id)===chosen)||current[0]||planned[0];
-  const offers=auctions.data||[];
+  const offers=auctions.error?[]:auctions.data||[];
   return <main className="approved-pc approved-pc-performer">
     <Heading title={tow?'Эвакуаторщик':'Выездной мастер'} roleArt={tow?'tow':'master'} roleIcon={tow?'tow':'master'} description={tow?'Эвакуации, погрузка, доставка и передача автомобиля':'Выезды, техника клиента, этапы работ и расписание'} ratingLabel={ownRatingLabel(me)}/>
     <Tabs items={[[ 'work','Текущая работа · '+(jobs.data?current.length:'—')+'  |  Запланировано · '+(jobs.data?planned.length:'—'),null ],
-      ['offers','Новые предложения',auctions.data?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
+      ['offers','Новые предложения',auctions.data&&!auctions.error?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
     {mode==='work'&&current.length>0&&selected&&current.includes(selected)&&
       <a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть текущую заявку №{text(selected.number||selected.id)} →</a>}
     {mode==='offers'?<WorkLayout left={<Pane title="Параметры и доступность">
       <PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/>
       <p>Предложения отобраны сервером по доступным специализациям и зоне работы.</p>
       <a className="approved-pc-small-link" href="#/work/me">Мои параметры →</a></Pane>}
-      center={<Pane title={'Новые предложения · '+(auctions.data?offers.length:'—')}>
-        {auctions.error&&<LoadingBlock error={auctions.error} retry={auctions.reload}/>}
-        {!auctions.data?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
+      center={<Pane title={'Новые предложения · '+(auctions.data&&!auctions.error?offers.length:'—')}>
+        {!auctions.data||auctions.error?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
           offers.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
             <Photo v={a}/><div><h3>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>

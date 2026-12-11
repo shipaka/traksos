@@ -56,7 +56,12 @@ export function GuestAuthSupport() {
   const [attempt,setAttempt]=useState(0);
   const retryFocus=useRef(false), statusRef=useRef<HTMLSpanElement>(null);
   const [result,setResult]=useState<{status:'loading'|'ready'|'error';phone?:string;email?:string}>({status:'loading'});
-  useEffect(()=>{if(open&&retryFocus.current&&result.status!=='loading'){retryFocus.current=false;statusRef.current?.focus();}},[open,result.status]);
+  useEffect(()=>{
+    if(open&&retryFocus.current&&result.status!=='loading'){
+      retryFocus.current=false;
+      if(document.activeElement===document.body)statusRef.current?.focus();
+    }
+  },[open,result.status]);
   useEffect(()=>{
     if(!open){retryFocus.current=false;return;}
     const controller=new AbortController();
@@ -82,7 +87,7 @@ export function GuestAuthSupport() {
       {result.status==='loading'?<span role="status">Загружаем контакты…</span>:
         result.status==='error'?<>
           <span ref={statusRef} tabIndex={-1} role="status">Не удалось загрузить контакты.</span>
-          <button type="button" className="btn ghost" onClick={()=>{retryFocus.current=true;setAttempt(n=>n+1);}}>Повторить загрузку контактов</button>
+          <button type="button" className="btn ghost" onClick={event=>{retryFocus.current=document.activeElement===event.currentTarget;setAttempt(n=>n+1);}}>Повторить загрузку контактов</button>
         </>:<>
           <span ref={statusRef} tabIndex={-1} role="status">{result.phone||result.email?'Контакты поддержки загружены.':'Контакты поддержки пока не опубликованы.'}</span>
           {result.phone&&<span>Телефон: {validPhone?<a href={'tel:'+dial}>{result.phone}</a>:result.phone}</span>}

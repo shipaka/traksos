@@ -133,6 +133,14 @@ function OfferPageEdition({audience}:{audience:string}) {
   const title = documentTitles.get(audience) ?? 'Документ';
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const retryOwnedFocus=useRef(false);
+  const retryButton=useRef<HTMLButtonElement>(null),editionNotice=useRef<HTMLSpanElement>(null),unpublishedTitle=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    if(!retryOwnedFocus.current||(!loadError&&o===undefined))return;
+    retryOwnedFocus.current=false;
+    if(document.activeElement!==document.body)return;
+    (loadError?retryButton.current:o===null?unpublishedTitle.current:editionNotice.current)?.focus();
+  },[loadError,o]);
 
   useEffect(() => {
     let active = true;
@@ -164,13 +172,16 @@ function OfferPageEdition({audience}:{audience:string}) {
           <h1>{title}</h1>
           <p>Не удалось загрузить документ</p>
           <p>Сервер не ответил или произошла ошибка соединения. Это не означает, что документ не опубликован.</p>
-          <button type="button" className="btn" onClick={() => setRetry(value => value + 1)}>Попробовать снова</button>
+          <button type="button" className="btn" ref={retryButton} onClick={event=>{
+            retryOwnedFocus.current=document.activeElement===event.currentTarget;
+            setRetry(value=>value+1);
+          }}>Попробовать снова</button>
         </section>
       ) : o === undefined ? (
         <div className="empty" role="status">Загружаем документ…</div>
       ) : o === null ? (
         <section className="offer-unpublished" role="status">
-          <h1>{title}</h1>
+          <h1 tabIndex={-1} ref={unpublishedTitle}>{title}</h1>
           <p>Документ пока не опубликован</p>
           <p>На сервере пока нет доступной действующей редакции для этого раздела. Мы не заменяем юридический текст примером или черновиком.</p>
           <a href="#/login">Войти для обращения в поддержку</a>
@@ -178,7 +189,7 @@ function OfferPageEdition({audience}:{audience:string}) {
       ) : (
         <>
           <div className="card offer-text">
-            <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleDateString('ru-RU')}</span>
+            <span className="note" tabIndex={-1} ref={editionNotice}>Редакция {o.version} · с {new Date(o.effective_at).toLocaleDateString('ru-RU')}</span>
             <Markdown text={o.body ?? ''} />
           </div>
           {audience !== 'privacy' && <EconomicsGuide inOffer />}
