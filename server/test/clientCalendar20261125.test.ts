@@ -51,10 +51,12 @@ test('customer calendar distinguishes requests from confirmed appointments and u
   const accepted = ok(await t.api('GET',path,undefined,owner.token)).items.find((x:any)=>x.id===booking);
   assert.equal(accepted.confirmation,'confirmed');
   assert.equal(accepted.confirmed_time,'12:00');
-  await t.db.query("update service_bookings set status='cancelled' where id=$1",[booking]);
+  ok(await t.api('POST', `/api/bookings/${booking}/cancel`, {}, driver.token));
   const cancelled = ok(await t.api('GET',path,undefined,owner.token)).items.find((x:any)=>x.id===booking);
   assert.equal(cancelled.confirmation,'cancelled');
-  assert.equal(cancelled.confirmed_time,null);
+  assert.equal(cancelled.confirmed_time,'12:00');
+  assert.equal(cancelled.requested_time,'11:00');
+  assert.ok(!ok(await t.api('GET',path,undefined,stranger.token)).items.some((x:any)=>x.id===booking));
 });
 
 test('failed search does not appear as a live appointment; restoring a live fixture restores the calendar',async()=>{
@@ -154,5 +156,27 @@ test('STO calendar retains the appointment through repair, invoice, dispute and 
     assert.equal(row.confirmed_time,'12:00');
     assert.ok(!('amount' in row) && !('comment' in row));
     assert.ok(!ok(await t.api('GET',calendarPath,undefined,stranger.token)).items.some((x:any)=>x.id===item.id));
+  }
+});
+
+test('cancellation before acceptance or after undo never invents an agreed time', async () => {
+  const center=await t.db.one<any>('select id from service_centers where owner_id=$1',[station.id]);
+  for(const withUndo of [false,true]){
+    const b=await t.db.one<any>(`insert into service_bookings
+      (center_id,client_id,created_by,vehicle_id,vehicle,need,when_day,when_time,status)
+      values($1,$2,$2,$3,'{"brand":"DAF"}','electric','2026-12-02','11:30','new') returning id`,
+      [center.id,owner.id,vehicle]);
+    if(withUndo){
+      const respond=`/api/base/bookings/${b.id}/respond`;
+      ok(await t.api('POST',respond,{action:'accept',time:'12:30'},station.token));
+      assert.equal(ok(await t.api('GET',path,undefined,owner.token)).items.find((x:any)=>x.id===b.id).confirmed_time,'12:30');
+      ok(await t.api('POST',respond,{action:'undo'},station.token));
+    }
+    ok(await t.api('POST',`/api/bookings/${b.id}/cancel`,{},owner.token));
+    const data=ok(await t.api('GET',path,undefined,owner.token)).items.find((x:any)=>x.id===b.id);
+    assert.ok(data);
+    assert.equal(data.confirmation,'cancelled');
+    assert.equal(data.requested_time,'11:30');
+    assert.equal(data.confirmed_time,null);
   }
 });
