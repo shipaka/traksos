@@ -1,0 +1,54 @@
+{
+  "schema": "tracksos-editorial-routing/v1",
+  "status": "review-only",
+  "edition": "2007 M2 Electrical Body Builder Reference, Rev: New",
+  "source": "https://s7609befdab33e790.jimcontent.com/download/version/1631822872/module/7046721213/name/Freightliner%20M2%202007%20Electrical%20Body%20Builder%20Manual%20Rev%20New.pdf",
+  "sourceSha256": "95dd510dc623fa8b9240406fc8aea4cfadce18e48839818ee9efc18b8539905c",
+  "printedPages": [17, 18],
+  "pdfPages": [18, 19],
+  "path": ["Freightliner", "Business Class M2", "EPA 2007", "Электрика", "Свет надстройки", "Заводской жгут"],
+  "columns": ["cavity", "signal", "circuit", "oemColor", "pdmFuse", "pdmRelay"],
+  "cards": [
+    {
+      "harness": "A06-44388",
+      "options": {"353-022": "за кабиной", "353-023": "на конце рамы"},
+      "feed": "CHM → соединение заднего жгута → интерфейс надстройки",
+      "cavities": 12,
+      "notListed": [10,11,12],
+      "rows": [
+        [1,"Задний ход, левый","120B","DKBL",null,null],
+        [2,"Левый задний габарит","23A","BR",null,null],
+        [3,"Правый задний габарит","23A","BR",null,null],
+        [4,"Левый поворот","38L","Y",null,null],
+        [5,"Звуковой сигнал заднего хода","120B","DKBL",null,null],
+        [6,"Задний ход, правый","120B","DKBL",null,null],
+        [7,"Правый стоп или совмещённый стоп/поворот","36","R-W",null,null],
+        [8,"Левый стоп или совмещённый стоп/поворот","36","R-W",null,null],
+        [9,"Правый поворот","38R","DKG",null,null]
+      ],
+      "illustration": "low.svg"
+    },
+    {
+      "harness": "A06-48218",
+      "options": {"353-026": "за кабиной, с PDM", "353-027": "на конце рамы, с PDM"},
+      "feed": "Заводской PDM → отдельный предохранитель и реле → интерфейс надстройки",
+      "cavities": 19,
+      "notListed": [1,2,3,4,5,7,9,13,17],
+      "rows": [
+        [6,"Масса 2","GND 2","BK",null,null],
+        [8,"Задний ход","120B","DKBL",2,1],
+        [10,"Правый стоп","36","R-W",4,2],
+        [11,"Масса 1","GND 1","BK",null,null],
+        [12,"Правый выход поворота / совмещённый; сверить исполнение","38R","DKG",6,3],
+        [14,"Левый задний габарит","23A","BR",1,4],
+        [15,"Масса 2","GND 2","BK",null,null],
+        [16,"Левый выход поворота / совмещённый; сверить исполнение","38L","Y",5,6],
+        [18,"Левый стоп","36","R-W",3,5],
+        [19,"Масса 1","GND 1","BK",null,null]
+      ],
+      "variantHolds": [{"signal":"120B","defaultCavity":8,"earlyCavity":17,"confirmedOnVehicle":false}],
+      "illustration": "pdm.svg"
+    }
+  ],
+  "notVerified": ["VIN и календарный диапазон машин", "тип и мощность конечных ламп", "лицевая ориентация колодок и подварианты стоп/поворот", "верхние пределы тока нагрузки: сводка и строки различаются", "разрешение на перенос иллюстраций OEM"]
+}
