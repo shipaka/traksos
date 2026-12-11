@@ -6,6 +6,7 @@ import { useAction, useMe, useRoute } from '../ui.tsx';
 import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
 import {ServiceQueueSearch} from './serviceQueueSearch.tsx';
+import {PartnerQueueNavigation,useQueuePageFocus} from './partnerQueueNavigation20261210.tsx';
 import {inspectionReturn,inspectionStageLabels,inspectionNoteValid,type InspectionListRoute} from '../inspectionListReturn.ts';
 import {insuranceReturnScope,rememberInsuranceReturn,takeInsuranceReturn,type InsuranceListRoute} from '../insuranceListReturn.ts';
 
@@ -96,26 +97,23 @@ export function InsurerChats() {
   const data=readQueueForPath<any>(q.data,url);
   const chats=data?.items??null;
   const count=data?(selected.view==='all'?data.active+data.history:selected.view==='active'?data.active:data.history):0;
-  const pages=data?pageCount(count,data.pageSize):1;
+  const pages=data?pageCount(count,data.pageSize):null;
+  const pageFocus=useQueuePageFocus(identity+':'+selected.view+':'+selected.search,selected.page,!!data&&!q.loading);
   return <main className="and19-chats and19-workspace and20-insurer-chats">
     <h1>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
-    {allowed&&ready&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" placeholder="Номер дела (или его начало), марка, модель, госномер" value={selected.search}
+    {allowed&&ready&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" placeholder="Номер дела или ТС" hint="Можно искать по номеру дела или его началу, марке, модели или госномеру." value={selected.search}
       onSearch={search=>setSelection({...selected,search,page:1})}/>
     <div className="row" role="group" aria-label="Фильтр чатов">
       {([['all','Все'],['active','Активные'],['history','История']] as const).map(([view,label])=>
         <button key={view} type="button" className="chip" aria-pressed={selected.view===view}
           onClick={()=>setSelection({...selected,view,page:1})}>{label}</button>)}
     </div></>}
-    {data&&<div className="row" aria-label="Страницы чатов">
-      <button type="button" className="btn ghost small" disabled={selected.page<=1} onClick={()=>setSelection({...selected,page:selected.page-1})}>Назад</button>
-      <span>Страница {selected.page} из {pages} · Всего: {count}</span>
-      <button type="button" className="btn ghost small" disabled={selected.page>=pages} onClick={()=>setSelection({...selected,page:selected.page+1})}>Далее</button>
-      {selected.page>pages&&<button type="button" className="btn ghost small" onClick={()=>setSelection({...selected,page:pages})}>К последней странице</button>}
-    </div>}
+    {allowed&&ready&&<PartnerQueueNavigation label="Страницы чатов" page={selected.page} pages={pages} total={data?count:null}
+      status={pageFocus.status} move={(page,origin)=>{pageFocus.remember(page,origin);setSelection({...selected,page});}}/>}
     {!chats&&<div className="and19-panel" role={q.error?'alert':'status'}>{q.error
       ? <>Не удалось открыть переписку: {q.error}
-        <button type="button" className="btn ghost small" onClick={q.reload}>Повторить загрузку чатов</button></>
+        <button type="button" className="btn ghost small" onClick={e=>{pageFocus.remember(selected.page,e.currentTarget);q.reload();}}>Повторить загрузку чатов</button></>
       : allowed?'Загружаем назначенные дела…':'Страховые дела доступны назначенному страховому партнёру.'}</div>}
     {chats?.length===0&&<div className="and19-panel">{!selected.search&&selected.view==='all'&&count===0?'Назначенных страховых дел пока нет.':'По выбранным условиям дел нет.'}</div>}
     {q.loading&&chats&&<p className="note" role="status">Обновляем список чатов…</p>}
@@ -300,6 +298,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const pages=queue?pageCount(total,queue.pageSize):1;
   const inspectionQueue=readQueueForPath<any>(inspections.data,inspectionUrl);
   const inspectionRows=inspectionQueue?.items??null;
+  const inspectionPageFocus=useQueuePageFocus(accessScope+':'+inspectionView+':'+inspectionSearch,inspectionPage,!!inspectionQueue&&!inspections.loading);
   const inspectionCount=inspectionQueue?(inspectionView==='active'?inspectionQueue.active:inspectionQueue.history):0;
   const inspectionPages=inspectionQueue?pageCount(inspectionCount,inspectionQueue.pageSize):1;
   const financeData=finance.data;
@@ -441,15 +440,12 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
         <ServiceQueueSearch key={accessScope+':inspection-search:'+inspectionSearchReset} label="Найти техосмотр" value={currentDraft?inspectionSearch:''}
           onSearch={value=>{setInspectionSearch(value);setInspectionPage(1);}}/>
-        {inspectionQueue&&<div className="row" aria-label="Страницы техосмотров">
-          <button type="button" className="btn ghost small" disabled={inspectionPage<=1} onClick={()=>setInspectionPage(p=>p-1)}>Назад</button>
-          <span>Страница {inspectionPage} из {inspectionPages} · Всего: {inspectionCount}</span>
-          <button type="button" className="btn ghost small" disabled={inspectionPage>=inspectionPages} onClick={()=>setInspectionPage(p=>p+1)}>Далее</button>
-          {inspectionPage>inspectionPages&&<button type="button" className="btn ghost small" onClick={()=>setInspectionPage(inspectionPages)}>К последней странице</button>}
-        </div>}
+        <PartnerQueueNavigation label="Страницы техосмотров" page={inspectionPage} pages={inspectionQueue?inspectionPages:null}
+          total={inspectionQueue?inspectionCount:null} status={inspectionPageFocus.status}
+          move={(page,origin)=>{inspectionPageFocus.remember(page,origin);setInspectionPage(page);}}/>
         {!inspectionRows?<div className="empty" role={inspections.error?'alert':'status'}>{inspections.error?
             <>Не удалось загрузить техосмотры: {inspections.error}
-              <button type="button" className="btn ghost small" onClick={inspections.reload}>Повторить загрузку техосмотров</button></>
+              <button type="button" className="btn ghost small" onClick={e=>{inspectionPageFocus.remember(inspectionPage,e.currentTarget);inspections.reload();}}>Повторить загрузку техосмотров</button></>
             :'Загружаем техосмотры…'}</div>:
           inspectionRows.length===0&&inspectionQueue!.active+inspectionQueue!.history===0&&!inspectionSearch.trim()?<div className="card stack"><h2>Техосмотров пока нет</h2><p>Здесь появятся назначенные заявки и история. Оформление диагностической карты будет добавлено отдельно.</p><button type="button" className="btn ghost" onClick={inspections.reload}>Обновить</button></div>:
           inspectionRows.length===0 ?
