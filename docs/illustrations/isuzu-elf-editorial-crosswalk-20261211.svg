@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="440" viewBox="0 0 340 440" role="img" aria-labelledby="t d">
+  <title id="t">Isuzu ELF 4JJ1: путь от кода к материалам</title>
+  <desc id="d">Выбрать подтверждённое исполнение, сверить раздел двигателя и открыть редакционные карточки. Возможная связь кода с узлом не устанавливает причину неисправности.</desc>
+  <rect width="340" height="440" rx="20" fill="#111f2c"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f4f9ff">
+    <text x="19" y="30" font-size="13" font-weight="bold" fill="#ffbb82">TRAKSOS · КАРТА СПРАВОЧНИКА</text>
+    <text x="19" y="60" font-size="25" font-weight="bold">Isuzu ELF · 4JJ1</text>
+    <text x="19" y="83" font-size="14">Код → система → материалы по узлу</text>
+    <rect x="17" y="105" width="306" height="84" rx="13" fill="#203951"/>
+    <text x="31" y="131" font-size="17" font-weight="bold">1. Уточни исполнение</text>
+    <rect x="31" y="145" width="129" height="28" rx="8" fill="#122a3e" stroke="#ffbb82"/>
+    <rect x="177" y="145" width="129" height="28" rx="8" fill="#122a3e" stroke="#ffbb82"/>
+    <text x="95" y="164" text-anchor="middle" font-size="15">Euro 4 · отдельно</text>
+    <text x="241" y="164" text-anchor="middle" font-size="15">Euro 5 · отдельно</text>
+    <path d="M170 194v15m-5-5 5 5 5-5" stroke="#ffbb82" stroke-width="2" fill="none"/>
+    <rect x="17" y="215" width="306" height="86" rx="13" fill="#203951"/>
+    <text x="31" y="242" font-size="17" font-weight="bold">2. Открой группу системы</text>
+    <text x="31" y="266" font-size="14">Например: топливо, наддув</text>
+    <text x="31" y="286" font-size="14">или синхронизация двигателя.</text>
+    <path d="M170 306v15m-5-5 5 5 5-5" stroke="#ffbb82" stroke-width="2" fill="none"/>
+    <rect x="17" y="327" width="306" height="79" rx="13" fill="#2b3941" stroke="#ffbb82"/>
+    <text x="31" y="352" font-size="17" font-weight="bold" fill="#ffbb82">3. Связь ≠ диагноз</text>
+    <text x="31" y="377" font-size="14">Код может вести к нескольким узлам.</text>
+    <text x="19" y="428" font-size="13" fill="#d5e6f4">Черновик · это не электросхема</text>
+  </g>
+</svg>
