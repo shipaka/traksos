@@ -1,4 +1,6 @@
+import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
 import './styles.css';
+import './partnerQueue20261211.css';
 import './reducedMotion.css';
 try { if (localStorage.getItem('traksos.reduceMotion') === '1') document.documentElement.classList.add('traksos-reduced-motion'); }
 catch { /* Storage may be unavailable in private/locked-down browsers; keep the site usable. */ }
@@ -46,6 +48,7 @@ import './nativeWide20261121.css';
 import './approvedPublicInner20261120.css';
 // Approved inner 617/618 visuals decorate existing functional pages only.
 import './approvedInnerExperience.css';
+import './screens/deskHistoryReadability20261210.css';
 import './androidInnerStudio20261121.css';
 import './approvedInnerDepth20261121.css';
 import './approvedStaffInnerCompact20261121.css';
@@ -81,7 +84,7 @@ import {groupCabinetMenu} from './cabinetMenuGroups.ts';
 import { MobileSectionChrome } from './mobileSectionChrome.tsx';
 import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.tsx';
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
-import { GuestCompany, GuestOffers } from './screens/guestInfo.tsx';
+import { GuestCompany, GuestNotFound, GuestOffers } from './screens/guestInfo.tsx';
 
 import { SiteQuickSearch } from './screens/siteQuickSearch.tsx';
 import { Invite } from './screens/invite.tsx';
@@ -177,6 +180,20 @@ const PERFORMER_ROLES = ['master', 'tow', 'service'];
 // Every public catalogue route opens the same browser auth sheet.
 // Only About and published legal documents remain readable to guests.
 type ReportOriginMemory = {account:string;selectedMode:Mode;token:string;origin:DiagnosticOrigin};
+// Top-level URL recognition only, not a permission check. Known protected
+// roots still use the normal sign-in shell, and legacy subroutes keep their
+// existing handling. Keep in sync with App's route cases and public entries.
+const knownGuestWebRoots = new Set([
+  'login','register','join','reset','activate','preview','android-review','explore',
+  'company','offers','sandbox-enter','as','sos','new','order','ecu-handoff',
+  'warranty','orders','garage','profile','mini-diagnostic','menu','invite','r',
+  'work','base','services','booking','platform-staff','fleet-staff','fleet',
+  'inspections','courier','insurance','help','economics','learn','trakbot','air',
+  'techbase','tech','training','practice','pricing-lab','rules','shop-notice',
+  'shop','privacy','qr','appeal','reviews','admin','moderation','offer','support',
+  'notifications',
+]);
+
 function App() {
   const route = useRoute();
   // Survive the keyed screen error boundary, but never persist across reloads.
@@ -186,6 +203,8 @@ function App() {
   const [ready, setReady] = useState(false);
   const [profileUnverified, setProfileUnverified] = useState(false);
   const [revisionRetry, setRevisionRetry] = useState(0);
+  const revisionRetryButton=useRef<HTMLButtonElement|null>(null);
+  const restoreRevisionRetryFocus=useRef(false);
   const [revisionUpdating, setRevisionUpdating] = useState(false);
   const [revisionUpdateError, setRevisionUpdateError] = useState('');
   // A stale PWA/service-worker bundle must NEVER quietly render yesterday's
@@ -209,6 +228,11 @@ function App() {
       .finally(() => clearTimeout(timer));
     return () => { active = false; clearTimeout(timer); abort.abort(); };
   }, [browserRevision, revisionRetry]);
+  useLayoutEffect(()=>{
+    if(browserRevision==='checking'||!restoreRevisionRetryFocus.current)return;
+    restoreRevisionRetryFocus.current=false;
+    if(browserRevision==='unverified')revisionRetryButton.current?.focus();
+  },[browserRevision]);
   useEffect(() => {
     if (browserRevision !== 'unverified') return;
     const retry = () => { setBrowserRevision('checking'); setRevisionRetry(n=>n+1); };
@@ -401,7 +425,7 @@ function App() {
     return <div className="traksos-start-loading" role="status" aria-label="Проверка версии интерфейса">
       <span className="traksos-start-loading-line" aria-hidden="true" />
     </div>;
-  if (browserRevision === 'unverified') return <main className="stack" role="status"><h1>Версия интерфейса не проверена</h1><p>Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.</p><button className="btn" onClick={()=>{setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button></main>;
+  if (browserRevision === 'unverified') return <main className="stack" role="status"><h1>Версия интерфейса не проверена</h1><p>Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.</p><button ref={revisionRetryButton} className="btn" onClick={()=>{restoreRevisionRetryFocus.current=true;setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button></main>;
   if (browserRevision === 'stale') return <div className="app" style={{minHeight:'100vh',padding:'10vh 16px 24px'}}> 
     <main className="stack" style={{margin:'0 auto',maxWidth:590,padding:24,
       background:'linear-gradient(145deg,#163849,#081e2c)',border:'1px solid #4e8190',borderRadius:18,
@@ -443,11 +467,16 @@ function App() {
   // Ссылка-приглашение: запоминаем код, вход — как обычно
   if (route[0] === 'r' && route[1]) { try { localStorage.setItem('traksos.ref', route[1].toUpperCase()); } catch { /* */ } }
   if (!me) {
-    return (
+    const unknownGuestRoot=!native.isApp && !!route[0] && !knownGuestWebRoots.has(route[0]);
+    const guestShell=(
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
-        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
+        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{unknownGuestRoot ? <GuestNotFound key={route.join('/')} /> : (route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
       </MeCtx.Provider>
     );
+    // Keep one map instance across desktop/mobile; discard it on real navigation.
+    return !native.isApp && (route.length===0 || route[0]==='r')
+      ? <GuestPartnerMapScope key={route.join('/')}>{guestShell}</GuestPartnerMapScope>
+      : guestShell;
   }
 
   const [a, b] = route;
@@ -820,6 +849,9 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     (mode === 'insurer' && route[0] === 'insurance' && !route[1]) ||
     (mode === 'inspection' && route[0] === 'inspections' && !route[1])
   );
+  const stationHasInlineHelper=!!me&&me.roles.includes('service')&&mobileShell&&(
+    (mode==='service'&&route.length===0)||(route[0]==='base'&&!route[1])
+  );
   const menuGroups=groupCabinetMenu(accountLinks,helpLinks);
   const safeLogout = () => {
     if (me?.roles.some(r => r === 'master' || r === 'tow') &&
@@ -1031,7 +1063,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
       )}
       {/* 618.png has no overlapping floating robot. The same approved talking-truck
           TrakBot remains in Android Menu > TrakBot and on the desktop. */}
-      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && <TrakBotDock authenticated={!!me} />}
+      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} />}
       {me && <RoleTour page={route[0] ?? ''} />}
     </div>
   );

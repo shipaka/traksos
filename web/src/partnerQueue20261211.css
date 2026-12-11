@@ -1,0 +1,8 @@
+/* Respect the mobile palette; override the legacy bright selected gradient on PC. */
+@media (min-width: 900px) {
+  .app[class*="role-"] .desktop-content .partner-queue-filters button.chip[aria-pressed="true"] {
+    background: #9b311b !important;
+    border-color: #ff9264 !important;
+    color: #fff !important;
+  }
+}

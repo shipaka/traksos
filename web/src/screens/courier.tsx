@@ -1,10 +1,12 @@
+import {normalizeHandoffCode} from './warrantyCourierQa20261210.ts';
+import {keepPartnerSearchVisible} from './partnerQueueSearchFocus20261211.ts';
 import {AddressNavigation} from './AddressNavigation.tsx';
 import {addressMapLinks} from './destinationPoint.ts';
 /* Real courier role: approved 20 Nov twin Android screens. Never fake stops,
  * codes, locations, contact numbers, payments or customer receipt.
  */
 import {useEffect,useRef,useState} from 'react';
-import {get,put,post} from '../api.ts';
+import {get,put,post,onEvent} from '../api.ts';
 import {useCourierQueueRead,type CourierQueueView} from './courierQueueRead.ts';
 import {useAction,useLoad,useMe} from '../ui.tsx';
 import './courierApproved20261120.css';
@@ -110,19 +112,20 @@ function CourierQueue(){
   const [page,setPage]=useState(1);
   const [draft,setDraft]=useState('');
   const [number,setNumber]=useState('');
+  const input=useRef<HTMLInputElement>(null);
   const select=(next:QueueView)=>{setView(next);setNumber(draft);setPage(1);};
   return <main className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
     <div className="courier-role"><b>Курьер TrakSOS</b><CourierStatusSwitch/></div>
     <h1>Мои доставки</h1>
-    <div className="row" role="group" aria-label="Разделы доставок">
+    <div className="row partner-queue-filters" role="group" aria-label="Разделы доставок">
       <button type="button" className="chip" aria-pressed={view==='active'} onClick={()=>select('active')}>Активные</button>
       <button type="button" className="chip" aria-pressed={view==='history'} onClick={()=>select('history')}>История</button>
     </div>
     <form className="stack" onSubmit={e=>{e.preventDefault();setNumber(draft);setPage(1);}}>
-      <label className="stack">Номер заказа<input className="field" type="search" inputMode="numeric"
+      <label className="stack">Номер заказа<input ref={input} onFocus={e=>keepPartnerSearchVisible(e.currentTarget)} className="field" type="search" inputMode="numeric"
         maxLength={10} value={draft} onChange={e=>setDraft(e.target.value.replace(/\D/g,'').slice(0,10))}/></label>
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
-        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
+        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{input.current?.focus();setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
     </form>
     {draft!==number&&<p className="note" role="status">Поиск изменён; сейчас показан {number?'номер '+number:'весь список'}. Нажмите «Найти» или выберите раздел.</p>}
     <CourierQueuePage key={view+':'+page+':'+number} view={view} page={page} number={number} move={setPage}/>
@@ -201,21 +204,25 @@ export function CourierDelivery({id}:{id:string}){
   return <CourierDeliveryForJob key={(me?.id??'guest')+':'+id} id={id}/>;
 }
 function CourierDeliveryForJob({id}:{id:string}){
-  const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id],e=>e.type==='shop'||e.type==='connection_restored');
+  const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id]);
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
   const [stale,setStale]=useState(()=>!navigator.onLine);
   const staleRef=useRef(!navigator.onLine);
   const [refreshing,setRefreshing]=useState(false);
-  const refreshLock=useRef(false);
-  const refresh=async()=>{
-    if(refreshLock.current)return;
+  const refreshLock=useRef(false),refreshQueued=useRef(false),alive=useRef(true);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;refreshQueued.current=false;};},[]);
+  const refresh=async(background=false)=>{
+    if(!alive.current)return;
+    if(refreshLock.current){if(background)refreshQueued.current=true;return;}
     refreshLock.current=true;setRefreshing(true);
-    try{await d.reload();}finally{refreshLock.current=false;setRefreshing(false);}
+    try{do{refreshQueued.current=false;await d.reload();}while(alive.current&&refreshQueued.current);}
+    finally{refreshLock.current=false;if(alive.current)setRefreshing(false);}
   };
+  useEffect(()=>onEvent(e=>{if(e.type==='shop'||e.type==='connection_restored')void refresh(true);}),[d.reload]);
   useEffect(()=>{
     const offline=()=>{staleRef.current=true;setStale(true);};
-    const online=()=>{if(staleRef.current)void refresh();};
+    const online=()=>{if(staleRef.current)void refresh(true);};
     const connection=(e:Event)=>{if((e as CustomEvent).detail?.online===false)offline();else if(navigator.onLine)online();};
     window.addEventListener('offline',offline);window.addEventListener('online',online);
     window.addEventListener('traksos-connection',connection);
@@ -232,19 +239,40 @@ function CourierDeliveryForJob({id}:{id:string}){
     // A transport failure is not proof that the stage was not saved.
     // Fence further writes until a fresh GET succeeds; never auto-repeat POST.
     staleRef.current=true;setStale(true);
-    await refresh();
+    await refresh(true);
   };
   return <main className="courier-android courier-detail" aria-label="Карточка курьерской доставки">
     <a className="courier-back" href="#/courier/jobs">← К моим доставкам</a>
     {!job?<section className="courier-trip" role={d.error?'alert':'status'}>
       <b>{d.error?'Не удалось обновить назначенную доставку':'Загружаем назначенную доставку…'}</b>
       {d.error&&<button className="courier-primary" type="button"
-        onClick={()=>{void d.reload();}}>Повторить загрузку</button>}
+        disabled={refreshing} onClick={()=>{void refresh();}}>Повторить загрузку</button>}
     </section>:<>
       <h1>Доставка №{job.orderNumber}</h1>
       <span className="courier-trip-state">{STATUS[job.status]}</span>
       {(stale||refreshing)&&<div className="banner warn" role="status">Связь или актуальность доставки не подтверждена. Адрес и статус на момент последней загрузки.
         <button type="button" className="btn ghost small" disabled={refreshing} onClick={()=>void refresh()}>Проверить актуальность</button></div>}
+      {job.status==='arrived'&&<section className="courier-trip courier-code">
+        <strong className="courier-section-title">Код вручения</strong>
+        <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>
+        <input type="text" className="courier-code-input" inputMode="numeric" pattern="[0-9]*"
+          autoComplete="one-time-code" aria-label="Шестизначный код вручения"
+          placeholder="• • • • • •" value={code}
+          onChange={e=>setCode(normalizeHandoffCode(e.target.value))}/>
+        <button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing||code.length!==6||job.codeAttemptsRemaining===0}
+          onClick={async()=>{
+            if(stale||refreshing)return;
+            await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
+              'Код проверен — ожидаем подтверждение получателя');
+            setCode('');staleRef.current=true;setStale(true);await refresh(true);
+          }}>Проверить код вручения</button>
+        <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>
+      </section>}
+      {job.status==='code_verified'&&<section className="courier-trip courier-waiting">
+        <strong>Код проверен</strong>
+        <p>Ожидаем отдельное подтверждение фактического получения от покупателя. Курьер не может завершить заказ самостоятельно.</p>
+        <button type="button" className="courier-navigation" disabled={busy||refreshing} onClick={()=>void refresh()}>{refreshing?'Проверяем статус…':'Обновить статус'}</button>
+      </section>}
       <section className="courier-trip">
         <strong className="courier-section-title">Содержимое отправления</strong>
         {job.items.map(i=><div className="courier-item" key={i.productId}>
@@ -258,27 +286,6 @@ function CourierDeliveryForJob({id}:{id:string}){
       {next&&<button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing}
         onClick={()=>advance(next.status)}>{next.label}</button>}
       {nav&&<AddressNavigation address={job.deliveryAddress} className="courier-navigation"/>}
-      {job.status==='arrived'&&<section className="courier-trip courier-code">
-        <strong className="courier-section-title">Код вручения</strong>
-        <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>
-        <input type="text" className="courier-code-input" inputMode="numeric" pattern="[0-9]*"
-          autoComplete="one-time-code" maxLength={6} aria-label="Шестизначный код вручения"
-          placeholder="• • • • • •" value={code}
-          onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>
-        <button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing||code.length!==6||job.codeAttemptsRemaining===0}
-          onClick={async()=>{
-            if(stale||refreshing)return;
-            const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
-              'Код проверен — ожидаем подтверждение получателя');
-            setCode('');if(result)d.reload();
-          }}>Проверить код вручения</button>
-        <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>
-      </section>}
-      {job.status==='code_verified'&&<section className="courier-trip courier-waiting">
-        <strong>Код проверен</strong>
-        <p>Ожидаем отдельное подтверждение фактического получения от покупателя. Курьер не может завершить заказ самостоятельно.</p>
-        <button type="button" className="courier-navigation" disabled={busy} onClick={d.reload}>Обновить статус</button>
-      </section>}
       {job.status==='received'&&<section className="courier-trip courier-waiting">
         <strong>Вручение подтверждено покупателем</strong>
         <p>Доставка закрыта. Подтверждение сохранено в истории заказа.</p>

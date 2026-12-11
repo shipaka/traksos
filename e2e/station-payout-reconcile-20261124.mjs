@@ -4,9 +4,15 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 
 const apiStub=`
+export class ApiError extends Error {
+  constructor(status,code,message,data){super(message);Object.assign(this,{status,code,data});}
+}
+
+
 export const requests=()=>window.__sto.pending;
 // The mounted night-agreement component shares this same synthetic session.
 export const getToken=()=>window.__sto.me?'ci-sto:'+window.__sto.me.id:null;
+export const getSessionEpoch=()=>0;
 export function get(path) {
   return new Promise((resolve,reject)=>{
     window.__sto.pending.push({method:'GET',path,resolve,reject});

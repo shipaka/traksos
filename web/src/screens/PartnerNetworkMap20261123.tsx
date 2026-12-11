@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { readPartnerMapReturn, rememberPartnerMapReturn, clearPartnerMapReturn } from './partnerMapReturn20261210.ts';
 import { geographicCenter, mustExpandCluster } from './partnerNetworkGeometry20261123.ts';
 import './partnerNetworkMap20261123.css';
 
@@ -61,19 +62,30 @@ function clusterPoints(points:PartnerPoint[],v:View,width:number,height:number):
   return [...buckets.values()];
 }
 export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
+  const [resume]=useState(readPartnerMapReturn);
+  const resumePending=useRef(resume);
+  useLayoutEffect(()=>{clearPartnerMapReturn();},[]);
   const [view,setView]=useState<View>({lat:60,lng:93,zoom:3});
   const [size,setSize]=useState({width:850,height:490});
   const [points,setPoints]=useState<PartnerPoint[]>([]);
   const [state,setState]=useState<'loading'|'ready'|'error'>('loading');
   // Expose an explicit retry after a transient API failure; no fake pins.
   const [retryCount,setRetryCount]=useState(0);
+  const [partialFeed,setPartialFeed]=useState(false);
+  const [clusterMoved,setClusterMoved]=useState(false);
+  const refreshFeed=useRef<(()=>void)|null>(null);
+  const partialRetry=useRef<HTMLButtonElement|null>(null);
+  const restoreAfterPartial=useRef(false);
+  const feedErrorRetry=useRef<HTMLButtonElement|null>(null);
   const [selected,setSelected]=useState<PartnerPoint|null>(null);
   const [partnerListOpen,setPartnerListOpen]=useState(false);
-  const [partnerQuery,setPartnerQuery]=useState('');
+  const [partnerQuery,setPartnerQuery]=useState(resume?.query??'');
   const partnerListTrigger=useRef<HTMLButtonElement|null>(null);
   const partnerListSearch=useRef<HTMLInputElement|null>(null);
   const selectedFromList=useRef<string|null>(null);
   const listResultFocus=useRef<string|null>(null);
+  const focusedResultBeforeRefresh=useRef<string|null>(null);
+  const directory=useRef<HTMLElement|null>(null);
   const normalize=(value:string)=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[-‐‑‒–—−\s]+/g,' ').trim();
   const filteredPartners=useMemo(()=>{
     const q=normalize(partnerQuery);
@@ -81,18 +93,52 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       .sort((a,b)=>a.name.localeCompare(b.name,'ru')||a.id.localeCompare(b.id));
   },[points,partnerQuery]);
   useLayoutEffect(()=>{if(partnerListOpen){const id=listResultFocus.current;listResultFocus.current=null;const target=id?[...document.querySelectorAll<HTMLButtonElement>('[data-partner-list-id]')].find(el=>el.dataset.partnerListId===id):null;(target??partnerListSearch.current)?.focus();}},[partnerListOpen]);
+  // A successful refresh may remove the only matching row without
+  // closing the directory. Never leave keyboard focus on the page body.
+  useLayoutEffect(()=>{
+    const id=focusedResultBeforeRefresh.current;
+    focusedResultBeforeRefresh.current=null;
+    if(!id||!partnerListOpen||state!=='ready'||!points.length)return;
+    if(!filteredPartners.some(p=>p.id===id)&&document.activeElement===document.body)
+      partnerListSearch.current?.focus();
+  },[points,filteredPartners,partnerListOpen,state]);
   const [expandedCluster,setExpandedCluster]=useState<Cluster|null>(null);
   const clusterTrigger=useRef<HTMLButtonElement|null>(null);
   const selectedTrigger=useRef<HTMLButtonElement|null>(null);
   const firstClusterOption=useRef<HTMLButtonElement|null>(null);
   const selectedDismiss=useRef<HTMLButtonElement|null>(null);
-  useLayoutEffect(()=>{if(selected)selectedDismiss.current?.focus();},[selected]);
+  const selectedId=selected?.id;
+  useLayoutEffect(()=>{if(selectedId)selectedDismiss.current?.focus();},[selectedId]);
   // Moving focus into a list makes its choices reachable immediately, even
   // when many other markers precede the expanded cluster in Tab order.
   useLayoutEffect(()=>{if(expandedCluster)firstClusterOption.current?.focus();},[expandedCluster]);
   const modal=useRef<HTMLElement|null>(null);
   const surface=useRef<HTMLDivElement|null>(null);
   const closeRef=useRef<HTMLButtonElement|null>(null);
+  useLayoutEffect(()=>{
+    if(!partialFeed&&restoreAfterPartial.current){
+      restoreAfterPartial.current=false;
+      if(document.activeElement!==document.body)return;
+      (state==='error'?feedErrorRetry.current:partnerListOpen?partnerListSearch.current:selectedId?selectedDismiss.current:(partnerListTrigger.current??closeRef.current))?.focus();
+    }
+  },[partialFeed,partnerListOpen,selectedId,state]);
+  useLayoutEffect(()=>{
+    if(!expandedCluster)return;
+    const members=expandedCluster.members.map(p=>points.find(next=>next.id===p.id));
+    const removed=members.some(p=>!p);
+    const moved=members.some((p,i)=>p&&(p.lat!==expandedCluster.members[i].lat||p.lng!==expandedCluster.members[i].lng));
+    if(removed||moved){
+      const hadClusterFocus=!!document.activeElement?.closest('[aria-label="Выбрать СТО из группы"]');
+      if(moved)setClusterMoved(true);
+      setExpandedCluster(null);
+      if(hadClusterFocus)requestAnimationFrame(()=>{(partnerListTrigger.current??closeRef.current)?.focus();});
+      return;
+    }
+    const fresh=clusterPoints(points,view,size.width,size.height).find(g=>g.key===expandedCluster.key);
+    const safe=fresh?.members??members.filter((p):p is PartnerPoint=>!!p);
+    if(safe.length!==expandedCluster.members.length||!safe.every((p,i)=>samePartner(p,expandedCluster.members[i])))
+      setExpandedCluster({...expandedCluster,members:safe});
+  },[points,expandedCluster,view,size]);
   useLayoutEffect(()=>{
     if(partnerListOpen && (state!=='ready'||points.length===0)){
       setPartnerListOpen(false);
@@ -186,11 +232,28 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           if(data?.source!=='verified_stationary_opt_in' || !Array.isArray(data?.points))
             throw Error('public map contract mismatch');
           const safe:PartnerPoint[]=data.points.filter((p:any)=>
-            p.kind==='service'&&typeof p.name==='string'&&
-            typeof p.id==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
+            p&&p.kind==='service'&&typeof p.name==='string'&&p.name.trim()!==''&&
+            typeof p.id==='string'&&p.id.trim()!==''&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
             Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0));
           if(controller.signal.aborted)return;
+          const incomplete=safe.length!==data.points.length;
+          if(!incomplete&&partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
+          setPartialFeed(incomplete);
+          if(incomplete&&safe.length===0){throw Error('No valid points in a non-empty feed');}
+          const active=document.activeElement;
+          focusedResultBeforeRefresh.current=active instanceof HTMLElement&&directory.current?.contains(active)
+            ?active.dataset.partnerListId??null:null;
           setPoints(safe);
+          const intent=resumePending.current;
+          if(intent){
+            resumePending.current=null;
+            const fresh=safe.find(p=>p.id===intent.id);
+            if(fresh){
+              setView(intent.view);
+              selectedFromList.current=intent.fromList?fresh.id:null;
+              setSelected(fresh);
+            }else if(intent.fromList&&safe.length){setPartnerListOpen(true);}
+          }
           // Keep React state identity when verified data did not change.
           // Replacing the selected object on every focus/interval refresh
           // would re-focus its close button while the user clicks a link.
@@ -204,33 +267,27 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             }
             return samePartner(old,fresh)?old:fresh;
           });
-          setExpandedCluster(old=>{
-            if(!old)return null;
-            const members=old.members.map(p=>safe.find(next=>next.id===p.id))
-              .filter((p):p is PartnerPoint=>!!p);
-            if(members.length!==old.members.length){
-              revokedPanelFocus.current=true; // one or more partners revoked consent
-              return null;
-            }
-            return members.every((p,i)=>samePartner(p,old.members[i])) ? old : {...old,members};
-          });
           setState('ready');
         }).catch(()=>{
           if(controller.signal.aborted)return;
+          if(partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
           if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
           selectedFromList.current=null;
           setState('error');
+          setPartialFeed(false);
           setPoints([]);
           setSelected(null);
           setExpandedCluster(null);
         });
     };
+    refreshFeed.current=refresh;
     refresh();
     const onReturn=()=>{if(!document.hidden)refresh();};
     window.addEventListener('focus',onReturn);
     document.addEventListener('visibilitychange',onReturn);
     const interval=window.setInterval(()=>{if(!document.hidden)refresh();},60_000);
     return ()=>{
+      refreshFeed.current=null;
       window.clearInterval(interval);
       window.removeEventListener('focus',onReturn);
       document.removeEventListener('visibilitychange',onReturn);
@@ -267,6 +324,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   }
   useLayoutEffect(refreshTileFailure,[tiles]);
   const clusters=useMemo(()=>clusterPoints(points,view,size.width,size.height),[points,view,size]);
+  const clusterZoomFocus=useRef<{trigger:HTMLButtonElement;members:Set<string>;zoom:number}|null>(null);
+  useLayoutEffect(()=>{
+    const request=clusterZoomFocus.current;
+    if(!request||request.zoom!==view.zoom)return;
+    clusterZoomFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==request.trigger)return;
+    // The old grid cell can vanish or be reused for a different position;
+    // restore to the first visible descendant of the activated group in Tab order.
+    const candidate=clusters.find(group=>
+      group.x>=0&&group.x<=size.width&&group.y>=0&&group.y<=size.height&&
+      group.members.some(member=>request.members.has(member.id)));
+    const buttons=surface.current?.querySelectorAll<HTMLButtonElement>('[data-partner-cluster-key]');
+    const target=candidate&&buttons
+      ?Array.from(buttons).find(button=>button.dataset.partnerClusterKey===candidate.key):undefined;
+    (target??surface.current)?.focus({preventScroll:true});
+  },[clusters,view.zoom,size]);
   function pan(px:number,py:number){
     setView(v=>{
       const p=world(v.lat,v.lng,v.zoom);
@@ -300,7 +373,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           // Pointer capture otherwise retargets the matching pointerup/click
           // to the map viewport instead of the interactive child.
           const target=event.target as HTMLElement;
-          if(event.button!==0 || !event.isPrimary ||
+          if(partnerListOpen || event.button!==0 || !event.isPrimary ||
              target.closest('button,a,input,select,textarea,[role="button"],[contenteditable="true"],.tr-network-partner,.tr-network-cluster-list,.tr-network-zoom,.tr-network-notice,.tr-network-attribution'))return;
           drag.current={x:event.clientX,y:event.clientY,pointerId:event.pointerId,view};
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -323,12 +396,12 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         onPointerCancel={event=>{if(drag.current?.pointerId===event.pointerId)drag.current=null;}}
         onLostPointerCapture={event=>{if(drag.current?.pointerId===event.pointerId)drag.current=null;}}
         onKeyDown={event=>{
-          if(event.target!==event.currentTarget)return;
+          if(partnerListOpen||event.target!==event.currentTarget)return;
           if(event.key==='ArrowLeft'){pan(-95,0);event.preventDefault();}
           if(event.key==='ArrowRight'){pan(95,0);event.preventDefault();}
           if(event.key==='ArrowUp'){pan(0,-95);event.preventDefault();}
           if(event.key==='ArrowDown'){pan(0,95);event.preventDefault();}
-        }} tabIndex={0}>
+        }} tabIndex={partnerListOpen?-1:0}>
         <div className="tr-network-tiles" aria-hidden="true">
           {tiles.map(t=><img key={t.key+':'+t.src} src={t.src} alt="" loading="lazy" draggable={false}
             ref={img=>{
@@ -347,21 +420,21 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             }}
             style={{left:t.left,top:t.top}}/>)}
         </div>
-        <div className="tr-network-zoom" aria-label="Масштаб карты">
+        <div className="tr-network-zoom" aria-label="Масштаб карты" hidden={partnerListOpen}>
           <span role="status" className="note">{view.zoom===MIN_ZOOM?'Минимальный масштаб':view.zoom===MAX_ZOOM?'Максимальный масштаб':''}</span>
           <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
           <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
           <button type="button" aria-label="Показать Россию" onClick={()=>{selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
         </div>
         {state==='ready'&&points.length>0&&<button type="button" className="tr-network-list-trigger"
-          ref={partnerListTrigger} hidden={!!selected||!!expandedCluster}
+          ref={partnerListTrigger} hidden={partnerListOpen||!!selected||!!expandedCluster}
           aria-expanded={partnerListOpen} aria-controls={partnerListOpen?'tr-network-partner-directory':undefined}
           onClick={()=>{if(partnerListOpen){dismissPartnerList();return;}
             setPartnerListOpen(true);}}>
           Показать партнёров ({points.length})
         </button>}
         {partnerListOpen&&state==='ready'&&points.length>0&&
-          <aside id="tr-network-partner-directory" className="tr-network-cluster-list tr-network-partner-list"
+          <aside ref={directory} id="tr-network-partner-directory" className="tr-network-cluster-list tr-network-partner-list"
             role="group" aria-label="Список подтверждённых СТО">
             <div className="tr-network-cluster-head"><b>Подтверждённые СТО</b>
               <button type="button" aria-label="Скрыть список СТО" onClick={dismissPartnerList}>✕</button>
@@ -377,7 +450,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
               {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
             </div>
           </aside>}
-        {clusters.map(cluster=><button key={cluster.key} type="button"
+        {!partnerListOpen&&clusters.map(cluster=><button key={cluster.key} type="button" data-partner-cluster-key={cluster.key}
           className={'tr-network-marker'+(cluster.members.length>1?' is-cluster':'')}
           style={{left:cluster.x,top:cluster.y}}
           aria-label={cluster.members.length>1
@@ -388,6 +461,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           onClick={event=>{
             selectedFromList.current=null;
             setPartnerListOpen(false);
+            setClusterMoved(false);
             if(cluster.members.length>1){
               if(mustExpandCluster(cluster.members,view.zoom,MAX_ZOOM)){
                 clusterTrigger.current=event.currentTarget;
@@ -395,7 +469,10 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
                 setSelected(null);
               }else{
                 const center=geographicCenter(cluster.members);
-                setView(v=>({...center,zoom:clamp(v.zoom+2,MIN_ZOOM,MAX_ZOOM)}));
+                const nextZoom=clamp(view.zoom+2,MIN_ZOOM,MAX_ZOOM);
+                if(event.detail===0&&document.activeElement===event.currentTarget)clusterZoomFocus.current={
+                  trigger:event.currentTarget,members:new Set(cluster.members.map(member=>member.id)),zoom:nextZoom};
+                setView({...center,zoom:nextZoom});
                 setExpandedCluster(null);
                 setSelected(null);
               }
@@ -424,12 +501,16 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           <button type="button" ref={selectedDismiss} className="tr-network-dismiss" onClick={dismissSelected} aria-label="Скрыть карточку">✕</button>
           <b>{selected.name}</b><span>Проверенная стационарная СТО · партнёр сети</span>
           <small>Координаты опубликованы с согласия СТО. Наличие свободного времени уточняется при обращении.</small>
-          <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={onClose}>Войти для выбора сервиса</a>
+          <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={event=>{
+            if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+            rememberPartnerMapReturn({view,query:partnerQuery,id:selected.id,fromList:selectedFromList.current===selected.id});
+            onClose();
+          }}>Войти для выбора сервиса</a>
         </aside>}
         {state!=='ready'&&<div className="tr-network-notice" role="status">
           <span>{state==='loading'?'Получаем подтверждённые точки партнёров…'
             :'Данные сети временно недоступны. Не подставляем демонстрационные точки.'}</span>
-          {state==='error'&&<button type="button" className="tr-network-retry"
+          {state==='error'&&<button type="button" className="tr-network-retry" ref={feedErrorRetry}
             onClick={()=>{closeRef.current?.focus();setRetryCount(n=>n+1);}}>Повторить загрузку</button>}
         </div>}
         {state==='ready'&&points.length===0&&<div className="tr-network-notice" role="status">
@@ -437,6 +518,11 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.
         </div>}
         <div className="tr-network-attribution">
+          {clusterMoved&&state==='ready'&&<span className="tr-network-tile-status" role="status">Расположение партнёров изменилось. Актуальные точки доступны на карте и в списке СТО.</span>}
+          {partialFeed&&state==='ready'&&<div className="tr-network-feed-partial">
+            <span role="status">Данные сети получены частично. Показаны только корректные точки.</span>
+            <button ref={partialRetry} type="button" onClick={()=>refreshFeed.current?.()}>Повторить загрузку точек</button>
+          </div>}
           {state==='ready'&&tileFailure!=='none'&&
             <div className="tr-network-tile-status" role="status">
               {tileFailure==='unavailable'?'Подложка карты не загрузилась.':'Часть подложки карты не загрузилась.'}

@@ -152,15 +152,19 @@ export class TrakBotService {
   constructor(private db: Db) {}
 
   async history(user: AuthUser, before?: string) {
+    if(before!==undefined&&(!/^[1-9]\d{0,18}$/.test(before)||BigInt(before)>9223372036854775807n))
+      throw bad('invalid_cursor','Некорректная страница переписки');
     // A private conversation. Never joins to broadcasts, order chats or support threads.
     await this.db.query("delete from trakbot_messages where user_id=$1 and created_at < now() - interval '90 days'", [user.id]);
-    if(before!==undefined&&(!/^\d{1,19}$/.test(before)||BigInt(before)>9223372036854775807n||BigInt(before)<1n))throw bad('invalid_cursor','Некорректная страница переписки');
-    const rows = await this.db.query<{id:string} & Record<string,unknown>>(
-      'select id::text as id, role, body, action_path, action_label, created_at from trakbot_messages where user_id=$1 and ($2::bigint is null or trakbot_messages.id<$2::bigint) order by trakbot_messages.id desc limit 61',
+    const rows = await this.db.query(
+      `select m.id::text as id, m.role, m.body, m.action_path, m.action_label, m.created_at
+       from trakbot_messages m where m.user_id=$1 and ($2::bigint is null or m.id<$2::bigint)
+       order by m.id desc limit 61`,
       [user.id,before??null],
     );
-    const messages=rows.slice(0,60).reverse();
-    return { messages, freePilot: true, nextBefore:rows.length>60?messages[0].id:null };
+    const page=rows.slice(0,60);
+    const nextBefore=rows.length>60?page.at(-1)?.id??null:null;
+    return { messages: page.reverse(), nextBefore, freePilot: true };
   }
 
   async clearHistory(user: AuthUser) {

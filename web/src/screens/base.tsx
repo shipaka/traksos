@@ -1,6 +1,6 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, put, rub, fmtTime, onEvent, getToken } from '../api.ts';
+import { get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
 import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { WorkerNotices } from './ops.tsx';
@@ -11,6 +11,7 @@ import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 import { StoNightAgreementPanel } from './stoNightAgreementPanel.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
+import {native} from '../native.ts';
 import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryState,stoDeliveryRows,type StoDeliveryState} from '../stoDeliveryStatus.ts';
 // The station workplace always calls the real API. Authorized sandbox accounts
 // use the same code on a separate origin and isolated database.
@@ -58,43 +59,50 @@ const isBookingEvent = (e: any) => e.type === 'booking';
 // overwrite newer results. This scoped query makes every render depend on the
 // *current account* and the *current query*, even before effects run.
 function useBaseLoad<T = any>(
-  read: () => Promise<T>, deps: unknown[], reloadOn?: (event: any) => boolean
+  read: () => Promise<T>, deps: unknown[], reloadOn?: (event: any) => boolean, retainQueue=false
 ) {
   const { me } = useMe();
   const key = JSON.stringify([me?.id ?? null, ...deps]);
   const activeKey = useRef(key);
   activeKey.current = key;
-  const nextRequest = useRef(0);
+  const nextRequest = useRef(0), readyRef=useRef(false);
   const readRef = useRef(read);
   readRef.current = read;
   const [state, setState] = useState<{
-    key: string; data: T | null; error: string | null; loading: boolean
+    key: string; data: T | null; error: string | null; loading: boolean; checkedAt?: string|null
   }>({ key: '', data: null, error: null, loading: true });
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (cause?: unknown) => {
+    const keepPrevious=retainQueue&&cause!=='booking';
     const request = ++nextRequest.current;
     const requestKey = activeKey.current;
-    setState({ key: requestKey, data: null, error: null, loading: true });
+    readyRef.current=false;
+    setState(old=>({key:requestKey,data:keepPrevious&&old.key===requestKey?old.data:null,
+      error:keepPrevious&&old.key===requestKey?old.error:null,loading:true,checkedAt:old.key===requestKey?old.checkedAt:null}));
     try {
       const data = await readRef.current();
-      if (nextRequest.current === request && activeKey.current === requestKey)
-        setState({ key: requestKey, data, error: null, loading: false });
+      if (nextRequest.current === request && activeKey.current === requestKey) {
+        readyRef.current=true;
+        setState({ key: requestKey, data, error: null, loading: false, checkedAt:new Date().toISOString() });
+      }
     } catch (reason) {
-      if (nextRequest.current === request && activeKey.current === requestKey)
-        setState({ key: requestKey, data: null,
-          error: reason instanceof Error ? reason.message : 'Не удалось загрузить данные',
-          loading: false });
+      if (nextRequest.current === request && activeKey.current === requestKey) {
+        const hide=reason instanceof ApiError&&(reason.code==='session_changed'||(reason.status>=400&&reason.status<500&&reason.status!==429));
+        setState(old=>({key:requestKey,data:keepPrevious&&!hide&&old.key===requestKey?old.data:null,
+          checkedAt:keepPrevious&&!hide&&old.key===requestKey?old.checkedAt:null,
+          error:reason instanceof Error?reason.message:'Не удалось загрузить данные',loading:false}));
+      }
     }
-  }, []);
+  }, [retainQueue]);
   useEffect(() => {
     void reload();
-    return () => { ++nextRequest.current; };
+    return () => { ++nextRequest.current;readyRef.current=false; };
   }, [key, reload]);
   const eventRef = useRef(reloadOn);
   eventRef.current = reloadOn;
   useEffect(() => {
     if (!eventRef.current) return;
     return onEvent(event => {
-      if (eventRef.current?.(event)) void reload();
+      if (eventRef.current?.(event)) void reload(event.type);
     });
   }, [key, reload]);
   const current = state.key === key ? state : null;
@@ -106,19 +114,59 @@ function useBaseLoad<T = any>(
       ? { key: existing.key, data: next, error: null, loading: false } : existing);
   }, []);
   return {
-    data: current?.error ? null : current?.data ?? null,
+    data: current?.data ?? null,
+    checkedAt:current?.checkedAt??null,
+    canUseQueue:()=>readyRef.current&&!!current&&current.key===activeKey.current&&!current.loading&&!current.error,
     error: current?.error ?? null,
     loading: current?.loading ?? true,
     reload, setData,
   };
 }
 
-function StationLoading({ error, reload }: { error: string | null; reload: () => void }) {
+export function useStationQueue(){
+  return useBaseLoad(async()=>{
+    const data=await baseGet('/api/base');
+    if(!data||!Object.prototype.hasOwnProperty.call(data,'center')||(data.center!==null&&(!data.groups||
+      !['requests','expected','repair','ready','done'].every(key=>Array.isArray(data.groups[key])))))
+      throw Error('Получен неполный ответ очереди.');
+    return data;
+  },[getSessionEpoch()],event=>isBookingEvent(event)||event.type==='connection_restored',true);
+}
+
+export function StationQueueFreshness({loading,error,checkedAt,reload}:{
+  loading:boolean;error:string|null;checkedAt:string|null;reload:()=>void;
+}){
+  const anchor=useRef<HTMLButtonElement|null>(null);
+  const success=useRef<HTMLParagraphElement>(null);
+  const [explicitRetry,setExplicitRetry]=useState(false);
+  useLayoutEffect(()=>{
+    const from=anchor.current;
+    if(!from||loading||error)return;
+    anchor.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==from)return;
+    success.current?.focus({preventScroll:true});
+    success.current?.scrollIntoView({block:'center',behavior:'instant'});
+  },[loading,error,checkedAt]);
+  if(!loading&&!error)return explicitRetry?<p ref={success} className="note" tabIndex={-1} role="status">
+    Очередь СТО обновлена.
+  </p>:null;
+  return <div className={'banner col '+(error?'warn':'')}>
+    <span role="status">{loading?'Проверяем актуальность заявок СТО…':'Очередь СТО не обновилась. Ответы недоступны до успешной проверки.'}</span>
+    {checkedAt&&<span className="note">Последняя успешная проверка: {fmtTime(checkedAt)}.</span>}
+    {error&&<button type="button" className="btn ghost small" aria-disabled={loading}
+      onClick={e=>{
+        if(loading)return;
+        anchor.current=e.currentTarget;setExplicitRetry(true);reload();
+      }}>{loading?'Перечитываем очередь…':'Обновить очередь СТО'}</button>}
+  </div>;
+}
+
+function StationLoading({error,reload,retryButton}: {error:string|null;reload:()=>void;retryButton?:React.Ref<HTMLButtonElement>}) {
   if (!error) return <Loading />;
   return <div className="card stack" role="alert">
     <b>Не удалось получить актуальные данные</b>
     <span className="note">{error}</span>
-    <button className="btn ghost small" type="button" onClick={reload}>
+    <button ref={retryButton} className="btn ghost small" type="button" onClick={reload}>
       Повторить загрузку
     </button>
   </div>;
@@ -205,29 +253,68 @@ function StationAvailabilitySession({token}:{token:string|null}){
 }
 
 type StationTab = 'req' | 'cars' | 'expected' | 'ready' | 'done';
+type StoHistoryReturn={marker:number;scope:string;route:string;id:string;query:string;page:number};
+let historyVisit=0;
+// The search may contain a name or plate: keep it in memory, never in the URL
+// or persistent browser history. Only an opaque matching marker is stored there.
+let recentHistoryReturn:StoHistoryReturn|null=null;
+function readHistoryReturn(scope:string){
+  const state=window.history.state;
+  return recentHistoryReturn?.scope===scope&&recentHistoryReturn.route===location.hash&&
+    recentHistoryReturn.marker===state?.stoHistoryReturn?recentHistoryReturn:null;
+}
 export function BaseHome({ initialTab='req' }: { initialTab?: StationTab } = {}) {
   const { me } = useMe();
   const returnId=query().get('returnId');
   const tab=query().get('tab')==='expected'?'expected':initialTab;
-  return <BaseHomePanel key={(me?.id ?? 'guest')+':'+tab+':'+(returnId??'')} initialTab={tab} returnId={returnId} />;
+  const scope=(me?.id??'guest')+':'+getSessionEpoch();
+  return <BaseHomePanel key={scope+':'+tab+':'+(returnId??'')} initialTab={tab} returnId={returnId} scope={scope} />;
 }
-function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnId:string|null }) {
+function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;returnId:string|null;scope:string }) {
   const { me } = useMe();
-  const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
-  const [tab, setTab] = useState<'req' | 'cars' | 'expected' | 'ready' | 'done'>(initialTab);
+  const cab=useStationQueue();
+  const queueBlocked=cab.loading||!!cab.error;
+  const queueHeading=useRef<HTMLHeadingElement>(null),queueRetry=useRef<HTMLButtonElement>(null);
+  const retryFrom=useRef<HTMLButtonElement|null>(null);
+  useLayoutEffect(()=>{
+    const from=retryFrom.current;
+    if(!from||cab.loading)return;
+    retryFrom.current=null;
+    // Don't steal focus if the user already moved to navigation while waiting.
+    if(document.activeElement!==document.body&&document.activeElement!==from)return;
+    (cab.data?queueHeading.current:queueRetry.current)?.focus();
+  },[cab.loading,cab.data,cab.error]);
+
+  const [backToHistory]=useState(()=>readHistoryReturn(scope));
+  const [tab, setTab] = useState<StationTab>(backToHistory?'done':initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
-  const history=useStoRecentHistory<any>(cab.data?.groups?.done??[]);
-  const restored=useRef(false);
+  const history=useStoRecentHistory<any>(cab.data?.groups?.done??[],undefined,backToHistory);
+  const restored=useRef(false),historyRestored=useRef(false);
+  const [missingHistoryEntry,setMissingHistoryEntry]=useState(false);
+  const missingNotice=useRef<HTMLParagraphElement>(null);
+  const restorePage=backToHistory?history.pageFor(row=>row.id===backToHistory.id):null;
+  useLayoutEffect(()=>{
+    if(!backToHistory||!cab.data||historyRestored.current||tab!=='done')return;
+    if(restorePage!==null&&restorePage!==history.current){history.restorePage(restorePage);return;}
+    historyRestored.current=true;
+    const el=document.getElementById('sto-history-'+backToHistory.id);
+    if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'auto'});}
+    else setMissingHistoryEntry(true);
+  },[backToHistory,cab.data,tab,restorePage,history.current,history.restorePage]);
+  useLayoutEffect(()=>{if(missingHistoryEntry&&tab==='done')missingNotice.current?.focus();},[missingHistoryEntry,tab]);
   useEffect(()=>{if(!returnId||restored.current||tab!=='expected'||!cab.data)return;const frame=requestAnimationFrame(()=>{const el=document.getElementById('sto-expected-'+returnId);if(el){restored.current=true;el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}});return ()=>cancelAnimationFrame(frame);},[returnId,tab,cab.data]);
   const { busy, run } = useAction();
-  if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} reload={cab.reload} /></main>;
+  if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} retryButton={queueRetry} reload={()=>{
+    retryFrom.current=queueRetry.current;void cab.reload();
+  }} /></main>;
   const { center, groups } = cab.data;
   // Новая рембаза: на главной — что будет дальше, сама карточка — во вкладке «Карточка»
   if (!center) return (
     <main className="base-workspace service-onboarding">{<WorkerNotices audience="service" />}
       <div className="base-onboarding-hero">
-        <h1>Подключите рембазу</h1>
+        <h1 ref={queueHeading} tabIndex={-1}>Подключите рембазу</h1>
         <div className="sub">Три шага — и клиенты TrakSOS начнут записываться к вам, а мастера советовать вас после диагностики</div>
+        {!native.isApp&&<div className="base-command-actions"><a className="btn ghost small" href="#/trakbot">Открыть TrakBot</a></div>}
       </div>
       <div className="card col">
         <b>1. Заполните карточку сервиса</b>
@@ -249,18 +336,19 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
   const focus = groups.repair[0] ?? groups.ready[0] ?? groups.expected[0] ?? null;
   return (
     <main className="base-workspace">
-      {!me?.roles.includes('master') && (
-        <a className="btn ghost small" href="#/work/profile">Подключить выездного мастера — отдельный рабочий кабинет</a>
-      )}
-      {me?.roles.includes('master') && (
-        <a className="btn ghost small" href="#/work">Перейти к выездным заявкам</a>
-      )}
 {<WorkerNotices audience="service" />}
       <section className="base-command-hero">
         <span className="base-command-eyebrow">TRAKSOS · КАБИНЕТ СЕРВИСНОГО ПАРТНЁРА</span>
-        <h1>Рембаза «{center.name}»</h1>
+        <h1 ref={queueHeading} tabIndex={-1}>Рембаза «{center.name}»</h1>
         <p>{center.address} · {center.hours}</p>
+        {!native.isApp&&<div className="base-command-actions"><a className="btn ghost small" href="#/trakbot">Открыть TrakBot</a></div>}
       </section>
+      <StationQueueFreshness loading={cab.loading} error={cab.error} checkedAt={cab.checkedAt} reload={cab.reload}/>
+      <div className="scroll-x" role="group" aria-label="Разделы заявок рембазы">
+        {([['req', `Входящие · ${groups.requests.length}`], ['cars', `Машины у вас · ${cars.length}`], ['expected', `Записи · ${groups.expected.length}`], ['ready', `Выдача и расчёт · ${groups.ready.length}`], ['done', 'История']] as const).map(([k, n]) => (
+          <button key={k} className="chip" type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>
+        ))}
+      </div>
       <div className="row" style={{ gap: 6 }}>
         <span className="pill">{center.rating ? `★ ${center.rating.toFixed(1)} · ${center.reviews} отзывов` : 'отзывов пока нет'}</span>
         <VerifiedBadge verified={center.verification === 'approved'} kind="service" compact />
@@ -279,7 +367,7 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
           <b>Раз в неделю: приём всё так же, как отмечено?</b>
           <span className="note">{center.accepts.map((a: string) => ACCEPTS[a]?.[0]).join(' · ') || 'не отмечено'}</span>
           <div className="grid2">
-            <button className="btn" disabled={busy} onClick={async () => { if (await run(() => basePost('/api/base/confirm-accepts',{expected:center.accepts}), 'Спасибо, следующий вопрос — через неделю')) cab.reload(); else cab.reload(); }}>Да, всё так</button>
+            <button className="btn" disabled={busy||queueBlocked} onClick={async () => { if(!cab.canUseQueue())return; if (await run(() => basePost('/api/base/confirm-accepts',{expected:center.accepts}), 'Спасибо, следующий вопрос — через неделю')) cab.reload(); else cab.reload(); }}>Да, всё так</button>
             <button className="btn ghost" onClick={() => go(baseRoutePath('base/me'))}>Изменить</button>
           </div>
         </div>
@@ -303,13 +391,8 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
         </div>
         <small>Расчёт и согласование работ — в карточке этого ремонта.</small>
       </section>}
-      <div className="scroll-x" role="group" aria-label="Разделы заявок рембазы">
-        {([['req', `Входящие · ${groups.requests.length}`], ['cars', `Машины у вас · ${cars.length}`], ['expected', `Записи · ${groups.expected.length}`], ['ready', `Выдача и расчёт · ${groups.ready.length}`], ['done', 'История']] as const).map(([k, n]) => (
-          <button key={k} className="chip" type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>
-        ))}
-      </div>
       {tab === 'req' && (groups.requests.length
-        ? groups.requests.map((b: any) => <RequestCard key={b.id} b={b} onDone={cab.reload} />)
+        ? groups.requests.map((b: any) => <RequestCard key={b.id} b={b} onDone={cab.reload} blocked={queueBlocked} canRespond={cab.canUseQueue}/>)
         : <div className="empty">Новых запросов пока нет.</div>)}
       {tab === 'expected' && (groups.expected.length ? <div className="rows">
         {groups.expected.map((b:any)=><a key={b.id} id={'sto-expected-'+b.id} className="list-item"
@@ -357,11 +440,18 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
         </div> : <div className="empty">В выбранном состоянии машин пока нет.</div>}
       </>}
       {tab === 'done' && <>
+        {missingHistoryEntry&&<p ref={missingNotice} className="note" role="status" tabIndex={-1}>Открытой записи больше нет в недавней истории с этим поиском.</p>}
         {history.controls}
         {history.rows.length ? (
         <div className="rows">
           {history.rows.map((b: any) => (
-            <a key={b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item">
+            <a key={b.id} id={'sto-history-'+b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item sto-recent-history-entry"
+              onClick={e=>{
+                if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+                const marker=++historyVisit;
+                recentHistoryReturn={marker,scope,route:location.hash,id:b.id,query:history.query,page:history.current};
+                window.history.replaceState({...window.history.state,stoHistoryReturn:marker},'');
+              }}>
               <div className="stack" style={{ gap: 2 }}><b>{carName(b.vehicle)} · {b.vehicle?.plate ?? ''}</b><span className="note">{fmtTime(b.createdAt)} · {b.needName}{b.amount ? ` · ${rub(b.amount)}` : ''}</span></div>
               <span className={`pill ${TONE[b.status]}`}>{b.statusName}</span>
             </a>
@@ -369,11 +459,17 @@ function BaseHomePanel({ initialTab,returnId }: { initialTab: StationTab;returnI
         </div>
       ) : <div className="empty">{history.query?'По этому запросу в недавней истории ничего не найдено.':'За 30 дней закрытых записей нет'}</div>}
       </>}
+      {!me?.roles.includes('master') && (
+        <a className="btn ghost small" href="#/work/profile">Подключить выездного мастера — отдельный рабочий кабинет</a>
+      )}
+      {me?.roles.includes('master') && (
+        <a className="btn ghost small" href="#/work">Перейти к выездным заявкам</a>
+      )}
     </main>
   );
 }
 
-export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
+export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDone:()=>void;blocked?:boolean;canRespond?:()=>boolean }) {
   const { busy, run } = useAction();
   const [mode, setMode] = useState<'' | 'accept' | 'clarify' | 'decline'>('');
   const [time, setTime] = useState(b.whenTime ?? '');
@@ -383,7 +479,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
   useEffect(()=>{if(mode==='clarify')clarifyHeading.current?.focus();else if(mode===''&&returnClarify.current){returnClarify.current=false;clarifyButton.current?.focus();}},[mode]);
   const repeatedQuestion=(value:string)=>b.status==='clarify'&&String(b.clarifyQ??'').trim()===value.trim();
   const respond = async (body: any, okText: string) => {
-    if (responding.current) return;
+    if (responding.current||blocked||(canRespond&&!canRespond())) return;
     responding.current = true;
     try {
       if (await run(() => basePost(`/api/base/bookings/${b.id}/respond`, body), okText)) {
@@ -406,18 +502,19 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       {b.comment && <span className="note">«{b.comment}»</span>}
       {b.status === 'clarify' && <span className="note">Вы спросили: «{b.clarifyQ}» — ждём ответа клиента</span>}
       {b.clientAnswer && <span className="note" style={{ color: 'var(--fg)' }}>Клиент ответил: «{b.clientAnswer}»</span>}
+      {blocked&&<p className="note">Ответы временно недоступны: нужно обновить очередь СТО.</p>}
       {mode === '' && (
         <div className="grid3">
-          <button className="btn" disabled={busy} onClick={() => setMode('accept')}>Готовы принять</button>
-          <button className="btn ghost" disabled={busy} ref={clarifyButton} onClick={() => setMode('clarify')}>Уточнить</button>
-          <button className="btn ghost" disabled={busy} onClick={() => setMode('decline')}>Не можем</button>
+          <button className="btn" disabled={blocked||busy} onClick={() => setMode('accept')}>Готовы принять</button>
+          <button className="btn ghost" disabled={blocked||busy} ref={clarifyButton} onClick={() => setMode('clarify')}>Уточнить</button>
+          <button className="btn ghost" disabled={blocked||busy} onClick={() => setMode('decline')}>Не можем</button>
         </div>
       )}
       {mode === 'accept' && (
         <div className="stack">
           <Field label="Во сколько ждёте" hint="Клиенту придут адрес и маршрут."><input className="field" placeholder="например, 15:00" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
           <div className="grid2">
-            <button className="btn" disabled={busy} onClick={() => respond({ action: 'accept', time: time || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
+            <button className="btn" disabled={blocked||busy} onClick={() => respond({ action: 'accept', time: time || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
             <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
           </div>
         </div>
@@ -425,10 +522,10 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       {mode === 'clarify' && (
         <div className="stack">
           <span className="label" ref={clarifyHeading} tabIndex={-1}>Что уточнить у клиента?</span>
-          {CLARIFY.map((x) => <button key={x} className="opt" disabled={busy||repeatedQuestion(x)} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}{repeatedQuestion(x)?' — уже задан':''}</button>)}
+          {CLARIFY.map((x) => <button key={x} className="opt" disabled={blocked||busy||repeatedQuestion(x)} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}{repeatedQuestion(x)?' — уже задан':''}</button>)}
           <input className="field" placeholder="Свой вопрос" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="grid2">
-            <button className="btn" disabled={busy || q.trim().length < 3||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
+            <button className="btn" disabled={blocked||busy || q.trim().length < 3||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
             <button className="btn ghost" onClick={() => {returnClarify.current=true;setMode('');}}>Назад</button>
           </div>
         </div>
@@ -436,7 +533,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
       {mode === 'decline' && (
         <div className="stack">
           <span className="label">Причина — клиенту предложим другие сервисы рядом</span>
-          {DECLINE.map((x) => <button key={x} className="opt" disabled={busy} onClick={() => respond({ action: 'decline', reason: x }, 'Клиенту: предложим другие сервисы')}>{x}</button>)}
+          {DECLINE.map((x) => <button key={x} className="opt" disabled={blocked||busy} onClick={() => respond({ action: 'decline', reason: x }, 'Клиенту: предложим другие сервисы')}>{x}</button>)}
           <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
         </div>
       )}

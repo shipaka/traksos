@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
@@ -43,6 +43,16 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [model,setModel] = useState('');
   const [year,setYear] = useState('');
   const [view,setView] = useState<'materials'|'codes'>('materials');
+  const codesEntry = useRef<HTMLDivElement>(null);
+  const moveToCodes = useRef(false);
+  const [codeScopeRequest, setCodeScopeRequest] = useState(0);
+  useEffect(()=>{
+    if(view!=='codes'||!moveToCodes.current)return;
+    moveToCodes.current=false;
+    const target=codesEntry.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'start',behavior:'instant'});
+  },[view]);
   const [modelFocus,setModelFocus] = useState(0);
   const [system,setSystem] = useState('');
   const [documentType,setDocumentType] = useState('');
@@ -51,6 +61,46 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [vehicleError,setVehicleError] = useState('');
   const [catalogRetry,setCatalogRetry] = useState(0);
   const [vehiclesRetry,setVehiclesRetry] = useState(0);
+
+  const [catalogRetrying,setCatalogRetrying]=useState(false);
+  const [garageRetrying,setGarageRetrying]=useState(false);
+  const restartFocus=useRef<{kind:'catalog'|'garage';source:HTMLButtonElement;scope:string}|null>(null);
+  const materialsTitle=useRef<HTMLHeadingElement>(null);
+  const garageSelect=useRef<HTMLSelectElement>(null);
+  const modelInput=useRef<HTMLInputElement>(null);
+  const makeInput=useRef<HTMLInputElement>(null);
+  const viewScope=JSON.stringify([me?.id,audience,initialVehicleId]);
+  const focusInView=(target:HTMLElement|null)=>{
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  };
+  const retrySection=(kind:'catalog'|'garage',e:MouseEvent<HTMLButtonElement>)=>{
+    if(kind==='catalog'?catalogRetrying:garageRetrying)return;
+    restartFocus.current=e.detail===0?{kind,source:e.currentTarget,scope:viewScope}:null;
+    if(kind==='catalog'){setCatalogRetrying(true);setCatalogRetry(n=>n+1);}
+    else {setGarageRetrying(true);setVehiclesRetry(n=>n+1);}
+  };
+  useEffect(()=>{
+    const cancelHandoff=(e:FocusEvent)=>{
+      if(restartFocus.current&&e.target!==restartFocus.current.source&&e.target!==document.body)restartFocus.current=null;
+    };
+    document.addEventListener('focusin',cancelHandoff);
+    return ()=>document.removeEventListener('focusin',cancelHandoff);
+  },[]);
+  useLayoutEffect(()=>{
+    const request=restartFocus.current;
+    if(!request)return;
+    if(request.scope!==viewScope||view!=='materials'){restartFocus.current=null;return;}
+    const pending=request.kind==='catalog'?catalogRetrying:garageRetrying;
+    if(pending)return;
+    restartFocus.current=null;
+    if(request.kind==='catalog'?error||!payload:vehicleError)return;
+    const active=document.activeElement;
+    if(active!==request.source&&active!==document.body)return;
+    if(active===document.body&&request.source.isConnected)return;
+    const target=request.kind==='catalog'?materialsTitle.current:garageSelect.current??makeInput.current;
+    focusInView(target);
+  });
   useEffect(() => {
     let active = true;
     setPayload(null); setError('');
@@ -78,7 +128,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         if(omitted) setError('Каталог получен не полностью. Скрыто записей с неподтверждёнными данными: '+omitted+'. Повторите загрузку; показаны только корректно полученные записи.');
         setPayload({...data,documents});
       }})
-      .catch(() => { if(active) setError('Не удалось получить каталог. Проверьте подключение и права доступа.'); });
+      .catch(() => { if(active) setError('Не удалось получить каталог. Проверьте подключение и права доступа.'); })
+      .finally(()=>{if(active)setCatalogRetrying(false);});
     return () => { active = false; };
   }, [audience, me?.id, catalogRetry]);
   useEffect(() => {
@@ -104,7 +155,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         setVehicles([]);
         setVehicleError('Не удалось загрузить машины из гаража. Можно искать вручную или повторить загрузку.');
       }
-    });
+    }).finally(()=>{if(active)setGarageRetrying(false);});
     return () => {active=false;};
   }, [isMaster, me?.id, vehiclesRetry]);
   const chosen = vehicles.find(v => v.id === vehicleId);
@@ -119,9 +170,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     .flatMap(d=>d.models))].sort();
   useEffect(()=>{
     if(!modelFocus)return;
-    const field=document.getElementById('techbase-model-context') as HTMLInputElement|null;
-    if(field?.disabled)document.getElementById('techbase-garage-context')?.focus();
-    else field?.focus();
+    const field=modelInput.current;
+    focusInView(field?.disabled?garageSelect.current:field);
   },[modelFocus]);
   const matchingScope = useMemo(() => (payload?.documents ?? []).filter(d => {
     if (kind !== 'all' && d.kind !== kind) return false;
@@ -170,15 +220,16 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     </nav>
     <div hidden={view!=='materials'}>
     <section className="card stack techbase-filter" aria-label="Поиск технических материалов">
-      {!isMaster && vehicleError && <div className="banner warn" role="alert">
-        {vehicleError}
-        <button type="button" className="btn ghost small" onClick={()=>setVehiclesRetry(n=>n+1)}>
-          Повторить загрузку гаража
+      {!isMaster && (vehicleError||garageRetrying) && <div className={'banner '+(garageRetrying?'info':'warn')} role={garageRetrying?'status':'alert'}>
+        {garageRetrying?'Перечитываем машины из гаража…':vehicleError}
+        <button type="button" className="btn ghost small" aria-disabled={garageRetrying}
+          onClick={e=>retrySection('garage',e)}>
+          {garageRetrying?'Гараж загружается…':'Повторить загрузку гаража'}
         </button>
       </div>}
       {!isMaster && vehicles.length>0 && <label className="stack">
         <b>Машина из моего гаража</b>
-        <select id="techbase-garage-context" className="field" value={vehicleId} onChange={e=>{clearVehicle();setVehicleId(e.target.value);setKind(e.target.value?'truck':'all');}}>
+        <select id="techbase-garage-context" ref={garageSelect} className="field" value={vehicleId} onChange={e=>{clearVehicle();setVehicleId(e.target.value);setKind(e.target.value?'truck':'all');}}>
           <option value="">Все машины / ручной поиск</option>
           {vehicles.map(v=><option key={v.id} value={v.id}>{v.brand} {v.model||''} {v.year||''} {v.plate?'· '+v.plate:''}</option>)}
         </select>
@@ -203,12 +254,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           </select>
         </label>
         <label className="stack"><b>{kind==='component'?'Производитель агрегата':'Марка техники'}</b>
-          <input id="techbase-model-context" className="field" list="techbase-makes" value={selectedMake} disabled={!!chosen}
+          <input id="techbase-model-context" ref={makeInput} className="field" list="techbase-makes" value={selectedMake} disabled={!!chosen}
             placeholder="Например, Scania или Скания" onChange={e=>{setMake(e.target.value);setModel('');setYear('');setSystem('');}} />
           <datalist id="techbase-makes">{makes.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
         <label className="stack"><b>Модель</b>
-          <input className="field" list="techbase-models" value={selectedModel} disabled={!!chosen}
+          <input id="techbase-model-input" ref={modelInput} className="field" list="techbase-models" value={selectedModel} disabled={!!chosen}
             placeholder="Модель или поколение" onChange={e=>{setModel(e.target.value);setSystem('');}} />
           <datalist id="techbase-models">{models.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
@@ -224,21 +275,23 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <div className="row" style={{flexWrap:'wrap',gap:8}}>
         <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Отдельные агрегаты</button>}
-        {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>setView('codes')}>Коды для выбранной техники</button>}
+        {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>{moveToCodes.current=true;setCodeScopeRequest(n=>n+1);setView('codes');}}>Коды для выбранной техники</button>}
       </div>
       {kind==='component'&&<p className="note">Это самостоятельный справочник агрегатов. Проверяйте маркировку установленного блока; совместимость с машиной не установлена.</p>}
       {chosen && <div className="techbase-context">Выбрано из гаража: {chosen.brand} {chosen.model||''} {chosen.year||''}.
         Документы по отдельным агрегатам требуют проверки маркировки блока — привязка к машине не доказывает их совместимость.</div>}
       {isMaster && <div className="techbase-context">Для электросхем и распиновок дополнительно проверьте номер блока, ревизию, двигатель и комплектацию. Без этого материалы являются справочными.</div>}
     </section>
-    {error && <div className="banner warn" role="alert">{error}
-      <button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>
-        Повторить загрузку каталога
+    {(error||catalogRetrying) && <div className={'banner '+(catalogRetrying?'info':'warn')} role={catalogRetrying?'status':'alert'}>
+      {catalogRetrying?'Загружаем каталог производителя…':error}
+      <button type="button" className="btn ghost small" aria-disabled={catalogRetrying}
+        onClick={e=>retrySection('catalog',e)}>
+        {catalogRetrying?'Каталог загружается…':'Повторить загрузку каталога'}
       </button>
     </div>}
-    {!payload && !error && <div className="card" role="status">Загружаем каталог производителя…</div>}
+    {!payload && !error && !catalogRetrying && <div className="card" role="status">Загружаем каталог производителя…</div>}
     {payload && <div className="stack">
-      <div className="between"><h2>Материалы</h2><span className="pill">{docs.length} найдено</span></div>
+      <div className="between"><h2 ref={materialsTitle} tabIndex={-1}>Материалы</h2><span className="pill">{docs.length} найдено</span></div>
       {selectedYear&&unknownDocs.length>0&&<p className="note">По указанному году: {knownDocs.length} с указанным диапазоном · {unknownDocs.length} с неполным или неизвестным диапазоном. Применимость последних нужно проверить отдельно.</p>}
       {docs.length===0 && <div className="card stack">
         <p>{error?'В полученной части каталога подходящих материалов нет. Повторите загрузку, чтобы проверить полный список.':'Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.'}</p>
@@ -256,15 +309,15 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
         <p className="techbase-warning">{d.warning}</p>
-        <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer">{sourceAction(d)} ↗</a></div>
+        <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>
       </article>)}
         </div>
       </details>)}
     </div>}
     </div>
-    <div hidden={view!=='codes'}>
+    <div hidden={view!=='codes'} ref={codesEntry} className="techbase-codes-entry" role="group" aria-label="Поиск кодов для техники" tabIndex={-1}>
       {payload?.audiences.includes(audience) ? <TechBaseDtc key={JSON.stringify([me?.id,audience])}
-        audience={audience} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
+        audience={audience} scopeRequest={codeScopeRequest} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
         scope={{kind:dtcKind,make:selectedMake,model:selectedModel,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :
         error?<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>Повторить загрузку каталога</button></div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
     </div>

@@ -19,7 +19,7 @@ import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
-import {BaseHome, RequestCard, StationAvailability} from './base.tsx';
+import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {native} from '../native.ts';
 import {OwnerPendingOrders} from './androidWorkspaces.tsx';
@@ -391,28 +391,32 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
 
 function PerformDesk({tow}:{tow:boolean}){
   const {me}=useMe();
-  const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>e.type==='order');
-  const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order');
+  const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>e.type==='order'||e.type==='connection_restored');
+  const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order'||e.type==='connection_restored');
   const [mode,setMode]=useState<'work'|'offers'>('work');
   const [chosen,setChosen]=useState('');
-  const all=jobs.data||[];
+  const verifiedJobs=!jobs.error&&jobs.data;
+  const all=verifiedJobs||[];
   const current=all.filter((o:any)=>activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
   const planned=all.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
   const selected=[...current,...planned].find((o:any)=>String(o.id)===chosen)||current[0]||planned[0];
-  const offers=auctions.data||[];
+  const offers=auctions.error?[]:auctions.data||[];
   return <main className="approved-pc approved-pc-performer">
     <Heading title={tow?'Эвакуаторщик':'Выездной мастер'} roleArt={tow?'tow':'master'} roleIcon={tow?'tow':'master'} description={tow?'Эвакуации, погрузка, доставка и передача автомобиля':'Выезды, техника клиента, этапы работ и расписание'} ratingLabel={ownRatingLabel(me)}/>
-    <Tabs items={[[ 'work','Текущая работа · '+(jobs.data?current.length:'—')+'  |  Запланировано · '+(jobs.data?planned.length:'—'),null ],
-      ['offers','Новые предложения',auctions.data?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
+    <Tabs items={[[ 'work','Текущая работа · '+(verifiedJobs?current.length:'—')+'  |  Запланировано · '+(verifiedJobs?planned.length:'—'),null ],
+      ['offers','Новые предложения',auctions.data&&!auctions.error?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
+    {jobs.error&&<section className="banner warn col" aria-label="Состояние моих заявок">
+      <p role="status">Не удалось подтвердить список моих заявок. Следующие действия скрыты до успешной проверки.</p>
+      <button type="button" className="btn ghost small" onClick={jobs.reload}>Повторить загрузку моих заявок</button>
+    </section>}
     {mode==='work'&&current.length>0&&selected&&current.includes(selected)&&
       <a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть текущую заявку №{text(selected.number||selected.id)} →</a>}
     {mode==='offers'?<WorkLayout left={<Pane title="Параметры и доступность">
       <PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/>
       <p>Предложения отобраны сервером по доступным специализациям и зоне работы.</p>
       <a className="approved-pc-small-link" href="#/work/me">Мои параметры →</a></Pane>}
-      center={<Pane title={'Новые предложения · '+(auctions.data?offers.length:'—')}>
-        {auctions.error&&<LoadingBlock error={auctions.error} retry={auctions.reload}/>}
-        {!auctions.data?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
+      center={<Pane title={'Новые предложения · '+(auctions.data&&!auctions.error?offers.length:'—')}>
+        {!auctions.data||auctions.error?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
           offers.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
             <Photo v={a}/><div><h3>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>
@@ -424,18 +428,18 @@ function PerformDesk({tow}:{tow:boolean}){
           </article>):<Empty>Новых подходящих предложений пока нет.</Empty>}
       </Pane>}
       right={<><Calendar items={planned}/><Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
-      :<WorkLayout left={<><Pane title={'В работе сегодня · '+(jobs.data?current.length:'—')}>
-        {!jobs.data?<LoadingBlock error={jobs.error} retry={jobs.reload}/>:current.length?current.map((o:any)=>
+      :<WorkLayout left={<><Pane title={'В работе сегодня · '+(verifiedJobs?current.length:'—')}>
+        {jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:current.length?current.map((o:any)=>
         <RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description,statusName(o))} v={transport(o)}
           badge={statusName(o)} active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))}/>)
         :<Empty>На сегодня принятых работ нет.</Empty>}
-      </Pane><Pane title={'Запланировано · '+(jobs.data?planned.length:'—')}>
+      </Pane><Pane title={'Запланировано · '+(verifiedJobs?planned.length:'—')}>
         {planned.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={orderDate(o)} v={transport(o)}
           onClick={()=>setChosen(String(o.id))} badge={statusName(o)}/>)}
-        {jobs.data&&!planned.length&&<Empty>Записей на следующие дни нет.</Empty>}
+        {verifiedJobs&&!planned.length&&<Empty>Записей на следующие дни нет.</Empty>}
       </Pane></>}
       center={selected?<SelectedPerformerCase key={selected.id} order={selected} tow={tow}/>:<Pane title={tow?'Рабочая эвакуация':'Рабочая смена'} className="approved-pc-shift-empty">
-        {!jobs.data?<LoadingBlock error={jobs.error} retry={jobs.reload}/>:
+        {jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:
           <div className="approved-pc-shift-empty-body" data-orders="0">
             <div className="approved-pc-shift-empty-copy">
               <strong>{tow?'Готовы к следующей эвакуации':'Готовы к следующему выезду'}</strong>
@@ -528,7 +532,8 @@ function ServiceDesk(){
   return <ServiceDeskAccount key={me?.id??'guest'}/>;
 }
 function ServiceDeskAccount(){
-  const data=useLoad(()=>get<any>('/api/base'),[],e=>e.type==='booking');
+  const data=useStationQueue();
+  const queueBlocked=data.loading||!!data.error;
   const [mode,setMode]=useState<'req'|'repair'|'ready'|'done'>('repair');
   const [chosen,setChosen]=useState('');
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
@@ -544,6 +549,7 @@ function ServiceDeskAccount(){
       badge={b.statusName} active={selected?.id===b.id} onClick={()=>setChosen(String(b.id))} v={b.vehicle}/>;
   return <main className="approved-pc approved-pc-service">
     <Heading title="СТО / рембаза" roleArt="service" roleIcon="service" description={data.data?.center?.name||'Входящие обращения, ремонт, ожидание и выдача транспорта'}/>
+    {g&&<StationQueueFreshness loading={data.loading} error={data.error} checkedAt={data.checkedAt} reload={data.reload}/>}
     {g&&buckets.req.length>0&&mode!=='req'&&<button type="button" className="approved-pc-primary desk-priority-action"
       onClick={()=>{setMode('req');setChosen('')}}>Требуют ответа · {buckets.req.length} →</button>}
     <Tabs active={mode} onChange={(id)=>{setMode(id as typeof mode);setChosen('')}} items={[
@@ -565,7 +571,7 @@ function ServiceDeskAccount(){
       center={selected?(mode==='req'
        ?<section className="approved-pc-case approved-pc-service-case"><header><div><small>ВХОДЯЩЕЕ ОБРАЩЕНИЕ</small><h2>Новая заявка · {vehicleLabel(selected.vehicle)}</h2></div>
           <span className="approved-pc-stage">{text(selected.statusName,'Ожидает ответа')}</span></header>
-          <RequestCard key={selected.id} b={selected} onDone={data.reload}/></section>
+          <RequestCard key={selected.id} b={selected} onDone={data.reload} blocked={queueBlocked} canRespond={data.canUseQueue}/></section>
        :<SelectedServiceCase key={selected.id} booking={selected}/>):<Pane title="Рабочий стол рембазы"><Empty>Выберите машину слева или откройте новые обращения.</Empty>
         <a href="#/base/inbox" className="approved-pc-primary">Входящие заявки</a></Pane>}
       right={<><Calendar kind="service" items={[...expected,...buckets.repair]}/><Pane title="Управление"><StationAvailability/>

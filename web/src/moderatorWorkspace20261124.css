@@ -12,6 +12,7 @@
 }
 @media (max-width:899px) {
   .moderator-workspace > .moderator-desk-tabs { display:none!important; }
+  .moderator-workspace #moderator-desk-panel:focus-visible { outline:2px solid #ffd29f; outline-offset:3px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .moderator-workspace .moderator-action { transition:none!important; }

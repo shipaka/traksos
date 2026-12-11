@@ -1,0 +1,107 @@
+// Browser regression for background queue refresh, no production traffic.
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {chromium,devices} from 'playwright';
+import {issueSandboxTicket} from '../server/src/services/sandboxTickets.ts';
+
+const base=process.env.SANDBOX_BROWSER_BASE_URL??process.env.BASE_URL;
+assert.match(base??'',/^http:\/\/127\.0\.0\.1:\d+$/);
+assert.equal((await fetch(base+'/api/health').then(r=>r.json())).sandbox,true);
+const output=process.env.QA_CAPTURE_DIR;
+if(output)await mkdir(output,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
+const id='b2000000-0000-4000-8000-000000000001';
+try{
+for(const role of ['inspection','insurer']){
+ const inspection=role==='inspection';
+ const api=inspection?'/api/insurer/inspections/page':'/api/insurer/requests/page';
+ const href=(inspection?'#/inspections/':'#/insurance/request/')+id;
+ const auth=await fetch(base+'/api/sandbox/exchange',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({ticket:issueSandboxTicket(role,process.env.SANDBOX_SHARED_SECRET)})});
+ assert.equal(auth.status,200);
+ const {token}=await auth.json();
+ const headers={authorization:'Bearer '+token,'content-type':'application/json'};
+ const privacy=await fetch(base+'/api/offers/current/privacy',{headers}).then(r=>r.json());
+ if(privacy?.id)assert.ok((await fetch(base+'/api/offers/'+privacy.id+'/accept',{method:'POST',headers,body:'{}'})).ok);
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  const sockets=[],writes=[],errors=[];
+  let hold=null,change='same';
+  await c.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.cookie','1');},token);
+  await c.routeWebSocket('**/ws?*',s=>sockets.push(s));
+  await c.route('**/*',async r=>{
+    const req=r.request(),u=new URL(req.url());
+    if(u.origin!==base)return r.abort();
+    if(req.method()==='POST'&&u.pathname==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+    if(req.method()!=='GET'){writes.push(req.method()+' '+u.pathname);return r.abort();}
+    if(u.pathname!==api)return r.continue();
+    if(hold){const current=hold;hold=null;await new Promise(r=>current.resume=r);}
+    if(change==='failed')return r.fulfill({status:503,json:{message:'Учебный временный отказ'}});
+    const rows=change==='removed'?[]:[{id,kind:inspection?'inspection':'insurance',number:8201,status:'completed',
+      insurance_stage:'issued',brand:'Scania',model:'R450',plate:'А111АА78',created_at:'2026-12-10T12:00:00Z'}];
+    return r.fulfill({json:{page:Number(u.searchParams.get('page')),pageSize:30,active:0,history:rows.length,
+     action:0,working:0,completed:rows.length,stages:{completed:rows.length},items:u.searchParams.get('view')==='active'?[]:rows}});
+  });
+  const p=await c.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>errors.push(e.message));
+  const until=async f=>{for(let i=0;i<190&&!f();i++)await new Promise(r=>setTimeout(r,50));assert.ok(f(),role+' '+width);};
+  const focused=locator=>locator.evaluate(e=>document.activeElement===e);
+  const links=p.locator('a[href="'+href+'"]');
+  const status=p.getByText(inspection?/Обновляем список техосмотров/:/Обновляем список чатов/);
+  const retry=p.getByRole('button',{name:inspection?'Повторить загрузку техосмотров':'Повторить загрузку чатов',exact:true});
+  const summary=p.locator('[data-partner-refresh-summary]');
+  const frame=async label=>{if(output)await p.screenshot({path:output+'/'+role+'-'+width+'-'+label+'.png'});};
+  // Focus alone is not enough: sticky mobile navigation may cover the target.
+  const visibleTarget=async()=>links.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const b=e.getBoundingClientRect();
+    resolve([.15,.5,.85].every(f=>e.contains(document.elementFromPoint(b.left+b.width*.5,b.top+b.height*f))));
+  }))));
+  const reconnect=async()=>{
+    const checkpoint={resume:null};
+    const count=sockets.length;
+    hold=checkpoint;
+    await sockets.at(-1).close({code:1011,reason:'synthetic reconnect'});
+    await until(()=>sockets.length>count&&typeof checkpoint.resume==='function');
+    await status.waitFor();
+    return checkpoint.resume;
+  };
+  try{
+   await p.goto(base+(inspection?'/#/inspections/processing':'/#/insurance/chats'));
+   await p.getByRole('button',{name:inspection?'История техосмотров':'История',exact:true}).click();
+   await links.waitFor();await until(()=>sockets.length>0);
+   const history=p.getByRole('button',{name:inspection?'История техосмотров':'История',exact:true});
+   await history.focus();
+   for(let i=0;i<20&&!(await focused(links));i++)await p.keyboard.press('Tab');
+   assert.ok(await focused(links),'first result reachable via keyboard');
+   assert.ok(await visibleTarget(),'focused result hidden by fixed chrome');
+   await frame('keyboard');
+   let resume=await reconnect();
+   assert.ok(await focused(links),'focused link unmounted during background read');
+   assert.ok(await visibleTarget(),'background status obscures focused result');
+   await frame('pending');
+   resume();
+   await status.waitFor({state:'hidden'});
+   assert.ok(await focused(links),'unchanged row should retain focus');
+   assert.ok(await visibleTarget(),'focused result should remain visible after refresh');
+
+   resume=await reconnect();change='failed';resume();
+   await retry.waitFor();
+   assert.ok(await focused(retry),'failed background request must focus retry');
+   await frame('retry');
+   change='same';await retry.press('Enter');await links.waitFor();
+   await links.focus();
+   resume=await reconnect();const search=p.locator('main').getByRole('searchbox').first();
+   await search.focus();change='failed';resume();
+   await retry.waitFor();assert.ok(await focused(search),'must not steal focus from search');
+   change='same';await retry.click();await links.waitFor();
+
+   await links.focus();resume=await reconnect();change='removed';resume();
+   await links.waitFor({state:'hidden'});
+   assert.ok(await focused(summary),'removed row must fall back to queue summary');
+   await frame('removed');
+   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+   console.log('PASS partner background refresh',role,width,height);
+  }finally{await c.close();}
+ }
+}
+}finally{await browser.close();}

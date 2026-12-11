@@ -75,6 +75,12 @@ export class VehicleServiceRequests {
       throw forbidden('Создать обращение может только клиент или водитель автопарка');
     const owner = user.owner_id ?? user.id;
     if (!vehicleId && (!insurance || kind !== 'insurance')) throw bad('bad_vehicle', 'Выберите автомобиль');
+    if(insurance){
+      const v=insurance.details.vehicle,year=Number(v.year),vin=v.vin.trim().toUpperCase().replace(/\s+/g,'');
+      if(!/^\d{4}$/.test(v.year)||year<1960||year>2100)throw bad('insurance_year','Год выпуска: от 1960 до 2100');
+      if(!/^[A-Z0-9-]{11,17}$/.test(vin)||!/[A-Z0-9]/.test(vin))throw bad('insurance_vin','VIN / номер рамы: 11–17 латинских букв, цифр или дефисов');
+      if(v.plate.trim().length<3||v.plate.trim().length>24||!v.brand.trim()||v.brand.trim().length>90||!v.model.trim()||v.model.trim().length>90)throw bad('insurance_vehicle_fields','Проверьте марку, модель и госномер автомобиля');
+    }
     // Lock the owner before duplicate lookup: simultaneous insurance submissions cannot create two identical cars.
     return this.db.tx(async (q) => {
       let resolvedId = vehicleId;

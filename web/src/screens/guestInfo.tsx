@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { api } from '../api.ts';
 
 /** Read-only public pages; legal documents are served from the active server version. */
@@ -28,20 +28,56 @@ export function GuestCompany() {
   </main>;
 }
 
+export function GuestNotFound() {
+  const title=useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{title.current?.focus();},[]);
+  return <main className="guest-info-page guest-not-found">
+    <section className="guest-info-hero" aria-labelledby="guest-not-found-title">
+      <span className="guest-info-overline">TRAKSOS · НАВИГАЦИЯ</span>
+      <h1 id="guest-not-found-title" ref={title} tabIndex={-1}>Страница не найдена</h1>
+      <p>Проверьте ссылку или вернитесь на главную.</p>
+      <div className="guest-info-actions"><a href="#/">На главную</a></div>
+    </section>
+  </main>;
+}
+
+const guestOfferReturnKey='traksosGuestOfferReturn';
+function rememberGuestOffer(event:MouseEvent<HTMLAnchorElement>){
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  // Save on the catalogue history entry, not on the document or in storage.
+  const link=event.currentTarget.getAttribute('href');
+  try{history.replaceState({...history.state,[guestOfferReturnKey]:link},'');}catch{/* navigation remains available */}
+}
 export function GuestOffers() {
+  const links=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    if(document.activeElement!==document.body)return;
+    const source=history.state?.[guestOfferReturnKey];
+    if(typeof source!=='string'||!links.current)return;
+    const link=Array.from(links.current.querySelectorAll<HTMLAnchorElement>('a[href]'))
+      .find(a=>a.getAttribute('href')===source);
+    if(!link)return;
+    const frame=requestAnimationFrame(()=>{
+      if(document.activeElement!==document.body||!link.isConnected)return;
+      link.focus({preventScroll:true});
+      const box=link.getBoundingClientRect();
+      if(box.top<0||box.bottom>window.innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
   return <main className="guest-info-page guest-info-offers">
     <div className="guest-info-top"><a href="#/">← Главная</a><span>ЮРИДИЧЕСКАЯ ИНФОРМАЦИЯ</span></div>
     <section className="guest-info-hero">
       <span className="guest-info-overline">TRAKSOS · ДОКУМЕНТЫ</span>
       <h1>Оферты и документы</h1>
       <p>Ознакомьтесь с действующими редакциями документов до регистрации. Тексты оферт и их даты загружаются с сервера TrakSOS.</p>
-      <div className="guest-info-grid">
-        <a href="#/offer/client"><b>Оферта для клиентов</b><small>Пользование сервисом</small></a>
-        <a href="#/offer/performer"><b>Условия для партнёров</b><small>Работа через TrakSOS</small></a>
-        <a href="#/offer/privacy"><b>Обработка персональных данных</b><small>Политика конфиденциальности</small></a>
-        <a href="#/offer/insurer"><b>Договор страхового партнёра</b><small>Страховые услуги</small></a>
-        <a href="#/offer/inspection"><b>Договор оператора техосмотра</b><small>Технический осмотр</small></a>
-        <a href="#/rules"><b>Правила площадки</b><small>Порядок работы сервиса</small></a>
+      <div className="guest-info-grid" ref={links}>
+        <a onClick={rememberGuestOffer} href="#/offer/client"><b>Оферта для клиентов</b><small>Пользование сервисом</small></a>
+        <a onClick={rememberGuestOffer} href="#/offer/performer"><b>Условия для партнёров</b><small>Работа через TrakSOS</small></a>
+        <a onClick={rememberGuestOffer} href="#/offer/privacy"><b>Обработка персональных данных</b><small>Политика конфиденциальности</small></a>
+        <a onClick={rememberGuestOffer} href="#/offer/insurer"><b>Договор страхового партнёра</b><small>Страховые услуги</small></a>
+        <a onClick={rememberGuestOffer} href="#/offer/inspection"><b>Договор оператора техосмотра</b><small>Технический осмотр</small></a>
+        <a onClick={rememberGuestOffer} href="#/rules"><b>Правила площадки</b><small>Порядок работы сервиса</small></a>
       </div>
     </section>
     <p className="guest-info-note">Если документ ещё не опубликован, страница документа сообщит об этом. Отсутствующие юридические тексты не подменяются примерными.</p>
@@ -56,7 +92,12 @@ export function GuestAuthSupport() {
   const [attempt,setAttempt]=useState(0);
   const retryFocus=useRef(false), statusRef=useRef<HTMLSpanElement>(null);
   const [result,setResult]=useState<{status:'loading'|'ready'|'error';phone?:string;email?:string}>({status:'loading'});
-  useEffect(()=>{if(open&&retryFocus.current&&result.status!=='loading'){retryFocus.current=false;statusRef.current?.focus();}},[open,result.status]);
+  useEffect(()=>{
+    if(open&&retryFocus.current&&result.status!=='loading'){
+      retryFocus.current=false;
+      if(document.activeElement===document.body)statusRef.current?.focus();
+    }
+  },[open,result.status]);
   useEffect(()=>{
     if(!open){retryFocus.current=false;return;}
     const controller=new AbortController();
@@ -82,7 +123,7 @@ export function GuestAuthSupport() {
       {result.status==='loading'?<span role="status">Загружаем контакты…</span>:
         result.status==='error'?<>
           <span ref={statusRef} tabIndex={-1} role="status">Не удалось загрузить контакты.</span>
-          <button type="button" className="btn ghost" onClick={()=>{retryFocus.current=true;setAttempt(n=>n+1);}}>Повторить загрузку контактов</button>
+          <button type="button" className="btn ghost" onClick={event=>{retryFocus.current=document.activeElement===event.currentTarget;setAttempt(n=>n+1);}}>Повторить загрузку контактов</button>
         </>:<>
           <span ref={statusRef} tabIndex={-1} role="status">{result.phone||result.email?'Контакты поддержки загружены.':'Контакты поддержки пока не опубликованы.'}</span>
           {result.phone&&<span>Телефон: {validPhone?<a href={'tel:'+dial}>{result.phone}</a>:result.phone}</span>}

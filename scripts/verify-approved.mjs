@@ -183,9 +183,12 @@ const performerEmptySource=await read('web/src/screens/approvedPcCabinets2026112
 const performerEmptyStyle=await read('web/src/approvedPcCabinets20261120.css');
 expect(performerEmptySource.includes('<ApprovedEmptyScene kind="shift"/>') &&
   performerEmptySource.includes('data-orders="0"') &&
-  performerEmptySource.includes('!jobs.data?<LoadingBlock error={jobs.error} retry={jobs.reload}/>') &&
+  performerEmptySource.includes('const verifiedJobs=!jobs.error&&jobs.data;') &&
+  performerEmptySource.includes('jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:') &&
+  performerEmptySource.includes('onClick={jobs.reload}>Повторить загрузку моих заявок</button>') &&
+  performerEmptySource.includes("onClick={()=>setMode('offers')}>Проверить предложения</button>") &&
   performerEmptyStyle.includes('.approved-pc-performer .approved-pc-shift-empty-body'),
-  'performer/tow empty shift preserves API loading, real offer CTA and cinematic illustration without fake work');
+  'performer/tow separates failed reads from loading and verified empty shifts, preserving real offer CTA and cinematic illustration');
 const unifiedPerformerEntry=await read('web/src/screens/performer.tsx');
 const nativeRoleAcceptance=await read('e2e/android-approved-workspaces.mjs');
 expect(unifiedPerformerEntry.includes('if (!p) return <PerformerHub />') &&
@@ -512,9 +515,21 @@ expect(ownerPcHeader.includes("['Специалисты ЭБУ'") &&
   !/^\s*\[(?:[^\n]*?,)?\s*'ЭБУ',/m.test(ownerPcHeader) &&
   ownerPcHeader.includes('aria-label="Развернуть карту партнёров"') &&
   ownerPcHeader.includes('className="owner20-map-footer-open"') &&
-  ownerPcHeader.includes('<PartnerNetworkMap onClose={closeMap}/>') &&
+  ownerPcHeader.includes('useGuestPartnerMap()') &&
+  (ownerPcHeader.match(/onClick=\{event=>partnerMap\.show\(event\.currentTarget\)\}/g) ?? []).length === 2 &&
   ownerPcHeader.includes('owner20-map-demo-tag'),
   '617 preserves approved compact map and opens the real partner network without duplicate ECU');
+// Require the same real map for both guest layouts, above the replaceable
+// shell. The resize/browser suite separately exercises both entry points.
+const guestMapScope = await read('web/src/screens/guestPartnerMapScope20261211.tsx');
+expect(shell.includes("<GuestPartnerMapScope key={route.join('/')}>{guestShell}</GuestPartnerMapScope>") &&
+  landing.includes('useGuestPartnerMap()') &&
+  landing.includes('data-guest-partner-map-primary aria-haspopup="dialog"') &&
+  landing.includes('onClick={event=>partnerMap.show(event.currentTarget)}') &&
+  guestMapScope.includes("import {PartnerNetworkMap} from './PartnerNetworkMap20261123.tsx'") &&
+  guestMapScope.includes('{open&&<PartnerNetworkMap onClose={()=>setOpen(false)}/>}') &&
+  guestMapScope.includes('inert={open||undefined}'),
+  '617 and mobile guest home open one real partner map outside the responsive shell');
 expect(ownerPcHeader.includes("['TrakBot · ИИ','Наш технический помощник','trakbot']") &&
   ownerPcHeader.includes('requestTrakBotOpen(event.currentTarget)') &&
   ownerPcHeader.includes('className="owner20-quick-trakbot"') &&
@@ -816,6 +831,14 @@ for (const oldPath of ['web/src/screens/servicePreview.tsx','web/src/demo/servic
   expect(!remains, 'retired STO preview source must be deleted: '+oldPath);
 }
 const pcSource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const stationSource=await read('web/src/screens/base.tsx');
+const stationDesktop=pcSource.match(/function ServiceDeskAccount\(\)\{[\s\S]*?^\}/m)?.[0]??'';
+const stationQueue=stationSource.match(/export function useStationQueue\(\)\{[\s\S]*?^\}/m)?.[0]??'';
+expect(stationDesktop.includes('const data=useStationQueue()') &&
+  stationQueue.includes("baseGet('/api/base')") &&
+  stationQueue.includes("event.type==='connection_restored'") &&
+  stationDesktop.includes('canRespond={data.canUseQueue}'),
+  'desktop STO queue reads real API via shared hook and guards decisions after reconnect');
 const pcCss=await read('web/src/approvedPcCabinets20261120.css');
 const courierPcCss=await read('web/src/screens/approvedPcCourier20261120.css');
 const pcGeoService=await read('server/src/services/stats.ts');
@@ -836,7 +859,6 @@ expect(courierPcCss.includes('@media(min-width:900px)') &&
 expect(pcSource.includes("get<any[]>('/api/orders')") &&
   pcSource.includes("get<any[]>('/api/orders?as=performer')") &&
   pcSource.includes("get<any[]>('/api/performer/auctions')") &&
-  pcSource.includes("get<any>('/api/base')") &&
   pcSource.includes("'/api/insurer/inspections'") &&
   pcSource.includes("'/api/insurer/requests'") &&
   pcSource.includes("get<any>('/api/admin/summary')") &&

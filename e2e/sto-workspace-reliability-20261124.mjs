@@ -7,9 +7,15 @@ import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 
 const apiStub=`
+export class ApiError extends Error {
+  constructor(status,code,message,data){super(message);Object.assign(this,{status,code,data});}
+}
+
+
 export const requests=()=>window.__sto.pending;
 // The mounted night-agreement component shares this same synthetic session.
 export const getToken=()=>window.__sto.me?'ci-sto:'+window.__sto.me.id:null;
+export const getSessionEpoch=()=>0;
 export function get(path) {
   // Availability is a separate read; keep it independent of the queued
   // station snapshot responses exercised below.
@@ -173,6 +179,12 @@ try{
   await waitGet('/api/base');
   await answer(await baseIndex(1),center('СТО A'));
   await page.getByRole('heading',{name:'Рембаза «СТО A»'}).waitFor();
+  const queuePrecedesOnboarding=await page.getByRole('group',{name:'Разделы заявок рембазы'}).evaluate(el=>{
+    const activation=el.closest('main')?.querySelector('a[href="#/work/profile"]');
+    return !!activation && !!(el.compareDocumentPosition(activation)&Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  assert(queuePrecedesOnboarding,'СТО должна показывать рабочие очереди раньше подключения другого кабинета');
+
   await page.getByRole('button',{name:/Статус · Приём разрешён/}).waitFor();
   // A WebSocket refresh invalidates the old private snapshot immediately.
   await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking'})));

@@ -310,6 +310,13 @@ html.traksos-reduced-motion .guest-app.guest-home .trakbot-dock-launcher{
   background:url('/owner20-artwork-sprite-retouched.webp') -319px -159.5px / 509px 223px no-repeat;
 }
 .guest-app .public-offer-page .offer-unpublished h1 {overflow-wrap:anywhere}
+@media (max-width:360px) {
+  .guest-app .public-offer-page .offer-unpublished::before {
+    float:none;
+    margin:0 0 8px auto;
+  }
+  .guest-app .public-offer-page .offer-unpublished h1 {overflow-wrap:normal;}
+}
 .guest-app .public-offer-page .offer-text {padding:clamp(19px,3vw,36px)!important}
 .guest-app .public-offer-page :is(h1,h2,h3){color:#fff!important}
 .guest-app .public-offer-page .guest-explore-back{color:#ffac73!important}

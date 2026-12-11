@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
 import { config } from '../server/src/config.ts';
 import { createDb } from '../server/src/db/index.ts';
 import { issueSandboxTicket, SANDBOX_LANDING } from '../server/src/services/sandboxTickets.ts';
@@ -28,7 +29,7 @@ async function auth(role, mode, audience) {
   }
 }
 async function page(role, width, run) {
-  const c = await browser.newContext({viewport:{width,height:width===320?568:width===390?844:900},
+  const c = await browser.newContext({viewport:{width,height:width===320?568:width===390?844:width===568?320:900},
     isMobile:width<900,hasTouch:width<900,locale:'ru-RU',serviceWorkers:'block'});
   try {
     await c.addInitScript(({token,mode}) => {
@@ -102,7 +103,10 @@ try {
     const active=p.locator('.and19-main-order');
     await active.waitFor();
     await before(active,tiles);
-    await firstScreen(active.getByRole('link',{name:'Открыть текущую заявку ›',exact:true}));
+    const currentLink=active.getByRole('link',{name:'Открыть заявку ›',exact:true});
+    assert.ok(['#/order/'+repair.id,'#/order/'+tow.id].includes(await currentLink.getAttribute('href')),
+      'priority action targets one of the two accepted training orders');
+    await firstScreen(currentLink);
     const consult=tiles.getByRole('link',{name:'Консультация',exact:true});
     assert.equal(await consult.evaluate(e=>{
       const label=e.querySelector('.and19-service-label');
@@ -141,5 +145,66 @@ try {
     await firstScreen(action);
     await action.click();
     await p.getByText('Учебная входящая заявка СТО',{exact:false}).first().waitFor();
+  });
+  const proof=process.env.QA_LOG;
+  if(proof)await mkdir(proof,{recursive:true});
+  await db.query('update vehicles set plate=$1 where id=$2',['А123АА78',car]);
+  // Accepted training jobs keep their exact private scope; variants only alter plate matching.
+  for(const [role,job] of [['master',repair],['tow',tow]]) for(const width of [320,390,568]){
+    await page(role,width,async p=>{
+      await p.route('**/api/performer/auctions',route=>route.fulfill({json:Array.from({length:24},(_,i)=>({
+        order_id:'a5800000-0000-4000-8000-'+String(i+1).padStart(12,'0'),number:58001+i,
+        service:role==='tow'?'tow':'electric',brand:'Scania',address:'Склад проверка '+(i+1),limits:{},my_price:null,
+      }))}));
+      await p.reload();
+      const query=p.getByRole('searchbox',{name:/Поиск по своим заявкам/});
+      const found=p.getByRole('region',{name:'Найденные заявки'});
+      const exact=found.locator('a[href="#/order/'+job.id+'"]');
+      for(const value of ['А123АА78','A123AA78','А 123 АА 78']){
+        await query.fill(value);await exact.waitFor();
+      }
+      await query.fill('А123АА77');
+      await found.getByText(/Ничего не найдено/).waitFor();
+      await query.fill('Учебный адрес');
+      await exact.waitFor(); // normal Cyrillic address remains literal
+      await query.fill('');await p.getByRole('button',{name:/^Новые вызовы/}).press('Enter');
+      await found.getByText('Склад проверка 20',{exact:true}).waitFor();
+      assert.equal(await found.locator('article').count(),20);
+      assert.equal(await found.getByText('Склад проверка 24',{exact:true}).count(),0);
+      await found.getByRole('button',{name:'Показать ещё 4',exact:true}).press('Enter');
+      await found.getByText('Склад проверка 24',{exact:true}).waitFor();
+      assert.equal(await found.locator('article').count(),24);
+      await found.getByRole('status').getByText('Показано 24 из 24 найденных.').waitFor();
+      assert.equal(await found.locator('article').nth(20).evaluate(el=>el===document.activeElement),true);
+      if(proof)await p.screenshot({path:proof+'/'+role+'-expanded-'+width+'.png'});
+      await query.fill('Склад проверка 24');
+      assert.equal(await found.locator('article').count(),1);
+    });
+  }
+  for(const width of [320,390,568,1440])await page('service',width,async p=>{
+    // The initial read and a realtime connection can each issue a GET.
+    // Keep the failure through the first keyboard retry, then allow recovery.
+    let failing=true, reads=0;
+    await p.route('**/api/base',route=>{
+      reads++;
+      return failing?route.fulfill({status:503,json:{error:'Учебное чтение очереди недоступно'}}):route.continue();
+    });
+    const readQueue=(r,status)=>r.status()===status&&r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/base';
+    await p.goto(base+'/#/base/inbox');
+    const retry=p.getByRole('button',{name:'Повторить загрузку',exact:true});
+    await retry.waitFor();
+    const [rejected]=await Promise.all([p.waitForResponse(r=>readQueue(r,503)),retry.press('Enter')]);
+    await rejected.finished();
+    await retry.waitFor();
+    await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Повторить загрузку');
+    failing=false;
+    const [recovered]=await Promise.all([p.waitForResponse(r=>readQueue(r,200)),retry.press('Enter')]);
+    await recovered.finished();
+    console.log('STO retry reads',width,reads);
+    const title=p.getByRole('heading',{name:/Рембаза/});
+    await title.waitFor();
+    assert.equal(await title.evaluate(el=>el===document.activeElement),true);
+    assert.equal(await p.getByRole('group',{name:'Разделы заявок рембазы'}).count(),1);
+    if(proof)await p.screenshot({path:proof+'/sto-inbox-restored-'+width+'.png'});
   });
 } finally { await browser.close(); await db.close(); }

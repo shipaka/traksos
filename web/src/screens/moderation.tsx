@@ -4,6 +4,8 @@ import { get, post, rub, fmtTime, getSessionEpoch, getToken, ApiError } from '..
 import { SERVICES } from '../dict.ts';
 import { useAction, useMe, go, Loading, Back } from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {useQueueRefreshFocus} from './queueRefreshFocus20261211.ts';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {matchesCaseState,freezeAppeal,appealEvidence,reviewEvidence,type CaseMutation,type AppealAttempt} from './moderationRecovery20261209.ts';
 const refreshEvent=(e:any)=>e.type==='mod_case'||e.type==='connection_restored';
 const sessionKey=(id:string|undefined,mode:string)=>JSON.stringify([id??'guest',mode,getSessionEpoch(),getToken()]);
@@ -17,6 +19,13 @@ function uncertainWrite(error:unknown){return !(error instanceof ApiError)||erro
 const KINDS: [string, string][] = [['dispute', 'Споры'], ['appeal', 'Обжалования'], ['review', 'Отзывы и отметки']];
 const PRI: Record<number, [string, string]> = { 1: ['Срочно', 'bad'], 2: ['Обычно', 'warn'], 3: ['Не горит', ''] };
 
+const decisionMoscowTime=new Intl.DateTimeFormat('ru-RU',{
+  timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',
+});
+function decisionTime(value:string|undefined){
+  const stamp=Date.parse(value??'');
+  return Number.isFinite(stamp)?<time dateTime={value}>{decisionMoscowTime.format(stamp)} МСК</time>:'Время решения не указано';
+}
 export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}={}) {
   const {me,mode}=useMe();
   return <ModQueueSession key={sessionKey(me?.id,mode)} initialKind={initialKind}/>;
@@ -29,8 +38,9 @@ function ModQueueSession({initialKind}:{initialKind:string}){
   const counts = q.data?.counts ?? {};
   const total = Object.values(counts as Record<string, number>).reduce((a, b) => a + b, 0);
   const urgent = log ? null : (q.data?.items ?? []).filter((c: any) => c.priority === 1).length;
+  const focusHost=useQueueRefreshFocus(kind,'moderator-queue',q.loading,!!q.error);
   return (
-    <div className="stack">
+    <div className="stack" ref={focusHost}>
       <div className="grid2">
         <div className="card tile"><span className="label">{log?'Решений показано':'Открытых дел во всей очереди'}</span><span className="tile-value">{q.data?(log?q.data.items.length:total):'—'}</span></div>
         {!log&&<div className="card tile"><span className="label">Срочно</span><span className="tile-value" style={{ color: urgent ? 'var(--bad)' : undefined }}>{q.data?urgent:'—'}</span><span className="note">в показанной части вкладки</span></div>}
@@ -40,16 +50,20 @@ function ModQueueSession({initialKind}:{initialKind:string}){
         {KINDS.map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{n}{counts[k] ? ` · ${counts[k]}` : ''}</button>)}
         <button type="button" className="chip" aria-pressed={log} onClick={() => setKind('log')}>Журнал решений</button>
       </div>
-      <p role="status" className="note">{q.loading?'Проверяем актуальную очередь…':read.data?'Подтверждённый снимок: '+fmtTime(new Date(read.data.at).toISOString()):'Актуальная очередь недоступна'}</p>
-      {!q.data ? <div className="stack"><Loading error={q.error}/>{q.error&&<button type="button" className="btn ghost small" onClick={()=>void q.reload()}>Повторить загрузку очереди</button>}</div> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
+      <p role="status" className="note" tabIndex={-1} data-refresh-status="moderator-queue">{q.loading?'Проверяем актуальную очередь…':read.data?'Подтверждённый снимок: '+fmtTime(new Date(read.data.at).toISOString()):'Актуальная очередь недоступна'}</p>
+      {!q.data ? <div className="stack"><Loading error={q.error}/>{q.error&&<button type="button" className="btn ghost small" data-refresh-retry="moderator-queue" onClick={()=>void q.reload()}>Повторить загрузку очереди</button>}</div> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
         <div className="rows">
           {q.data.items.map((c: any) => (
-            <a key={c.id} href={`#/admin/case/${c.id}`} className="list-item">
-              <div className="stack" style={{ gap: 2 }}>
+            <a key={c.id} href={`#/admin/case/${c.id}`} className="list-item moderator-queue-row" data-refresh-row="moderator-queue"
+              onFocus={e=>keepQueueControlVisible(e.currentTarget)}>
+              <div className="stack moderator-queue-copy" style={{gap:2,flex:"1 1 auto",minWidth:0,overflowWrap:"anywhere"}}>
                 <b>№{c.number} · {c.title}</b>
-                <span className="note">{fmtTime(log ? c.decidedAt : c.createdAt)} · {c.openedBy ?? '—'}{c.target ? ` → ${c.target}` : ''}{log ? ` · ${c.decisionName}${c.decidedBy ? ` · ${c.decidedBy}` : ''}` : ''}</span>
+                <span className="note">{log?decisionTime(c.decidedAt):fmtTime(c.createdAt)} · {c.openedBy ?? '—'}{c.target ? ` → ${c.target}` : ''}{log ? ` · ${c.decisionName}${c.decidedBy ? ` · ${c.decidedBy}` : ''}` : ''}</span>
               </div>
-              {log ? <span className="pill">{c.kindName}</span> : <span className={`pill ${PRI[c.priority]?.[1]}`}>{PRI[c.priority]?.[0]}</span>}
+              <span className={log ? "pill" : `pill ${PRI[c.priority]?.[1]}`}
+                style={{flex:"0 0 auto",maxWidth:"40%",whiteSpace:"normal",overflowWrap:"anywhere"}}>
+                {log ? c.kindName : PRI[c.priority]?.[0]}
+              </span>
             </a>
           ))}
         </div>

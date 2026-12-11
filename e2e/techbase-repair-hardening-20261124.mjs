@@ -72,7 +72,8 @@ const bundle=await build({
   }],
 });
 
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+  ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']} : {});
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
 const doc=(title,make)=>({
   id:title,title,audience:'driver',kind:'truck',vehicleMake:make,
@@ -118,11 +119,21 @@ try{
   await page.getByRole('button',{name:'Повторить загрузку каталога'}).click();
   await page.getByRole('button',{name:'Повторить загрузку гаража'}).click();
   await pending('GET',catalog,2);await pending('GET',garage,2);
-  await settle('GET',catalog,1,'resolve',{audiences:['driver','master'],documents:[{...doc('Документ владельца A','Scania'),source:'SyntheticLocalManufacturerReferenceWithVeryLongUnbrokenIdentifier01234567890123456789012345678901234567890123456789'},{...doc('Renault 2022+','Renault'),models:['T'],modelYearFrom:2022,source:'Вторичный справочник'},{...doc('Carrier отдельно',''),kind:'component',vehicleMake:null,componentMake:'Carrier',system:'Рефрижератор',source:'Публичная копия руководства'}]});
+  await settle('GET',catalog,1,'resolve',{audiences:['driver','master'],documents:[{...doc('Документ владельца A','Scania'),source:'SyntheticLocalManufacturerReferenceWithVeryLongUnbrokenIdentifier01234567890123456789012345678901234567890123456789'},{...doc('Другое руководство Scania','Scania'),url:'https://example.org/other-manual'},{...doc('Renault 2022+','Renault'),models:['T'],modelYearFrom:2022,source:'Вторичный справочник'},{...doc('Carrier отдельно',''),kind:'component',vehicleMake:null,componentMake:'Carrier',system:'Рефрижератор',source:'Публичная копия руководства'}]});
   await settle('GET',garage,1,'resolve',[{id:'vehicle-A',brand:'Scania',model:'R450',year:2021,plate:'А111АА'}]);
   ensure(await page.locator('.techbase-system[open]').count()===0,'Long catalog should initially be collapsed');
   await page.locator('.techbase-system summary').filter({hasText:'Электрика'}).click();
   await page.getByRole('heading',{name:'Документ владельца A'}).waitFor();
+  for (const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
+    await page.setViewportSize({width,height});
+    for (const [title,url] of [['Документ владельца A','https://example.org/manual'],['Другое руководство Scania','https://example.org/other-manual']]) {
+      const link=page.getByRole('link',{name:'Открыть источник: '+title,exact:true});
+      await link.waitFor();
+      ensure(await link.getAttribute('href')===url && await link.getAttribute('target')==='_blank' &&
+        (await link.getAttribute('rel')).split(/\s+/).includes('noopener'),'Wrong source link: '+title+' '+width);
+      ensure((await link.innerText()).trim()==='Открыть источник ↗','Changed visible source caption '+width);
+    }
+  }
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     const report=await page.locator('.techbase-page').evaluate(el=>{
@@ -154,9 +165,61 @@ try{
   await page.getByRole('combobox',{name:'Машина из моего гаража'}).selectOption('vehicle-A');
   ensure(await page.getByRole('combobox',{name:'Машина из моего гаража'}).inputValue()==='vehicle-A','Garage vehicle A cannot be selected');
 
+  const materialsButton=page.getByRole('button',{name:'Материалы',exact:true});
+  const plainCodesButton=page.getByRole('button',{name:'Коды',exact:true});
+  const selectedVehicleCodes=page.getByRole('button',{name:'Коды для выбранной техники',exact:true});
+  const vehicleFilter=page.getByRole('checkbox',{name:'Поиск по модели техники'});
+  const codeField=page.getByRole('textbox',{name:'Код ошибки'});
+  const codeButton=page.getByRole('button',{name:'Найти расшифровку'});
+  const snapshots=()=>page.evaluate(()=>window.__techMock.calls.filter(c=>c.path.startsWith('/api/techbase/dtc?')).length);
+  const results=(total,title)=>({records:title?[{
+    id:'synthetic',revision:'1',protocol:'TEST',make:'Scania',ecu:'TEST',
+    code:'TEST',title_ru:title,title_en:title,source_url:'https://example.org/synthetic',applicability:[],
+  }]:[],page:1,total,unfilteredTotal:total,groups:[],hasMore:false});
+  for (const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
+    await page.setViewportSize({width,height});
+    const code='FLEX-'+width;
+    await selectedVehicleCodes.press('Enter');
+    await vehicleFilter.uncheck();
+    await codeField.fill(code);
+    await codeButton.press('Enter');
+    const generic='/api/techbase/dtc?audience=driver&code='+code+'&page=1';
+    await pending('GET',generic,1);
+    if (width!==568) {
+      await settle('GET',generic,0,'resolve',results(1,'Общий результат '+width));
+      await page.getByRole('heading',{name:'TEST — Общий результат '+width}).waitFor();
+    }
+    const oldCount=await snapshots();
+    await materialsButton.press('Enter');
+    await plainCodesButton.press('Enter');
+    ensure(!await vehicleFilter.isChecked(),'Ordinary Codes tab silently changed generic search: '+width);
+    await materialsButton.press('Enter');
+    await selectedVehicleCodes.press('Enter');
+    ensure(await vehicleFilter.isChecked(),'Explicit chosen-vehicle CTA did not restore model filter: '+width);
+    ensure(await codeField.inputValue()===code,'Explicit CTA discarded code draft: '+width);
+    ensure(await page.getByRole('heading',{name:'TEST — Общий результат '+width}).count()===0,'Generic result displayed under selected vehicle: '+width);
+    ensure(await page.getByRole('combobox',{name:'Марка',exact:true}).inputValue()==='Scania' &&
+      await page.getByRole('combobox',{name:'Модель',exact:true}).inputValue()==='R450' &&
+      await page.getByRole('textbox',{name:'Год выпуска',exact:true}).inputValue()==='2021','Selected context lost: '+width);
+    ensure(await snapshots()===oldCount,'Explicit CTA submitted a request without consent: '+width);
+    if (width===568) {
+      await settle('GET',generic,0,'resolve',results(1,'Общий результат '+width));
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      ensure(await page.getByRole('heading',{name:'TEST — Общий результат '+width}).count()===0,'Late generic result overwritten scoped draft: '+width);
+    }
+    await codeButton.press('Enter');
+    const scoped='/api/techbase/dtc?audience=driver&code='+code+'&kind=truck&make=Scania&model=R450&year=2021&page=1';
+    await pending('GET',scoped,1);
+    await settle('GET',scoped,0,'resolve',results(1,'Результат по технике '+width));
+    await page.getByRole('heading',{name:'TEST — Результат по технике '+width}).waitFor();
+    await materialsButton.press('Enter');
+    console.log('PASS: selected-vehicle scope and accessible material names '+width+'×'+height);
+  }
   // WEB-01/02/04/05/06/07/11: visible navigation, independent aggregate scope,
   // aliases, explicit year and a query snapshot rather than stale code cards.
-  await page.getByRole('button',{name:'Коды',exact:true}).click();
+  const selectedCodes=page.getByRole('button',{name:'Коды для выбранной техники',exact:true});
+  await selectedCodes.focus();await selectedCodes.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Поиск кодов для техники');
   ensure(await page.getByRole('textbox',{name:'Год выпуска'}).inputValue()==='2021','Garage year not carried into code search');
   await page.getByRole('textbox',{name:'Код ошибки'}).fill('P0087');
   await page.getByRole('button',{name:'Найти расшифровку'}).click();

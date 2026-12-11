@@ -1,7 +1,9 @@
 import {useLayoutEffect,useRef,useState} from 'react';
-import {get,getToken,post} from '../api.ts';
+import {get,getToken,post,ApiError} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {requireMatchingRecord,requireMatchingLedgerCase} from './ledgerShopHistoryPresentation20261209.ts';
+
+import {ledgerPeriodError, moscowObservationTime, isNextLedgerVersion} from './adminLedgerIncidentQa20261210.ts';
 
 const scans='/api/admin/payment-ledger-scans';
 const exceptions='/api/admin/payment-ledger-exceptions';
@@ -21,15 +23,7 @@ function newId(){
   const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
   return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');
 }
-function validPeriod(from:string,until:string){
-  const civil=(s:string)=>{
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||s<'1900-01-01'||s>'9999-12-30')return NaN;
-    const n=Date.parse(s+'T00:00:00Z');
-    return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===s?n:NaN;
-  };
-  const span=civil(until)-civil(from);
-  return span>=86400000&&span<=366*86400000;
-}
+const validPeriod=(from:string,until:string)=>ledgerPeriodError(from,until)==='';
 function money(v:string|null){
   if(v===null||!/^[-]?\d+$/.test(v))return 'Не установлено';
   const n=BigInt(v),a=(n<0n?-n:n).toString().padStart(3,'0');
@@ -44,7 +38,7 @@ export function AdminLedgerReconciliation(){
     <b>Внутренняя сверка платежей</b>
     <p className="note">Проверка записей платформы. Не подтверждает поступление денег в банк.</p>
     <button type="button" className="btn ghost small" onClick={()=>setOpen(v=>!v)}>{open?'Скрыть сверку':'Открыть сверку'}</button>
-    {open&&<LedgerPanel key={me.id+':'+(getToken()??'')} />}
+    <div hidden={!open} style={open?undefined:{display:'none'}}><LedgerPanel key={me.id+':'+(getToken()??'')} /></div>
   </div>;
 }
 function LedgerPanel(){
@@ -63,8 +57,11 @@ function LedgerPanel(){
   const [uncertain,setUncertain]=useState(false);
   const mounted=useRef(true),flight=useRef(false);
   const token=useRef(getToken());
+  const caseOpener=useRef<HTMLButtonElement|null>(null);
+  const caseSearch=useRef<HTMLButtonElement>(null);
+  const periodError=from&&until?ledgerPeriodError(from,until):'';
   useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
-  async function request<T>(fn:()=>Promise<T>,accept:(value:T)=>void,onFailure?:()=>void){
+  async function request<T>(fn:()=>Promise<T>,accept:(value:T)=>void,onFailure?:(error:unknown)=>void){
     if(flight.current||!mounted.current||getToken()!==token.current)return;
     flight.current=true;setBusy(true);setError('');
     try{
@@ -73,7 +70,7 @@ function LedgerPanel(){
     }catch(e){
       if(mounted.current&&getToken()===token.current){
         setError(e instanceof Error?e.message:'Не удалось получить ответ');
-        onFailure?.();
+        onFailure?.(e);
       }
     }finally{
       flight.current=false;
@@ -86,7 +83,7 @@ function LedgerPanel(){
     try{input=pending??{runId:newId(),fromDate:from,untilDate:until,batchSize:25};}
     catch{setError('Не удалось создать идентификатор запуска.');return;}
     setPending(input);setResumeId(input.runId);
-    void request(async()=>requireMatchingRecord(input.runId,(await post<{run:Run}>(scans,input)).run),r=>{setRun(r);setPending(null);setUncertain(false);setRegistry(null);setDetail(null);});
+    void request(async()=>requireMatchingRecord(input.runId,(await post<{run:Run}>(scans,input)).run),r=>{setRun(r);setPending(null);setUncertain(false);setRegistry(null);setDetail(null);},e=>{if(e instanceof ApiError&&e.status===400&&e.code==='invalid_scan_period'){setPending(null);setResumeId('');setUncertain(false);}});
   }
   function read(id:string){
     if(flight.current||!uuid.test(id)||(pending&&id!==pending.runId)||(uncertain&&run?.id!==id))return;
@@ -97,7 +94,7 @@ function LedgerPanel(){
     if(!run||run.state==='exhausted'||uncertain)return;
     const id=run.id,version=run.pageVersion;
     setResumeId(id);
-    void request(async()=>requireMatchingRecord(id,(await post<{run:Run}>(scans+'/'+id+'/advance',{expectedPageVersion:version})).run),r=>{setRun(r);setUncertain(false);setCases(null);setDetail(null);setRegistry(null);},()=>setUncertain(true));
+    void request(async()=>{const next=requireMatchingRecord(id,(await post<{run:Run}>(scans+'/'+id+'/advance',{expectedPageVersion:version})).run);if(!isNextLedgerVersion(version,next.pageVersion))throw new Error('Версия ответа не подтверждена. Получите сохранённый прогресс.');return next;},r=>{setRun(r);setUncertain(false);setCases(null);setDetail(null);setRegistry(null);},()=>setUncertain(true));
   }
   function loadRegistry(state:RunFilter,before:string|null){
     if(flight.current||pending)return;
@@ -127,8 +124,9 @@ function LedgerPanel(){
     <p className="note">Период по дате создания платежа, Москва: начало включительно, конец не включён. Только внутренние проводки проведённых платежей без возвратов. Покрытие неполное.</p>
     <div className="grid2">
       <label className="stack">С даты<input type="date" className="field" value={from} disabled={busy||!!pending||!!run} onChange={e=>setFrom(e.target.value)}/></label>
-      <label className="stack">До даты (не включая)<input type="date" className="field" value={until} disabled={busy||!!pending||!!run} onChange={e=>setUntil(e.target.value)}/></label>
+      <label className="stack">До даты (не включая)<input type="date" className="field" aria-invalid={!!periodError} aria-describedby={periodError?'ledger-period-error':undefined} value={until} disabled={busy||!!pending||!!run} onChange={e=>setUntil(e.target.value)}/></label>
     </div>
+    {periodError&&<span id="ledger-period-error" role="alert" className="note">{periodError}</span>}
     <button type="button" className="btn small" disabled={busy||uncertain||!!run||!validPeriod(from,until)} onClick={start}>{pending?'Повторить тот же запуск':'Создать запуск сверки'}</button>
     <label className="stack">ID запуска для восстановления<input className="field" value={resumeId} disabled={busy||!!pending||uncertain} onChange={e=>setResumeId(e.target.value)} placeholder="UUID запуска"/></label>
     <button type="button" className="btn ghost small" disabled={busy||!uuid.test(resumeId)} onClick={()=>read(resumeId)}>Получить сохранённый прогресс</button>
@@ -158,7 +156,7 @@ function LedgerPanel(){
       </>}
       {pageCursor&&!registry&& !busy&&<button type="button" className="btn ghost small" disabled={!!pending}
         onClick={()=>loadRegistry(filter,pageCursor)}>Повторить загрузку страницы</button>}
-      {pageCursor&&registry&&<button type="button" className="btn ghost small" disabled={busy||!!pending}
+      {pageCursor&&<button type="button" className="btn ghost small" disabled={busy||!!pending}
         onClick={()=>loadRegistry(filter,null)}>К началу списка запусков</button>}
     </div>
     {run&&<div className="stack">
@@ -177,28 +175,29 @@ function LedgerPanel(){
     <p className="note">Этот реестр не относится только к выбранному запуску. Последние 100 случаев или поиск по точному ID платежа.</p>
     <label className="stack">ID платежа<input className="field" placeholder="UUID платежа" value={paymentId} disabled={busy} onChange={e=>{setPaymentId(e.target.value.trim());setDetail(null);setCopyStatus('');}}/></label>
     {paymentId&&!uuid.test(paymentId)&&<span className="note" role="status">Введите полный UUID платежа.</span>}
-    <button type="button" className="btn ghost small" disabled={busy||!uuid.test(paymentId)} onClick={()=>readCase(paymentId)}>Найти случай по ID</button>
+    <button type="button" className="btn ghost small" disabled={busy||!uuid.test(paymentId)} ref={caseSearch} onClick={e=>{caseOpener.current=e.currentTarget;readCase(paymentId);}}>Найти случай по ID</button>
     <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setCases(null);setDetail(null);setCopyStatus('');void request(()=>get<Cases>(exceptions+'?limit=100'),setCases);}}>Загрузить историю расхождений</button>
     {cases&&<>
       {cases.truncated&&<p className="note">Показаны последние 100 случаев, список неполный.</p>}
       {!cases.items.length&&<p className="note">Зарегистрированных случаев нет. Это не доказательство отсутствия расхождений.</p>}
-      {cases.items.map(c=><button type="button" className="opt" key={c.paymentId} disabled={busy} onClick={()=>readCase(c.paymentId)}>
-        <span style={{overflowWrap:'anywhere'}}>{c.paymentId}</span><small>Вариантов расхождения: {c.distinctEvidence}</small>
+      {cases.items.map(c=><button type="button" className="opt" key={c.paymentId} disabled={busy} onClick={e=>{caseOpener.current=e.currentTarget;readCase(c.paymentId);}}>
+        <span style={{overflowWrap:'anywhere'}}>{c.paymentId}</span><small>Вариантов расхождения: {c.distinctEvidence}</small><small>Первое: {moscowObservationTime(c.firstSeenAt)} · Последнее: {moscowObservationTime(c.lastSeenAt)}</small>
       </button>)}
     </>}
     {detail&&<div className="stack">
       <b>История наблюдений · общая, не результат выбранного запуска</b><span style={{overflowWrap:'anywhere'}}>{detail.paymentId}</span>
       <button type="button" className="btn ghost small" disabled={busy} onClick={async()=>{const id=detail.paymentId;try{await navigator.clipboard.writeText(id);if(mounted.current&&getToken()===token.current)setCopyStatus('ID скопирован');}catch{if(mounted.current&&getToken()===token.current)setCopyStatus('Автокопирование недоступно. Выделите ID вручную.');}}}>Скопировать ID платежа</button>
       {copyStatus&&<span className="note" role="status">{copyStatus}</span>}
-      <p className="note">Исторические данные. Случаи не закрываются автоматически.</p>
+      <p className="note">Исторические данные. Случаи не закрываются автоматически.</p><span className="note">Первое наблюдение: {moscowObservationTime(detail.firstSeenAt)} · Последнее: {moscowObservationTime(detail.lastSeenAt)}</span>
       {detail.evidence.map(e=><div className="stack" key={e.id}>
         <span>{e.reason==='invalid_recorded_total'?'Некорректная сумма':'Несогласованные проводки'}</span>
         <div className="sum"><span>Записанная сумма</span><b>{money(e.grossRecordedMinor)}</b></div>
         <div className="sum"><span>Баланс связанных проводок</span><b>{money(e.linkedBalanceMinor)}</b></div>
-        <small className="note">{new Date(e.lastSeenAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})} МСК</small>
+        <small className="note">{moscowObservationTime(e.lastSeenAt)}</small>
       </div>)}
+      <button type="button" className="btn ghost small" disabled={busy} onClick={()=>readCase(detail.paymentId)}>Повторить чтение истории</button>
       {detail.truncated&&<span className="note">История показана не полностью.</span>}
-      <button type="button" className="btn ghost small" disabled={busy} onClick={()=>setDetail(null)}>Закрыть историю</button>
+      <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setDetail(null);requestAnimationFrame(()=>{const target=caseOpener.current; if(target?.isConnected&&!target.disabled)target.focus();else caseSearch.current?.focus();});}}>Закрыть историю</button>
     </div>}
     </section>
     {busy&&<p role="status">Запрос выполняется…</p>}

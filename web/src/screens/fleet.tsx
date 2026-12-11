@@ -1,20 +1,21 @@
 // «Мой парк» владельца и вход водителя по QR-наклейке в кабине.
-import { useEffect, useRef, useState } from 'react';
-import { get, getSessionEpoch, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { get, getSessionEpoch, onEvent, post, put, patch, rub, fmtTime, API_URL, ApiError } from '../api.ts';
 import { freshFleetDraft, reconcileFleetDraft, fleetDriverLabel, type FleetSettingsDraft } from './fleetArchiveQa20261210.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { usePrivateRead } from './privateRead20261124.ts';
-import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
+import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { qrSvg } from '../qr.ts';
 import { Login } from './login.tsx';
 import { VehicleModelPhoto, vehicleReferencePhoto } from '../vehicleVisual.tsx';
 import { FleetMaintenanceDatesPanel, FleetMaintenanceReminderPanel } from './fleetMaintenancePanel.tsx';
 import { InsuranceReminderSettings } from './insuranceReminderSettings.tsx';
+import {fleetSettingsDirty} from './fleetGarageQa20261210.ts';
 
 const ALLOW: [string, string, string][] = [
   ['repair', 'Вызов мастера', 'электрик, пневматика, автономка, шиномонтаж'],
   ['tow', 'Эвакуатор', 'вне SOS'],
-  ['consult', 'Консультация по телефону', '700 ₽'],
+  ['consult', 'Консультация по телефону', 'Стоимость уточняется в форме консультации'],
   ['service', 'Запись в сервис', 'рембазы-партнёры'],
   ['shop', 'Магазин', 'покупки запчастей'],
   ['insurance', 'Страхование', 'подача заявок только с разрешения владельца'],
@@ -34,7 +35,7 @@ function parseFleetLimit(raw:string,max:number):number|null {
 }
 // Unsaved permissions stay in memory only, scoped to the current authenticated session.
 let cachedFleetDraft:{scope:string;draft:FleetSettingsDraft;conflict:string}|null=null;
-type FleetReturn={scope:string;carId:string;entryId:string};
+type FleetReturn={scope:string;carId:string;entryId:string;page?:number};
 function fleetReturn(scope:string):FleetReturn|null {
   const value=history.state?.fleetReturn;
   return value?.scope===scope&&typeof value.carId==='string'&&typeof value.entryId==='string'?value:null;
@@ -44,8 +45,55 @@ export function Fleet() {
   const scope=(me?.id??'signed-out')+':'+getSessionEpoch();
   return <ScopedFleet key={scope} scope={scope}/>;
 }
+type FleetSnapshot = { data:any; error:string|null; checking:boolean; checkedAt:string|null };
+function useFleetOverview() {
+  const [snapshot,setSnapshot]=useState<FleetSnapshot>({data:null,error:null,checking:true,checkedAt:null});
+  const latest=useRef(0), fresh=useRef(false), mounted=useRef(false);
+  const reload=useCallback(async()=>{
+    if(!mounted.current)return;
+    const read=++latest.current;
+    fresh.current=false;
+    setSnapshot(old=>({...old,checking:true}));
+    try {
+      const data=await get('/api/fleet');
+      if(!data?.settings||!data.company||!Array.isArray(data.pending)||!Array.isArray(data.cars))
+        throw Error('Получен неполный ответ автопарка.');
+      if(!mounted.current||read!==latest.current)return;
+      fresh.current=true;
+      setSnapshot({data,error:null,checking:false,checkedAt:new Date().toISOString()});
+    } catch(e) {
+      if(!mounted.current||read!==latest.current)return;
+      const hide=e instanceof ApiError&&(e.code==='session_changed'||(e.status>=400&&e.status<500&&e.status!==429));
+      setSnapshot(old=>({data:hide?null:old.data,checkedAt:hide?null:old.checkedAt,
+        error:e instanceof Error?e.message:'Не удалось получить автопарк.',checking:false}));
+    }
+  },[]);
+  useEffect(()=>{
+    mounted.current=true;
+    const unsubscribe=onEvent(e=>{
+      if(e.type==='order'||e.type==='fleet'||e.type==='connection_restored')void reload();
+    });
+    void reload();
+    return ()=>{mounted.current=false;latest.current++;fresh.current=false;unsubscribe();};
+  },[reload]);
+  // Settings and QR responses may contain a full object but must not make a
+  // previously failed or still pending queue read look current.
+  const setData=(data:any)=>setSnapshot(old=>old.data
+    ?{...old,data:{...data,pending:old.data.pending}}
+    :old);
+  return {...snapshot,reload,setData,fresh};
+}
 function ScopedFleet({scope}:{scope:string}) {
-  const f = useLoad(() => get('/api/fleet'), [], (e) => e.type === 'order' || e.type === 'fleet' || e.type === 'connection_restored');
+  const f=useFleetOverview();
+  const fleetHeading=useRef<HTMLHeadingElement>(null);
+  const pendingHeading=useRef<HTMLHeadingElement>(null);
+  const retryFrom=useRef<{opener:HTMLButtonElement;preferQueue:boolean}|null>(null);
+  const queueBlocked=f.checking||!!f.error;
+  const retryFleet=(opener:HTMLButtonElement,preferQueue:boolean)=>{
+    if(f.checking)return;
+    retryFrom.current={opener,preferQueue};
+    void f.reload();
+  };
   const { me, reload } = useMe();
   const { busy, run } = useAction();
   const restored=cachedFleetDraft?.scope===scope?cachedFleetDraft:null;
@@ -54,32 +102,53 @@ function ScopedFleet({scope}:{scope:string}) {
   const [limits,setLimits]=useState(()=>restored?.draft.limits??{perOrder:'',perMonth:''});
   const [settingsMessage,setSettingsMessage]=useState(()=>restored?.conflict??'');
   const [conflict,setConflict]=useState(()=>restored?.conflict??'');
-  const settingsDirty=!!baseline&&!!s&&(s.mode!==baseline.mode||limits.perOrder!==(baseline.perOrder==null?'':String(baseline.perOrder/100))||limits.perMonth!==(baseline.perMonth==null?'':String(baseline.perMonth/100))||ALLOW.some(([k])=>s.allow[k]!==baseline.allow[k]));
+  const settingsDirty=fleetSettingsDirty(s,baseline,limits);
   const [pdfMessage,setPdfMessage]=useState('');
   const [edo, setEdo] = useState({ edoOperator: '', edoId: '' });
   type EdoValues={edoOperator:string|null;edoId:string|null};
   const [edoBase,setEdoBase]=useState<EdoValues|null>(null);
   const [edoMessage,setEdoMessage]=useState('');
   const [edoBusy,setEdoBusy]=useState(false),[edoUncertain,setEdoUncertain]=useState(false);
+  const [edoReview,setEdoReview]=useState(false);
   const edoLock=useRef(false);
+  const edoStatus=useRef<HTMLParagraphElement>(null);
+  const focusEdoStatus=useRef(false);
+  useLayoutEffect(()=>{
+    if(edoBusy||!focusEdoStatus.current||!edoStatus.current)return;
+    focusEdoStatus.current=false;
+    const target=edoStatus.current;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:'instant'});
+  },[edoBusy,edoMessage,edoReview]);
   const readEdo=(profile:any):EdoValues=>{
     if(!profile||!('edo_operator' in profile)||!('edo_id' in profile))throw Error('Некорректный ответ ЭДО');
     return {edoOperator:profile.edo_operator??null,edoId:profile.edo_id??null};
   };
   const edoForm=(v:EdoValues)=>({edoOperator:v.edoOperator??'',edoId:v.edoId??''});
+  const hasEdoDraft=!!edoBase&&(edo.edoOperator!==(edoBase.edoOperator??'')||edo.edoId!==(edoBase.edoId??''));
+  function decideEdoReview(discard:boolean){
+    if(edoLock.current||edoUncertain||!edoBase||!edoReview)return;
+    if(discard)setEdo(edoForm(edoBase));
+    focusEdoStatus.current=true;
+    setEdoReview(false);
+    setEdoMessage(discard?'В форме показаны реквизиты последней сверки. Сервер не изменён.':'Черновик оставлен. Сервер не изменён, пока вы не сохраните ЭДО.');
+  }
   async function checkEdo(){
     if(edoLock.current)return;
+    focusEdoStatus.current=true;setEdoReview(false);
     edoLock.current=true;setEdoBusy(true);
     try{
       const current=readEdo(await get('/api/me'));
-      if(edoBase){
-        setEdo(old=>({
-          edoOperator:old.edoOperator===(edoBase.edoOperator??'')?current.edoOperator??'':old.edoOperator,
-          edoId:old.edoId===(edoBase.edoId??'')?current.edoId??'':old.edoId,
-        }));
-      }else setEdo(edoForm(current));
-      setEdoBase(current);setEdoUncertain(false);
-      setEdoMessage('Проверено на сервере. Сравните текущие реквизиты с оставшимся черновиком.');
+      const currentForm=edoForm(current);
+      const next=edoBase?{
+        edoOperator:edo.edoOperator===(edoBase.edoOperator??'')?currentForm.edoOperator:edo.edoOperator,
+        edoId:edo.edoId===(edoBase.edoId??'')?currentForm.edoId:edo.edoId,
+      }:currentForm;
+      const needsComparison=next.edoOperator!==currentForm.edoOperator||next.edoId!==currentForm.edoId;
+      setEdo(next);setEdoBase(current);setEdoUncertain(false);setEdoReview(needsComparison);
+      setEdoMessage(needsComparison
+        ?'Проверено на сервере. Сравните текущие реквизиты с оставшимся черновиком.'
+        :'Проверено на сервере. В форме актуальные реквизиты.');
       f.reload();
     }catch{setEdoMessage('Не удалось сверить ЭДО. Повторите только чтение.');}
     finally{edoLock.current=false;setEdoBusy(false);}
@@ -92,7 +161,7 @@ function ScopedFleet({scope}:{scope:string}) {
       changes[k]=values[k];expectedEdo[k]=edoBase[k];
     }
     if(!Object.keys(changes).length){setEdoMessage('Нет изменённых реквизитов.');return;}
-    edoLock.current=true;setEdoBusy(true);setEdoMessage('');
+    edoLock.current=true;setEdoBusy(true);setEdoReview(false);setEdoMessage('');
     try{
       const current=readEdo(await patch('/api/me',{...changes,expectedEdo}));
       if((Object.keys(changes) as (keyof EdoValues)[]).some(k=>current[k]!==changes[k])){
@@ -118,22 +187,43 @@ function ScopedFleet({scope}:{scope:string}) {
     if(settingsDirty&&s&&baseline)cachedFleetDraft={scope,draft:{settings:s,baseline,limits},conflict};
     else cachedFleetDraft=null;
   },[scope,s,baseline,limits,settingsDirty,conflict]);
+  useLayoutEffect(()=>{
+    const retry=retryFrom.current;
+    if(!retry||f.checking)return;
+    if(f.error){retryFrom.current=null;return;}
+    if(!s||!fleetHeading.current)return;
+    retryFrom.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==retry.opener)return;
+    const target=(retry.preferQueue?pendingHeading.current:null)??fleetHeading.current;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest',behavior:'instant'});
+  },[f.data,f.checking,f.error,s]);
   if (me?.owner_id) return <main><div className="empty">Парком управляет владелец машины.</div></main>;
-  if (!f.data || !s) return <main><Back to="garage" label="Гараж" /><Loading error={f.error} />{f.error&&<button type="button" className="btn ghost" onClick={f.reload}>Повторить загрузку автопарка</button>}</main>;
+  if (!f.data || !s) return <main><Back to="garage" label="Гараж" />
+    {!f.error?<Loading/>:<><Loading error={f.error}/>
+      <button type="button" className="btn ghost" aria-disabled={f.checking} onClick={e=>retryFleet(e.currentTarget,false)}>
+        {f.checking?'Перечитываем автопарк…':'Повторить загрузку автопарка'}
+      </button></>}
+  </main>;
   const d = f.data;
-  const decide = async (id: string, approve: boolean) => { if (await run(() => post(`/api/orders/${id}/owner-decision`, { approve }), approve ? 'Подтверждено — ищем исполнителя' : 'Отклонено — водитель увидит в чате')) f.reload(); };
+  const decide = async (id: string, approve: boolean) => {
+    if(!f.fresh.current||queueBlocked||busy)return;
+    const result=await run(()=>post(`/api/orders/${id}/owner-decision`,{approve}),
+      approve?'Подтверждено — ищем исполнителя':'Отклонено — водитель увидит в чате');
+    if(result)void f.reload();
+  };
   const parseLimit=(key:'perOrder'|'perMonth')=>{
     try{return {value:parseFleetLimit(limits[key],key==='perOrder'?100_000_000:1_000_000_000),error:''};}
     catch(e){return {value:null,error:(e as Error).message};}
   };
   const perOrder=parseLimit('perOrder'),perMonth=parseLimit('perMonth');
+  const hiddenLimits=s.mode==='approve';
   async function save() {
-    if(!baseline||busy||perOrder.error||perMonth.error)return;
-    if(conflict&&!confirm('Серверные настройки изменились. Сохранить именно ваши изменённые параметры?'))return;
+    if(!baseline||busy||conflict||(!hiddenLimits&&(perOrder.error||perMonth.error)))return;
     const body:Record<string,unknown>={};
     if(s.mode!==baseline.mode)body.mode=s.mode;
-    if(perOrder.value!==(baseline.perOrder??null))body.perOrder=perOrder.value;
-    if(perMonth.value!==(baseline.perMonth??null))body.perMonth=perMonth.value;
+    if(!hiddenLimits&&perOrder.value!==(baseline.perOrder??null))body.perOrder=perOrder.value;
+    if(!hiddenLimits&&perMonth.value!==(baseline.perMonth??null))body.perMonth=perMonth.value;
     const changedAllow=Object.fromEntries(ALLOW.filter(([k])=>s.allow[k]!==baseline.allow[k]).map(([k])=>[k,s.allow[k]]));
     if(Object.keys(changedAllow).length)body.allow=changedAllow;
     if(!Object.keys(body).length){setSettingsMessage('Нет изменённых параметров.');return;}
@@ -146,27 +236,38 @@ function ScopedFleet({scope}:{scope:string}) {
   // One approved fleet-management component for PC, Android and mobile web.
   // Old Fleet markup is retired. Same protected real APIs and action handlers.
   return <main className="fleet-mobile-approved and19-workspace and19-client">
-    <nav className="fleet-mobile-back"><a href="#/">‹ Рабочий стол</a><span>TRAKSOS · АВТОПАРК</span></nav>
+    <nav className="fleet-mobile-back" aria-label="Навигация по автопарку"><a href="#/">‹ Рабочий стол</a><span>TRAKSOS · АВТОПАРК</span></nav>
     <header className="fleet-mobile-heading">
       <span className="label">УПРАВЛЕНИЕ АВТОПАРКОМ</span>
-      <h1>Мои машины</h1>
-      <p>Автомобили, водители и заявки — все данные вашего автопарка.</p>
+      <h1 ref={fleetHeading} tabIndex={-1}>Мои машины</h1>
+      <p>Автомобили, водители и заявки вашего автопарка.</p>
+      {d.pending.length>0&&<button type="button" className="btn small fleet-owner-queue-jump"
+        onClick={()=>{const heading=document.getElementById('fleet-owner-pending');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start',behavior:'auto'});}}>
+        К заявкам на подтверждение · {d.pending.length}
+      </button>}
     </header>
     <div className="fleet-mobile-stats" aria-label="Состояние автопарка">
       <div><strong>{d.cars.length}</strong><small>Машин</small></div>
       <div><strong>{d.cars.filter((c:any)=>!!c.driver).length}</strong><small>С водителем</small></div>
-      <div><strong>{d.pending.length}</strong><small>Ждут решения</small></div>
+      <div><strong>{queueBlocked?'—':d.pending.length}</strong><small>Ждут решения</small></div>
     </div>
-    {d.pending.length>0&&<section className="fleet-mobile-block">
-      <h2>Ожидают подтверждения</h2>
+    {(d.pending.length>0||queueBlocked)&&<section className="fleet-mobile-block" aria-labelledby="fleet-owner-pending">
+      <h2 id="fleet-owner-pending" ref={pendingHeading} tabIndex={-1}>Ожидают подтверждения</h2>
+      {queueBlocked&&<div className={'banner '+(f.error?'warn':'info')} style={{display:'grid',justifyItems:'start',gap:6}}>
+        <p role="status" style={{margin:0}}>{f.checking?'Проверяем актуальность заявок…':'Не удалось обновить очередь. Решения недоступны до успешной проверки.'}</p>
+        {f.checkedAt&&<p className="note" style={{margin:0}}>Последняя успешная проверка: {fmtTime(f.checkedAt)}.</p>}
+        {f.error&&<button type="button" className="btn ghost small" aria-disabled={f.checking} onClick={e=>retryFleet(e.currentTarget,true)}>
+          {f.checking?'Перечитываем очередь…':'Повторить загрузку очереди'}
+        </button>}
+      </div>}
       {d.pending.map((o:any)=><article key={o.id} className="fleet-mobile-pending">
         <strong>{o.driver_name??'Водитель'} · {o.brand??''} {o.plate??''}</strong>
         <p>{o.number!=null?'Заявка №'+o.number:'Заявка'}{o.created_at?' · '+fmtTime(o.created_at):''}</p>
         <p>{SERVICES[o.service]?.name??o.service} · Базовая цена выезда: {o.amount==null?'уточняется':rub(o.amount)}. Итоговый расчёт может отличаться.</p>
         {o.description&&<p>{o.description}</p>}
         <div className="fleet-mobile-actions">
-          <button className="btn" disabled={busy} onClick={()=>decide(o.id,true)}>Подтвердить</button>
-          <button className="btn ghost" disabled={busy} onClick={()=>decide(o.id,false)}>Отклонить</button>
+          <button className="btn" disabled={busy||queueBlocked} onClick={()=>decide(o.id,true)}>Подтвердить</button>
+          <button className="btn ghost" disabled={busy||queueBlocked} onClick={()=>decide(o.id,false)}>Отклонить</button>
         </div>
         <a href={`#/order/${o.id}`}>Открыть заявку ›</a>
       </article>)}
@@ -198,7 +299,7 @@ function ScopedFleet({scope}:{scope:string}) {
           {expandedCar===c.id?'Свернуть данные':'Характеристики, ремонты, запчасти'}
           <span aria-hidden="true">{expandedCar===c.id?'⌃':'›'}</span>
         </button>
-        {expandedCar===c.id&&<FleetVehicleDetails key={`${me?.id}:${c.id}`} car={c} scope={scope} returnEntry={returnTo?.carId===c.id?returnTo.entryId:null}/>}
+        {expandedCar===c.id&&<FleetVehicleDetails key={`${me?.id}:${c.id}`} car={c} scope={scope} returnTo={returnTo?.carId===c.id?returnTo:null}/>}
         <div className="fleet-mobile-actions">
           <button className="btn ghost small" type="button" aria-expanded={qrFor===c.id} aria-controls={'fleet-qr-'+c.id}
             onClick={()=>setQrFor(qrFor===c.id?null:c.id)}>{qrFor===c.id?'Скрыть QR':'QR-наклейка'}</button>
@@ -233,10 +334,10 @@ function ScopedFleet({scope}:{scope:string}) {
           <span><strong>{n}</strong><small>{h}</small></span>
         </label>)}
         <p>Срочный SOS доступен водителю независимо от ограничений.</p>
-        <button className="btn" disabled={busy||!!perOrder.error||!!perMonth.error} onClick={save}>Сохранить настройки</button>
+        <button className="btn" disabled={busy||!!conflict||(!hiddenLimits&&(!!perOrder.error||!!perMonth.error))} onClick={save}>Сохранить настройки</button>
         {settingsMessage&&<p role="status">{settingsMessage}</p>}
         {settingsDirty&&<p className="note">Несохранённые изменения сохранены в памяти текущей сессии.</p>}
-        {conflict&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{const next=freshFleetDraft(f.data.settings);setS(next.settings);setBaseline(next.baseline);setLimits(next.limits);setConflict('');setSettingsMessage('Показаны текущие настройки сервера.');}}>Использовать настройки сервера</button>}
+        {conflict&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(!confirm('Заменить черновик актуальными настройками сервера?'))return;const next=freshFleetDraft(f.data.settings);setS(next.settings);setBaseline(next.baseline);setLimits(next.limits);setConflict('');setSettingsMessage('Показаны текущие настройки сервера.');}}>Использовать настройки сервера</button>}
       </div>
     </details>
     <details className="fleet-mobile-settings">
@@ -260,7 +361,14 @@ function ScopedFleet({scope}:{scope:string}) {
         {edoBase&&<p className="note">На сервере (последняя сверка): {edoBase.edoOperator??'оператор не указан'} · {edoBase.edoId??'ID не указан'}</p>}
         <button type="submit" className="btn ghost" disabled={busy||edoBusy||edoUncertain||!edoBase||edo.edoOperator.length>50||edo.edoId.length>100}>Сохранить ЭДО</button>
         <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={()=>void checkEdo()}>Проверить реквизиты ЭДО</button>
-        {edoMessage&&<p role="status">{edoMessage}</p>}
+        {edoMessage&&<p ref={edoStatus} tabIndex={-1} role="status">{edoMessage}</p>}
+        {edoReview&&hasEdoDraft&&!edoUncertain&&<div className="card stack" role="group" aria-label="Выбор после сверки ЭДО">
+          <p className="note">Черновик отличается от последней сверки.</p>
+          <div className="row">
+            <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={()=>decideEdoReview(true)}>Использовать данные сервера</button>
+            <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={()=>decideEdoReview(false)}>Оставить черновик</button>
+          </div>
+        </div>}
         </form>
         <label className="fleet-mobile-permission">
           <input type="checkbox" disabled={busy} checked={d.company.pdfOnly} onChange={async e=>{
@@ -286,21 +394,47 @@ function ScopedFleet({scope}:{scope:string}) {
 
 // Detailed vehicle workspace reuses the same real history endpoint as the
 // client's garage. No invented repairs, prices or fictional model photos.
-function FleetVehicleDetails({ car,scope,returnEntry }: { car:any;scope:string;returnEntry:string|null }) {
+function FleetVehicleDetails({ car,scope,returnTo }: { car:any;scope:string;returnTo:FleetReturn|null }) {
+  const returnEntry=returnTo?.entryId;
   const [tab,setTab]=useState<'spec'|'history'|'parts'>(returnEntry?'history':'spec');
   const restoredEntry=useRef(false);
-  const [page,setPage]=useState(1);
+  const [page,setPage]=useState(()=>Number.isSafeInteger(returnTo?.page)&&returnTo!.page!>0?returnTo!.page!:1);
+  const [returnNotice,setReturnNotice]=useState(false);
+  const historyNotice=useRef<HTMLParagraphElement>(null);
+  const pageLabel=useRef<HTMLSpanElement>(null);
+  const focusPage=useRef<{page:number;anchor:HTMLElement}|null>(null);
+  const historyRetry=useRef<HTMLButtonElement>(null);
+  const historyError=useRef<HTMLDivElement>(null);
   const {me}=useMe();
   const history=usePrivateRead<{items:any[];nextPage:number|null}>(()=>get(`/api/vehicles/${car.id}/history?page=${page}`),
     'fleet-repair-history:'+me?.id+':'+car.id+':'+page,e=>e.type==='order'||e.type==='fleet'||e.type==='connection_restored');
   useEffect(()=>{
-    if(!returnEntry||restoredEntry.current||tab!=='history'||!history.data)return;
+    if(tab!=='history'||!history.data)return;
     const frame=requestAnimationFrame(()=>{
-      const el=document.getElementById('fleet-history-'+car.id+'-'+returnEntry);
-      if(el){restoredEntry.current=true;el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'auto'});}
+      if(returnEntry&&!restoredEntry.current){
+        restoredEntry.current=true;
+        const el=document.getElementById('fleet-history-'+car.id+'-'+returnEntry);
+        if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'auto'});}
+        else setReturnNotice(true);
+      }
     });
     return ()=>cancelAnimationFrame(frame);
   },[returnEntry,tab,history.data,car.id]);
+  useEffect(()=>{if(returnNotice&&tab==='history')historyNotice.current?.focus();},[returnNotice,tab]);
+  useLayoutEffect(()=>{
+    const next=focusPage.current;
+    if(tab!=='history'){focusPage.current=null;return;}
+    if(!next||next.page!==page||history.loading)return;
+    const target=history.error?historyRetry.current:history.data?pageLabel.current:null;
+    if(!target)return;
+    focusPage.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==next.anchor)return;
+    target.focus({preventScroll:true});
+    (history.error?historyError.current:target)?.scrollIntoView({block:history.error?'center':'nearest',behavior:'instant'});
+  },[tab,page,history.loading,history.error,history.data]);
+  function changePage(next:number,anchor:HTMLElement){
+    restoredEntry.current=true;focusPage.current={page:next,anchor};setReturnNotice(false);setPage(next);
+  }
   const bookingStatuses:Record<string,string>={new:'Новая заявка',clarify:'Нужно уточнение',expected:'Ожидается машина',arrived:'Машина приехала',diagnostics:'Диагностика',in_work:'В работе',waiting_part:'Ждём запчасть',agreeing:'Согласуем с клиентом',closed:'Закрыта',requested:'Запрошена',submitted:'Передана',pending:'Ожидает подтверждения',confirmed:'Подтверждена',accepted:'Принята',in_progress:'Машина в СТО',ready:'Работы завершены',invoiced:'Счёт выставлен',disputed:'Спор по счёту',declined:'Отклонена',cancelled:'Отменена',completed:'Завершена'};
   const tabs: Array<['spec'|'history'|'parts',string]>=[
     ['spec','Характеристики'],['history','История ремонтов'],['parts','Запчасти'],
@@ -322,17 +456,28 @@ function FleetVehicleDetails({ car,scope,returnEntry }: { car:any;scope:string;r
       <FleetMaintenanceDatesPanel vehicleId={car.id}/>
     </div>
     {tab==='history'&&<div className="fleet-repair-history stack">
-      {!history.data?<div className="stack"><Loading error={history.error}/>{history.error&&<button type="button" className="btn ghost small" onClick={()=>void history.reload()}>Повторить загрузку истории ремонтов</button>}</div>:history.data.items.length===0
-        ?<div className="empty">По этой машине пока нет обращений.</div>
+      {returnNotice&&<p className="note" role="status" tabIndex={-1} ref={historyNotice}>Этой записи больше нет на прежней странице. Проверьте соседние страницы или откройте историю с начала.</p>}
+      {history.error?<div className="stack" ref={historyError} style={{scrollMarginBlock:'84px 76px'}}>
+        <p className="note" role="alert">Не удалось загрузить историю ремонтов.</p>
+        <button ref={historyRetry} type="button" className="btn ghost small" onClick={e=>{
+          focusPage.current={page,anchor:e.currentTarget};void history.reload();
+        }}>Повторить загрузку истории ремонтов</button>
+      </div>:!history.data?<Loading/>:history.data.items.length===0
+        ?<div className="empty">{page>1?'На этой странице больше нет записей.':'По этой машине пока нет обращений.'}</div>
         :history.data.items.map((o:any)=><a key={o.id} id={'fleet-history-'+car.id+'-'+o.id} className="fleet-history-entry" href={o.kind==='service'?`#/booking/${o.id}`:`#/order/${o.id}`}
-          onClick={()=>window.history.replaceState({...window.history.state,fleetReturn:{scope,carId:car.id,entryId:o.id}},'')}>
+          onClick={e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)window.history.replaceState({...window.history.state,fleetReturn:{scope,carId:car.id,entryId:o.id,page}},'');}}>
           <span className="fleet-history-date">{fmtTime(o.created_at)}</span>
-          <b>{o.kind==='service'?'Ремонт на СТО':SERVICES[o.service]?.name||'Помощь на дороге'} · {(o.kind==='service'?bookingStatuses[o.status]:STATUS[o.status]?.name)??'Статус уточняется'}</b>
+          <div className="fleet-history-title"><b>{o.kind==='service'?'Ремонт на СТО':SERVICES[o.service]?.name||'Помощь на дороге'}</b>
+            <span className="fleet-history-status">{(o.kind==='service'?bookingStatuses[o.status]:STATUS[o.status]?.name)??'Статус уточняется'}</span></div>
           {o.description&&<span>{o.description}</span>}
           {o.result_note&&<small>Комментарий мастера: {o.result_note}</small>}
-          <small>Открыть запись →</small>
+          <small className="fleet-history-open">Открыть запись <span aria-hidden="true">→</span></small>
         </a>)}
-      {(page>1||history.data?.nextPage)&&<div className="row"><button type="button" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Назад</button><span>Страница {page}</span><button type="button" disabled={!history.data?.nextPage} onClick={()=>setPage(p=>p+1)}>Далее</button></div>}
+      {(page>1||history.data?.nextPage)&&<nav className="fleet-history-pagination" aria-label="Страницы истории ремонтов">
+        <button type="button" className="btn ghost small" disabled={page===1||history.loading} onClick={e=>changePage(page-1,e.currentTarget)}>Назад</button>
+        <span ref={pageLabel} tabIndex={-1}>Страница {page}</span>
+        <button type="button" className="btn ghost small" disabled={!history.data?.nextPage} onClick={e=>changePage(history.data!.nextPage!,e.currentTarget)}>Далее</button>
+      </nav>}
     </div>}
     {tab==='parts'&&<div className="fleet-vehicle-spec">
       <b>История покупок и запчастей</b>
@@ -375,10 +520,13 @@ function Sticker({ car }: { car: any }) {
 /** QR-страница: пароль для существующего аккаунта или SMS при регистрации; привязка — только после явного подтверждения. */
 export function QrJoin({ code }: { code: string }) {
   const { me, reload } = useMe();
-  const info = useLoad(() => get(`/api/qr/${code}`), [code]);
+  const info = usePrivateRead(async()=>{
+    try{return await get(`/api/qr/${code}`);}
+    catch(e){if(e instanceof ApiError&&(e.status===404||e.status===410))throw Error('Наклейка не найдена или больше не действует. Попросите владельца проверить QR.');throw e;}
+  },'qr:'+code+':'+(me?.id??'guest')+':'+getSessionEpoch());
   const { busy, run } = useAction();
   useEffect(() => { try { sessionStorage.setItem('traksos.qr', code); } catch { /* */ } }, [code]);
-  if (!info.data) return <main><Loading error={info.error} /></main>;
+  if (!info.data) return <main><Loading error={info.error} />{info.error&&<button type="button" className="btn ghost" disabled={info.loading} onClick={()=>{void info.reload();}}>Повторить проверку наклейки</button>}</main>;
   const v = info.data;
   const join = async () => {
     const r = await run(() => post(`/api/qr/${code}/join`), 'Готово — вы водитель этой машины');
@@ -410,8 +558,9 @@ export function QrJoin({ code }: { code: string }) {
 /** Водителю в форме заявки: что разрешено и до какой суммы */
 export function DriverRules() {
   const { me } = useMe();
-  const r = useLoad(() => (me?.owner_id ? get('/api/fleet/rules') : Promise.resolve(null)), [me?.owner_id]);
-  if (!r.data) return null;
+  const r=usePrivateRead<any>(()=>me?.owner_id?get('/api/fleet/rules'):Promise.resolve(null),'driver-rules:'+me?.id+':'+me?.owner_id+':'+getSessionEpoch(),e=>e.type==='connection_restored'||e.type==='fleet');
+  if(!me?.owner_id)return null;
+  if (!r.data) return <div className="banner warn" role="status">{r.error?'Правила парка пока не проверены.':'Проверяем правила парка…'}{r.error&&<button type="button" className="btn ghost small" onClick={()=>{void r.reload();}}>Повторить проверку правил</button>}</div>;
   const d = r.data;
   return (
     <div className="banner col">

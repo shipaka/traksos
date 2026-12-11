@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, del } from '../api.ts';
 import { Back, useMe } from '../ui.tsx';
 import { prepareTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
@@ -9,7 +9,8 @@ const allowedRoutes = new Set(['/orders','/work/jobs','/base','/profile','/shop'
   '/fleet','/economics','/insurance/request/new','/support','/help','/rules',
   '/help/case/refuses-to-pay','/help/case/no-show','/help/case/bill-changed']);
 const advice = 'TrakBot даёт справочные рекомендации, не диагноз. Он может ошибаться: проверяй важное с мастером. При проблемах с тормозами, рулевым или подвеской не продолжай движение.';
-interface BotHistory { messages: BotMessage[]; freePilot: true; aiAvailable?: boolean; aiTransport?: 'api'|'local'; nextBefore?: string|null; }
+interface BotHistory { messages: BotMessage[]; nextBefore?: string|null; freePilot: true; aiAvailable?: boolean; aiTransport?: 'api'|'local'; }
+type PendingWrite = { kind: 'send'; body: string; knownIds: Set<string> } | { kind: 'clear' };
 interface CodeRecord {
   code: string; title_en: string; title_ru: string|null;
   detail_en: string|null; detail_ru: string|null; source_url: string; review_state: string;
@@ -61,17 +62,15 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [historyError, setHistoryError] = useState('');
   const [historyAttempt, setHistoryAttempt] = useState(0);
+  const submissionPending = useRef(false);
   const [nextBefore,setNextBefore]=useState<string|null>(null);
   const [olderLoading,setOlderLoading]=useState(false);
-  const [olderError,setOlderError]=useState('');
-  const olderLock=useRef(false);
-  const olderScroll=useRef<{height:number;top:number}|null>(null);
-  const unresolved=useRef<{body:string;knownIds:Set<string>}|null>(null);
-  const [needsRead,setNeedsRead]=useState(false);
-  const [clearUncertain,setClearUncertain]=useState(false);
-  const [yearError,setYearError]=useState('');
-  const yearField=useRef<HTMLInputElement>(null);
-  const submissionPending = useRef(false);
+  const [olderResult,setOlderResult]=useState<{text:string;error:boolean}|null>(null);
+  const olderPending=useRef(false);
+  const olderEpoch=useRef(0);
+  const olderFocusFrom=useRef<HTMLButtonElement|null>(null);
+  const olderStatus=useRef<HTMLParagraphElement>(null);
+  const prependScroll=useRef<{top:number;height:number}|null>(null);
   const [text, setText] = useState('');
   // Keep optional vehicle context only in this tab, for this account, with
   // explicit user consent. Do not retain prompts, tokens or history in storage.
@@ -90,6 +89,9 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const [ecu, setEcu] = useState(savedVehicle?.ecu ?? '');
   const [model, setModel] = useState(savedVehicle?.model ?? '');
   const [year, setYear] = useState(savedVehicle?.year ?? '');
+  const [yearError, setYearError] = useState('');
+  const yearInput = useRef<HTMLInputElement>(null);
+  const yearErrorId = useId();
   useEffect(() => {
     if (!contextKey) return;
     try {
@@ -136,7 +138,11 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   useEffect(() => () => speechRef.current?.abort(), []);
   const [error, setError] = useState('');
   const [deliveryNotice, setDeliveryNotice] = useState('');
-  const [uncertainDelivery, setUncertainDelivery] = useState(false);
+  const [pendingWrite, setPendingWrite] = useState<PendingWrite | null>(null);
+  const [retryNotice, setRetryNotice] = useState(false);
+  const [recoveryWorking, setRecoveryWorking] = useState(false);
+  const recoveryFocus = useRef<HTMLButtonElement | null>(null);
+  const outcome = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const msgBox = useRef<HTMLDivElement>(null);
   const isTech = !!me?.roles.some((role) => ['master','service','admin','moderator'].includes(role));
@@ -151,85 +157,172 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
     setHistoryLoaded(false);
     setHistoryError('');
     setMessages([]);
-    setNextBefore(null);
+    setNextBefore(null);setOlderResult(null);
     setAiAvailable(false);
     setAiConsent(false);
     get<BotHistory>('/api/trakbot/messages')
       .then((result) => {
         if (!live) return;
-        if(!Array.isArray(result.messages))throw Error('Некорректная история');
-        setMessages(result.messages);setNextBefore(result.nextBefore??null);
+        setMessages(Array.isArray(result.messages) ? result.messages : []);
+        setNextBefore(result.nextBefore??null);
         setAiAvailable(!!result.aiAvailable);
         setAiTransport(result.aiTransport === 'local' ? 'local' : 'api');
         setHistoryLoaded(true);
       })
       .catch((e) => { if (live) setHistoryError(e.message || 'Не удалось загрузить личную переписку'); })
       .finally(() => { if (live) setHistoryLoading(false); });
-    return () => { live = false; };
+    return () => { live = false; olderEpoch.current++; olderPending.current=false; };
   }, [historyAttempt]);
-  useEffect(() => { if(msgBox.current){const old=olderScroll.current;msgBox.current.scrollTop=old?old.top+msgBox.current.scrollHeight-old.height:msgBox.current.scrollHeight;olderScroll.current=null;} }, [messages.length, working]);
-  const loadOlder=async()=>{
-    if(!nextBefore||working||olderLock.current||submissionPending.current)return;
-    olderLock.current=true;setOlderLoading(true);setOlderError('');
+  useLayoutEffect(() => {
+    const prev=prependScroll.current;
+    prependScroll.current=null;
+    if(msgBox.current)msgBox.current.scrollTop=prev
+      ?prev.top+msgBox.current.scrollHeight-prev.height:msgBox.current.scrollHeight;
+  },[messages,working]);
+  useLayoutEffect(()=>{
+    const from=olderFocusFrom.current;
+    if(!from||olderLoading||!olderResult)return;
+    olderFocusFrom.current=null;
+    if(document.activeElement===document.body||document.activeElement===from)
+      olderStatus.current?.focus({preventScroll:true});
+  },[olderLoading,olderResult]);
+
+  const loadOlder=async(opener:HTMLButtonElement)=>{
+    if(!nextBefore||pendingWrite||olderPending.current||working||submissionPending.current)return;
+    olderPending.current=true;olderFocusFrom.current=opener;
+    const epoch=olderEpoch.current;
+    setOlderLoading(true);setOlderResult(null);
     try{
       const page=await get<BotHistory>('/api/trakbot/messages?before='+encodeURIComponent(nextBefore));
-      if(!Array.isArray(page.messages))throw Error('Некорректная история');
-      if(msgBox.current&&page.messages.length)olderScroll.current={height:msgBox.current.scrollHeight,top:msgBox.current.scrollTop};
-      setMessages(old=>{const ids=new Set(old.map(m=>m.id));return [...page.messages.filter(m=>!ids.has(m.id)),...old];});
-      setNextBefore(page.nextBefore&&page.nextBefore!==nextBefore?page.nextBefore:null);
-    }catch{setOlderError('Не удалось загрузить ранние сообщения. Повторите чтение.');}
-    finally{olderLock.current=false;setOlderLoading(false);}
-  };
-  const reconcile=async()=>{
-    const history=await get<BotHistory>('/api/trakbot/messages');
-    if(!Array.isArray(history.messages))throw Error('Некорректная история');
-    const refreshed=history.messages;
-    setMessages(refreshed);setNextBefore(history.nextBefore??null);
-    setNeedsRead(false);
-    const pending=unresolved.current;
-    if(pending){
-      const appeared=refreshed.some((entry,index)=>entry.role==='user'&&entry.body===pending.body&&!pending.knownIds.has(entry.id)&&refreshed[index+1]?.role==='bot'&&!pending.knownIds.has(refreshed[index+1].id));
-      if(appeared){
-        setText(current=>current.trim()===pending.body?'':current);setUncertainDelivery(false);unresolved.current=null;
-        setError('');setDeliveryNotice('В истории появился такой же вопрос и ответ. Проверьте переписку — повторная отправка не нужна.');
-      }else setError('Отправка не подтверждена. История обновлена; отсутствие вопроса не доказывает, что запрос не сохранился.');
+      if(epoch!==olderEpoch.current)return;
+      if(!Array.isArray(page.messages)||page.nextBefore===nextBefore)
+        throw Error('Некорректная страница переписки');
+      const loaded=new Set(messages.map(m=>m.id));
+      const unique=page.messages.filter(m=>!loaded.has(m.id));
+      if(unique.length&&msgBox.current){
+        prependScroll.current={top:msgBox.current.scrollTop,height:msgBox.current.scrollHeight};
+        setMessages([...unique,...messages]);
+      }
+      setNextBefore(page.nextBefore??null);
+      setOlderResult({text:unique.length?'Показаны более ранние сообщения.':'Более ранних сообщений нет.',error:false});
+    }catch{
+      if(epoch===olderEpoch.current)setOlderResult({text:'Не удалось загрузить ранние сообщения. Текущая переписка сохранена.',error:true});
+    }finally{
+      if(epoch===olderEpoch.current){olderPending.current=false;setOlderLoading(false);}
     }
   };
-  const checkHistory=async()=>{
-    if(submissionPending.current||olderLock.current)return;
-    submissionPending.current=true;setWorking(true);
-    try{
-      await reconcile();
-      if(clearUncertain){setClearUncertain(false);setError('');setDeliveryNotice('История перечитана. Показано её текущее состояние.');}
-    }catch{setNeedsRead(true);setError('Не удалось перечитать историю. Повторите проверку, не отправляя запрос заново.');}
-    finally{submissionPending.current=false;setWorking(false);}
+
+  const readLatest = async (epoch: number) => {
+    const history = await get<BotHistory>('/api/trakbot/messages');
+    if (olderEpoch.current !== epoch) return null;
+    if (!Array.isArray(history?.messages)) throw new Error('Некорректная история');
+    setMessages(history.messages);
+    setNextBefore(history.nextBefore ?? null);
+    setOlderResult(null);
+    return history.messages;
+  };
+
+  const appearedIn = (refreshed: BotMessage[], attempt: Extract<PendingWrite, {kind:'send'}>) =>
+    refreshed.some((entry, index) => entry.role === 'user' && entry.body === attempt.body &&
+      !attempt.knownIds.has(entry.id) && refreshed[index + 1]?.role === 'bot' &&
+      !attempt.knownIds.has(refreshed[index + 1].id));
+
+  const showMatchingReply = (attempt: Extract<PendingWrite, {kind:'send'}>) => {
+    setText(current => current.trim() === attempt.body ? '' : current);
+    setError('');
+    setRetryNotice(false);
+    setDeliveryNotice('В истории появился такой же вопрос и ответ. Проверьте переписку — повторная отправка не нужна.');
+  };
+
+  useLayoutEffect(() => {
+    const from = recoveryFocus.current;
+    if (!from || working || pendingWrite) return;
+    recoveryFocus.current = null;
+    if (document.activeElement === document.body || document.activeElement === from)
+      outcome.current?.focus({preventScroll:true});
+  }, [working, pendingWrite]);
+
+  const checkHistory = async (opener: HTMLButtonElement) => {
+    const attempt = pendingWrite;
+    if (!attempt || submissionPending.current || olderPending.current) return;
+    const epoch = olderEpoch.current;
+    submissionPending.current = true;
+    setWorking(true);
+    setRecoveryWorking(true);
+    setError('');
+    try {
+      const refreshed = await readLatest(epoch);
+      if (!refreshed) return;
+      if (attempt.kind === 'send' && appearedIn(refreshed, attempt)) {
+        showMatchingReply(attempt);
+      } else if (attempt.kind === 'send') {
+        setRetryNotice(true);
+        setDeliveryNotice('История обновлена. Такой вопрос с ответом не найден. Проверьте переписку перед повторной отправкой.');
+      } else {
+        setDeliveryNotice(refreshed.length
+          ? 'История обновлена: в ней есть сообщения. Чтобы очистить её сейчас, подтвердите действие заново.'
+          : 'История обновлена: сообщений нет.');
+      }
+      recoveryFocus.current = opener;
+      setPendingWrite(null);
+    } catch {
+      if (olderEpoch.current === epoch)
+        setError('Не удалось проверить историю. Текущая переписка и черновик сохранены. Повторите только проверку.');
+    } finally {
+      submissionPending.current = false;
+      setRecoveryWorking(false);
+      setWorking(false);
+    }
   };
 
   const send = async () => {
-    if (submissionPending.current || olderLock.current || working || needsRead || clearUncertain || !historyLoaded || !text.trim()) return;
-    if(year && (year.length!==4 || Number(year)<1980 || Number(year)>2100)){setYearError('Укажите год от 1980 до 2100 или оставьте поле пустым.');if(yearField.current){const details=yearField.current.closest('details');if(details)details.open=true;yearField.current.focus();}return;}
+    if (submissionPending.current || olderPending.current || working || pendingWrite || !historyLoaded || !text.trim()) return;
+    if (year && (!/^\d{4}$/.test(year) || Number(year) < 1980 || Number(year) > 2100)) {
+      setYearError('Укажите год от 1980 до 2100 или оставьте поле пустым.');
+      const details = yearInput.current?.closest('details');
+      if (details) details.open = true;
+      yearInput.current?.focus();
+      return;
+    }
+    if (retryNotice && !window.confirm('Предыдущая отправка не подтверждена. Повторить вручную?')) return;
     const body = text.trim();
-    if (uncertainDelivery && !window.confirm('Предыдущая отправка не подтверждена. Проверьте переписку. Повторить вручную?')) return;
-    const knownIds = new Set(messages.map(message => message.id));
+    const attempt = {kind:'send' as const, body, knownIds:new Set(messages.map(message => message.id))};
+    const epoch = olderEpoch.current;
     setDeliveryNotice('');
-    setUncertainDelivery(false);unresolved.current=null;
+    setRetryNotice(false);
     submissionPending.current = true;
     setWorking(true);
     setError('');
+    onComposerSubmit?.();
     try {
       const result = await post<{ userMessage: BotMessage; message: BotMessage; freePilot: true; handoffSuggested?: boolean }>('/api/trakbot/answer', {
         message: body, allowAiProcessing: aiAvailable && aiConsent,
         vehicle: { ...(make.trim() && { make: make.trim() }), ...(model.trim() && { model: model.trim() }),
-          ...(year.length === 4 && { year: Number(year) }), ...(ecu.trim() && { ecu: ecu.trim() }) },
+          ...(year && { year: Number(year) }), ...(ecu.trim() && { ecu: ecu.trim() }) },
       });
+      if (olderEpoch.current !== epoch) return;
+      if (!result?.userMessage || !result.message) throw new Error('Некорректный ответ');
       setMessages((old) => [...old, result.userMessage, result.message]);
       setJustAnsweredId(result.message.id);
       setText('');
     } catch (e: any) {
-      // Explicit validated pre-write refusal is not an ambiguous transport failure.
-      if(e?.status===400&&['validation','invalid_message','trakbot_rate_limit'].includes(e?.code)){setError(e.message||'Запрос отклонён. Исправьте данные.');return;}
-      unresolved.current={body,knownIds};setUncertainDelivery(true);setNeedsRead(true);
-      try{await reconcile();}catch{setError('Не удалось подтвердить отправку и перечитать историю. Черновик сохранён; сначала проверьте историю.');}
+      if (olderEpoch.current !== epoch || e?.code === 'session_changed') return;
+      if (e?.status === 400 && ['validation','invalid_message','trakbot_rate_limit'].includes(e?.code)) {
+        setError(e.message || 'Запрос отклонён. Проверьте поля и повторите отправку.');
+        return;
+      }
+      // A fresh matching pair avoids an unsafe resend; it does not prove delivery.
+      try {
+        const refreshed = await readLatest(epoch);
+        if (!refreshed) return;
+        if (appearedIn(refreshed, attempt)) {
+          showMatchingReply(attempt);
+          return;
+        }
+      } catch { /* Retain the visible history until a successful read. */ }
+      if (olderEpoch.current !== epoch) return;
+      setPendingWrite(attempt);
+      setError('Отправка не подтверждена. Черновик сохранён. Проверьте историю перед повтором.');
     } finally {
       submissionPending.current = false;
       setWorking(false);
@@ -237,23 +330,27 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   };
 
   const clearConversation = async () => {
-    if (submissionPending.current || olderLock.current || working || needsRead || clearUncertain || !historyLoaded || !messages.length || !window.confirm('Очистить всю личную переписку с TrakBot? Отменить действие нельзя.')) return;
+    if (submissionPending.current || olderPending.current || working || pendingWrite || !historyLoaded || !messages.length || !window.confirm('Очистить всю личную переписку с TrakBot? Отменить действие нельзя.')) return;
+    const epoch = olderEpoch.current;
     submissionPending.current = true;
     setWorking(true);
+    setRecoveryWorking(true);
     setError('');
+    setDeliveryNotice('');
     try {
-      await del('/api/trakbot/messages');
-      setMessages([]);setNextBefore(null);unresolved.current=null;
+      const result = await del<{cleared: true}>('/api/trakbot/messages');
+      if (olderEpoch.current !== epoch) return;
+      if (result?.cleared !== true) throw new Error("Очистка не подтверждена");
+      setMessages([]);setNextBefore(null);setOlderResult(null);
       setJustAnsweredId(null);
-      setText('');
-      setDeliveryNotice('');
-      setUncertainDelivery(false);
+      setRetryNotice(false);
     } catch (e: any) {
-      setClearUncertain(true);setNeedsRead(true);setMessages([]);setNextBefore(null);
-      try{await reconcile();setClearUncertain(false);setError('');setDeliveryNotice('История перечитана после неподтверждённой очистки. Показано её текущее состояние.');}
-      catch{setError('Результат очистки неизвестен. Сначала перечитайте историю; очистка не повторяется автоматически.');}
+      if (olderEpoch.current !== epoch || e?.code === 'session_changed') return;
+      setPendingWrite({kind:'clear'});
+      setError('Сервер не подтвердил очистку. Проверьте историю, прежде чем повторять действие.');
     } finally {
       submissionPending.current = false;
+      setRecoveryWorking(false);
       setWorking(false);
     }
   };
@@ -273,8 +370,13 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       <div className="grid2">
         <input className="field" maxLength={60} value={make} onChange={(e) => setMake(e.target.value)} placeholder="Марка, например Scania" aria-label="Марка" />
         <input className="field" maxLength={60} value={model} onChange={(e) => setModel(e.target.value)} placeholder="Модель" aria-label="Модель" />
-        <input ref={yearField} className="field" inputMode="numeric" maxLength={4} value={year} aria-invalid={!!yearError} aria-describedby={yearError?"trakbot-year-error":undefined} onChange={(e) => {setYear(e.target.value.replace(/\D/g, '').slice(0, 4));setYearError('');}} placeholder="Год выпуска" aria-label="Год выпуска" />
-        {yearError&&<span id="trakbot-year-error" role="alert">{yearError}</span>}
+        <div className="stack" style={{gap:4}}>
+          <input ref={yearInput} className="field" inputMode="numeric" maxLength={4} value={year}
+            aria-invalid={!!yearError} aria-describedby={yearError ? yearErrorId : undefined}
+            onChange={(e) => { setYear(e.target.value.replace(/\D/g, '').slice(0, 4)); setYearError(''); }}
+            placeholder="Год выпуска" aria-label="Год выпуска" />
+          {yearError && <span id={yearErrorId} role="alert" className="note">{yearError}</span>}
+        </div>
         <input className="field" maxLength={60} value={ecu} onChange={(e) => setEcu(e.target.value)} placeholder="Блок, например EDC" aria-label="Блок управления" />
       </div>
       {contextKey && <label className="note"><input type="checkbox" checked={rememberVehicle} onChange={event => setRememberVehicle(event.target.checked)}/> Запомнить эти данные машины только в этой вкладке</label>}
@@ -291,11 +393,14 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       </div>
     </details>
     <section className="card trakbot-dialog">
+      {historyLoaded&&nextBefore&&<button type="button" className="btn ghost small" disabled={working||olderLoading||!!pendingWrite}
+        onClick={event=>void loadOlder(event.currentTarget)}>
+        {olderLoading?'Загружаем ранние сообщения…':olderResult?.error?'Повторить загрузку ранних сообщений':'Показать более ранние сообщения'}
+      </button>}
+      {olderResult&&<p ref={olderStatus} tabIndex={-1} role={olderResult.error?'alert':'status'} className="note">{olderResult.text}</p>}
       <div className="msgs" ref={msgBox} aria-live="polite" style={{ minHeight: compact ? 0 : 240, maxHeight: compact ? undefined : '50vh', overflowY: 'auto' }}>
-        {nextBefore&&<button type="button" className="btn ghost small" disabled={olderLoading||working||needsRead||clearUncertain} onClick={()=>void loadOlder()}>{olderLoading?"Загружаем ранние сообщения…":"Показать более ранние сообщения"}</button>}
-        {olderError&&<p role="alert">{olderError}</p>}
         {historyLoading && <div className="note" role="status">Загружаю личную переписку…</div>}
-        {historyLoaded && !messages.length && !clearUncertain && <BotBubble message={{ id: 'initial', role: 'bot', body: initialGreeting, created_at: '' }} onNavigate={onNavigate} />}
+        {historyLoaded && !messages.length && <BotBubble message={{ id: 'initial', role: 'bot', body: initialGreeting, created_at: '' }} onNavigate={onNavigate} />}
         {historyLoaded && messages.map((message, index) => message.role === 'bot'
           ? <BotBubble key={message.id} message={message} newest={message.id === justAnsweredId} onNavigate={onNavigate}
               onConsult={() => {
@@ -311,7 +416,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
           : <div key={message.id} className="msg me trakbot-message--user">
             <span className="b" style={{ whiteSpace: 'pre-wrap' }}>{message.body}</span>
           </div>)}
-        {working && <div className="trakbot-typing" role="status" aria-label="TrakBot готовит ответ">
+        {working && !recoveryWorking && <div className="trakbot-typing" role="status" aria-label="TrakBot готовит ответ">
           <TrakBotMascot reaction="typing" size="small" active />
           <span>Разбираюсь с вопросом</span>
           <span className="trakbot-typing-dots" aria-hidden="true"><i/><i/><i/></span>
@@ -324,12 +429,15 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
           onClick={() => setHistoryAttempt((n) => n + 1)}>Повторить загрузку переписки</button>
       </div>}
       {error && <div role="alert" className="note" style={{ color: 'var(--danger, #b42318)' }}>{error}</div>}
-      {deliveryNotice && <div role="status" className="note">{deliveryNotice}</div>}
-      {(uncertainDelivery||needsRead||clearUncertain)&&<button type="button" className="btn ghost small" disabled={working||olderLoading} onClick={()=>void checkHistory()}>Проверить отправку / обновить историю</button>}
-      <form className="compose" onSubmit={(event) => { event.preventDefault(); void send(); onComposerSubmit?.(); }}>
+      {deliveryNotice && <div ref={outcome} tabIndex={-1} role="status" className="note">{deliveryNotice}</div>}
+      {pendingWrite && <button type="button" className="btn ghost small"
+        aria-disabled={working} onClick={event => void checkHistory(event.currentTarget)}>
+        {working ? 'Проверяем историю…' : 'Проверить историю'}
+      </button>}
+      <form className="compose" onSubmit={(event) => { event.preventDefault(); void send(); }}>
         <input className="field" maxLength={700} disabled={!historyLoaded || working} value={text} onChange={(e) => setText(e.target.value)} placeholder="Например: Iveco, ошибка P0087..." aria-label="Сообщение TrakBot" />
         {speechAvailable && <button type="button" className="btn ghost small" aria-label={listening ? 'Остановить запись голоса' : 'Надиктовать вопрос'} title="Надиктовать вопрос — ответ придёт текстом" onClick={startDictation}>{listening ? 'Стоп' : '🎙'}</button>}
-        <button type="submit" className="btn small" disabled={!historyLoaded || working || olderLoading || needsRead || clearUncertain || !text.trim()}>{working ? '...' : 'Отправить'}</button>
+        <button type="submit" className="btn small" disabled={!historyLoaded || working || olderLoading || !!pendingWrite || !text.trim()}>{working ? '...' : 'Отправить'}</button>
       </form>
     </section>
     {!compact && <TrakBotReactionGallery />}
@@ -339,7 +447,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
           <a href="#/trakbot" onClick={onNavigate}>Полный чат и настройки</a>
         </div>
       : <span className="note">Сейчас это бесплатный помощник, без автоплатежей. Платные консультации — отдельно, только после явного согласия. Голосовой ввод включается отдельно после проверки устройства и приватности.</span>}
-    {!compact && !!messages.length && <button type="button" className="btn ghost small" disabled={working||olderLoading||needsRead||clearUncertain}
+    {!compact && !!messages.length && <button type="button" className="btn ghost small" disabled={working||olderLoading||!!pendingWrite}
       aria-label="Очистить историю TrakBot" onClick={() => void clearConversation()}>Очистить мою переписку</button>}
     {!compact && canUseTech && <a href="#/tech/codes" className="btn ghost" onClick={onNavigate}>Технический справочник кодов для специалистов</a>}
   </Frame>;

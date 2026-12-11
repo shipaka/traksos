@@ -2,6 +2,7 @@ import {useState,useEffect,useRef} from 'react';
 import {api,ApiError} from '../api.ts';
 import {mergeMiniPage} from './miniJournalRecovery20261209.ts';
 import {miniShareSize,miniJsonBytes,MINI_SHARE_MAX_BYTES,type MiniSharePayload} from './miniShareSize.ts';
+import {MiniReportPagination} from './miniReportPagination.tsx';
 type Summary={observedAt:number,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,outcome:string,details:string[],faults?:{code:string,status:string,ecuOccurrence:number|null}[],source?:string};
 type Item={id:string,order_id:string,shared_at:string,summary:Summary};
 type Cursor={beforeAt:string,beforeId:string};
@@ -29,15 +30,16 @@ export function ShareMiniReport({id,payload,shared,hasFaults=false,suspended=fal
 export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
  const [rows,setRows]=useState<Item[]>([]),[next,setNext]=useState<Cursor|null>(null),[busy,setBusy]=useState(true),[msg,setMsg]=useState('');
  const [failedCursor,setFailedCursor]=useState<Cursor|null>(null),[uncertainDelete,setUncertainDelete]=useState<string|null>(null);const seq=useRef(0);
+ const [lastPage,setLastPage]=useState(false);
  const heading=useRef<HTMLHeadingElement>(null),[deleteNotice,setDeleteNotice]=useState('');const deleteLock=useRef(false);
- async function load(cursor?:Cursor){const n=++seq.current;setBusy(true);setMsg('');setFailedCursor(null);try{
+ async function load(cursor?:Cursor){const n=++seq.current;setBusy(true);setMsg('');setFailedCursor(null);if(!cursor){setNext(null);setLastPage(false);}try{
    const p=new URLSearchParams();if(vehicleId)p.set(vehicleId.startsWith('trailer-')?'trailerId':'vehicleId',vehicleId.startsWith('trailer-')?vehicleId.slice(8):vehicleId);if(cursor){p.set('beforeAt',cursor.beforeAt);p.set('beforeId',cursor.beforeId);}
    const r=await api<{items:Item[],next:Cursor|null}>('GET','/api/me/mini-shared-reports?'+p);
    if(!r||!Array.isArray(r.items)||!r.items.every(x=>x&&typeof x.id==='string'&&x.summary&&Array.isArray(x.summary.details)&&x.summary.details.every(d=>typeof d==='string')&&(!x.summary.faults||Array.isArray(x.summary.faults)))||!(r.next===null||(r.next&&typeof r.next.beforeAt==='string'&&typeof r.next.beforeId==='string')))throw new Error('Invalid shared report page');
-   if(n===seq.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);}
+   if(n===seq.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setLastPage(!!cursor&&!r.next);}
  }catch{if(n===seq.current){if(!cursor){setRows([]);setNext(null);}setFailedCursor(cursor??null);setMsg('Не удалось загрузить полученные отчёты');}}finally{if(n===seq.current)setBusy(false);}}
  useEffect(()=>{void load();return()=>{seq.current++;};},[]);
- return <section><h2 ref={heading} tabIndex={-1}>Диагностики от мастеров</h2><button disabled={busy||deleteLock.current} onClick={()=>{setDeleteNotice('');void load();}}>Обновить с первой страницы</button><p className="note">Обновление возвращает к первой странице полученных сводок.</p>{deleteNotice&&<p role="status">{deleteNotice}</p>}
+ return <section aria-labelledby="mini-shared-history"><h2 id="mini-shared-history" ref={heading} tabIndex={-1}>Диагностики от мастеров</h2><button disabled={busy||deleteLock.current} onClick={()=>{setDeleteNotice('');void load();}}>Обновить с первой страницы</button><p className="note">Обновление возвращает к первой странице полученных сводок.</p>{deleteNotice&&<p role="status">{deleteNotice}</p>}
   {!busy&&!rows.length&&!msg&&<p>Переданных отчётов пока нет.</p>}
   {rows.map(r=><details key={r.id} className="card"><summary>{new Date(r.summary.observedAt).toLocaleString('ru-RU')} · {r.summary.blockLabel||'Неизвестный блок'}</summary>
     <p>{r.summary.maker} {r.summary.model} · {r.summary.part||'Артикул неизвестен'} · {r.summary.format}</p>
@@ -47,7 +49,10 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
     {r.summary.details.map((d,i)=><p key={i} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{d}</p>)}
     <button disabled={busy||!!uncertainDelete} onClick={async()=>{if(deleteLock.current||!confirm('Удалить полученную сводку из кабинета?'))return;deleteLock.current=true;setBusy(true);setDeleteNotice('');try{await api('DELETE','/api/me/mini-shared-reports/'+r.id);setDeleteNotice('Удаление полученной сводки подтверждено сервером.');}catch(e){if(e instanceof ApiError&&e.status>=400&&e.status<500&&e.status!==409){setDeleteNotice('Удаление отклонено: '+e.message);}else{setUncertainDelete(r.id);}}finally{await load();deleteLock.current=false;heading.current?.focus();}}}>Удалить полученную сводку</button>
   </details>)}
-  {next&&!msg&&<button disabled={busy} onClick={()=>void load(next)}>Показать ещё</button>}{msg&&<div role="alert">{msg} <button disabled={busy} onClick={()=>void load(failedCursor??undefined)}>Повторить загрузку</button></div>}
+  {msg&&<div role="alert">{msg}{!failedCursor&&<> <button disabled={busy} onClick={()=>void load()}>Повторить загрузку</button></>}</div>}
+  {(next||failedCursor||lastPage)&&<MiniReportPagination busy={busy} done={lastPage}
+    label="Ещё сводки мастеров" retryLabel="Повторить загрузку сводок мастеров" doneLabel="Все сводки мастеров загружены."
+    retry={!!failedCursor} onLoad={()=>void load(failedCursor??next??undefined)}/>}
   {uncertainDelete&&<div role="alert">Результат удаления не подтверждён. Список перечитан; отсутствие записи на странице не доказывает удаление. <button disabled={busy||!!msg} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
  </section>;
 }

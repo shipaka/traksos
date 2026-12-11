@@ -16,6 +16,28 @@ const OPTIONS: { key: DeskTab; label: string; glyph: string }[] = [
 export function ModeratorDesk({initialTab='cases'}:{initialTab?:DeskTab}={}) {
   const [tab, setTab] = useState<DeskTab>(initialTab);
   const tabButtons = useRef<Partial<Record<DeskTab, HTMLButtonElement | null>>>({});
+  const panel = useRef<HTMLDivElement>(null);
+  const revealFrame = useRef(0);
+  useEffect(()=>()=>cancelAnimationFrame(revealFrame.current),[]);
+
+  function activateCard(next:DeskTab, origin:HTMLButtonElement){
+    setTab(next);
+    if(!window.matchMedia('(max-width: 899px)').matches)return;
+    cancelAnimationFrame(revealFrame.current);
+    revealFrame.current=requestAnimationFrame(()=>{
+      const target=panel.current;
+      if(!target?.isConnected||!origin.isConnected||
+         (document.activeElement!==origin&&document.activeElement!==document.body))return;
+      target.focus({preventScroll:true});
+      const rect=target.getBoundingClientRect();
+      const header=document.querySelector('header.top')?.getBoundingClientRect();
+      const top=header&&header.top<1?Math.max(0,header.bottom):0;
+      // Reveal the beginning, not the whole panel; populated queues can be tall.
+      if(Math.abs(rect.top-top-12)>4){
+        window.scrollBy({top:rect.top-top-12,behavior:'instant'});
+      }
+    });
+  }
 
   // The same mounted component is reused for #/moderation/* routes. A sidebar
   // or direct-link change must override the previous local tab selection.
@@ -41,7 +63,7 @@ export function ModeratorDesk({initialTab='cases'}:{initialTab?:DeskTab}={}) {
     <div className="moderator-action-grid" aria-label="Быстрый доступ к рабочим очередям">
       {OPTIONS.map(({key,label,glyph})=><button type="button" key={key}
         className={tab===key?'moderator-action active':'moderator-action'}
-        onClick={()=>setTab(key)} aria-pressed={tab===key}>
+        onClick={e=>activateCard(key,e.currentTarget)} aria-pressed={tab===key}>
         <span aria-hidden="true"><NavGlyph glyph={glyph}/></span>
         <b>{label}</b><small>Открыть рабочий раздел →</small>
       </button>)}
@@ -57,7 +79,7 @@ export function ModeratorDesk({initialTab='cases'}:{initialTab?:DeskTab}={}) {
         onKeyDown={event=>onTabKey(event,key)}
         onClick={()=>setTab(key)}>{label}</button>)}
     </div>
-    <div id="moderator-desk-panel" role="tabpanel" aria-label={`Рабочий раздел · ${activeLabel}`}
+    <div ref={panel} id="moderator-desk-panel" role="tabpanel" aria-label={`Рабочий раздел · ${activeLabel}`}
       aria-labelledby={`moderator-desk-tab-${tab}`} tabIndex={0}>
       {tab === 'cases' && <ModQueue />}
       {tab === 'support' && <SupportQueue />}

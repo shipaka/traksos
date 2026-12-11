@@ -45,6 +45,7 @@
   box-sizing:border-box;border:1px solid #e6a36e;min-width:44px;
   min-height:44px;padding:9px;cursor:pointer;color:#fff;background:#102a3e;
   box-shadow:0 3px 12px #031322aa;border-radius:10px;font-weight:850;font-size:17px}
+.tr-network-zoom[hidden]{display:none}
 .tr-network-zoom button:disabled{cursor:not-allowed;opacity:.45}
 .tr-network-zoom button:last-child{font-size:12px}
 .tr-network-marker{
@@ -187,3 +188,9 @@
 .tr-network-tiles img[data-failed="true"]{visibility:hidden}
 
 .tr-network-partner a{flex-shrink:0;min-height:32px;display:flex;align-items:center}
+
+.tr-network-feed-partial{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;flex-basis:100%;color:#ffebd2}
+.tr-network-feed-partial button{min-height:44px;border:1px solid #e6a36e;border-radius:8px;padding:4px 8px;background:#102a3e;color:#fff;cursor:pointer}
+.tr-network-feed-partial button:focus-visible{outline:2px solid #ffbd6e;outline-offset:2px}
+.tr-network-feed-partial button{pointer-events:auto}
+@media(max-height:420px) and (min-width:440px){.tr-network-feed-partial{padding-left:68px}}
