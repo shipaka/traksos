@@ -32,19 +32,21 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
  const id=role==='master'?'20a50000-0000-4000-8000-000000000072':'20a50000-0000-4000-8000-000000000073';
  const active={id,number:role==='master'?6902:6903,status:'accepted',service,created_at:new Date().toISOString(),
   accepted_at:new Date().toISOString(),description:'Учебная назначенная работа',address:'Учебная улица',destination:'Учебная стоянка',v_brand:'DAF',v_model:'XF105',v_year:2015,v_plate:'А123ВС47'};
- let read=0, offerRead=0, phase='active';const sockets=[],writes=[];
+ let read=0, offerRead=0, phase='active', photoFails=false;const sockets=[],writes=[];
+ const currentRow=()=>phase==='photo'?{...active,vehicle:{brand:'DAF',model:'XF105',year:2015}}:active;
  await c.routeWebSocket('**/ws?*',s=>sockets.push(s));
  await c.route('**/*',r=>{
   const q=r.request(),u=new URL(q.url());if(u.origin!==base)return r.abort();
   if(u.pathname==='/api/auth/realtime-ticket'&&q.method()==='POST')return r.fulfill({json:{ticket:'fixture-ticket'}});
   if(q.method()!=='GET'){writes.push([q.method(),u.pathname]);return r.abort();}
+  if(photoFails&&u.pathname.endsWith('/daf-xf105.webp'))return r.abort();
   if(u.pathname==='/api/orders'&&u.searchParams.get('as')==='performer'){
     read++;
     if(phase==='failed')return r.fulfill({status:503,json:{error:'Учебная ошибка списка работ'}});
-    return r.fulfill({json:phase==='empty'?[]:[active]});
+    return r.fulfill({json:phase==='empty'?[]:[currentRow()]});
   }
   if(u.pathname==='/api/performer/auctions'){offerRead++;return r.fulfill({json:[]});}
-  if(u.pathname==='/api/orders/'+id)return r.fulfill({json:{...active,you:'performer',events:[]}});
+  if(u.pathname==='/api/orders/'+id)return r.fulfill({json:{...currentRow(),you:'performer',events:[]}});
   return r.continue();
  });
  const p=await c.newPage();p.setDefaultTimeout(9500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -68,6 +70,37 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
       stageFits:!!pane&&rangeFor(last).every(r=>r.left>=pane.left&&r.right<=pane.right+0.5)};
    });
    assert.deepEqual(geometry,{numberLines:1,stepCount:5,stageFits:true},role+' '+w);
+   // QA24H-93-01: the detail card keeps the explanation, the dense row fits.
+   const thumbnail=desk.locator('.approved-pc-row.current .approved-pc-photo').first();
+   const checkThumbnail=async (label,fullLabel)=>{
+    const placeholder=thumbnail.getByRole('img',{name:new RegExp(fullLabel)});
+    await placeholder.waitFor();
+    assert.equal(await placeholder.locator('span').last().textContent(),label);
+    assert.equal(await thumbnail.evaluate(el=>{
+     const clip=el.getBoundingClientRect(),t=el.querySelector('.trak-vehicle-no-photo-thumb > span:last-child');
+     if(!t)return false;
+     const range=document.createRange();range.selectNodeContents(t);
+     const lines=[...range.getClientRects()];
+     return lines.length>0&&lines.every(x=>x.left>=clip.left+1&&x.right<=clip.right-1&&x.top>=clip.top+1&&x.bottom<=clip.bottom-1);
+    }),true,'Short label entirely visible in the thumbnail');
+   };
+   await checkThumbnail('Нет фото','Точное фото модели пока не добавлено');
+   await desk.locator('.approved-pc-case').getByText('Точное фото модели пока не добавлено',{exact:true}).waitFor();
+   await shot('compact-placeholder');
+   if(w===1280){
+    phase='photo';await p.reload();await activeLink.waitFor();
+    await p.waitForFunction(()=>{const e=document.querySelector('.approved-pc-row.current .approved-pc-photo img');return e?.complete&&e.naturalWidth>0&&e.src.endsWith('/daf-xf105.webp');});
+    assert.equal(await thumbnail.locator('.trak-vehicle-no-photo-thumb').count(),0);
+    photoFails=true;await p.reload();await activeLink.waitFor();
+    await checkThumbnail('Сбой','Не удалось загрузить фото модели');
+    await desk.locator('.approved-pc-case').getByText('Не удалось загрузить фото модели',{exact:true}).waitFor();
+    await shot('compact-photo-error');
+    const previousSockets=sockets.length, previousOffers=offerRead;
+    photoFails=false;phase='active';await p.reload();await activeLink.waitFor();
+    await until(()=>sockets.length>previousSockets&&offerRead>previousOffers);
+   }
+   console.log('PASS desktop thumbnail size, long accessible name and detail scope',role,w,h);
+
   }
   const before=read, sock=sockets.length;
   phase='failed';await sockets.at(-1).close({code:1001,reason:'read-only fixture reconnect 1'});
