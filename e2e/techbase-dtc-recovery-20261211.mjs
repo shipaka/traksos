@@ -68,8 +68,14 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
 
    await region.getByLabel('SPN',{exact:true}).fill('110');
    await region.getByLabel('FMI',{exact:true}).fill('0');
+   const hint=region.locator('#dtc-pair-hint');
+   assert.match(await hint.innerText(),/^Точный код: 110:0/);
+   assert.equal(await region.getByText('Ищем в ТехБазе…',{exact:true}).count(),0);
+   assert.deepEqual(calls,[],'typing must not trigger a search');
    await region.getByRole('button',{name:'Найти расшифровку'}).click();
    await region.getByText('Страница 1',{exact:true}).waitFor();
+   assert.equal(await region.getByText('Ищем в ТехБазе…',{exact:true}).count(),0);
+   assert.doesNotMatch(await hint.innerText(),/Ищем/);
    const more=region.getByRole('button',{name:'Далее'});
    const group=region.getByLabel('Система / электронный блок');
    const summary=region.getByRole('heading',{name:/Найдено:/});

@@ -4,6 +4,7 @@ import {mergeMiniPage} from './miniJournalRecovery20261209.ts';
 import {miniShareSize,miniJsonBytes,MINI_SHARE_MAX_BYTES,type MiniSharePayload} from './miniShareSize.ts';
 import {MiniReportPagination} from './miniReportPagination.tsx';
 import {miniShareInputRejected,retainMiniSharedSnapshot} from './miniShareRecovery20261211.ts';
+import {miniFormatLabel,miniOutcomeLabel} from './miniReportLabels20261212.ts';
 type Summary={observedAt:number,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,outcome:string,details:string[],faults?:{code:string,status:string,ecuOccurrence:number|null}[],source?:string};
 type Item={id:string,order_id:string,shared_at:string,summary:Summary};
 type Cursor={beforeAt:string,beforeId:string};
@@ -44,8 +45,8 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
   {!busy&&!rows.length&&!msg&&<p>Переданных отчётов пока нет.</p>}
   {msg&&rows.length>0&&<p role="status">Последняя полученная копия. Актуальность и состояние передачи не подтверждены.</p>}
   {rows.map(r=><details key={r.id} className="card" style={{overflowWrap:"anywhere"}}><summary>{new Date(r.summary.observedAt).toLocaleString('ru-RU')} · {r.summary.blockLabel||'Неизвестный блок'}</summary>
-    <p>{r.summary.maker} {r.summary.model} · {r.summary.part||'Артикул неизвестен'} · {r.summary.format}</p>
-    <p>Результат офлайн-разбора: {r.summary.outcome} · передан {new Date(r.shared_at).toLocaleString('ru-RU')}</p>
+    <p>{r.summary.maker} {r.summary.model} · {r.summary.part||'Артикул неизвестен'} · Формат: <span title={r.summary.format}>{miniFormatLabel(r.summary.format)}</span></p>
+    <p>Результат офлайн-разбора: {miniOutcomeLabel(r.summary.outcome)} · передан {new Date(r.shared_at).toLocaleString('ru-RU')}</p>
     <a href={'#/order/'+encodeURIComponent(r.order_id)}>Заявка</a>
     {r.summary.faults&&<div className="stack"><b>Неисправности по сохранённому наблюдению</b><small>Ручной импорт, не текущее состояние ЭБУ.</small>{r.summary.faults.length===0&&<p>В переданном наблюдении нет кодов. Это не проверка всей машины.</p>}{r.summary.faults.map((f,i)=><div key={i} className="card"><b>{f.code}</b><p>{f.status==='ACTIVE'?'Активная':f.status==='STORED'?'Сохранённая':'Статус неизвестен'} · Счётчик ЭБУ: {f.ecuOccurrence??'не передан'}</p></div>)}</div>}
     {r.summary.details.map((d,i)=><p key={i} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{d}</p>)}

@@ -4,6 +4,7 @@ import {ShareMiniReport,ReceivedMiniReports} from './miniReportSharing.tsx';
 import {miniFilterState,mergeMiniPage,miniHistoryStatus} from './miniJournalRecovery20261209.ts';
 import {MiniReportPagination} from './miniReportPagination.tsx';
 import {miniKeyIsVisible} from './miniShareRecovery20261211.ts';
+import {miniAdapterLabel,miniFormatLabel,miniOutcomeLabel,miniRouteLabel,miniVehicleLabel} from './miniReportLabels20261212.ts';
 type Sub={accountId:string,expiresAt:number,active:boolean,hasKey:boolean}|null;
 type Point={lat:number,lon:number,capturedAt:number,accuracyM:number};
 type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
@@ -90,17 +91,18 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     <section aria-labelledby="mini-private-history"><h2 id="mini-private-history" ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}
-    <label>Техника из гаража <select value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
+    <label className="stack" style={{minWidth:0}}>Техника из гаража <select className="field" style={{minWidth:0,maxWidth:"100%",width:"100%",boxSizing:"border-box",minHeight:44}} value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
     {allowed&&historyStatus==='loading'&&<p role="status">Загружаем историю диагностик…</p>}
     {allowed&&historyError&&<div role="alert">{historyError}{!failedCursor&&<> <button disabled={historyBusy} onClick={retryHistory}>Повторить загрузку истории</button></>}</div>}
     {uncertainDelete&&<div role="alert"><p>Удаление не подтверждено. Проверьте перечитанный список; отсутствие записи на первой странице не доказывает удаление.</p><button disabled={historyBusy||!historyLoaded||!!historyError} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
     {allowed&&historyError&&!failedCursor&&rows.length>0&&<p className="note">Последний полученный список. Актуальность не подтверждена.</p>}
     {allowed&&rows.map(r=><details key={r.id} className="card" style={{overflowWrap:"anywhere"}}><summary>{time(r.observed_at)} · {r.payload.blockLabel||'Неизвестный блок'} · {[r.payload.maker,r.payload.model].filter(Boolean).join(' ')||'Техника не выбрана'}</summary>
-      <p>Артикул: {r.payload.part||'неизвестен'} · {r.payload.vehicle} · {r.payload.format} · {r.payload.route} · {r.payload.origin}</p>
+      <p>Артикул: {r.payload.part||'неизвестен'} · {miniVehicleLabel(r.payload.vehicle)}</p>
+      <p>Подключение: {miniRouteLabel(r.payload.route)}. Формат: <span title={r.payload.format}>{miniFormatLabel(r.payload.format)}</span>. Источник: {miniAdapterLabel(r.payload.origin)}.</p>
       {r.garage_vehicle_id&&<p>Привязано к гаражу при загрузке.{vehicles.some(v=>v.id===r.garage_vehicle_id)&&<> <a href={'#/garage/'+encodeURIComponent(r.garage_vehicle_id)}>Карточка машины</a></>}</p>}
       {r.garage_trailer_id&&<p>Привязано к отдельной карточке прицепа. {trailers.some(t=>t.id===r.garage_trailer_id&&!t.archived_at)?<a href={'#/garage/trailer-'+encodeURIComponent(r.garage_trailer_id)}>Карточка прицепа</a>:trailers.some(t=>t.id===r.garage_trailer_id&&t.archived_at)?'Прицеп в архиве.':'Карточка не подтверждена.'}</p>}
       {r.diagnostic_order_id&&<p>Связано с заявкой при загрузке. <a href={'#/order/'+encodeURIComponent(r.diagnostic_order_id)}>Открыть заявку</a> (если доступна)</p>}
-      <p>{r.payload.outcome} · APK {r.payload.apkVersion} · получено сервером {time(r.received_at)}</p>
+      <p>Результат офлайн-разбора: {miniOutcomeLabel(r.payload.outcome)} · APK {r.payload.apkVersion} · получено сервером {time(r.received_at)}</p>
       {r.payload.location&&<p>Место: {r.payload.location.lat.toFixed(5)}, {r.payload.location.lon.toFixed(5)} · точность около {Math.round(r.payload.location.accuracyM)} м · {time(r.payload.location.capturedAt)} <button onClick={()=>{if(confirm('Открыть карту? Координаты будут переданы сервису карт.'))window.open('https://yandex.ru/maps/?pt='+r.payload.location!.lon+','+r.payload.location!.lat+'&z=14&l=map','_blank','noopener,noreferrer');}}>Открыть карту</button></p>}
       {r.payload.details.map((d,i)=><p key={i} style={{overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>{d}</p>)}
       {r.diagnostic_order_id&&<ShareMiniReport key={r.id} id={r.id} payload={r.payload} shared={r.shared} hasFaults={!!r.payload.diagnosticEvidence} suspended={historyBusy||!!historyError||busy} onChanged={()=>load(undefined,vehicleId)}/> }

@@ -20,7 +20,7 @@ const payload=(blockLabel)=>({
 const longBlock='BCIR450'.repeat(12),longPart='1918498A'.repeat(12);
 const subject=(id,block)=>id.endsWith('-1')&&process.env.QA_MINI_PAGINATION_BASELINE!=='true'
  ? {...payload(longBlock),part:longPart} : payload(block);
-const privateReport=(id,block)=>({id,observed_at:cursor.beforeAt,received_at:cursor.beforeAt,payload:subject(id,block)});
+const privateReport=(id,block)=>({id,observed_at:cursor.beforeAt,received_at:cursor.beforeAt,payload:{...subject(id,block),outcome:'PARTIAL'}});
 const sharedReport=(id,block)=>({id,order_id:id,shared_at:cursor.beforeAt,summary:subject(id,block)});
 const widths=[[320,568],[390,844],[568,320],[1440,900]];
 const baseline=process.env.QA_MINI_PAGINATION_BASELINE==='true';
@@ -32,6 +32,8 @@ await Promise.all(widths.map(async([width,height])=>{
   const p=await c.newPage();p.setDefaultTimeout(12000);
   const requests={own:[],received:[]};
   let failOwn=true;
+  const vehicleId='a5250000-0000-4000-8000-000000000001';
+  await p.route('**/api/me/mini-garage',r=>r.fulfill({json:{items:[{id:vehicleId,brand:'Mercedes-Benz Trucks',model:'Actros 1853 LS GigaSpace 4x2 Long Haul Edition',plate:'А111АА78'}]}}));
   let releaseShared=()=>{};
   const sharedHold=new Promise(r=>{releaseShared=r;});
   await p.route('**/api/me/mini-reports?*',async r=>{
@@ -80,6 +82,14 @@ await Promise.all(widths.map(async([width,height])=>{
     const sharedMore=received.getByRole('button',{name:'Ещё сводки мастеров',exact:true});
     await ownMore.waitFor();await sharedMore.waitFor();
     assert.equal(await legacy.count(),0);
+    const garage=own.getByLabel('Техника из гаража');
+    await garage.locator('option').filter({hasText:'GigaSpace 4x2'}).waitFor({state:'attached'});
+    assert.ok(await garage.evaluate(e=>{
+      const r=e.getBoundingClientRect(),p=e.closest('section').getBoundingClientRect();
+      return r.left>=p.left-1&&r.right<=p.right+1&&r.height>=44;
+    }), 'a valid long garage entry must not widen its picker');
+    assert.ok(await p.evaluate(w=>document.documentElement.scrollWidth<=w+1,width));
+
     // Keep both cards expanded: the previous overflow also intercepted taps
     // on the next section, even though its own pagination was healthy.
     for(const region of [own,received]){
@@ -92,6 +102,11 @@ await Promise.all(widths.map(async([width,height])=>{
         assert.ok(await item.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'long identifier must wrap inside the card');
       }
     }
+    assert.ok(await own.getByText(/Подключение: Диагностический разъём тягача/).isVisible());
+    assert.ok(await own.getByText(/Результат офлайн-разбора: Запись разобрана частично/).isVisible());
+    assert.ok(await received.getByText(/Результат офлайн-разбора: Запись разобрана ·/).isVisible());
+    assert.equal(await own.getByText(/TRUCK_PORT|PARTIAL/).count(),0);
+    assert.equal(await received.getByText(/DECODED/).count(),0);
     assert.ok(await p.evaluate(w=>document.documentElement.scrollWidth<=w+1,width),'expanded reports must not widen the page');
     for(const b of [ownMore,sharedMore]){
       await b.evaluate(el=>el.scrollIntoView({block:'center'}));
