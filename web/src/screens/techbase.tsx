@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
@@ -153,8 +153,29 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
   const groups = [...new Set(knownDocs.map(d=>d.system))].sort().map(name => ({name,entries:knownDocs.filter(d=>d.system===name)}));
   if(unknownDocs.length)groups.push({name:'Год применимости не подтверждён',entries:unknownDocs});
-  const clearVehicle=()=>{setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
-  const resetFilters=()=>{clearVehicle();setKind('all');setDocumentType('');setQuery('');};
+  const clearVehicle=()=>{setMaterialRecovery(null);setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
+  const [materialRecovery, setMaterialRecovery] = useState<{kind:'all'|'system';keyboard:boolean}|null>(null);
+  const materialRecoveryStatus=useRef<HTMLParagraphElement>(null);
+  const materialMakeField=useRef<HTMLInputElement>(null);
+  const materialSystemField=useRef<HTMLSelectElement>(null);
+  function recoverMaterials(recovery:'all'|'system',keyboard:boolean){
+    if(recovery==='all'){clearVehicle();setKind('all');setDocumentType('');setQuery('');}
+    else setSystem('');
+    setMaterialRecovery({kind:recovery,keyboard});
+  }
+  useLayoutEffect(()=>{
+    if(!materialRecovery||view!=='materials')return;
+    const field=materialRecovery.kind==='all'?materialMakeField.current:materialSystemField.current;
+    const target=materialRecovery.keyboard?field:materialRecoveryStatus.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[materialRecovery,view]);
+  const materialRecoveryText=materialRecovery
+    ? (materialRecovery.kind==='all'?'Фильтры сброшены. ':'Фильтр системы снят. ')
+      + (payload ? (error?'В загруженной части найдено: ':'Найдено материалов: ')+docs.length+'.'
+        : 'Результат каталога пока недоступен.')
+    : '';
+
   const dtcKind=kind==='component'?'component':kind==='trailer'?'trailer':'truck';
   const canSeeMaster = !!payload?.audiences.includes('master');
   const updateCodeScope=(scope:TechScope)=>{setVehicleId('');setKind(scope.kind);setMake(scope.make);setModel(scope.model);setYear(scope.year);setSystem('');};
@@ -192,14 +213,14 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           {vehicles.map(v=><option key={v.id} value={v.id}>{v.brand} {v.model||''} {v.year||''} {v.plate?'· '+v.plate:''}</option>)}
         </select>
       </label>}
-      <div className="grid2">
+      <div className="grid2" onChangeCapture={()=>{if(materialRecovery)setMaterialRecovery(null);}}>
         <label className="stack"><b>Раздел техники</b>
           <select className="field" value={kind} onChange={e=>{const next=e.target.value as typeof kind;setKind(next);setSystem('');if(next!==kind&&next!=='all'&&(kind!=='all'||next==='component'||!!selectedMake&&next==='trailer'||chosen&&next!=='truck'))clearVehicle();}}>
             {Object.entries(KIND_LABELS).map(([v,n])=><option key={v} value={v}>{n}</option>)}
           </select>
         </label>
         <label className="stack"><b>Система</b>
-          <select className="field" value={system} onChange={e=>setSystem(e.target.value)}>
+          <select ref={materialSystemField} className="field" aria-describedby={materialRecovery?.kind==='system'?'techbase-material-recovery':undefined} value={system} onChange={e=>setSystem(e.target.value)}>
             <option value="">Все системы</option>
             {system&&!systems.includes(system)&&<option value={system}>{system} — нет в текущем выборе</option>}
             {systems.map(s=><option key={s} value={s}>{s}</option>)}
@@ -212,7 +233,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           </select>
         </label>
         <label className="stack"><b>{kind==='component'?'Производитель агрегата':'Марка техники'}</b>
-          <input id="techbase-model-context" className="field" list="techbase-makes" value={selectedMake} disabled={!!chosen}
+          <input ref={materialMakeField} id="techbase-model-context" aria-describedby={materialRecovery?.kind==='all'?'techbase-material-recovery':undefined} className="field" list="techbase-makes" value={selectedMake} disabled={!!chosen}
             placeholder="Например, Scania или Скания" onChange={e=>{setMake(e.target.value);setModel('');setYear('');setSystem('');}} />
           <datalist id="techbase-makes">{makes.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
@@ -229,9 +250,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           <input className="field" value={query} placeholder="EBS, BPW, Vector, руководство..." onChange={e=>setQuery(e.target.value)} />
         </label>
       </div>
+      <p ref={materialRecoveryStatus} id="techbase-material-recovery" role="status" tabIndex={-1} className={materialRecoveryText?'note':'sr-only'}>{materialRecoveryText}</p>
       {!chosen&&year&&!selectedYear&&<p className="note" role="status">Введите четырёхзначный год от 1900 до 2100; пока год не применён.</p>}
       <div className="row" style={{flexWrap:'wrap',gap:8}}>
-        <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить фильтры</button>
+        <button type="button" className="btn ghost small" onClick={e=>recoverMaterials('all',e.detail===0)}>Сбросить фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Отдельные агрегаты</button>}
         {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>{moveToCodes.current=true;setView('codes');}}>Коды для выбранной техники</button>}
       </div>
@@ -251,8 +273,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       {selectedYear&&unknownDocs.length>0&&<p className="note">По указанному году: {knownDocs.length} с указанным диапазоном · {unknownDocs.length} с неполным или неизвестным диапазоном. Применимость последних нужно проверить отдельно.</p>}
       {docs.length===0 && <div className="card stack">
         <p>{error?'В полученной части каталога подходящих материалов нет. Повторите загрузку, чтобы проверить полный список.':'Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.'}</p>
-        {system&&<button type="button" className="btn ghost small" onClick={()=>setSystem('')}>Снять фильтр системы</button>}
-        <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить все фильтры</button>
+        {system&&<button type="button" className="btn ghost small" onClick={e=>recoverMaterials('system',e.detail===0)}>Снять фильтр системы</button>}
+        <button type="button" className="btn ghost small" onClick={e=>recoverMaterials('all',e.detail===0)}>Сбросить все фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
       {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
