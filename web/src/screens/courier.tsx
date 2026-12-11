@@ -1,4 +1,5 @@
 import {normalizeHandoffCode} from './warrantyCourierQa20261210.ts';
+import {keepPartnerSearchVisible} from './partnerQueueSearchFocus20261211.ts';
 import {AddressNavigation} from './AddressNavigation.tsx';
 import {addressMapLinks} from './destinationPoint.ts';
 /* Real courier role: approved 20 Nov twin Android screens. Never fake stops,
@@ -111,19 +112,20 @@ function CourierQueue(){
   const [page,setPage]=useState(1);
   const [draft,setDraft]=useState('');
   const [number,setNumber]=useState('');
+  const input=useRef<HTMLInputElement>(null);
   const select=(next:QueueView)=>{setView(next);setNumber(draft);setPage(1);};
   return <main className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
     <div className="courier-role"><b>Курьер TrakSOS</b><CourierStatusSwitch/></div>
     <h1>Мои доставки</h1>
-    <div className="row" role="group" aria-label="Разделы доставок">
+    <div className="row partner-queue-filters" role="group" aria-label="Разделы доставок">
       <button type="button" className="chip" aria-pressed={view==='active'} onClick={()=>select('active')}>Активные</button>
       <button type="button" className="chip" aria-pressed={view==='history'} onClick={()=>select('history')}>История</button>
     </div>
     <form className="stack" onSubmit={e=>{e.preventDefault();setNumber(draft);setPage(1);}}>
-      <label className="stack">Номер заказа<input className="field" type="search" inputMode="numeric"
+      <label className="stack">Номер заказа<input ref={input} onFocus={e=>keepPartnerSearchVisible(e.currentTarget)} className="field" type="search" inputMode="numeric"
         maxLength={10} value={draft} onChange={e=>setDraft(e.target.value.replace(/\D/g,'').slice(0,10))}/></label>
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
-        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
+        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{input.current?.focus();setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
     </form>
     {draft!==number&&<p className="note" role="status">Поиск изменён; сейчас показан {number?'номер '+number:'весь список'}. Нажмите «Найти» или выберите раздел.</p>}
     <CourierQueuePage key={view+':'+page+':'+number} view={view} page={page} number={number} move={setPage}/>
