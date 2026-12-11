@@ -2099,6 +2099,7 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
   if (!list.length && !loose.length && orders && bookings && !orderError && !bookingError) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
   const sum = (o: any) => o.status === 'completed' ? (o.call_out_amount ?? 0) + (o.work_amount ?? 0) : 0;
   const paymentInOrder=(o:any)=>o.status==='completed'&&o.payment_method!=='cash';
+  const paymentNote=(o:any)=>o.work_payment_pending===true?'Работа подтверждена · ожидает оплаты':'Статус оплаты в карточке';
   return (
     <div className="stack">
       <span className="note">Одна поломка — одна задача: консультация, выезды, эвакуатор и сервис по ней собраны вместе.</span>
@@ -2114,7 +2115,7 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
         if (steps === 1) return (
           <a key={first.id} href={`#/order/${first.id}`} className="list-item">
             <div className="stack" style={{ gap: 2, minWidth: 0 }}><b>{title || `№${first.number}`}</b><span className="note">№{first.number} · {SERVICES[first.service]?.name} · {fmtTime(first.created_at)}{total ? ` · ${paymentInOrder(first)?'По заявке: ':''}${rub(total)}` : ''}</span>
-              {paymentInOrder(first)&&<span className="note">Статус оплаты в карточке</span>}</div>
+              {paymentInOrder(first)&&<span className="note">{paymentNote(first)}</span>}</div>
             <span className={`pill ${STATUS[first.status]?.tone}`}>{STATUS[first.status]?.name}</span>
           </a>
         );
@@ -2126,7 +2127,7 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
               {closedCaseTimeline(g).map(step=>step.kind==='order'?(
                 <li key={'order:'+step.row.id}><i className={step.row.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${step.row.id}`}><b>{SERVICES[step.row.service]?.name ?? step.row.service}</b></a>
                   <small>{step.day||'Дата не указана'} · №{step.row.number} · {STATUS[step.row.status]?.name}{sum(step.row) ? ` · ${paymentInOrder(step.row)?'По заявке: ':''}${rub(sum(step.row))}` : ''}</small>
-                  {paymentInOrder(step.row)&&<small>Статус оплаты в карточке</small>}</li>
+                  {paymentInOrder(step.row)&&<small>{paymentNote(step.row)}</small>}</li>
               ):(
                 <li key={'booking:'+step.row.id}><i className={step.row.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${step.row.id}`}><b>Ремонт на рембазе «{step.row.center.name}»</b></a>
                   <small>{step.day||'Дата не указана'} · {step.row.number!=null?`№${step.row.number} · `:''}{step.row.statusName}{step.row.toPay ? ` · ${rub(step.row.toPay)}` : ''}</small></li>
