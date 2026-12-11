@@ -1,3 +1,4 @@
+import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
 import './styles.css';
 import './reducedMotion.css';
 try { if (localStorage.getItem('traksos.reduceMotion') === '1') document.documentElement.classList.add('traksos-reduced-motion'); }
@@ -451,11 +452,15 @@ function App() {
   // Ссылка-приглашение: запоминаем код, вход — как обычно
   if (route[0] === 'r' && route[1]) { try { localStorage.setItem('traksos.ref', route[1].toUpperCase()); } catch { /* */ } }
   if (!me) {
-    return (
+    const guestShell=(
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
         <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
       </MeCtx.Provider>
     );
+    // Keep one map instance across desktop/mobile; discard it on real navigation.
+    return !native.isApp && (route.length===0 || route[0]==='r')
+      ? <GuestPartnerMapScope key={route.join('/')}>{guestShell}</GuestPartnerMapScope>
+      : guestShell;
   }
 
   const [a, b] = route;

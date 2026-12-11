@@ -1,4 +1,3 @@
-import { useLayoutEffect, useRef, useState } from 'react';
 import { rememberGuestService, rememberGuestAction } from '../guestCatalog.ts';
 import { APPROVED_VISUALS } from '../approvedVisuals.ts';
 import { requestTrakBotOpen } from '../trakbotEvents.ts';
@@ -7,8 +6,7 @@ import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.ts
 import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx';
 import { TrakAppPhone } from '../trakAppPhone.tsx';
 import { FeatureArtwork } from '../featureArtwork20261122.tsx';
-import { readPartnerMapReturn } from './partnerMapReturn20261210.ts';
-import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
+import {useGuestPartnerMap} from './guestPartnerMapScope20261211.tsx';
 import './ownerDesktopHome20261120.css';
 
 function dismissOnMouseLeave(event: import('react').MouseEvent<HTMLDetailsElement>) {
@@ -64,23 +62,7 @@ function Feature({item}:{item:typeof features[number]}) {
   </a>;
 }
 export function OwnerDesktopHome20261120({ overlayBackground = false }: { overlayBackground?: boolean } = {}) {
-  const [mapOpen,setMapOpen]=useState(()=>!overlayBackground&&!!readPartnerMapReturn());
-  const mapReturnFocus=useRef<HTMLButtonElement|null>(null);
-  // Restoring focus in a layout effect happens after React removes the modal
-  // but before Playwright or a screen reader observes the closed dialog.
-  // requestAnimationFrame was too late, and the footer has a different trigger.
-  useLayoutEffect(()=>{
-    if(!mapOpen && mapReturnFocus.current){
-      const opener=mapReturnFocus.current;
-      mapReturnFocus.current=null;
-      if(opener.isConnected && !opener.disabled) opener.focus();
-    }
-  },[mapOpen]);
-  function openMap(event:import('react').MouseEvent<HTMLButtonElement>){
-    mapReturnFocus.current=event.currentTarget;
-    setMapOpen(true);
-  }
-  function closeMap(){ setMapOpen(false); }
+  const partnerMap=useGuestPartnerMap();
   return <main className="owner20-home" id="public-home"
     inert={overlayBackground || undefined} aria-hidden={overlayBackground || undefined}>
     <header className="owner20-top"
@@ -134,16 +116,15 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
         <div className="owner20-map-inner">
           <div className="owner20-map-shape"><span className="owner20-map-source" aria-hidden="true" />
             <span className="owner20-map-demo-tag">ДЕМО</span>
-            <button type="button" className="owner20-map-open" aria-label="Развернуть карту партнёров" aria-expanded={mapOpen}
-              onClick={openMap}>
+            <button type="button" className="owner20-map-open" aria-label="Развернуть карту партнёров" data-guest-partner-map-primary aria-haspopup="dialog" aria-expanded={partnerMap.open}
+              onClick={event=>partnerMap.show(event.currentTarget)}>
               <span className="owner20-map-expand-label">Развернуть карту</span>
             </button>
           </div>
           <div className="owner20-map-legend"><p><i className="teal"/>Пример зоны покрытия</p><p><i/>Планируемое расширение</p><small>Доступность услуг зависит от региона и партнёрской сети.</small></div>
         </div>
-        <button type="button" className="owner20-map-footer-open" onClick={openMap}>Подробнее о покрытии →</button>
+        <button type="button" className="owner20-map-footer-open" onClick={event=>partnerMap.show(event.currentTarget)}>Подробнее о покрытии →</button>
       </aside>
-      {mapOpen && !overlayBackground && <PartnerNetworkMap onClose={closeMap}/>}
     </section>
     <nav className="owner20-quick" aria-label="Основные услуги" id="public-services">
       {primary.map(([title,hint,key])=>key==='trakbot'

@@ -1,6 +1,6 @@
 import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.tsx';
 import { TrakAppPhone } from '../trakAppPhone.tsx';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
 import { nativeNoticeDestination } from '../nativeNoticeRoute.ts';
 import { post, setToken, ApiError } from '../api.ts';
@@ -9,8 +9,7 @@ import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGu
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
 import { GuestAuthSupport } from './guestInfo.tsx';
 import { partnerJoinAccount, partnerJoinNeedsSpecialties, partnerJoinOffer, partnerJoinLabel, partnerJoinConfirmed, partnerJoinDestination } from './partnerJoinPresentation20261209.ts';
-import { readPartnerMapReturn } from './partnerMapReturn20261210.ts';
-import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
+import {useGuestPartnerMap} from './guestPartnerMapScope20261211.tsx';
 
 const HERO_SLIDES = [
   { id: 'approved', label: 'Единая платформа TrakSOS', eyebrow: 'TRAKSOS · ПОМОЩЬ НА ДОРОГЕ И В ДЕЛЕ',
@@ -123,19 +122,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
-  const [partnerMapOpen, setPartnerMapOpen] = useState(()=>!native.isApp&&!driver&&!entry&&!window.matchMedia('(min-width: 900px)').matches&&!!readPartnerMapReturn());
-  const partnerMapTrigger = useRef<HTMLButtonElement>(null);
-  const restorePartnerMapFocus = useRef(false);
-  const showMobilePartnerMap = partnerMapOpen && !intent && !desktopPublic && !native.isApp;
-  useEffect(() => {
-    if (desktopPublic || intent) setPartnerMapOpen(false);
-  }, [desktopPublic, intent]);
-  useLayoutEffect(() => {
-    if (!showMobilePartnerMap && restorePartnerMapFocus.current) {
-      restorePartnerMapFocus.current = false;
-      partnerMapTrigger.current?.focus();
-    }
-  }, [showMobilePartnerMap]);
+  const partnerMap=useGuestPartnerMap();
 
   useEffect(() => {
     if (native.isApp) return;
@@ -592,7 +579,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
 
   const mobileLanding = (
     <main className="public-home public-landing" id="public-home"
-      inert={showOverlay || showMobilePartnerMap || undefined} aria-hidden={showOverlay || showMobilePartnerMap || undefined}>
+      inert={showOverlay || undefined} aria-hidden={showOverlay || undefined}>
       <div className="public-landing-head">
         <span className="public-landing-region">◉ TrakSOS — вся Россия</span>
         {guestSosLink}
@@ -721,8 +708,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         </div>
         <section className="public-demo-map" id="public-map" aria-label="Как выглядит карта помощи">
           <div className="public-section-head"><span className="public-section-kicker">ЗОНА ОБСЛУЖИВАНИЯ</span><h2>Карта помощи</h2></div>
-          <button type="button" className="public-map-partners" ref={partnerMapTrigger} aria-haspopup="dialog" aria-expanded={showMobilePartnerMap}
-            onClick={() => { restorePartnerMapFocus.current = true; setPartnerMapOpen(true); }}>
+          <button type="button" className="public-map-partners" data-guest-partner-map-primary aria-haspopup="dialog" aria-expanded={partnerMap.open}
+            onClick={event=>partnerMap.show(event.currentTarget)}>
             Открыть карту партнёров
           </button>
           <div className="public-map-wrap">
@@ -784,10 +771,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       <a href="#/join" className="tr-native-welcome-partner">Хотим работать с TrakSOS <span aria-hidden="true">›</span></a>
     </main>
   );
-  if (!intent) return native.isApp ? nativeLanding : desktopPublic ? <OwnerDesktopHome20261120 /> : <>
-    {mobileLanding}
-    {showMobilePartnerMap && <PartnerNetworkMap onClose={() => setPartnerMapOpen(false)} />}
-  </>;
+  if (!intent) return native.isApp ? nativeLanding : desktopPublic ? <OwnerDesktopHome20261120 /> : mobileLanding;
 
   return (
     <>
