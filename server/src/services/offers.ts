@@ -128,6 +128,15 @@ export class OffersService {
     });
   }
 
+  /** Read-only preview; publish rechecks under the existing audience lock. */
+  async publicationBoundary(audience: string) {
+    if (!Object.hasOwn(AUDIENCE_NAMES, audience)) throw bad('bad_audience', 'Неизвестная аудитория');
+    const hasPrev = await this.db.one('select 1 from offers where audience=$1', [audience]);
+    const now = this.now();
+    const requiresNotice = ['performer','insurer','inspection'].includes(audience) && !!hasPrev;
+    return { audience, requiresNotice, earliestAt: new Date(now.getTime() + (requiresNotice ? PERFORMER_NOTICE_DAYS * 86_400_000 : 0)).toISOString() };
+  }
+
   async publish(admin: AuthUser, p: { audience: 'client' | 'performer' | 'insurer' | 'inspection' | 'privacy'; version: string; body: string; summary?: string; effectiveAt?: string }) {
     // Resolve the existing immutable annex outside the transaction: this
     // avoids taking another pooled connection while holding the audience lock.
