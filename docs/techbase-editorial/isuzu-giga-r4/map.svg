@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="490" viewBox="0 0 370 490" role="img" aria-labelledby="tit desc">
+<title id="tit">Редакционная карта Isuzu GIGA</title><desc id="desc">Четыре отдельные ветви источников. Применимость не подтверждена.</desc>
+<rect width="370" height="490" rx="18" fill="#102037"/>
+<g font-family="DejaVu Sans,sans-serif">
+  <text x="24" y="46" font-size="29" font-weight="700" fill="#f3f8ff">Isuzu GIGA</text>
+  <text x="25" y="74" font-size="15" fill="#b9c9dd">Марка → семейство → узел → запись</text>
+  <path d="M32 107v288M32 144h19m-19 76h19m-19 76h19m-19 76h19" stroke="#69829d" stroke-width="2" fill="none"/>
+  <g fill="#20354e"><rect x="51" y="111" width="294" height="65" rx="10"/><rect x="51" y="187" width="294" height="65" rx="10"/><rect x="51" y="263" width="294" height="65" rx="10"/><rect x="51" y="339" width="294" height="65" rx="10"/></g>
+  <g fill="#f3f8ff" font-size="16" font-weight="700"><text x="66" y="138">6WG1 · указатель кодов</text><text x="66" y="214">6WG1 · покрытие</text><text x="66" y="290">6UZ1 · покрытие</text><text x="66" y="366">Euro 6 · покрытие</text></g>
+  <g fill="#bcdae8" font-size="13"><text x="66" y="159">88 записей · 22 группы</text><text x="66" y="235">17 записей · 12 групп</text><text x="66" y="311">17 записей · 9 групп</text><text x="66" y="387">16 записей · 11 групп</text></g>
+  <rect x="24" y="425" width="321" height="42" rx="8" fill="#433128"/>
+  <text x="39" y="451" font-size="14" font-weight="700" fill="#ffe1ae">Не схема. Только для редакции.</text>
+</g></svg>
