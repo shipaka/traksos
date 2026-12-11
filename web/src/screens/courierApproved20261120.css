@@ -99,6 +99,18 @@
  color:#fff;background:#081b29;border:1px solid #7392a4;border-radius:11px;
  font-family:ui-monospace,monospace;font-size:26px;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .courier-code>small{color:#b1cfdd}
+.courier-android .courier-code button.courier-primary{
+ background:linear-gradient(180deg,#a44410,#82350d);
+}
+.courier-android .courier-code button.courier-primary:hover:not(:disabled){
+ background:linear-gradient(180deg,#ad4913,#943b0e);
+}
+.courier-android .courier-code button.courier-primary:disabled{
+ background:#46586b;border-color:#718192;opacity:.55;
+}
+.courier-android .courier-code button.courier-primary:focus-visible{
+ outline:2px solid #8ee8e4;outline-offset:3px;
+}
 .courier-support{font-size:12px;text-align:center;color:#8ee8e4!important;margin:12px 0}
 .courier-customer-proof{border:1px solid #498394;border-radius:12px;padding:12px;
  display:flex;flex-direction:column;gap:10px;background:#112f40}
