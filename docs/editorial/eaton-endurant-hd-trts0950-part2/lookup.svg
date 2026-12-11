@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 298" role="img" aria-labelledby="t">
+<title id="t">Где искать сигналы коробки Endurant HD</title>
+<rect width="320" height="298" rx="17" fill="#122432"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="17" y="27" fill="#89e2ff" font-size="17">Endurant HD · лист 20</text>
+<rect x="16" y="42" width="288" height="55" rx="10" fill="#1f4357"/>
+<text x="26" y="65" fill="#fff" font-size="14">Входные данные коробки</text>
+<text x="26" y="84" fill="#b5d9e6" font-size="11">Торможение · мотор · колёса · педаль</text>
+<rect x="16" y="104" width="288" height="55" rx="10" fill="#1f4357"/>
+<text x="26" y="127" fill="#fff" font-size="14">Состояние коробки</text>
+<text x="26" y="145" fill="#b5d9e6" font-size="11">TCM · масло · привод · круиз</text>
+<path d="M160 163v14l-4-4m4 4 4-4" stroke="#89e2ff" fill="none"/>
+<rect x="16" y="180" width="288" height="59" rx="10" fill="#1f4357"/>
+<text x="26" y="203" fill="#fff" font-size="14">FC либо точная пара SPN/FMI</text>
+<text x="26" y="223" fill="#ffc18a" font-size="11">Результат: группа и страница, не ремонт</text>
+<text x="17" y="266" fill="#89e2ff" font-size="14">36 семейств · 118 точных пар</text>
+<text x="17" y="284" fill="#b5d9e6" font-size="11">Не смешивать с кодами тормозного ЭБУ</text>
+</g></svg>
