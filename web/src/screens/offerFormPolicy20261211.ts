@@ -1,0 +1,17 @@
+// UI policy for performer offer cards. Prices and authorization remain server-owned.
+export function offerConflictRequiresReadback(status: number, code: string): boolean {
+  return status === 409 && code !== 'session_changed' && code !== 'request_aborted';
+}
+export function offerCardActions(myPrice: number | null | undefined, compact: boolean, floor: number, ceil: number) {
+  const submitted = myPrice != null;
+  return { accept: !submitted, edit: floor !== ceil, withdraw: submitted, skip: !submitted && !compact };
+}
+
+/** Only an exact current authorized row can unlock a conflicted form. */
+export function offerReadbackMatches(rows: unknown, orderId: string, myPrice: number | null | undefined, limits: {usual:number;floor:number;ceil:number}): boolean {
+  if (!Array.isArray(rows)) return false;
+  const matches = rows.filter(row => row?.order_id === orderId);
+  if (matches.length !== 1) return false;
+  const row = matches[0];
+  return row.my_price === (myPrice ?? null) && row.limits?.usual === limits.usual && row.limits?.floor === limits.floor && row.limits?.ceil === limits.ceil;
+}
