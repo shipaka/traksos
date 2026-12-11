@@ -14,6 +14,7 @@ on:
       - 'e2e/partner-background-queue-20261211.mjs'
       - 'e2e/ops-queue-focus-20261211.mjs'
       - 'e2e/techbase-retry-focus-20261211.mjs'
+      - 'e2e/mini-web-pagination-20261211.mjs'
       - 'web/src/screens/*StaffPilot.tsx'
       - 'web/src/screens/staffCabinetRefresh.tsx'
       - 'web/src/screens/workdeskPriorities.css'
@@ -99,5 +100,6 @@ jobs:
           node --import tsx e2e/partner-background-queue-20261211.mjs
           node --import tsx e2e/ops-queue-focus-20261211.mjs
           node --import tsx e2e/techbase-retry-focus-20261211.mjs
+          node --import tsx e2e/mini-web-pagination-20261211.mjs
           node --import tsx e2e/performer-assigned-read-20261211.mjs
           node --import tsx e2e/performer-offer-read-recovery-20261211.mjs
