@@ -29,6 +29,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
   const [now, setNow] = useState(() => Date.now());
   const [view, setView] = useState<View>('all');
   const [query, setQuery] = useState('');
+  const queryInput=useRef<HTMLInputElement>(null);
   // Last *attempt*, not a fake successful sync if one of two requests fails.
   const [lastAttempt, setLastAttempt] = useState<number | null>(null);
   const refresh = () => {
@@ -114,11 +115,15 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
         </button>)}
     </div>
     <div className="dispatcher-tools">
-      <label className="dispatcher-search">
-        <span className="label">Поиск заявки</span>
-        <input className="field" type="search" value={query} onChange={e => setQuery(e.target.value)}
-          placeholder="Номер, клиент, исполнитель или место"/>
-      </label>
+      <div className="dispatcher-search">
+        <label className="label" htmlFor="dispatcher-query">Поиск заявки</label>
+        <div className="dispatcher-search-controls">
+          <input id="dispatcher-query" ref={queryInput} className="field" type="search" value={query}
+            onChange={e => setQuery(e.target.value)} placeholder="Номер, клиент, исполнитель или место"/>
+          <button type="button" className="dispatcher-search-clear" disabled={!query}
+            onClick={()=>{queryInput.current?.focus();setQuery('');}}>Сбросить поиск</button>
+        </div>
+      </div>
       <span className="note">Последняя попытка: {lastAttempt?snapshotTime(lastAttempt):'при открытии'} · повтор каждые 30 сек.</span>
     </div>
     <p className="note" role="status" tabIndex={-1} data-refresh-status="dispatch-live">{live.loading?'Обновляем активные заявки…':liveRead.data?'Активные заявки: '+snapshotTime(liveRead.data.at):'Актуальный снимок недоступен'}</p>

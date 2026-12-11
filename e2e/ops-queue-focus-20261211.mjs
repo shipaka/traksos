@@ -107,6 +107,34 @@ try{for(const role of ['admin','moderator']){
      await until(()=>demandReads===before[1]+1);
      assert.equal(liveReads,before[0],'healthy active queue must not be reread when retrying history');
      assert.equal(await links.count(),1);
+     const desk=p.locator('.dispatcher-desk'), search=desk.getByRole('searchbox',{name:'Поиск заявки'});
+     const clear=desk.getByRole('button',{name:'Сбросить поиск',exact:true});
+     const sos=desk.getByRole('button',{name:/^SOS/});
+     assert.ok(await clear.isDisabled());
+     await sos.click();
+     const calls=[liveReads,demandReads];
+     for(const mode of ['keyboard','pointer']){
+       await search.fill('несуществующая улица');
+       await desk.getByText('По выбранному фильтру заявок нет.',{exact:true}).waitFor();
+       assert.ok(await clear.isEnabled());
+       assert.ok((await clear.boundingBox()).height>=44);
+       const colors=await clear.evaluate(e=>{const s=getComputedStyle(e);return [s.color,s.backgroundColor];});
+       const luminance=css=>css.match(/\d+/g).slice(0,3).map(v=>Number(v)/255)
+         .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+         .reduce((acc,v,i)=>acc+v*[.2126,.7152,.0722][i],0);
+       assert.ok((luminance(colors[0])+.05)/(luminance(colors[1])+.05)>=4.5);
+       await clear.evaluate(e=>e.scrollIntoView({block:'center'}));
+       await frame('search-clear-'+mode);
+       if(mode==='keyboard'){
+         await search.focus();await p.keyboard.press('Tab');assert.ok(await focused(clear));
+         await p.keyboard.press('Enter');
+       }else await clear.click();
+       assert.equal(await search.inputValue(),'');
+       assert.ok(await focused(search)&&await clear.isDisabled());
+       await links.waitFor();assert.equal(await sos.getAttribute('aria-pressed'),'true');
+     }
+     assert.deepEqual([liveReads,demandReads],calls,'search reset is local');
+     console.log('PASS dispatch explicit search reset',width,height);
    }
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS ops queue focus',role,width,height);
