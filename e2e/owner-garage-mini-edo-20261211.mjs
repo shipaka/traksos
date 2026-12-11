@@ -211,6 +211,51 @@ try{
   console.log('PASS owner garage + EDI',width,height);
   await p.close();
  }
+ // QA24H-22-13: use a synthetic garage row and intercept ALL detail writes.
+ // Simulate a committed write with a lost response, then a failed verification read.
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block',locale:'ru-RU',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  p.setDefaultTimeout(10000);
+  const faults=[];p.on('pageerror',e=>faults.push(e.message));
+  let row={...car,vin:car.vin??null,configuration_notes:car.configuration_notes??null,engine:'Учебный старый двигатель'};
+  let writes=0,failRead=false;
+  await p.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
+  await p.route('**/api/vehicles',r=>{
+   if(r.request().method()!=='GET')return r.abort();
+   if(failRead){failRead=false;return r.fulfill({status:503,json:{message:'controlled verification failure'}});}
+   return r.fulfill({json:[row]});
+  });
+  await p.route('**/api/vehicles/*/details',async r=>{
+   assert.equal(r.request().method(),'PATCH');writes++;
+   const payload=r.request().postDataJSON();
+   if(writes===1){
+    assert.deepEqual(payload,{engine:'Учебный новый двигатель'});
+    row={...row,engine:payload.engine};failRead=true;
+   }else if(writes===2)assert.deepEqual(payload,{engine:'Неподтверждённый черновик'});
+   else throw Error('Unexpected repeated PATCH');
+   return r.abort('failed');
+  });
+  try{
+   await p.goto(base+'/#/garage/'+car.id);
+   const toggle=p.getByRole('button',{name:'Дополнительные данные машины',exact:true});
+   const engine=p.getByLabel('Фактический двигатель',{exact:true});
+   await toggle.click();await engine.fill('Учебный новый двигатель');
+   const save=p.getByRole('button',{name:'Сохранить характеристики',exact:true});
+   await save.press('Enter');
+   await p.getByText('Не удалось сверить характеристики. Проверьте сервер без повторной записи.',{exact:true}).waitFor();
+   assert.equal(await save.isDisabled(),true);assert.equal(await engine.isDisabled(),true);assert.equal(writes,1);
+   await p.getByRole('button',{name:'Проверить характеристики без повтора',exact:true}).press('Enter');
+   await p.getByText('Сервер подтвердил характеристики: двигатель: Учебный новый двигатель',{exact:true}).waitFor();
+   assert.equal(writes,1);
+   await toggle.click();assert.equal(await engine.inputValue(),'Учебный новый двигатель');
+   await engine.fill('Неподтверждённый черновик');await save.press('Enter');
+   await p.getByText('На сервере: двигатель: Учебный новый двигатель. Черновик сохранён. Проверьте его перед новой отправкой.',{exact:true}).waitFor();
+   assert.equal(await engine.inputValue(),'Неподтверждённый черновик');assert.equal(await save.isEnabled(),true);
+   assert.equal(writes,2);assert.deepEqual(faults,[]);
+   if(out)await p.screenshot({path:out+'/garage-details-readback-'+width+'.png'});
+   console.log('PASS vehicle details readback without repeated PATCH',width,height);
+  }finally{await p.close();}
+ }
  const fleet=await ok(await fetch(base+'/api/fleet',{headers:headers(token)}));
  const approval={id:'a2000000-0000-4000-8000-000000000841',number:841,driver_name:'Учебный водитель',service:'consult',description:'Учебное подтверждение 841',amount:10000};
  for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){

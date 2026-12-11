@@ -18,6 +18,19 @@ const bid='e6130000-0000-4000-8000-000000000065';
 const d={id:bid,status:'new',statusName:'Новый запрос',vehicle:{brand:'DAF',model:'QA-STO-65',year:2024},
  client:{name:'Учебный клиент'},need:'electric',needName:'Электрика',whenDay:'2026-12-12',whenTime:'16:45',arrival:'self',
  createdAt:'2026-12-11T06:00:00Z',comment:'Учебная запись СТО 65'};
+// The fixture action text is small, so both visible gradients must stay above 4.5:1.
+const luminance=rgb=>rgb.map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4)
+ .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+const colors=css=>[...css.matchAll(/rgb\((\d+), (\d+), (\d+)\)/g)].map(m=>m.slice(1).map(Number));
+const contrast=async (link,state)=>{
+ const {fg,bg}=await link.evaluate(e=>{const s=getComputedStyle(e);return {fg:s.color,bg:s.backgroundImage};});
+ const [text]=colors(fg), stops=colors(bg);
+ assert.ok(text && stops.length>=2,JSON.stringify({state,fg,bg}));
+ for(const stop of stops){
+  const [dark,light]=[luminance(text),luminance(stop)].sort((a,b)=>a-b);
+  assert.ok((light+.05)/(dark+.05)>=4.5,JSON.stringify({state,fg,bg}));
+ }
+};
 const empty=()=>({requests:[],expected:[],repair:[],ready:[],done:[]});
 const b=await chromium.launch({executablePath:process.env.QA_CHROMIUM||undefined});
 const until=async(cb)=>{for(let i=0;i<90&&!cb();i++)await new Promise(r=>setTimeout(r,60));assert.ok(cb(),'Expected socket or response');};
@@ -29,7 +42,7 @@ try{
   if(width===320)await c.addInitScript(()=>{delete Object.hasOwn;});
   await c.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},token);
   const sockets=[],reads=[],writes=[],errors=[];
-  let available=true, failed=false;
+  let available=true, failed=false, repair=false;
   await c.routeWebSocket('**/ws?*',w=>{sockets.push(w);});
   await c.route('**/*',async route=>{
    const q=route.request(),u=new URL(q.url());
@@ -41,6 +54,7 @@ try{
     if(failed)return route.fulfill({status:503,json:{message:'Синтетическая ошибка очереди'}});
     const groups=empty();
     if(available)groups.requests.push(d);
+    if(repair)groups.repair.push({...d,status:'repair',statusName:'В ремонте'});
     return route.fulfill({json:{...stored,groups}});
    }
    return route.continue();
@@ -89,6 +103,37 @@ try{
   await until(()=>sockets.length>=3&&reads.length>from);
   await action.waitFor({state:'hidden'});
   await p.getByText(width===1440?'Заявок в этом разделе нет.':'Новых запросов пока нет.',{exact:true}).waitFor();
+  repair=true;await p.reload();
+  if(width<900){
+   const current=p.getByRole('region',{name:'Текущий ремонт или ближайшая запись'});
+   await current.getByText('Текущий ремонт',{exact:true}).waitFor();
+   const links=[
+    [current.getByRole('link',{name:'Открыть заказ',exact:true}),'#/base/car/'+bid],
+    [current.getByRole('link',{name:'Подобрать запчасти',exact:true}),'#/shop?bookingId='+bid]
+   ];
+   await links[0][0].evaluate(e=>e.scrollIntoView({block:'center'}));
+   if(out)await p.screenshot({path:out+'/sto-active-contrast-'+width+'.png'});
+   for(const [link,href] of links){
+    assert.equal(await link.getAttribute('href'),href);
+    assert.ok((await link.boundingBox()).height>=44);
+    await link.click({trial:true});
+    await p.mouse.move(0,0);
+    await contrast(link,'default');
+    await link.hover();
+    await contrast(link,'hover');
+    await p.mouse.down();
+    try{assert.ok(await link.evaluate(e=>e.matches(':active')));await contrast(link,'pressed');}finally{await p.mouse.move(0,0);await p.mouse.up();}
+    // Keyboard modality exposes focus-visible, not just DOM focus.
+    await p.keyboard.press('Tab');await link.focus();
+    await contrast(link,'focus');
+    assert.ok(await link.evaluate(e=>e===document.activeElement&&e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle==='solid'));
+   }
+   console.log('PASS station active actions contrast in four states',width,height);
+  }else{
+   await p.getByText(/QA-STO-65/).first().waitFor();
+   assert.equal(await p.locator('.and20-sto-focus-actions').count(),0);
+   if(out)await p.screenshot({path:out+'/sto-active-desktop-control.png'});
+  }
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   console.log('PASS station reconnect, draft and click area',width,height);

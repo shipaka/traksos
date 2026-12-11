@@ -1435,6 +1435,7 @@ function GarageForAccount({focusVehicleId,userId}:{
   const [driverPhone, setDriverPhone] = useState('+7 ');
   const isDriver = !!me?.owner_id;
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
+  const [detailsReceipt,setDetailsReceipt]=useState<{id:string;text:string}|null>(null);
   const [vehicleQuery, setVehicleQuery] = useState('');
   const focusTrailerId=focusVehicleId?.startsWith('trailer-')?focusVehicleId.slice(8):undefined;
   const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusTrailerId?null:focusVehicleId ?? null);
@@ -1562,7 +1563,8 @@ function GarageForAccount({focusVehicleId,userId}:{
             <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины · доступность каталога</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
-          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={()=>list.reload()} />
+          {!isDriver&&detailsReceipt?.id===v.id&&<p role="status">{detailsReceipt.text}</p>}
+          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={receipt=>{setDetailsReceipt(receipt?{id:v.id,text:receipt}:null);void list.reload();}} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
           <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
@@ -1610,7 +1612,7 @@ function GarageForAccount({focusVehicleId,userId}:{
 
 /** More accurate spare-parts matching without making SOS registration onerous. */
 function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
-  vehicle:any;isDriver:boolean;onSaved:()=>void;initialOpen?:boolean
+  vehicle:any;isDriver:boolean;onSaved:(receipt?:string)=>void;initialOpen?:boolean
 }) {
   const [open,setOpen]=useState(initialOpen);
   useEffect(()=>{if(initialOpen)setOpen(true);},[initialOpen,v.id]);
@@ -1619,11 +1621,83 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
   const [notes,setNotes]=useState(v.configuration_notes??'');
   const [detailsBaseline,setDetailsBaseline]=useState(()=>vehicleDraft(v));
   const [detailsConflict,setDetailsConflict]=useState('');
-  const {busy,run}=useAction();
+  const [busy,setBusy]=useState(false);
+  const [uncertain,setUncertain]=useState(false);
+  const [notice,setNotice]=useState('');
+  const lock=useRef(false);
+  const mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const pending=useRef<ReturnType<typeof vehicleDelta>|null>(null);
+  const labels={vin:'VIN',engine:'двигатель',configurationNotes:'комплектация'};
+  type DetailKey=keyof typeof labels;
+  const keys=(delta:ReturnType<typeof vehicleDelta>)=>Object.keys(delta) as DetailKey[];
+  const actualText=(row:ReturnType<typeof vehicleDraft>,delta:ReturnType<typeof vehicleDelta>)=>
+    keys(delta).map(k=>labels[k]+': '+(row[k]||'—')).join('; ');
+  async function readVehicle(){
+    const rows=await get('/api/vehicles');
+    const latest=Array.isArray(rows)?rows.find(row=>row?.id===v.id):null;
+    if(!latest||!['vin','engine','configuration_notes'].every(k=>Object.hasOwn(latest,k)&&
+      (latest[k]===null||typeof latest[k]==='string')))throw new Error('Машина или её характеристики не подтверждены в гараже.');
+    return vehicleDraft(latest);
+  }
+  async function verify(current:()=>boolean){
+    const delta=pending.current;
+    if(!delta)return;
+    try{
+      const latest=await readVehicle();
+      if(!current())return;
+      pending.current=null;setUncertain(false);
+      if(keys(delta).every(k=>latest[k]===(delta[k]??''))){
+        setDetailsBaseline(latest);setVin(latest.vin);setEngine(latest.engine);setNotes(latest.configurationNotes);
+        setDetailsConflict('');
+        onSaved('Сервер подтвердил характеристики: '+actualText(latest,delta));
+      }else{
+        setNotice('На сервере: '+actualText(latest,delta)+'. Черновик сохранён. Проверьте его перед новой отправкой.');
+      }
+    }catch{
+      if(current())setNotice('Не удалось сверить характеристики. Проверьте сервер без повторной записи.');
+    }
+  }
+  async function save(checkOnly=false){
+    if(isDriver||lock.current||(!checkOnly&&pending.current))return;
+    if(checkOnly&&!pending.current)return;
+    lock.current=true;setBusy(true);
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>mounted.current&&token===getToken()&&epoch===getSessionEpoch();
+    try{
+      if(checkOnly){await verify(current);return;}
+      const delta=vehicleDelta(detailsBaseline,{vin,engine,configurationNotes:notes});
+      if(!keys(delta).length){setDetailsConflict('Нет изменённых характеристик.');return;}
+      setDetailsConflict('');setNotice('');
+      const latest=await readVehicle();
+      if(!current())return;
+      const conflicts=vehicleConflicts(detailsBaseline,latest,delta);
+      if(conflicts.length){setDetailsConflict('На сервере изменены те же поля: '+conflicts.map(k=>labels[k]).join(', ')+'. Черновик сохранён; перечитайте карточку перед новой правкой.');return;}
+      pending.current=delta;setUncertain(true);setNotice('Сверяем характеристики…');
+      // Both a successful response and a lost response must be confirmed by a fresh owner read.
+      try{await patch('/api/vehicles/'+v.id+'/details',delta);}catch{/* The outcome may be unknown; do not resend. */}
+      if(current())await verify(current);
+    }catch{
+      if(current())setDetailsConflict('Не удалось проверить актуальные характеристики. Запись не отправлена.');
+    }finally{lock.current=false;if(current())setBusy(false);}
+  }
+  async function resetFromServer(){
+    if(lock.current||pending.current||!confirm('Перечитать карточку и сбросить черновик характеристик?'))return;
+    lock.current=true;setBusy(true);
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>mounted.current&&token===getToken()&&epoch===getSessionEpoch();
+    try{
+      const latest=await readVehicle();
+      if(!current())return;
+      setDetailsBaseline(latest);setVin(latest.vin);setEngine(latest.engine);setNotes(latest.configurationNotes);
+      setDetailsConflict('');setNotice('Показаны актуальные характеристики с сервера.');
+    }catch{if(current())setDetailsConflict('Не удалось перечитать карточку. Черновик сохранён.');}
+    finally{lock.current=false;if(current())setBusy(false);}
+  }
   const fields=[v.vin,v.engine,v.configuration_notes].filter((x:any)=>!!String(x??'').trim()).length;
   const validVin=!vin.trim()||/^[A-HJ-NPR-Z0-9]{17}$/.test(vin.trim().toUpperCase());
   return <div className="stack" style={{gap:7}}>
-    <button type="button" className="linkrow" onClick={()=>{if(!open){const base=vehicleDraft(v);setDetailsBaseline(base);setVin(base.vin);setEngine(base.engine);setNotes(base.configurationNotes);setDetailsConflict('');}setOpen(x=>!x);}}
+    <button type="button" className="linkrow" disabled={busy||uncertain} onClick={()=>{if(!open){const base=vehicleDraft(v);setDetailsBaseline(base);setVin(base.vin);setEngine(base.engine);setNotes(base.configurationNotes);setDetailsConflict('');setNotice('');}setOpen(x=>!x);}}
       aria-expanded={open} aria-label="Дополнительные данные машины">
       <span><b>Характеристики для точного подбора запчастей</b>
         <small>{fields===3?'Заполнены VIN, двигатель и особенности комплектации'
@@ -1640,41 +1714,27 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
       </div> : <>
         <label className="stack" style={{gap:3}}>
           <span className="label">VIN (необязательно)</span>
-          <input className="field" value={vin} maxLength={17} autoCapitalize="characters"
+          <input className="field" value={vin} disabled={busy||uncertain} maxLength={17} autoCapitalize="characters"
             onChange={e=>setVin(e.target.value.toUpperCase())}
             placeholder="17 символов — можно оставить пустым"/>
           {!validVin&&<span role="alert" className="note">Проверьте VIN: 17 символов, буквы I, O, Q не используются</span>}
         </label>
         <label className="stack" style={{gap:3}}>
           <span className="label">Фактический двигатель</span>
-          <input className="field" maxLength={80} value={engine} onChange={e=>setEngine(e.target.value)}
+          <input className="field" maxLength={80} value={engine} disabled={busy||uncertain} onChange={e=>setEngine(e.target.value)}
             placeholder="Например, DCI 11 / D13 / двигатель заменён"/>
         </label>
         <label className="stack" style={{gap:3}}>
           <span className="label">Комплектация и замены</span>
-          <textarea className="field" maxLength={500} value={notes} onChange={e=>setNotes(e.target.value)}
+          <textarea className="field" maxLength={500} value={notes} disabled={busy||uncertain} onChange={e=>setNotes(e.target.value)}
             placeholder="Уточнения по коробке, мостам, установленным агрегатам и изменённым деталям"/>
         </label>
         {detailsConflict&&<div className="banner warn" role="alert">{detailsConflict}
-          <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(confirm('Перечитать карточку и сбросить черновик характеристик?'))onSaved();}}>Перечитать карточку</button>
+          <button type="button" className="btn ghost small" disabled={busy||uncertain} onClick={()=>void resetFromServer()}>Перечитать карточку</button>
         </div>}
-        <button type="button" className="btn small" disabled={busy||!validVin}
-          onClick={async()=>{
-            const delta=vehicleDelta(detailsBaseline,{vin,engine,configurationNotes:notes});
-            if(!Object.keys(delta).length){setDetailsConflict('Нет изменённых характеристик.');return;}
-            setDetailsConflict('');
-            const epoch=getSessionEpoch();
-            const result=await run(async()=>{
-              const vehicles=await get('/api/vehicles');
-              if(epoch!==getSessionEpoch())return undefined;
-              const latest=Array.isArray(vehicles)?vehicles.find(row=>row.id===v.id):null;
-              if(!latest){setDetailsConflict('Машина больше не подтверждена в гараже. Перечитайте карточку.');return undefined;}
-              const conflicts=vehicleConflicts(detailsBaseline,vehicleDraft(latest),delta);
-              if(conflicts.length){const labels={vin:'VIN',engine:'двигатель',configurationNotes:'комплектация'};setDetailsConflict('На сервере изменены те же поля: '+conflicts.map(k=>labels[k]).join(', ')+'. Черновик сохранён; перечитайте карточку перед новой правкой.');return undefined;}
-              return patch('/api/vehicles/'+v.id+'/details',delta);
-            },null);
-            if(result){onSaved();setOpen(false);}
-          }}>Сохранить характеристики</button>
+        {notice&&<p role="status">{notice}</p>}
+        {uncertain&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>void save(true)}>Проверить характеристики без повтора</button>}
+        <button type="button" className="btn small" disabled={busy||uncertain||!validVin} onClick={()=>void save()}>Сохранить характеристики</button>
       </>}
     </div>}
   </div>;
