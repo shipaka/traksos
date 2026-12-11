@@ -11,6 +11,7 @@ const output=process.env.QA_CAPTURE_DIR;
 if(output)await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const id='b2000000-0000-4000-8000-000000000001';
+const inspectionComment='СевероЗападТракГидравликаСпецТрансСервисПлюсЗаявкаВременнаяОбразец';
 try{
 for(const role of ['inspection','insurer']){
  const inspection=role==='inspection';
@@ -35,6 +36,8 @@ for(const role of ['inspection','insurer']){
     if(u.origin!==base)return r.abort();
     if(req.method()==='POST'&&u.pathname==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
     if(req.method()!=='GET'){writes.push(req.method()+' '+u.pathname);return r.abort();}
+    if(inspection&&u.pathname==='/api/insurer/inspections/'+id)
+      return r.fulfill({json:{id,number:8201,kind:'inspection',status:'sent_to_partner',insurance_stage:'received',brand:'Scania',model:'R450',year:2024,plate:'А111АА78',comment:inspectionComment}});
     if(u.pathname!==api)return r.continue();
     if(hold){const current=hold;hold=null;await new Promise(r=>current.resume=r);}
     if(change==='failed')return r.fulfill({status:503,json:{message:'Учебный временный отказ'}});
@@ -66,6 +69,25 @@ for(const role of ['inspection','insurer']){
     return checkpoint.resume;
   };
   try{
+   if(inspection){
+     await p.goto(base+'/#/inspections/'+id);
+     const comment=p.locator('.and20-inspection-vehicle p');
+     await comment.waitFor();
+     assert.ok((await comment.textContent()).includes(inspectionComment));
+     const textFits=await comment.evaluate(node=>{
+       const pane=node.getBoundingClientRect();
+       const commentText=node.lastChild;
+       const range=document.createRange();
+       range.selectNodeContents(commentText);
+       const rects=[...range.getClientRects()];
+       return rects.length>0&&rects.every(r=>r.left>=pane.left-1&&r.right<=pane.right+1);
+     });
+     assert.ok(textFits,'the whole customer comment must be readable inside its card');
+     await p.getByRole('heading',{name:'Этапы работы',exact:true}).waitFor();
+     await comment.evaluate(e=>e.scrollIntoView({block:'center'}));
+     await frame('long-comment');
+     console.log('PASS inspection comment fits',width,height);
+   }
    await p.goto(base+(inspection?'/#/inspections/processing':'/#/insurance/chats'));
    await p.getByRole('button',{name:inspection?'История техосмотров':'История',exact:true}).click();
    await links.waitFor();await until(()=>sockets.length>0);
