@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 630" role="img" aria-labelledby="t d">
+  <title id="t">Iveco: выбор справочника EDC7</title>
+  <desc id="d">Сначала сверить идентификатор ЭБУ и формат кода. Мигающий код Tector и OEM HEX с десятичным FMI EDC7UC31 ведут в разные справочники. Не электросхема.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M 0 0 L 7 4 L 0 8 z" fill="#94b3cc"/></marker></defs>
+  <rect width="360" height="630" rx="24" fill="#0c1724"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="24" y="35" font-size="11" font-weight="700" letter-spacing="1.7" fill="#82d9f1">ТЕХБАЗА / MINI · IVECO</text>
+    <text x="24" y="65" font-size="24" font-weight="700" fill="#f3f9ff">Как найти свой код</text>
+    <text x="24" y="88" font-size="13" fill="#b6c9e0">Справочная карта, не электросхема</text>
+    <rect x="24" y="106" width="312" height="72" rx="14" fill="#173349" stroke="#3f7796"/>
+    <text x="40" y="133" font-size="16" font-weight="700" fill="#f3f9ff">Сверить ЭБУ и формат</text>
+    <text x="40" y="154" font-size="12" fill="#c3d9ef">По маркировке блока и записи сканера</text>
+    <path d="M 24 145 H 12 V 444" fill="none" stroke="#94b3cc" stroke-width="1.5"/>
+    <path d="M 12 258 H 22" stroke="#94b3cc" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M 12 444 H 22" stroke="#94b3cc" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="24" y="205" width="312" height="133" rx="14" fill="#18313e" stroke="#438187"/>
+    <text x="40" y="231" font-size="11" font-weight="700" letter-spacing="1.4" fill="#82e0d7">R3 · МИГАЮЩИЙ КОД</text>
+    <text x="40" y="259" font-size="17" font-weight="700" fill="#f3f9ff">EuroCargo Tector · EDC7</text>
+    <text x="40" y="281" font-size="13" fill="#c1d8df">SW 3.3_1 · MR14 · стр. 38–40</text>
+    <text x="40" y="304" font-size="13" fill="#c1d8df">Блок → группа → код вида 1.1</text>
+    <text x="40" y="323" font-size="11" fill="#9fc4cb">60 указателей · 13 с отдельным локатором</text>
+    <rect x="24" y="365" width="312" height="143" rx="14" fill="#242e4a" stroke="#676ca3"/>
+    <text x="40" y="391" font-size="11" font-weight="700" letter-spacing="1.4" fill="#c7bdfd">R4 · OEM HEX + ДЕСЯТИЧНЫЙ FMI</text>
+    <text x="40" y="419" font-size="17" font-weight="700" fill="#f3f9ff">EDC7UC31 · бюллетень LA</text>
+    <text x="40" y="441" font-size="13" fill="#d4d6eb">ET-TN-440-24v32 · стр. 6–8</text>
+    <text x="40" y="462" font-size="13" fill="#d4d6eb">Узел → пара вида HEX 10011 FMI 02</text>
+    <text x="40" y="485" font-size="11" fill="#bfc2e3">288 указателей · модель/год не подтверждены</text>
+    <rect x="24" y="534" width="312" height="72" rx="14" fill="#352b26" stroke="#91725c"/>
+    <text x="40" y="559" font-size="14" font-weight="700" fill="#ffdfb6">Нет точного совпадения?</text>
+    <text x="40" y="581" font-size="12" fill="#edcfb6">Не пересчитывать код в SAE SPN/FMI.</text>
+    <text x="40" y="597" font-size="12" fill="#edcfb6">Показать, чего не хватает для поиска.</text>
+  </g>
+</svg>
