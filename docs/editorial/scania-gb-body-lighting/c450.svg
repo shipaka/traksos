@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 252" role="img" aria-labelledby="h">
+<title id="h">Боковой габарит · C450</title>
+<rect width="320" height="252" rx="18" fill="#0c2334"/>
+<text x="160" y="30" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="17" fill="#80ddfc" font-weight="700">Боковой габарит · C450</text>
+<text x="160" y="52" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="11" fill="#c8dfec" font-weight="400">Вариант с 03.03.2017</text>
+<rect x="14" y="67" width="292" height="33" rx="9" fill="#193e56" stroke="#41677f"/>
+<text x="160" y="88" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="12" fill="#fff0dd" font-weight="700">C450-1 / C450-2 · на раме</text>
+<text x="160" y="114" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="11" fill="#ffad65" font-weight="700">↓</text>
+<rect x="14" y="119" width="292" height="33" rx="9" fill="#193e56" stroke="#41677f"/>
+<text x="160" y="140" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="12" fill="#fff0dd" font-weight="700">7 или 8 · +24 В  /  16 · масса</text>
+<text x="160" y="166" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="11" fill="#ffad65" font-weight="700">↓</text>
+<rect x="14" y="171" width="292" height="33" rx="9" fill="#193e56" stroke="#41677f"/>
+<text x="160" y="192" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="12" fill="#fff0dd" font-weight="700">Дополнительный габарит</text>
+<text x="160" y="240" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="10" fill="#c8dfec" font-weight="400">Фактическую полость сверять по машине</text>
+</svg>
