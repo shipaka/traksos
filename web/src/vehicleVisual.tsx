@@ -9,29 +9,29 @@ export { vehicleReferencePhoto } from './vehiclePhotoCatalog.ts';
 import './vehicleVisual.css';
 
 type PhotoState = 'loading'|'loaded'|'failed';
-type ModelProps = {brand?:string|null;model?:string|null;year?:number|string|null;className?:string;familyExample?:boolean};
-function PhotoImage({photo,description,className='',state,onState}:{
-  photo:VehiclePhoto|null;description:string;className?:string;state:PhotoState;onState:(state:PhotoState)=>void
+type ModelProps = {brand?:string|null;model?:string|null;year?:number|string|null;className?:string;familyExample?:boolean;compactFallback?:boolean};
+function PhotoImage({photo,description,className='',state,onState,compactFallback=false}:{
+  photo:VehiclePhoto|null;description:string;className?:string;state:PhotoState;onState:(state:PhotoState)=>void;compactFallback?:boolean
 }) {
   if (!photo || state==='failed') {
     const message=photo ? 'Не удалось загрузить фото модели' : 'Точное фото модели пока не добавлено';
-    return <span className={'trak-vehicle-no-photo '+className} role="img"
-      aria-label={message+': '+description}>
+    return <span className={'trak-vehicle-no-photo '+(compactFallback?'trak-vehicle-no-photo-thumb ':'')+className} role="img"
+      aria-label={description?message+': '+description:message}>
       <span className="trak-vehicle-no-photo-icon" aria-hidden="true">▤</span>
-      <span>{message}</span>
+      <span>{compactFallback?(photo?'Сбой':'Нет фото'):message}</span>
     </span>;
   }
   return <img className={className} loading="lazy" src={photo.src} alt={photo.description}
     onLoad={()=>onState('loaded')} onError={()=>onState('failed')} />;
 }
-function ModelImage({photo,description,className}:{photo:VehiclePhoto|null;description:string;className?:string}){
+function ModelImage({photo,description,className,compactFallback}:{photo:VehiclePhoto|null;description:string;className?:string;compactFallback?:boolean}){
   const [state,setState]=useState<PhotoState>('loading');
-  return <PhotoImage photo={photo} description={description} className={className} state={state} onState={setState}/>;
+  return <PhotoImage photo={photo} description={description} className={className} state={state} onState={setState} compactFallback={compactFallback}/>;
 }
-export function VehicleModelPhoto({brand,model,year,className='',familyExample=false}:ModelProps){
+export function VehicleModelPhoto({brand,model,year,className='',familyExample=false,compactFallback=false}:ModelProps){
   const photo=vehicleReferencePhoto(brand,model,year)??(familyExample?vehicleFamilyReferencePhoto(brand,model,year):null);
   // A different source remounts the load state and cannot inherit an old error.
-  return <ModelImage key={photo?.src??'missing'} photo={photo} description={[brand,model,year].filter(Boolean).join(' ')} className={className}/>;
+  return <ModelImage key={photo?.src??'missing'} photo={photo} description={[brand,model,year].filter(Boolean).join(' ')} className={className} compactFallback={compactFallback}/>;
 }
 
 function LinkedPhoto({photo,family,description,href,compact}:{
