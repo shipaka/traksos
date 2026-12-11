@@ -148,6 +148,16 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
   },[]);
   const searchRef=useRef<HTMLInputElement>(null);
   const workRef=useRef<HTMLElement>(null);
+  const dispatchSettings=useRef<HTMLDetailsElement>(null);
+  const navToggle=useRef<HTMLButtonElement>(null);
+  const openDispatchSettings=()=>{
+    const details=dispatchSettings.current;
+    const summary=details?.querySelector('summary');
+    if(!details||!summary)return;
+    details.open=true;
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'center',inline:'nearest'});
+  };
   const focusWork=()=>{
     const section=workRef.current;
     const heading=section?.querySelector<HTMLElement>('.admin-stage-head h2');
@@ -211,13 +221,18 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
         </div>
       </section>}
       <div className="admin-shell">
-        <button type="button" className="admin-nav-toggle" aria-controls="admin-section-navigation"
+        <button ref={navToggle} type="button" className="admin-nav-toggle" aria-controls="admin-section-navigation"
           aria-expanded={navOpen} onClick={() => setNavOpen(open => !open)}>
           <span><small>Разделы управления</small><b>{selected.name}</b></span>
           <span aria-hidden="true">{navOpen ? '−' : '+'}</span>
         </button>
         <nav id="admin-section-navigation" className={'admin-navigation' + (navOpen ? ' expanded' : '')}
-          aria-label="Разделы администрации">
+          aria-label="Разделы администрации" onKeyDown={event=>{
+            const toggle=navToggle.current;
+            if(event.key!=='Escape'||!navOpen||!toggle?.getClientRects().length)return;
+            event.preventDefault();event.stopPropagation();setNavOpen(false);
+            toggle.focus({preventScroll:true});toggle.scrollIntoView({block:'center',inline:'nearest'});
+          }}>
           <div className="admin-nav-intro"><b>Управление TrakSOS</b><span>Все рабочие инструменты в одном месте</span></div>
           <label className="admin-nav-search"><span className="label">Быстрый поиск раздела</span>
             <input className="field" type="search" placeholder="Например, заявки или страхование"
@@ -265,8 +280,8 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
             {tab === 'cases' && <AdminCaseCenter />}
             {tab === 'orders' && <AllOrders />}
             {tab === 'dispatch' && <div className="stack">
-              <DispatcherDesk />
-              <details className="card">
+              <DispatcherDesk onOpenSettings={openDispatchSettings}/>
+              <details ref={dispatchSettings} className="card">
                 <summary>Настройки распределения и торгов</summary>
                 <Dispatch />
               </details>

@@ -11,7 +11,7 @@
 .dispatcher-metric:hover,.dispatcher-metric:focus-visible{border-color:#29aacf}
 .dispatcher-metric.selected{outline:2px solid #29aacf;outline-offset:0}
 .dispatcher-tools{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.dispatcher-search{flex:1;min-width:min(270px,100%);max-width:560px}
+.dispatcher-tools .dispatcher-search{display:grid;gap:5px;flex:1 1 270px;min-width:min(270px,100%);max-width:560px}
 .dispatcher-search .field{width:100%}
 .dispatcher-table-wrap{min-width:0;max-width:100%}
 .dispatcher-table-scroll{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--border,#cedde5);border-radius:16px}
@@ -60,4 +60,8 @@
  .dispatcher-table td:nth-child(6){grid-column:1/-1}
  .dispatcher-table td .btn{width:100%;white-space:normal}
  .dispatcher-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:899px){
+ .dispatcher-tools .dispatcher-search{flex:1 1 100%;max-width:none}
 }
