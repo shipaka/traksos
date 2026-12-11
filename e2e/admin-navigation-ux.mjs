@@ -171,10 +171,16 @@ try {
       if(id==='dispatch') {
         await page.getByRole('heading',{name:'Диспетчерская'}).waitFor();
         await page.getByRole('button',{name:'Обновить данные'}).waitFor();
-        await page.getByText('Настройки распределения и торгов').waitFor();
-        const search = page.getByRole('searchbox',{name:'Найти заявку по номеру, имени или месту'});
+        const settings = page.getByText('Настройки распределения и торгов',{exact:true});
+        await settings.waitFor();
+        const search = page.getByRole('searchbox',{name:'Поиск заявки',exact:true});
         await search.fill('Тестовый поиск');
         if(await search.inputValue() !== 'Тестовый поиск') throw Error('Dispatcher search cannot be edited');
+        const disclosure = settings.locator('..');
+        if(await disclosure.getAttribute('open')!==null) throw Error('Dispatcher settings unexpectedly open');
+        await page.getByRole('button',{name:'Настройки распределения',exact:true}).press('Enter');
+        if(await disclosure.getAttribute('open')===null || !await settings.evaluate(el=>el===document.activeElement))
+          throw Error('Dispatcher settings did not open and receive keyboard focus');
       }
       if(id==='ecu') {
         await page.getByText('Проверка стационарных точек ЭБУ',{exact:true}).waitFor();
