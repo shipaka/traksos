@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, del } from '../api.ts';
 import { Back, useMe } from '../ui.tsx';
 import { prepareTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
@@ -9,7 +9,7 @@ const allowedRoutes = new Set(['/orders','/work/jobs','/base','/profile','/shop'
   '/fleet','/economics','/insurance/request/new','/support','/help','/rules',
   '/help/case/refuses-to-pay','/help/case/no-show','/help/case/bill-changed']);
 const advice = 'TrakBot даёт справочные рекомендации, не диагноз. Он может ошибаться: проверяй важное с мастером. При проблемах с тормозами, рулевым или подвеской не продолжай движение.';
-interface BotHistory { messages: BotMessage[]; freePilot: true; aiAvailable?: boolean; aiTransport?: 'api'|'local'; }
+interface BotHistory { messages: BotMessage[]; nextBefore?: string|null; freePilot: true; aiAvailable?: boolean; aiTransport?: 'api'|'local'; }
 interface CodeRecord {
   code: string; title_en: string; title_ru: string|null;
   detail_en: string|null; detail_ru: string|null; source_url: string; review_state: string;
@@ -62,6 +62,14 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const [historyError, setHistoryError] = useState('');
   const [historyAttempt, setHistoryAttempt] = useState(0);
   const submissionPending = useRef(false);
+  const [nextBefore,setNextBefore]=useState<string|null>(null);
+  const [olderLoading,setOlderLoading]=useState(false);
+  const [olderResult,setOlderResult]=useState<{text:string;error:boolean}|null>(null);
+  const olderPending=useRef(false);
+  const olderEpoch=useRef(0);
+  const olderFocusFrom=useRef<HTMLButtonElement|null>(null);
+  const olderStatus=useRef<HTMLParagraphElement>(null);
+  const prependScroll=useRef<{top:number;height:number}|null>(null);
   const [text, setText] = useState('');
   // Keep optional vehicle context only in this tab, for this account, with
   // explicit user consent. Do not retain prompts, tokens or history in storage.
@@ -141,24 +149,63 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
     setHistoryLoaded(false);
     setHistoryError('');
     setMessages([]);
+    setNextBefore(null);setOlderResult(null);
     setAiAvailable(false);
     setAiConsent(false);
     get<BotHistory>('/api/trakbot/messages')
       .then((result) => {
         if (!live) return;
         setMessages(Array.isArray(result.messages) ? result.messages : []);
+        setNextBefore(result.nextBefore??null);
         setAiAvailable(!!result.aiAvailable);
         setAiTransport(result.aiTransport === 'local' ? 'local' : 'api');
         setHistoryLoaded(true);
       })
       .catch((e) => { if (live) setHistoryError(e.message || 'Не удалось загрузить личную переписку'); })
       .finally(() => { if (live) setHistoryLoading(false); });
-    return () => { live = false; };
+    return () => { live = false; olderEpoch.current++; olderPending.current=false; };
   }, [historyAttempt]);
-  useEffect(() => { if (msgBox.current) msgBox.current.scrollTop = msgBox.current.scrollHeight; }, [messages.length, working]);
+  useLayoutEffect(() => {
+    const prev=prependScroll.current;
+    prependScroll.current=null;
+    if(msgBox.current)msgBox.current.scrollTop=prev
+      ?prev.top+msgBox.current.scrollHeight-prev.height:msgBox.current.scrollHeight;
+  },[messages,working]);
+  useLayoutEffect(()=>{
+    const from=olderFocusFrom.current;
+    if(!from||olderLoading||!olderResult)return;
+    olderFocusFrom.current=null;
+    if(document.activeElement===document.body||document.activeElement===from)
+      olderStatus.current?.focus({preventScroll:true});
+  },[olderLoading,olderResult]);
+
+  const loadOlder=async(opener:HTMLButtonElement)=>{
+    if(!nextBefore||olderPending.current||working||submissionPending.current)return;
+    olderPending.current=true;olderFocusFrom.current=opener;
+    const epoch=olderEpoch.current;
+    setOlderLoading(true);setOlderResult(null);
+    try{
+      const page=await get<BotHistory>('/api/trakbot/messages?before='+encodeURIComponent(nextBefore));
+      if(epoch!==olderEpoch.current)return;
+      if(!Array.isArray(page.messages)||page.nextBefore===nextBefore)
+        throw Error('Некорректная страница переписки');
+      const loaded=new Set(messages.map(m=>m.id));
+      const unique=page.messages.filter(m=>!loaded.has(m.id));
+      if(unique.length&&msgBox.current){
+        prependScroll.current={top:msgBox.current.scrollTop,height:msgBox.current.scrollHeight};
+        setMessages([...unique,...messages]);
+      }
+      setNextBefore(page.nextBefore??null);
+      setOlderResult({text:unique.length?'Показаны более ранние сообщения.':'Более ранних сообщений нет.',error:false});
+    }catch{
+      if(epoch===olderEpoch.current)setOlderResult({text:'Не удалось загрузить ранние сообщения. Текущая переписка сохранена.',error:true});
+    }finally{
+      if(epoch===olderEpoch.current){olderPending.current=false;setOlderLoading(false);}
+    }
+  };
 
   const send = async () => {
-    if (submissionPending.current || working || !historyLoaded || !text.trim()) return;
+    if (submissionPending.current || olderPending.current || working || !historyLoaded || !text.trim()) return;
     const body = text.trim();
     if (uncertainDelivery && !window.confirm('Предыдущая отправка не подтверждена. Проверьте переписку. Повторить вручную?')) return;
     const knownIds = new Set(messages.map(message => message.id));
@@ -182,7 +229,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       try {
         const history = await get<BotHistory>('/api/trakbot/messages');
         const refreshed = Array.isArray(history.messages) ? history.messages : [];
-        setMessages(refreshed);
+        setMessages(refreshed);setNextBefore(history.nextBefore??null);setOlderResult(null);
         // A newly visible identical question and following answer are enough
         // to avoid a default resend, but not proof of request identity if
         // another tab sent the same question. Never claim transport delivery.
@@ -205,13 +252,13 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   };
 
   const clearConversation = async () => {
-    if (submissionPending.current || working || !historyLoaded || !messages.length || !window.confirm('Очистить всю личную переписку с TrakBot? Отменить действие нельзя.')) return;
+    if (submissionPending.current || olderPending.current || working || !historyLoaded || !messages.length || !window.confirm('Очистить всю личную переписку с TrakBot? Отменить действие нельзя.')) return;
     submissionPending.current = true;
     setWorking(true);
     setError('');
     try {
       await del('/api/trakbot/messages');
-      setMessages([]);
+      setMessages([]);setNextBefore(null);setOlderResult(null);
       setJustAnsweredId(null);
       setText('');
       setDeliveryNotice('');
@@ -256,6 +303,11 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       </div>
     </details>
     <section className="card trakbot-dialog">
+      {historyLoaded&&nextBefore&&<button type="button" className="btn ghost small" disabled={working||olderLoading}
+        onClick={event=>void loadOlder(event.currentTarget)}>
+        {olderLoading?'Загружаем ранние сообщения…':olderResult?.error?'Повторить загрузку ранних сообщений':'Показать более ранние сообщения'}
+      </button>}
+      {olderResult&&<p ref={olderStatus} tabIndex={-1} role={olderResult.error?'alert':'status'} className="note">{olderResult.text}</p>}
       <div className="msgs" ref={msgBox} aria-live="polite" style={{ minHeight: compact ? 0 : 240, maxHeight: compact ? undefined : '50vh', overflowY: 'auto' }}>
         {historyLoading && <div className="note" role="status">Загружаю личную переписку…</div>}
         {historyLoaded && !messages.length && <BotBubble message={{ id: 'initial', role: 'bot', body: initialGreeting, created_at: '' }} onNavigate={onNavigate} />}
@@ -291,7 +343,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       <form className="compose" onSubmit={(event) => { event.preventDefault(); void send(); onComposerSubmit?.(); }}>
         <input className="field" maxLength={700} disabled={!historyLoaded || working} value={text} onChange={(e) => setText(e.target.value)} placeholder="Например: Iveco, ошибка P0087..." aria-label="Сообщение TrakBot" />
         {speechAvailable && <button type="button" className="btn ghost small" aria-label={listening ? 'Остановить запись голоса' : 'Надиктовать вопрос'} title="Надиктовать вопрос — ответ придёт текстом" onClick={startDictation}>{listening ? 'Стоп' : '🎙'}</button>}
-        <button type="submit" className="btn small" disabled={!historyLoaded || working || !text.trim()}>{working ? '...' : 'Отправить'}</button>
+        <button type="submit" className="btn small" disabled={!historyLoaded || working || olderLoading || !text.trim()}>{working ? '...' : 'Отправить'}</button>
       </form>
     </section>
     {!compact && <TrakBotReactionGallery />}
@@ -301,7 +353,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
           <a href="#/trakbot" onClick={onNavigate}>Полный чат и настройки</a>
         </div>
       : <span className="note">Сейчас это бесплатный помощник, без автоплатежей. Платные консультации — отдельно, только после явного согласия. Голосовой ввод включается отдельно после проверки устройства и приватности.</span>}
-    {!compact && !!messages.length && <button type="button" className="btn ghost small" disabled={working}
+    {!compact && !!messages.length && <button type="button" className="btn ghost small" disabled={working||olderLoading}
       aria-label="Очистить историю TrakBot" onClick={() => void clearConversation()}>Очистить мою переписку</button>}
     {!compact && canUseTech && <a href="#/tech/codes" className="btn ghost" onClick={onNavigate}>Технический справочник кодов для специалистов</a>}
   </Frame>;
