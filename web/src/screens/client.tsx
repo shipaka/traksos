@@ -1225,11 +1225,24 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
   const archiveMain=useRef<HTMLElement|null>(null);
   const archiveRestored=useRef(false);
   const archiveEntry=useRef<string|null>(null);
+  const archiveLeaving=useRef(false);
+  const [archiveHistoryWake,setArchiveHistoryWake]=useState(0);
+  useEffect(()=>{
+    const back=()=>{
+      if(location.hash!=='#/orders/history')return;
+      // Back can arrive before the intermediate card commits, leaving this
+      // very archive instance mounted. Its prior position must still replay.
+      archiveRestored.current=false;archiveLeaving.current=false;
+      setArchiveHistoryWake(n=>n+1);
+    };
+    window.addEventListener('hashchange',back);
+    return()=>window.removeEventListener('hashchange',back);
+  },[]);
   const [claimsSettled,setClaimsSettled]=useState(false);
   const isArchive=as==='client'&&ctab==='hist';
   const archiveReady=isArchive&&claimsSettled&&!list.loading&&!bookings.loading&&!list.error&&!bookings.error&&!!list.data&&!!bookings.data;
   useLayoutEffect(()=>{
-    if(!isArchive){archiveRestored.current=false;archiveEntry.current=null;setClaimsSettled(false);return;}
+    if(!isArchive){archiveRestored.current=false;archiveLeaving.current=false;archiveEntry.current=null;setClaimsSettled(false);return;}
     if(archiveRestored.current||!archiveReady)return;
     let token=readArchiveEntry(history.state);
     if(!token&&userId!=='guest'){
@@ -1248,12 +1261,12 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       archiveRestored.current=true;
     });
     return()=>cancelAnimationFrame(frame);
-  },[isArchive,userId,archiveReady,list.data,bookings.data]);
+  },[isArchive,userId,archiveReady,list.data,bookings.data,archiveHistoryWake]);
   useEffect(()=>{
     if(!archiveReady||userId==='guest')return;
     let timer:number|undefined;
     const save=()=>{
-      if(!archiveRestored.current||location.hash!=='#/orders/history'||!archiveMain.current)return;
+      if(!archiveRestored.current||archiveLeaving.current||location.hash!=='#/orders/history'||!archiveMain.current)return;
       const link=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>{
         if(!/^#\/(?:order|booking)\/[^/?#]+$/.test(a.getAttribute('href')??''))return false;
         const r=a.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;
@@ -1293,6 +1306,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       const link=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[href]'):null;
       const href=link?.getAttribute('href');
       if(!link||!href||!/^#\/(?:order|booking)\/[^/?#]+$/.test(href))return;
+      archiveLeaving.current=true;
       const entry={account:userId,href,top:link.getBoundingClientRect().top,y:window.scrollY};
       const token=archiveEntry.current;
       if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* optional tab cache */}}
