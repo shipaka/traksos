@@ -851,7 +851,7 @@ export class ServiceCenters {
     const b = await this.clientBooking(user, id);
     if (!['new', 'clarify', 'expected'].includes(b.status)) throw conflict('bad_status', 'Машина уже в сервисе — отменить нельзя, напишите сервису');
     const updated = await this.db.one<any>(
-      `update service_bookings set status='cancelled', updated_at=now()
+      `update service_bookings set status='cancelled', cancelled_at=now(), updated_at=now()
         where id=$1 and status in ('new','clarify','expected') and ${this.customerWriteAcl(2)} returning id`, [id, user.id]);
     if (!updated) throw conflict('bad_status', 'Запись уже перешла в следующий этап');
     await this.notifier.notify([b.owner_id], { type: 'booking', bookingId: id, status: 'cancelled' },
