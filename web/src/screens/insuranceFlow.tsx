@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {ApiError,authedImage,fmtTime,get,post,rub} from '../api.ts';
+import {ApiError,authedImage,fmtTime,get,getSessionEpoch,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,useToast,Loading} from '../ui.tsx';
 import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
 import {insuranceFieldLimits,insuranceVehicleError,findInsuranceReadback,availableInsuranceChoice,type InsuranceSubmitted} from './insuranceApplicationQa20261210.ts';
@@ -22,7 +22,7 @@ type VehicleKey=typeof VEHICLE_FIELDS[number][0];
 type Offer={id:string;company:string;product:string;premium_kopecks:number;description:string;coverage:string};
 type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:string;insurance_stage:string|null;insurance_details?:any;
   insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null},
-  proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'system'}[];
+  proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'client'|'system';request_key?:string|null}[];
   hasPolicy:boolean;isClient:boolean;isPartner:boolean};
 const stepLabels:Record<string,string>={
   received:'Получено',preparing:'Принято в работу · расчёт',
@@ -295,10 +295,46 @@ function InsuranceStageTimeline({ stage, activeIndex }: { stage: string; activeI
 }
 
 export function InsuranceThread({requestId}:{requestId:string}){
+  const {me,mode}=useMe();
+  return <InsuranceThreadForSession key={JSON.stringify([me?.id,mode,getSessionEpoch(),requestId])} requestId={requestId}/>;
+}
+function InsuranceThreadForSession({requestId}:{requestId:string}){
   const {me,mode}=useMe();const {busy,run}=useAction();
-  const source=useLoad(()=>get<CaseData>('/api/insurance/requests/'+requestId),
-    [requestId],e=>e.type==='connection_restored'||(e.type==='vehicle_service'&&e.requestId===requestId));
+  const caseScope=(me?.id??'signed-out')+':'+requestId;
+  const caseScopeRef=useRef(caseScope);
+  caseScopeRef.current=caseScope;
+  type ReadState={scope:string;status:'loading'|'ready'|'stale'|'denied'};
+  const [readState,setReadState]=useState<ReadState>({scope:caseScope,status:'loading'});
+  const readStateRef=useRef(readState);
+  const readRevision=useRef(0);
+  const source=useLoad(async()=>{
+    const revision=++readRevision.current;
+    const mark=(status:ReadState['status'])=>{
+      if(revision!==readRevision.current||caseScopeRef.current!==caseScope||epoch!==getSessionEpoch())return;
+      const next:ReadState={scope:caseScope,status};
+      readStateRef.current=next;setReadState(next);
+    };
+    mark('loading');
+    try{
+      const data=await get<CaseData>('/api/insurance/requests/'+requestId);
+      if(data.request?.id!==requestId)throw new Error('Ответ относится к другой заявке');
+      mark('ready');return {scope:caseScope,data};
+    }catch(error){
+      mark(error instanceof ApiError&&[401,403,404].includes(error.status)?'denied':'stale');
+      throw error;
+    }
+  },[caseScope],e=>e.type==='connection_restored'||(e.type==='vehicle_service'&&e.requestId===requestId));
+  const readReady=readState.scope===caseScope&&readState.status==='ready'&&!source.error;
+  const readLoading=readState.scope!==caseScope||readState.status==='loading';
+  const epoch=getSessionEpoch();
+  const canWrite=()=>epoch===getSessionEpoch()&&caseScopeRef.current===caseScope&&readStateRef.current.scope===caseScope&&readStateRef.current.status==='ready';
+  const offerLock=useRef(false);
   const [message,setMessage]=useState('');
+  const [pendingMessage,setPendingMessage]=useState<{key:string;text:string}|null>(null);
+  const [messageNotice,setMessageNotice]=useState('');
+  const messageLock=useRef(false);
+  const messageMounted=useRef(true);
+  useEffect(()=>{messageMounted.current=true;return()=>{messageMounted.current=false;};},[]);
   const [chatExpanded,setChatExpanded]=useState(false);
   const [drafts,setDrafts]=useState([{company:'',product:'',price:'',description:'',coverage:''}]);
   const [choice,setChoice]=useState('');
@@ -306,9 +342,6 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const [pdf,setPdf]=useState<File|null>(null);
   const threadRef=useRef<HTMLElement>(null);
   const nextStatusRef=useRef<HTMLElement>(null);
-  const caseScope=(me?.id??'signed-out')+':'+requestId;
-  const caseScopeRef=useRef(caseScope);
-  caseScopeRef.current=caseScope;
   const [acceptFocus,setAcceptFocus]=useState<{scope:string;stage:string}|null>(null);
   const policyFileRef=useRef<HTMLInputElement>(null);
   const [actionError,setActionError]=useState<{scope:'offers'|'policy'|'download';message:string}|null>(null);
@@ -319,12 +352,17 @@ export function InsuranceThread({requestId}:{requestId:string}){
   // Router may reuse this component for another case: never carry private
   // message, offer selection or PDF from the previous request.
   useEffect(()=>{
-    setMessage('');setChatExpanded(false);
+    setMessage('');setPendingMessage(null);setMessageNotice('');setChatExpanded(false);
     setDrafts([{company:'',product:'',price:'',description:'',coverage:''}]);
     setChoice('');setExpiresOn('');setPdf(null);setActionError(null);setAcceptFocus(null);
     if(policyFileRef.current)policyFileRef.current.value='';
-  },[requestId]);
-  const d=source.data?.request?.id===requestId?source.data:null,r=d?.request;
+  },[caseScope]);
+  const d=source.data?.scope===caseScope&&readState.status!=='denied'?source.data.data:null,r=d?.request;
+  useEffect(()=>{
+    if(readReady&&pendingMessage&&d?.messages.some(m=>m.sender==='you'&&m.request_key===pendingMessage.key&&m.body===pendingMessage.text)){
+      setMessage('');setPendingMessage(null);setMessageNotice('Отправка подтверждена в переписке.');
+    }
+  },[d,pendingMessage,readReady]);
   const stage=r?.insurance_stage||'';
   useEffect(()=>{
     if(acceptFocus?.scope!==caseScope||acceptFocus.stage!==stage)return;
@@ -337,7 +375,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const choiceLock=useRef(false);
   const [choicePending,setChoicePending]=useState('');
   useEffect(()=>{if(d&&choice&&!currentChoice)setChoice('');},[d,choice,currentChoice]);
-  useEffect(()=>{setChoicePending('');choiceLock.current=false;},[requestId]);
+  useEffect(()=>{setChoicePending('');choiceLock.current=false;},[caseScope]);
   const isAgent=!!d?.isPartner;
   // The backend deliberately lets staff READ a dossier, but only the applicant
   // and assigned partner may SEND messages. Keep UI actions consistent with ACL.
@@ -352,11 +390,34 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const activeIndex=insuranceStepIndex(stage);
   const notify=()=>source.reload();
   const send=async()=>{
-    const m=message.trim();if(!m||!canSendMessage)return;
-    const v=await run(()=>post('/api/insurance/requests/'+requestId+'/messages',{message:m}),'Сообщение отправлено');
-    if(v){setMessage('');notify();}
+    const m=message.trim();if(!m||!canSendMessage||!canWrite()||busy||messageLock.current)return;
+    const epoch=getSessionEpoch(),current=()=>messageMounted.current&&epoch===getSessionEpoch();
+    let exact=pendingMessage;
+    if(!exact){
+      const bytes=crypto.getRandomValues(new Uint8Array(16));
+      bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      exact={key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-'),text:m};
+    }
+    const attempt=exact;
+    messageLock.current=true;setPendingMessage(attempt);setMessageNotice('Проверяем отправку сообщения.');
+    let definitive=false;
+    try{
+      const result=await run(async()=>{
+        try{return await post('/api/insurance/requests/'+requestId+'/messages',{message:attempt.text,requestKey:attempt.key});}
+        catch(e){definitive=e instanceof ApiError&&e.status===400;throw e;}
+      },null);
+      if(!current())return;
+      if(definitive){
+        setPendingMessage(null);setMessageNotice('Сообщение отклонено. Исправьте текст или проверьте состояние заявки.');
+      }else if(result?.request_key===attempt.key&&result.body===attempt.text){
+        setMessageNotice('Сервер сохранил сообщение. Сверяем переписку.');
+      }else setMessageNotice('Ответ не подтверждён. Сверяем переписку; повтор использует тот же ключ.');
+      await notify();
+    }finally{messageLock.current=false;}
   };
   const publish=async()=>{
+    if(!canWrite()||offerLock.current)return;
     const data=drafts.map(o=>({company:o.company.trim(),product:o.product.trim(),
       premiumKopecks:quoteKopecks(o.price),
       description:o.description.trim(),coverage:o.coverage.trim()}));
@@ -369,10 +430,14 @@ export function InsuranceThread({requestId}:{requestId:string}){
       return;
     }
     setActionError(null);
-    const v=await run(()=>post('/api/insurance/requests/'+requestId+'/offers',{offers:data}),'Предложения отправлены клиенту');
-    if(v)notify();
+    offerLock.current=true;
+    try{
+      await run(()=>post('/api/insurance/requests/'+requestId+'/offers',{offers:data}),'Предложения отправлены клиенту');
+      if(caseScopeRef.current===caseScope)await notify();
+    }finally{offerLock.current=false;}
   };
   const upload=async()=>{
+    if(!canWrite())return;
     const file=pdf;
     if(!futurePolicyExpiry(expiresOn)){
       reportActionError('policy','Укажите корректную будущую дату окончания полиса.',
@@ -407,7 +472,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
       return post('/api/insurance/requests/'+requestId+'/policy',{
         dataUrl,fileName:file.name,expiresOn});
     },'Готовый PDF отправлен клиенту');
-    if(v){setPdf(null);if(policyFileRef.current)policyFileRef.current.value='';notify();}
+    if(caseScopeRef.current===caseScope){if(v){setPdf(null);if(policyFileRef.current)policyFileRef.current.value='';}void notify();}
   };
   const download=async()=>{
     setActionError(null);
@@ -429,6 +494,11 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const updateDraft=(i:number,key:string,value:string)=>setDrafts(prev=>prev.map((q,n)=>n===i?{...q,[key]:value}:q));
   return <main ref={threadRef} className="insurance-workflow stack">
     <a className="insurance-back" href={backHref}>← {backLabel}</a>
+    {!readReady&&<section className="card stack" role="status">
+      <b>{readLoading?'Сверяем состояние заявки…':'Не удалось подтвердить актуальное состояние заявки'}</b>
+      {!readLoading&&<><p className="note">{d?'Показан последний полученный снимок. Этап и количество сообщений могут измениться.':'Данные заявки пока недоступны.'} Действия недоступны до успешной сверки.</p>
+        <button type="button" className="btn ghost" disabled={busy} onClick={()=>void source.reload()}>Повторить чтение заявки</button></>}
+    </section>}
     {!d?<Loading error={source.error}/>:
     <>
       <section className="insurance-workflow-hero">
@@ -474,49 +544,51 @@ export function InsuranceThread({requestId}:{requestId:string}){
                 <strong>{rub(o.premium_kopecks)}</strong>
                 {o.coverage&&<p>{o.coverage}</p>}{o.description&&<small>{o.description}</small>}
                 {d.isClient&&stage==='offers_sent'&&
-                  <button className="btn ghost small" type="button" disabled={busy||!!choicePending} onClick={()=>{if(!choiceLock.current)setChoice(o.id);}}
+                  <button className="btn ghost small" type="button" disabled={busy||!readReady||!!choicePending} onClick={()=>{if(canWrite()&&!choiceLock.current)setChoice(o.id);}}
                     aria-pressed={currentChoice===o.id}>{choice===o.id?'✓ Выбрано':'Выбрать'}</button>}
                 {r?.insurance_choice_id===o.id&&<span className="pill good">Выбран клиентом</span>}
               </div>)}
             </div>
             {d.isClient&&stage==='offers_sent'&&
-              <button className="btn" disabled={busy||!currentChoice||!!choicePending||!!source.error} type="button"
+              <button className="btn" disabled={busy||!readReady||!currentChoice||!!choicePending} type="button"
                 onClick={async()=>{
-                  if(choiceLock.current||!currentChoice)return;
+                  if(!canWrite()||choiceLock.current||!currentChoice)return;
                   choiceLock.current=true;setChoicePending(currentChoice);
                   try{await run(()=>post('/api/insurance/requests/'+requestId+'/choose',
-                    {proposalId:currentChoice}),'Выбор отправлен страховому агенту');await source.reload();}
+                    {proposalId:currentChoice}),'Выбор отправлен страховому агенту');if(caseScopeRef.current===caseScope)await source.reload();}
                   finally{choiceLock.current=false;}
                 }}>Оформить выбранный вариант</button>}
-            {choicePending&&stage==='offers_sent'&&<div className="stack"><p role="status">Проверяем выбор: {d.proposals.find(p=>p.id===choicePending)?.company??'ранее выбранное предложение'}. Не отправляйте другой вариант до сверки.</p><button className="btn ghost" disabled={busy} onClick={()=>void source.reload()}>Проверить состояние</button>{!source.error&&!busy&&<button className="btn ghost" onClick={()=>{if(confirm('Сверили текущее состояние? Разрешить отдельный выбор?'))setChoicePending('');}}>Разрешить новый выбор после сверки</button>}</div>}
+            {choicePending&&stage==='offers_sent'&&<div className="stack"><p role="status">Проверяем выбор: {d.proposals.find(p=>p.id===choicePending)?.company??'ранее выбранное предложение'}. Не отправляйте другой вариант до сверки.</p><button className="btn ghost" disabled={busy} onClick={()=>void source.reload()}>Проверить состояние</button>{readReady&&!busy&&<button className="btn ghost" onClick={()=>{if(confirm('Сверили текущее состояние? Разрешить отдельный выбор?'))setChoicePending('');}}>Разрешить новый выбор после сверки</button>}</div>}
           </div>}
           {d.hasPolicy&&<div className="insurance-policy">
             <b>✓ Готовый страховой полис</b>
             <span>Агент прикрепил итоговый PDF. Документ доступен в этой переписке.</span>
-            <button type="button" className="btn" onClick={download}>Скачать PDF-полис</button>
+            <button type="button" className="btn" disabled={!readReady} onClick={()=>{if(canWrite())void download();}}>Скачать PDF-полис</button>
             {actionError?.scope==='download'&&
               <div className="insurance-validation-alert" role="alert">{actionError.message}</div>}
           </div>}
           <section className="insurance-chat-panel stack" aria-label="Уточнения по заявке">
             <button type="button" className="btn ghost" aria-expanded={chatExpanded}
               onClick={()=>setChatExpanded(v=>!v)}>
-              {chatExpanded?'Скрыть переписку':'Показать переписку'} · {d.messages.length}
+              {chatExpanded?'Скрыть переписку':'Показать переписку'} · {d.messages.length}{!readReady?' (не сверено)':''}
             </button>
             {chatExpanded&&<>
               {d.messages.length===0&&<div className="empty">Сообщений пока нет.</div>}
               {d.messages.map(m=><div key={m.id} className={'insurance-message '+(m.sender==='you'?'mine':'')}>
-                <small>{m.sender==='you'?'Вы':m.sender==='agent'?'Страховой агент':'Система'} · {fmtTime(m.created_at)}</small>
+                <small>{m.sender==='you'?'Вы':m.sender==='agent'?'Страховой агент':m.sender==='client'?'Клиент':'Система'} · {fmtTime(m.created_at)}</small>
                 <div>{m.body}</div>
               </div>)}
             </>}
           </section>
           {canSendMessage?<div className="insurance-chat-editor">
             <label>Сообщение агенту / клиенту
-              <textarea className="field" maxLength={2000} rows={3} value={message}
+              <textarea className="field" maxLength={2000} rows={3} value={message} disabled={busy||!readReady||!!pendingMessage}
                 onChange={e=>setMessage(e.target.value)}
                 placeholder="Уточнить сведения, запросить документы или ответить…" /></label>
-            <button type="button" className="btn small" disabled={busy||!message.trim()}
-              onClick={send}>Отправить сообщение</button>
+            <button type="button" className="btn small" disabled={busy||!readReady||!message.trim()}
+              onClick={send}>{pendingMessage?'Повторить ту же отправку':'Отправить сообщение'}</button>
+            {messageNotice&&<p role="status">{messageNotice}</p>}
+            {pendingMessage&&!busy&&<button type="button" className="btn ghost small" onClick={()=>void source.reload()}>Сверить переписку без отправки</button>}
           </div>:<div className="note" role="status">
             {isStaffViewer?'Только просмотр: отправлять сообщения могут заявитель и назначенный страховой агент.'
               :'Заявка закрыта. История переписки доступна только для чтения.'}
@@ -548,11 +620,12 @@ export function InsuranceThread({requestId}:{requestId:string}){
             <b>Следующий шаг</b>
             <p className="note">{stage==='received'?'Вы получили заявку. Примите её для подготовки предложений.':
               'Клиент выбрал вариант. Примите его в работу и оформите полис у страховой компании.'}</p>
-            <button className="btn" type="button" disabled={busy}
+            <button className="btn" type="button" disabled={busy||!readReady}
               onClick={async()=>{
+                if(!canWrite())return;
                 const nextStage=stage==='received'?'preparing':'processing';
                 const v=await run(()=>post('/api/insurance/requests/'+requestId+'/accept'),'Принято в работу');
-                if(v&&caseScopeRef.current===caseScope){setAcceptFocus({scope:caseScope,stage:nextStage});notify();}
+                if(caseScopeRef.current===caseScope){if(v)setAcceptFocus({scope:caseScope,stage:nextStage});void notify();}
               }}>Принять в работу</button>
           </section>}
           {isAgent&&stage==='preparing'&&<section className="card stack">
@@ -565,18 +638,18 @@ export function InsuranceThread({requestId}:{requestId:string}){
               {([['company','Страховая компания'],['product','Название полиса'],['price','Стоимость, ₽'],
                 ['coverage','Покрытие / условия'],['description','Примечание']] as const).map(([key,label])=>
                 <label key={key}>{label}<input className="field" value={o[key]}
-                  inputMode={key==='price'?'decimal':'text'} maxLength={key==='price'?16:240}
+                  disabled={busy||!readReady} inputMode={key==='price'?'decimal':'text'} maxLength={key==='price'?16:240}
                   data-insurance-offer-field={i+'-'+key}
                   aria-invalid={actionError?.scope==='offers'&&
                     ((!o.company.trim()&&key==='company')||(!o.product.trim()&&key==='product')||
                     (key==='price'&&!Number.isFinite(quoteKopecks(o.price))))||undefined}
-                  onChange={e=>{updateDraft(i,key,e.target.value);setActionError(null);}}/></label>)}
-              {drafts.length>1&&<button type="button" className="btn ghost small"
-                onClick={()=>setDrafts(old=>old.filter((_,n)=>n!==i))}>Удалить вариант</button>}
+                  onChange={e=>{if(offerLock.current||!canWrite())return;updateDraft(i,key,e.target.value);setActionError(null);}}/></label>)}
+              {drafts.length>1&&<button type="button" className="btn ghost small" disabled={busy||!readReady}
+                onClick={()=>{if(!offerLock.current&&canWrite())setDrafts(old=>old.filter((_,n)=>n!==i));}}>Удалить вариант</button>}
             </div>)}
-            {drafts.length<20&&<button className="btn ghost" type="button" onClick={()=>
-              setDrafts(old=>[...old,{company:'',product:'',price:'',description:'',coverage:''}])}>+ Ещё предложение</button>}
-            <button className="btn" disabled={busy} type="button" onClick={publish}>Отправить {drafts.length} предложений клиенту</button>
+            {drafts.length<20&&<button className="btn ghost" type="button" disabled={busy||!readReady} onClick={()=>{
+              if(!offerLock.current&&canWrite())setDrafts(old=>[...old,{company:'',product:'',price:'',description:'',coverage:''}]);}}>+ Ещё предложение</button>}
+            <button className="btn" disabled={busy||!readReady} type="button" onClick={publish}>Отправить {drafts.length} предложений клиенту</button>
           </section>}
           {isAgent&&stage==='processing'&&<section className="card stack">
             <b>Отправить готовый полис</b>
@@ -585,7 +658,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
               data-insurance-policy-field="date" aria-invalid={actionError?.scope==='policy'&&!futurePolicyExpiry(expiresOn)||undefined} onChange={e=>{setExpiresOn(e.target.value);setActionError(null);}}/></label>
             <label>Файл PDF<input ref={policyFileRef} type="file" accept="application/pdf,.pdf" className="field"
               data-insurance-policy-field="file" onChange={e=>{setPdf(e.target.files?.[0]??null);setActionError(null);}}/></label>
-            <button className="btn" type="button" disabled={busy} onClick={upload}>
+            <button className="btn" type="button" disabled={busy||!readReady} onClick={upload}>
               Отправить готовый полис клиенту</button>
             {actionError?.scope==='policy'&&
               <div className="insurance-validation-alert" role="alert">{actionError.message}</div>}
