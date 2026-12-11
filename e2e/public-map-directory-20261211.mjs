@@ -211,3 +211,47 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
   console.log('PASS guest map and document keyboard continuity',width,height);
  }finally{release();await c.close();}
 }));}finally{await browser.close();}
+
+// Short landscape viewports on both sides of the 900px guest-shell breakpoint.
+// #432 QA24H-76-01: min-height must not move any part of the dialog offscreen.
+const shortBrowser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
+try{await Promise.all([[720,320],[740,360],[844,390],[900,360]].map(async([width,height])=>{
+ const c=await shortBrowser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',
+   reducedMotion:width===720?'reduce':'no-preference',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ try{
+  await c.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
+  await c.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   if(u.hostname==='tile.openstreetmap.org')return r.fulfill({body:svg,contentType:'image/svg+xml'});
+   if(u.origin!==base||r.request().method()!=='GET')return r.abort();
+   if(u.pathname==='/api/public/partner-map')return r.fulfill({json:{source:'verified_stationary_opt_in',points:[north,other]}});
+   return r.continue();
+  });
+  const p=await c.newPage();p.setDefaultTimeout(7000);
+  await p.goto(base+'/#/');
+  const opener=p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true});
+  await opener.press('Enter');
+  const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+  const close=dialog.getByRole('button',{name:'Закрыть карту',exact:true});
+  await dialog.waitFor();
+  await dialog.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished.catch(()=>{}))));
+  const crop=await dialog.evaluate(e=>{
+   const boundary=[e,e.querySelector('.tr-network-heading b'),e.querySelector('.tr-network-close'),e.querySelector('.tr-network-attribution')]
+     .map(el=>el.getBoundingClientRect());
+   return boundary.map(r=>[r.top,r.bottom,innerHeight]);
+  });
+  if(out)await p.screenshot({path:out+'/map-short-'+width+'x'+height+'.png'});
+  assert.ok(crop.every(([top,bottom,vh])=>top>=0&&bottom<=vh+1),width+'x'+height+' clipped map controls or attribution: '+JSON.stringify(crop));
+  assert.ok(await close.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.width>=44&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
+  const directory=dialog.getByRole('button',{name:'Показать партнёров (2)'});
+  await directory.press('Enter');
+  await dialog.getByRole('button',{name:north.name,exact:true}).press('Enter');
+  await dialog.getByRole('link',{name:'Войти для выбора сервиса'}).waitFor();
+  await close.press('Escape');
+  await dialog.getByRole('link',{name:'Войти для выбора сервиса'}).waitFor({state:'hidden'});
+  await close.press('Enter');
+  await dialog.waitFor({state:'hidden'});
+  await p.waitForFunction(el=>document.activeElement===el,await opener.elementHandle());
+  console.log('PASS short public map',width,height);
+ }finally{await c.close();}
+}));}finally{await shortBrowser.close();}
