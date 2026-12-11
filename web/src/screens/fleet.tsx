@@ -92,14 +92,16 @@ function ScopedFleet({scope}:{scope:string}) {
     edoLock.current=true;setEdoBusy(true);
     try{
       const current=readEdo(await get('/api/me'));
-      if(edoBase){
-        setEdo(old=>({
-          edoOperator:old.edoOperator===(edoBase.edoOperator??'')?current.edoOperator??'':old.edoOperator,
-          edoId:old.edoId===(edoBase.edoId??'')?current.edoId??'':old.edoId,
-        }));
-      }else setEdo(edoForm(current));
-      setEdoBase(current);setEdoUncertain(false);setEdoReview(true);
-      setEdoMessage('Проверено на сервере. Сравните текущие реквизиты с оставшимся черновиком.');
+      const currentForm=edoForm(current);
+      const next=edoBase?{
+        edoOperator:edo.edoOperator===(edoBase.edoOperator??'')?currentForm.edoOperator:edo.edoOperator,
+        edoId:edo.edoId===(edoBase.edoId??'')?currentForm.edoId:edo.edoId,
+      }:currentForm;
+      const needsComparison=next.edoOperator!==currentForm.edoOperator||next.edoId!==currentForm.edoId;
+      setEdo(next);setEdoBase(current);setEdoUncertain(false);setEdoReview(needsComparison);
+      setEdoMessage(needsComparison
+        ?'Проверено на сервере. Сравните текущие реквизиты с оставшимся черновиком.'
+        :'Проверено на сервере. В форме актуальные реквизиты.');
       f.reload();
     }catch{setEdoMessage('Не удалось сверить ЭДО. Повторите только чтение.');}
     finally{edoLock.current=false;setEdoBusy(false);}

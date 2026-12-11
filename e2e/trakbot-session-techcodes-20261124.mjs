@@ -229,6 +229,25 @@ try {
   await page.evaluate(()=>window.__setBotMe({id:'admin-B',roles:['admin'],performer:null}));
   await tech.waitFor();
   check((await tech.inputValue())==='', 'New staff member inherited technician query');
+  // Retry a failed read from within the live chat; it keeps the current list.
+  await page.evaluate(()=>{window.__setBotMe({id:'history-owner',roles:['client']});window.__setBotScreen('chat');});
+  await wait('GET',H,10);
+  await finish('GET',H,9,'resolve',{...response([human('3','TIMELINE-LATEST')]),nextBefore:'3'});
+  const olderPath=H+'?before=3';
+  await page.getByRole('button',{name:'Показать более ранние сообщения'}).press('Enter');
+  await wait('GET',olderPath,1);
+  await finish('GET',olderPath,0,'reject','offline');
+  await page.getByText('TIMELINE-LATEST').waitFor();
+  await page.getByRole('button',{name:'Повторить загрузку ранних сообщений'}).press('Enter');
+  await wait('GET',olderPath,2);
+  await finish('GET',olderPath,1,'resolve',{...response([human('1','TIMELINE-FIRST'),human('2','TIMELINE-SECOND')]),nextBefore:null});
+  const reached=page.getByRole('status').filter({hasText:'Показаны более ранние сообщения.'});
+  await reached.waitFor();
+  check(await reached.evaluate(el=>el===document.activeElement),'Earlier history lost keyboard focus');
+  const parts=await page.locator('.msgs .msg').allTextContents();
+  check(parts.join('|')==='TIMELINE-FIRST|TIMELINE-SECOND|TIMELINE-LATEST','Expected older messages before the retained latest page');
+  check(await page.getByRole('button',{name:'Показать более ранние сообщения'}).count()===0,'End of history still offered another page');
+  check(await count('POST',A)===2,'Earlier history view sent a message');
   check(errors.length===0,'React runtime exceptions: '+errors.join('; '));
   console.log('PASS: TrakBot chat history, AI consent, pending POST/DELETE, retry and technical codes are isolated');
 } finally { await browser.close(); }
