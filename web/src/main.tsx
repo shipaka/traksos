@@ -1,5 +1,6 @@
 import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
 import './styles.css';
+import './partnerQueue20261211.css';
 import './reducedMotion.css';
 try { if (localStorage.getItem('traksos.reduceMotion') === '1') document.documentElement.classList.add('traksos-reduced-motion'); }
 catch { /* Storage may be unavailable in private/locked-down browsers; keep the site usable. */ }

@@ -295,6 +295,10 @@ type SupportRow={id:string;number:number;topic:string;status:SupportStatus;order
   created_at:string;updated_at:string;sla_deadline_at?:string;first_pending:boolean;overdue:boolean;waiting?:boolean};
 type SupportPage={status:SupportStatus;page:number;pageSize:number;total:number;items:SupportRow[];serverNow:string};
 
+const supportSlaTime = new Intl.DateTimeFormat('ru-RU',{
+  timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',
+});
+
 function SupportPagedList({staff}:{staff:boolean}){
   const [status,setStatus]=useState<SupportStatus>('open');
   const [page,setPage]=useState(1);
@@ -302,22 +306,29 @@ function SupportPagedList({staff}:{staff:boolean}){
   const [number,setNumber]=useState('');
   const [overdue,setOverdue]=useState(false);
   const [pageFocus,setPageFocus]=useState(false);
+  const searchRef=useRef<HTMLInputElement>(null);
+  const cleanNumber=(value:string)=>value.replace(/^0+(?=\d)/,'');
+  const apply=(value:string)=>{setPageFocus(false);setNumber(value);setPage(1);};
   const select=(next:SupportStatus)=>{if(next===status)return;setPageFocus(false);setStatus(next);setPage(1);setOverdue(false);};
   const move=(next:number)=>{if(next===page)return;setPageFocus(true);setPage(next);};
-  return <div className="stack">
-    <div className="grid2">
-      <button type="button" className="seg" aria-pressed={status==='open'} onClick={()=>select('open')}>Открытые</button>
-      <button type="button" className="seg" aria-pressed={status==='closed'} onClick={()=>select('closed')}>Закрытые</button>
+  return <div className="stack support-ticket-queue">
+    <div className="grid2" role="group" aria-label="Статус обращений">
+      <button type="button" className="seg support-list-filter" aria-pressed={status==='open'} onClick={()=>select('open')}>Открытые</button>
+      <button type="button" className="seg support-list-filter" aria-pressed={status==='closed'} onClick={()=>select('closed')}>Закрытые</button>
     </div>
     {status==='open'&&<label className="row"><input type="checkbox" checked={overdue}
       onChange={e=>{setPageFocus(false);setOverdue(e.target.checked);setPage(1);}}/> Только просроченные</label>}
-    <form className="stack" onSubmit={e=>{e.preventDefault();setPageFocus(false);setNumber(draft.replace(/^0+(?=\d)/,''));setPage(1);}}>
+    <form className="stack" onSubmit={e=>{e.preventDefault();apply(cleanNumber(draft));}}>
       <label className="stack">Номер обращения, заявки или доставки
-        <input className="field" type="search" inputMode="numeric" value={draft}
-          onChange={e=>{const next=e.target.value.replace(/\D/g,'').slice(0,10);setDraft(next);if(!next){setPageFocus(false);setNumber('');setPage(1);}}}/>
+        <input ref={searchRef} className="field" type="search" inputMode="numeric" value={draft}
+          onChange={e=>{const next=e.target.value.replace(/\D/g,'').slice(0,10);setDraft(next);if(!next)apply('');}}/>
       </label>
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
-        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setPageFocus(false);setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
+        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{
+          searchRef.current?.focus();setDraft('');apply('');
+        }}>Сбросить</button>}</div>
+      {number&&<span className="note">Применён номер: {number}</span>}
+      {cleanNumber(draft)!==number&&<span className="note" role="status">Новый номер ещё не применён. Нажмите «Найти».</span>}
     </form>
     <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue])}
       staff={staff} status={status} page={page} number={number} overdue={overdue} move={move} focusOnLoad={pageFocus} onFocused={()=>setPageFocus(false)}/>
@@ -328,6 +339,12 @@ function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,o
   const [revision,setRevision]=useState(0);
   const [result,setResult]=useState<{revision:number;data:SupportPage|null;error:boolean}|null>(null);
   const statusRef=useRef<HTMLParagraphElement>(null);
+  const retryRef=useRef<HTMLButtonElement>(null);
+  const retryOrigin=useRef<HTMLButtonElement|null>(null);
+  const retry=(origin:HTMLButtonElement)=>{
+    if(retryOrigin.current)return;
+    retryOrigin.current=origin;setRevision(r=>r+1);
+  };
   const path=(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q:number,overdue:overdue?'1':'0'});
   useEffect(()=>{
     let live=true;
@@ -350,31 +367,43 @@ function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,o
   },[status]);
   const refreshing=result?.revision!==revision;
   useEffect(()=>{
-    if(focusOnLoad && !refreshing && statusRef.current){statusRef.current.focus();onFocused();}
-  },[focusOnLoad,refreshing,onFocused]);
+    if(!result||refreshing)return;
+    const origin=retryOrigin.current;
+    if(origin){
+      retryOrigin.current=null;
+      if(document.activeElement===origin||document.activeElement===document.body){
+        (result.error?retryRef.current:statusRef.current)?.focus();
+      }
+    }
+    if(focusOnLoad&&statusRef.current){statusRef.current.focus();onFocused();}
+  },[focusOnLoad,refreshing,onFocused,result]);
   if(!result)return <Loading/>;
   if(!result.data)return <div className="stack">
     <p ref={statusRef} tabIndex={-1} role="alert">Не удалось загрузить обращения</p>
-    <button type="button" className="btn ghost small" onClick={()=>setRevision(r=>r+1)}>Повторить загрузку {staff?'очереди':'обращений'}</button>
+    <button ref={retryRef} type="button" className="btn ghost small" onClick={e=>retry(e.currentTarget)}>Повторить загрузку {staff?'очереди':'обращений'}</button>
     {page>1&&<button type="button" className="btn ghost small" onClick={()=>move(page-1)}>Предыдущая страница</button>}
   </div>;
   const {total,items,pageSize,serverNow}=result.data;
   const pages=Math.max(1,Math.ceil(total/pageSize));
+  const outOfRange=page>pages;
   const now=Date.parse(serverNow);
   return <>
-    <p ref={statusRef} tabIndex={-1} className="note" role="status">Найдено: {total} · страница {page} из {pages}</p>
+    <p ref={statusRef} tabIndex={-1} className="note" role="status">{outOfRange
+      ? <>Страница {page} больше недоступна. Найдено: {total}.</>
+      : <>Найдено: {total} · страница {page} из {pages}</>}</p>
     {refreshing&&<span className="note" role="status">Обновляем список…</span>}
-    {!refreshing&&result.error&&<div className="stack" role="alert"><span>Не удалось обновить список. Показаны последние полученные обращения.</span><button type="button" className="btn ghost small" onClick={()=>setRevision(r=>r+1)}>Повторить обновление</button></div>}
-    {items.length?<div className="rows">{items.map(t=>{
+    {!refreshing&&result.error&&<div className="stack" role="alert"><span>Не удалось обновить список. Показаны последние полученные обращения.</span><button ref={retryRef} type="button" className="btn ghost small" onClick={e=>retry(e.currentTarget)}>Повторить обновление</button></div>}
+    {!outOfRange&&items.length?<div className="rows">{items.map(t=>{
       const created=Date.parse(t.created_at);
       const minutes=Number.isFinite(created)?Math.max(0,Math.floor((now-created)/60000)):null;
       const wait=t.first_pending&&t.status==='open'&&minutes!==null;
+      const deadline=Date.parse(t.sla_deadline_at??'');
       return <a key={t.id} href={'#/support/'+encodeURIComponent(t.id)} className="list-item">
         <div className="stack" style={{gap:2}}>
           <b>№{t.number} · {t.topic}{t.order_number? ` · заявка №${t.order_number}`:''}{t.delivery_number!=null?` · доставка №${t.delivery_number}`:''}</b>
           <span className="note">{staff&&(t.name??fmtPhone(t.phone??''))}{staff?' · ':''}{fmtTime(t.updated_at)} · {t.last?.slice(0,60)}</span>
           {wait&&<span className="note">Первый ответ: ожидание {Math.floor(minutes/60)} ч {minutes%60} мин</span>}
-          {wait&&t.sla_deadline_at&&<span className="note">Срок ответа: {fmtTime(t.sla_deadline_at)}</span>}
+          {wait&&Number.isFinite(deadline)&&<span className="note">Срок ответа: <time dateTime={t.sla_deadline_at}>{supportSlaTime.format(deadline)} МСК</time></span>}
         </div>
         <div className="stack" style={{gap:2}}>
           {t.overdue?<span className="pill warn">Просрочено</span>:t.status==='open'&&(t.first_pending||t.waiting)?
@@ -382,10 +411,13 @@ function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,o
           {staff&&t.assignee_name&&<span className="note">{t.assignee_name}</span>}
         </div>
       </a>;
-    })}</div>:<div className="empty">{page>pages?'Страница больше недоступна. Вернитесь к началу списка.':'Обращений по выбранным условиям нет'}</div>}
-    <div className="row">
-      <button type="button" className="btn ghost small" disabled={page===1} onClick={()=>move(Math.min(pages,page-1))}>Предыдущая страница</button>
-      <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>move(page+1)}>Следующая страница</button>
+    })}</div>:!outOfRange&&<div className="empty">Обращений по выбранным условиям нет</div>}
+    <div className="row">{outOfRange
+      ? <button type="button" className="btn ghost small" onClick={()=>move(1)}>К первой доступной странице</button>
+      : <>
+        <button type="button" className="btn ghost small" disabled={page===1} onClick={()=>move(page-1)}>Предыдущая страница</button>
+        <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>move(page+1)}>Следующая страница</button>
+      </>}
     </div>
   </>;
 }
