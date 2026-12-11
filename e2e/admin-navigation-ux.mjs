@@ -247,6 +247,66 @@ try {
         await modal.getByRole('button',{name:'Закрыть окно'}).click();
         await checkLayout('case links and drilldowns');
       }
+      if(id==='registry'){
+        // QA24H-39-01..04: synthetic registry rows, metadata writes intercepted.
+        const meResponse=await fetch(BASE+'/api/me',{headers:{authorization:'Bearer '+token}});
+        if(!meResponse.ok)throw Error('Missing local admin fixture');
+        const me=await meResponse.json();
+        if(!me.id)throw Error('Missing admin fixture id');
+        const row={id:me.id,name:'Учебный участник',phone:'+79990000001',roles:['admin'],status:'active',tags:[],note:'Исходная заметка',vehicles_count:0,orders_client_count:0,orders_performer_count:0};
+        let failPage2=true, writes=0, failWrite=false;
+        const endpoint='**/api/admin/registry?*',metadata='**/api/admin/registry/'+row.id+'/metadata';
+        await page.route(endpoint,route=>{
+          const p=new URL(route.request().url()).searchParams;
+          if(p.get('page')==='2'&&failPage2){failPage2=false;return route.fulfill({status:503,json:{error:'Учебный сбой'}});}
+          return route.fulfill({json:{page:Number(p.get('page')),pageSize:30,total:31,items:[row]}});
+        });
+        await page.route(metadata,async route=>{
+          writes++;
+          if(failWrite)return route.fulfill({status:503,json:{error:'Учебный сбой записи'}});
+          row.note=route.request().postDataJSON().note;
+          return route.fulfill({json:{ok:true}});
+        });
+        const registry=page.locator('.tr-registry');
+        const searchField=registry.getByRole('searchbox',{name:'Поиск',exact:true});
+        await searchField.fill('Учебный участник');
+        await registry.getByRole('button',{name:'Найти участников'}).click();
+        await registry.getByText('Найдено участников: 31').waitFor();
+        await registry.getByRole('button',{name:'Следующая →'}).press('Enter');
+        const retry=registry.getByRole('button',{name:'Повторить загрузку реестра'});
+        await retry.waitFor();
+        if(!await registry.getByRole('button',{name:'← Предыдущая'}).isEnabled())throw Error('Page 2 error lost previous page');
+        await retry.press('Enter');
+        await registry.getByText('Страница 2 из 2').waitFor();
+        await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Найдено участников: 31');
+        const edit=registry.getByRole('button',{name:/Регион, теги и заметки:/});
+        const note=registry.getByRole('textbox',{name:'Внутренняя заметка'});
+        const card=registry.getByRole('link',{name:'Полная карточка и история'});
+        await edit.click();await note.fill('Несохранённая заметка');
+        page.once('dialog',d=>d.dismiss());
+        await card.click();
+        if(await note.inputValue()!=='Несохранённая заметка'||writes!==0)throw Error('Rejected navigation lost draft');
+        page.once('dialog',d=>d.accept());
+        await card.click();
+        await page.waitForURL('**/#/admin/user/'+row.id);
+        await page.goBack();
+        await page.waitForURL('**/#/admin/section/registry');
+        await registry.getByText('Страница 2 из 2').waitFor();
+        if(await searchField.inputValue()!=='Учебный участник')throw Error('Return lost applied search');
+        await page.waitForFunction(id=>document.activeElement?.id==='registry-card-'+id,row.id);
+        await edit.click();await note.fill('Сохранено A');
+        await registry.getByRole('button',{name:'Сохранить карточку'}).click();
+        await registry.getByText('Внутренние данные сохранены.',{exact:true}).waitFor();
+        await edit.click();await note.fill('Черновик B');
+        failWrite=true;
+        await registry.getByRole('button',{name:'Сохранить карточку'}).click();
+        await registry.getByRole('alert').waitFor();
+        if(await registry.getByText('Внутренние данные сохранены.',{exact:true}).count()||await note.inputValue()!=='Черновик B'||writes!==2)
+          throw Error('New failed write incorrectly retained previous receipt or lost draft');
+        page.once('dialog',d=>d.accept());
+        await registry.getByRole('button',{name:'Отмена',exact:true}).click();
+        await page.unroute(endpoint);await page.unroute(metadata);
+      }
       if(id==='access') {
         await page.getByRole('heading',{name:'Зарегистрировать человека вручную'}).waitFor();
         await page.getByRole('button',{name:'Создать учётную запись'}).waitFor();

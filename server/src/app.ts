@@ -49,7 +49,7 @@ import { AuctionService } from './services/auction.ts';
 import { DocumentsService } from './services/documents.ts';
 import { AdminService } from './services/admin.ts';
 import { AdminCaseCenter } from './services/adminCaseCenter.ts';
-import { AdminRegistry } from './services/adminRegistry.ts';
+import { AdminRegistry, normalizeRegistryTags } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
 import { DeveloperReportDelivery } from './services/developerReportDelivery.ts';
 import { SupportService, TOPICS } from './services/support.ts';
@@ -1940,7 +1940,7 @@ export function createApp(d: Deps) {
   r.post('/api/admin/registry/:id/metadata', ['admin'], (c: AuthedCtx) =>
     adminRegistry.saveMetadata(c.user,c.params.id,parse(z.object({
       region:z.string().max(80).nullable().optional(),city:z.string().max(120).nullable().optional(),
-      tags:z.array(z.string().max(40)).max(12).optional(),
+      tags:z.array(z.string().max(40)).max(120).transform(normalizeRegistryTags).refine(tags=>tags.length<=12,'Не более 12 уникальных тегов').optional(),
       note:z.string().max(2000).optional(),
     }).strict(),c.body)));
 
