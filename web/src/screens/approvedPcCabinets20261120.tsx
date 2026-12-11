@@ -105,13 +105,13 @@ function Bot({message='Помогу разобраться с заявкой и 
     <TrakBotMascot reaction="hello" size="large" ambient />
   </a>;
 }
-function Photo({v,href}:{v:any;href?:string}){
-  const image=<VehicleModelPhoto brand={v?.brand} model={v?.model} year={v?.year}/>;
+function Photo({v,href,compactFallback=false}:{v:any;href?:string;compactFallback?:boolean}){
+  const image=<VehicleModelPhoto brand={v?.brand} model={v?.model} year={v?.year} compactFallback={compactFallback}/>;
   return href?<a href={href} className="approved-pc-photo" aria-label={'Открыть карточку '+vehicleLabel(v)}>{image}</a>
     :<div className="approved-pc-photo">{image}</div>;
 }
 function RowItem({label,info,active,href,onClick,badge,v,controls}:{label:string;info?:string;active?:boolean;href?:string;onClick?:()=>void;badge?:string;v?:any;controls?:string}) {
-  const body=<>{v&&<Photo v={v}/>}<span className="approved-pc-row-copy"><strong>{label}</strong><small>{info||'Открыть подробности'}</small></span>{badge&&<em>{badge}</em>}</>;
+  const body=<>{v&&<Photo v={v} compactFallback/>}<span className="approved-pc-row-copy"><strong>{label}</strong><small>{info||'Открыть подробности'}</small></span>{badge&&<em>{badge}</em>}</>;
   return href?<a className={'approved-pc-row'+(active?' current':'')} href={href}>{body}</a>
     :<button type="button" className={'approved-pc-row'+(active?' current':'')} aria-pressed={controls?!!active:undefined} aria-controls={controls} onClick={onClick}>{body}</button>;
 }
