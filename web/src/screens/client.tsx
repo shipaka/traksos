@@ -1238,6 +1238,21 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     target?.scrollIntoView({block:'nearest',behavior:'instant'});
     if(target)keepQueueControlVisible(target);
   },[as,ctab,list.loading,list.error,list.data]);
+  const activeBookingsRetry=useRef<HTMLButtonElement|null>(null);
+  const activeBookingsRetryButton=useRef<HTMLButtonElement>(null);
+  const activeBookingsHeading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    const anchor=activeBookingsRetry.current;
+    if(!anchor)return;
+    if(as!=='client'||ctab!=='now'){activeBookingsRetry.current=null;return;}
+    if(bookings.loading)return;
+    activeBookingsRetry.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==anchor)return;
+    const target=bookings.error?activeBookingsRetryButton.current:bookings.data?activeBookingsHeading.current:null;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[as,ctab,bookings.loading,bookings.error,bookings.data]);
   const archiveMain=useRef<HTMLElement|null>(null);
   const archiveRestored=useRef(false);
   const archiveEntry=useRef<string|null>(null);
@@ -1380,11 +1395,14 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
         </div>
       )}
       {showingNow && <section className="stack" aria-label="Активные записи на СТО">
-        <h2>Записи на СТО{bookings.error||!bookings.data?'':` · ${activeBookings.length}`}</h2>
+        <h2 ref={activeBookingsHeading} tabIndex={-1} style={{scrollMarginBlock:'84px 76px'}}>Записи на СТО{bookings.error||!bookings.data?'':` · ${activeBookings.length}`}</h2>
         {bookings.error ? <div className="card stack" role="alert">
           <span className="note">Не удалось загрузить записи на СТО: {bookings.error}</span>
-          <button type="button" className="btn ghost small"
-            onClick={()=>{void bookings.reload();}}>Повторить загрузку записей</button>
+          <button ref={activeBookingsRetryButton} type="button" className="btn ghost small" style={{scrollMarginBlock:'84px 76px'}}
+            onClick={e=>{
+              activeBookingsRetry.current=document.activeElement===e.currentTarget?e.currentTarget:null;
+              void bookings.reload();
+            }}>Повторить загрузку записей</button>
         </div>
           : !bookings.data ? <Loading />
             : activeBookings.length > 0 ? <BookingList rows={activeBookings} />
