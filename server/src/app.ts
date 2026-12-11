@@ -737,13 +737,21 @@ export function createApp(d: Deps) {
       note:z.string().max(1200)}),c.body);
     return ops.review(c.user,c.params.id,b.state,b.note);
   });
-  r.get('/api/admin/announcements', ['admin'], () => ops.announcements(undefined,true));
+  r.get('/api/admin/announcements', ['admin'], () => ops.adminAnnouncements());
+  r.get('/api/admin/announcements/:id', ['admin'], (c: AuthedCtx) => ops.adminAnnouncement(parse(z.string().uuid(),c.params.id)));
+  r.put('/api/admin/announcements/:id/draft', ['admin'], (c: AuthedCtx) =>
+    ops.editAnnouncementDraft(c.user,parse(z.string().uuid(),c.params.id),parse(z.object({
+      audience:z.enum(['master','tow','service','all_workers']),
+      service:z.enum(['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu']).nullish(),
+      title:z.string().trim().min(3).max(140),body:z.string().trim().min(3).max(3000),
+      startsAt:z.string().datetime(),endsAt:z.string().datetime(),
+    }),c.body)));
   r.post('/api/admin/announcements', ['admin'], (c: AuthedCtx) =>
     ops.publish(c.user,parse(z.object({
       audience:z.enum(['master','tow','service','all_workers']),
       service:z.enum(['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu']).nullish(),
       title:z.string().trim().min(3).max(140),body:z.string().trim().min(3).max(3000),
-      startsAt:z.string().datetime(),endsAt:z.string().datetime(),published:z.boolean(),
+      startsAt:z.string().datetime(),endsAt:z.string().datetime(),published:z.boolean(),requestId:z.string().uuid().optional(),
     }),c.body)));
   r.get('/api/worker/announcements', performerRoles, (c: AuthedCtx) => {
     const audience = c.query.get('audience');
@@ -775,7 +783,7 @@ export function createApp(d: Deps) {
       service:z.enum(['electric','diag','air','autonomy','tyre','hydraulics','tow']).nullish(),
       // Promotions only reduce the approved 5% worker commission;
       // 100% here could silently replace the ordinary fee on new orders.
-      commissionPct:z.number().min(0).max(5),
+      commissionPct:z.number().min(0).max(5).refine(v=>Math.abs(v*100-Math.round(v*100))<1e-8),
       startsAt:z.string().datetime(),endsAt:z.string().datetime(),
       enabled:z.boolean(),reason:z.string().trim().min(3).max(500),
     }),c.body)));

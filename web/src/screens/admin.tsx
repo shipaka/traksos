@@ -22,6 +22,7 @@ import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
 import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
+import { validAgentMonth } from './adminNoticeAgentQa20261210.ts';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
 
 type AdminSection = 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry';
@@ -376,8 +377,18 @@ function AllOrders() {
 function Payments() {
   const settings = useLoad(() => get('/api/admin/settings'), []);
   const { busy, run } = useAction();
-  const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 7));
-  const [report, setReport] = useState<any[] | null>(null);
+  const [period, setPeriod] = useState(() => new Date(Date.now()+3*3600000).toISOString().slice(0, 7));
+  const [report, setReport] = useState<{period:string;rows:any[]}|null>(null);
+  const [reportError,setReportError]=useState(false);
+  const validPeriod=validAgentMonth(period);
+  const loadReport=async()=>{
+    if(!validPeriod||busy)return;
+    const requested=period;
+    setReportError(false);
+    const r=await run(()=>get('/api/admin/agent-report?period='+encodeURIComponent(requested)),null);
+    if(Array.isArray(r))setReport({period:requested,rows:r});
+    else setReportError(true);
+  };
   if (!settings.data) return <Loading error={settings.error} />;
   const fees = settings.data.fees;
 
@@ -405,16 +416,22 @@ function Payments() {
       <div className="card">
         <b>Отчёт агента</b>
         <div className="compose">
-          <input className="field" value={period} onChange={(e) => setPeriod(e.target.value)} placeholder="ГГГГ-ММ" />
-          <button className="btn small" disabled={busy} onClick={async () => { const r = await run(() => get(`/api/admin/agent-report?period=${period}`)); if (r) setReport(r); }}>Собрать</button>
+          <input className="field" aria-label="Месяц отчёта, ГГГГ-ММ" aria-invalid={!validPeriod} value={period} disabled={busy} onChange={(e) => {setPeriod(e.target.value);setReportError(false);}} placeholder="ГГГГ-ММ" />
+          <button className="btn small" disabled={busy||!validPeriod} onClick={()=>void loadReport()}>Собрать</button>
         </div>
-        {report && (report.length === 0 ? <span className="note">За этот месяц завершённых заявок нет</span> : report.map((r) => (
+        {!validPeriod&&<p role="alert">Укажите существующий месяц в формате ГГГГ-ММ.</p>}
+        {reportError&&<p role="alert">Не удалось собрать отчёт за {period}. Можно повторить чтение.</p>}
+        {report&&<p className="note">Отчёт за {report.period}, календарь МСК. {report.period!==period||reportError?'Предыдущий подтверждённый ответ, не результат текущего запроса.':''}</p>}
+        {report && (report.rows.length === 0 ? <span className="note">За указанный в отчёте месяц завершённых заявок нет</span> : report.rows.map((r) => (
           <div key={r.performer_id} className="stack" style={{ gap: 4 }}>
             <b>{r.name ?? 'Исполнитель'} · ИНН {r.inn ?? '—'}</b>
             <div className="sum"><span>Заявок (наличными)</span><span>{r.orders} ({r.cash_orders})</span></div>
             <div className="sum"><span>Сумма услуг исполнителя</span><span>{rub(r.principal_amount)}</span></div>
             <div className="sum"><span>Вознаграждение агента</span><span>{rub(r.online_commission + r.cash_commission)}</span></div>
-            <div className="sum"><span>Перечислено исполнителю</span><span>{rub(r.to_performer)}</span></div>
+            <div className="sum"><span>Назначено к выплате (всего по учёту)</span><span>{typeof r.allocated_to_performer==='number'?rub(r.allocated_to_performer):'—'}</span></div>
+            <div className="sum"><span>Ожидает выплаты / обрабатывается</span><span>{typeof r.pending_to_performer==='number'?rub(r.pending_to_performer):'—'}</span></div>
+            <div className="sum"><span>Отмечено выплаченным в учёте</span><span>{typeof r.allocated_to_performer==='number'&&typeof r.to_performer==='number'?rub(r.to_performer):'—'}</span></div>
+            <p className="note">Статус учёта не подтверждает реальный банковский перевод.</p>
           </div>
         )))}
       </div>
