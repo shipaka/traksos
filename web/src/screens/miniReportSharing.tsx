@@ -41,7 +41,7 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
  useEffect(()=>{void load();return()=>{seq.current++;};},[]);
  return <section aria-labelledby="mini-shared-history"><h2 id="mini-shared-history" ref={heading} tabIndex={-1}>Диагностики от мастеров</h2><button disabled={busy||deleteLock.current} onClick={()=>{setDeleteNotice('');void load();}}>Обновить с первой страницы</button><p className="note">Обновление возвращает к первой странице полученных сводок.</p>{deleteNotice&&<p role="status">{deleteNotice}</p>}
   {!busy&&!rows.length&&!msg&&<p>Переданных отчётов пока нет.</p>}
-  {rows.map(r=><details key={r.id} className="card"><summary>{new Date(r.summary.observedAt).toLocaleString('ru-RU')} · {r.summary.blockLabel||'Неизвестный блок'}</summary>
+  {rows.map(r=><details key={r.id} className="card" style={{overflowWrap:"anywhere"}}><summary>{new Date(r.summary.observedAt).toLocaleString('ru-RU')} · {r.summary.blockLabel||'Неизвестный блок'}</summary>
     <p>{r.summary.maker} {r.summary.model} · {r.summary.part||'Артикул неизвестен'} · {r.summary.format}</p>
     <p>Результат офлайн-разбора: {r.summary.outcome} · передан {new Date(r.shared_at).toLocaleString('ru-RU')}</p>
     <a href={'#/order/'+encodeURIComponent(r.order_id)}>Заявка</a>
