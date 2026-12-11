@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
 import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
+import {wholeExtraDraft,validWholeExtra,tariffHint,extraErrorTab} from './performerPriceDraft20261211.ts';
 import { FEE_PURPOSE } from '../dict.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
@@ -588,7 +589,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
   if (!p) return <PerformerOnboarding />;
   const set = (patch: Partial<typeof f>) => setF({ ...f, ...patch });
   const isTow = p.kind === 'tow';
-  const corridor = pricing.data?.tiers;
+  const corridor = tariffHint(pricing.data,f.tier);
   const extraNumbers: [string, number, number, string][] = [
     ['weekendPct', 0, 100, 'Выходные'],
     ['nightPct', 0, 100, 'Ночь'],
@@ -599,9 +600,10 @@ function FilterSectionForUser({scope}:{scope:string}) {
   const massValue=typeof x.maxMass==='string'&&/^\d+(?:[.,]\d+)?$/.test(x.maxMass.trim())?Number(x.maxMass.trim().replace(',','.')):typeof x.maxMass==='number'?x.maxMass:NaN;
   const invalidExtra = extraNumbers.find(([key, min, max]) => {
     if(x[key]==null||x[key]==='')return false;
-    const value=key==='maxMass'?massValue:Number(x[key]);
-    return !Number.isFinite(value)||value<min||value>max;
+    if(key!=='maxMass')return !validWholeExtra(x[key],min,max);
+    return !Number.isFinite(massValue)||massValue<min||massValue>max;
   });
+  const invalidTab=invalidExtra?extraErrorTab(invalidExtra[0]):null;
   const selectedBrands = BRANDS.filter(b => b !== 'Прочие' && Object.prototype.hasOwnProperty.call(f.brands,b));
   const tuned = selectedBrands.length;
   const body = () => isTow
@@ -661,7 +663,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
     : [['services', 'Услуги'], ['brands', `Марки${tuned ? ` · ${tuned}` : ''}`], ['stock', 'С собой'], ['prices', 'Цены']];
   const cur = tab;
   const num = (k: string, ph: string, label: string) => (
-    <Field label={label}><input className="field" inputMode="numeric" placeholder={ph} value={x[k] ?? ''} onChange={(e) => setX({ ...x, [k]: e.target.value === '' ? '' : Number(e.target.value.replace(/\D/g, '')) })} /></Field>
+    <Field label={label}><input className="field" inputMode="numeric" placeholder={ph} value={x[k] ?? ''} aria-invalid={x[k]!=null&&x[k]!==''&&!validWholeExtra(x[k],0,k==='waitRate'?1_000_000:100)} onChange={(e) => setX({ ...x, [k]: wholeExtraDraft(e.target.value) })} /></Field>
   );
   const STOCK_GROUPS = [
     { title: 'Электрика и диагностика', items: ['Предохранители', 'Лампы 24V', 'Клеммы АКБ', 'Пусковое устройство', 'Сканер под марку'] },
@@ -677,7 +679,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
       {isTow&&towNotice&&<p role="status">{towNotice}</p>}
       {isTow&&<button type="button" className="btn ghost small" disabled={towChecking||busy} onClick={()=>void checkTow()}>Проверить настройки на сервере</button>}
       <fieldset disabled={busy||(isTow&&(towChecking||towUncertain))} style={{display:'contents'}}>
-      <div className="scroll-x">{tabs.map(([id, n]) => <button key={id} className="chip" aria-pressed={cur === id} onClick={() => setTab(id)}>{n}</button>)}</div>
+      <div className="scroll-x">{tabs.map(([id, n]) => <button key={id} className="chip" aria-pressed={cur === id} onClick={() => setTab(id)}>{n}{id===invalidTab?' · исправить':''}</button>)}</div>
 
       {cur === 'stock' && (
         <div className="card">
@@ -798,12 +800,12 @@ function FilterSectionForUser({scope}:{scope:string}) {
         <div className="card">
           {!isTow && (
             <div className="grid2">
-              <Field label="Выезд по городу"><RubInput value={f.callOutPrice} onChange={(v) => set({ callOutPrice: v })} placeholder={corridor ? rub(corridor[f.tier].callOut) : ''} /></Field>
-              <Field label="Час работы"><RubInput value={f.hourPrice} onChange={(v) => set({ hourPrice: v })} placeholder={corridor ? rub(corridor[f.tier].hour) : ''} /></Field>
+              <Field label="Выезд по городу"><RubInput value={f.callOutPrice} onChange={(v) => set({ callOutPrice: v })} placeholder={corridor ? rub(corridor.callOut) : ''} /></Field>
+              <Field label="Час работы"><RubInput value={f.hourPrice} onChange={(v) => set({ hourPrice: v })} placeholder={corridor ? rub(corridor.hour) : ''} /></Field>
             </div>
           )}
           {!isTow && <span className="note">Пусто — тариф выбранного уровня по умолчанию. Актуальные суммы загружаются из настроек площадки.</span>}
-          {pricing.error && <div className="stack"><span className="note" role="status">Тарифные подсказки временно недоступны. Введённые вами суммы можно сохранить после проверки ограничений на сервере.</span>
+          {(pricing.error||(!isTow&&pricing.data!=null&&!corridor)) && <div className="stack"><span className="note" role="status">Тарифные подсказки временно недоступны. Введённые вами суммы можно сохранить после проверки ограничений на сервере.</span>
             <button type="button" className="btn ghost small" onClick={()=>void pricing.reload()}>Повторить загрузку цен</button></div>}
           <Field label="За КАД, ₽ за км" hint="Считается расстояние × 1,5 — дорога туда и половина обратно.">
             <RubInput value={f.kmRate} onChange={(v) => set({ kmRate: v })} placeholder={isTow ? '110 ₽' : '50 ₽'} />
@@ -829,10 +831,11 @@ function FilterSectionForUser({scope}:{scope:string}) {
         </div>
       )}
 
-      {invalidExtra && <p className="err" role="alert">{invalidExtra[3]}: допустимый диапазон от {invalidExtra[1]} до {invalidExtra[2]}. Исправьте значение перед сохранением.</p>}
+      {invalidExtra && <div className="stack"><p className="err" role="alert">{invalidExtra[3]}: {invalidExtra[0]==='maxMass'?'число':'целое число без знака и разделителя'} от {invalidExtra[1]} до {invalidExtra[2]}. Исправьте значение перед сохранением.</p>{invalidTab&&cur!==invalidTab&&<button type="button" className="btn ghost small" onClick={()=>setTab(invalidTab)}>{invalidTab==='prices'?'Исправить в ценах':'Исправить массу'}</button>}</div>}
       {isTow&&!x.prepAck&&<div className="card stack"><span className="note">Для сохранения подтвердите время на сборы.</span><button type="button" className="btn ghost small" onClick={()=>setTab('prep')}>Перейти к сборам</button></div>}
       {!isTow&&!f.specialties.length&&<div className="card stack"><span className="note">Выберите хотя бы одну специализацию.</span><button type="button" className="btn ghost small" onClick={()=>setTab('services')}>Перейти к услугам</button></div>}
       <button className="btn" disabled={busy || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
+        if(invalidExtra)return;
         if(isTow){await saveTow();return;}
         const extras = extrasBody();
         Object.keys(extras).forEach((k) => extras[k] === undefined && delete extras[k]);
