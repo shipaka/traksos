@@ -765,7 +765,7 @@ function AuctionCallScreen({ call, onClose }: { call: any; onClose: () => void }
         {call.description && <div className="note" style={{ fontSize: 14 }}>{call.description}</div>}
       </div>
       <div className="stack" style={{ gap: 12 }}>
-        <OfferForm orderId={call.orderId} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} />
+        <OfferForm orderId={call.orderId} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} onConflict={() => { stopRing(); setSilent(true); }} />
         <button className="btn ghost" onClick={() => { stopRing(); onClose(); }}>Позже — заявка останется в «Заявки рядом»</button>
       </div>
     </div>
