@@ -42,7 +42,7 @@ for(const role of ['inspection','insurer']){
     if(hold){const current=hold;hold=null;await new Promise(r=>current.resume=r);}
     if(change==='failed')return r.fulfill({status:503,json:{message:'Учебный временный отказ'}});
     const rows=change==='removed'?[]:[{id,kind:inspection?'inspection':'insurance',number:8201,status:'completed',
-      insurance_stage:'issued',brand:'Scania',model:'R450',plate:'А111АА78',created_at:'2026-12-10T12:00:00Z'}];
+      insurance_stage:'issued',brand:'Scania',model:inspection?'R450':'R450'+('ДлиннаяМодель'.repeat(10)),plate:'А111АА78',created_at:'2026-12-10T12:00:00Z'}];
     return r.fulfill({json:{page:Number(u.searchParams.get('page')),pageSize:30,active:0,history:rows.length,
      action:0,working:0,completed:rows.length,stages:{completed:rows.length},items:u.searchParams.get('view')==='active'?[]:rows}});
   });
@@ -96,6 +96,18 @@ for(const role of ['inspection','insurer']){
    for(let i=0;i<20&&!(await focused(links));i++)await p.keyboard.press('Tab');
    assert.ok(await focused(links),'first result reachable via keyboard');
    assert.ok(await visibleTarget(),'focused result hidden by fixed chrome');
+   if(!inspection){
+     const layout=await links.evaluate(a=>{
+       const label=a.querySelector('.insurance-chat-row-fields'), box=label.getBoundingClientRect();
+       const ranges=[...label.children].map(node=>{
+         const range=document.createRange();range.selectNodeContents(node);
+         return [...range.getClientRects()].map(r=>({left:r.left,right:r.right,top:r.top,bottom:r.bottom}));
+       });
+       return ranges.length===3&&ranges.every(group=>group.length&&group.every(r=>r.left>=box.left-1&&r.right<=box.right+1))
+         &&ranges.slice(1).every((group,index)=>group[0].top>ranges[index].at(-1).bottom);
+     });
+     assert.ok(layout,'vehicle, case timestamp and stage are separated even with a long model');
+   }
    await frame('keyboard');
    let resume=await reconnect();
    assert.ok(await focused(links),'focused link unmounted during background read');

@@ -374,3 +374,11 @@
     overflow-wrap:anywhere;
   }
 }
+
+
+/* Case identity, time and stage must also stay separate in the PC shell. */
+.and20-insurer-chats .insurance-chat-row-fields{
+  display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere
+}
+.and20-insurer-chats .insurance-chat-row-fields>small{line-height:1.35}
+.and20-insurer-chats .and19-row-link>span:last-child{flex-shrink:0;max-width:36%;overflow-wrap:anywhere}
