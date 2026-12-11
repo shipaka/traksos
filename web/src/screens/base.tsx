@@ -113,12 +113,12 @@ function useBaseLoad<T = any>(
   };
 }
 
-function StationLoading({ error, reload }: { error: string | null; reload: () => void }) {
+function StationLoading({error,reload,retryButton}: {error:string|null;reload:()=>void;retryButton?:React.Ref<HTMLButtonElement>}) {
   if (!error) return <Loading />;
   return <div className="card stack" role="alert">
     <b>Не удалось получить актуальные данные</b>
     <span className="note">{error}</span>
-    <button className="btn ghost small" type="button" onClick={reload}>
+    <button ref={retryButton} className="btn ghost small" type="button" onClick={reload}>
       Повторить загрузку
     </button>
   </div>;
@@ -225,6 +225,17 @@ export function BaseHome({ initialTab='req' }: { initialTab?: StationTab } = {})
 function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;returnId:string|null;scope:string }) {
   const { me } = useMe();
   const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
+  const queueHeading=useRef<HTMLHeadingElement>(null),queueRetry=useRef<HTMLButtonElement>(null);
+  const retryFrom=useRef<HTMLButtonElement|null>(null);
+  useLayoutEffect(()=>{
+    const from=retryFrom.current;
+    if(!from||cab.loading)return;
+    retryFrom.current=null;
+    // Don't steal focus if the user already moved to navigation while waiting.
+    if(document.activeElement!==document.body&&document.activeElement!==from)return;
+    (cab.data?queueHeading.current:queueRetry.current)?.focus();
+  },[cab.loading,cab.data,cab.error]);
+
   const [backToHistory]=useState(()=>readHistoryReturn(scope));
   const [tab, setTab] = useState<StationTab>(backToHistory?'done':initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
@@ -244,13 +255,15 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
   useLayoutEffect(()=>{if(missingHistoryEntry&&tab==='done')missingNotice.current?.focus();},[missingHistoryEntry,tab]);
   useEffect(()=>{if(!returnId||restored.current||tab!=='expected'||!cab.data)return;const frame=requestAnimationFrame(()=>{const el=document.getElementById('sto-expected-'+returnId);if(el){restored.current=true;el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}});return ()=>cancelAnimationFrame(frame);},[returnId,tab,cab.data]);
   const { busy, run } = useAction();
-  if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} reload={cab.reload} /></main>;
+  if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} retryButton={queueRetry} reload={()=>{
+    retryFrom.current=queueRetry.current;void cab.reload();
+  }} /></main>;
   const { center, groups } = cab.data;
   // Новая рембаза: на главной — что будет дальше, сама карточка — во вкладке «Карточка»
   if (!center) return (
     <main className="base-workspace service-onboarding">{<WorkerNotices audience="service" />}
       <div className="base-onboarding-hero">
-        <h1>Подключите рембазу</h1>
+        <h1 ref={queueHeading} tabIndex={-1}>Подключите рембазу</h1>
         <div className="sub">Три шага — и клиенты TrakSOS начнут записываться к вам, а мастера советовать вас после диагностики</div>
       </div>
       <div className="card col">
@@ -276,7 +289,7 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
 {<WorkerNotices audience="service" />}
       <section className="base-command-hero">
         <span className="base-command-eyebrow">TRAKSOS · КАБИНЕТ СЕРВИСНОГО ПАРТНЁРА</span>
-        <h1>Рембаза «{center.name}»</h1>
+        <h1 ref={queueHeading} tabIndex={-1}>Рембаза «{center.name}»</h1>
         <p>{center.address} · {center.hours}</p>
       </section>
       <div className="scroll-x" role="group" aria-label="Разделы заявок рембазы">
