@@ -1,3 +1,4 @@
+import {performerOfferPlace,performerReviewLabel,performerReviewHeading} from './performerReviewSearch20261211.ts';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { api, getToken, get, post, put, rub, onEvent } from '../api.ts';
 import { createCallSnapshotSync } from '../callSnapshotSync.ts';
@@ -183,6 +184,7 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
   const [shown,setShown]=useState<{key:string;limit:number}|null>(null);
   const newResult=useRef<HTMLElement|null>(null);
   const focusNewResult=useRef(false);
+  const focusedIntent=useRef(0);
   useEffect(()=>{
     if(!intent.count) return;
     setScope(intent.scope);
@@ -190,6 +192,11 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
     setExpanded(true);
     document.getElementById('work-mobile-search')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   },[intent.count,intent.scope]);
+  useEffect(()=>{
+    if(!expanded||scope!==intent.scope||!intent.count||focusedIntent.current===intent.count)return;
+    const target=document.getElementById('work-mobile-incoming-results');
+    if(scope==='incoming'&&target){focusedIntent.current=intent.count;target.focus({preventScroll:true});}
+  },[expanded,scope,intent.count,intent.scope]);
   const normalize=(x:unknown)=>String(x??'').toLocaleLowerCase('ru-RU').trim();
   const needle=normalize(query);
   const plate=vehiclePlateSearchKey(query);
@@ -197,7 +204,7 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
     o.number,o.address,o.v_plate,o.v_brand,o.v_model,o.brand,o.problem,o.description,
   ].map(normalize).join(' ');
   const selected = scope==='incoming'
-    ? incoming.filter((o:any)=>[o.number,o.order_id,o.address,o.destination,o.brand,o.description,offerLabel(o)]
+    ? incoming.filter((o:any)=>[o.number,o.order_id,performerOfferPlace(o),o.destination,o.brand,o.description,offerLabel(o)]
         .map(normalize).join(' ').includes(needle))
     : jobs.filter((o:any)=>scope==='archive'
         ? ['completed','cancelled'].includes(o.status)
@@ -249,7 +256,7 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
             ? <article key={o.order_id} className="work-mobile-search-result"
                 ref={index===moreFrom?newResult as React.Ref<HTMLElement>:undefined} tabIndex={index===moreFrom?-1:undefined}>
                 <b>{offerLabel(o)}</b>
-                <span className="note">{o.address||'Адрес в предложении'}{o.destination?' → '+o.destination:''}</span>
+                <span className="note">{performerOfferPlace(o)}{o.destination?' → '+o.destination:''}</span>
                 <button type="button" className="btn ghost" aria-label={'К отклику: '+offerLabel(o)} onClick={()=>{
                   const card=document.getElementById(mobileOfferId(String(o.order_id)));
                   card?.focus({preventScroll:true});
@@ -394,15 +401,15 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
       {incoming.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} tabIndex={-1}>
         <div className="between"><b>{offerLabel(a)}</b>
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
-        <span className="note">{a.address || a.estimate?.zoneName || 'Адрес уточняется'}{a.destination?' → '+a.destination:''}</span>
+        <span className="note">{performerOfferPlace(a)}{a.destination?' → '+a.destination:''}</span>
         <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price}
           onDone={onOfferDone}/></div>)}
     </section>}
     {awaiting.length>0 && <section className="work-mobile-list" aria-label="Сданные работы на проверке">
-      <h2>Ждём ответа клиента · {awaiting.length}</h2>
+      <h2>{performerReviewHeading(awaiting)}</h2>
       {awaiting.map((o:any)=><a key={o.id} className="work-mobile-list-item"
         href={`#/order/${o.id}`}><strong>№{o.number}</strong>
-        <span>{o.unilateral_status==='disputed'?'Спор рассматривается':'Работа сдана — деньги не подтверждены'} ›</span></a>)}
+        <span>{performerReviewLabel(o)} ›</span></a>)}
     </section>}
     <a className="work-mobile-notices-link" href="#/notifications">Уведомления и сообщения <span aria-hidden="true">›</span></a>
     {balance && <div className="work-mobile-balance note">

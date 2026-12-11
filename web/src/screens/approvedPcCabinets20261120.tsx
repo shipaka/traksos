@@ -18,6 +18,7 @@ import {TrakBotMascot} from '../trakbotMascot.tsx';
 import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
+import {isSubmittedPerformerReview,performerReviewLabel} from './performerReviewSearch20261211.ts';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
@@ -397,8 +398,10 @@ function PerformDesk({tow}:{tow:boolean}){
   const [chosen,setChosen]=useState('');
   const verifiedJobs=!jobs.error&&jobs.data;
   const all=verifiedJobs||[];
-  const current=all.filter((o:any)=>activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
-  const planned=all.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
+  const review=all.filter(isSubmittedPerformerReview);
+  const dispatch=all.filter((o:any)=>!isSubmittedPerformerReview(o));
+  const current=dispatch.filter((o:any)=>activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
+  const planned=dispatch.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
   const selected=[...current,...planned].find((o:any)=>String(o.id)===chosen)||current[0]||planned[0];
   const offers=auctions.error?[]:auctions.data||[];
   return <main className="approved-pc approved-pc-performer">
@@ -437,7 +440,9 @@ function PerformDesk({tow}:{tow:boolean}){
         {planned.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={orderDate(o)} v={transport(o)}
           onClick={()=>setChosen(String(o.id))} badge={statusName(o)}/>)}
         {verifiedJobs&&!planned.length&&<Empty>Записей на следующие дни нет.</Empty>}
-      </Pane></>}
+      </Pane>{review.length>0&&<Pane title={'Сданные работы на проверке · '+review.length}>
+        {review.map((o:any)=><article key={o.id}><a className="approved-pc-small-link" href={'#/order/'+o.id}>Заявка №{text(o.number||o.id)} · {performerReviewLabel(o)} →</a><p>Физическая работа сдана. Расчёт не подтверждён.</p></article>)}
+      </Pane>}</>}
       center={selected?<SelectedPerformerCase key={selected.id} order={selected} tow={tow}/>:<Pane title={tow?'Рабочая эвакуация':'Рабочая смена'} className="approved-pc-shift-empty">
         {jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:
           <div className="approved-pc-shift-empty-body" data-orders="0">
@@ -451,7 +456,7 @@ function PerformDesk({tow}:{tow:boolean}){
             <ApprovedEmptyScene kind="shift"/>
           </div>}
       </Pane>}
-      right={<><Calendar items={all}/><Pane title="Моя смена"><PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/></Pane>
+      right={<><Calendar items={dispatch}/><Pane title="Моя смена"><PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/></Pane>
         <Bot message={tow?'Помогу с погрузкой и документами.':'Подскажу по диагностике и заявке.'}/></>}/>}
   </main>;
 }
