@@ -34,3 +34,5 @@
 
 /* Keep the selected-vehicle transition clear of the persistent shell header. */
 .techbase-codes-entry{scroll-margin-block-start:88px}
+
+.techbase-code-results{margin:0;scroll-margin-block:96px;font-size:1rem}
