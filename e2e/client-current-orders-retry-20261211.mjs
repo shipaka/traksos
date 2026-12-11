@@ -88,3 +88,62 @@ try{
   await p.close();
  }
 }finally{await browser.close();}
+
+// A successful order read must not mask the separate STO booking retry.
+const bookingsBrowser=await chromium.launch({executablePath:process.env.QA_CHROMIUM});
+const owner=await auth('owner');
+const bookingId='d8510000-0000-4000-8000-000000000002';
+try{
+ for(const [role,token] of [['driver',driver],['owner',owner]])for(const [w,h] of sizes){
+  const p=await bookingsBrowser.newPage({viewport:{width:w,height:h},reducedMotion:'reduce',serviceWorkers:'block',locale:'ru-RU',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  p.setDefaultTimeout(8500);
+  await p.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
+  let reads=0,release;
+  const writes=[];
+  const row={id:bookingId,center:{name:'Учебная рембаза'},needName:'Осмотр',whenDay:'2026-12-12',status:'confirmed',statusName:'Подтверждена'};
+  await p.route('**/api/**',async r=>{
+   const u=new URL(r.request().url());
+   if(r.request().method()!=='GET'){
+    if(/^\/api\/(bookings|orders)(\/|$)/.test(u.pathname))writes.push(u.pathname);
+    return r.abort();
+   }
+   if(u.pathname==='/api/orders'&&u.searchParams.get('as')==='client')return r.fulfill({json:[]});
+   if(u.pathname==='/api/bookings'){
+    const read=++reads;
+    await new Promise(done=>setTimeout(done,95));
+    if([1,2,4,6,8,10].includes(read))return r.fulfill({status:503,json:{error:'Временная учебная ошибка записей'}});
+    if(read===7||read===9)await new Promise(done=>{release=done;});
+    return r.fulfill({json:read===3?[]:[row]}).catch(()=>{});
+   }
+   return r.continue();
+  });
+  const section=p.getByRole('region',{name:'Активные записи на СТО'});
+  const again=section.getByRole('button',{name:'Повторить загрузку записей',exact:true});
+  const empty=section.getByRole('heading',{name:'Записи на СТО · 0',exact:true});
+  const full=section.getByRole('heading',{name:'Записи на СТО · 1',exact:true});
+  const waitFocus=async loc=>p.waitForFunction(e=>document.activeElement===e,await loc.elementHandle());
+  const waitRelease=async()=>{for(let i=0;i<100&&!release;i++)await new Promise(r=>setTimeout(r,25));assert.equal(typeof release,'function');};
+  await p.goto(base+'/#/orders');
+  await again.press('Enter');
+  await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Повторить загрузку записей');
+  assert.equal(reads,2); await awaitVisibleFocus(p);
+  await again.press('Enter');await waitFocus(empty);await awaitVisibleFocus(p);
+  assert.equal(reads,3);
+  if(process.env.QA_LOG)await p.screenshot({path:`${process.env.QA_LOG}/bookings-empty-${role}-${w}.png`});
+  await p.reload();await again.press('Enter');await waitFocus(full);await awaitVisibleFocus(p);
+  await p.keyboard.press('Tab');assert.equal((await focus(p))[2],'#/booking/'+bookingId);
+  assert.equal(reads,5);
+  if(process.env.QA_LOG)await p.screenshot({path:`${process.env.QA_LOG}/bookings-full-${role}-${w}.png`});
+  await p.reload();await again.press('Enter');await waitRelease();
+  const now=p.getByRole('tab',{name:/Сейчас/});await now.focus();
+  release();release=undefined;await full.waitFor();await waitFocus(now);assert.equal(reads,7);
+  await p.reload();await again.press('Enter');await waitRelease();
+  await p.getByRole('tab',{name:'Мои мастера',exact:true}).press('Enter');
+  await p.waitForURL('**/#/orders/masters');
+  release();release=undefined;
+  await p.getByRole('heading',{name:'Знакомые исполнители'}).waitFor();
+  assert.equal(await section.count(),0);
+  await p.close();assert.deepEqual(writes,[]);
+  console.log('PASS STO retry: repeated failure, empty/full, independent focus and tab change',role,w,h);
+ }
+}finally{await bookingsBrowser.close();}
