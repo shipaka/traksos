@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-labelledby="t d">
+<title id="t">Haldex EB+ Gen3: выбор семейства сообщений</title>
+<desc id="d">Info Centre 1 и DIAG+ ведут к отдельным таблицам руководства. Групповая подпись не определяет канал.</desc>
+<rect width="720" height="420" rx="26" fill="#121e2f"/>
+<g fill="#f3f6ff" font-family="sans-serif">
+<text x="34" y="52" font-size="26" font-weight="700">Haldex EB+ Gen3</text>
+<text x="34" y="83" font-size="16" fill="#b9c9de">Прицеп → EBS → маркировка ЭБУ → источник сообщения</text>
+<rect x="34" y="111" width="652" height="71" rx="16" fill="#253b53"/>
+<text x="54" y="140" font-size="20" font-weight="700">Info Centre 1 · 74 локатора</text>
+<text x="54" y="163" font-size="16" fill="#99dfcb">Короткие подписи · PDF 110–113</text>
+<rect x="34" y="196" width="652" height="71" rx="16" fill="#253b53"/>
+<text x="54" y="225" font-size="20" font-weight="700">Info Centre 2 / DIAG+ · 52 локатора</text>
+<text x="54" y="248" font-size="16" fill="#99dfcb">Полные и групповые подписи · PDF 115–116</text>
+<path d="M34 298H686" stroke="#71859d"/>
+<text x="34" y="327" font-size="17">Далее: система → узел → сообщение → страница источника</text>
+<text x="34" y="356" font-size="16" fill="#f4bf80">Групповая подпись не определяет конкретный канал.</text>
+<text x="34" y="383" font-size="14" fill="#bed0e5">Карта разделов. Не схема проводки или подключения.</text>
+</g></svg>
