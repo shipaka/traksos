@@ -69,6 +69,8 @@ try{
    phase='initial';await retry.press('Enter');
    const form=desk.getByRole('button',{name:/Беру за/});await form.waitFor();assert.equal(await form.count(),1);
    if(mobile){
+     assert.equal(await results.evaluate(e=>e===document.activeElement),true,'Manual retry returns focus to incoming results');
+     await shot('retry-focus');
      const scope=desk.getByRole('group',{name:'Что ищем'});
      await scope.getByRole('button',{name:'Мои',exact:true}).click();
      await search.fill('Текст старого фильтра');
