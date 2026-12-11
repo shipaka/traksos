@@ -4,7 +4,8 @@
  * opens an existing authorized server-backed workflow.
  * Desktop only; Android/mobile continues to use the already-approved routes.
  */
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {partnerPcSelected,partnerPcPolicyExpiry} from './partnerPcQueuePresentation20261211.ts';
 import {get, onEvent, post} from '../api.ts';
 import {insurancePresentation, inspectionStatusLabel, partnerCaseDisplayNumber, type InsuranceQueueGroup} from '../insurancePresentation.ts';
 import {RoadsideMap} from './roadsideMap.tsx';
@@ -108,10 +109,10 @@ function Photo({v,href}:{v:any;href?:string}){
   return href?<a href={href} className="approved-pc-photo" aria-label={'Открыть карточку '+vehicleLabel(v)}>{image}</a>
     :<div className="approved-pc-photo">{image}</div>;
 }
-function RowItem({label,info,active,href,onClick,badge,v}:{label:string;info?:string;active?:boolean;href?:string;onClick?:()=>void;badge?:string;v?:any}) {
+function RowItem({label,info,active,href,onClick,badge,v,controls}:{label:string;info?:string;active?:boolean;href?:string;onClick?:()=>void;badge?:string;v?:any;controls?:string}) {
   const body=<>{v&&<Photo v={v}/>}<span className="approved-pc-row-copy"><strong>{label}</strong><small>{info||'Открыть подробности'}</small></span>{badge&&<em>{badge}</em>}</>;
   return href?<a className={'approved-pc-row'+(active?' current':'')} href={href}>{body}</a>
-    :<button type="button" className={'approved-pc-row'+(active?' current':'')} onClick={onClick}>{body}</button>;
+    :<button type="button" className={'approved-pc-row'+(active?' current':'')} aria-pressed={controls?!!active:undefined} aria-controls={controls} onClick={onClick}>{body}</button>;
 }
 function Calendar({items=[],kind='orders'}:{
   items?:any[];kind?:'orders'|'service'|'insurance'|'inspection'
@@ -633,6 +634,8 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
   const [mode,setMode]=useState<InsuranceQueueGroup | 'all'>(inspection ? 'active' : 'action');
   const [chosen,setChosen]=useState('');
   const [page,setPage]=useState(1);
+  const resultsHeading=useRef<HTMLHeadingElement>(null);
+  const pendingRetryFocus=useRef(false);
   const allowed=!!me?.roles.some(role=>role==='insurer'||(inspection&&role==='inspection_operator'));
   const path=queuePath(inspection?'/api/insurer/inspections':'/api/insurer/requests',
     mode==='all'?'all':mode==='closed'?'history':'active',page,'',
@@ -646,12 +649,20 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
     id==='action'?totals.action:inspection?totals.active:totals.working;
   const count=totalFor(mode)??0;
   const pages=totals?pageCount(count,totals.pageSize):1;
-  const changePage=(next:number)=>{setPage(next);setChosen('');};
+  const changePage=(next:number)=>{pendingRetryFocus.current=false;setPage(next);setChosen('');};
+  const retry=()=>{pendingRetryFocus.current=true;queue.reload();};
+  useEffect(()=>{
+    if(!queue.data||!pendingRetryFocus.current)return;
+    pendingRetryFocus.current=false;
+    const active=document.activeElement;
+    if(active===document.body||active===null||active===resultsHeading.current)resultsHeading.current?.focus();
+  },[queue.data]);
   const stageLabel = (o:any) => insurancePresentation(o.insurance_stage,o.status,'partner').label;
   const filters:[InsuranceQueueGroup | 'all',string][] = inspection
     ? [['active','Осмотры в работе'],['closed','История']]
     : [['action','Требуют действий'],['active','В работе'],['all','Все'],['closed','История']];
-  const selected=items.find(o=>String(o.id)===chosen)||items[0];
+  const selected=partnerPcSelected(items,chosen);
+  const missingSelection=!!source.data&&!!chosen&&!selected;
   const both=me?.roles.includes('insurer')&&me?.roles.includes('inspection_operator');
   return <main className="approved-pc approved-pc-insurance">
     <Heading title={inspection?'Оператор техосмотра':'Страховой партнёр'}
@@ -663,23 +674,30 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
       <a className={inspection?'selected':''} href="#/as/inspection">Техосмотр</a></div>}
     <Tabs items={filters.map(([id,label])=>[id,label,totalFor(id)])} active={mode} onChange={id=>{setMode(id as typeof mode);changePage(1)}}/>
     <WorkLayout left={<Pane title={inspection?'Назначенные осмотры':'Страховые заявки'}>
-      {totals&&<div className="row" role="group" aria-label={inspection?"Страницы техосмотров":"Страницы страховых заявок"}>
+      <h3 ref={resultsHeading} tabIndex={-1}>Результаты · страница {page}</h3>
+      {(totals||page>1)&&<div className="row" role="group" aria-label={inspection?"Страницы техосмотров":"Страницы страховых заявок"}>
         <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>changePage(page-1)}>Назад</button>
-        <span>Страница {page} из {pages} · Всего: {count}</span>
-        <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>changePage(page+1)}>Далее</button>
-        {page>pages&&<button type="button" className="btn ghost small" onClick={()=>changePage(pages)}>К последней странице</button>}
+        <span>{totals?'Страница '+page+' из '+pages+' · Всего: '+count:'Страница '+page+' · число страниц уточняется'}</span>
+        <button type="button" className="btn ghost small" disabled={!totals||page>=pages} onClick={()=>changePage(page+1)}>Далее</button>
+        {!totals&&page>2&&<button type="button" className="btn ghost small" onClick={()=>changePage(1)}>К первой странице</button>}
+        {totals&&page>pages&&<button type="button" className="btn ghost small" onClick={()=>changePage(pages)}>К последней странице</button>}
       </div>}
-      {!source.data?<LoadingBlock error={source.error} retry={source.reload}/>:items.length?items.map((o:any)=>
+      {!source.data?<LoadingBlock error={source.error} retry={retry}/>:items.length?items.map((o:any)=>
         <RowItem key={o.id} label={(inspection?'ТО ':'Полис ')+vehicleLabel(o)} info={text(o.comment)}
-          active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={inspection ? inspectionStatusLabel(o.status) : stageLabel(o)} v={o}/>)
+          active={selected?.id===o.id} controls="partner-pc-selected-case" onClick={()=>setChosen(String(o.id))} badge={inspection ? inspectionStatusLabel(o.status) : stageLabel(o)} v={o}/>)
         :<Empty>{!inspection && mode==='active' ? 'Нет заявок в работе.' : 'Назначенных заявок в выбранном разделе нет.'}</Empty>}
     </Pane>}
-    center={selected?<section className="approved-pc-case">
+    center={<div id="partner-pc-selected-case">{selected?<section className="approved-pc-case">
       <header><div><small>{inspection?'ДЕЛО ТЕХОСМОТРА':'СТРАХОВОЕ ДЕЛО'}</small><h2 title={String(selected.id)}>№{partnerCaseDisplayNumber(selected)}</h2></div>
         <span className="approved-pc-stage">{inspection ? inspectionStatusLabel(selected.status) : stageLabel(selected)}</span></header>
       <div className="approved-pc-case-main"><Photo v={selected}/><div className="approved-pc-facts">
-        <h3>{vehicleLabel(selected)}</h3><p><b>Клиент:</b> {text(selected.client_name||selected.client?.name)}</p>
-        <p><b>VIN:</b> {text(selected.vin)}</p><p><b>Заявка:</b> {text(selected.comment,'Детали внутри дела')}</p>
+        <h3>{vehicleLabel(selected)}</h3>
+        {inspection?<><p><b>Клиент:</b> {text(selected.client_name||selected.client?.name)}</p><p><b>VIN:</b> {text(selected.vin)}</p></>:<>
+          <p><b>Госномер:</b> {text(selected.plate,'Не указан')}</p>
+          <p><b>Срок полиса:</b> {partnerPcPolicyExpiry(selected.policy_expires_on)??'Не указан'}</p>
+          <p className="approved-pc-caveat">Данные клиента и VIN проверяются в доступной карточке дела.</p>
+        </>}
+        <p><b>Заявка:</b> {text(selected.comment,'Детали внутри дела')}</p>
       </div></div>
       {inspection?<><Pane title="Этапы осмотра"><p>Заявка → Назначение → Проверка → Фиксация результата</p>
         <p>Отметка о выполнении не является выдачей диагностической карты и не направляет её в ЕАИСТО.</p></Pane>
@@ -688,9 +706,14 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
         <a className="approved-pc-primary" href={'#/insurance/request/'+selected.id}>Открыть дело, варианты и переписку</a></>}
     </section>:<Pane title={inspection?'Техосмотры':'Страхование'}
       className={source.data ? 'approved-pc-insurance-empty-visual' : ''}>
-      {!source.data?<LoadingBlock error={source.error} retry={source.reload}/>:<Empty>Пока нет открытого дела. Новые назначенные заявки появятся здесь.</Empty>}
-    </Pane>}
-    right={<>{inspection?<Pane title="Календарь"><p className="approved-pc-caveat">Расписание визитов пока не подключено. Назначение осмотра оператору не означает запись на определённую дату.</p></Pane>:<><Calendar kind="insurance" items={items}/><p className="approved-pc-caveat">Календарь показывает только дела текущей страницы, а не все назначенные заявки.</p></>}<Pane title="Документы и следующее действие"><p>Проверяйте полноту документов в карточке выбранного дела.</p>
+      {!source.data?<LoadingBlock error={source.error} retry={retry}/>:missingSelection?<div className="stack" role="status">
+        <p>Выбранное дело больше не находится на этой странице. Оно могло перейти в другой раздел или стать недоступным. Другое дело не выбрано автоматически.</p>
+        {!inspection&&mode!=='active'&&<button type="button" className="btn ghost small" onClick={()=>{setMode('active');setPage(1);}}>Найти выбранное дело в работе</button>}
+        {!inspection&&mode!=='all'&&<button type="button" className="btn ghost small" onClick={()=>{setMode('all');setPage(1);}}>Проверить все назначенные дела</button>}
+        <p>Можно явно выбрать другую строку списка.</p>
+      </div>:<Empty>Пока нет открытого дела. Новые назначенные заявки появятся здесь.</Empty>}
+    </Pane>}</div>}
+    right={<>{inspection?<Pane title="Календарь"><p className="approved-pc-caveat">Расписание визитов пока не подключено. Назначение осмотра оператору не означает запись на определённую дату.</p></Pane>:<Pane title="Календарь"><p className="approved-pc-caveat">Расписание страховых дел пока не подключено. Дата подачи заявки и срок полиса не являются датой визита.</p></Pane>}<Pane title="Документы и следующее действие"><p>Проверяйте полноту документов в карточке выбранного дела.</p>
       {selected&&!inspection&&<a className="approved-pc-small-link" href={'#/insurance/request/'+selected.id}>Документы и предложения →</a>}
       {inspection&&<p className="approved-pc-caveat">Официальные карты/ЕАИСТО пока не подключены.</p>}
       </Pane><Bot message={inspection?'Помогу с порядком осмотра и документами.':'Помогу со страховым делом и документами.'}/></>}/>
