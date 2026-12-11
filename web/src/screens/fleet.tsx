@@ -402,7 +402,9 @@ function FleetVehicleDetails({ car,scope,returnTo }: { car:any;scope:string;retu
   const [returnNotice,setReturnNotice]=useState(false);
   const historyNotice=useRef<HTMLParagraphElement>(null);
   const pageLabel=useRef<HTMLSpanElement>(null);
-  const focusPage=useRef(false);
+  const focusPage=useRef<{page:number;anchor:HTMLElement}|null>(null);
+  const historyRetry=useRef<HTMLButtonElement>(null);
+  const historyError=useRef<HTMLDivElement>(null);
   const {me}=useMe();
   const history=usePrivateRead<{items:any[];nextPage:number|null}>(()=>get(`/api/vehicles/${car.id}/history?page=${page}`),
     'fleet-repair-history:'+me?.id+':'+car.id+':'+page,e=>e.type==='order'||e.type==='fleet'||e.type==='connection_restored');
@@ -414,16 +416,24 @@ function FleetVehicleDetails({ car,scope,returnTo }: { car:any;scope:string;retu
         const el=document.getElementById('fleet-history-'+car.id+'-'+returnEntry);
         if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'auto'});}
         else setReturnNotice(true);
-      }else if(focusPage.current){
-        focusPage.current=false;
-        pageLabel.current?.focus();
       }
     });
     return ()=>cancelAnimationFrame(frame);
   },[returnEntry,tab,history.data,car.id]);
   useEffect(()=>{if(returnNotice&&tab==='history')historyNotice.current?.focus();},[returnNotice,tab]);
-  function changePage(next:number){
-    restoredEntry.current=true;focusPage.current=true;setReturnNotice(false);setPage(next);
+  useLayoutEffect(()=>{
+    const next=focusPage.current;
+    if(tab!=='history'){focusPage.current=null;return;}
+    if(!next||next.page!==page||history.loading)return;
+    const target=history.error?historyRetry.current:history.data?pageLabel.current:null;
+    if(!target)return;
+    focusPage.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==next.anchor)return;
+    target.focus({preventScroll:true});
+    (history.error?historyError.current:target)?.scrollIntoView({block:history.error?'center':'nearest',behavior:'instant'});
+  },[tab,page,history.loading,history.error,history.data]);
+  function changePage(next:number,anchor:HTMLElement){
+    restoredEntry.current=true;focusPage.current={page:next,anchor};setReturnNotice(false);setPage(next);
   }
   const bookingStatuses:Record<string,string>={new:'Новая заявка',clarify:'Нужно уточнение',expected:'Ожидается машина',arrived:'Машина приехала',diagnostics:'Диагностика',in_work:'В работе',waiting_part:'Ждём запчасть',agreeing:'Согласуем с клиентом',closed:'Закрыта',requested:'Запрошена',submitted:'Передана',pending:'Ожидает подтверждения',confirmed:'Подтверждена',accepted:'Принята',in_progress:'Машина в СТО',ready:'Работы завершены',invoiced:'Счёт выставлен',disputed:'Спор по счёту',declined:'Отклонена',cancelled:'Отменена',completed:'Завершена'};
   const tabs: Array<['spec'|'history'|'parts',string]>=[
@@ -447,7 +457,12 @@ function FleetVehicleDetails({ car,scope,returnTo }: { car:any;scope:string;retu
     </div>
     {tab==='history'&&<div className="fleet-repair-history stack">
       {returnNotice&&<p className="note" role="status" tabIndex={-1} ref={historyNotice}>Этой записи больше нет на прежней странице. Проверьте соседние страницы или откройте историю с начала.</p>}
-      {!history.data?<div className="stack"><Loading error={history.error}/>{history.error&&<button type="button" className="btn ghost small" onClick={()=>void history.reload()}>Повторить загрузку истории ремонтов</button>}</div>:history.data.items.length===0
+      {history.error?<div className="stack" ref={historyError} style={{scrollMarginBlock:'84px 76px'}}>
+        <p className="note" role="alert">Не удалось загрузить историю ремонтов.</p>
+        <button ref={historyRetry} type="button" className="btn ghost small" onClick={e=>{
+          focusPage.current={page,anchor:e.currentTarget};void history.reload();
+        }}>Повторить загрузку истории ремонтов</button>
+      </div>:!history.data?<Loading/>:history.data.items.length===0
         ?<div className="empty">{page>1?'На этой странице больше нет записей.':'По этой машине пока нет обращений.'}</div>
         :history.data.items.map((o:any)=><a key={o.id} id={'fleet-history-'+car.id+'-'+o.id} className="fleet-history-entry" href={o.kind==='service'?`#/booking/${o.id}`:`#/order/${o.id}`}
           onClick={e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)window.history.replaceState({...window.history.state,fleetReturn:{scope,carId:car.id,entryId:o.id,page}},'');}}>
@@ -459,9 +474,9 @@ function FleetVehicleDetails({ car,scope,returnTo }: { car:any;scope:string;retu
           <small className="fleet-history-open">Открыть запись <span aria-hidden="true">→</span></small>
         </a>)}
       {(page>1||history.data?.nextPage)&&<nav className="fleet-history-pagination" aria-label="Страницы истории ремонтов">
-        <button type="button" className="btn ghost small" disabled={page===1||history.loading} onClick={()=>changePage(page-1)}>Назад</button>
+        <button type="button" className="btn ghost small" disabled={page===1||history.loading} onClick={e=>changePage(page-1,e.currentTarget)}>Назад</button>
         <span ref={pageLabel} tabIndex={-1}>Страница {page}</span>
-        <button type="button" className="btn ghost small" disabled={!history.data?.nextPage} onClick={()=>changePage(history.data!.nextPage!)}>Далее</button>
+        <button type="button" className="btn ghost small" disabled={!history.data?.nextPage} onClick={e=>changePage(history.data!.nextPage!,e.currentTarget)}>Далее</button>
       </nav>}
     </div>}
     {tab==='parts'&&<div className="fleet-vehicle-spec">

@@ -1270,13 +1270,26 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
 /** «Мои мастера»: кто уже был у вас — в избранное (предлагаем первым), «не предлагать», вызвать снова */
 function MyPerformers({ black }: { black: boolean }) {
   const {me}=useMe();
-  const list=usePrivateRead<CollaborationRow[]>(()=>get('/api/my-performers').then(decodeCollaborators),
-    'my-performers:'+(me?.id??'guest'));
+  const readKey='my-performers:'+(me?.id??'guest');
+  const list=usePrivateRead<CollaborationRow[]>(()=>get('/api/my-performers').then(decodeCollaborators),readKey);
+  const retryFocus=useRef<{anchor:HTMLButtonElement;key:string;black:boolean}|null>(null);
+  const retryButton=useRef<HTMLButtonElement>(null);
   const { busy, run } = useAction();
   const [checking,setChecking]=useState(false);
   const [uncertain,setUncertain]=useState(false);
   const locked=useRef(false);
   const heading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    const retry=retryFocus.current;
+    if(!retry)return;
+    if(retry.key!==readKey||retry.black!==black){retryFocus.current=null;return;}
+    if(list.loading)return;
+    retryFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==retry.anchor)return;
+    const target=list.error?retryButton.current:list.data?heading.current:null;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest',behavior:'instant'});
+  },[readKey,black,list.loading,list.error,list.data]);
   const rows = (list.data??[]).filter(p => black ? p.pref === 'hide' : p.pref !== 'hide');
   const set = async (id: string, pref: string | null, msg: string) => {
     if(locked.current)return;
@@ -1290,10 +1303,15 @@ function MyPerformers({ black }: { black: boolean }) {
   };
   return (
     <div className="stack">
-      <h2 tabIndex={-1} ref={heading}>{black?'Не предлагать':'Знакомые исполнители'}</h2>
+      <h2 tabIndex={-1} ref={heading} style={{scrollMarginBlock:'84px 76px'}}>{black?'Не предлагать':'Знакомые исполнители'}</h2>
       {checking&&<span role="status" className="note">Проверяем состояние списка…</span>}
       {uncertain&&<p role="status" className="note">Ответ на изменение не подтверждён. Сверьте текущее состояние списка перед новым действием.</p>}
-      {!list.data&&<><Loading error={list.error}/>{list.error&&<button type="button" className="btn ghost small" onClick={()=>void list.reload()}>Повторить загрузку мастеров</button>}</>}
+      {!list.data&&(list.error?<div className="stack">
+        <p className="note" role="alert">Не удалось загрузить список мастеров.</p>
+        <button ref={retryButton} type="button" className="btn ghost small" style={{scrollMarginBlock:'84px 76px'}} onClick={e=>{
+          retryFocus.current={anchor:e.currentTarget,key:readKey,black};void list.reload();
+        }}>Повторить загрузку мастеров</button>
+      </div>:<Loading/>)}
       {list.data&&!rows.length&&<div className="empty">{black?'Список пуст. «Не предлагать» — в карточке мастера во вкладке «Мои мастера».':'Здесь появятся мастера и эвакуаторщики, которые у вас уже были.'}</div>}
       {!black && <span className="note">Мастера, которые уже у вас были. Избранных предлагаем первыми.</span>}
       {rows.map((p: any) => (
