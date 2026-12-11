@@ -459,3 +459,16 @@ test('repeat invitation course explains live eligibility rather than guaranteed 
   assert.ok(item);
   assert.ok(item.steps.some(step=>step.choices.some(choice=>choice.recommended&&choice.feedback.includes('повторно проверяет роль, профиль и доступность'))));
 });
+
+
+test('insurance recovery teaches readback and same-intent retry only to intended roles',()=>{
+  const item=allowedScenario('insurer','insurance-docs');
+  assert.ok(item);
+  assert.ok(allowedScenario('owner','insurance-docs'));
+  assert.equal(allowedScenario('master','insurance-docs'),null);
+  const step=item.steps.find(s=>s.situation.includes('Ответ на отправку уточнения потерян'));
+  assert.ok(step);
+  const correct=step.choices.find(c=>c.recommended);
+  assert.match(correct?.label??'',/Сверить переписку без новой отправки/);
+  assert.match(correct?.feedback??'',/тот же ключ/);
+});
