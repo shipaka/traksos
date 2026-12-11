@@ -11,7 +11,7 @@ type CalendarItem={
   id:string; number:number; kind:'service'|'roadside'; service:string;
   day:string; brand:string|null; model:string|null;
   requested_time:string|null; confirmed_time:string|null;
-  starts_at:string|null; ends_at:string|null; order_id:string|null;
+  starts_at:string|null; ends_at:string|null; cancelled_at?:string|null; order_id:string|null;
   confirmation:'pending'|'confirmed'|'in_progress'|'ready'|'invoiced'|'disputed'|'cancelled'|'declined'|'completed';
 };
 type MaintenanceDate={id:string;vehicle_id:string;kind:'maintenance'|'inspection';day:string;brand:string|null;model:string|null;source:'owner_confirmed'};
@@ -41,6 +41,11 @@ function intervalLabel(instant:string|null){
 const stateNames:Record<CalendarItem['confirmation'],string>={
   pending:'Ожидает подтверждения',confirmed:'Подтверждено',in_progress:'Машина в СТО',ready:'Работы завершены',invoiced:'Счёт выставлен',disputed:'Спор по счёту',cancelled:'Отменено',declined:'Отклонено',completed:'Завершено',
 };
+function cancellationLabel(item:CalendarItem){
+  if(item.kind!=='service'||item.confirmation!=='cancelled')return '';
+  const time=intervalLabel(item.cancelled_at??null);
+  return time?'Отмена: '+time+' (МСК)':'Время отмены не зафиксировано';
+}
 function timeLabel(item:CalendarItem){
   if(item.kind==='roadside'){
     const from=intervalLabel(item.starts_at),to=intervalLabel(item.ends_at);
@@ -125,6 +130,7 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
               <b>№{item.number} · {item.kind==='service'?'СТО: '+(NEEDS[item.service]??'Ремонт'):(SERVICES[item.service]?.name??'Выезд')}</b>
               <span className="note">{[item.brand,item.model].filter(Boolean).join(' ')||'Автомобиль не указан'}</span>
               <span>{timeLabel(item)}</span>
+              {cancellationLabel(item)&&<span className="note">{cancellationLabel(item)}</span>}
             </div>
             <span className={'pill '+(item.confirmation==='confirmed'?'good':'')}>{stateNames[item.confirmation]??'Статус уточняется'}</span>
           </a>)}{maintenance.filter(item=>item.day===day).map(item=><a key={'due:'+item.id}

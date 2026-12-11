@@ -124,6 +124,15 @@ test('work payment checkout link is visible to real owner, not former driver', {
     const rows=ok(await t.api('GET',`/api/orders/${id}/payments`,undefined,owner.token));
     const payment=rows.find((p:any)=>p.kind==='work');
     assert.ok(payment);
+    assert.equal(payment.status,'pending');
+    const ownerOrders=ok(await t.api('GET','/api/orders',undefined,owner.token));
+    assert.equal(ownerOrders.find((o:any)=>o.id===id)?.work_payment_pending,true);
+    const formerOrders=ok(await t.api('GET','/api/orders',undefined,driver.token));
+    assert.equal(formerOrders.some((o:any)=>o.id===id),false);
+    const performerOrders=await t.app.orders.list({id:master.id,roles:['master']} as Parameters<typeof t.app.orders.list>[0],'performer');
+    const performerOrder=performerOrders.find((o:any)=>o.id===id);
+    assert.ok(performerOrder);
+    assert.equal(performerOrder.work_payment_pending,undefined);
     assert.equal(payment.refund_under_review,false);
     await t.db.query(`insert into payment_refund_requests
       (payment_id,requested_by,idempotency_key,amount,source_account,reason,status)

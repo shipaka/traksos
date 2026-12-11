@@ -87,7 +87,7 @@ try{
         // Here fixed rows isolate presentation: a cancelled appointment is never active.
         const day='2026-12-15', calendarHash='#/orders/calendar/'+day+'/day';
         const cards=[
-          {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd401',number:8401,requested_time:'11:00',confirmed_time:'12:00'},
+          {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd401',number:8401,requested_time:'11:00',confirmed_time:'12:00',cancelled_at:'2026-12-14T21:15:00Z'},
           {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd402',number:8402,requested_time:'11:30',confirmed_time:null},
           {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd403',number:8403,requested_time:null,confirmed_time:null},
         ].map(x=>({...x,kind:'service',service:'electric',brand:'DAF',model:'XF',day,confirmation:'cancelled'}));
@@ -106,6 +106,8 @@ try{
           const row=page.locator(`a[href="#/booking/${card.id}"]`);
           await row.getByText(label,{exact:true}).waitFor();
           await row.getByText('Отменено',{exact:true}).waitFor();
+          if(card.cancelled_at)await row.getByText(/^Отмена: 15 дек[., ]+00:15 \(МСК\)$/).waitFor();
+          else await row.getByText('Время отмены не зафиксировано',{exact:true}).waitFor();
           assert.equal(await row.locator('.pill.good').count(),0);
           if(card.confirmed_time)assert.doesNotMatch(await row.innerText(),/11:00|Желаемое время/);
         }
