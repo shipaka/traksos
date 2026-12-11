@@ -23,8 +23,10 @@ import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx'
 import { ApprovedOrderTruck } from '../approvedOrderTruck.tsx';
 import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import {decodeCollaborators,previousCallService,confirmedCollaborator,type CollaborationRow} from './clientPerformerRecovery20261209.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
+import {archiveReturnKey,readArchiveReturn,archiveReturnY,archiveEntryKey,readArchiveEntry,readArchiveTabReturn,writeArchiveTabReturn} from './clientArchiveReturn20261211.ts';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 import { readTrakbotConsultation, clearTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
 import {checkedOrderPricing,vehicleDraft,vehicleDelta,vehicleConflicts} from './fleetGarageQa20261210.ts';
@@ -1221,6 +1223,87 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     'orders:'+userId+':'+as+':'+readOrders,e=>readOrders&&e.type==='order');
   const bookings=usePrivateRead<any[]>(()=>clientOrdersVisible?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as+':'+clientOrdersVisible,e=>clientOrdersVisible&&e.type==='booking');
+  const currentOrdersRetry=useRef<HTMLButtonElement|null>(null);
+  const currentOrdersRetryButton=useRef<HTMLButtonElement>(null);
+  const currentOrdersHeading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    const anchor=currentOrdersRetry.current;
+    if(!anchor)return;
+    if(as!=='client'||ctab!=='now'){currentOrdersRetry.current=null;return;}
+    if(list.loading)return;
+    currentOrdersRetry.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==anchor)return;
+    const target=list.error?currentOrdersRetryButton.current:list.data?currentOrdersHeading.current:null;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[as,ctab,list.loading,list.error,list.data]);
+  const archiveMain=useRef<HTMLElement|null>(null);
+  const archiveRestored=useRef(false);
+  const archiveEntry=useRef<string|null>(null);
+  const archiveLeaving=useRef(false);
+  const [archiveHistoryWake,setArchiveHistoryWake]=useState(0);
+  useEffect(()=>{
+    const back=()=>{
+      if(location.hash!=='#/orders/history')return;
+      // Back can arrive before the intermediate card commits, leaving this
+      // very archive instance mounted. Its prior position must still replay.
+      archiveRestored.current=false;archiveLeaving.current=false;
+      setArchiveHistoryWake(n=>n+1);
+    };
+    window.addEventListener('hashchange',back);
+    return()=>window.removeEventListener('hashchange',back);
+  },[]);
+  const [claimsSettled,setClaimsSettled]=useState(false);
+  const isArchive=as==='client'&&ctab==='hist';
+  const archiveReady=isArchive&&claimsSettled&&!list.loading&&!bookings.loading&&!list.error&&!bookings.error&&!!list.data&&!!bookings.data;
+  useLayoutEffect(()=>{
+    if(!isArchive){archiveRestored.current=false;archiveLeaving.current=false;archiveEntry.current=null;setClaimsSettled(false);return;}
+    if(archiveRestored.current||!archiveReady)return;
+    let token=readArchiveEntry(history.state);
+    if(!token&&userId!=='guest'){
+      try{token=crypto.randomUUID();history.replaceState({...history.state,[archiveEntryKey]:token},'');}
+      catch{token=null;}
+    }
+    archiveEntry.current=token;
+    let saved=readArchiveReturn(history.state,userId);
+    if(token){try{saved=readArchiveTabReturn(sessionStorage,token,userId)??saved;}catch{/* history fallback */}}
+
+    if(!saved){archiveRestored.current=true;return;}
+    const frame=requestAnimationFrame(()=>{
+      if(location.hash!=='#/orders/history'||!archiveMain.current)return;
+      const link=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>a.getAttribute('href')===saved.href);
+      window.scrollTo({top:archiveReturnY(saved,window.scrollY,link?.getBoundingClientRect().top??null),behavior:'instant'});
+      archiveRestored.current=true;
+    });
+    return()=>cancelAnimationFrame(frame);
+  },[isArchive,userId,archiveReady,list.data,bookings.data,archiveHistoryWake]);
+  useEffect(()=>{
+    if(!archiveReady||userId==='guest')return;
+    let timer:number|undefined;
+    const save=()=>{
+      if(!archiveRestored.current||archiveLeaving.current||location.hash!=='#/orders/history'||!archiveMain.current)return;
+      const link=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>{
+        if(!/^#\/(?:order|booking)\/[^/?#]+$/.test(a.getAttribute('href')??''))return false;
+        const r=a.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;
+      });
+      const entry={account:userId,href:link?.getAttribute('href')??null,top:link?.getBoundingClientRect().top??0,y:window.scrollY};
+      const token=archiveEntry.current;
+      if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* fallback on explicit Back */}}
+      else {try{history.replaceState({...history.state,[archiveReturnKey]:entry},'');}catch{/* optional history fallback */}}
+    };
+    const scroll=()=>{
+      if(timer!==undefined)return;
+      timer=window.setTimeout(()=>{timer=undefined;save();},120);
+    };
+    window.addEventListener('scroll',scroll,{passive:true});
+    window.addEventListener('pagehide',save);
+    return()=>{
+      if(timer!==undefined)window.clearTimeout(timer);
+      window.removeEventListener('scroll',scroll);
+      window.removeEventListener('pagehide',save);
+    };
+  },[archiveReady,userId]);
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
   if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
@@ -1234,7 +1317,17 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
   const activeBookings = (bookings.data ?? []).filter(isOpenBooking);
   const showingNow = as === 'client' && ctab === 'now';
   return (
-    <main className={as === 'performer' ? 'performer-orders-page' : 'client-orders-page'}>
+    <main ref={archiveMain} className={as === 'performer' ? 'performer-orders-page' : 'client-orders-page'} onClickCapture={e=>{
+      if(!isArchive||userId==='guest'||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+      const link=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[href]'):null;
+      const href=link?.getAttribute('href');
+      if(!link||!href||!/^#\/(?:order|booking)\/[^/?#]+$/.test(href))return;
+      archiveLeaving.current=true;
+      const entry={account:userId,href,top:link.getBoundingClientRect().top,y:window.scrollY};
+      const token=archiveEntry.current;
+      if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* optional tab cache */}}
+      try{history.replaceState({...history.state,[archiveReturnKey]:entry},'');}catch{/* Navigation must still work when history state is unavailable. */}
+    }}>
       <h1>{as === 'performer' ? 'История' : 'Заявки'}</h1>
       {as === 'performer' && <><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a></>}
       {as === 'client' && (
@@ -1257,12 +1350,17 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       )}
       {clientOrdersVisible&&ctab==='now'&&list.error&&<section className="card stack" role="alert">
         <b>Не удалось загрузить заявки</b>
-        <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>
+        <button ref={currentOrdersRetryButton} type="button" className="btn ghost small"
+          style={{scrollMarginBlock:'84px 76px'}} onClick={e=>{
+            currentOrdersRetry.current=e.currentTarget;
+            void list.reload();
+          }}>
           Повторить загрузку заявок
         </button>
       </section>}
-      {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
-      {as === 'client' && ctab === 'hist' && <MyWarrantyClaims/>}
+      {showingNow&&list.data&&<h2 ref={currentOrdersHeading} tabIndex={-1}
+        style={{scrollMarginBlock:'84px 76px'}}>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
+      {as === 'client' && ctab === 'hist' && <MyWarrantyClaims onSettled={setClaimsSettled}/>}
       {as === 'client' && ctab === 'hist' && <TaskArchive orders={list.data?.filter((o: any) => !live(o))??null} orderError={list.error} retryOrders={()=>void list.reload()} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :
       as === 'client' && ctab === 'hist' ? null : !list.data ? <Loading error={list.error} /> : !shown!.length ?
