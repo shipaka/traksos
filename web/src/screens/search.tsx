@@ -2,7 +2,8 @@
 // Один список — разные сортировки: «Рекомендуем / Дешевле / Быстрее / Ближе».
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, rub, onEvent, getToken } from '../api.ts';
+import { get, post, rub, onEvent, getToken, ApiError } from '../api.ts';
+import { offerCardActions, offerConflictRequiresReadback } from './offerFormPolicy20261211.ts';
 import { useAction, useToast } from '../ui.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 
@@ -350,54 +351,76 @@ export function plural(n: number, one: string, few: string, many: string) {
 // Отклик исполнителя ----------------------------------------------------------
 
 /** «Беру за обычную цену» или своя цена в коридоре — шаг 50 ₽ */
-export function OfferForm({ orderId, limits, myPrice, onDone, compact }: { orderId: string; limits: { usual: number; floor: number; ceil: number }; myPrice?: number | null; onDone?: () => void; compact?: boolean }) {
+type OfferFormProps = { orderId: string; limits: { usual: number; floor: number; ceil: number }; myPrice?: number | null; onDone?: () => void; compact?: boolean };
+export function OfferForm(props: OfferFormProps) {
+  return <OfferFormForOrder key={props.orderId} {...props}/>;
+}
+function OfferFormForOrder({ orderId, limits, myPrice, onDone, compact }: OfferFormProps) {
   const { busy, run } = useAction();
   const [own, setOwn] = useState(false);
   const [price, setPrice] = useState<number>(myPrice ?? limits.usual);
   const step = 5_000;
   const diff = limits.usual > 0 ? Math.round((price / limits.usual - 1) * 100) : 0;
   const submittingRef = useRef(false);
+  const [conflict, setConflict] = useState(false);
+  const actions = offerCardActions(myPrice, !!compact, limits.floor, limits.ceil);
   useEffect(() => {
-    submittingRef.current = false;
+    // A changed authoritative card may reset the editor; never release an in-flight write lock here.
+    setConflict(false);
     setOwn(false);
     setPrice(myPrice ?? limits.usual);
-  }, [orderId, myPrice, limits.usual]);
+  }, [orderId, myPrice, limits.usual, limits.floor, limits.ceil]);
   const submit = async (task: () => Promise<unknown>, message?: string) => {
-    if (submittingRef.current || busy) return;
+    if (submittingRef.current || busy || conflict) return;
     submittingRef.current = true;
     try {
-      const r = await run(task, message ?? null);
-      if (r) onDone?.();
+      const r = await run(async () => {
+        try { return await task(); }
+        catch (e) {
+          if (e instanceof ApiError && offerConflictRequiresReadback(e.status, e.code)) {
+            setConflict(true);
+            onDone?.();
+          }
+          throw e;
+        }
+      }, message ?? null);
+      if (r !== undefined) onDone?.();
     } finally { submittingRef.current = false; }
   };
   const send = (p?: number) => submit(
     () => post(`/api/orders/${orderId}/offers`, p !== undefined ? {price:p} : {}),
     'Отклик отправлен — ждём выбора клиента');
-  const skip = () => submit(() => api_delete(`/api/orders/${orderId}/offers`));
+  const skip = () => submit(() => api_delete(`/api/orders/${orderId}/offers`),
+    actions.withdraw ? 'Отклик отозван' : undefined);
 
+  if (conflict) return <div className="stack">
+    <span className="note" role="status">Предложение изменилось или больше недоступно. Повторный отклик заблокирован до обновления карточки.</span>
+    {onDone && <button type="button" className="btn ghost" disabled={busy} onClick={onDone}>Сверить список предложений</button>}
+  </div>;
   return (
     <div className="stack">
       {myPrice != null && <span className="pill good" style={{ alignSelf: 'flex-start' }}>Ваш отклик: {rub(myPrice)}</span>}
       {!own ? (
         <>
-          <button className="btn good" disabled={busy} onClick={() => send()}>Беру за {rub(limits.usual)}</button>
+          {actions.accept && <button className="btn good" disabled={busy} onClick={() => send()}>Беру за {rub(limits.usual)}</button>}
           <div className="grid2">
-            {limits.floor !== limits.ceil && <button className="btn ghost" onClick={() => setOwn(true)}>Своя цена</button>}
-            {!compact && <button className="btn ghost" disabled={busy} onClick={skip}>Пропустить</button>}
+            {actions.edit && <button className="btn ghost" disabled={busy} onClick={() => setOwn(true)}>{actions.withdraw ? 'Изменить цену' : 'Своя цена'}</button>}
+            {(actions.withdraw || actions.skip) && <button className="btn ghost" disabled={busy} onClick={skip}>{actions.withdraw ? 'Отозвать отклик' : 'Пропустить'}</button>}
           </div>
         </>
       ) : (
         <div className="card">
           <div className="between">
-            <button className="btn ghost small" style={{ width: 52 }} disabled={price - step < limits.floor} onClick={() => setPrice(price - step)}>−</button>
+            <button className="btn ghost small" style={{ width: 52 }} aria-label={`Уменьшить цену на ${rub(step)}`} disabled={busy || price - step < limits.floor} onClick={() => setPrice(p => p - step >= limits.floor ? p - step : p)}>−</button>
             <div className="stack" style={{ alignItems: 'center', gap: 2 }}>
-              <b className="offer-price">{rub(price)}</b>
+              <b className="offer-price" aria-live="polite" aria-atomic="true">{rub(price)}</b>
               <span className="note">{diff === 0 ? 'обычная цена' : `${diff > 0 ? '+' : ''}${diff}% к обычной`}</span>
             </div>
-            <button className="btn ghost small" style={{ width: 52 }} disabled={price + step > limits.ceil} onClick={() => setPrice(price + step)}>+</button>
+            <button className="btn ghost small" style={{ width: 52 }} aria-label={`Увеличить цену на ${rub(step)}`} disabled={busy || price + step > limits.ceil} onClick={() => setPrice(p => p + step <= limits.ceil ? p + step : p)}>+</button>
           </div>
           <span className="note">От {rub(limits.floor)} до {rub(limits.ceil)}. Скидка не поднимает в «Рекомендуем» — там важнее рейтинг и подача.</span>
           <button className="btn" disabled={busy} onClick={() => send(price)}>Предложить {rub(price)}</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => setOwn(false)}>Назад к отклику</button>
         </div>
       )}
     </div>
