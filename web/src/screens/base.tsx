@@ -136,12 +136,28 @@ export function useStationQueue(){
 export function StationQueueFreshness({loading,error,checkedAt,reload}:{
   loading:boolean;error:string|null;checkedAt:string|null;reload:()=>void;
 }){
-  if(!loading&&!error)return null;
+  const anchor=useRef<HTMLButtonElement|null>(null);
+  const success=useRef<HTMLParagraphElement>(null);
+  const [explicitRetry,setExplicitRetry]=useState(false);
+  useLayoutEffect(()=>{
+    const from=anchor.current;
+    if(!from||loading||error)return;
+    anchor.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==from)return;
+    success.current?.focus({preventScroll:true});
+    success.current?.scrollIntoView({block:'center',behavior:'instant'});
+  },[loading,error,checkedAt]);
+  if(!loading&&!error)return explicitRetry?<p ref={success} className="note" tabIndex={-1} role="status">
+    Очередь СТО обновлена.
+  </p>:null;
   return <div className={'banner col '+(error?'warn':'')}>
     <span role="status">{loading?'Проверяем актуальность заявок СТО…':'Очередь СТО не обновилась. Ответы недоступны до успешной проверки.'}</span>
     {checkedAt&&<span className="note">Последняя успешная проверка: {fmtTime(checkedAt)}.</span>}
     {error&&<button type="button" className="btn ghost small" aria-disabled={loading}
-      onClick={()=>{if(!loading)reload();}}>{loading?'Перечитываем очередь…':'Обновить очередь СТО'}</button>}
+      onClick={e=>{
+        if(loading)return;
+        anchor.current=e.currentTarget;setExplicitRetry(true);reload();
+      }}>{loading?'Перечитываем очередь…':'Обновить очередь СТО'}</button>}
   </div>;
 }
 

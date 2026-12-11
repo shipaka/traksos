@@ -76,8 +76,10 @@ try{
   assert.equal(await question.inputValue(),'Несохранённый учебный вопрос');
   assert.equal(await p.getByText(/Последняя успешная проверка:/).count(),1);
   if(out)await p.screenshot({path:out+'/sto-stale-draft-'+width+'.png'});
-  failed=false;await retry.click();
+  failed=false;await retry.press('Enter');
   await retry.waitFor({state:'hidden'});
+  await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Очередь СТО обновлена.');
+  if(out)await p.screenshot({path:out+'/sto-fresh-retry-'+width+'.png'});
   assert.equal(await question.inputValue(),'Несохранённый учебный вопрос');
   await p.getByRole('button',{name:'Назад',exact:true}).click();
   await action.waitFor();

@@ -183,9 +183,12 @@ const performerEmptySource=await read('web/src/screens/approvedPcCabinets2026112
 const performerEmptyStyle=await read('web/src/approvedPcCabinets20261120.css');
 expect(performerEmptySource.includes('<ApprovedEmptyScene kind="shift"/>') &&
   performerEmptySource.includes('data-orders="0"') &&
-  performerEmptySource.includes('!jobs.data?<LoadingBlock error={jobs.error} retry={jobs.reload}/>') &&
+  performerEmptySource.includes('const verifiedJobs=!jobs.error&&jobs.data;') &&
+  performerEmptySource.includes('jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:') &&
+  performerEmptySource.includes('onClick={jobs.reload}>Повторить загрузку моих заявок</button>') &&
+  performerEmptySource.includes("onClick={()=>setMode('offers')}>Проверить предложения</button>") &&
   performerEmptyStyle.includes('.approved-pc-performer .approved-pc-shift-empty-body'),
-  'performer/tow empty shift preserves API loading, real offer CTA and cinematic illustration without fake work');
+  'performer/tow separates failed reads from loading and verified empty shifts, preserving real offer CTA and cinematic illustration');
 const unifiedPerformerEntry=await read('web/src/screens/performer.tsx');
 const nativeRoleAcceptance=await read('e2e/android-approved-workspaces.mjs');
 expect(unifiedPerformerEntry.includes('if (!p) return <PerformerHub />') &&
