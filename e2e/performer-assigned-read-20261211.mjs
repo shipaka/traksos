@@ -79,6 +79,36 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
   assert.equal(await desk.getByRole('button',{name:'Выехал',exact:true}).count(),0);
   if(!mobile)assert.match(await desk.getByRole('tab',{name:/Текущая работа/}).innerText(),/Текущая работа · —/);
   await shot('failed');
+  if(mobile){
+   // QA24H-86-01: use Tab, not locator.click(), which would scroll the link for us.
+   const beforeFailure=read;
+   await retry.press('Enter');
+   await until(()=>read>beforeFailure);
+   await retry.waitFor();
+   assert.equal(await retry.evaluate(e=>document.activeElement===e),true,'Repeated failure leaves retry focused');
+   assert.equal(await activeLink.count(),0,'Failed retry must not restore stale action');
+   const beforeSuccess=read;phase='active';
+   await retry.press('Enter');
+   await until(()=>read>beforeSuccess);
+   await activeLink.waitFor();
+   await retry.waitFor({state:'hidden'});
+   await p.keyboard.press('Tab');
+   assert.equal(await activeLink.evaluate(e=>document.activeElement===e),true,'Natural next Tab reaches current action');
+   await p.waitForFunction(()=>{
+    const e=document.activeElement,bar=document.querySelector('nav.tabbar');
+    if(!e?.matches('.work-mobile-primary')||!bar)return false;
+    const r=e.getBoundingClientRect(),b=bar.getBoundingClientRect();
+    const center=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+    return r.top>=0&&r.bottom<=b.top&&!!center&&e.contains(center);
+   });
+   await shot('keyboard-action-visible');
+   const beforeSocket=read, sockBefore=sockets.length;
+   phase='failed';await sockets.at(-1).close({code:1001,reason:'read-only fixture reconnect 2'});
+   await until(()=>sockets.length>sockBefore&&read>beforeSocket);
+   await retry.waitFor();
+   await activeLink.waitFor({state:'hidden'});
+   console.log('PASS assigned retry keeps recovered focused action above menu',role,w,h);
+  }
   const before2=read;phase='empty';await retry.press('Enter');
   await until(()=>read>before2);
   await activeLink.waitFor({state:'hidden'});await retry.waitFor({state:'hidden'});
