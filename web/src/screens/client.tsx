@@ -1317,8 +1317,8 @@ function MyPerformers({ black }: { black: boolean }) {
       {rows.map((p: any) => (
         <div key={p.id} className="card" style={{ gap: 8 }}>
           <div className="between">
-            <div style={{ minWidth: 0 }}><b>{p.name ?? 'Исполнитель'}</b><div className="note">{p.kind === 'tow' ? 'Эвакуатор' : 'Мастер'}{p.rating ? ` · ★ ${p.rating.toFixed(1)}` : ''}{p.jobs ? ` · у вас ${p.jobs} раз` : ''}{p.last_at ? ` · последний ${fmtTime(p.last_at)}` : ''}</div></div>
-            <span className={`pill ${p.line_status === 'online' ? 'good' : ''}`}>{p.line_status === 'online' ? 'на линии' : p.line_status === 'on_job' ? 'на выезде' : 'не на линии'}</span>
+            <div style={{minWidth:0,flex:"1 1 auto",overflowWrap:"anywhere"}}><b>{p.name ?? 'Исполнитель'}</b><div className="note">{p.kind === 'tow' ? 'Эвакуатор' : 'Мастер'}{p.rating ? ` · ★ ${p.rating.toFixed(1)}` : ''}{p.jobs ? ` · у вас ${p.jobs} раз` : ''}{p.last_at ? ` · последний ${fmtTime(p.last_at)}` : ''}</div></div>
+            <span className={`pill ${p.line_status === 'online' ? 'good' : ''}`} style={{flex:"0 0 auto",maxWidth:"42%",whiteSpace:"normal",overflowWrap:"anywhere"}}>{p.line_status === 'online' ? 'на линии' : p.line_status === 'on_job' ? 'на выезде' : 'не на линии'}</span>
           </div>
           {black ? <button className="btn ghost small" disabled={busy||checking} onClick={() => set(p.id, null, 'Снова будем предлагать')}>Убрать из чёрного списка</button> : (
             <>
