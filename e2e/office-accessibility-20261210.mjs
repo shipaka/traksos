@@ -45,10 +45,14 @@ try {
     const operation=ops.find(o=>u.pathname.endsWith(o.correlationId));return r.fulfill({json:{operation,events:[{eventId:'33333333-3333-4333-8333-333333333333',occurredAt:timestamp,kind:'started',reason:'started'}],truncated:false}});});
    await auth(p,'admin');await p.waitForTimeout(3300);
    await p.evaluate(()=>location.hash='#/admin/section/dispatch');
-   const label=w<900?'Активные заявки':'Таблица активных заявок — прокрутка по горизонтали';
+   const label='Активные заявки';
    const list=m.getByRole('region',{name:label,exact:true});
    const link=list.getByRole('link',{name:'Открыть заявку №'+order.number,exact:true});await link.waitFor();
-   assert.equal(await list.getAttribute('tabindex'),w<900?null:'0');assert.equal(await link.getAttribute('href'),'#/order/'+order.id);
+   assert.equal(await list.getAttribute('tabindex'),null);assert.equal(await link.getAttribute('href'),'#/order/'+order.id);
+   assert.ok(await link.evaluate(e=>{
+     const r=e.getBoundingClientRect(),b=e.closest('.dispatcher-table-scroll').getBoundingClientRect();
+     return r.left>=b.left-1&&r.right<=b.right+1;
+   }));
    await list.scrollIntoViewIfNeeded();
    await p.screenshot({path:out+'/shots/dispatch-'+w+'.png'});
    await p.evaluate(()=>location.hash='#/admin/section/diagnostics');
@@ -65,7 +69,7 @@ try {
    await p.screenshot({path:out+'/shots/incident-'+w+'.png'});
    await area.getByRole('button',{name:'Закрыть историю',exact:true}).click();
    await p.waitForFunction(id=>document.activeElement?.getAttribute('aria-label')==='Открыть историю операции '+id,ops[1].correlationId);
-   await log({w,region:label,tabStop:w>=900,actionLabels:4,historyFocus:'heading then exact opener'});
+   await log({w,region:label,tabStop:false,actionLabels:4,historyFocus:'heading then exact opener'});
   }finally{await c.close();}
  }
 }finally{await browser.close();await db.end();}

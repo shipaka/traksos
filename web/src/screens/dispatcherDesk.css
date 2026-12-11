@@ -35,39 +35,39 @@
 .dispatcher-table td .btn{white-space:nowrap}
 .dispatcher-warning{display:inline-block;padding:4px 8px;border-radius:7px;background:rgba(239,163,28,.16);font-weight:700;font-size:11px}
 .dispatcher-table td .dispatcher-warning-detail{color:#ffd099;opacity:1;font-weight:600}
-.dispatcher-bottom{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:16px}
-.dispatcher-bottom .card{min-width:0}
+.dispatcher-bottom{display:flex;flex-wrap:wrap;gap:16px}
+.dispatcher-bottom>.card{flex:1 1 240px;min-width:0;max-width:100%;box-sizing:border-box}
+.dispatcher-bottom>.card:first-child{flex:1.5 1 300px}
+.dispatcher-bottom .between{flex-wrap:wrap;gap:8px}
+.dispatcher-bottom .between>b{min-width:0;overflow-wrap:anywhere}
+.dispatcher-bottom .btn{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:899px){
- .dispatcher-scroll-hint{display:block;margin:0 0 7px;font-size:12px;line-height:1.4}
  .dispatcher-title>.btn{min-height:44px;width:100%;white-space:normal}
  .dispatcher-metric small{overflow-wrap:anywhere}
- .dispatcher-bottom .between{flex-wrap:wrap;gap:8px}
  .dispatcher-bottom .btn,.dispatcher-table td .btn{min-height:44px}
- .dispatcher-bottom .btn{white-space:normal;overflow-wrap:anywhere}
  .dispatcher-title{flex-direction:column}
  .dispatcher-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dispatcher-metric{min-height:82px;padding:12px}
  .dispatcher-metric strong{font-size:26px}
- .dispatcher-bottom{grid-template-columns:minmax(0,1fr)}
+ .dispatcher-bottom>.card,.dispatcher-bottom>.card:first-child{flex-basis:100%}
  .dispatcher-tools .note{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.dispatcher-metric{transition:none}}
 
-/* On narrow screens retain a single semantic table, with each row visually stacked. */
+/* Keep the same semantic table and link when the available queue is narrow. */
 .dispatcher-metrics{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
-@media(max-width:899px){
- .dispatcher-table-scroll{overflow:visible;border:0}
- .dispatcher-table{min-width:0;display:block;width:100%}
- .dispatcher-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .dispatcher-table tbody{display:grid;gap:12px;width:100%}
- .dispatcher-table tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;padding:10px;border:1px solid var(--border,#cedde5);border-radius:12px}
- .dispatcher-table td{display:block;border:0;padding:5px;min-width:0}
- .dispatcher-table td:nth-child(2){grid-column:1/-1;grid-row:1}
- .dispatcher-table td:nth-child(4){grid-column:1/-1}
- .dispatcher-table td:nth-child(6){grid-column:1/-1}
- .dispatcher-table td .btn{width:100%;white-space:normal}
- .dispatcher-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+.dispatcher-table-wrap[data-compact] .dispatcher-scroll-hint{display:block;margin:0 0 7px;font-size:12px;line-height:1.4}
+.dispatcher-table-wrap[data-compact] .dispatcher-table-scroll{overflow:visible;border:0}
+.dispatcher-table-wrap[data-compact] .dispatcher-table{min-width:0;display:block;width:100%}
+.dispatcher-table-wrap[data-compact] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dispatcher-table-wrap[data-compact] tbody{display:grid;gap:12px;width:100%}
+.dispatcher-table-wrap[data-compact] tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;padding:10px;border:1px solid var(--border,#cedde5);border-radius:12px}
+.dispatcher-table-wrap[data-compact] td{display:block;border:0;padding:5px;min-width:0}
+.dispatcher-table-wrap[data-compact] td:nth-child(2){grid-column:1/-1;grid-row:1}
+.dispatcher-table-wrap[data-compact] td:nth-child(4),.dispatcher-table-wrap[data-compact] td:nth-child(6){grid-column:1/-1}
+.dispatcher-table-wrap[data-compact] td .btn{width:100%;min-height:44px;white-space:normal}
+@media(max-width:899px){.dispatcher-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 
 @media(max-width:899px){
  .dispatcher-tools .dispatcher-search{flex:1 1 100%;max-width:none}

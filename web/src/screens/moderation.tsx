@@ -50,7 +50,7 @@ function ModQueueSession({initialKind}:{initialKind:string}){
         {KINDS.map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{n}{counts[k] ? ` · ${counts[k]}` : ''}</button>)}
         <button type="button" className="chip" aria-pressed={log} onClick={() => setKind('log')}>Журнал решений</button>
       </div>
-      <p role="status" className="note" tabIndex={-1} data-refresh-status="moderator-queue">{q.loading?'Проверяем актуальную очередь…':read.data?'Подтверждённый снимок: '+fmtTime(new Date(read.data.at).toISOString()):'Актуальная очередь недоступна'}</p>
+      <p role="status" className="note" tabIndex={-1} data-refresh-status="moderator-queue">{q.loading?'Проверяем актуальную очередь…':read.data?<>Подтверждённый снимок: {decisionTime(new Date(read.data.at).toISOString())}</>:'Актуальная очередь недоступна'}</p>
       {!q.data ? <div className="stack"><Loading error={q.error}/>{q.error&&<button type="button" className="btn ghost small" data-refresh-retry="moderator-queue" onClick={()=>void q.reload()}>Повторить загрузку очереди</button>}</div> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
         <div className="rows">
           {q.data.items.map((c: any) => (
