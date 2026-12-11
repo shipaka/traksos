@@ -827,7 +827,7 @@ export function createApp(d: Deps) {
 
   // Гараж --------------------------------------------------------------------
   const vehicleSchema = z.object({ brand: z.string().min(1).max(50), model: z.string().max(50).optional(), year: z.number().int().min(1960).max(2100).optional(),
-    plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional() });
+    plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional(), requestId: z.string().uuid().optional() });
   registerFleetMaintenanceRoutes(r,d.db);
   r.get('/api/vehicles', true, (c: AuthedCtx) => profiles.vehicles(c.user));
   r.post('/api/vehicles', true, (c: AuthedCtx) => profiles.addVehicle(c.user, parse(vehicleSchema, c.body)));
