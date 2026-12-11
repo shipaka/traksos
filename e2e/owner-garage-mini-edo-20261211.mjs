@@ -152,4 +152,71 @@ try{
   console.log('PASS owner garage + EDI',width,height);
   await p.close();
  }
+ const fleet=await ok(await fetch(base+'/api/fleet',{headers:headers(token)}));
+ const approval={id:'a2000000-0000-4000-8000-000000000841',number:841,driver_name:'Учебный водитель',service:'consult',description:'Учебное подтверждение 841',amount:10000};
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',
+   reducedMotion:width===568?'reduce':'no-preference',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  const sockets=[], requests=[], writes=[], faults=[];
+  let phase='initial-error', hold=null;
+  await context.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1');},token);
+  await context.routeWebSocket('**/ws?*',ws=>{sockets.push(ws);});
+  await context.route('**/*',async route=>{
+   const q=route.request(),u=new URL(q.url());
+   if(u.origin!==base)return route.abort();
+   if(u.pathname==='/api/auth/realtime-ticket'&&q.method()==='POST')return route.fulfill({json:{ticket:'fixture-only'}});
+   if(q.method()!=='GET'){writes.push(q.method()+' '+u.pathname);return route.abort();}
+   if(u.pathname!=='/api/fleet')return route.continue();
+   const now=phase;
+   if(now==='pending-503'||now==='pending-empty')await hold;
+   const status=now==='denied'?403:(now==='initial-error'||now==='pending-503'?503:200);
+   await route.fulfill({status,json:status!==200?{message:'Синтетический отказ чтения'}:
+    {...fleet,pending:now==='pending-empty'?[]:[approval]}});
+   requests.push(now);
+  });
+  const p=await context.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>faults.push(e.message));
+  const settle=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  const until=async(f)=>{for(let i=0;i<140&&!f();i++)await new Promise(r=>setTimeout(r,60));assert.ok(f(),'expected fleet checkpoint '+width);};
+  const heading=p.getByRole('heading',{name:'Мои машины',exact:true});
+  const primaryRetry=p.getByRole('button',{name:'Повторить загрузку автопарка',exact:true});
+  const queueRetry=p.getByRole('button',{name:'Повторить загрузку очереди',exact:true});
+  const decision=p.getByRole('button',{name:'Подтвердить',exact:true});
+  const decline=p.getByRole('button',{name:'Отклонить',exact:true});
+  try{
+   await p.goto(base+'/#/fleet');
+   await until(()=>sockets.length>0&&requests.length>=2);
+   await primaryRetry.waitFor();
+   phase='fresh';await primaryRetry.press('Enter');await heading.waitFor();await settle();
+   assert.ok(await heading.evaluate(e=>e===document.activeElement),'Initial recovery must land on heading '+width);
+   await p.getByRole('button',{name:/К заявкам на подтверждение/}).click();
+   assert.ok(await decision.isEnabled());
+   let release;hold=new Promise(r=>{release=r;});
+   phase='pending-503';await sockets.at(-1).close({code:1011,reason:'controlled reconnect'});
+   await p.getByText('Проверяем актуальность заявок…',{exact:true}).waitFor();
+   assert.ok(await decision.isDisabled()&&await decline.isDisabled(),'Unconfirmed decision available during read');
+   release();
+   await p.getByText('Не удалось обновить очередь. Решения недоступны до успешной проверки.',{exact:true}).waitFor();
+   assert.ok(await decision.isDisabled()&&await decline.isDisabled(),'Failed refresh enabled stale decisions');
+   assert.equal(await p.getByText('Учебное подтверждение 841',{exact:true}).count(),1);
+   assert.equal(await p.getByText(/Последняя успешная проверка:/).count(),1);
+   if(out)await p.screenshot({path:out+'/fleet-queue-stale-'+width+'.png'});
+   phase='pending-empty';hold=new Promise(r=>{release=r;});
+   await queueRetry.press('Enter');
+   await p.getByText('Перечитываем очередь…',{exact:true}).waitFor();
+   const readsBefore=requests.length;
+   await heading.focus();
+   release();await decision.waitFor({state:'hidden'});await settle();
+   assert.equal(await p.getByText('Учебное подтверждение 841',{exact:true}).count(),0);
+   assert.ok(await heading.evaluate(e=>e===document.activeElement),'Refresh stole focus after user moved');
+   assert.equal(requests.length,readsBefore+1);
+   if(out)await p.screenshot({path:out+'/fleet-queue-recovered-'+width+'.png'});
+   phase='fresh';await sockets.at(-1).close({code:1011,reason:'controlled reconnect'});
+   await decision.waitFor();await until(()=>requests.at(-1)==='fresh');
+   phase='denied';await sockets.at(-1).close({code:1011,reason:'controlled denial'});
+   await primaryRetry.waitFor();await settle();
+   assert.equal(await p.getByText('Учебное подтверждение 841',{exact:true}).count(),0,'Explicit denial kept old snapshot');
+   assert.deepEqual(writes,[]);assert.deepEqual(faults,[]);
+   console.log('PASS fleet snapshot/retry '+width+'×'+height);
+  }finally{await context.close();}
+ }
 } finally {await browser.close();}
