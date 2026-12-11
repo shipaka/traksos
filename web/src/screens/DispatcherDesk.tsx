@@ -18,7 +18,7 @@ type View = 'all' | 'alerts' | 'sos' | 'searching' | 'owner';
 const stage = (status: string) => STATUS[status]?.name ?? status;
 const service = (id: string) => SERVICES[id]?.name ?? id;
 
-export function DispatcherDesk() {
+export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
   const {me,mode}=useMe();
   const scope=JSON.stringify([me?.id??'guest',mode,getToken()]);
   const liveRead=usePrivateRead(async()=>({rows:await get<QueueOrder[]>('/api/admin/live'),at:Date.now()}),'dispatch-live:'+scope,e=>e.type==='order'||e.type==='connection_restored');
@@ -108,14 +108,16 @@ export function DispatcherDesk() {
     </div>
     <div className="dispatcher-tools">
       <label className="dispatcher-search">
-        <span className="sr-only">Найти заявку по номеру, имени или месту</span>
+        <span className="label">Поиск заявки</span>
         <input className="field" type="search" value={query} onChange={e => setQuery(e.target.value)}
-          placeholder="Номер заявки, клиент, исполнитель, место"/>
+          placeholder="Номер, клиент, исполнитель или место"/>
       </label>
       <span className="note">Последняя попытка: {lastAttempt?snapshotTime(lastAttempt):'при открытии'} · повтор каждые 30 сек.</span>
     </div>
     <p className="note" role="status">{live.loading?'Обновляем активные заявки…':liveRead.data?'Активные заявки: '+snapshotTime(liveRead.data.at):'Актуальный снимок недоступен'}</p>
-    {liveCurrent&&<p className="note">{total===null?'Показано '+rows.length+'; полнота выборки не подтверждена.':`Показано ${rows.length} из ${total} активных заявок.`} Фильтры и счётчики относятся к показанному окну.</p>}
+    {liveCurrent&&<p className="note">{total===null?`Получено заявок: ${rows.length}. Полнота выборки не подтверждена.`:`Получено ${rows.length} из ${total} активных заявок.`}
+      {(view!=='all'||needle)&&<> <span role="status">По фильтру: {shown.length} из {rows.length} полученных.</span></>}
+    </p>}
     {!liveCurrent ? <Loading error={live.error} /> : shown.length === 0 ?
       <div className="empty">{rows.length ? 'По выбранному фильтру заявок нет.' : 'Сейчас активных заявок нет.'}</div> :
       <div className="dispatcher-table-wrap">
@@ -162,7 +164,7 @@ export function DispatcherDesk() {
       <section className="card stack">
         <b>Быстрые действия диспетчера</b>
         <a className="btn ghost" href="#/admin/section/search">Найти клиента или заявку</a>
-        <a className="btn ghost" href="#/admin/section/dispatch">Распределение вызовов</a>
+        <button type="button" className="btn ghost" onClick={onOpenSettings}>Настройки распределения</button>
         <a className="btn ghost" href="#/admin/section/support">Обращения клиентов</a>
         <a className="btn ghost" href="#/admin/section/diagnostics">Журнал технических ошибок</a>
         <p className="note">Принудительное закрытие и отмена доступны из карточки заявки. Причина обязательна, действие сохраняется в журнале.</p>

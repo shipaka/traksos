@@ -17,6 +17,13 @@ function uncertainWrite(error:unknown){return !(error instanceof ApiError)||erro
 const KINDS: [string, string][] = [['dispute', 'Споры'], ['appeal', 'Обжалования'], ['review', 'Отзывы и отметки']];
 const PRI: Record<number, [string, string]> = { 1: ['Срочно', 'bad'], 2: ['Обычно', 'warn'], 3: ['Не горит', ''] };
 
+const decisionMoscowTime=new Intl.DateTimeFormat('ru-RU',{
+  timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',
+});
+function decisionTime(value:string|undefined){
+  const stamp=Date.parse(value??'');
+  return Number.isFinite(stamp)?<time dateTime={value}>{decisionMoscowTime.format(stamp)} МСК</time>:'Время решения не указано';
+}
 export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}={}) {
   const {me,mode}=useMe();
   return <ModQueueSession key={sessionKey(me?.id,mode)} initialKind={initialKind}/>;
@@ -47,7 +54,7 @@ function ModQueueSession({initialKind}:{initialKind:string}){
             <a key={c.id} href={`#/admin/case/${c.id}`} className="list-item">
               <div className="stack" style={{ gap: 2 }}>
                 <b>№{c.number} · {c.title}</b>
-                <span className="note">{fmtTime(log ? c.decidedAt : c.createdAt)} · {c.openedBy ?? '—'}{c.target ? ` → ${c.target}` : ''}{log ? ` · ${c.decisionName}${c.decidedBy ? ` · ${c.decidedBy}` : ''}` : ''}</span>
+                <span className="note">{log?decisionTime(c.decidedAt):fmtTime(c.createdAt)} · {c.openedBy ?? '—'}{c.target ? ` → ${c.target}` : ''}{log ? ` · ${c.decisionName}${c.decidedBy ? ` · ${c.decidedBy}` : ''}` : ''}</span>
               </div>
               {log ? <span className="pill">{c.kindName}</span> : <span className={`pill ${PRI[c.priority]?.[1]}`}>{PRI[c.priority]?.[0]}</span>}
             </a>
