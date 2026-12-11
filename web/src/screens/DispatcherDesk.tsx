@@ -5,6 +5,7 @@ import { get, getToken } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useMe, Loading } from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {useQueueRefreshFocus} from './queueRefreshFocus20261211.ts';
 import {DEMAND_PATH,queueAddress,queuePerformer,currentStageAt,compareQueue,snapshotTime,unresolvedWindow,activeWindow,type QueueOrder,type QueueIncident,type UnresolvedPreview} from './dispatcherQueue20261209.ts';
 import './dispatcherDesk.css';
 
@@ -82,7 +83,13 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
   },[liveCurrent,shown.length]);
   const preview=unresolvedWindow(demandCurrent?demand.data:null);
   const total=activeWindow(rows);
-  return <div className="dispatcher-desk">
+  const focusHost=useQueueRefreshFocus(JSON.stringify([scope,view,needle]),'dispatch-live',live.loading,!!live.error);
+  const retryUnavailable=()=>{
+    setNow(Date.now());setLastAttempt(Date.now());
+    if(live.error)void live.reload();
+    if(demand.error)void demand.reload();
+  };
+  return <div className="dispatcher-desk" ref={focusHost}>
     <div className="dispatcher-title">
       <div><span className="label">Оперативное управление · все доступные регионы</span>
         <h2>Диспетчерская</h2>
@@ -91,7 +98,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
     </div>
     {(live.error || demand.error) && <div className="banner warn stack" role="alert">
       <span>Не удалось подтвердить свежие данные: {live.error ?? demand.error}. Затронутые показатели скрыты до успешной загрузки.</span>
-      <button type="button" className="btn ghost small" onClick={refresh}>Повторить запросы к серверу</button>
+      <button type="button" className="btn ghost small" data-refresh-retry={live.error?'dispatch-live':undefined} onClick={retryUnavailable}>Повторить запросы к серверу</button>
     </div>}
     <div className="dispatcher-metrics" aria-label="Состояние заявок">
       {([
@@ -114,7 +121,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
       </label>
       <span className="note">Последняя попытка: {lastAttempt?snapshotTime(lastAttempt):'при открытии'} · повтор каждые 30 сек.</span>
     </div>
-    <p className="note" role="status">{live.loading?'Обновляем активные заявки…':liveRead.data?'Активные заявки: '+snapshotTime(liveRead.data.at):'Актуальный снимок недоступен'}</p>
+    <p className="note" role="status" tabIndex={-1} data-refresh-status="dispatch-live">{live.loading?'Обновляем активные заявки…':liveRead.data?'Активные заявки: '+snapshotTime(liveRead.data.at):'Актуальный снимок недоступен'}</p>
     {liveCurrent&&<p className="note">{total===null?`Получено заявок: ${rows.length}. Полнота выборки не подтверждена.`:`Получено ${rows.length} из ${total} активных заявок.`}
       {(view!=='all'||needle)&&<> <span role="status">По фильтру: {shown.length} из {rows.length} полученных.</span></>}
     </p>}
@@ -140,7 +147,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
                 {risk && <small className="dispatcher-warning-detail">{risk}</small>}
                 {o.events?.[0]&&<small>Событие: {snapshotTime(o.events[0].at)}</small>}</td>
               <td><strong>{ageLabel(ageMinutes(o.created_at, now))}</strong><small>с создания</small><small>{since?'Текущий этап: '+ageLabel(ageMinutes(since,now)):'Время этапа не подтверждено'}</small></td>
-              <td><a className="btn small" href={'#/order/'+encodeURIComponent(o.id)} aria-label={'Открыть заявку №'+o.number}>Открыть</a></td>
+              <td><a className="btn small" data-refresh-row="dispatch-live" href={'#/order/'+encodeURIComponent(o.id)} aria-label={'Открыть заявку №'+o.number}>Открыть</a></td>
             </tr>;
           })}</tbody>
         </table>

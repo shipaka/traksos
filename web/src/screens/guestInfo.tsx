@@ -28,6 +28,19 @@ export function GuestCompany() {
   </main>;
 }
 
+export function GuestNotFound() {
+  const title=useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{title.current?.focus();},[]);
+  return <main className="guest-info-page guest-not-found">
+    <section className="guest-info-hero" aria-labelledby="guest-not-found-title">
+      <span className="guest-info-overline">TRAKSOS · НАВИГАЦИЯ</span>
+      <h1 id="guest-not-found-title" ref={title} tabIndex={-1}>Страница не найдена</h1>
+      <p>Проверьте ссылку или вернитесь на главную.</p>
+      <div className="guest-info-actions"><a href="#/">На главную</a></div>
+    </section>
+  </main>;
+}
+
 export function GuestOffers() {
   return <main className="guest-info-page guest-info-offers">
     <div className="guest-info-top"><a href="#/">← Главная</a><span>ЮРИДИЧЕСКАЯ ИНФОРМАЦИЯ</span></div>

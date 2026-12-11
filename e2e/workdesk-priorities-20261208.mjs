@@ -182,15 +182,25 @@ try {
     });
   }
   for(const width of [320,390,568,1440])await page('service',width,async p=>{
-    let failures=2;
-    await p.route('**/api/base',route=>failures-->0
-      ?route.fulfill({status:503,json:{error:'Учебное чтение очереди недоступно'}}):route.continue());
+    // The initial read and a realtime connection can each issue a GET.
+    // Keep the failure through the first keyboard retry, then allow recovery.
+    let failing=true, reads=0;
+    await p.route('**/api/base',route=>{
+      reads++;
+      return failing?route.fulfill({status:503,json:{error:'Учебное чтение очереди недоступно'}}):route.continue();
+    });
+    const readQueue=(r,status)=>r.status()===status&&r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/base';
     await p.goto(base+'/#/base/inbox');
     const retry=p.getByRole('button',{name:'Повторить загрузку',exact:true});
-    await retry.waitFor();await retry.press('Enter');
+    await retry.waitFor();
+    const [rejected]=await Promise.all([p.waitForResponse(r=>readQueue(r,503)),retry.press('Enter')]);
+    await rejected.finished();
     await retry.waitFor();
     await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Повторить загрузку');
-    await retry.press('Enter');
+    failing=false;
+    const [recovered]=await Promise.all([p.waitForResponse(r=>readQueue(r,200)),retry.press('Enter')]);
+    await recovered.finished();
+    console.log('STO retry reads',width,reads);
     const title=p.getByRole('heading',{name:/Рембаза/});
     await title.waitFor();
     assert.equal(await title.evaluate(el=>el===document.activeElement),true);
