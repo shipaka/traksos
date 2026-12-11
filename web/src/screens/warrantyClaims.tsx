@@ -212,9 +212,10 @@ function WarrantyRemedies({claim}:{claim:Claim}){
     {read.data&&<button className="btn ghost small" disabled={checking||read.loading} onClick={()=>void read.reload()}>Обновить состояние исправления</button>}
   </section>;
 }
-export function MyWarrantyClaims(){
+export function MyWarrantyClaims({onSettled}:{onSettled?:(settled:boolean)=>void}={}){
   const {me}=useMe();
   const claims=usePrivateRead<any[]>(()=>get('/api/warranty-claims'),'my-warranty:'+me?.id,e=>e.type==='warranty'||e.type==='connection_restored');
+  useLayoutEffect(()=>{onSettled?.(!claims.loading);},[claims.loading,onSettled]);
   return <section className="card stack" aria-label="Мои претензии">
     <h2>Мои претензии</h2>
     {claims.error?<><span role="alert">Не удалось загрузить претензии.</span><button className="btn ghost small" onClick={()=>void claims.reload()}>Повторить загрузку претензий</button></>:claims.loading?<Loading/>:!claims.data?.length?<p className="note">Претензий пока нет.</p>:claims.data.map(x=><a key={x.id} className="list-item" href={'#/warranty/'+encodeURIComponent(x.id)}><span>Претензия №{x.number} · заявка №{x.orderNumber}</span><span className="pill">{statusText[x.status]??'Уточняется'}</span></a>)}
