@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 289" role="img"><title>Импульсные кольца</title><g font-family="DejaVu Sans,sans-serif"><rect width="320" height="289" rx="16" fill="#091e2c"/>
+<text x="17" y="29" fill="#ffc578" font-size="17" font-weight="800">Импульсные кольца</text>
+<text x="17" y="49" fill="#94bfcc" font-size="11" font-weight="500">SPN на ось: левое / правое</text>
+<rect x="14" y="64" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="79" fill="#e1ecf5" font-size="11" font-weight="500">Ось 1</text>
+<text x="187" y="79" fill="#ffc578" font-size="11" font-weight="700">520501 / 520502</text>
+<rect x="14" y="89" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="104" fill="#e1ecf5" font-size="11" font-weight="500">Ось 2</text>
+<text x="187" y="104" fill="#ffc578" font-size="11" font-weight="700">520503 / 520504</text>
+<rect x="14" y="114" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="129" fill="#e1ecf5" font-size="11" font-weight="500">Ось 3</text>
+<text x="187" y="129" fill="#ffc578" font-size="11" font-weight="700">520505 / 520506</text>
+<rect x="14" y="139" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="154" fill="#e1ecf5" font-size="11" font-weight="500">Ось 4</text>
+<text x="187" y="154" fill="#ffc578" font-size="11" font-weight="700">520507 / 520508</text>
+<rect x="14" y="164" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="179" fill="#e1ecf5" font-size="11" font-weight="500">Ось 5</text>
+<text x="187" y="179" fill="#ffc578" font-size="11" font-weight="700">520509 / 520510</text>
+<rect x="14" y="189" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="204" fill="#e1ecf5" font-size="11" font-weight="500">Ось 6</text>
+<text x="187" y="204" fill="#ffc578" font-size="11" font-weight="700">520511 / 520512</text>
+<rect x="14" y="214" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="229" fill="#e1ecf5" font-size="11" font-weight="500">Ось 7</text>
+<text x="187" y="229" fill="#ffc578" font-size="11" font-weight="700">520513 / 520514</text>
+<rect x="14" y="239" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="254" fill="#e1ecf5" font-size="11" font-weight="500">Ось 8</text>
+<text x="187" y="254" fill="#ffc578" font-size="11" font-weight="700">520515 / 520516</text>
+<text x="16" y="276" fill="#b3c2d0" font-size="10" font-weight="500">Указатель, не схема подключения</text>
+</g></svg>
