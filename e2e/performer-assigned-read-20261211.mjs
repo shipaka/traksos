@@ -1,0 +1,92 @@
+// #432 / #982: normal read-only workdesk flows, dummy offers, no mutations.
+import {chromium,devices} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {issueSandboxTicket} from '../server/src/services/sandboxTickets.ts';
+const base=process.env.SANDBOX_BROWSER_BASE_URL,secret=process.env.SANDBOX_SHARED_SECRET;
+assert.match(base??'',/^http:\/\/127\.0\.0\.1:\d+$/);
+assert.equal((await fetch(base+'/api/health').then(r=>r.json())).sandbox,true);
+const out=process.env.QA_LOG??'/tmp/performer-assigned-recovery';
+const db=new URL(process.env.DATABASE_URL);
+assert.equal(db.hostname,'127.0.0.1');assert.equal(db.pathname,'/traksos_workdesk_sandbox');
+await mkdir(out,{recursive:true});
+async function account(role){
+ const r=await fetch(base+'/api/sandbox/exchange',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ticket:issueSandboxTicket(role,secret)})});
+ assert.equal(r.status,200);
+ const {token}=await r.json();
+ for(const audience of ['privacy','performer']){
+   const h={authorization:'Bearer '+token,'content-type':'application/json'};
+   const d=await fetch(base+'/api/offers/current/'+audience,{headers:h}).then(r=>r.json());
+   if(d?.id)assert.ok((await fetch(base+'/api/offers/'+d.id+'/accept',{method:'POST',headers:h,body:'{}'})).ok);
+ }
+ return token;
+}
+const auth=Object.fromEntries(await Promise.all(['master','tow'].map(async r=>[r,await account(r)])));
+const browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM||undefined});
+const until=async(cb)=>{for(let i=0;i<110&&!cb();i++)await new Promise(r=>setTimeout(r,60));assert.ok(cb(),'Expected loopback read and socket');};
+try{
+for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,1080]])await Promise.all(['master','tow'].map(async role=>{
+ const mobile=w<900, service=role==='master'?'electric':'tow';
+ const c=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block',...(mobile?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ await c.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},auth[role]);
+ const id=role==='master'?'20a50000-0000-4000-8000-000000000072':'20a50000-0000-4000-8000-000000000073';
+ const active={id,number:role==='master'?6902:6903,status:'accepted',service,created_at:new Date().toISOString(),
+  accepted_at:new Date().toISOString(),description:'Учебная назначенная работа',address:'Учебная улица',destination:'Учебная стоянка',v_brand:'DAF',v_model:'XF105',v_year:2015,v_plate:'А123ВС47'};
+ let read=0, offerRead=0, phase='active';const sockets=[],writes=[];
+ await c.routeWebSocket('**/ws?*',s=>sockets.push(s));
+ await c.route('**/*',r=>{
+  const q=r.request(),u=new URL(q.url());if(u.origin!==base)return r.abort();
+  if(u.pathname==='/api/auth/realtime-ticket'&&q.method()==='POST')return r.fulfill({json:{ticket:'fixture-ticket'}});
+  if(q.method()!=='GET'){writes.push([q.method(),u.pathname]);return r.abort();}
+  if(u.pathname==='/api/orders'&&u.searchParams.get('as')==='performer'){
+    read++;
+    if(phase==='failed')return r.fulfill({status:503,json:{error:'Учебная ошибка списка работ'}});
+    return r.fulfill({json:phase==='empty'?[]:[active]});
+  }
+  if(u.pathname==='/api/performer/auctions'){offerRead++;return r.fulfill({json:[]});}
+  if(u.pathname==='/api/orders/'+id)return r.fulfill({json:{...active,you:'performer',events:[]}});
+  return r.continue();
+ });
+ const p=await c.newPage();p.setDefaultTimeout(9500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const shot=part=>p.screenshot({path:out+'/active-'+role+'-'+w+'-'+part+'.png'});
+ try{
+  await p.goto(base+'/#/work');
+  const desk=p.locator(mobile?'.work-mobile':'.approved-pc-performer');await desk.waitFor();
+  const activeLink=mobile?desk.getByRole('link',{name:'Открыть · подтвердить выезд',exact:true}):desk.locator('.desk-priority-action');
+  await activeLink.waitFor();
+  assert.equal(await activeLink.getAttribute('href'),'#/order/'+id);
+  await until(()=>sockets.length>0&&offerRead>0);await shot('fresh');
+  if(!mobile){
+   const geometry=await p.evaluate(()=>{
+    const n=document.querySelector('.approved-pc-row.current .approved-pc-row-copy strong');
+    const ribbon=document.querySelector('.approved-pc-performer-next .approved-pc-stage-steps');
+    const last=ribbon?.lastElementChild;
+    const rangeFor=e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()];};
+    if(!n||!last||!ribbon)throw Error('Missing active order row or steps');
+    const pane=ribbon.closest('.approved-pc-pane')?.getBoundingClientRect();
+    return {numberLines:rangeFor(n).length,stepCount:ribbon.children.length,
+      stageFits:!!pane&&rangeFor(last).every(r=>r.left>=pane.left&&r.right<=pane.right+0.5)};
+   });
+   assert.deepEqual(geometry,{numberLines:1,stepCount:5,stageFits:true},role+' '+w);
+  }
+  const before=read, sock=sockets.length;
+  phase='failed';await sockets.at(-1).close({code:1001,reason:'read-only fixture reconnect 1'});
+  await until(()=>sockets.length>sock&&read>before);
+  const retry=desk.getByRole('button',{name:'Повторить загрузку моих заявок',exact:true});
+  await retry.waitFor();await activeLink.waitFor({state:'hidden'});
+  await desk.getByText(/Не удалось подтвердить список моих заявок/).waitFor();
+  assert.equal(await retry.count(),1);
+  assert.equal(await desk.getByRole('button',{name:'Выехал',exact:true}).count(),0);
+  if(!mobile)assert.match(await desk.getByRole('tab',{name:/Текущая работа/}).innerText(),/Текущая работа · —/);
+  await shot('failed');
+  const before2=read;phase='empty';await retry.press('Enter');
+  await until(()=>read>before2);
+  await activeLink.waitFor({state:'hidden'});await retry.waitFor({state:'hidden'});
+  let emptyLink=mobile?desk.getByRole('link',{name:'График',exact:true}):desk.getByRole('link',{name:/Мой график и доступность/});
+  assert.equal(await emptyLink.getAttribute('href'),'#/work/me/schedule');
+  await shot('empty');
+  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+  console.log('PASS assigned work read, action safety and desktop layout',role,w,h);
+ }finally{await c.close()}
+}));
+}finally{await browser.close()}
