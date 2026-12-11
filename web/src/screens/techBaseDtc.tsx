@@ -111,7 +111,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>setCodeMode(e.target.value as 'exact'|'spn')}><option value="exact">Точный код производителя</option><option value="spn">SPN:FMI (запись через двоеточие)</option></select></label>
       {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi(spn,"0")} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi("0",fmi)} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
         {malformedPair?'SPN: до 6 цифр (0–524287); FMI: до 2 (0–31). Запрос не отправлен.'
-          :exactCode?'Ищем точную запись '+exactCode+'. Проверьте протокол в результате.'
+          :exactCode?'Точный код: '+exactCode+'. Проверьте протокол в результате.'
           :filterVehicle?'Оставьте оба поля пустыми для поиска по модели или введите SPN и FMI.'
           :'Для точного поиска введите SPN (0–524287) и FMI (0–31).'}
       </p></div>}
