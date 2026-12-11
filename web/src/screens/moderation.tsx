@@ -5,6 +5,8 @@ import { SERVICES } from '../dict.ts';
 import { useAction, useMe, go, Loading, Back } from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {useQueueRefreshFocus} from './queueRefreshFocus20261211.ts';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
+import './moderatorQueue20261211.css';
 import {matchesCaseState,freezeAppeal,appealEvidence,reviewEvidence,type CaseMutation,type AppealAttempt} from './moderationRecovery20261209.ts';
 const refreshEvent=(e:any)=>e.type==='mod_case'||e.type==='connection_restored';
 const sessionKey=(id:string|undefined,mode:string)=>JSON.stringify([id??'guest',mode,getSessionEpoch(),getToken()]);
@@ -53,8 +55,9 @@ function ModQueueSession({initialKind}:{initialKind:string}){
       {!q.data ? <div className="stack"><Loading error={q.error}/>{q.error&&<button type="button" className="btn ghost small" data-refresh-retry="moderator-queue" onClick={()=>void q.reload()}>Повторить загрузку очереди</button>}</div> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
         <div className="rows">
           {q.data.items.map((c: any) => (
-            <a key={c.id} href={`#/admin/case/${c.id}`} className="list-item" data-refresh-row="moderator-queue">
-              <div className="stack" style={{ gap: 2 }}>
+            <a key={c.id} href={`#/admin/case/${c.id}`} className="list-item moderator-queue-row" data-refresh-row="moderator-queue"
+              onFocus={e=>keepQueueControlVisible(e.currentTarget)}>
+              <div className="stack moderator-queue-copy" style={{ gap: 2 }}>
                 <b>№{c.number} · {c.title}</b>
                 <span className="note">{log?decisionTime(c.decidedAt):fmtTime(c.createdAt)} · {c.openedBy ?? '—'}{c.target ? ` → ${c.target}` : ''}{log ? ` · ${c.decisionName}${c.decidedBy ? ` · ${c.decidedBy}` : ''}` : ''}</span>
               </div>

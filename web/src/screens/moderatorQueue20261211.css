@@ -1,0 +1,13 @@
+/* Keep the case category visible even for a long unbroken display name. */
+.moderator-queue-row .moderator-queue-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.moderator-queue-row > .pill {
+  flex: 0 0 auto;
+  max-width: 40%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
