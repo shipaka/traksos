@@ -27,7 +27,7 @@ import {OwnerPendingOrders} from './androidWorkspaces.tsx';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
 import {ownRatingLabel} from '../ownRating.ts';
 import {ApprovedPcCourier} from './approvedPcCourier20261120.tsx';
-import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryRows,stoDeliveryState,type StoDeliveryState} from '../stoDeliveryStatus.ts';
+import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryState} from '../stoDeliveryStatus.ts';
 
 export type ApprovedPCRole = 'driver'|'owner'|'master'|'tow'|'service'|'insurer'|'inspection'|'courier'|'moderator'|'admin';
 const activeStates = new Set(['searching','accepted','en_route','arrived','working','awaiting_confirmation','pending_client','disputed']);
@@ -574,7 +574,7 @@ function ServiceDeskAccount(){
         </Pane></>}
       center={chosen&&!selected?<Pane title="Выбранная запись">
         {queueBlocked?<p role="status">Проверяем актуальное состояние выбранной записи.</p>:moved?<><p role="status">Выбранная запись{moved.row.number!=null?' №'+moved.row.number:''} теперь в разделе «{modeLabels[moved.mode]}».</p>
-          <a className="approved-pc-primary" href={'#/base/car/'+moved.row.id}>Открыть выбранную запись →</a>
+          {moved.mode!=='req'&&<a className="approved-pc-primary" href={'#/base/car/'+moved.row.id}>Открыть выбранную запись →</a>}
           {moved.mode!=='done'&&<button type="button" className="btn ghost small" onClick={()=>{setMode(moved.mode);if(moved.mode==='ready')setDelivery('all');}}>Перейти в раздел «{modeLabels[moved.mode]}»</button>}</>:<p role="status">Выбранная запись больше не доступна в этой выдаче. Выберите другую явно.</p>}
         <button type="button" className="btn ghost small" onClick={()=>setChosen('')}>Снять выбор</button>
       </Pane>:selected?(mode==='req'
