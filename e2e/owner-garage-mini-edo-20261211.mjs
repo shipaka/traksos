@@ -25,16 +25,21 @@ const out=process.env.QA_LOG;
 if(out)await mkdir(out,{recursive:true});
 const browser=await chromium.launch(process.env.QA_CHROMIUM?{executablePath:process.env.QA_CHROMIUM}:{});
 try{
- for(const [width,height] of [[320,568],[390,844],[1440,900]]){
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block',locale:'ru-RU',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   p.setDefaultTimeout(9000);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
   const historyCalls=[];
+  let nextHistoryFailure=0;
   await p.route('**/api/vehicles/'+car.id+'/history?*',route=>{
    const page=Number(new URL(route.request().url()).searchParams.get('page'));historyCalls.push(page);
+   if(nextHistoryFailure){
+    const status=nextHistoryFailure;nextHistoryFailure=0;
+    return route.fulfill({status,json:{error:'controlled history failure'}});
+   }
    return route.fulfill({json:{page,nextPage:page===1?2:null,diagnostics:[record],
-    items:[{id:'d4500000-0000-4000-8000-00000000000'+(page+2),number:page,kind:'order',service:'consult',status:'completed',description:'Учебный ремонт '+page,created_at:time,amount:150000}],
+    items:[{id:'d4500000-0000-4000-8000-00000000000'+(page+2),number:page,kind:'order',service:'consult',status:'completed',description:'Учебный ремонт '+page,created_at:page===1?time:'2026-12-01T09:00:00.000Z',amount:150000}],
     summary:{isPage:true,total:1,spent:150000}}});
   });
   await p.goto(base+'/#/garage/'+car.id);
@@ -71,6 +76,27 @@ try{
    await link.waitFor();
    assert.equal(await link.getAttribute('href'),'#/mini-diagnostic/'+car.id);
   }
+
+  const historyTitle=p.getByRole('button',{name:/История · на странице обращений 1/});
+  assert.match(await historyTitle.innerText(),/Самое свежее на этой странице: 1 дек\./);
+  assert.equal(await p.getByText(/Последнее обращение:/).count(),0);
+  nextHistoryFailure=503;
+  await p.getByRole('button',{name:'Назад',exact:true}).press('Enter');
+  const retry=p.getByRole('button',{name:'Повторить загрузку истории',exact:true});
+  await retry.waitFor();assert.equal(await retry.evaluate(el=>el===document.activeElement),true);
+  await link.waitFor();assert.equal(await link.getAttribute('href'),'#/mini-diagnostic/'+car.id);
+  await mini.getByText(/по последней успешной загрузке/).waitFor();
+  if(out)await p.screenshot({path:out+'/garage-mini-repairs-503-'+width+'.png'});
+  await retry.press('Enter');
+  await p.getByText('Было: Учебный ремонт 1',{exact:true}).waitFor();
+  assert.equal(await historyTitle.evaluate(el=>el===document.activeElement),true);
+  await link.waitFor();assert.equal(await mini.getByText(/по последней успешной загрузке/).count(),0);
+  assert.deepEqual(historyCalls.slice(-2),[1,1]);
+  // An actual read denial must never leave a private snapshot visible.
+  nextHistoryFailure=403;
+  await p.getByRole('button',{name:'Далее',exact:true}).press('Enter');
+  await retry.waitFor();assert.equal(await link.isVisible(),false);
+  assert.equal(await p.getByText(record.title,{exact:true}).count(),0);
 
   const setOther=async value=>{
    const current=await ok(await fetch(base+'/api/me',{headers:headers(second)}));
@@ -111,6 +137,17 @@ try{
   assert.equal(await receipt.evaluate(el=>el===document.activeElement),true);
   assert.equal(await field.inputValue(),'Актуальный учебный оператор');
   assert.equal(patches,1,'discard does not send another PATCH');
+  // Clean reads update the fields and never instruct a nonexistent comparison.
+  await setOther('Новый текущий оператор без черновика');
+  await check.press('Enter');
+  const clean=p.getByRole('status').filter({hasText:'В форме актуальные реквизиты.'});
+  await clean.waitFor();
+  assert.equal(await clean.evaluate(el=>el===document.activeElement),true);
+  assert.equal(await field.inputValue(),'Новый текущий оператор без черновика');
+  assert.equal(await actions.count(),0);
+  assert.equal(patches,1,'clean check remains read-only');
+  if(out)await p.screenshot({path:out+'/edo-clean-'+width+'.png'});
+
   assert.deepEqual(errors,[]);
   console.log('PASS owner garage + EDI',width,height);
   await p.close();

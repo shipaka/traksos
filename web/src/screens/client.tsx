@@ -1665,6 +1665,10 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
 /** История машины: что и когда делали, комментарий мастера. Свёрнута, раскрывается по нажатию. */
 function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boolean }) {
   const {me}=useMe();
+  const readScope=JSON.stringify([me?.id??'guest',getSessionEpoch(),id]);
+  return <VehicleHistoryForScope key={readScope} id={id} initialOpen={initialOpen} readScope={readScope}/>;
+}
+function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpen:boolean;readScope:string}){
   const [open, setOpen] = useState(initialOpen);
   const [page,setPage]=useState(1);
   const [diagnosticsOpen,setDiagnosticsOpen]=useState(false);
@@ -1674,25 +1678,47 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
     const el=document.getElementById('garage-vehicle-'+id);
     el?.scrollIntoView({block:'start',behavior:'auto'});
   },[initialOpen,id]);
-  const h=usePrivateRead<any>(()=>get(`/api/vehicles/${id}/history?page=${page}`),
-    'vehicle-history:'+(me?.id??'guest')+':'+id+':'+page,e=>e.type==='order');
-  const d=h.data;
-  const paging=<div className="row"><button type="button" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Назад</button><span>Страница {page}</span><button type="button" disabled={!d?.nextPage} onClick={()=>setPage(d.nextPage)}>Далее</button></div>;
-  if(!d)return h.error?<div className="card stack" role="alert">
-    <span>Не удалось загрузить историю машины.</span>
-    <button type="button" className="btn ghost small" onClick={()=>{void h.reload();}}>
-      Повторить загрузку истории
-    </button>{paging}
-  </div>:page>1?<div>Загрузка…{paging}</div>:null;
-  const diagnosticRows:DiagnosticTimelineItem[]=d.diagnostics??[];
+  // Only the current account/vehicle can retain already verified Mini rows.
+  // Retain during explicit repair pagination or retry and on transient 5xx;
+  // a denial, missing vehicle or changed session must discard the snapshot.
+  const h=usePrivateRead<{kind:'ok';payload:any}|{kind:'temporary'}>(async()=>{
+    try{return {kind:'ok',payload:await get(`/api/vehicles/${id}/history?page=${page}`)};}
+    catch(error){
+      if(error instanceof ApiError && error.status>=500 && error.status<600)return {kind:'temporary'};
+      throw error;
+    }
+  },'vehicle-history:'+readScope+':'+page,e=>e.type==='order');
+  const d=h.data?.kind==='ok'?h.data.payload:null;
+  const temporary=h.data?.kind==='temporary';
+  const failed=temporary||!!h.error;
+  const lastDiagnostics=useRef<DiagnosticTimelineItem[]>([]);
+  const intent=useRef<{page:number;anchor:HTMLElement}|null>(null);
+  const repairedTitle=useRef<HTMLButtonElement>(null),retryButton=useRef<HTMLButtonElement>(null);
+  const showPreviousDiagnostics=!d&&!h.error&&(temporary||h.loading&&intent.current?.page===page);
+  const diagnosticRows:DiagnosticTimelineItem[]=d?.diagnostics??(showPreviousDiagnostics?lastDiagnostics.current:[]);
+  useLayoutEffect(()=>{
+    if(d)lastDiagnostics.current=d.diagnostics??[];
+    else if(h.error)lastDiagnostics.current=[];
+    const next=intent.current;
+    if(h.loading||!next||next.page!==page)return;
+    intent.current=null;
+    if(document.activeElement===document.body||document.activeElement===next.anchor)
+      (d?repairedTitle.current:retryButton.current)?.focus();
+  },[d,h.error,h.loading,page,temporary]);
+  const paging=<div className="row">
+    <button type="button" disabled={page===1} onClick={e=>{intent.current={page:page-1,anchor:e.currentTarget};setPage(page-1);}}>Назад</button>
+    <span>Страница {page}</span>
+    <button type="button" disabled={!d?.nextPage} onClick={e=>{const next=d?.nextPage;if(next){intent.current={page:next,anchor:e.currentTarget};setPage(next);}}}>Далее</button>
+  </div>;
   const miniHref='#/mini-diagnostic/'+encodeURIComponent(id);
-  const repairs=[...d.items].sort((a,b)=>+new Date(b.created_at)-+new Date(a.created_at)||a.id.localeCompare(b.id));
+  const repairs=[...(d?.items??[])].sort((a,b)=>+new Date(b.created_at)-+new Date(a.created_at)||a.id.localeCompare(b.id));
   const last=repairs.length?fmtTime(repairs[0].created_at):null;
   return (
     <div className="stack" style={{ gap: 8 }}>
-      <button type="button" className="linkrow" onClick={() => setOpen(!open)} aria-expanded={open}>
+      {d?<div className="stack" style={{gap:8}}>
+      <button ref={repairedTitle} type="button" className="linkrow" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span><b>История · {d.summary.isPage?'на странице ':''}обращений {d.summary.total}</b>
-          <small>{last?'Последнее обращение: '+last:'На этой странице нет обращений'}{d.summary.spent != null && d.summary.spent > 0 ? ` · ${d.summary.isPage?'за показанные завершённые обращения':'всего'} ${rub(d.summary.spent)}` : ''}</small></span>
+          <small>{last?(d.summary.isPage?'Самое свежее на этой странице: ':'Последнее обращение: ')+last:'На этой странице нет обращений'}{d.summary.spent != null && d.summary.spent > 0 ? ` · ${d.summary.isPage?'за показанные завершённые обращения':'всего'} ${rub(d.summary.spent)}` : ''}</small></span>
         <span aria-hidden="true">{open ? '˄' : '˅'}</span>
       </button>
       {open && repairs.length>0 && (
@@ -1723,13 +1749,23 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
         </ol>
       )}
       {open&&(page>1||d.nextPage)&&paging}
+      </div>:failed?<div className="card stack" role="alert">
+        <span>Не удалось загрузить историю машины.</span>
+        <button ref={retryButton} type="button" className="btn ghost small" onClick={e=>{
+          intent.current={page,anchor:e.currentTarget};
+          void h.reload();
+        }}>Повторить загрузку истории</button>
+        {paging}
+      </div>:page>1?<div><span role="status">Загрузка истории ремонтов…</span>{paging}</div>:null}
       {diagnosticRows.length>0&&<details className="card" aria-label="Диагностики этой машины" open={diagnosticsOpen}>
         {/* The next repair page can replace this node before the native
             asynchronous toggle event. Remember the user's action here. */}
         <summary onClick={event=>{event.preventDefault();setDiagnosticsOpen(value=>!value);}}>
           <b>Диагностики Mini · показано {diagnosticRows.length}</b>
         </summary>
-        <p className="note">Диагностики относятся к машине и не меняются при перелистывании ремонтов.</p>
+        <p className="note">{showPreviousDiagnostics
+          ?'Диагностики показаны по последней успешной загрузке. История ремонтов пока недоступна.'
+          :'Диагностики относятся к машине и не меняются при перелистывании ремонтов.'}</p>
         <ol className="tl">{diagnosticRows.map(item=><li key={item.kind+':'+item.id}>
           <i className="ok"/><DiagnosticTimelineContent item={item} href={miniHref}/>
         </li>)}</ol>
