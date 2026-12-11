@@ -1,4 +1,4 @@
-"""Read-only editorial acceptance for four exact TSV snapshots. No importer."""
+"""Read-only editorial acceptance for six exact TSV snapshots. No importer."""
 from collections import defaultdict
 import csv,hashlib,re,sys
 from pathlib import Path
@@ -11,7 +11,7 @@ def read(path):
 
 class Draft:
     def __init__(self,folder):
-        self.oem={};self.pair={};self.by_spn=defaultdict(list)
+        self.oem={};self.pair={};self.by_spn=defaultdict(list);self.coverage=defaultdict(list)
         previous=26; all_pages=set();locators=0
         for m in read(HERE/'sources.tsv'):
             src=folder/(m['part']+'.tsv')
@@ -26,10 +26,11 @@ class Draft:
                 assert pages and set(pages)<=expected_pages and code not in self.oem and (spn,fmi) not in self.pair
                 entry=(code,spn,fmi,m['part'],row['node'],pages)
                 self.oem[code]=self.pair[spn,fmi]=entry;self.by_spn[spn].append(entry)
+                self.coverage[m['part'],row['node']].extend(pages)
                 seen.update(pages);locators+=len(pages)
             assert seen==expected_pages
             all_pages.update(seen)
-        assert all_pages==set(range(27,125))
+        assert all_pages==set(range(27,167))
         self.locators=locators
 
     def lookup(self,scope,*,oem=None,spn=None,fmi=None):
@@ -49,10 +50,11 @@ class Draft:
         return ('exact_editorial_locator',(hit,)) if hit else ('not_in_reviewed_slice',())
 
 if __name__=='__main__':
-    assert len(sys.argv)==2, 'Usage: python verify.py DIRECTORY_WITH_I_II_III_IV_TSV'
+    assert len(sys.argv)==2, 'Usage: python verify.py DIRECTORY_WITH_I_THROUGH_VI_TSV'
     a=Draft(Path(sys.argv[1]))
-    assert len(a.oem)==len(a.pair)==520 and a.locators==523
-    assert len(a.by_spn)==187 and sum(len(v)>1 for v in a.by_spn.values())==100
+    assert len(a.oem)==len(a.pair)==780 and a.locators==783
+    assert len(a.by_spn)==239 and sum(len(v)>1 for v in a.by_spn.values())==138
+    assert max(map(len,a.by_spn.values()))==22
     mixed={k for k,v in a.by_spn.items() if len({e[3] for e in v})>1}
     assert mixed=={1045,799}
     for code,e in a.oem.items():
@@ -72,4 +74,13 @@ if __name__=='__main__':
     for code,locs in {'P160303':(48,49),'C10F1E3':(100,101),'B06F0EA':(118,118)}.items():
         assert a.oem[code][5]==locs
     assert ElementTree.parse(HERE/'lookup-flow.svg').getroot().get('viewBox')=='0 0 320 307'
-    print('520 unique / 523 locators; 1040 exact round trips; 187 partial results; scope and boundary checks OK')
+    coverage_rows=read(HERE/'coverage.tsv')
+    assert len(coverage_rows)==len(a.coverage)==40
+    assert len({name for _,name in a.coverage})==29
+    for row in coverage_rows:
+        pages=a.coverage[row['part'],row['node']]
+        assert (int(row['locators']),int(row['first_pdf']),int(row['last_pdf']))==(len(pages),min(pages),max(pages))
+    assert len({(r['part'],r['node']) for r in coverage_rows})==40
+    assert a.oem['B14FBE2'][5]==(126,)
+    assert a.oem['U1B040C'][5]==(150,)
+    print('780 unique / 783 locators; 1560 exact; 239 partial; 40 coverage branches; scope and boundaries OK')
