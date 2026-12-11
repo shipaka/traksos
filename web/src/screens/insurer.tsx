@@ -10,6 +10,32 @@ import {PartnerQueueNavigation,useQueuePageFocus} from './partnerQueueNavigation
 import {inspectionReturn,inspectionStageLabels,inspectionNoteValid,type InspectionListRoute} from '../inspectionListReturn.ts';
 import {insuranceReturnScope,rememberInsuranceReturn,takeInsuranceReturn,type InsuranceListRoute} from '../insuranceListReturn.ts';
 
+// Native focus scrolling ignores the fixed mobile menu. Recheck the actual
+// focused control after queue content shifts, without focusing a different item.
+function keepPartnerCaseVisible(target:HTMLElement){
+  if(!target.matches(':focus-visible'))return;
+  window.requestAnimationFrame(()=>{
+    if(document.activeElement!==target||!target.isConnected||!target.getClientRects().length)return;
+    const b=target.getBoundingClientRect();
+    let top=0,bottom=window.innerHeight;
+    for(const el of document.querySelectorAll<HTMLElement>('header.top, nav.tabbar')){
+      const style=getComputedStyle(el),r=el.getBoundingClientRect();
+      if(!['fixed','sticky'].includes(style.position)||style.visibility==='hidden'||r.height===0||
+        b.left>=r.right||b.right<=r.left)continue;
+      if(el.matches('header.top')&&r.top<=2)top=Math.max(top,r.bottom);
+      else if(el.matches('nav.tabbar')&&r.bottom>window.innerHeight/2)bottom=Math.min(bottom,r.top);
+    }
+    if(bottom-top>16&&(b.top<top+8||b.bottom>bottom-8)){
+      const inset=b.height>bottom-top-16 ? (b.top+b.bottom-top-bottom)/2
+        : b.top<top+8 ? b.top-top-8 : b.bottom-bottom+8;
+      window.scrollBy({top:inset,behavior:'instant'});
+    }
+  });
+}
+function onPartnerRowFocus(e:React.FocusEvent<HTMLElement>){
+  if(e.target instanceof HTMLElement&&e.target.closest('[data-partner-refresh-row]'))keepPartnerCaseVisible(e.target);
+}
+
 const labels: Record<string, string> = {
   sent_to_partner: 'Ждёт оформления', completed: 'Полис оформлен', rejected: 'Отказ',
 };
@@ -43,6 +69,11 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'center',behavior:'instant'});
     }
+  },[state,scope,enabled,queueHost]);
+  useLayoutEffect(()=>{
+    const host=queueHost?.current,active=document.activeElement;
+    if(enabled&&host&&active instanceof HTMLElement&&host.contains(active)&&active.closest('[data-partner-refresh-row]'))
+      keepPartnerCaseVisible(active);
   },[state,scope,enabled,queueHost]);
   const scopeRef=useRef(scope);
   scopeRef.current=scope;
@@ -124,7 +155,7 @@ export function InsurerChats() {
   const count=data?(selected.view==='all'?data.active+data.history:selected.view==='active'?data.active:data.history):0;
   const pages=data?pageCount(count,data.pageSize):null;
   const pageFocus=useQueuePageFocus(identity+':'+selected.view+':'+selected.search,selected.page,!!data&&!q.loading);
-  return <main ref={queueHost} className="and19-chats and19-workspace and20-insurer-chats">
+  return <main ref={queueHost} onFocusCapture={onPartnerRowFocus} className="and19-chats and19-workspace and20-insurer-chats">
     <h1 tabIndex={-1} data-partner-refresh-summary>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
     {allowed&&ready&&<><ServiceQueueSearch key={identity} partnerFocus label="Найти страховое дело" placeholder="Номер дела или ТС" hint="Можно искать по номеру дела или его началу, марке, модели или госномеру." value={selected.search}
@@ -451,7 +482,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           <b>Открыть страховое дело ›</b>
         </a>}
       </section>}
-      {workspace==='inspection'&&<section className="stack" ref={inspectionQueueHost}>
+      {workspace==='inspection'&&<section className="stack" ref={inspectionQueueHost} onFocusCapture={onPartnerRowFocus}>
         <p className="sub" tabIndex={-1} data-partner-refresh-summary>Здесь отображаются исключительно назначенные вам заявки на техосмотр. Страховые полисы и предложения в этом разделе не показываются.</p>
         <div className="cabinet-metrics">
           <div className="card tile"><span className="label">Заявок на техосмотр</span><b className="tile-value">{inspectionQueue?inspectionQueue.active+inspectionQueue.history:'—'}</b></div>
@@ -575,7 +606,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           <div className="web-insurance-grid">
           {visible.map((r) => {
             const state=insurancePresentation(r.insurance_stage,r.status,'partner');
-            return <details key={r.id} className={'card insurer-case-card tone-'+state.tone}>
+            return <details key={r.id} data-partner-refresh-row onFocusCapture={onPartnerRowFocus} className={'card insurer-case-card tone-'+state.tone}>
               <summary className="insurer-case-summary">
                 <span className="insurer-case-summary-main">
                   <span className="insurance-step-title">СТРАХОВОЕ ДЕЛО · {r.plate || 'БЕЗ НОМЕРА'}</span>

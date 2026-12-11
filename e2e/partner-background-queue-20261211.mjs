@@ -51,6 +51,11 @@ for(const role of ['inspection','insurer']){
   const retry=p.getByRole('button',{name:inspection?'Повторить загрузку техосмотров':'Повторить загрузку чатов',exact:true});
   const summary=p.locator('[data-partner-refresh-summary]');
   const frame=async label=>{if(output)await p.screenshot({path:output+'/'+role+'-'+width+'-'+label+'.png'});};
+  // Focus alone is not enough: sticky mobile navigation may cover the target.
+  const visibleTarget=async()=>links.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const b=e.getBoundingClientRect();
+    resolve([.15,.5,.85].every(f=>e.contains(document.elementFromPoint(b.left+b.width*.5,b.top+b.height*f))));
+  }))));
   const reconnect=async()=>{
     const checkpoint={resume:null};
     const count=sockets.length;
@@ -64,13 +69,20 @@ for(const role of ['inspection','insurer']){
    await p.goto(base+(inspection?'/#/inspections/processing':'/#/insurance/chats'));
    await p.getByRole('button',{name:inspection?'История техосмотров':'История',exact:true}).click();
    await links.waitFor();await until(()=>sockets.length>0);
-   await links.focus();
+   const history=p.getByRole('button',{name:inspection?'История техосмотров':'История',exact:true});
+   await history.focus();
+   for(let i=0;i<20&&!(await focused(links));i++)await p.keyboard.press('Tab');
+   assert.ok(await focused(links),'first result reachable via keyboard');
+   assert.ok(await visibleTarget(),'focused result hidden by fixed chrome');
+   await frame('keyboard');
    let resume=await reconnect();
    assert.ok(await focused(links),'focused link unmounted during background read');
+   assert.ok(await visibleTarget(),'background status obscures focused result');
    await frame('pending');
    resume();
    await status.waitFor({state:'hidden'});
    assert.ok(await focused(links),'unchanged row should retain focus');
+   assert.ok(await visibleTarget(),'focused result should remain visible after refresh');
 
    resume=await reconnect();change='failed';resume();
    await retry.waitFor();
