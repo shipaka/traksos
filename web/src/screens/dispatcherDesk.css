@@ -12,7 +12,14 @@
 .dispatcher-metric.selected{outline:2px solid #29aacf;outline-offset:0}
 .dispatcher-tools{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .dispatcher-tools .dispatcher-search{display:grid;gap:5px;flex:1 1 270px;min-width:min(270px,100%);max-width:560px}
-.dispatcher-search .field{width:100%}
+.dispatcher-search-controls{display:flex;align-items:stretch;gap:8px;min-width:0}
+.dispatcher-search .field{width:100%;min-width:0}
+.dispatcher-search .field::-webkit-search-cancel-button{display:none}
+.dispatcher-search-clear{flex:none;min-height:44px;padding:8px 10px;border:1px solid #78aec4;
+ border-radius:11px;background:#18384a;color:#edf9ff;font-size:12px;font-weight:700}
+.dispatcher-search-clear:not(:disabled):hover,.dispatcher-search-clear:not(:disabled):active{background:#25526b}
+.dispatcher-search-clear:focus-visible{outline:2px solid #edf9ff;outline-offset:2px}
+.dispatcher-search-clear:disabled{opacity:.55}
 .dispatcher-table-wrap{min-width:0;max-width:100%}
 .dispatcher-table-scroll{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--border,#cedde5);border-radius:16px}
 .dispatcher-table-scroll:focus-visible{outline:2px solid #72e3ee;outline-offset:2px}
