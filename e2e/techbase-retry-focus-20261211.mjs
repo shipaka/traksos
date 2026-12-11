@@ -19,6 +19,7 @@ assert.ok(catalog.documents.length>2);
 const shots=process.env.QA_CAPTURE_DIR;if(shots)await mkdir(shots,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const id='1328302d-e7a1-4d85-8fa0-0aaac2c92a04';
+const variant='T41ARC'.repeat(14);
 try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
@@ -36,6 +37,15 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    if(catalogFail){reads.push('catalog503');return r.fulfill({status:503,json:{message:'Учебный временный отказ каталога'}});}
    reads.push('catalog200');await new Promise(r=>releaseCatalog=r);
    return r.fulfill({json:catalog});
+  }
+  if(u.pathname==='/api/techbase/dtc'){
+   assert.equal(u.searchParams.get('code'),'110:0');
+   reads.push('dtc200');
+   return r.fulfill({json:{records:[{id:'sample',revision:'qa',protocol:'J1939',make:'Scania',ecu:'Demo',
+    code:'110:0',title_ru:'Учебный код',title_en:'QA',source_url:'https://example.invalid/reference',
+    applicability:[{id:'scope',vehicle_kind:'truck',vehicle_make:'Scania',vehicle_model:'R450',generation:'NTG',
+      year_from:2018,year_to:2022,component_variant:variant,system_name:'Электроника двигателя'}]}],
+    page:1,total:1,unfilteredTotal:1,groups:[],hasMore:false}});
   }
   if(u.pathname==='/api/vehicles'){
    if(garageFail){reads.push('garage503');return r.fulfill({status:503,json:{message:'Учебный временный отказ гаража'}});}
@@ -84,6 +94,28 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   catalogFail=false;await retryCatalog.click();await until(()=>typeof releaseCatalog==='function');
   releaseCatalog();await results.waitFor();
   assert.ok(!await focus(results),'pointer retry must not move keyboard focus');
+  await page.getByRole('button',{name:'Коды',exact:true}).click();
+  const codes=page.getByRole('region',{name:'Коды неисправностей'});
+  await codes.getByLabel('Формат поиска кода').selectOption('spn');
+  await codes.getByLabel('SPN',{exact:true}).fill('110');
+  await codes.getByLabel('FMI',{exact:true}).fill('0');
+  await codes.getByRole('button',{name:/Найти расшифровку/}).click();
+  const disclosure=codes.locator('article details');
+  await disclosure.locator('summary').press('Enter');
+  const scope=disclosure.locator('p').first();
+  await scope.waitFor();
+  const text=await scope.innerText();
+  assert.ok(text.includes(variant)&&text.includes('2018–2022'));
+  assert.ok(await scope.evaluate(e=>{
+   const p=e.getBoundingClientRect(),range=document.createRange();
+   range.selectNodeContents(e);
+   return e.scrollWidth<=e.clientWidth+1&&[...range.getClientRects()].every(r=>r.left>=p.left-1&&r.right<=p.right+1);
+  }),'full ECU variant and year must fit the applicability block');
+  assert.equal(reads.filter(r=>r==='dtc200').length,1);
+  await scope.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  await frame('ecu-variant');
+  await disclosure.locator('summary').press('Enter');
+  assert.equal(await disclosure.getAttribute('open'),null);
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   console.log('PASS TechBase retry focus',width,height);
  }finally{await c.close();}
