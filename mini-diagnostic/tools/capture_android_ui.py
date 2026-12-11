@@ -124,7 +124,7 @@ def main():
         adb("shell", "settings", "put", "system", "font_scale", "1.0")
         launch()
         completed.append(save(output, "01-home", "Подключение", "База ошибок",
-                              "Справочники", "VCI", "ECU",
+                              "Справочники", "Bluetooth:", "ЭБУ:",
                               forbidden=("Общая диагностика", "Параметры", "Отчёты")))
         tap("База ошибок")
         completed.append(save(output, "02-fault-database", "Коды грузовиков", "Коды прицепов"))
@@ -157,7 +157,7 @@ def main():
         back()
         wait_for("Подключение")
         tap("История")
-        completed.append(save(output, "08-history", "Журнал диагностики", "Статистика Bluetooth"))
+        completed.append(save(output, "08-history", "Журнал диагностики", "Статистика Bluetooth", "Bluetooth:", "ЭБУ:"))
         reveal("Моя техника")
         completed.append(save(output, "08b-history-vehicles", "Моя техника"))
         reveal("Записи параметров")

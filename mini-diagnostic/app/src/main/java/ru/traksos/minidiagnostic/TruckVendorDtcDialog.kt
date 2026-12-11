@@ -26,7 +26,8 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
         TruckBulletinDialog { bulletinOpen=false }
         return
     }
-    MiniReferenceScreen("Справочник конкретного блока",onClose){
+    MiniReferenceScreen("Коды грузовиков",onClose){
+            Text("Выберите блок, затем введите код.")
             Text("Выбирайте семейство только по маркировке и документации. Справочник не устанавливает личность ЭБУ.")
             OutlinedButton(onClick={bulletinOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Коды из сервисных бюллетеней") }
             MiniReferenceFamilyPicker(TruckVendorFamily.entries,selected,{it.title}){option->

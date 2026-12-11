@@ -45,7 +45,10 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                                     MiniReferencePage.TRAILER_CODES -> "TRAILER_DTC"
                                     MiniReferencePage.GUIDE -> "CONNECT"
                                     MiniReferencePage.MODULES -> "MODULES"
-                                    MiniReferencePage.TRUCK_PARTS,MiniReferencePage.TRAILER_PARTS -> "PARTS"
+                                    MiniReferencePage.TRUCK_PARTS -> "ECU"
+                                    MiniReferencePage.TRAILER_PARTS -> "MODULES"
+                                    MiniReferencePage.ENCYCLOPEDIA_VEHICLES -> "TRUCK"
+                                    MiniReferencePage.ENCYCLOPEDIA_ECUS -> "ECU"
                                     else -> "REFERENCES"
                                 }
                                 val label=when(target){
@@ -54,6 +57,8 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                                     MiniReferencePage.MODULES -> "EBS"
                                     MiniReferencePage.TRUCK_PARTS -> "ГРУЗОВИКИ"
                                     MiniReferencePage.TRAILER_PARTS -> "ПРИЦЕПЫ"
+                                    MiniReferencePage.ENCYCLOPEDIA_VEHICLES -> "Машины"
+                                    MiniReferencePage.ENCYCLOPEDIA_ECUS -> "Блоки"
                                     else -> "REF"
                                 }
                                 OutlinedCard(onClick={onNavigate(target)},modifier=Modifier.weight(1f).fillMaxHeight()){
