@@ -32,8 +32,13 @@ try{
       await page.getByRole('button',{name:'С собой'}).click();
       await page.getByText(/наличие инструмента не меняет очередь/).waitFor();
       const scanner=page.getByRole('button',{name:/Сканер под марку/});
-      if (await scanner.getAttribute('aria-pressed') !== 'true') await scanner.click();
-      await page.getByRole('button',{name:'Сохранить всё'}).click();
+      const save=page.getByRole('button',{name:'Сохранить всё'});
+      assert.ok(await save.isDisabled(),'unchanged settings must not write');
+      const scannerAlreadySelected=await scanner.getAttribute('aria-pressed')==='true';
+      if(!scannerAlreadySelected)await scanner.click();
+      else await page.getByRole('button',{name:/Предохранители/}).click();
+      assert.ok(await save.isEnabled(),'a real stock change enables save');
+      await save.click();
       await page.getByText('Настройки заявок сохранены').waitFor({timeout:12000});
       let p=await request('/api/performer/profile','GET',auth.token);
       assert.equal(p.kind,'master');
@@ -48,6 +53,29 @@ try{
         'previous selection remains after navigation');
       await page.getByRole('button',{name:'Цены'}).click();
       await page.getByText(/не прибавляются автоматически к цене заявки/).waitFor();
+      const waiting=page.getByLabel('Ожидание, ₽/ч');
+      const previousWait=p.extras?.waitRate;
+      const sample=previousWait===900?901:900;
+      const writeSettings=async()=>{
+        const response=page.waitForResponse(r=>r.url().endsWith('/api/performer/request-settings')&&r.request().method()==='PUT');
+        await page.getByRole('button',{name:'Сохранить всё'}).click();
+        const saved=await response;
+        assert.ok(saved.ok(),'settings write must succeed');
+        await saved.json();
+        await page.getByText('Нет изменённых настроек для сохранения.').waitFor();
+      };
+      await waiting.fill(String(sample));
+      await writeSettings();
+      p=await request('/api/performer/profile','GET',auth.token);
+      assert.equal(p.extras.waitRate,sample);
+      await waiting.fill('');
+      await writeSettings();
+      p=await request('/api/performer/profile','GET',auth.token);
+      assert.equal(Object.hasOwn(p.extras,'waitRate'),false,'explicit clearing removes waiting rate');
+      assert.ok(p.extras.stock.includes('Сканер под марку'),'clearing must preserve stock');
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.getByRole('button',{name:'Цены'}).click();
+      assert.equal(await page.getByLabel('Ожидание, ₽/ч').inputValue(),'');
       await page.screenshot({path:OUT+'/request-settings-prices-'+label+'.png'});
 
       // Owner-approved phone UX: short expandable schedule, gold selected
