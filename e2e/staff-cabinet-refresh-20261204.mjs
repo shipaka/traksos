@@ -105,6 +105,15 @@ try{
  await input.waitFor();
  assert(await input.inputValue()==='','Live assignment change retained owner draft');
  await input.fill('79990000001');
+ // A failed access read must also unmount the protected form.
+ await page.evaluate(()=>{window.__failPath='/api/fleet/staff';window.dispatchEvent(new Event('focus'));});
+ await page.getByText('Временная ошибка HTTP 503').waitFor();
+ assert(await input.count()===0,'Failed focus discovery retained the owner form');
+ await page.evaluate(()=>{window.__failPath=null;});
+ await page.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+ await input.waitFor();
+ assert(await input.inputValue()==='','Old draft revived after failed discovery');
+ await input.fill('79990000001');
  // Denied discovery during focus must remove the owner form and its draft.
  await page.evaluate(()=>{window.__mode='revoked';window.dispatchEvent(new Event('focus'));});
  await page.getByText(/Нет действующих назначений/).waitFor();
