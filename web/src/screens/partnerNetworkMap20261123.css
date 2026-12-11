@@ -45,6 +45,7 @@
   box-sizing:border-box;border:1px solid #e6a36e;min-width:44px;
   min-height:44px;padding:9px;cursor:pointer;color:#fff;background:#102a3e;
   box-shadow:0 3px 12px #031322aa;border-radius:10px;font-weight:850;font-size:17px}
+.tr-network-zoom[hidden]{display:none}
 .tr-network-zoom button:disabled{cursor:not-allowed;opacity:.45}
 .tr-network-zoom button:last-child{font-size:12px}
 .tr-network-marker{
