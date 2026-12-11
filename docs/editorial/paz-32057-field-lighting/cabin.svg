@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 407" role="img" aria-labelledby="t d">
+<title id="t">ПАЗ‑32057: ориентиры у водительского места</title>
+<desc id="d">Три планки рядом с рулевой колонкой: две слева, одна справа. Реле в двух зонах: над водительской дверью и под приборной панелью. Схема одного осмотренного автобуса.</desc>
+<rect width="320" height="407" rx="20" fill="#0d2333"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="17" y="30" font-size="19" fill="#8de1ff">ПАЗ‑32057 · кабина</text>
+<text x="17" y="52" font-size="12" fill="#dfedf7">Один автобус · схема не в масштабе</text>
+<rect x="15" y="65" width="290" height="45" rx="9" fill="#2e352e" stroke="#8e754a"/>
+<text x="26" y="84" font-size="13" fill="#ffc77f">Зона реле над дверью</text>
+<text x="26" y="100" font-size="11" fill="#dfedf7">Под кожухом · реле ближнего не опознано</text>
+<path d="M28 121 V271 M28 121 Q88 103 147 133" fill="none" stroke="#527080" stroke-width="2"/>
+<text x="36" y="138" font-size="10" fill="#abc9d6">Дверь водителя</text>
+<rect x="17" y="149" width="102" height="42" rx="8" fill="#1b4051" stroke="#5297b4"/>
+<text x="25" y="174" font-size="11" fill="#f0f6ff">Левая верхняя</text>
+<rect x="17" y="199" width="102" height="42" rx="8" fill="#1b4051" stroke="#5297b4"/>
+<text x="25" y="224" font-size="11" fill="#f0f6ff">Левая нижняя</text>
+<circle cx="163" cy="194" r="33" fill="none" stroke="#87b7ca" stroke-width="4"/>
+<path d="M133 184 L163 200 L193 184 M163 200 V226" fill="none" stroke="#87b7ca" stroke-width="3"/>
+<text x="143" y="246" font-size="12" fill="#dfedf7">Руль</text>
+<rect x="211" y="149" width="94" height="92" rx="8" fill="#1b4051" stroke="#75d3e9" stroke-width="2"/>
+<text x="220" y="177" font-size="12" fill="#f0f6ff">Правая</text>
+<text x="220" y="197" font-size="14" fill="#8de1ff">II · 2FU</text>
+<text x="220" y="220" font-size="11" fill="#dfedf7">13 позиций</text>
+<rect x="15" y="278" width="290" height="52" rx="9" fill="#2e352e" stroke="#8e754a"/>
+<text x="26" y="299" font-size="13" fill="#ffc77f">Зона реле под приборной панелью</text>
+<text x="26" y="317" font-size="11" fill="#dfedf7">Какое относится к ближнему, неизвестно</text>
+<text x="17" y="367" font-size="12" fill="#8de1ff">Слева/справа относительно рулевой</text>
+<text x="17" y="386" font-size="11" fill="#dfedf7">Места отмечены, электрические связи — нет</text>
+</g>
+</svg>
