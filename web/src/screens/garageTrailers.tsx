@@ -19,17 +19,25 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
  const endpoint='/api/me/mini-trailers';
  const inFlight=useRef<AbortController|null>(null),active=useRef(false),[fresh,setFresh]=useState(false),[sessionEnded,setSessionEnded]=useState(false);
  const visibleRows=rows.filter(t=>archived||!t.archived_at||(!readOnly&&t.id===focusTrailerId));
+ const linkedTrailer=focusTrailerId?visibleRows.find(t=>t.id===focusTrailerId):null;
+ const missingLinkedTrailer=!!focusTrailerId&&loaded&&fresh&&!linkedTrailer;
+ const missingLinkStatus=useRef<HTMLElement|null>(null);
  const focusedTrailer=useRef<string|null>(null);
  useEffect(()=>{focusedTrailer.current=null;},[focusTrailerId]);
  useEffect(()=>{
-  if(!focusTrailerId||!fresh||focusedTrailer.current===focusTrailerId||
-     !rows.some(t=>t.id===focusTrailerId&&(!t.archived_at||!readOnly)))return;
+  if(!focusTrailerId||!fresh||focusedTrailer.current===focusTrailerId)return;
   const frame=requestAnimationFrame(()=>{
-   const card=document.getElementById('garage-trailer-'+focusTrailerId);
-   if(card){focusedTrailer.current=focusTrailerId;card.scrollIntoView({block:'start',behavior:'auto'});}
+   if(missingLinkedTrailer&&document.activeElement===document.body){
+    const status=missingLinkStatus.current;
+    if(status){focusedTrailer.current=focusTrailerId;status.focus({preventScroll:true});status.scrollIntoView({block:'center',behavior:'instant'});}
+   }
+   if(linkedTrailer){
+    const card=document.getElementById('garage-trailer-'+focusTrailerId);
+    if(card){focusedTrailer.current=focusTrailerId;card.scrollIntoView({block:'start',behavior:'auto'});}
+   }
   });
   return()=>cancelAnimationFrame(frame);
- },[focusTrailerId,fresh,rows,readOnly]);
+ },[focusTrailerId,fresh,linkedTrailer,missingLinkedTrailer]);
  // A failed refresh must not be mistaken for an empty garage or invite a
  // second write against a snapshot whose revision is no longer confirmed.
  async function load(signal:AbortSignal,afterWrite=false){
@@ -87,15 +95,19 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
   void run(load);
   return ()=>{active.current=false;inFlight.current?.abort();inFlight.current=null;window.removeEventListener('traksos-auth-session-change',onSession);};
  },[]);
- const valid=form.brand.trim().length>0&&(!form.year||(/^\d{4}$/.test(form.year)&&Number(form.year)>=1960&&Number(form.year)<=2100));
+ const invalidYear=!!form.year&&(!/^\d{4}$/.test(form.year)||Number(form.year)<1960||Number(form.year)>2100);
+ const valid=form.brand.trim().length>0&&!invalidYear;
  function edit(t:Trailer){setEditing(t);setForm({brand:t.brand,model:t.model,year:t.year?.toString()??'',plate:t.plate});}
  if(sessionEnded)return <section className="card stack"><h2>Прицепы и полуприцепы</h2><p role="status">Сессия изменилась. Откройте раздел снова.</p></section>;
  return <section className="card stack"><h2>Прицепы и полуприцепы</h2><p className="note">Отдельные карточки, независимо от тягача и смены госномера.</p>
   <div className="row"><button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(async signal=>{if(!fresh){setEditing(null);if(editing)setForm(blank);setCoupling(null);}await load(signal);})}>Обновить</button>{!readOnly&&<label><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/> Показать архив</label>}</div>
   {archiveNotice&&<p ref={archiveStatus} tabIndex={-1} role="status">{archiveNotice}</p>}
+  {missingLinkedTrailer&&<div className="card stack"><p ref={missingLinkStatus} tabIndex={-1} role="status">Прицеп по ссылке не найден в доступном списке.</p>
+    <a className="btn ghost small" href="#/garage">К списку в гараже</a></div>}
   {!loaded&&busy&&<p role="status">Загрузка прицепов…</p>}
   {loaded&&fresh&&!visibleRows.length&&<p>{rows.length?'Активных прицепов нет.': 'Прицепы ещё не добавлены.'}</p>}
   {visibleRows.map(t=><div key={t.id} id={'garage-trailer-'+t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
+    {t.archived_at&&t.id===focusTrailerId&&!archived&&<p className="note">Архивная карточка открыта по прямой ссылке. Остальные архивные прицепы скрыты.</p>}
     <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)}>История диагностик прицепа</a>
     {!readOnly&&<div className="row">{!t.archived_at&&<a className="btn ghost small" href={'#/shop?trailerId='+encodeURIComponent(t.id)}>Запчасти для прицепа</a>}<a className="btn ghost small" href={'#/shop/history/trailer-'+encodeURIComponent(t.id)}>История покупок</a></div>}
     {!t.archived_at&&<a className="btn ghost small" href={'#/services?trailerId='+encodeURIComponent(t.id)}>Записать прицеп на СТО</a>}
@@ -124,7 +136,12 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
       </section>}
 
     <div className="row">{!t.archived_at&&<button type="button" className="btn ghost small" disabled={writeDisabled} onClick={()=>edit(t)}>Изменить</button>}
-    <button type="button" className="btn ghost small" disabled={writeDisabled} onClick={()=>{if(confirm(t.archived_at?'Восстановить карточку?':'Перенести прицеп в архив? История сохранится.')){
+    <button type="button" className="btn ghost small" disabled={writeDisabled} onClick={()=>{
+      const activeCoupling=t.truck_id||t.truck_label;
+      const archiveQuestion='Перенести прицеп в архив? '+(activeCoupling
+        ?(t.truck_label?'Сцепка с тягачом «'+t.truck_label+'» будет завершена. ':'Текущая сцепка с тягачом будет завершена. ')
+        :'')+'История сохранится.';
+      if(confirm(t.archived_at?'Восстановить карточку?':archiveQuestion)){
       setArchiveNotice('');
       void run(async signal=>{
         await api('POST',endpoint+'/'+t.id+'/archive',{revision:t.revision,archived:!t.archived_at},{signal});
@@ -147,7 +164,9 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
    <b>{editing?'Редактировать прицеп':'Добавить прицеп'}</b>
    <label>Марка<input className="field" maxLength={80} value={form.brand} onChange={e=>setForm({...form,brand:e.target.value})} required disabled={busy}/></label>
    <label>Модель<input className="field" maxLength={80} value={form.model} onChange={e=>setForm({...form,model:e.target.value})} disabled={busy}/></label>
-   <label>Год<input className="field" inputMode="numeric" maxLength={4} value={form.year} onChange={e=>setForm({...form,year:e.target.value})} disabled={busy}/></label>
+   <label>Год<input className="field" inputMode="numeric" maxLength={4} value={form.year} onChange={e=>setForm({...form,year:e.target.value})}
+     aria-invalid={invalidYear||undefined} aria-describedby="garage-trailer-year-help" disabled={busy}/></label>
+   <p className="note" id="garage-trailer-year-help">Год: от 1960 до 2100. Если неизвестен, оставьте поле пустым.</p>
    <label>Госномер<input className="field" maxLength={15} value={form.plate} onChange={e=>setForm({...form,plate:e.target.value})} disabled={busy}/></label>
    <button className="btn" disabled={!valid||writeDisabled}>Сохранить</button>{editing&&<button type="button" className="btn ghost" onClick={()=>{setEditing(null);setForm(blank);}} disabled={busy}>Отмена</button>}
   </form>}{msg&&<p role="alert">{msg}</p>}

@@ -324,6 +324,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   }
   useLayoutEffect(refreshTileFailure,[tiles]);
   const clusters=useMemo(()=>clusterPoints(points,view,size.width,size.height),[points,view,size]);
+  const clusterZoomFocus=useRef<{trigger:HTMLButtonElement;members:Set<string>;zoom:number}|null>(null);
+  useLayoutEffect(()=>{
+    const request=clusterZoomFocus.current;
+    if(!request||request.zoom!==view.zoom)return;
+    clusterZoomFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==request.trigger)return;
+    // The old grid cell can vanish or be reused for a different position;
+    // restore to the first visible descendant of the activated group in Tab order.
+    const candidate=clusters.find(group=>
+      group.x>=0&&group.x<=size.width&&group.y>=0&&group.y<=size.height&&
+      group.members.some(member=>request.members.has(member.id)));
+    const buttons=surface.current?.querySelectorAll<HTMLButtonElement>('[data-partner-cluster-key]');
+    const target=candidate&&buttons
+      ?Array.from(buttons).find(button=>button.dataset.partnerClusterKey===candidate.key):undefined;
+    (target??surface.current)?.focus({preventScroll:true});
+  },[clusters,view.zoom,size]);
   function pan(px:number,py:number){
     setView(v=>{
       const p=world(v.lat,v.lng,v.zoom);
@@ -434,7 +450,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
               {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
             </div>
           </aside>}
-        {!partnerListOpen&&clusters.map(cluster=><button key={cluster.key} type="button"
+        {!partnerListOpen&&clusters.map(cluster=><button key={cluster.key} type="button" data-partner-cluster-key={cluster.key}
           className={'tr-network-marker'+(cluster.members.length>1?' is-cluster':'')}
           style={{left:cluster.x,top:cluster.y}}
           aria-label={cluster.members.length>1
@@ -453,7 +469,10 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
                 setSelected(null);
               }else{
                 const center=geographicCenter(cluster.members);
-                setView(v=>({...center,zoom:clamp(v.zoom+2,MIN_ZOOM,MAX_ZOOM)}));
+                const nextZoom=clamp(view.zoom+2,MIN_ZOOM,MAX_ZOOM);
+                if(event.detail===0&&document.activeElement===event.currentTarget)clusterZoomFocus.current={
+                  trigger:event.currentTarget,members:new Set(cluster.members.map(member=>member.id)),zoom:nextZoom};
+                setView({...center,zoom:nextZoom});
                 setExpandedCluster(null);
                 setSelected(null);
               }
