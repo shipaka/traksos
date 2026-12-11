@@ -1,9 +1,9 @@
 // Кабинет партнёра-страховщика: только назначенные администратором страховые заявки.
 import {inspectionRecordedTime} from './warrantyCourierQa20261210.ts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, patch, fmtTime, onEvent, ApiError } from '../api.ts';
-import {offerRequired} from './offers.tsx';
-import {inspectionTermsAccepted} from './inspectionDetailRecovery20261211.ts';
+import { get, patch, fmtTime, onEvent } from '../api.ts';
+import {offerRequired} from './offerConsentEvents.ts';
+import {inspectionTermsAccepted,inspectionConsentRefusal} from './inspectionDetailRecovery20261211.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
 import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
@@ -352,7 +352,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     const result=await run(async()=>{
       try{return await patch('/api/insurer/inspections/'+id,{status,note:note||undefined});}
       catch(error){
-        if(error instanceof ApiError&&(error.code==='offer_required'||error.code==='offer_outdated'))refusedTerms=error.message;
+        refusedTerms=inspectionConsentRefusal(error);
         throw error;
       }
     },status==='completed'?'Техосмотр отмечен выполненным':'Заявка отклонена');
