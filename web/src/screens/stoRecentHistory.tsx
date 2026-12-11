@@ -1,12 +1,8 @@
 import {useLayoutEffect,useRef,useState} from 'react';
+import {vehiclePlateSearchKey as plateKey} from './vehiclePlateSearch.ts';
 
 const PAGE_SIZE=20;
 const normalize=(value:unknown)=>String(value??'').toLocaleLowerCase('ru-RU').trim().replace(/ё/g,'е');
-const plateLetters: Record<string,string>={A:'А',B:'В',E:'Е',K:'К',M:'М',H:'Н',O:'О',P:'Р',C:'С',T:'Т',Y:'У',X:'Х'};
-function plateKey(value:unknown){
-  const compact=String(value??'').replace(/\s+/g,'').toUpperCase().replace(/[ABEKMHOPCTYX]/g,c=>plateLetters[c]);
-  return /^[АВЕКМНОРСТУХ]\d{3}[АВЕКМНОРСТУХ]{2}\d{2,3}$/.test(compact)?compact:null;
-}
 /** Only the recent closed bookings already returned by /api/base.
  * No claim to search all historic workshop records. */
 export function useStoRecentHistory<T extends {number?:unknown;vehicle?:any;client?:any;needName?:unknown;statusName?:unknown;works?:unknown[]}>(items:T[],onChange?:()=>void,initial?:{query:string;page:number}|null){

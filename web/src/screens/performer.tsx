@@ -17,6 +17,7 @@ import { PerformerHub } from './performerCabinet.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
 import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
+import {vehiclePlateSearchKey} from './vehiclePlateSearch.ts';
 
 // Линия: статус, геолокация, входящие ---------------------------------------
 
@@ -176,6 +177,9 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
   const [expanded,setExpanded] = useState(false);
   const [query,setQuery] = useState('');
   const [scope,setScope] = useState<'mine'|'incoming'|'archive'>('mine');
+  const [shown,setShown]=useState<{key:string;limit:number}|null>(null);
+  const newResult=useRef<HTMLElement|null>(null);
+  const focusNewResult=useRef(false);
   useEffect(()=>{
     if(!intent.count) return;
     setScope(intent.scope);
@@ -184,6 +188,7 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
   },[intent.count,intent.scope]);
   const normalize=(x:unknown)=>String(x??'').toLocaleLowerCase('ru-RU').trim();
   const needle=normalize(query);
+  const plate=vehiclePlateSearchKey(query);
   const searchText=(o:any)=>[
     o.number,o.address,o.v_plate,o.v_brand,o.v_model,o.brand,o.problem,o.description,
   ].map(normalize).join(' ');
@@ -193,7 +198,19 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
     : jobs.filter((o:any)=>scope==='archive'
         ? ['completed','cancelled'].includes(o.status)
         : !['completed','cancelled'].includes(o.status))
-        .filter((o:any)=>searchText(o).includes(needle));
+        .filter((o:any)=>plate?vehiclePlateSearchKey(o.v_plate)===plate:searchText(o).includes(needle));
+  const pageKey=scope+':'+needle;
+  const limit=shown?.key===pageKey?shown.limit:20;
+  const moreFrom=shown?.key===pageKey?shown.limit-20:-1;
+  useLayoutEffect(()=>{
+    if(!focusNewResult.current)return;
+    focusNewResult.current=false;
+    const target=newResult.current;
+    if(target){
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',behavior:'auto'});
+    }
+  },[limit]);
   return <section id="work-mobile-search" className="work-mobile-search" aria-label="Поиск заявок мастера">
     <div className="work-mobile-searchbar">
       <span aria-hidden="true" className="work-mobile-search-icon">⌕</span>
@@ -221,21 +238,27 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
       <div className="work-mobile-searchresults" role="region" aria-label="Найденные заявки">
         {selected.length===0
           ? <p className="work-mobile-search-empty">Ничего не найдено. Проверьте номер или переключите фильтр.</p>
-          : selected.slice(0,20).map((o:any)=>scope==='incoming'
-            ? <article key={o.order_id} className="work-mobile-search-result">
+          : selected.slice(0,limit).map((o:any,index:number)=>scope==='incoming'
+            ? <article key={o.order_id} className="work-mobile-search-result"
+                ref={index===moreFrom?newResult as React.Ref<HTMLElement>:undefined} tabIndex={index===moreFrom?-1:undefined}>
                 <b>{o.is_sos?'SOS · ':''}{SERVICES[o.service]?.name??o.service}</b>
                 <span className="note">{o.address || 'Адрес в предложении'}</span>
                 <OfferForm orderId={o.order_id} limits={o.limits} myPrice={o.my_price}
                   onDone={onOfferDone}/>
               </article>
-            : <a key={o.id} href={`#/order/${o.id}`} className="work-mobile-search-result">
+            : <a key={o.id} href={`#/order/${o.id}`} className="work-mobile-search-result"
+                ref={index===moreFrom?newResult as React.Ref<HTMLAnchorElement>:undefined}>
                 <b>№{o.number} · {SERVICES[o.service]?.name??o.service}</b>
                 <span>{o.v_plate || o.v_model || o.brand || 'Грузовой транспорт'}</span>
                 <span className="note">{o.address || 'Адрес в заявке'} · {o.status==='completed'?'Завершена':
                   o.status==='cancelled'?'Отменена':o.unilateral_status==='disputed'?'Спор':
                   'Открыть'}</span>
               </a>)}
-        {selected.length>20 && <p className="work-mobile-searchinfo">Показаны первые 20 из {selected.length} найденных.</p>}
+        {selected.length>20 && <p className="work-mobile-searchinfo" role="status">Показано {Math.min(limit,selected.length)} из {selected.length} найденных.</p>}
+        {selected.length>limit && <button type="button" className="btn ghost small"
+          onClick={()=>{focusNewResult.current=true;setShown({key:pageKey,limit:limit+20});}}>
+          Показать ещё {Math.min(20,selected.length-limit)}
+        </button>}
       </div>
       <p className="work-mobile-searchinfo">Поиск только по доступным вам данным; архив API ограничен последними 100 заявками. Календарные записи открываются в графике.</p>
     </>}
