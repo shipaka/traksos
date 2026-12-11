@@ -36,21 +36,23 @@ function Progress({stage}:{stage:Stage}){
   </ol>;
 }
 export function ApprovedPcCourier(){
-  const {me}=useMe();
-  return <ApprovedPcCourierAccount key={me?.id??'guest'}/>;
+  const {me,mode}=useMe();
+  return <ApprovedPcCourierAccount key={(me?.id??'guest')+':'+mode}/>;
 }
 function ApprovedPcCourierAccount(){
   const jobs=useCourierQueueRead<Job>('active',1,'');
   const presence=useLoad<{online:boolean}>(()=>get('/api/courier/presence'),[]);
   const {busy,run}=useAction();
   const [selected,setSelected]=useState<string|null>(null);
-  const all=jobs.data?.items??[];
+  const checking=jobs.pendingData!==null;
+  const snapshot=jobs.data??jobs.pendingData;
+  const all=snapshot?.items??[];
   const active=all.filter(j=>LIVE.has(j.status));
   const current=active.find(j=>j.id===selected)||active[0]||null;
-  const itemCount=jobs.data?.totalUnits??null;
-  const activeCount=jobs.data?.total??null;
+  const itemCount=snapshot?.totalUnits??null;
+  const activeCount=snapshot?.total??null;
   const address=current?.deliveryAddress||null;
-  const nav=navigate(address);
+  const nav=checking?null:navigate(address);
   return <main className="approved-pc courier-pc" aria-label="Рабочий кабинет курьера">
     <header className="courier-pc-header">
       <div><small>TRAKSOS · КУРЬЕРСКАЯ ДОСТАВКА</small><h1>Рабочий стол</h1>
@@ -82,10 +84,11 @@ function ApprovedPcCourierAccount(){
               <span>Иллюстрация TrakSOS · не фото заказа</span>
             </div>
             <div className="courier-pc-stops">
+              {checking&&<p role="status">Проверяем назначения. Действия по доставке доступны после подтверждения.</p>}
               <strong>{current?"Назначенные адреса":"Новые назначения"}</strong>
               {jobs.error&&<p role="alert">Не удалось загрузить рейсы. <button onClick={jobs.reload}>Повторить</button></p>}
-              {!jobs.data&&!jobs.error&&<p>Загружаем назначения…</p>}
-              {jobs.data&&active.length===0&&<p>Пока нет назначенных доставок. Новые появятся после назначения диспетчером.</p>}
+              {!snapshot&&!jobs.error&&<p>Загружаем назначения…</p>}
+              {snapshot&&active.length===0&&<p>Пока нет назначенных доставок. Новые появятся после назначения диспетчером.</p>}
               {active.slice(0,5).map((job,i)=><button type="button" key={job.id}
                 className={current?.id===job.id?'selected':''} onClick={()=>setSelected(job.id)}>
                 <b>{i+1}</b><span><strong>Заказ №{job.orderNumber}</strong>
@@ -95,7 +98,7 @@ function ApprovedPcCourierAccount(){
           </div>
           {current?<><Progress stage={current.status}/>
             <div className="courier-pc-trip-actions">
-              <a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Продолжить доставку</a>
+              {checking?<span>Проверяем доставку…</span>:<a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Продолжить доставку</a>}
               {nav&&<AddressNavigation address={address} className="courier-pc-secondary"/>}
             </div></>:<a className="courier-pc-cta" href="#/courier/jobs">Все мои доставки</a>}
         </section>
@@ -123,7 +126,7 @@ function ApprovedPcCourierAccount(){
               {current.items.length>1&&<small>Остальное — в карточке доставки</small>}</div></div>
             <p><b>Адрес доставки</b><span>{address||'Не указан'}</span></p>
             <div className="courier-pc-actions">
-              <a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Открыть доставку</a>
+              {checking?<span>Проверяем доставку…</span>:<a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Открыть доставку</a>}
               {nav&&<AddressNavigation address={address} className="courier-pc-secondary"/>}
             </div>
             <a className="courier-pc-support" href="#/support">Связаться с поддержкой</a>
