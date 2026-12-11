@@ -66,13 +66,18 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
         .some(value => String(value ?? '').toLocaleLowerCase('ru-RU').includes(needle))))
     .sort((a,b)=>compareQueue(a,b,now));
   const scrollRegion=useRef<HTMLDivElement>(null);
+  const [compactRows,setCompactRows]=useState(false);
   const [horizontalScroll,setHorizontalScroll]=useState(false);
   useLayoutEffect(()=>{
     const region=scrollRegion.current;
-    if(!region){setHorizontalScroll(false);return;}
+    if(!region){setCompactRows(false);setHorizontalScroll(false);return;}
     const measure=()=>{
       const style=getComputedStyle(region);
-      setHorizontalScroll((style.overflowX==='auto'||style.overflowX==='scroll')&&region.scrollWidth>region.clientWidth+1);
+      // Sidebars can leave less than half the viewport for the actual queue.
+      // Choose by available content width, not by the device or screen width.
+      const compact=region.getBoundingClientRect().width<872;
+      setCompactRows(compact);
+      setHorizontalScroll(!compact&&(style.overflowX==='auto'||style.overflowX==='scroll')&&region.scrollWidth>region.clientWidth+1);
     };
     measure();
     const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(measure);
@@ -81,7 +86,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
     if(table)observer?.observe(table);
     window.addEventListener('resize',measure);
     return ()=>{observer?.disconnect();window.removeEventListener('resize',measure);};
-  },[liveCurrent,shown.length]);
+  },[liveCurrent,shown.length,compactRows]);
   const preview=unresolvedWindow(demandCurrent?demand.data:null);
   const total=activeWindow(rows);
   const focusHost=useQueueRefreshFocus(JSON.stringify([scope,view,needle]),'dispatch-live',live.loading,!!live.error);
@@ -132,7 +137,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
     </p>}
     {!liveCurrent ? <Loading error={live.error} /> : shown.length === 0 ?
       <div className="empty">{rows.length ? 'По выбранному фильтру заявок нет.' : 'Сейчас активных заявок нет.'}</div> :
-      <div className="dispatcher-table-wrap">
+      <div className="dispatcher-table-wrap" data-compact={compactRows||undefined}>
         <p className="note dispatcher-scroll-hint">На узком экране каждая заявка показана отдельной компактной карточкой.</p>
         <div ref={scrollRegion} className="dispatcher-table-scroll" role="region"
           aria-label={horizontalScroll?'Таблица активных заявок — прокрутка по горизонтали':'Активные заявки'}
