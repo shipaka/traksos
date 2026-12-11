@@ -51,11 +51,21 @@ test('customer calendar distinguishes requests from confirmed appointments and u
   const accepted = ok(await t.api('GET',path,undefined,owner.token)).items.find((x:any)=>x.id===booking);
   assert.equal(accepted.confirmation,'confirmed');
   assert.equal(accepted.confirmed_time,'12:00');
+  assert.equal(accepted.cancelled_at,null);
   ok(await t.api('POST', `/api/bookings/${booking}/cancel`, {}, driver.token));
   const cancelled = ok(await t.api('GET',path,undefined,owner.token)).items.find((x:any)=>x.id===booking);
   assert.equal(cancelled.confirmation,'cancelled');
   assert.equal(cancelled.confirmed_time,'12:00');
   assert.equal(cancelled.requested_time,'11:00');
+  const exact=await t.db.one<any>('select cancelled_at from service_bookings where id=$1',[booking]);
+  assert.ok(exact?.cancelled_at instanceof Date);
+  assert.equal(cancelled.cancelled_at,exact.cancelled_at.toISOString());
+  await t.db.query("update service_bookings set updated_at=cancelled_at + interval '1 day' where id=$1",[booking]);
+  const reread=ok(await t.api('GET',path,undefined,driver.token)).items.find((x:any)=>x.id===booking);
+  assert.equal(reread.cancelled_at,cancelled.cancelled_at,'later edits must not change the recorded cancellation time');
+  await t.db.query('update service_bookings set cancelled_at=null where id=$1',[booking]);
+  const legacy=ok(await t.api('GET',path,undefined,owner.token)).items.find((x:any)=>x.id===booking);
+  assert.equal(legacy.cancelled_at,null,'legacy timestamps must not be inferred from updated_at');
   assert.ok(!ok(await t.api('GET',path,undefined,stranger.token)).items.some((x:any)=>x.id===booking));
 });
 

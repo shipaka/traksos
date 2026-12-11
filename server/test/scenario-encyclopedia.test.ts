@@ -459,3 +459,17 @@ test('repeat invitation course explains live eligibility rather than guaranteed 
   assert.ok(item);
   assert.ok(item.steps.some(step=>step.choices.some(choice=>choice.recommended&&choice.feedback.includes('повторно проверяет роль, профиль и доступность'))));
 });
+
+test('completed work payment course separates confirmation from payment and prevents duplicate writes',()=>{
+  const item=allowedScenario('owner','completed-work-payment-status');
+  assert.ok(item);
+  assert.ok(allowedScenario('driver',item.id));
+  assert.equal(allowedScenario('master',item.id),null);
+  assert.match(item.steps[0].why,/подтверждение работы не означает поступление денег/);
+  assert.match(item.steps[1].why,/не означает, что платёж прошёл/);
+  assert.match(item.steps[2].choices[0].feedback,/не создавайте повторный платёж/);
+  for(let stage=0;stage<item.steps.length;stage++){
+    assert.equal(chooseScenarioOption(item,stage,0).recommended,true);
+    assert.equal(chooseScenarioOption(item,stage,1).recommended,false);
+  }
+});
