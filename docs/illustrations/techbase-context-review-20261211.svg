@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 534" role="img" aria-labelledby="title desc">
+<title id="title">Навигация по ТехБазе</title><desc id="desc">Сначала подтверждается выбранная машина, затем видны фильтры материалов и признаки совпадения в кодах.</desc>
+<rect width="520" height="534" rx="24" fill="#0b1928"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f7faff">
+ <text x="30" y="44" font-size="18" font-weight="bold" fill="#8ad5f4">TRAKSOS / ТЕХБАЗА</text>
+ <text x="30" y="88" font-size="33" font-weight="bold">Маршрут без догадок</text>
+ <rect x="30" y="115" width="460" height="100" rx="15" fill="#15324a" stroke="#83cbe7" stroke-width="2"/>
+ <text x="52" y="151" font-size="25" font-weight="bold">1. Машина из гаража</text>
+ <text x="52" y="187" font-size="20" fill="#d1e7f4">Подтвердить ID или выбрать вручную</text>
+ <path d="M260 216v26m-8-8 8 8 8-8" fill="none" stroke="#ffb578" stroke-width="3"/>
+ <rect x="30" y="243" width="460" height="100" rx="15" fill="#193e3b" stroke="#84dfbf" stroke-width="2"/>
+ <text x="52" y="280" font-size="25" font-weight="bold">2. Материалы и фильтры</text>
+ <text x="52" y="316" font-size="20" fill="#e1f6ee">Пусто? Уточнить или снять фильтр</text>
+ <path d="M260 344v26m-8-8 8 8 8-8" fill="none" stroke="#ffb578" stroke-width="3"/>
+ <rect x="30" y="371" width="460" height="100" rx="15" fill="#3b2c29" stroke="#ffbd8e" stroke-width="2"/>
+ <text x="52" y="408" font-size="25" font-weight="bold">3. Код и применимость</text>
+ <text x="52" y="443" font-size="20" fill="#fae5d7">Модель и система отмечены отдельно</text>
+ <text x="30" y="509" font-size="19" fill="#d4e6f4">↶ Назад к материалам выбранной машины</text>
+</g></svg>

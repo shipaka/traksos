@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { get } from '../api.ts';
-import {clearTechScope,exactSpnFmi,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {clearTechScope,exactSpnFmi,techSearchHint,dtcEmptyState,dtcAssociationPrefix,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
 type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string};
@@ -49,6 +49,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     return p.toString();
   }
   const dirty=!!search&&search.query!==queryParams();
+  const selectedGroup=data?.groups.find(g=>g.id===search?.group);
+  const emptyState=data?dtcEmptyState(data.page,data.total,data.records.length):'results';
   // Keep the full published record and revision intact. Only label the
   // associations satisfying this submitted scope; other variants are separate.
   function associationMatches(a:Association){
@@ -103,13 +105,17 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         </select>
         <span className="note">Одна ошибка может относиться к нескольким системам. Сумма групп не равна количеству уникальных кодов.</span>
       </label>}
-      {!data.records.length&&<p>Опубликованных расшифровок для этого запроса пока нет. Это не означает отсутствие неисправности.</p>}
+      {emptyState==='page_changed'&&<div className="stack">
+        <p role="status">Выдача изменилась: на этой странице больше нет записей. Расшифровки остались на предыдущих страницах.</p>
+        <button type="button" className="btn ghost small" onClick={()=>page(1)}>Перейти на первую страницу</button>
+      </div>}
+      {emptyState==='no_codes'&&<p>Опубликованных расшифровок для этого запроса пока нет. Это не означает отсутствие неисправности.</p>}
       {data.records.map(r=><article key={r.id} className="card stack techbase-document">
         <h3>{r.code} — {r.title_ru||r.title_en}</h3>
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
         {(r.detail_ru||r.detail_en)&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.detail_ru||r.detail_en}</p>}
         {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
-          {r.applicability.map(a=><p key={a.id}>{filterVehicle&&(associationMatches(a)?'Совпадает с условиями: ':'Другая применимость: ')}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
+          {r.applicability.map(a=><p key={a.id}>{dtcAssociationPrefix(filterVehicle,associationMatches(a),a.system_name,{selected:!!search?.group,system:selectedGroup?.system})}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
         <span className="note">Источник: {r.source_url}</span>
       </article>)}

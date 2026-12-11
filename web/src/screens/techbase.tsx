@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
-import {catalogYearGroup,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
@@ -16,7 +16,6 @@ type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
 const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer:'Прицепы', component:'Узлы и агрегаты' };
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
-const materialSearchText=(s:string)=>s.toLowerCase().replace(/[‐‑‒–—−]/g,'-');
 const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
@@ -37,6 +36,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const isMaster = audience === 'master';
   const [payload,setPayload] = useState<Payload|null>(null);
   const [vehicles,setVehicles] = useState<GarageVehicle[]>([]);
+  const [vehiclesVerified,setVehiclesVerified] = useState(false);
   const [vehicleId,setVehicleId] = useState(initialVehicleId);
   const [kind,setKind] = useState<'all'|'truck'|'trailer'|'component'>('all');
   const [make,setMake] = useState('');
@@ -93,7 +93,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   useEffect(() => {
     // Garage vehicle names and plates belong to the current account. Clear
     // the old user's options before a new authenticated GET can complete.
-    setVehicles([]);
+    setVehicles([]);setVehiclesVerified(false);
     setVehicleId(initialVehicleId);
     setVehicleError('');
     setMake(''); setModel(''); setYear(''); setSystem(''); setDocumentType('');
@@ -102,11 +102,13 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   useEffect(() => {
     if (isMaster) return;
     let active = true;
-    setVehicleError('');
+    setVehicleError('');setVehiclesVerified(false);
     get('/api/vehicles').then((data:GarageVehicle[]) => {
       if (active) {
-        if(!Array.isArray(data))throw new Error('invalid_garage');
-        setVehicles(data);
+        if(!Array.isArray(data)||data.some(v=>!v||typeof v.id!=='string'||typeof v.brand!=='string'||
+          [v.model,v.plate].some(x=>x!=null&&typeof x!=='string')||
+          (v.year!=null&&!Number.isInteger(v.year))))throw new Error('invalid_garage');
+        setVehicles(data);setVehiclesVerified(true);
       }
     }).catch(() => {
       if(active) {
@@ -116,7 +118,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     });
     return () => {active=false;};
   }, [isMaster, me?.id, vehiclesRetry]);
-  const chosen = vehicles.find(v => v.id === vehicleId);
+  const chosen = vehiclesVerified?vehicles.find(v => v.id === vehicleId):undefined;
+  const unverifiedVehicle=!isMaster&&!!vehicleId&&!chosen;
   const selectedMake = (chosen?.brand || make).trim();
   const selectedModel = (chosen?.model || (chosen?'':model)).trim();
   const selectedYear = chosen ? chosen.year||null : yearValue(year);
@@ -141,10 +144,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if (selectedModel && d.models.length && !d.models.some(m=>normalize(m)===normalize(selectedModel))) return false;
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
-    if (query) {
-      const words = materialSearchText(d.title+' '+d.system+' '+d.source+' '+d.models.join(' ')+' '+(d.componentMake||''));
-      if (!words.includes(materialSearchText(query.trim()))) return false;
-    }
+    if (!materialSearchMatches(query,d)) return false;
     return true;
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
@@ -153,8 +153,29 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
   const groups = [...new Set(knownDocs.map(d=>d.system))].sort().map(name => ({name,entries:knownDocs.filter(d=>d.system===name)}));
   if(unknownDocs.length)groups.push({name:'Год применимости не подтверждён',entries:unknownDocs});
-  const clearVehicle=()=>{setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
-  const resetFilters=()=>{clearVehicle();setKind('all');setDocumentType('');setQuery('');};
+  const clearVehicle=()=>{setMaterialRecovery(null);setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
+  const [materialRecovery, setMaterialRecovery] = useState<{kind:'all'|'system';keyboard:boolean}|null>(null);
+  const materialRecoveryStatus=useRef<HTMLParagraphElement>(null);
+  const materialMakeField=useRef<HTMLInputElement>(null);
+  const materialSystemField=useRef<HTMLSelectElement>(null);
+  function recoverMaterials(recovery:'all'|'system',keyboard:boolean){
+    if(recovery==='all'){clearVehicle();setKind('all');setDocumentType('');setQuery('');}
+    else setSystem('');
+    setMaterialRecovery({kind:recovery,keyboard});
+  }
+  useLayoutEffect(()=>{
+    if(!materialRecovery||view!=='materials')return;
+    const field=materialRecovery.kind==='all'?materialMakeField.current:materialSystemField.current;
+    const target=materialRecovery.keyboard?field:materialRecoveryStatus.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[materialRecovery,view]);
+  const materialRecoveryText=materialRecovery
+    ? (materialRecovery.kind==='all'?'Фильтры сброшены. ':'Фильтр системы снят. ')
+      + (payload ? (error?'В загруженной части найдено: ':'Найдено материалов: ')+docs.length+'.'
+        : 'Результат каталога пока недоступен.')
+    : '';
+
   const dtcKind=kind==='component'?'component':kind==='trailer'?'trailer':'truck';
   const canSeeMaster = !!payload?.audiences.includes('master');
   const updateCodeScope=(scope:TechScope)=>{setVehicleId('');setKind(scope.kind);setMake(scope.make);setModel(scope.model);setYear(scope.year);setSystem('');};
@@ -177,9 +198,23 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <button type="button" className="btn ghost" aria-pressed={view==='codes'} onClick={()=>setView('codes')}>Коды</button>
       <button type="button" className="btn ghost" onClick={()=>{setView('materials');setModelFocus(n=>n+1);}}>По модели</button>
     </nav>
+    {unverifiedVehicle&&<section className="card stack" aria-label="Контекст машины из гаража">
+      <p className="note" role={vehicleError?'alert':'status'}>{vehicleError
+        ?'Не удалось проверить машину из гаража. Результаты не привязаны к этой машине.'
+        :vehiclesVerified?'В загруженном гараже нет машины по этой ссылке. Результаты не привязаны к этой машине.'
+        :'Проверяем машину по гаражу. Пока результаты не привязаны к этой машине.'}</p>
+      <div className="row">
+        {(vehicleError||vehiclesVerified)&&<button type="button" className="btn ghost small" onClick={()=>setVehiclesRetry(n=>n+1)}>Повторить загрузку гаража</button>}
+        <button type="button" className="btn ghost small" onClick={()=>{
+          clearVehicle();setKind('all');
+          if(view==='codes')codesEntry.current?.focus();
+          else setModelFocus(n=>n+1);
+        }}>Продолжить ручной поиск</button>
+      </div>
+    </section>}
     <div hidden={view!=='materials'}>
     <section className="card stack techbase-filter" aria-label="Поиск технических материалов">
-      {!isMaster && vehicleError && <div className="banner warn" role="alert">
+      {!isMaster && vehicleError && !unverifiedVehicle && <div className="banner warn" role="alert">
         {vehicleError}
         <button type="button" className="btn ghost small" onClick={()=>setVehiclesRetry(n=>n+1)}>
           Повторить загрузку гаража
@@ -189,17 +224,18 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <b>Машина из моего гаража</b>
         <select id="techbase-garage-context" className="field" value={vehicleId} onChange={e=>{clearVehicle();setVehicleId(e.target.value);setKind(e.target.value?'truck':'all');}}>
           <option value="">Все машины / ручной поиск</option>
+          {unverifiedVehicle&&!vehicles.some(v=>v.id===vehicleId)&&<option value={vehicleId} disabled>Машина по ссылке не подтверждена</option>}
           {vehicles.map(v=><option key={v.id} value={v.id}>{v.brand} {v.model||''} {v.year||''} {v.plate?'· '+v.plate:''}</option>)}
         </select>
       </label>}
-      <div className="grid2">
+      <div className="grid2" onChangeCapture={()=>{if(materialRecovery)setMaterialRecovery(null);}}>
         <label className="stack"><b>Раздел техники</b>
           <select className="field" value={kind} onChange={e=>{const next=e.target.value as typeof kind;setKind(next);setSystem('');if(next!==kind&&next!=='all'&&(kind!=='all'||next==='component'||!!selectedMake&&next==='trailer'||chosen&&next!=='truck'))clearVehicle();}}>
             {Object.entries(KIND_LABELS).map(([v,n])=><option key={v} value={v}>{n}</option>)}
           </select>
         </label>
         <label className="stack"><b>Система</b>
-          <select className="field" value={system} onChange={e=>setSystem(e.target.value)}>
+          <select ref={materialSystemField} className="field" aria-describedby={materialRecovery?.kind==='system'?'techbase-material-recovery':undefined} value={system} onChange={e=>setSystem(e.target.value)}>
             <option value="">Все системы</option>
             {system&&!systems.includes(system)&&<option value={system}>{system} — нет в текущем выборе</option>}
             {systems.map(s=><option key={s} value={s}>{s}</option>)}
@@ -212,7 +248,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           </select>
         </label>
         <label className="stack"><b>{kind==='component'?'Производитель агрегата':'Марка техники'}</b>
-          <input id="techbase-model-context" className="field" list="techbase-makes" value={selectedMake} disabled={!!chosen}
+          <input ref={materialMakeField} id="techbase-model-context" aria-describedby={materialRecovery?.kind==='all'?'techbase-material-recovery':undefined} className="field" list="techbase-makes" value={selectedMake} disabled={!!chosen}
             placeholder="Например, Scania или Скания" onChange={e=>{setMake(e.target.value);setModel('');setYear('');setSystem('');}} />
           <datalist id="techbase-makes">{makes.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
@@ -229,9 +265,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           <input className="field" value={query} placeholder="EBS, BPW, Vector, руководство..." onChange={e=>setQuery(e.target.value)} />
         </label>
       </div>
+      <p ref={materialRecoveryStatus} id="techbase-material-recovery" role="status" tabIndex={-1} className={materialRecoveryText?'note':'sr-only'}>{materialRecoveryText}</p>
       {!chosen&&year&&!selectedYear&&<p className="note" role="status">Введите четырёхзначный год от 1900 до 2100; пока год не применён.</p>}
       <div className="row" style={{flexWrap:'wrap',gap:8}}>
-        <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить фильтры</button>
+        <button type="button" className="btn ghost small" onClick={e=>recoverMaterials('all',e.detail===0)}>Сбросить фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Отдельные агрегаты</button>}
         {selectedMake&&<button type="button" className="btn ghost small" onClick={()=>{moveToCodes.current=true;setView('codes');}}>Коды для выбранной техники</button>}
       </div>
@@ -251,8 +288,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       {selectedYear&&unknownDocs.length>0&&<p className="note">По указанному году: {knownDocs.length} с указанным диапазоном · {unknownDocs.length} с неполным или неизвестным диапазоном. Применимость последних нужно проверить отдельно.</p>}
       {docs.length===0 && <div className="card stack">
         <p>{error?'В полученной части каталога подходящих материалов нет. Повторите загрузку, чтобы проверить полный список.':'Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.'}</p>
-        {system&&<button type="button" className="btn ghost small" onClick={()=>setSystem('')}>Снять фильтр системы</button>}
-        <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить все фильтры</button>
+        {system&&<button type="button" className="btn ghost small" onClick={e=>recoverMaterials('system',e.detail===0)}>Снять фильтр системы</button>}
+        <button type="button" className="btn ghost small" onClick={e=>recoverMaterials('all',e.detail===0)}>Сбросить все фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
       {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
