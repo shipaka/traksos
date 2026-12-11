@@ -178,7 +178,7 @@ export function InsurerChats() {
     {chats?.map(r=>{const created=Date.parse(r.created_at);return <a className="and19-row-link" key={r.id} data-partner-refresh-row
       href={'#/insurance/request/'+encodeURIComponent(r.id)}
       onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:'#/insurance/chats',caseId:r.id,filter:selected.view,search:selected.search,page:selected.page})}>
-      <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
+      <span className="insurance-chat-row-fields"><strong>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}</strong>
         <small title={String(r.id)}>Дело №{partnerCaseDisplayNumber(r)}{Number.isFinite(created)&&<> · <time dateTime={r.created_at}>{insurerChatMoscowTime.format(created)} МСК</time></>}</small>
         <small>{insurancePresentation(r.insurance_stage,r.status,'partner').label}</small>
       </span>
