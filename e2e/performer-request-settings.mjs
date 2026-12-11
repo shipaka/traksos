@@ -56,15 +56,20 @@ try{
       const waiting=page.getByLabel('Ожидание, ₽/ч');
       const previousWait=p.extras?.waitRate;
       const sample=previousWait===900?901:900;
+      const writeSettings=async()=>{
+        const response=page.waitForResponse(r=>r.url().endsWith('/api/performer/request-settings')&&r.request().method()==='PUT');
+        await page.getByRole('button',{name:'Сохранить всё'}).click();
+        const saved=await response;
+        assert.ok(saved.ok(),'settings write must succeed');
+        await saved.json();
+        await page.getByText('Нет изменённых настроек для сохранения.').waitFor();
+      };
       await waiting.fill(String(sample));
-      await page.getByRole('button',{name:'Сохранить всё'}).click();
-      await page.getByText('Настройки заявок сохранены').waitFor();
-      await page.waitForFunction(()=>Array.from(document.querySelectorAll('button:disabled')).some(button=>button.textContent?.trim()==='Сохранить всё'));
+      await writeSettings();
       p=await request('/api/performer/profile','GET',auth.token);
       assert.equal(p.extras.waitRate,sample);
       await waiting.fill('');
-      await page.getByRole('button',{name:'Сохранить всё'}).click();
-      await page.waitForFunction(()=>Array.from(document.querySelectorAll('button:disabled')).some(button=>button.textContent?.trim()==='Сохранить всё'));
+      await writeSettings();
       p=await request('/api/performer/profile','GET',auth.token);
       assert.equal(Object.hasOwn(p.extras,'waitRate'),false,'explicit clearing removes waiting rate');
       assert.ok(p.extras.stock.includes('Сканер под марку'),'clearing must preserve stock');
