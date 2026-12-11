@@ -4,8 +4,8 @@
  * opens an existing authorized server-backed workflow.
  * Desktop only; Android/mobile continues to use the already-approved routes.
  */
-import {useEffect, useState, type ReactNode} from 'react';
-import {get, onEvent, post} from '../api.ts';
+import {useEffect, useState, useRef, type ReactNode} from 'react';
+import {get, onEvent, post, getSessionEpoch, getToken, ApiError} from '../api.ts';
 import {insurancePresentation, inspectionStatusLabel, partnerCaseDisplayNumber, type InsuranceQueueGroup} from '../insurancePresentation.ts';
 import {RoadsideMap} from './roadsideMap.tsx';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
@@ -19,7 +19,8 @@ import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
-import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
+import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue,useBaseLoad} from './base.tsx';
+import {stoClockLabel,stoStage,tabNeighbor,uncertainStoWrite} from './stoBookingResidual20261211.ts';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {native} from '../native.ts';
 import {OwnerPendingOrders} from './androidWorkspaces.tsx';
@@ -93,8 +94,14 @@ function LoadingBlock({error,retry}:{error?:any;retry?:()=>void}){
 }
 function Tabs({items,active,onChange}:{items:[string,string,number|string|null][];active:string;onChange:(id:string)=>void}){
   return <div className="approved-pc-tabs" role="tablist">
-    {items.map(([id,label,count])=><button type="button" key={id} role="tab" aria-selected={id===active}
-      className={id===active?'selected':''} onClick={()=>onChange(id)}>{label}{count!=null&&<strong>{count}</strong>}</button>)}
+    {items.map(([id,label,count])=><button type="button" key={id} role="tab" aria-selected={id===active} tabIndex={id===active?0:-1} data-tab-key={id}
+      className={id===active?'selected':''} onClick={()=>onChange(id)} onKeyDown={event=>{
+        const next=tabNeighbor(items.map(([key])=>key),id,event.key);
+        if(next===undefined)return;
+        event.preventDefault();onChange(next);
+        const buttons=event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+        Array.from(buttons??[]).find(button=>button.dataset.tabKey===next)?.focus();
+      }}>{label}{count!=null&&<strong>{count}</strong>}</button>)}
   </div>;
 }
 function Bot({message='Помогу разобраться с заявкой и документами.'}:{message?:string}){
@@ -292,8 +299,14 @@ function CustomerDesk({owner}:{owner:boolean}){
 
 /** One selected real order; status buttons never get ahead of the server state. */
 function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
-  const detail=useLoad(()=>get<any>('/api/orders/'+order.id),[order.id],e=>e.type==='order'&&String(e.orderId)===String(order.id));
+  const epoch=getSessionEpoch(),token=getToken();
+  const detail=useBaseLoad(()=>get<any>('/api/orders/'+encodeURIComponent(String(order.id))),[order.id,epoch],e=>e.type==='connection_restored'||e.type==='order'&&String(e.orderId)===String(order.id));
   const {busy,run}=useAction();
+  const [unconfirmed,setUnconfirmed]=useState(false),[checking,setChecking]=useState(false);
+  const [recoveryNote,setRecoveryNote]=useState('');
+  const pending=useRef<string|null>(null),writing=useRef(false),reading=useRef(false),mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const current=()=>mounted.current&&getSessionEpoch()===epoch&&getToken()===token;
   const [view,setView]=useState<'work'|'vehicle'|'bill'|'chat'|'history'>('work');
   const d=detail.data||order;
   const v=transport(d);
@@ -303,13 +316,33 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
     : null;
   const steps:[string,string][]=[['accepted','Принято'],['en_route','Выехал'],['arrived','На месте'],['working','Работа'],['completed','Завершено']];
   const index=steps.findIndex(([id])=>id===d.status);
+  const reconcile=async()=>{
+    const previous=pending.current;
+    if(!previous||reading.current||!current())return;
+    reading.current=true;setChecking(true);setRecoveryNote('');
+    try{
+      const fresh=await detail.reload();
+      if(!current())return;
+      if(fresh&&String(fresh.id)===String(order.id)&&fresh.you==='performer'&&typeof fresh.status==='string'&&fresh.status!==previous){
+        pending.current=null;setUnconfirmed(false);setRecoveryNote('Состояние заявки обновилось. Проверьте текущий этап.');
+      }else setRecoveryNote(fresh?'Этап не подтверждён. Повторная отправка заблокирована.':'Не удалось сверить этап. Повторите только чтение.');
+    }finally{reading.current=false;if(current())setChecking(false);}
+  };
   const takeStep=async()=>{
-    if(!step || busy)return;
+    if(!step||busy||writing.current||pending.current||checking||!detail.canUseQueue()||!detail.data||!current())return;
     // "At location" is a manual declaration, not proof of GPS coordinates.
     if(step.action==='arrive'&&!window.confirm('Подтвердить фактическое прибытие к клиенту? После отметки может начаться расчёт времени.'))return;
-    const ok=await run(()=>post('/api/orders/'+encodeURIComponent(String(order.id))+'/step',{action:step.action}),
-      step.action==='depart'?'Клиент увидит, что вы выехали':step.action==='arrive'?'Клиент получил отметку о прибытии':'Начало работы зафиксировано');
-    if(ok)detail.reload();
+    writing.current=true;const previous=String(d.status);let uncertain=false;
+    try{
+      const ok=await run(async()=>{
+        try{return await post('/api/orders/'+encodeURIComponent(String(order.id))+'/step',{action:step.action});}
+        catch(error){if(current()&&error instanceof ApiError&&uncertainStoWrite(error.status,error.code)){
+          pending.current=previous;setUnconfirmed(true);uncertain=true;
+        }throw error;}
+      },step.action==='depart'?'Клиент увидит, что вы выехали':step.action==='arrive'?'Клиент получил отметку о прибытии':'Начало работы зафиксировано');
+      if(!current())return;
+      if(ok||uncertain){pending.current=previous;setUnconfirmed(true);await reconcile();}
+    }finally{writing.current=false;}
   };
   return <section className="approved-pc-case approved-pc-performer-case">
     <header><div><small>{tow?'ЭВАКУАЦИЯ':'ВЫЕЗДНОЙ РЕМОНТ'} · ВЫБРАННАЯ ЗАЯВКА</small>
@@ -318,6 +351,9 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
     <Tabs active={view} onChange={id=>setView(id as typeof view)} items={[
       ['work','Работа',null],['vehicle','Клиент и ТС',null],['bill','Расчёт',null],
       ['chat','Чат',null],['history','История',null]]}/>
+    {detail.error&&<div role="status" className="approved-pc-caveat">Показан краткий снимок заявки; подробности не подтверждены: {detail.error} <button type="button" className="approved-pc-retry" disabled={checking||detail.loading} onClick={()=>pending.current?void reconcile():void detail.reload()}>Повторить чтение</button></div>}
+    {unconfirmed&&<div role="status" className="approved-pc-caveat">{recoveryNote||'Проверяем результат действия…'} {!detail.error&&<button type="button" className="approved-pc-retry" disabled={checking||detail.loading} onClick={()=>void reconcile()}>Сверить этап</button>}</div>}
+    {!unconfirmed&&recoveryNote&&<p role="status">{recoveryNote}</p>}
     {view==='work'&&<div className="approved-pc-performer-content">
       <div>
         <div className="approved-pc-photo-with-tech">
@@ -333,7 +369,6 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
         <p><b>Клиент:</b> {text(d.client?.company_name||d.client?.name||d.client_name,'Уточняется')}</p>
         {d.comment&&<p><b>Комментарий клиента:</b> {d.comment}</p>}
         {d.lat!=null&&d.lng!=null&&<RoadsideMap point={{lat:d.lat,lng:d.lng}} kind="request" />}
-        {detail.error&&<p className="approved-pc-caveat">Не удалось загрузить дополнительные сведения: {String(detail.error?.message||detail.error)}</p>}
       </div>
       <div className="approved-pc-performer-next">
         <Pane title="Ход выполнения">
@@ -341,7 +376,7 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
             {steps.map(([id,label],i)=><span key={id} className={d.status===id?'current':index>i?'done':''}>{label}</span>)}
           </div>
           {step&&<button className="approved-pc-primary approved-pc-next-step" type="button"
-            disabled={busy||!detail.data} onClick={takeStep}>{busy?'Отправляем…':step.label}</button>}
+            disabled={busy||checking||unconfirmed||detail.loading||!!detail.error||!detail.data} onClick={takeStep}>{busy?'Отправляем…':step.label}</button>}
           {!detail.data&&!detail.error&&<p className="approved-pc-caveat">Проверяем возможность следующего действия…</p>}
           {d.status==='en_route'&&<p className="approved-pc-caveat">Отметку «На месте» ставьте только после фактического прибытия; это не GPS-подтверждение.</p>}
           {d.status==='working'&&<a className="approved-pc-primary approved-pc-next-step"
@@ -457,7 +492,7 @@ function PerformDesk({tow}:{tow:boolean}){
 }
 
 function SelectedServiceCase({booking}:{booking:any}){
-  const details=useLoad(()=>get<any>('/api/bookings/'+booking.id),[booking.id],e=>e.type==='booking');
+  const details=useBaseLoad(()=>get<any>('/api/bookings/'+encodeURIComponent(String(booking.id))),[booking.id,getSessionEpoch()],e=>e.type==='booking'||e.type==='connection_restored');
   const [tab,setTab]=useState<'work'|'client'|'bill'|'chat'|'history'>('work');
   const d=details.data||booking;
   const v=d.vehicle||booking.vehicle;
@@ -465,7 +500,8 @@ function SelectedServiceCase({booking}:{booking:any}){
     ['expected','Ожидаем'],['arrived','Принято'],['diagnostics','Диагностика'],
     ['agreeing','Согласование'],['in_work','В работе'],['ready','К выдаче']
   ];
-  const position=statuses.findIndex(([id])=>id===d.status);
+  const stage=stoStage(d.status);
+  const position=statuses.findIndex(([id])=>id===stage);
   const deliveryState=stoDeliveryState(d.status);
   return <section className="approved-pc-case approved-pc-service-case">
     <header>
@@ -483,7 +519,7 @@ function SelectedServiceCase({booking}:{booking:any}){
           <h3>{vehicleLabel(v)}</h3>
           <p><b>Работы:</b> {text(d.needName||d.need,'Уточняются')}</p>
           <p><b>Проблема:</b> {text(d.comment||d.description,'Описание в карточке')}</p>
-          <p><b>Поступление:</b> {text(d.whenDay,'Дата в заказе')} {text(d.acceptTime,'')}</p>
+          <p><b>Поступление:</b> {text(d.whenDay,'Дата в заказе')} {stoClockLabel(d.acceptTime,d.acceptTimeInvalid)}</p>
           <p><b>Клиент:</b> {text(d.client?.name)}</p>
           {v?.trailerPlate&&<p><b>Прицеп / полуприцеп:</b> {v.trailerPlate}</p>}
           {Array.isArray(d.works)&&d.works.length>0&&<p><b>Согласованные работы:</b> {d.works.join(', ')}</p>}
@@ -492,15 +528,13 @@ function SelectedServiceCase({booking}:{booking:any}){
       <Pane title="Ход ремонта">
         <div className="approved-pc-stage-steps">
           {statuses.map(([id,label],i)=><span key={id}
-            className={d.status===id?'current':position>=0&&position>i?'done':''}>{label}</span>)}
+            className={stage===id?'current':position>=0&&position>i?'done':''}>{d.status==='waiting_part'&&stage===id?'Ждём запчасть':label}</span>)}
         </div>
         <p className="approved-pc-caveat">Следующий этап подтверждается в серверной карточке, после проверки прав и состояния ремонта.</p>
       </Pane>
       {deliveryState&&<Pane title={STO_DELIVERY_LABELS[deliveryState]}><p>{STO_DELIVERY_NEXT[deliveryState]}</p>
         {deliveryState==='disputed'&&<a className="approved-pc-small-link" href="#/support">Открыть поддержку →</a>}</Pane>}
-      <div className="approved-pc-case-actions"><a className="approved-pc-primary" href={'#/base/car/'+d.id}>{deliveryState?'Открыть карточку ремонта':'Продолжить ремонт'}</a>
-        <a href={'#/base/car/'+d.id}>Документы и фото</a>
-        {!deliveryState&&<a href={'#/base/car/'+d.id}>Согласовать работы</a>}
+      <div className="approved-pc-case-actions"><a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть карточку ремонта</a>
       </div>
     </>}
     {tab==='client'&&<div className="approved-pc-case-main approved-pc-sto-main">
@@ -523,7 +557,7 @@ function SelectedServiceCase({booking}:{booking:any}){
       <a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть общение по ремонту</a></Pane>}
     {tab==='history'&&<Pane title="История обслуживания"><p>История, фото и изменения этапов доступны в карточке.</p>
       <a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть журнал ремонта</a></Pane>}
-    {details.error&&<p className="approved-pc-caveat">Подробности пока не загрузились: {String(details.error?.message||details.error)}</p>}
+    {details.error&&<div role="status" className="approved-pc-caveat">Показан краткий снимок ремонта; подробности не подтверждены: {details.error} <button type="button" className="approved-pc-retry" disabled={details.loading} onClick={()=>void details.reload()}>Повторить чтение</button></div>}
   </section>;
 }
 
@@ -564,7 +598,7 @@ function ServiceDeskAccount(){
         {mode==='done'&&history.controls}
         {list.length?list.map(card):<Empty>{mode==='done'&&history.query?'По этому запросу в недавней истории ничего не найдено.':'Заявок в этом разделе нет.'}</Empty>}</Pane>
         <Pane title={'Ожидаем приезд · '+expected.length}>{expected.map((b:any)=>
-          <RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName)} v={b.vehicle}
+          <RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={[text(b.needName),text(b.whenDay,'Дата уточняется'),stoClockLabel(b.acceptTime,b.acceptTimeInvalid)].filter(Boolean).join(' · ')} v={b.vehicle}
             href={'#/base/car/'+b.id} badge={text(b.statusName,'Ожидаем')}/>)}
           {!expected.length&&<Empty>Подтверждённых приездов сейчас нет.</Empty>}
         </Pane></>}
