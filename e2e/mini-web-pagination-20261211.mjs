@@ -1,0 +1,115 @@
+// Read-only, synthetic local acceptance for #432 QA24H-61-01.
+import {chromium,devices} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {issueSandboxTicket,SANDBOX_LANDING} from '../server/src/services/sandboxTickets.ts';
+
+const base=process.env.SANDBOX_BROWSER_BASE_URL,secret=process.env.SANDBOX_SHARED_SECRET;
+if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(base??'')||!secret||process.env.SANDBOX_INSTANCE!=='true')throw Error('Local sandbox only');
+const health=await fetch(base+'/api/health').then(r=>r.json());
+assert.equal(health.sandbox,true);
+const shots=process.env.QA_LOG??'e2e/shots/mini-pagination';
+await fs.mkdir(shots,{recursive:true});
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:undefined);
+const observedAt=Date.UTC(2026,11,1);
+const cursor={beforeAt:new Date(observedAt).toISOString(),beforeId:'11111111-1234-4111-8111-111111111111'};
+const payload=(blockLabel)=>({observedAt,blockLabel,details:[]});
+const privateReport=(id,block)=>({id,observed_at:cursor.beforeAt,received_at:cursor.beforeAt,payload:payload(block)});
+const sharedReport=(id,block)=>({id,order_id:id,shared_at:cursor.beforeAt,summary:payload(block)});
+const widths=[[320,568],[390,844],[568,320],[1440,900]];
+const baseline=process.env.QA_MINI_PAGINATION_BASELINE==='true';
+try {
+await Promise.all(widths.map(async([width,height])=>{
+  const mobile=width<900;
+  const c=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,userAgent:mobile?devices['Pixel 7'].userAgent:undefined,locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
+  await c.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+  const p=await c.newPage();p.setDefaultTimeout(12000);
+  const requests={own:[],received:[]};
+  let failOwn=true;
+  let releaseShared=()=>{};
+  const sharedHold=new Promise(r=>{releaseShared=r;});
+  await p.route('**/api/me/mini-reports?*',async r=>{
+    const q=new URL(r.request().url()).searchParams,append=q.has('beforeAt');
+    requests.own.push(Object.fromEntries(q));
+    if(append&&failOwn){failOwn=false;return r.fulfill({status:503,json:{error:'fixture'}});}
+    return r.fulfill({json:append?{items:[privateReport('own-2','Личное продолжение')],next:null}:{items:[privateReport('own-1','Личный отчёт')],next:cursor}});
+  });
+  await p.route('**/api/me/mini-shared-reports?*',async r=>{
+    const q=new URL(r.request().url()).searchParams,append=q.has('beforeAt');
+    requests.received.push(Object.fromEntries(q));
+    if(append&&!baseline)await sharedHold;
+    return r.fulfill({json:append?{items:[sharedReport('shared-2','Продолжение от мастера')],next:null}:{items:[sharedReport('shared-1','Сводка мастера')],next:cursor}});
+  });
+  const focused=loc=>loc.evaluate(e=>e===document.activeElement);
+  try{
+    const ticket=issueSandboxTicket('owner',secret,Date.now());
+    await p.goto(base+'/#/sandbox-enter?ticket='+encodeURIComponent(ticket),{waitUntil:'domcontentloaded'});
+    await p.waitForFunction(hash=>location.hash===hash,SANDBOX_LANDING.owner);
+    await p.locator('header.top .sandbox-test-badge').first().waitFor();
+    const consent=p.locator('.tr-offer-consent[role=dialog]:visible');
+    await p.waitForTimeout(440);
+    for(let i=0;i<5&&await consent.count();i++){
+      await consent.first().locator('input[type=checkbox]').check();
+      await consent.first().getByRole('button',{name:'Принимаю',exact:true}).click();
+      await p.waitForTimeout(220);
+    }
+    const cookie=p.getByRole('button',{name:'Понятно',exact:true});
+    if(await cookie.count())await cookie.first().click({timeout:2000}).catch(()=>{});
+    await p.evaluate(()=>location.hash='#/mini-diagnostic');
+    const legacy=p.getByRole('button',{name:'Показать ещё',exact:true});
+    if(baseline){
+      await legacy.nth(1).waitFor();
+      assert.equal(await legacy.count(),2);
+      await legacy.nth(1).evaluate(el=>el.scrollIntoView({block:'center'}));
+      await p.screenshot({path:shots+'/before-'+width+'.png'});
+      await legacy.nth(1).press('Enter');
+      await p.getByText('Продолжение от мастера',{exact:false}).first().waitFor();
+      assert.equal(await p.evaluate(()=>document.activeElement?.tagName),'BODY');
+      console.log(JSON.stringify({width,baseline:true,duplicateNames:2,focus:'BODY'}));
+      return;
+    }
+    const own=p.getByRole('region',{name:'История диагностик',exact:true});
+    const received=p.getByRole('region',{name:'Диагностики от мастеров',exact:true});
+    const ownMore=own.getByRole('button',{name:'Ещё мои диагностики',exact:true});
+    const sharedMore=received.getByRole('button',{name:'Ещё сводки мастеров',exact:true});
+    await ownMore.waitFor();await sharedMore.waitFor();
+    assert.equal(await legacy.count(),0);
+    for(const b of [ownMore,sharedMore]){
+      await b.evaluate(el=>el.scrollIntoView({block:'center'}));
+      assert.ok(await b.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+    }
+    await p.screenshot({path:shots+'/after-'+width+'.png'});
+    await ownMore.press('Enter');
+    const retry=own.getByRole('button',{name:'Повторить загрузку моих диагностик',exact:true});
+    await retry.waitFor();assert.ok(await focused(retry));
+    assert.deepEqual(requests.received,[{}]);
+    assert.equal(await own.locator('summary').count(),1);
+    await retry.press('Enter');
+    const ownEnd=own.getByText('Все мои диагностики загружены.',{exact:true});
+    await ownEnd.waitFor();assert.ok(await focused(ownEnd));
+    assert.equal(await own.locator('summary').count(),2);
+    assert.deepEqual(requests.own,[{},cursor,cursor]);
+    assert.deepEqual(requests.received,[{}]);
+    await sharedMore.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await sharedMore.click();
+    await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-disabled')==='true');
+    await p.keyboard.press('Enter'); // Signalling busy does not dispatch another request.
+    const choose=own.getByLabel('Техника из гаража');
+    await choose.focus();releaseShared();
+    const sharedEnd=received.getByText('Все сводки мастеров загружены.',{exact:true});
+    await sharedEnd.waitFor();assert.ok(await focused(choose));
+    assert.equal(await received.locator('summary').count(),2);
+    assert.deepEqual(requests.received,[{},cursor]);
+    assert.deepEqual(requests.own,[{},cursor,cursor]);
+    const refresh=received.getByRole('button',{name:'Обновить с первой страницы',exact:true});
+    await refresh.evaluate(el=>el.scrollIntoView({block:'center'}));await refresh.click();
+    await sharedMore.waitFor();assert.equal(await received.locator('summary').count(),1);
+    assert.deepEqual(requests.received,[{},cursor,{}]);
+    assert.equal(await sharedEnd.count(),0);
+    await sharedMore.press('Enter');
+    await sharedEnd.waitFor();assert.ok(await focused(sharedEnd));
+    assert.deepEqual(requests.received,[{},cursor,{},cursor]);
+    console.log(JSON.stringify({width,height,namedActions:true,cursorRetry:true,focusAtEnd:true,clickNoSteal:true,reset:true}));
+  }finally{releaseShared();await c.close();}
+}));
+}finally{await browser.close();}

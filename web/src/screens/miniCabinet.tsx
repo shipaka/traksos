@@ -2,6 +2,7 @@ import {useState,useEffect,useRef} from 'react';
 import {api,ApiError} from '../api.ts';
 import {ShareMiniReport,ReceivedMiniReports} from './miniReportSharing.tsx';
 import {miniFilterState,mergeMiniPage,miniHistoryStatus} from './miniJournalRecovery20261209.ts';
+import {MiniReportPagination} from './miniReportPagination.tsx';
 type Sub={accountId:string,expiresAt:number,active:boolean,hasKey:boolean}|null;
 type Point={lat:number,lon:number,capturedAt:number,accuracyM:number};
 type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
@@ -18,6 +19,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [vehicleStatus,setVehicleStatus]=useState<GarageStatus>('loading'),[trailerStatus,setTrailerStatus]=useState<GarageStatus>('loading');
   const garageBusy=vehicleStatus==='loading'||trailerStatus==='loading';
   const [historyBusy,setHistoryBusy]=useState(false),[historyError,setHistoryError]=useState(''),[historyLoaded,setHistoryLoaded]=useState(false),[failedCursor,setFailedCursor]=useState<Cursor|null>(null);
+  const [lastPage,setLastPage]=useState(false);
   const [uncertainDelete,setUncertainDelete]=useState<string|null>(null);
   const historyHeading=useRef<HTMLHeadingElement>(null);
   const filterRef=useRef(vehicleId),historySeq=useRef(0),vehicleSeq=useRef(0),trailerSeq=useRef(0),subSeq=useRef(0),alive=useRef(true),mutation=useRef(false);
@@ -54,19 +56,19 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   async function load(cursor?:Cursor,filter=filterRef.current){
     if(filter!==filterRef.current)return;
     const n=++historySeq.current;setHistoryBusy(true);setHistoryError('');setFailedCursor(null);
-    if(!cursor){setNext(null);setHistoryLoaded(false);}
+    if(!cursor){setNext(null);setHistoryLoaded(false);setLastPage(false);}
     try{
       const params=new URLSearchParams();if(cursor){params.set('beforeAt',cursor.beforeAt);params.set('beforeId',cursor.beforeId);}if(filter)params.set(filter.startsWith('trailer-')?'trailerId':'vehicleId',filter.startsWith('trailer-')?filter.slice(8):filter);
       const r=await api<{items:Report[],next:Cursor|null}>('GET','/api/me/mini-reports?'+params);
       if(!r||!Array.isArray(r.items)||!r.items.every(x=>x&&typeof x.id==='string'&&x.payload&&Array.isArray(x.payload.details)&&x.payload.details.every(d=>typeof d==='string'))||!(r.next===null||(r.next&&typeof r.next.beforeAt==='string'&&typeof r.next.beforeId==='string')))throw new Error('Invalid private report page');
-      if(alive.current&&n===historySeq.current&&filter===filterRef.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setHistoryLoaded(true);}
+      if(alive.current&&n===historySeq.current&&filter===filterRef.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setHistoryLoaded(true);setLastPage(!!cursor&&!r.next);}
     }catch(error){if(alive.current&&n===historySeq.current&&filter===filterRef.current){setHistoryError('Не удалось загрузить историю диагностик');setFailedCursor(cursor??null);}throw error;}
     finally{if(alive.current&&n===historySeq.current)setHistoryBusy(false);}
   }
   const retryHistory=()=>{void load(failedCursor??undefined).catch(()=>{});};
-  function changeFilter(v:string){if(v===vehicleId)return;historySeq.current++;filterRef.current=v;setVehicleId(v);setRows([]);setNext(null);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');setFailedCursor(null);}
+  function changeFilter(v:string){if(v===vehicleId)return;historySeq.current++;filterRef.current=v;setVehicleId(v);setRows([]);setNext(null);setLastPage(false);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');setFailedCursor(null);}
   useEffect(()=>{alive.current=true;void refreshSub();refreshAllGarage();return()=>{alive.current=false;subSeq.current++;vehicleSeq.current++;trailerSeq.current++;historySeq.current++;};},[]);
-  useEffect(()=>{if(allowed)void load(undefined,vehicleId).catch(()=>{});else{historySeq.current++;setRows([]);setNext(null);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');}},[vehicleId,allowed]);
+  useEffect(()=>{if(allowed)void load(undefined,vehicleId).catch(()=>{});else{historySeq.current++;setRows([]);setNext(null);setLastPage(false);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');}},[vehicleId,allowed]);
   const historyStatus=miniHistoryStatus(historyBusy,historyError,historyLoaded,rows.length);
   async function removeReport(id:string){
     if(uncertainDelete||!confirm('Удалить этот отчёт из личного кабинета? Переданная сводка также будет отозвана.'))return;
@@ -84,12 +86,12 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
         try{const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});}catch(error){if(error instanceof ApiError&&error.status===403){await refreshSub();setMsg('Сервер отклонил выдачу ключа. Проверьте состояние подписки и права доступа.');return;}throw error;}
       });}}> {sub.hasKey?'Перевыпустить ключ':'Получить ключ'}</button>}</>:<p>Подписка ещё не оформлена. Обратитесь в TrakSOS.</p>)}
       {token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
-    <h2 ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
+    <section aria-labelledby="mini-private-history"><h2 id="mini-private-history" ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}
     <label>Техника из гаража <select value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
     {allowed&&historyStatus==='loading'&&<p role="status">Загружаем историю диагностик…</p>}
-    {allowed&&historyError&&<div role="alert">{historyError} <button disabled={historyBusy} onClick={retryHistory}>Повторить загрузку истории</button></div>}
+    {allowed&&historyError&&<div role="alert">{historyError}{!failedCursor&&<> <button disabled={historyBusy} onClick={retryHistory}>Повторить загрузку истории</button></>}</div>}
     {uncertainDelete&&<div role="alert"><p>Удаление не подтверждено. Проверьте перечитанный список; отсутствие записи на первой странице не доказывает удаление.</p><button disabled={historyBusy||!historyLoaded||!!historyError} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
     {allowed&&historyError&&!failedCursor&&rows.length>0&&<p className="note">Последний полученный список. Актуальность не подтверждена.</p>}
     {allowed&&rows.map(r=><details key={r.id} className="card"><summary>{time(r.observed_at)} · {r.payload.blockLabel||'Неизвестный блок'} · {[r.payload.maker,r.payload.model].filter(Boolean).join(' ')||'Техника не выбрана'}</summary>
@@ -104,7 +106,10 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       <button disabled={busy||historyBusy||!!historyError||!!uncertainDelete} onClick={()=>void removeReport(r.id)}>Удалить отчёт</button>
     </details>)}
     {allowed&&historyStatus==='empty'&&<p>Пока нет синхронизированных записей.</p>}
-    {allowed&&next&&!historyError&&<button disabled={busy||historyBusy} onClick={()=>void load(next).catch(()=>{})}>Показать ещё</button>}
+    {allowed&&(next||failedCursor||lastPage)&&<MiniReportPagination key={vehicleId} busy={busy||historyBusy} done={lastPage}
+      label="Ещё мои диагностики" retryLabel="Повторить загрузку моих диагностик" doneLabel="Все мои диагностики загружены."
+      retry={!!failedCursor} onLoad={()=>void load(failedCursor??next??undefined).catch(()=>{})}/>}
+    </section>
     {allowed&&<ReceivedMiniReports key={vehicleId} vehicleId={vehicleId}/>}
     {msg&&<p role="status">{msg}</p>}
   </main>;
