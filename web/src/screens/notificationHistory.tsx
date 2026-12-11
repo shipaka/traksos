@@ -1,9 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
-import {get,post,fmtTime,onEvent} from '../api.ts';
-import {Back,go,Loading,useMe} from '../ui.tsx';
+import {get,post,fmtTime,onEvent,ApiError,getSessionEpoch} from '../api.ts';
+import {Back,go,Loading,useMe,useToast} from '../ui.tsx';
 import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
-
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string;shopOrderId?:string;courierDeliveryId?:string}};
+import {additionalNoticeDestination,legacyNoticeDestination,noticeReadLabel,mayRetainNotificationSnapshot,allReadResult,type HistoryNotice as Notice} from './notificationReadPresentation20261209.ts';
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
 
@@ -22,6 +21,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   before:number|null;pageNumber:number;older:(cursor:number)=>void;newer:()=>void;newest:()=>void
 }){
   const {me}=useMe();
+  const toast=useToast();
   const alive=useRef(false);
   const revision=useRef(0);
   const readLock=useRef(false);
@@ -35,21 +35,22 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const [readError,setReadError]=useState('');
   const [markingAll,setMarkingAll]=useState(false);
   const [openingId,setOpeningId]=useState<number|null>(null);
-  const reload=async(eventRefresh=false):Promise<void>=>{
-    if(!alive.current)return;
+  const reload=async(eventRefresh=false):Promise<NoticePage|null>=>{
+    if(!alive.current)return null;
     // Business-event bursts need one trailing read, not a series of
     // superseded requests. Explicit retry/write refresh remains a fence.
-    if(eventRefresh&&pendingRead.current){refreshQueued.current=true;return;}
+    if(eventRefresh&&pendingRead.current){refreshQueued.current=true;return null;}
     refreshQueued.current=false;pendingRead.current=true;
     const request=++revision.current;
     loadingRef.current=true;setLoading(true);setError(null);
     try{
       const result=await get<NoticePage>(endpoint+(before===null?'':'?before='+before));
-      if(!alive.current||request!==revision.current)return;
-      setData(result);
+      if(!alive.current||request!==revision.current)return null;
+      setData(result);return result;
     }catch(e){
-      if(!alive.current||request!==revision.current)return;
-      setData(null);setError(e instanceof Error?e.message:String(e));
+      if(!alive.current||request!==revision.current)return null;
+      if(!(e instanceof ApiError)||!mayRetainNotificationSnapshot(e.status,e.code))setData(null);
+      setError(e instanceof Error?e.message:String(e));return null;
     }finally{
       if(alive.current&&request===revision.current){
         pendingRead.current=false;loadingRef.current=false;setLoading(false);
@@ -91,6 +92,23 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const open=async(n:Notice)=>{
     if(readLock.current||navigationLock.current||loadingRef.current||busy||error)return;
     readLock.current=true;setOpeningId(n.id);setReadError('');
+    const additional=additionalNoticeDestination(n,me?.roles??[]);
+    const courierNotice=n.kind==='shop'&&me?.roles.includes('courier')&&!!n.data?.shopOrderId;
+    const destination=additional.path??(courierNotice?null:shopNoticeRoute(n.kind,n.data?.shopOrderId)??legacyNoticeDestination(n));
+    const epoch=getSessionEpoch();
+    const readFailure='Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.';
+    // Navigation must not depend on the latency of this independent write.
+    // The global status event and toast are fenced to the original session.
+    if(destination){
+      if(!n.read_at)void post(endpoint+'/'+n.id+'/read').then(()=>{
+        if(getSessionEpoch()===epoch)window.dispatchEvent(new Event('traksos:notifications-read'));
+      }).catch(()=>{
+        if(getSessionEpoch()===epoch)toast(readFailure);
+      });
+      navigationLock.current=true;
+      go(destination);
+      return;
+    }
     try{
       if(!n.read_at){
         try{
@@ -99,12 +117,11 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
           window.dispatchEvent(new Event('traksos:notifications-read'));
           void reload();
         }catch{
-          if(alive.current)setReadError('Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.');
+          if(alive.current)setReadError(readFailure);
         }
       }
       if(!alive.current)return;
-      if(n.data?.claimId)go('warranty/'+encodeURIComponent(n.data.claimId));
-      else if(n.kind==='shop'&&me?.roles.includes('courier')&&n.data?.shopOrderId){
+      if(n.kind==='shop'&&me?.roles.includes('courier')&&n.data?.shopOrderId){
         // Old inbox entries contain only a shop order ID. Never treat it as a
         // delivery ID; resolve against the existing courier-scoped read.
         try{
@@ -116,12 +133,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
           else setReadError('Доставка не найдена в доступном списке. Откройте «Мои доставки» и проверьте историю.');
         }catch{if(alive.current)setReadError('Не удалось открыть доставку. Возможно, назначение изменилось или нет связи. Проверьте «Мои доставки».');}
       }
-      else if(shopNoticeRoute(n.kind,n.data?.shopOrderId))go(shopNoticeRoute(n.kind,n.data?.shopOrderId)!);
-      else if(n.data?.orderId)go('order/'+n.data.orderId);
-      else if(n.data?.ticketId)go('support/'+n.data.ticketId);
-      else if(n.kind==='verification')go('work/docs');
-      else if(n.kind==='balance')go('work');
-      else if(n.kind==='pricing')go('profile');
+      else if(additional.unavailable)toast(additional.unavailable);
     }finally{
       readLock.current=false;
       if(alive.current)setOpeningId(null);
@@ -136,7 +148,13 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       window.dispatchEvent(new Event('traksos:notifications-read'));
       await reload();
     }catch{
-      if(alive.current)setReadError('Не удалось отметить уведомления: соединение недоступно');
+      if(alive.current){
+        const confirmed=await reload();
+        if(alive.current){
+          if(confirmed)window.dispatchEvent(new Event('traksos:notifications-read'));
+          setReadError(allReadResult(confirmed?.unread??null));
+        }
+      }
     }finally{
       readLock.current=false;
       if(alive.current)setMarkingAll(false);
@@ -146,22 +164,27 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
     <Back to=""/>
     <div className="between notifications-header"><h1>Уведомления</h1>
       <button type="button" className="btn ghost small" disabled={busy||!!error||!data?.unread}
-        onClick={()=>void markAll()}>Прочитать все</button>
+        onClick={()=>void markAll()}>Отметить все непрочитанные{data?.unread? ' · '+data.unread:''}</button>
     </div>
     {readError&&<p className="err" role="alert">{readError}</p>}
-    {loading&&data&&!error&&<p className="note" role="status">Обновляем уведомления…</p>}
-    {error||!data?<div className="stack">
-      <Loading error={error}/>
-      {error&&<button type="button" className="btn ghost small" onClick={()=>void reload()}>Повторить загрузку уведомлений</button>}
-    </div>:!data.items.length?<div className="empty">Пока ничего</div>:<div className="rows">
+    <p className="note">Время уведомлений — местное время устройства. Массовая отметка действует на всю историю вашего аккаунта.</p>
+    {loading&&data&&!error&&<p className="note" role="status">Обновляем уведомления… Действия будут доступны после проверки актуальности.</p>}
+    {markingAll&&<p className="note" role="status">Отмечаем все уведомления прочитанными…</p>}
+    {error&&<div className="stack" role="alert">
+      <p>{error}</p>{data&&<p className="note">Показан последний полученный список. Обновите его перед отметкой прочтения.</p>}
+      <button type="button" className="btn ghost small" disabled={loading} onClick={()=>void reload()}>Повторить загрузку уведомлений</button>
+    </div>}
+    {!data?!error&&<Loading/>:!data.items.length?<div className="empty">{pageNumber>1?'Более старых уведомлений не осталось. Вернитесь к более новым.':'Пока ничего'}</div>:<div className="rows">
       {data.items.map(n=><button type="button" key={n.id} className="list-item"
-        aria-label={'Уведомление: '+(n.title??'TrakSOS')+'. '+(n.read_at?'Прочитано':'Не прочитано')}
-        disabled={busy} style={{width:'100%',background:n.read_at?'transparent':'var(--accent-soft)',border:0,textAlign:'left',color:'inherit'}}
+        aria-label={noticeReadLabel(n)}
+        aria-busy={openingId===n.id}
+        disabled={busy||!!error} style={{width:'100%',background:n.read_at?'transparent':'var(--accent-soft)',border:0,textAlign:'left',color:'inherit'}}
         onClick={()=>void open(n)}>
         <div className="stack" style={{gap:2}}>
           <b style={{fontSize:14}}>{n.title??'TrakSOS'}</b>
           <span style={{fontSize:14}}>{n.body}</span>
-          <span className="note">{fmtTime(n.created_at)}</span>
+          <span className="note">{fmtTime(n.created_at)} · {n.read_at?'Прочитано':'Не прочитано'}</span>
+          {openingId===n.id&&<span className="note" role="status">Отмечаем прочитанным…</span>}
         </div>
       </button>)}
     </div>}
@@ -171,7 +194,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
         onClick={()=>move(newer)}>Более новые</button>}
       {pageNumber>2&&<button type="button" className="btn ghost small" disabled={busy}
         onClick={()=>move(newest)}>К последним уведомлениям</button>}
-      {canOlder&&<button type="button" className="btn ghost small" disabled={busy||!!error}
+      {canOlder&&<button type="button" className="btn ghost small" disabled={busy}
         onClick={()=>move(()=>older(nextBefore!))}>Более старые</button>}
     </div>}
   </main>;
