@@ -587,7 +587,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
 
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
         <div className="public-hero-copy">
-          <span className="public-eyebrow">{HERO_SLIDES[heroSlide].eyebrow}</span>
+          <span className="public-eyebrow public-hero-measured">{HERO_SLIDES.map((slide,index)=>
+            <span key={slide.id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{slide.eyebrow}</span>)}</span>
           <h1 className="public-hero-measured" id="public-main-title">
             {[<><em>Trak<b>SOS</b></em> —<br/>помощь в пути</>,
               <>Эвакуация грузовиков<br/>и помощь в пути<br/>с <em>Trak<b>SOS</b></em></>,
