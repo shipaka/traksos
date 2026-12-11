@@ -1,0 +1,61 @@
+{
+  "status": "review-only",
+  "runtime": false,
+  "fitment": "North America; VIN/chassis configuration must be confirmed",
+  "cards": [
+    {
+      "id": "na-vecu4-end-of-frame",
+      "seriesInManual": ["VN", "VHD", "VAH"],
+      "document": "USA156700655, 07.2021",
+      "url": "https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/volvo-bb-section-3-vecu4.pdf",
+      "sha256": "a79b4349f370c515b827ea5c9a45fb4075a11d2458cf5ed1e1ee03c47c719477",
+      "locationPage": 20,
+      "contactsPage": 21,
+      "location": "в конце рамы, только описанная опция выводов для кузовщика; не лицевая сторона одной семиконтактной розетки",
+      "contactBranches": {
+        "Metri-Pack 480": [
+          ["1", "Black", "Контурные и габаритные огни"],
+          ["2", "Brown", "Задние габаритные огни"],
+          ["3", "Red", "Стоп-сигналы"]
+        ],
+        "Metri-Pack 630": [
+          ["A", "Yellow", "Левый поворот"],
+          ["B", "Green", "Правый поворот"],
+          ["C", "Blue", "Вспомогательная линия 12 В от зажигания"]
+        ],
+        "Maxi": [["A", "White", "Масса"]]
+      },
+      "fuseId": null,
+      "illustration": "end-of-frame.svg"
+    },
+    {
+      "id": "na-vnl-tbiom-j560",
+      "seriesInManual": ["All New VNL"],
+      "document": "USA183485344, 10.2024",
+      "url": "https://www.volvotrucks.us/media/vtna/files/shared/body-builder/manuals/2024/all-new-vnl-body-builder-manual/all-new-vnl-section-3.pdf",
+      "sha256": "818febe1f10f1740527c296e27cca105e93562f7f9ff245e1ff2ef41b57854f7",
+      "locationPage": 23,
+      "contactsPage": 23,
+      "modulePage": 76,
+      "identifiersPage": 103,
+      "moduleId": "A269",
+      "connectorInLightingLegend": "X46",
+      "location": "SAE J560 у задней части кабины (BOC); TBIOM в силовом блоке на раме",
+      "sourceVoltageV": 24,
+      "lightingVoltageV": 12,
+      "contactBranches": {
+        "J560 as numbered on page 23": [
+          ["1", null, "Масса"],
+          ["2", null, "Контурные и боковые огни"],
+          ["3", null, "Левый поворот"],
+          ["4", null, "Стоп-сигналы"],
+          ["5", null, "Правый поворот"],
+          ["6", null, "Задние габариты и подсветка номера"],
+          ["7", null, "Вспомогательное питание ABS"]
+        ]
+      },
+      "fuseId": null,
+      "illustration": "new-vnl.svg"
+    }
+  ]
+}
