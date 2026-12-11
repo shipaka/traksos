@@ -1,3 +1,4 @@
+import {lookupAdminReceipt} from './services/adminOperationReceipt20261210.ts';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -1907,10 +1908,11 @@ export function createApp(d: Deps) {
       reason: z.string().trim().min(10).max(500),
     }).strict(), c.body)));
   // Внутренняя очередь: не отправлять персональные данные в публичный GitHub.
+  r.get('/api/admin/developer-reports/receipts/:requestId',['admin'],(c:AuthedCtx)=>lookupAdminReceipt(d.db,c.user.id,'developer_report',parse(z.string().uuid(),c.params.requestId)));
   r.post('/api/admin/developer-reports', ['admin'], (c: AuthedCtx) =>
     adminAccess.fileReport(c.user, parse(z.object({
       phone: z.string().max(40).optional(), userId: z.string().uuid().optional(),
-      category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),
+      category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),requestId:z.string().uuid().optional(),
     }).strict(), c.body)));
   r.get('/api/admin/developer-reports', ['admin'], async () =>
     (await adminAccess.listReports()).map(report => ({ ...report, delivery_configured: developerReportDelivery.enabled })));
