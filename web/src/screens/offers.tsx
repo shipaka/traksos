@@ -9,7 +9,8 @@ import { EconomicsGuide } from './economicsGuide.tsx';
 import './offerGateApproved.css';
 
 /** Любой ответ сервера «offer_required» открывает окно согласия */
-export const offerRequired = new EventTarget();
+import {offerRequired} from './offerConsentEvents.ts';
+export {offerRequired};
 export function reportApiError(e: unknown) {
   if (e instanceof ApiError && (e.code === 'offer_required' || e.code === 'offer_outdated')) offerRequired.dispatchEvent(new Event('need'));
 }

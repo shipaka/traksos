@@ -12,6 +12,8 @@
 .techbase-filter label.stack{gap:7px;min-width:0}
 .techbase-filter .field{box-sizing:border-box;min-width:0;max-width:100%;width:100%}
 .techbase-document :is(h3,.note,.techbase-warning){min-width:0;overflow-wrap:anywhere}
+/* Preserve the complete variant identifier and its year inside expanded applicability. */
+.techbase-document > details > p{min-width:0;overflow-wrap:anywhere}
 .techbase-document .btn{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .techbase-filter label b{font-size:13px}
 .techbase-context{font-size:13px;line-height:1.55;padding:11px 13px;background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:12px}
