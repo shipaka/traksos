@@ -3,6 +3,7 @@ import {api,ApiError} from '../api.ts';
 import {mergeMiniPage} from './miniJournalRecovery20261209.ts';
 import {miniShareSize,miniJsonBytes,MINI_SHARE_MAX_BYTES,type MiniSharePayload} from './miniShareSize.ts';
 import {MiniReportPagination} from './miniReportPagination.tsx';
+import {miniShareInputRejected,retainMiniSharedSnapshot} from './miniShareRecovery20261211.ts';
 type Summary={observedAt:number,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,outcome:string,details:string[],faults?:{code:string,status:string,ecuOccurrence:number|null}[],source?:string};
 type Item={id:string,order_id:string,shared_at:string,summary:Summary};
 type Cursor={beforeAt:string,beforeId:string};
@@ -11,7 +12,7 @@ export function ShareMiniReport({id,payload,shared,hasFaults=false,suspended=fal
  const [open,setOpen]=useState(false),[selected,setSelected]=useState<number[]>([]),[busy,setBusy]=useState(false),[msg,setMsg]=useState(''),[includeFaults,setIncludeFaults]=useState(false);
  const [pending,setPending]=useState<boolean|null>(null);const lock=useRef(false);
  useEffect(()=>{if(pending!==null&&!busy&&!suspended&&shared===pending){setPending(null);setOpen(false);setMsg('Состояние передачи подтверждено.');}},[shared,pending,suspended,busy]);
- async function run(target:boolean,fn:()=>Promise<void>){if(lock.current||suspended||pending!==null)return;lock.current=true;setBusy(true);setMsg('');try{await fn();setPending(target);}catch(e){if(target&&e instanceof ApiError&&e.status===400&&e.code==='mini_share_size'){setMsg('Сервер отклонил слишком большую сводку. Снимите отметки с длинных строк или исключите коды.');}else{setPending(target);setMsg('Результат передачи или отзыва не подтверждён. Повтор не отправляется автоматически.');}}finally{try{await onChanged();}catch{setMsg('Не удалось сверить состояние передачи. Повторите чтение.');}lock.current=false;setBusy(false);}}
+ async function run(target:boolean,fn:()=>Promise<void>){if(lock.current||suspended||pending!==null)return;lock.current=true;setBusy(true);setMsg('');let needsRead=true;try{await fn();setPending(target);}catch(e){if(e instanceof ApiError&&miniShareInputRejected(e.status)){needsRead=false;setPending(null);setMsg(target&&e.code==='mini_share_size'?'Сервер отклонил слишком большую сводку. Снимите отметки с длинных строк или исключите коды.':'Запрос отклонён. Исправьте ввод или закройте форму.');}else{setPending(target);setMsg('Результат передачи или отзыва не подтверждён. Повтор не отправляется автоматически.');}}finally{if(needsRead){try{await onChanged();}catch{setMsg('Не удалось сверить состояние передачи. Повторите чтение.');}}lock.current=false;setBusy(false);}}
  const blocked=busy||suspended||pending!==null;
  const bytes=miniJsonBytes;
  const summaryBytes=miniShareSize(payload,selected,hasFaults&&includeFaults);const tooLarge=summaryBytes!==null&&summaryBytes>MINI_SHARE_MAX_BYTES;
@@ -37,17 +38,18 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
    const r=await api<{items:Item[],next:Cursor|null}>('GET','/api/me/mini-shared-reports?'+p);
    if(!r||!Array.isArray(r.items)||!r.items.every(x=>x&&typeof x.id==='string'&&x.summary&&Array.isArray(x.summary.details)&&x.summary.details.every(d=>typeof d==='string')&&(!x.summary.faults||Array.isArray(x.summary.faults)))||!(r.next===null||(r.next&&typeof r.next.beforeAt==='string'&&typeof r.next.beforeId==='string')))throw new Error('Invalid shared report page');
    if(n===seq.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setLastPage(!!cursor&&!r.next);}
- }catch{if(n===seq.current){if(!cursor){setRows([]);setNext(null);}setFailedCursor(cursor??null);setMsg('Не удалось загрузить полученные отчёты');}}finally{if(n===seq.current)setBusy(false);}}
+ }catch(error){if(n===seq.current){const retain=error instanceof ApiError&&retainMiniSharedSnapshot(error.status);if(!retain){setRows([]);setNext(null);setLastPage(false);}setFailedCursor(retain?cursor??null:null);setMsg('Не удалось загрузить полученные отчёты');}}finally{if(n===seq.current)setBusy(false);}}
  useEffect(()=>{void load();return()=>{seq.current++;};},[]);
  return <section aria-labelledby="mini-shared-history"><h2 id="mini-shared-history" ref={heading} tabIndex={-1}>Диагностики от мастеров</h2><button disabled={busy||deleteLock.current} onClick={()=>{setDeleteNotice('');void load();}}>Обновить с первой страницы</button><p className="note">Обновление возвращает к первой странице полученных сводок.</p>{deleteNotice&&<p role="status">{deleteNotice}</p>}
   {!busy&&!rows.length&&!msg&&<p>Переданных отчётов пока нет.</p>}
+  {msg&&rows.length>0&&<p role="status">Последняя полученная копия. Актуальность и состояние передачи не подтверждены.</p>}
   {rows.map(r=><details key={r.id} className="card" style={{overflowWrap:"anywhere"}}><summary>{new Date(r.summary.observedAt).toLocaleString('ru-RU')} · {r.summary.blockLabel||'Неизвестный блок'}</summary>
     <p>{r.summary.maker} {r.summary.model} · {r.summary.part||'Артикул неизвестен'} · {r.summary.format}</p>
     <p>Результат офлайн-разбора: {r.summary.outcome} · передан {new Date(r.shared_at).toLocaleString('ru-RU')}</p>
     <a href={'#/order/'+encodeURIComponent(r.order_id)}>Заявка</a>
     {r.summary.faults&&<div className="stack"><b>Неисправности по сохранённому наблюдению</b><small>Ручной импорт, не текущее состояние ЭБУ.</small>{r.summary.faults.length===0&&<p>В переданном наблюдении нет кодов. Это не проверка всей машины.</p>}{r.summary.faults.map((f,i)=><div key={i} className="card"><b>{f.code}</b><p>{f.status==='ACTIVE'?'Активная':f.status==='STORED'?'Сохранённая':'Статус неизвестен'} · Счётчик ЭБУ: {f.ecuOccurrence??'не передан'}</p></div>)}</div>}
     {r.summary.details.map((d,i)=><p key={i} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{d}</p>)}
-    <button disabled={busy||!!uncertainDelete} onClick={async()=>{if(deleteLock.current||!confirm('Удалить полученную сводку из кабинета?'))return;deleteLock.current=true;setBusy(true);setDeleteNotice('');try{await api('DELETE','/api/me/mini-shared-reports/'+r.id);setDeleteNotice('Удаление полученной сводки подтверждено сервером.');}catch(e){if(e instanceof ApiError&&e.status>=400&&e.status<500&&e.status!==409){setDeleteNotice('Удаление отклонено: '+e.message);}else{setUncertainDelete(r.id);}}finally{await load();deleteLock.current=false;heading.current?.focus();}}}>Удалить полученную сводку</button>
+    <button disabled={busy||!!msg||!!uncertainDelete} onClick={async()=>{if(deleteLock.current||busy||msg||!confirm('Удалить полученную сводку из кабинета?'))return;deleteLock.current=true;setBusy(true);setDeleteNotice('');try{await api('DELETE','/api/me/mini-shared-reports/'+r.id);setDeleteNotice('Удаление полученной сводки подтверждено сервером.');}catch(e){if(e instanceof ApiError&&e.status>=400&&e.status<500&&e.status!==409){setDeleteNotice('Удаление отклонено: '+e.message);}else{setUncertainDelete(r.id);}}finally{await load();deleteLock.current=false;heading.current?.focus();}}}>Удалить полученную сводку</button>
   </details>)}
   {msg&&<div role="alert">{msg}{!failedCursor&&<> <button disabled={busy} onClick={()=>void load()}>Повторить загрузку</button></>}</div>}
   {(next||failedCursor||lastPage)&&<MiniReportPagination busy={busy} done={lastPage}
