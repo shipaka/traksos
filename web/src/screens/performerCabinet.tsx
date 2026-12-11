@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
 import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
+import {sameSettingsDraft,partitionBrands,filterBrandNames,changeBrandSelection} from './performerBrandSettings20261211.ts';
 import { FEE_PURPOSE } from '../dict.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
@@ -579,6 +580,9 @@ function FilterSectionForUser({scope}:{scope:string}) {
   const towLock=useRef(false);
   const [tab, setTab] = useState<string>(p?.kind === 'tow' ? 'take' : 'services');
   const [brandPickerOpen,setBrandPickerOpen] = useState(false);
+  const [brandQuery,setBrandQuery]=useState('');
+  const rememberedLevels=useRef(new Map<string,string>());
+  const [savedSettings,setSavedSettings]=useState(()=>({form:f,extras:x}));
   useEffect(()=>{
     if(p?.kind!=='tow'){if(towDraftCache?.scope!==scope)towDraftCache=null;return;}
     const raw:Record<string,unknown>={...x,kmRate:f.kmRate,prepMinutes:f.prepMinutes};
@@ -602,8 +606,13 @@ function FilterSectionForUser({scope}:{scope:string}) {
     const value=key==='maxMass'?massValue:Number(x[key]);
     return !Number.isFinite(value)||value<min||value>max;
   });
-  const selectedBrands = BRANDS.filter(b => b !== 'Прочие' && Object.prototype.hasOwnProperty.call(f.brands,b));
-  const tuned = selectedBrands.length;
+  const availableBrands=BRANDS.filter(b=>b!=='Прочие');
+  const {selected:selectedBrands,legacy:legacyBrands}=partitionBrands(availableBrands,f.brands);
+  const filteredBrands=filterBrandNames(availableBrands,brandQuery);
+  const tuned=selectedBrands.length+legacyBrands.length;
+  const toggleBrand=(brand:string,selected:boolean)=>{
+    set({brands:changeBrandSelection(f.brands,rememberedLevels.current,brand,selected)});
+  };
   const body = () => isTow
     ? { kmRate: f.kmRate, prepMinutes: f.prepMinutes }
     : { specialties: f.specialties, brands: f.brands, tier: f.tier, callOutPrice: f.callOutPrice, hourPrice: f.hourPrice, kmRate: f.kmRate, acceptsGroup: f.acceptsGroup };
@@ -657,6 +666,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
     }catch{setTowNotice('Результат сохранения не подтверждён или настройки изменились. Сначала проверьте сервер, не повторяйте запись.');}
     finally{towLock.current=false;setTowChecking(false);}
   }
+  const hasChanges=isTow?Object.keys(towChanges().expected).length>0:!sameSettingsDraft(savedSettings,{form:f,extras:x});
   const tabs: [string, string][] = isTow ? [['take', 'Что везу'], ['prices', 'Цены'], ['prep', 'Сборы']]
     : [['services', 'Услуги'], ['brands', `Марки${tuned ? ` · ${tuned}` : ''}`], ['stock', 'С собой'], ['prices', 'Цены']];
   const cur = tab;
@@ -762,20 +772,25 @@ function FilterSectionForUser({scope}:{scope:string}) {
               Выбрать марки · отмечено: {selectedBrands.length} <span aria-hidden="true">⌄</span>
             </summary>
             <div className="profile-accordion-options">
-              {BRANDS.filter(b=>b!=='Прочие').map(b=><label key={b} className="profile-brand-check">
+              <Field label="Поиск марки"><input className="field" type="search" value={brandQuery} onChange={e=>setBrandQuery(e.target.value)} placeholder="Название марки"/></Field>
+              {!filteredBrands.length&&<p className="note" role="status">Марки не найдены. Выбранные ранее сохранены.</p>}
+              {filteredBrands.map(b=><label key={b} className="profile-brand-check">
                 <input type="checkbox" checked={selectedBrands.includes(b)}
-                  onChange={e=>{
-                    const brands={...f.brands};
-                    if(e.target.checked)brands[b]='good';
-                    else delete brands[b];
-                    set({brands});
-                  }}/>
+                  onChange={e=>toggleBrand(b,e.target.checked)}/>
                 <span>{b}</span>
               </label>)}
             </div>
           </details>
           <div className="profile-brand-selected">
-            {!selectedBrands.length && <span className="note">Марки пока не выбраны — раскройте список сверху.</span>}
+            {!tuned && <span className="note">Марки пока не выбраны — раскройте список сверху.</span>}
+            {legacyBrands.length>0&&<div className="stack">
+              <b>Ранее сохранённые марки · {legacyBrands.length}</b>
+              <span className="note">Эти названия отсутствуют в текущем списке. Они не удаляются автоматически. Уберите запись явно, если она больше не нужна.</span>
+              {legacyBrands.map(b=><div className="stack" key={b}>
+                <span style={{overflowWrap:'anywhere'}}>{b} · {BRAND_LEVELS.find(level=>level.id===f.brands[b])?.name??'Уровень не распознан'}</span>
+                <button type="button" className="btn ghost small" onClick={()=>toggleBrand(b,false)}>Убрать: {b}</button>
+              </div>)}
+            </div>}
             {selectedBrands.map(b=><details key={b} className="profile-brand-entry">
               <summary><b>{b}</b>
                 <span>{BRAND_LEVELS.find(x=>x.id===f.brands[b])?.name ?? 'Хорошо'}</span><span aria-hidden="true">⌄</span>
@@ -787,7 +802,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
                 </select>
               </label>
               <button type="button" className="btn ghost small"
-                onClick={()=>{const brands={...f.brands};delete brands[b];set({brands});}}>Убрать марку</button>
+                onClick={()=>toggleBrand(b,false)}>Убрать марку</button>
             </details>)}
           </div>
           <span className="note">Марки без индивидуальной оценки сохраняют прежние правила подбора. Оценка «Не берусь» исключает такие заявки; «Отлично» повышает приоритет.</span>
@@ -832,7 +847,9 @@ function FilterSectionForUser({scope}:{scope:string}) {
       {invalidExtra && <p className="err" role="alert">{invalidExtra[3]}: допустимый диапазон от {invalidExtra[1]} до {invalidExtra[2]}. Исправьте значение перед сохранением.</p>}
       {isTow&&!x.prepAck&&<div className="card stack"><span className="note">Для сохранения подтвердите время на сборы.</span><button type="button" className="btn ghost small" onClick={()=>setTab('prep')}>Перейти к сборам</button></div>}
       {!isTow&&!f.specialties.length&&<div className="card stack"><span className="note">Выберите хотя бы одну специализацию.</span><button type="button" className="btn ghost small" onClick={()=>setTab('services')}>Перейти к услугам</button></div>}
-      <button className="btn" disabled={busy || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
+      {!hasChanges&&<span className="note" role="status">Нет изменённых настроек для сохранения.</span>}
+      <button className="btn" disabled={busy || !hasChanges || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
+        if(!hasChanges)return;
         if(isTow){await saveTow();return;}
         const extras = extrasBody();
         Object.keys(extras).forEach((k) => extras[k] === undefined && delete extras[k]);
@@ -840,7 +857,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
           () => put('/api/performer/request-settings', { profile: { kind: p.kind, ...body() }, extras }),
           'Настройки заявок сохранены',
         );
-        if (result) await reload();
+        if (result) {setSavedSettings({form:f,extras:x});rememberedLevels.current.clear();await reload();}
       }}>Сохранить всё</button>
       </fieldset>
     </main>
