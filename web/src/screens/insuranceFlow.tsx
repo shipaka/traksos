@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {ApiError,authedImage,fmtTime,get,post,rub} from '../api.ts';
+import {ApiError,authedImage,fmtTime,get,getSessionEpoch,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,useToast,Loading} from '../ui.tsx';
 import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
 import {insuranceFieldLimits,insuranceVehicleError,findInsuranceReadback,availableInsuranceChoice,type InsuranceSubmitted} from './insuranceApplicationQa20261210.ts';
@@ -22,7 +22,7 @@ type VehicleKey=typeof VEHICLE_FIELDS[number][0];
 type Offer={id:string;company:string;product:string;premium_kopecks:number;description:string;coverage:string};
 type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:string;insurance_stage:string|null;insurance_details?:any;
   insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null},
-  proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'system'}[];
+  proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'client'|'system';request_key?:string|null}[];
   hasPolicy:boolean;isClient:boolean;isPartner:boolean};
 const stepLabels:Record<string,string>={
   received:'Получено',preparing:'Принято в работу · расчёт',
@@ -295,10 +295,19 @@ function InsuranceStageTimeline({ stage, activeIndex }: { stage: string; activeI
 }
 
 export function InsuranceThread({requestId}:{requestId:string}){
+  const {me,mode}=useMe();
+  return <InsuranceThreadForSession key={JSON.stringify([me?.id,mode,getSessionEpoch(),requestId])} requestId={requestId}/>;
+}
+function InsuranceThreadForSession({requestId}:{requestId:string}){
   const {me,mode}=useMe();const {busy,run}=useAction();
   const source=useLoad(()=>get<CaseData>('/api/insurance/requests/'+requestId),
     [requestId],e=>e.type==='connection_restored'||(e.type==='vehicle_service'&&e.requestId===requestId));
   const [message,setMessage]=useState('');
+  const [pendingMessage,setPendingMessage]=useState<{key:string;text:string}|null>(null);
+  const [messageNotice,setMessageNotice]=useState('');
+  const messageLock=useRef(false);
+  const messageMounted=useRef(true);
+  useEffect(()=>{messageMounted.current=true;return()=>{messageMounted.current=false;};},[]);
   const [chatExpanded,setChatExpanded]=useState(false);
   const [drafts,setDrafts]=useState([{company:'',product:'',price:'',description:'',coverage:''}]);
   const [choice,setChoice]=useState('');
@@ -319,12 +328,17 @@ export function InsuranceThread({requestId}:{requestId:string}){
   // Router may reuse this component for another case: never carry private
   // message, offer selection or PDF from the previous request.
   useEffect(()=>{
-    setMessage('');setChatExpanded(false);
+    setMessage('');setPendingMessage(null);setMessageNotice('');setChatExpanded(false);
     setDrafts([{company:'',product:'',price:'',description:'',coverage:''}]);
     setChoice('');setExpiresOn('');setPdf(null);setActionError(null);setAcceptFocus(null);
     if(policyFileRef.current)policyFileRef.current.value='';
   },[requestId]);
   const d=source.data?.request?.id===requestId?source.data:null,r=d?.request;
+  useEffect(()=>{
+    if(pendingMessage&&d?.messages.some(m=>m.sender==='you'&&m.request_key===pendingMessage.key&&m.body===pendingMessage.text)){
+      setMessage('');setPendingMessage(null);setMessageNotice('Отправка подтверждена в переписке.');
+    }
+  },[d,pendingMessage]);
   const stage=r?.insurance_stage||'';
   useEffect(()=>{
     if(acceptFocus?.scope!==caseScope||acceptFocus.stage!==stage)return;
@@ -352,9 +366,31 @@ export function InsuranceThread({requestId}:{requestId:string}){
   const activeIndex=insuranceStepIndex(stage);
   const notify=()=>source.reload();
   const send=async()=>{
-    const m=message.trim();if(!m||!canSendMessage)return;
-    const v=await run(()=>post('/api/insurance/requests/'+requestId+'/messages',{message:m}),'Сообщение отправлено');
-    if(v){setMessage('');notify();}
+    const m=message.trim();if(!m||!canSendMessage||busy||messageLock.current)return;
+    const epoch=getSessionEpoch(),current=()=>messageMounted.current&&epoch===getSessionEpoch();
+    let exact=pendingMessage;
+    if(!exact){
+      const bytes=crypto.getRandomValues(new Uint8Array(16));
+      bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      exact={key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-'),text:m};
+    }
+    const attempt=exact;
+    messageLock.current=true;setPendingMessage(attempt);setMessageNotice('Проверяем отправку сообщения.');
+    let definitive=false;
+    try{
+      const result=await run(async()=>{
+        try{return await post('/api/insurance/requests/'+requestId+'/messages',{message:attempt.text,requestKey:attempt.key});}
+        catch(e){definitive=e instanceof ApiError&&e.status===400;throw e;}
+      },null);
+      if(!current())return;
+      if(definitive){
+        setPendingMessage(null);setMessageNotice('Сообщение отклонено. Исправьте текст или проверьте состояние заявки.');
+      }else if(result?.request_key===attempt.key&&result.body===attempt.text){
+        setMessageNotice('Сервер сохранил сообщение. Сверяем переписку.');
+      }else setMessageNotice('Ответ не подтверждён. Сверяем переписку; повтор использует тот же ключ.');
+      await notify();
+    }finally{messageLock.current=false;}
   };
   const publish=async()=>{
     const data=drafts.map(o=>({company:o.company.trim(),product:o.product.trim(),
@@ -505,18 +541,20 @@ export function InsuranceThread({requestId}:{requestId:string}){
             {chatExpanded&&<>
               {d.messages.length===0&&<div className="empty">Сообщений пока нет.</div>}
               {d.messages.map(m=><div key={m.id} className={'insurance-message '+(m.sender==='you'?'mine':'')}>
-                <small>{m.sender==='you'?'Вы':m.sender==='agent'?'Страховой агент':'Система'} · {fmtTime(m.created_at)}</small>
+                <small>{m.sender==='you'?'Вы':m.sender==='agent'?'Страховой агент':m.sender==='client'?'Клиент':'Система'} · {fmtTime(m.created_at)}</small>
                 <div>{m.body}</div>
               </div>)}
             </>}
           </section>
           {canSendMessage?<div className="insurance-chat-editor">
             <label>Сообщение агенту / клиенту
-              <textarea className="field" maxLength={2000} rows={3} value={message}
+              <textarea className="field" maxLength={2000} rows={3} value={message} disabled={busy||!!pendingMessage}
                 onChange={e=>setMessage(e.target.value)}
                 placeholder="Уточнить сведения, запросить документы или ответить…" /></label>
             <button type="button" className="btn small" disabled={busy||!message.trim()}
-              onClick={send}>Отправить сообщение</button>
+              onClick={send}>{pendingMessage?'Повторить ту же отправку':'Отправить сообщение'}</button>
+            {messageNotice&&<p role="status">{messageNotice}</p>}
+            {pendingMessage&&!busy&&<button type="button" className="btn ghost small" onClick={()=>void source.reload()}>Сверить переписку без отправки</button>}
           </div>:<div className="note" role="status">
             {isStaffViewer?'Только просмотр: отправлять сообщения могут заявитель и назначенный страховой агент.'
               :'Заявка закрыта. История переписки доступна только для чтения.'}
