@@ -79,6 +79,9 @@ function futureDate(value:string):boolean {
 }
 /** Chat entry always resolves to a real assigned insurance case, never a
  * generic or cross-partner inbox. The thread owns messages and permissions. */
+const insurerChatMoscowTime=new Intl.DateTimeFormat('ru-RU',{
+  timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',
+});
 export function InsurerChats() {
   const {me,mode}=useMe();
   const allowed=!!me?.roles.includes('insurer');
@@ -102,9 +105,9 @@ export function InsurerChats() {
   return <main className="and19-chats and19-workspace and20-insurer-chats">
     <h1>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
-    {allowed&&ready&&<><ServiceQueueSearch key={identity} label="Найти страховое дело" placeholder="Номер дела или ТС" hint="Можно искать по номеру дела или его началу, марке, модели или госномеру." value={selected.search}
+    {allowed&&ready&&<><ServiceQueueSearch key={identity} partnerFocus label="Найти страховое дело" placeholder="Номер дела или ТС" hint="Можно искать по номеру дела или его началу, марке, модели или госномеру." value={selected.search}
       onSearch={search=>setSelection({...selected,search,page:1})}/>
-    <div className="row" role="group" aria-label="Фильтр чатов">
+    <div className="row partner-queue-filters" role="group" aria-label="Фильтр чатов">
       {([['all','Все'],['active','Активные'],['history','История']] as const).map(([view,label])=>
         <button key={view} type="button" className="chip" aria-pressed={selected.view===view}
           onClick={()=>setSelection({...selected,view,page:1})}>{label}</button>)}
@@ -117,15 +120,15 @@ export function InsurerChats() {
       : allowed?'Загружаем назначенные дела…':'Страховые дела доступны назначенному страховому партнёру.'}</div>}
     {chats?.length===0&&<div className="and19-panel">{!selected.search&&selected.view==='all'&&count===0?'Назначенных страховых дел пока нет.':'По выбранным условиям дел нет.'}</div>}
     {q.loading&&chats&&<p className="note" role="status">Обновляем список чатов…</p>}
-    {chats?.map(r=><a className="and19-row-link" key={r.id}
+    {chats?.map(r=>{const created=Date.parse(r.created_at);return <a className="and19-row-link" key={r.id}
       href={'#/insurance/request/'+encodeURIComponent(r.id)}
       onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:'#/insurance/chats',caseId:r.id,filter:selected.view,search:selected.search,page:selected.page})}>
       <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
-        <small title={String(r.id)}>Дело №{partnerCaseDisplayNumber(r)} · {fmtTime(r.created_at)}</small>
+        <small title={String(r.id)}>Дело №{partnerCaseDisplayNumber(r)}{Number.isFinite(created)&&<> · <time dateTime={r.created_at}>{insurerChatMoscowTime.format(created)} МСК</time></>}</small>
         <small>{insurancePresentation(r.insurance_stage,r.status,'partner').label}</small>
       </span>
       <span>{r.status==='rejected'||r.status==='cancelled'?'Переписка · только чтение':'Чат ›'}</span>
-    </a>)}
+    </a>;})}
   </main>;
 }
 
@@ -432,13 +435,13 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           <div className="card tile"><span className="label">В работе</span><b className="tile-value">{inspectionQueue?.active??'—'}</b></div>
           <div className="card tile"><span className="label">История</span><b className="tile-value">{inspectionQueue?.history??'—'}</b></div>
         </div>
-        <div className="row" role="group" aria-label="Показ техосмотров">
+        <div className="row partner-queue-filters" role="group" aria-label="Показ техосмотров">
           <button type="button" className="chip" aria-pressed={inspectionView==='active'} onClick={()=>{setInspectionView('active');setInspectionPage(1);}}>В работе</button>
           <button type="button" className="chip" aria-pressed={inspectionView==='history'} onClick={()=>{setInspectionView('history');setInspectionPage(1);}}>История техосмотров</button>
           <button type="button" className="btn ghost small" onClick={inspections.reload}>Обновить</button>
         </div>
         {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
-        <ServiceQueueSearch key={accessScope+':inspection-search:'+inspectionSearchReset} label="Найти техосмотр" value={currentDraft?inspectionSearch:''}
+        <ServiceQueueSearch key={accessScope+':inspection-search:'+inspectionSearchReset} partnerFocus label="Найти техосмотр" value={currentDraft?inspectionSearch:''}
           onSearch={value=>{setInspectionSearch(value);setInspectionPage(1);}}/>
         <PartnerQueueNavigation label="Страницы техосмотров" page={inspectionPage} pages={inspectionQueue?inspectionPages:null}
           total={inspectionQueue?inspectionCount:null} status={inspectionPageFocus.status}
