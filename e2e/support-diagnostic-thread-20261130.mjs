@@ -17,7 +17,7 @@ const bundle=await build({
       const [identity,setIdentity]=useState({me:{id:'A'},mode:'client'});
       const [ticket,setTicket]=useState('${id}');
       window.__switch=(account,mode,ticket,capability,token)=>flushSync(()=>{
-        window.__mock.token=token;window.__mock.capability=capability;
+        if(window.__mock.token!==token)window.__mock.epoch=(window.__mock.epoch??0)+1;window.__mock.token=token;window.__mock.capability=capability;
         setIdentity({me:{id:account},mode});setTicket(ticket);
       });
       return <TestContext.Provider value={identity}><SupportThread id={ticket}/></TestContext.Provider>;
@@ -36,6 +36,7 @@ const bundle=await build({
       contents:a.path==='native'?'export const native={isApp:false};':a.path==='api'?`
         export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
         export const getToken=()=>window.__mock.token;
+        export const getSessionEpoch=()=>window.__mock.epoch??0;
         const request=(method,path,body)=>new Promise((resolve,reject)=>window.__mock.calls.push({method,path,body,token:getToken(),resolve,reject}));
         export const get=path=>path.endsWith('/diagnostic')?request('GET',path):Promise.resolve({
           id:path.split('/').pop(),number:42,topic:'Не работает приложение',status:'open',
@@ -57,6 +58,7 @@ const bundle=await build({
         export const Loading=()=> <span>Загрузка</span>;
         export const Back=()=> <a href="#/support">Назад</a>;
         export const go=()=>{};
+        export const useToast=()=>value=>{(window.__fixtureToasts??=[]).push(value);};
       `}));
   }}]
 });
