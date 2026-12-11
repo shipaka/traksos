@@ -83,6 +83,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const partnerListSearch=useRef<HTMLInputElement|null>(null);
   const selectedFromList=useRef<string|null>(null);
   const listResultFocus=useRef<string|null>(null);
+  const focusedResultBeforeRefresh=useRef<string|null>(null);
+  const directory=useRef<HTMLElement|null>(null);
   const normalize=(value:string)=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[-‐‑‒–—−\s]+/g,' ').trim();
   const filteredPartners=useMemo(()=>{
     const q=normalize(partnerQuery);
@@ -90,12 +92,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       .sort((a,b)=>a.name.localeCompare(b.name,'ru')||a.id.localeCompare(b.id));
   },[points,partnerQuery]);
   useLayoutEffect(()=>{if(partnerListOpen){const id=listResultFocus.current;listResultFocus.current=null;const target=id?[...document.querySelectorAll<HTMLButtonElement>('[data-partner-list-id]')].find(el=>el.dataset.partnerListId===id):null;(target??partnerListSearch.current)?.focus();}},[partnerListOpen]);
+  // A successful refresh may remove the only matching row without
+  // closing the directory. Never leave keyboard focus on the page body.
+  useLayoutEffect(()=>{
+    const id=focusedResultBeforeRefresh.current;
+    focusedResultBeforeRefresh.current=null;
+    if(!id||!partnerListOpen||state!=='ready'||!points.length)return;
+    if(!filteredPartners.some(p=>p.id===id)&&document.activeElement===document.body)
+      partnerListSearch.current?.focus();
+  },[points,filteredPartners,partnerListOpen,state]);
   const [expandedCluster,setExpandedCluster]=useState<Cluster|null>(null);
   const clusterTrigger=useRef<HTMLButtonElement|null>(null);
   const selectedTrigger=useRef<HTMLButtonElement|null>(null);
   const firstClusterOption=useRef<HTMLButtonElement|null>(null);
   const selectedDismiss=useRef<HTMLButtonElement|null>(null);
-  useLayoutEffect(()=>{if(selected)selectedDismiss.current?.focus();},[selected]);
+  const selectedId=selected?.id;
+  useLayoutEffect(()=>{if(selectedId)selectedDismiss.current?.focus();},[selectedId]);
   // Moving focus into a list makes its choices reachable immediately, even
   // when many other markers precede the expanded cluster in Tab order.
   useLayoutEffect(()=>{if(expandedCluster)firstClusterOption.current?.focus();},[expandedCluster]);
@@ -105,9 +117,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   useLayoutEffect(()=>{
     if(!partialFeed&&restoreAfterPartial.current){
       restoreAfterPartial.current=false;
-      (partnerListTrigger.current??closeRef.current)?.focus();
+      (partnerListOpen?partnerListSearch.current:selectedId?selectedDismiss.current:(partnerListTrigger.current??closeRef.current))?.focus();
     }
-  },[partialFeed]);
+  },[partialFeed,partnerListOpen,selectedId]);
   useLayoutEffect(()=>{
     if(!expandedCluster)return;
     const members=expandedCluster.members.map(p=>points.find(next=>next.id===p.id));
@@ -226,6 +238,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           if(!incomplete&&partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
           setPartialFeed(incomplete);
           if(incomplete&&safe.length===0){throw Error('No valid points in a non-empty feed');}
+          const active=document.activeElement;
+          focusedResultBeforeRefresh.current=active instanceof HTMLElement&&directory.current?.contains(active)
+            ?active.dataset.partnerListId??null:null;
           setPoints(safe);
           const intent=resumePending.current;
           if(intent){
@@ -339,7 +354,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           // Pointer capture otherwise retargets the matching pointerup/click
           // to the map viewport instead of the interactive child.
           const target=event.target as HTMLElement;
-          if(event.button!==0 || !event.isPrimary ||
+          if(partnerListOpen || event.button!==0 || !event.isPrimary ||
              target.closest('button,a,input,select,textarea,[role="button"],[contenteditable="true"],.tr-network-partner,.tr-network-cluster-list,.tr-network-zoom,.tr-network-notice,.tr-network-attribution'))return;
           drag.current={x:event.clientX,y:event.clientY,pointerId:event.pointerId,view};
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -362,12 +377,12 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         onPointerCancel={event=>{if(drag.current?.pointerId===event.pointerId)drag.current=null;}}
         onLostPointerCapture={event=>{if(drag.current?.pointerId===event.pointerId)drag.current=null;}}
         onKeyDown={event=>{
-          if(event.target!==event.currentTarget)return;
+          if(partnerListOpen||event.target!==event.currentTarget)return;
           if(event.key==='ArrowLeft'){pan(-95,0);event.preventDefault();}
           if(event.key==='ArrowRight'){pan(95,0);event.preventDefault();}
           if(event.key==='ArrowUp'){pan(0,-95);event.preventDefault();}
           if(event.key==='ArrowDown'){pan(0,95);event.preventDefault();}
-        }} tabIndex={0}>
+        }} tabIndex={partnerListOpen?-1:0}>
         <div className="tr-network-tiles" aria-hidden="true">
           {tiles.map(t=><img key={t.key+':'+t.src} src={t.src} alt="" loading="lazy" draggable={false}
             ref={img=>{
@@ -386,21 +401,21 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             }}
             style={{left:t.left,top:t.top}}/>)}
         </div>
-        <div className="tr-network-zoom" aria-label="Масштаб карты">
+        <div className="tr-network-zoom" aria-label="Масштаб карты" hidden={partnerListOpen}>
           <span role="status" className="note">{view.zoom===MIN_ZOOM?'Минимальный масштаб':view.zoom===MAX_ZOOM?'Максимальный масштаб':''}</span>
           <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
           <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
           <button type="button" aria-label="Показать Россию" onClick={()=>{selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
         </div>
         {state==='ready'&&points.length>0&&<button type="button" className="tr-network-list-trigger"
-          ref={partnerListTrigger} hidden={!!selected||!!expandedCluster}
+          ref={partnerListTrigger} hidden={partnerListOpen||!!selected||!!expandedCluster}
           aria-expanded={partnerListOpen} aria-controls={partnerListOpen?'tr-network-partner-directory':undefined}
           onClick={()=>{if(partnerListOpen){dismissPartnerList();return;}
             setPartnerListOpen(true);}}>
           Показать партнёров ({points.length})
         </button>}
         {partnerListOpen&&state==='ready'&&points.length>0&&
-          <aside id="tr-network-partner-directory" className="tr-network-cluster-list tr-network-partner-list"
+          <aside ref={directory} id="tr-network-partner-directory" className="tr-network-cluster-list tr-network-partner-list"
             role="group" aria-label="Список подтверждённых СТО">
             <div className="tr-network-cluster-head"><b>Подтверждённые СТО</b>
               <button type="button" aria-label="Скрыть список СТО" onClick={dismissPartnerList}>✕</button>
@@ -416,7 +431,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
               {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
             </div>
           </aside>}
-        {clusters.map(cluster=><button key={cluster.key} type="button"
+        {!partnerListOpen&&clusters.map(cluster=><button key={cluster.key} type="button"
           className={'tr-network-marker'+(cluster.members.length>1?' is-cluster':'')}
           style={{left:cluster.x,top:cluster.y}}
           aria-label={cluster.members.length>1
