@@ -45,6 +45,22 @@ export function registryCsv(rows: any[]) {
 function cleanText(s: string | undefined, max = 100) {
   return String(s ?? '').trim().slice(0, max);
 }
+// Normalize only complete Russian phone-like queries. Literal substring
+// matches for names, INN, plates and other fields remain unchanged.
+export function registryPhoneQuery(raw:string|undefined):string{
+  const value=cleanText(raw,120);
+  if(!/^[+\d\s()\-]+$/.test(value))return '';
+  const digits=value.replace(/\D/g,'');
+  return /^[78]\d{10}$/.test(digits)?'+7'+digits.slice(1):'';
+}
+export function normalizeRegistryTags(input:string[]):string[]{
+  const seen=new Set<string>();
+  return input.map(s=>cleanText(s,40)).filter(tag=>{
+    const key=tag.toLocaleLowerCase('ru-RU');
+    if(!key||seen.has(key))return false;
+    seen.add(key);return true;
+  });
+}
 function normalizeRegion(s: string | undefined) {
   const raw = cleanText(s,80);
   const v = raw.toLocaleLowerCase('ru-RU');
@@ -69,7 +85,7 @@ export class AdminRegistry {
         cleanText(f.specialty, 60), cleanText(f.activity, 30),
         cleanText(f.company, 10), cleanText(f.tag, 50),
         Math.max(0, Math.min(5, Number(f.ratingMin ?? 0))),
-        f.from || null, f.to || null, cleanText(f.kind, 30),
+        f.from || null, f.to || null, cleanText(f.kind, 30), registryPhoneQuery(f.q),
       ] as unknown[],
       page, pageSize,
     };
@@ -108,7 +124,7 @@ export class AdminRegistry {
           ) recent on true
       ), filtered as (
         select r.* from registry r where
-          ($1::text='' or r.phone ilike $1 or coalesce(r.name,'') ilike $1
+          ($1::text='' or r.phone ilike $1 or ($15::text<>'' and r.phone=$15) or coalesce(r.name,'') ilike $1
             or coalesce(r.company_name,'') ilike $1 or coalesce(r.company_inn,'') ilike $1
             or coalesce(r.center_name,'') ilike $1 or coalesce(r.center_address,'') ilike $1
             or coalesce(r.center_inn,'') ilike $1
@@ -132,7 +148,7 @@ export class AdminRegistry {
                      and o.created_at >= now()-interval '30 days')))
           and ($9::text='' or ($9='yes' and (nullif(r.company_name,'') is not null or r.center_name is not null))
                  or ($9='no' and nullif(r.company_name,'') is null and r.center_name is null))
-          and ($10::text='' or $10=any(coalesce(r.tags,'{}'::text[])))
+          and ($10::text='' or exists(select 1 from unnest(coalesce(r.tags,'{}'::text[])) as tag(value) where lower(tag.value)=lower($10)))
           and ($11::float8=0 or coalesce(r.rating,0) >= $11)
           and ($12::date is null or r.created_at >= $12::date)
           and ($13::date is null or r.created_at < $13::date + interval '1 day')
@@ -150,7 +166,7 @@ export class AdminRegistry {
          (select count(*)::int from orders o where o.performer_id=r.id) as orders_performer_count,
          (select count(*)::int from service_bookings b join service_centers sc2 on sc2.id=b.center_id
             where sc2.owner_id=r.id) as bookings_service_count
-      from filtered r order by r.created_at desc, r.id desc limit $15 offset $16`,
+      from filtered r order by r.created_at desc, r.id desc limit $16 offset $17`,
       [...values, limit, offset]);
     return rows;
   }
@@ -185,7 +201,7 @@ export class AdminRegistry {
     const region = normalizeRegion(input.region ?? undefined) || null;
     const city = cleanText(input.city ?? undefined,120) || null;
     const note = cleanText(input.note,2000);
-    const tags = [...new Set((input.tags??[]).map(s=>cleanText(s,40)).filter(Boolean))].slice(0,12);
+    const tags = normalizeRegistryTags(input.tags??[]).slice(0,12);
     await this.db.tx(async q=>{
       await q.query(`
         insert into admin_crm_profiles(user_id,region,city,tags,note,updated_by)
