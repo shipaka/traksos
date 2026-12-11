@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium,devices} from 'playwright';
 import {issueSandboxTicket} from '../server/src/services/sandboxTickets.ts';
-const base=process.env.BASE_URL;
+const base=process.env.SANDBOX_BROWSER_BASE_URL??process.env.BASE_URL;
 assert.match(base??'',/^http:\/\/127\.0\.0\.1:\d+$/);
 const health=await fetch(base+'/api/health').then(r=>r.json());
 assert.ok(health.sandbox&&health.db);
