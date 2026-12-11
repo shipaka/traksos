@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="420" viewBox="0 0 370 420" role="img" aria-labelledby="tit desc">
+<title id="tit">Редакционная карта WABCO ABS C</title><desc id="desc">Три конфигурации из документа TP-94157, не схема ремонта.</desc>
+<rect width="370" height="420" rx="18" fill="#102037"/>
+<g font-family="DejaVu Sans,sans-serif">
+  <text x="24" y="46" font-size="27" font-weight="700" fill="#f3f8ff">WABCO ABS C · NA</text>
+  <text x="25" y="74" font-size="14" fill="#b9c9dd">Грузовик / тягач / автобус</text>
+  <text x="25" y="97" font-size="13" fill="#ffc485">TP-94157 → конфигурация → узел → код</text>
+  <path d="M32 113v204m0-160h20m-20 68h20m-20 68h20" stroke="#718aa5" stroke-width="2" fill="none"/>
+  <g fill="#20354e"><rect x="52" y="128" width="292" height="57" rx="8"/><rect x="52" y="196" width="292" height="57" rx="8"/><rect x="52" y="264" width="292" height="57" rx="8"/></g>
+  <g fill="#f3f8ff" font-size="17" font-weight="700"><text x="66" y="152">1 · 6S/6M</text><text x="66" y="220">2 · 4S/4M</text><text x="66" y="288">4 · 6S/4M</text></g>
+  <g fill="#bbdcec" font-size="13"><text data-prefix="1" x="66" y="171">78 ключей · 13 разделов</text><text data-prefix="2" x="66" y="239">60 ключей · 11 разделов</text><text data-prefix="4" x="66" y="307">66 ключей · 12 разделов</text></g>
+  <rect x="24" y="340" width="321" height="57" rx="8" fill="#433128"/>
+  <text x="38" y="364" font-size="14" font-weight="700" fill="#ffe1ae">Место узла не додумываем.</text>
+  <text x="38" y="383" font-size="13" fill="#ffe1ae">Навигационная карта, не схема ремонта.</text>
+</g></svg>
