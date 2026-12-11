@@ -110,7 +110,7 @@ try{
           if(card.confirmed_time)assert.doesNotMatch(await row.innerText(),/11:00|Желаемое время/);
         }
         await page.goBack();
-        await active(routes[0]);
+        await active(routes[1]);
         await page.goForward();
         await page.waitForURL(url=>url.hash===calendarHash);
         await page.getByText('Согласованное до отмены время: 12:00',{exact:true}).waitFor();
