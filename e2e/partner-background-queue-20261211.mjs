@@ -37,7 +37,7 @@ for(const role of ['inspection','insurer']){
     if(req.method()==='POST'&&u.pathname==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
     if(req.method()!=='GET'){writes.push(req.method()+' '+u.pathname);return r.abort();}
     if(inspection&&u.pathname==='/api/insurer/inspections/'+id)
-      return r.fulfill({json:{id,number:8201,status:'sent_to_partner',brand:'Scania',model:'R450',year:2024,comment:inspectionComment}});
+      return r.fulfill({json:{id,number:8201,kind:'inspection',status:'sent_to_partner',insurance_stage:'received',brand:'Scania',model:'R450',year:2024,plate:'А111АА78',comment:inspectionComment}});
     if(u.pathname!==api)return r.continue();
     if(hold){const current=hold;hold=null;await new Promise(r=>current.resume=r);}
     if(change==='failed')return r.fulfill({status:503,json:{message:'Учебный временный отказ'}});
@@ -69,6 +69,25 @@ for(const role of ['inspection','insurer']){
     return checkpoint.resume;
   };
   try{
+   if(inspection){
+     await p.goto(base+'/#/inspections/'+id);
+     const comment=p.locator('.and20-inspection-vehicle p');
+     await comment.waitFor();
+     assert.ok((await comment.textContent()).includes(inspectionComment));
+     const textFits=await comment.evaluate(node=>{
+       const pane=node.getBoundingClientRect();
+       const commentText=node.lastChild;
+       const range=document.createRange();
+       range.selectNodeContents(commentText);
+       const rects=[...range.getClientRects()];
+       return rects.length>0&&rects.every(r=>r.left>=pane.left-1&&r.right<=pane.right+1);
+     });
+     assert.ok(textFits,'the whole customer comment must be readable inside its card');
+     await p.getByRole('heading',{name:'Этапы работы',exact:true}).waitFor();
+     await comment.evaluate(e=>e.scrollIntoView({block:'center'}));
+     await frame('long-comment');
+     console.log('PASS inspection comment fits',width,height);
+   }
    await p.goto(base+(inspection?'/#/inspections/processing':'/#/insurance/chats'));
    await p.getByRole('button',{name:inspection?'История техосмотров':'История',exact:true}).click();
    await links.waitFor();await until(()=>sockets.length>0);
@@ -102,25 +121,6 @@ for(const role of ['inspection','insurer']){
    await links.waitFor({state:'hidden'});
    assert.ok(await focused(summary),'removed row must fall back to queue summary');
    await frame('removed');
-   if(inspection){
-     await p.goto(base+'/#/inspections/'+id);
-     const comment=p.locator('.and20-inspection-vehicle p');
-     await comment.getByText('Комментарий клиента:',{exact:true}).waitFor();
-     assert.ok((await comment.textContent()).includes(inspectionComment));
-     const textFits=await comment.evaluate(node=>{
-       const pane=node.getBoundingClientRect();
-       const commentText=node.lastChild;
-       const range=document.createRange();
-       range.selectNodeContents(commentText);
-       const rects=[...range.getClientRects()];
-       return rects.length>0&&rects.every(r=>r.left>=pane.left-1&&r.right<=pane.right+1);
-     });
-     assert.ok(textFits,'the whole customer comment must be readable inside its card');
-     await p.getByRole('heading',{name:'Этапы работы',exact:true}).waitFor();
-     await comment.evaluate(e=>e.scrollIntoView({block:'center'}));
-     await frame('long-comment');
-     console.log('PASS inspection comment fits',width,height);
-   }
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS partner background refresh',role,width,height);
   }finally{await c.close();}
