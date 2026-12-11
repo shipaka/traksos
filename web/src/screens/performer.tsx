@@ -18,6 +18,7 @@ import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
 import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
 import {vehiclePlateSearchKey} from './vehiclePlateSearch.ts';
+import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 
 // Линия: статус, геолокация, входящие ---------------------------------------
 
@@ -314,7 +315,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
     </header>
     {jobsError&&<section className="card stack" aria-label="Ошибка чтения заявок">
       <p role="status">Не удалось подтвердить список моих заявок.</p>
-      <button type="button" className="btn ghost" onClick={onJobsRetry}>Повторить загрузку моих заявок</button>
+      <button type="button" className="btn ghost" onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={onJobsRetry}>Повторить загрузку моих заявок</button>
     </section>}
     {offersError&&<section className="card stack" aria-label="Ошибка чтения предложений">
       <p role="status">Не удалось загрузить новые предложения.</p>
@@ -325,7 +326,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
     {first ? <section className="work-mobile-current card" aria-label="Активная заявка">
         <span className="work-mobile-kicker">СЕЙЧАС В РАБОТЕ</span>
         <h2>№{first.number} · {SERVICES[first.service]?.name || first.service}</h2>
-        <a className="btn work-mobile-primary" href={`#/order/${first.id}`}>{({
+        <a className="btn work-mobile-primary" onFocus={e=>keepQueueControlVisible(e.currentTarget)} href={`#/order/${first.id}`}>{({
           accepted:'Открыть · подтвердить выезд',
           en_route:'Открыть · отметить прибытие',
           arrived:'Открыть · начать работу',
