@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="359" viewBox="0 0 360 359" role="img" aria-labelledby="t d">
+<title id="t">Навигация по Blink 18 у WABCO iABS</title><desc id="d">Blink ведёт к группам. Для точной страницы выберите оба поля SPN и FMI. Карта не показывает соединения или расположение деталей.</desc>
+<rect width="360" height="359" rx="20" fill="#121d30"/>
+<path d="M180 104v18H89v17m91-17h91v17M89 234v16h91v20m91-36v16h-91" stroke="#90b9ed" stroke-width="2" fill="none"/>
+<g font-family="DejaVu Sans,sans-serif" text-anchor="middle">
+<rect x="17" y="18" width="326" height="86" rx="14" fill="#223955"/>
+<text x="180" y="51" fill="#fff" font-size="21" font-weight="700">WABCO iABS · Blink 18</text>
+<text x="180" y="78" fill="#cfe4ff" font-size="14">131 строка в двух частях указателя</text>
+<rect x="17" y="139" width="144" height="95" rx="14" fill="#453031"/>
+<rect x="178" y="139" width="165" height="95" rx="14" fill="#164044"/>
+<text x="89" y="172" fill="#ffe1cf" font-size="13" font-weight="700">Есть лишь Blink?</text>
+<text x="89" y="198" fill="#fff" font-size="13">Уточните систему</text>
+<text x="89" y="216" fill="#fff" font-size="13">и пару SPN/FMI</text>
+<text x="261" y="172" fill="#c5fff3" font-size="16" font-weight="700">Есть SPN и FMI?</text>
+<text x="261" y="198" fill="#fff" font-size="13">3712 / 4 → PDF 113</text>
+<text x="261" y="216" fill="#fff" font-size="13">3712 / 5 → PDF 114</text>
+<rect x="17" y="270" width="326" height="65" rx="14" fill="#223955"/>
+<text x="180" y="295" fill="#fff" font-size="16" font-weight="700">Функция → строка → страница</text>
+<text x="180" y="319" fill="#cfe4ff" font-size="13">Не схема проводки · PDF 80–114</text>
+</g></svg>
