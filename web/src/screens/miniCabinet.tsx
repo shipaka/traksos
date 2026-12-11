@@ -3,6 +3,7 @@ import {api,ApiError} from '../api.ts';
 import {ShareMiniReport,ReceivedMiniReports} from './miniReportSharing.tsx';
 import {miniFilterState,mergeMiniPage,miniHistoryStatus} from './miniJournalRecovery20261209.ts';
 import {MiniReportPagination} from './miniReportPagination.tsx';
+import {miniKeyIsVisible} from './miniShareRecovery20261211.ts';
 type Sub={accountId:string,expiresAt:number,active:boolean,hasKey:boolean}|null;
 type Point={lat:number,lon:number,capturedAt:number,accuracyM:number};
 type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
@@ -29,8 +30,8 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   async function run(fn:()=>Promise<void>){if(mutation.current)return;mutation.current=true;setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось подтвердить результат операции.');}finally{mutation.current=false;if(alive.current)setBusy(false);}}
   async function refreshSub(){const n=++subSeq.current;setSubBusy(true);setSubError('');setSubLoaded(false);try{
     const value=await api<Sub>('GET','/api/me/mini-subscription');
-    if(alive.current&&n===subSeq.current){setSub(value);setSubLoaded(true);}
-  }catch{if(alive.current&&n===subSeq.current)setSubError('Не удалось загрузить подписку');}
+    if(alive.current&&n===subSeq.current){setSub(value);if(!value?.active||!value.hasKey)setToken('');setSubLoaded(true);}
+  }catch(error){if(alive.current&&n===subSeq.current){if(error instanceof ApiError&&[401,403,404].includes(error.status)){setToken('');setSub(null);}setSubError('Не удалось загрузить подписку');}}
   finally{if(alive.current&&n===subSeq.current)setSubBusy(false);}}
   async function refreshGarage(kind:'vehicle'|'trailer'){
     const isTrailer=kind==='trailer';
@@ -78,14 +79,14 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     });
   }
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
-    <button className="btn ghost" disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();refreshAllGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и историю</button>
+    <button className="btn ghost" disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();refreshAllGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и мои диагностики</button><p className="note">Полученные сводки мастеров обновляются отдельно в своём разделе.</p>
     {vehicleStatus==='error'&&<div role="alert" className="banner warn stack">Не удалось загрузить машины. <button className="btn ghost small" onClick={()=>void refreshGarage('vehicle')}>Повторить загрузку машин</button></div>}
     {trailerStatus==='error'&&<div role="alert" className="banner warn stack">Не удалось загрузить прицепы. <button className="btn ghost small" onClick={()=>void refreshGarage('trailer')}>Повторить загрузку прицепов</button></div>}
     <div className="card"><h2>Подписка</h2>{subBusy?<p role="status">Загружаем подписку…</p>:subError?<div role="alert">{subError} <button onClick={()=>void refreshSub()}>Повторить загрузку подписки</button></div>:subLoaded&& (sub?<><p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>
-      {sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
+      {!sub.active&&<p>Для нового ключа сначала восстановите подписку.</p>}{sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
         try{const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});}catch(error){if(error instanceof ApiError&&error.status===403){await refreshSub();setMsg('Сервер отклонил выдачу ключа. Проверьте состояние подписки и права доступа.');return;}throw error;}
       });}}> {sub.hasKey?'Перевыпустить ключ':'Получить ключ'}</button>}</>:<p>Подписка ещё не оформлена. Обратитесь в TrakSOS.</p>)}
-      {token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
+      {miniKeyIsVisible(sub,subLoaded,subBusy,!!subError)&&token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
     <section aria-labelledby="mini-private-history"><h2 id="mini-private-history" ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}

@@ -1344,8 +1344,8 @@ export function createApp(d: Deps) {
     return out;
   });
   r.post('/api/insurance/requests/:id/messages',true,async(c:AuthedCtx)=>{
-    const b=parse(z.object({message:z.string().trim().min(1).max(2000)}),c.body);
-    const out=await insuranceFlow.message(c.user,c.params.id,b.message);
+    const b=parse(z.object({message:z.string().trim().min(1).max(2000),requestKey:z.string().uuid().optional()}),c.body);
+    const out=await insuranceFlow.message(c.user,c.params.id,b.message,b.requestKey);
     const item=await insuranceFlow.detail(c.user,c.params.id);
     notifier.live([item.request.owner_id,item.request.assigned_to].filter(Boolean),
       {type:'vehicle_service',requestId:c.params.id});
