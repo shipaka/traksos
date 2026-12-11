@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { get, post, fmtPhone } from '../api.ts';
 import { useLoad, useMe, Loading } from '../ui.tsx';
 import './adminRegistry.css';
@@ -11,6 +12,26 @@ type Filters = {
 };
 const DEFAULT:Filters = {q:'',role:'',region:'',city:'',status:'',verification:'',
   specialty:'',activity:'',company:'',tag:'',kind:'',ratingMin:'',from:'',to:''};
+// Restore only an explicit same-tab trip to participant detail and back.
+type RegistryReturn = {ownerId:string; registryHash:string; detailHash:string; applied:Filters; page:number; itemId:string};
+let registryReturn:RegistryReturn|null=null;
+function clearRegistryReturn() {
+  registryReturn=null;
+  if(typeof window!=='undefined')window.removeEventListener('hashchange',checkRegistryReturnRoute);
+}
+function checkRegistryReturnRoute() {
+  if(registryReturn&&window.location.hash!==registryReturn.registryHash&&window.location.hash!==registryReturn.detailHash)clearRegistryReturn();
+}
+function rememberRegistryReturn(value:RegistryReturn) {
+  clearRegistryReturn();
+  registryReturn=value;
+  window.addEventListener('hashchange',checkRegistryReturnRoute);
+}
+function takeRegistryReturn(ownerId:string|null) {
+  const snapshot=registryReturn;
+  clearRegistryReturn();
+  return snapshot&&ownerId===snapshot.ownerId&&window.location.hash===snapshot.registryHash?snapshot:null;
+}
 const ROLE_NAMES:Record<string,string> = {
   client:'Клиент', driver:'Водитель', master:'Выездной мастер',
   tow:'Эвакуаторщик',service:'СТО / рембаза',insurer:'Страховой агент',
@@ -110,6 +131,9 @@ export function AdminRegistry() {
   const onDirty=useRef((v:boolean)=>{dirtyRef.current=v;}).current;
   const onBusy=useRef((v:boolean)=>{editorBusyRef.current=v;setEditorBusy(v);}).current;
   const focusId=useRef<string|null>(null);
+  const returnFocusId=useRef<string|null>(null);
+  const focusAfterRead=useRef(false);
+  const initializedAccount=useRef<string|null|undefined>(undefined);
   const resultsHeading=useRef<HTMLElement>(null);
   const [savedId,setSavedId]=useState<string|null>(null);
   const [pageNotice,setPageNotice]=useState('');
@@ -127,9 +151,15 @@ export function AdminRegistry() {
   activeFilters.current=filterSnapshot;
   const changed=filterSnapshot!==registryFilterKey(draft);
   useEffect(()=>{
-    setDraft({...DEFAULT});setApplied({...DEFAULT});
-    setPage(1);setReloadToken(0);
-    setEditing(null);dirtyRef.current=false;onBusy(false);setSavedId(null);focusId.current=null;setPageNotice('');setExportError('');setExportInfo('');setFilterError('');
+    const owner=me?.id??null;
+    if(initializedAccount.current===owner)return;
+    const restore=takeRegistryReturn(owner);
+    initializedAccount.current=owner;
+    setDraft(restore?{...restore.applied}:{...DEFAULT});setApplied(restore?{...restore.applied}:{...DEFAULT});
+    setPage(restore?.page??1);setReloadToken(0);
+    setEditing(null);dirtyRef.current=false;onBusy(false);setSavedId(null);focusId.current=null;
+    returnFocusId.current=restore?.itemId??null;focusAfterRead.current=false;
+    setPageNotice('');setExportError('');setExportInfo('');setFilterError('');
   },[me?.id]);
   const params=useMemo(()=>{
     const p=selection(applied);p.set('page',String(page));p.set('pageSize','30');
@@ -144,7 +174,28 @@ export function AdminRegistry() {
   const total=Number(data?.total??0);
   const pages=Math.max(1,Math.ceil(total/30));
   useEffect(()=>{if(data&&page>pages){setPageNotice('Выдача изменилась. Переходим на последнюю доступную страницу.');setPage(pages);}},[data,page,pages]);
-  useEffect(()=>{if(data&&focusId.current){const target=document.getElementById('registry-trigger-'+focusId.current);focusId.current=null;(target??resultsHeading.current)?.focus();}},[data]);
+  useEffect(()=>{
+    if(!data||page>pages)return;
+    if(returnFocusId.current){
+      const target=document.getElementById('registry-detail-'+returnFocusId.current);
+      returnFocusId.current=null;
+      (target??resultsHeading.current)?.focus();
+    }else if(focusId.current){
+      const target=document.getElementById('registry-trigger-'+focusId.current);
+      focusId.current=null;
+      (target??resultsHeading.current)?.focus();
+    }else if(focusAfterRead.current){
+      focusAfterRead.current=false;
+      if(document.activeElement===document.body)resultsHeading.current?.focus();
+    }
+  },[data,page,pages]);
+  function openDetail(e:MouseEvent<HTMLAnchorElement>,itemId:string) {
+    // Modified clicks do not leave this editor; do not cache filters for another tab.
+    if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    if(!leaveEditor()){e.preventDefault();return;}
+    if(me?.id&&loaded)rememberRegistryReturn({ownerId:me.id,registryHash:window.location.hash,
+      detailHash:'#/admin/user/'+itemId,applied:{...applied},page,itemId});
+  }
   function set<K extends keyof Filters>(key:K,value:Filters[K]) {
     setDraft(prev=>{const next={...prev,[key]:value};if(key==='from'||key==='to')setFilterError(registryDateError(next.from,next.to));return next;});
   }
@@ -280,14 +331,20 @@ export function AdminRegistry() {
     </div>
     {!data ? <div className="stack">
       <Loading error={result.error}/>
-      {result.error&&<button type="button" className="btn ghost small"
-        onClick={()=>void result.reload()}>Повторить загрузку реестра</button>}
+      {result.error&&<div className="row">
+        <button type="button" className="btn ghost small"
+          onClick={()=>{focusAfterRead.current=true;void result.reload();}}>Повторить загрузку реестра</button>
+        {page>1&&<>
+          <span className="note">Страница {page} недоступна.</span>
+          <button type="button" className="btn ghost small" onClick={()=>{focusAfterRead.current=true;setPage(p=>Math.max(1,p-1));}}>← Предыдущая</button>
+        </>}
+      </div>}
     </div> : <>
       {data.items.length===0 && <div className="empty">По заданным параметрам участников нет. Измените фильтры.</div>}
       {data.items.map((item:any)=><article className="tr-registry-card card" key={item.id}>
         <div className="between">
           <div className="stack tr-registry-identity">
-            <a href={'#/admin/user/'+item.id}><b>{item.company_name||item.center_name||item.name||'Без имени'}</b></a>
+            <a id={'registry-detail-'+item.id} href={'#/admin/user/'+item.id} onClick={e=>openDetail(e,item.id)}><b>{item.company_name||item.center_name||item.name||'Без имени'}</b></a>
             {item.company_name && item.name && <span className="note">Контакт: {item.name}</span>}
             <span className="note">{fmtPhone(item.phone)}{item.company_inn||item.center_inn||item.worker_inn ? ' · ИНН '+(item.company_inn||item.center_inn||item.worker_inn):''}</span>
           </div>
@@ -315,8 +372,8 @@ export function AdminRegistry() {
         </div>
         {item.note && <p className="note"><b>Заметка:</b> {item.note}</p>}
         <div className="row">
-          <a className="btn ghost small" href={'#/admin/user/'+item.id}>Полная карточка и история</a>
-          <button id={'registry-trigger-'+item.id} type="button" className="btn ghost small" disabled={editorBusy} aria-expanded={editing===item.id} aria-controls={editing===item.id?'registry-edit-'+item.id:undefined} aria-label={(editing===item.id?'Свернуть заметки: ':'Регион, теги и заметки: ')+(item.company_name||item.center_name||item.name||item.id)} onClick={()=>{if(editing===item.id){closeEditor();return;}if(leaveEditor())setEditing(item.id);}}>
+          <a className="btn ghost small" href={'#/admin/user/'+item.id} onClick={e=>openDetail(e,item.id)}>Полная карточка и история</a>
+          <button id={'registry-trigger-'+item.id} type="button" className="btn ghost small" disabled={editorBusy} aria-expanded={editing===item.id} aria-controls={editing===item.id?'registry-edit-'+item.id:undefined} aria-label={(editing===item.id?'Свернуть заметки: ':'Регион, теги и заметки: ')+(item.company_name||item.center_name||item.name||item.id)} onClick={()=>{if(editing===item.id){closeEditor();return;}if(leaveEditor()){setSavedId(null);setEditing(item.id);}}}>
             {editing===item.id?'Свернуть заметки':'Регион, теги и заметки'}
           </button>
         </div>
