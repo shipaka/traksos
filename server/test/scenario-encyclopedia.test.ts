@@ -473,3 +473,16 @@ test('completed work payment course separates confirmation from payment and prev
     assert.equal(chooseScenarioOption(item,stage,1).recommended,false);
   }
 });
+
+
+test('insurance recovery teaches readback and same-intent retry only to intended roles',()=>{
+  const item=allowedScenario('insurer','insurance-docs');
+  assert.ok(item);
+  assert.ok(allowedScenario('owner','insurance-docs'));
+  assert.equal(allowedScenario('master','insurance-docs'),null);
+  const step=item.steps.find(s=>s.situation.includes('Ответ на отправку уточнения потерян'));
+  assert.ok(step);
+  const correct=step.choices.find(c=>c.recommended);
+  assert.match(correct?.label??'',/Сверить переписку без новой отправки/);
+  assert.match(correct?.feedback??'',/тот же ключ/);
+});
