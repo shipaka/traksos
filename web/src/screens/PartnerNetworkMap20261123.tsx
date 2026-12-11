@@ -76,6 +76,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const refreshFeed=useRef<(()=>void)|null>(null);
   const partialRetry=useRef<HTMLButtonElement|null>(null);
   const restoreAfterPartial=useRef(false);
+  const feedErrorRetry=useRef<HTMLButtonElement|null>(null);
   const [selected,setSelected]=useState<PartnerPoint|null>(null);
   const [partnerListOpen,setPartnerListOpen]=useState(false);
   const [partnerQuery,setPartnerQuery]=useState(resume?.query??'');
@@ -117,9 +118,10 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   useLayoutEffect(()=>{
     if(!partialFeed&&restoreAfterPartial.current){
       restoreAfterPartial.current=false;
-      (partnerListOpen?partnerListSearch.current:selectedId?selectedDismiss.current:(partnerListTrigger.current??closeRef.current))?.focus();
+      if(document.activeElement!==document.body)return;
+      (state==='error'?feedErrorRetry.current:partnerListOpen?partnerListSearch.current:selectedId?selectedDismiss.current:(partnerListTrigger.current??closeRef.current))?.focus();
     }
-  },[partialFeed,partnerListOpen,selectedId]);
+  },[partialFeed,partnerListOpen,selectedId,state]);
   useLayoutEffect(()=>{
     if(!expandedCluster)return;
     const members=expandedCluster.members.map(p=>points.find(next=>next.id===p.id));
@@ -268,6 +270,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           setState('ready');
         }).catch(()=>{
           if(controller.signal.aborted)return;
+          if(partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
           if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
           selectedFromList.current=null;
           setState('error');
@@ -488,7 +491,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         {state!=='ready'&&<div className="tr-network-notice" role="status">
           <span>{state==='loading'?'Получаем подтверждённые точки партнёров…'
             :'Данные сети временно недоступны. Не подставляем демонстрационные точки.'}</span>
-          {state==='error'&&<button type="button" className="tr-network-retry"
+          {state==='error'&&<button type="button" className="tr-network-retry" ref={feedErrorRetry}
             onClick={()=>{closeRef.current?.focus();setRetryCount(n=>n+1);}}>Повторить загрузку</button>}
         </div>}
         {state==='ready'&&points.length===0&&<div className="tr-network-notice" role="status">
