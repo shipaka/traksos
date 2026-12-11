@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 327" role="img" aria-labelledby="t d">
+<title id="t">Нумерация планок ПАЗ‑32057</title>
+<desc id="d">Левая верхняя нумеруется слева направо, левая нижняя справа налево. Для правой планки II на 13 позиций направление и номера ближнего света не подтверждены. Стрелки не показывают ток.</desc>
+<rect width="320" height="327" rx="20" fill="#0d2333"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="17" y="29" font-size="18" fill="#8de1ff">ПАЗ‑32057 · планки</text>
+<text x="17" y="51" font-size="12" fill="#dfedf7">Вид со стороны осмотра</text>
+<rect x="16" y="65" width="288" height="58" rx="9" fill="#1b4051"/>
+<text x="26" y="86" font-size="13" fill="#f0f6ff">Левая верхняя · слева направо</text>
+<path d="M31 104 H288 M279 98 L288 104 L279 110" fill="none" stroke="#83daee" stroke-width="2.5"/>
+<rect x="16" y="132" width="288" height="58" rx="9" fill="#1b4051"/>
+<text x="26" y="153" font-size="13" fill="#f0f6ff">Левая нижняя · справа налево</text>
+<path d="M288 172 H31 M40 166 L31 172 L40 178" fill="none" stroke="#83daee" stroke-width="2.5"/>
+<rect x="16" y="199" width="288" height="68" rx="9" fill="#2e352e" stroke="#8e754a"/>
+<text x="26" y="222" font-size="13" fill="#ffc77f">Правая · II (2FU), 13 позиций</text>
+<text x="26" y="242" font-size="12" fill="#dfedf7">Нумерация не подтверждена</text>
+<text x="26" y="257" font-size="11" fill="#dfedf7">Позиции ближнего не указаны</text>
+<text x="17" y="299" font-size="12" fill="#8de1ff">Стрелки — порядок, не направление тока</text>
+<text x="17" y="316" font-size="11" fill="#dfedf7">Сверять по надписям именно на машине</text>
+</g>
+</svg>
