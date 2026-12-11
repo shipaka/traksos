@@ -1179,8 +1179,26 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
 
 type ClientOrdersTab = 'now' | 'my' | 'hist' | 'black';
 const clientOrdersRoutes: Record<ClientOrdersTab,string> = {now:'orders',my:'orders/masters',hist:'orders/history',black:'orders/blacklist'};
+type ClientOrdersSection=ClientOrdersTab|'calendar';
+// The route boundary remounts on navigation. Transfer only an explicit
+// keyboard/AT activation, in memory, to the matching authenticated route.
+let pendingClientOrdersFocus:{userId:string;epoch:ReturnType<typeof getSessionEpoch>;route:string;until:number}|null=null;
 export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'client'|'performer';calendarDate?:string;calendarPeriod?:'day'|'week';clientTab?:ClientOrdersTab}) {
   const {me}=useMe();
+  useLayoutEffect(()=>{
+    const request=pendingClientOrdersFocus;
+    if(!request)return;
+    const target=calendarDate!==undefined?'orders/calendar':clientOrdersRoutes[clientTab];
+    if(as!=='client'||request.userId!==(me?.id??'guest')||request.epoch!==getSessionEpoch()||request.until<Date.now()||request.route!==target){
+      pendingClientOrdersFocus=null;return;
+    }
+    // Calendar first canonicalizes its date via location.replace. Focus only
+    // the final route, not a tab that will immediately be unmounted again.
+    if(calendarDate==='')return;
+    pendingClientOrdersFocus=null;
+    if(document.activeElement&&document.activeElement!==document.body)return;
+    document.querySelector<HTMLButtonElement>('main.client-orders-page [role="tablist"][aria-label="Разделы заявок"] [role="tab"][aria-selected="true"]')?.focus();
+  },[as,calendarDate,clientTab,me?.id]);
   if(calendarDate!==undefined)
     return <ClientCalendar key={(me?.id??'guest')+':'+as} userId={me?.id??'guest'} date={calendarDate} as={as} period={calendarPeriod}
       plannedVisitPilotEnabled={as==='client'&&(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true}
@@ -1190,6 +1208,13 @@ export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'cli
 }
 function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:string;ctab:ClientOrdersTab}) {
   const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
+  const [tabStop,setTabStop]=useState<ClientOrdersSection>(ctab);
+  const activateSection=(section:ClientOrdersSection,keyboard:boolean)=>{
+    const target=section==='calendar'?'orders/calendar':clientOrdersRoutes[section];
+    pendingClientOrdersFocus=keyboard&&target!==clientOrdersRoutes[ctab]
+      ?{userId,epoch:getSessionEpoch(),route:target,until:Date.now()+10000}:null;
+    go(target);
+  };
   const clientOrdersVisible=as==='client'&&(ctab==='now'||ctab==='hist');
   const readOrders=clientOrdersVisible||(as==='performer'&&tab==='cars');
   const list=usePrivateRead<any[]>(()=>readOrders?get(`/api/orders?as=${as}`):Promise.resolve([]),
@@ -1213,7 +1238,9 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       <h1>{as === 'performer' ? 'История' : 'Заявки'}</h1>
       {as === 'performer' && <><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a></>}
       {as === 'client' && (
-        <div className="scroll-x" role="tablist" aria-label="Разделы заявок" onKeyDown={e=>{
+        <div className="scroll-x" role="tablist" aria-label="Разделы заявок"
+          onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setTabStop(ctab);}}
+          onKeyDown={e=>{
           if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
           const tabs=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
           const i=tabs.indexOf(document.activeElement as HTMLButtonElement);
@@ -1221,9 +1248,11 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
           e.preventDefault();tabs[next]?.focus();
         }}>
           {([['now', `Сейчас${clientOrdersVisible&&list.data ? ` · ${list.data.filter(live).length}` : ''}`], ['my', 'Мои мастера'], ['hist', 'История'], ['black', 'Чёрный список']] as const).map(([k, n]) => (
-            <button key={k} className="chip" role="tab" aria-selected={ctab === k} aria-pressed={ctab === k} onClick={() => go(clientOrdersRoutes[k])}>{n}</button>
+            <button key={k} type="button" className="chip" role="tab" aria-selected={ctab === k} aria-pressed={ctab === k}
+              tabIndex={tabStop===k?0:-1} onFocus={()=>setTabStop(k)} onClick={e=>activateSection(k,e.detail===0)}>{n}</button>
           ))}
-          <button type="button" className="chip" role="tab" aria-selected={false} aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
+          <button type="button" className="chip" role="tab" aria-selected={false} aria-pressed={false}
+            tabIndex={tabStop==='calendar'?0:-1} onFocus={()=>setTabStop('calendar')} onClick={e=>activateSection('calendar',e.detail===0)}>Календарь</button>
         </div>
       )}
       {clientOrdersVisible&&ctab==='now'&&list.error&&<section className="card stack" role="alert">

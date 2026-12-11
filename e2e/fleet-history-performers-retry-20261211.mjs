@@ -16,10 +16,10 @@ const shot=(p,n,w)=>process.env.QA_LOG ? p.screenshot({path:process.env.QA_LOG+'
 try{
 for(const [w,h] of sizes){
  const p=await pageFor(owner,w,h);
- let fails=1, requests=[];
+ let fails=1, requests=[], fleetSettings={...bf.settings,mode:'limit',perOrder:200000};
  await p.route('**/api/**',async r=>{
   const u=new URL(r.request().url());if(r.request().method()!=='GET')return r.abort();
-  if(u.pathname==='/api/fleet')return r.fulfill({json:{...bf,cars:[car],pending:[]}});
+  if(u.pathname==='/api/fleet')return r.fulfill({json:{...bf,settings:fleetSettings,cars:[car],pending:[]}});
   if(u.pathname==='/api/vehicles/'+car.id+'/history'){
     const n=Number(u.searchParams.get('page'));requests.push(n);
     if(n===2&&fails-- >0)return r.fulfill({status:503,json:{error:'Временная ошибка чтения'}});
@@ -47,6 +47,23 @@ for(const [w,h] of sizes){
  assert.deepEqual(requests,[1,2,2]);assert.equal(after[1],'Страница 2');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  console.log('PASS fleet history failure and recovery',w,h);
+ // QA24H-36-06: discard an explicitly conflicting draft, no mutation.
+ const settings=p.locator('details').filter({has:p.locator('summary').filter({hasText:'Оплата и разрешения водителей'})});
+ await settings.locator('summary').click();
+ const perOrder=settings.getByPlaceholder('без лимита').first();
+ await perOrder.fill('2500');
+ fleetSettings={...fleetSettings,perOrder:500000};
+ await p.locator('summary').filter({hasText:'Документы и ЭДО'}).click();
+ await p.getByRole('button',{name:'Проверить настройку PDF'}).click();
+ const discard=settings.getByRole('button',{name:'Использовать настройки сервера'});
+ await discard.waitFor();
+ p.once('dialog',d=>d.accept());
+ await discard.press('Enter');
+ await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Показаны текущие настройки сервера.');
+ assert.equal(await settings.evaluate(el=>el.open),true);
+ assert.equal(await perOrder.inputValue(),'5000');
+ assert.equal(await discard.count(),0);
+ console.log('PASS fleet settings conflict disclosure and focus',w,h);
  await p.close();
  const q=await pageFor(driver,w,h);
  let run=0, finishRead;

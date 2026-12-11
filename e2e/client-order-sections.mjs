@@ -98,6 +98,25 @@ try{
         device+': current-only STO section must not appear in History');
       await page.screenshot({path:`${OUT}/client-orders-history-${device}.png`});
 
+      // QA24H-36-05: route remount must preserve keyboard navigation.
+      const sectionTabs=page.getByRole('tablist',{name:'Разделы заявок'});
+      const historyTab=sectionTabs.getByRole('tab',{name:'История',exact:true});
+      const blackTab=sectionTabs.getByRole('tab',{name:'Чёрный список',exact:true});
+      assert.equal(await sectionTabs.locator('[role="tab"][tabindex="0"]').count(),1);
+      await historyTab.focus();
+      await historyTab.press('ArrowRight');
+      await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Чёрный список');
+      assert.equal(await blackTab.getAttribute('tabindex'),'0');
+      assert.equal(await historyTab.getAttribute('tabindex'),'-1');
+      await blackTab.press('Enter');
+      await page.waitForURL('**/#/orders/blacklist');
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-selected')==='true'&&document.activeElement?.textContent?.trim()==='Чёрный список');
+      assert.equal(await sectionTabs.locator('[role="tab"][tabindex="0"]').count(),1);
+      await blackTab.press('ArrowLeft');
+      await historyTab.press('Enter');
+      await page.waitForURL('**/#/orders/history');
+      await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='История');
+
       // Real calendar API on the same authenticated customer; fixture only
       // for deterministic UI states and failed/late network responses below.
       const real=await get('/api/client/calendar?from=2026-12-02&to=2026-12-08');

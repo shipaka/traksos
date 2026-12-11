@@ -103,6 +103,19 @@ function ScopedFleet({scope}:{scope:string}) {
   const [settingsMessage,setSettingsMessage]=useState(()=>restored?.conflict??'');
   const [conflict,setConflict]=useState(()=>restored?.conflict??'');
   const settingsDirty=fleetSettingsDirty(s,baseline,limits);
+  const [settingsExpanded,setSettingsExpanded]=useState(settingsDirty);
+  const settingsStatus=useRef<HTMLParagraphElement>(null);
+  const settingsFocusFrom=useRef<HTMLButtonElement|null>(null);
+  useEffect(()=>{if(settingsDirty)setSettingsExpanded(true);},[settingsDirty]);
+  useLayoutEffect(()=>{
+    const opener=settingsFocusFrom.current;
+    if(!opener||conflict||!settingsStatus.current)return;
+    settingsFocusFrom.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==opener)return;
+    const target=settingsStatus.current;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:'instant'});
+  },[conflict,settingsMessage,settingsExpanded]);
   const [pdfMessage,setPdfMessage]=useState('');
   const [edo, setEdo] = useState({ edoOperator: '', edoId: '' });
   type EdoValues={edoOperator:string|null;edoId:string|null};
@@ -313,7 +326,7 @@ function ScopedFleet({scope}:{scope:string}) {
         <div id={'fleet-qr-'+c.id} hidden={qrFor!==c.id}>{qrFor===c.id&&<Sticker car={c}/>}</div>
       </article>)}
     </section>
-    <details className="fleet-mobile-settings" open={settingsDirty||undefined}>
+    <details className="fleet-mobile-settings" open={settingsExpanded} onToggle={e=>setSettingsExpanded(e.currentTarget.open)}>
       <summary>Оплата и разрешения водителей <span aria-hidden="true">⌄</span></summary>
       <div className="fleet-mobile-settings-body">
         <strong>Кто подтверждает заявки</strong>
@@ -335,9 +348,16 @@ function ScopedFleet({scope}:{scope:string}) {
         </label>)}
         <p>Срочный SOS доступен водителю независимо от ограничений.</p>
         <button className="btn" disabled={busy||!!conflict||(!hiddenLimits&&(!!perOrder.error||!!perMonth.error))} onClick={save}>Сохранить настройки</button>
-        {settingsMessage&&<p role="status">{settingsMessage}</p>}
+        {settingsMessage&&<p ref={settingsStatus} tabIndex={-1} role="status">{settingsMessage}</p>}
         {settingsDirty&&<p className="note">Несохранённые изменения сохранены в памяти текущей сессии.</p>}
-        {conflict&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(!confirm('Заменить черновик актуальными настройками сервера?'))return;const next=freshFleetDraft(f.data.settings);setS(next.settings);setBaseline(next.baseline);setLimits(next.limits);setConflict('');setSettingsMessage('Показаны текущие настройки сервера.');}}>Использовать настройки сервера</button>}
+        {conflict&&<button type="button" className="btn ghost small" disabled={busy} onClick={e=>{
+          if(!confirm('Заменить черновик актуальными настройками сервера?'))return;
+          settingsFocusFrom.current=e.currentTarget;
+          setSettingsExpanded(true);
+          const next=freshFleetDraft(f.data.settings);
+          setS(next.settings);setBaseline(next.baseline);setLimits(next.limits);setConflict('');
+          setSettingsMessage('Показаны текущие настройки сервера.');
+        }}>Использовать настройки сервера</button>}
       </div>
     </details>
     <details className="fleet-mobile-settings">
