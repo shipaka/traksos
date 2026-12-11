@@ -110,19 +110,51 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   </main>;
 }
 export function MiniSubscriptionAdmin({id}:{id:string}){
-  const [sub,setSub]=useState<Sub>(null),[days,setDays]=useState('365'),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+  type AdminSub=NonNullable<Sub>&{revokedAt:number|null};
+  const [sub,setSub]=useState<AdminSub|null>(null),[days,setDays]=useState('365'),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+  const [read,setRead]=useState<'unchecked'|'ok'|'failed'>('unchecked');
+  const [pending,setPending]=useState<{kind:'grant';expiry:number}|{kind:'revoke'}|null>(null);
   const endpoint='/api/admin/mini-subscriptions/'+encodeURIComponent(id);
-  async function run(fn:()=>Promise<void>){setBusy(true);setMsg('');try{await fn();}catch{setMsg('Операция не выполнена');}finally{setBusy(false);}}
-  return <div className="card"><h2>Подписка Mini Diagnostic</h2>
-    <button disabled={busy} onClick={()=>void run(async()=>setSub(await api<Sub>('GET',endpoint)))}>Проверить подписку</button>
-    {sub&&<p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>}
-    <label>Срок от сегодня, дней <input type="number" min={1} max={730} value={days} onChange={e=>setDays(e.target.value)}/></label>
-    <button disabled={busy||!Number.isInteger(Number(days))||Number(days)<1||Number(days)>730} onClick={()=>{if(confirm('Установить срок подписки от сегодняшней даты?'))void run(async()=>{
-      setSub(await api<Sub>('POST',endpoint,{expiresAt:Date.now()+Number(days)*86400000}));setMsg('Срок установлен');
+  const msk=(v:number)=>new Date(v).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК';
+  function valid(r:unknown):r is AdminSub|null{
+    if(r===null)return true;
+    if(!r||typeof r!=='object')return false;
+    const x=r as AdminSub;
+    return typeof x.accountId==='string'&&Number.isFinite(x.expiresAt)&&typeof x.active==='boolean'&&typeof x.hasKey==='boolean'&&(x.revokedAt===null||Number.isFinite(x.revokedAt));
+  }
+  async function check(op=pending){
+    try{
+      const r:unknown=await api('GET',endpoint);
+      if(!valid(r))throw Error('response');
+      setSub(r);setRead('ok');
+      if(op){
+        const matched=op.kind==='grant'?r?.expiresAt===op.expiry&&r.revokedAt===null:!!r?.revokedAt;
+        if(matched){setPending(null);setMsg(op.kind==='grant'?'Запрошенный срок подтверждён чтением.':'Отзыв подтверждён чтением.');}
+        else setMsg('Запрошенное изменение не подтверждено. Сверьте текущее состояние и срок перед отдельной новой операцией.');
+      }
+    }catch{setRead('failed');setMsg(op?'Результат изменения неизвестен. Повторите только проверку.':'Не удалось проверить подписку.');}
+  }
+  async function run(fn:()=>Promise<void>){setBusy(true);try{await fn();}finally{setBusy(false);}}
+  const validDays=/^[1-9][0-9]{0,2}$/.test(days)&&Number(days)<=730;
+  return <div className="card stack"><h2>Подписка Mini Diagnostic</h2>
+    <button disabled={busy} onClick={()=>void run(async()=>{setMsg('');await check();})}>Проверить подписку</button>
+    <p role="status">{read==='unchecked'?'Подписка ещё не проверена':read==='failed'?'Не удалось проверить подписку':!sub?'Нет подписки':sub.revokedAt?'Отозвана '+msk(sub.revokedAt):(sub.active?'Действует':'Неактивна')+' · до '+msk(sub.expiresAt)}</p>
+    {read==='failed'&&sub&&<p>Последнее известное состояние: {sub.revokedAt?'отозвана '+msk(sub.revokedAt):(sub.active?'действовала':'неактивна')+' · до '+msk(sub.expiresAt)}. Данные не актуализированы.</p>}
+    <label>Срок от сегодня, дней <input type="number" min={1} max={730} value={days} disabled={busy||!!pending} onChange={e=>setDays(e.target.value)}/></label>
+    {pending&&<p>{pending.kind==='grant'?'Запрошенный срок: '+msk(pending.expiry):'Запрошен отзыв'}. Повторная запись заблокирована до сверки.</p>}
+    {pending&&read==='ok'&&!busy&&<button onClick={()=>{if(confirm('Текущее состояние проверено. Разрешить отдельную новую операцию?')){setPending(null);setMsg('');}}}>Завершить сверку без повторной записи</button>}
+    <button disabled={busy||!!pending||!validDays||read!=='ok'} onClick={()=>{const expiry=Date.now()+Number(days)*86400000;if(confirm('Установить срок до '+msk(expiry)+'?'))void run(async()=>{
+      const op={kind:'grant' as const,expiry};setPending(op);setRead('unchecked');setMsg('');
+      try{const r:unknown=await api('POST',endpoint,{expiresAt:expiry});
+        if(!valid(r)||!r||r.expiresAt!==expiry||r.revokedAt!==null)throw Error('receipt');
+        setSub(r);setRead('ok');setPending(null);setMsg('Срок установлен.');
+      }catch{await check(op);}
     });}}>Выдать / изменить срок</button>
-    {sub&&<button disabled={busy} onClick={()=>{if(confirm('Отозвать подписку и ключ? История останется.'))void run(async()=>{
-      await api('POST',endpoint+'/revoke',{});setSub(await api<Sub>('GET',endpoint));
+    {sub&&sub.revokedAt===null&&read==='ok'&&<button disabled={busy||!!pending} onClick={()=>{if(confirm('Отозвать подписку и ключ? История останется.'))void run(async()=>{
+      const op={kind:'revoke' as const};setPending(op);setRead('unchecked');setMsg('');
+      try{const r=await api('POST',endpoint+'/revoke',{});if(r?.ok!==true)throw Error('receipt');setMsg('Отзыв выполнен; сверяем состояние.');}catch{setMsg('Ответ отзыва не получен; сверяем состояние.');}
+      await check(op);
     });}}>Отозвать</button>}
-    <p>Ручная выдача после подтверждения покупки. Оплата пока не интегрирована.</p>{msg&&<p>{msg}</p>}
+    <p>Ручная выдача после подтверждения покупки. Оплата пока не интегрирована.</p>{msg&&<p role="status">{msg}</p>}
   </div>;
 }
