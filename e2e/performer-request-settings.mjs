@@ -59,12 +59,12 @@ try{
       await waiting.fill(String(sample));
       await page.getByRole('button',{name:'Сохранить всё'}).click();
       await page.getByText('Настройки заявок сохранены').waitFor();
-      await page.waitForFunction(()=>document.querySelector('button.btn:disabled')?.textContent==='Сохранить всё');
+      await page.waitForFunction(()=>Array.from(document.querySelectorAll('button:disabled')).some(button=>button.textContent?.trim()==='Сохранить всё'));
       p=await request('/api/performer/profile','GET',auth.token);
       assert.equal(p.extras.waitRate,sample);
       await waiting.fill('');
       await page.getByRole('button',{name:'Сохранить всё'}).click();
-      await page.waitForFunction(()=>document.querySelector('button.btn:disabled')?.textContent==='Сохранить всё');
+      await page.waitForFunction(()=>Array.from(document.querySelectorAll('button:disabled')).some(button=>button.textContent?.trim()==='Сохранить всё'));
       p=await request('/api/performer/profile','GET',auth.token);
       assert.equal(Object.hasOwn(p.extras,'waitRate'),false,'explicit clearing removes waiting rate');
       assert.ok(p.extras.stock.includes('Сканер под марку'),'clearing must preserve stock');
