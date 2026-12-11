@@ -4,8 +4,11 @@ import {InnInput,validInnLength} from '../innInput.tsx';
 
 import { useEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
+import {performerKindLabel,scheduleTimeOptions,adjustScheduleStart,adjustScheduleEnd,hasWorkingDay,carRemovalPrompt} from './performerSchedulePresentation20261211.ts';
 import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
+import {sameSettingsDraft,partitionBrands,filterBrandNames,changeBrandSelection,optionalNumericReset} from './performerBrandSettings20261211.ts';
+import {wholeExtraDraft,validWholeExtra,tariffHint,extraErrorTab} from './performerPriceDraft20261211.ts';
 import { FEE_PURPOSE } from '../dict.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
@@ -36,10 +39,10 @@ export function PerformerHub() {
   if (!p) return <PerformerOnboarding />;
   const cars = (p.cars?.length ? p.cars : p.car ? [p.car] : []) as any[];
   const rows: [string, string, string][] = [
-    ['work/me/about', 'Кто вы', `${me?.name ?? 'Имя не указано'} · ${p.kind === 'tow' ? 'эвакуатор' : 'мастер'}`],
+    ['work/me/about', 'Кто вы', `${me?.name ?? 'Имя не указано'} · ${performerKindLabel(p.kind)}`],
     ['work/me/phone', 'Телефон и вход', fmtPhone(me!.phone)],
     ...(p.kind === 'ecu' ? [['work', 'Моя стационарная мастерская ЭБУ', 'Адрес, диагностика и входящие заключения']] as [string,string,string][] : [['work/me/cars', p.kind === 'tow' ? 'Эвакуаторы' : 'Машины', cars.length ? `${cars.length} из 3 · сегодня: ${p.car?.brand ?? '—'} ${p.car?.plate ?? ''}` : 'не добавлены']] as [string,string,string][]),
-    ['work/me/schedule', 'Распорядок', p.schedule?.on ? `${dayList(p.schedule.days)} · выезды ${p.schedule.from}–${p.schedule.to} · телефон до ${p.schedule.phoneTo}` : 'не задан — заявки идут, пока вы на линии'],
+    ['work/me/schedule', 'Распорядок', p.schedule?.on ? `${dayList(p.schedule.days)} · выезды ${p.schedule.from}–${p.schedule.to} · телефон до ${p.schedule.phoneTo} МСК` : 'не задан — заявки идут, пока вы на линии'],
     ['work/me/tax', 'Налоговый статус', p.tax_status ? `${p.tax_status === 'ip' ? 'ИП' : 'Самозанятый'} · ИНН ${p.inn ?? '—'}` : 'не указан'],
     ['work/me/money', 'Финансы', 'баланс, начисления, списания, выплаты'],
     ...(me && me.roles.includes('master') && p.kind==='master' && 'masterWorkTemplatesEnabled' in me && me.masterWorkTemplatesEnabled===true
@@ -200,10 +203,10 @@ export function PhoneSection() {
 function CarInputs({ car, onChange, tow }: { car: { brand: string; color?: string; plate: string }; onChange: (c: any) => void; tow?: boolean }) {
   return (
     <>
-      <input className="field" maxLength={50} placeholder={tow ? 'Марка эвакуатора: MAN TGS' : 'Марка: Lada Largus'} value={car.brand} onChange={(e) => onChange({ ...car, brand: e.target.value })} />
+      <Field label={tow?'Марка эвакуатора':'Марка'}><input className="field" maxLength={50} placeholder={tow ? 'Марка эвакуатора: MAN TGS' : 'Марка: Lada Largus'} value={car.brand} onChange={(e) => onChange({ ...car, brand: e.target.value })} /></Field>
       <div className="grid2">
-        <input className="field" maxLength={30} placeholder="Цвет" value={car.color ?? ''} onChange={(e) => onChange({ ...car, color: e.target.value })} />
-        <input className="field" maxLength={15} placeholder="Госномер" value={car.plate} onChange={(e) => onChange({ ...car, plate: e.target.value.toUpperCase() })} />
+        <Field label="Цвет"><input className="field" maxLength={30} placeholder="Цвет" value={car.color ?? ''} onChange={(e) => onChange({ ...car, color: e.target.value })} /></Field>
+        <Field label="Госномер"><input className="field" maxLength={15} placeholder="Госномер" value={car.plate} onChange={(e) => onChange({ ...car, plate: e.target.value.toUpperCase() })} /></Field>
       </div>
     </>
   );
@@ -223,7 +226,8 @@ function CarsSectionForUser() {
   const [add, setAdd] = useState({ brand: '', color: '', plate: '' });
   const cleanAdd = { brand: add.brand.trim(), color: add.color.trim(), plate: add.plate.trim().toUpperCase() };
   const plateKey=(value:string)=>value.toUpperCase().replace(/[\s-]/g,'').replace(/[ABEKMHOPCTYX]/g,c=>({'A':'А','B':'В','E':'Е','K':'К','M':'М','H':'Н','O':'О','P':'Р','C':'С','T':'Т','Y':'У','X':'Х'} as Record<string,string>)[c]);
-  const duplicatePlate = cars.some(c => plateKey(String(c.plate)) === plateKey(cleanAdd.plate));
+  const duplicateCar = cleanAdd.plate ? cars.find(c => plateKey(String(c.plate)) === plateKey(cleanAdd.plate)) : undefined;
+  const duplicatePlate = !!duplicateCar;
   const dirty=!!(add.brand.trim()||add.color.trim()||add.plate.trim());
   useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
   const [checking,setChecking]=useState(false);
@@ -248,7 +252,7 @@ function CarsSectionForUser() {
       <div><h1>{tow ? 'Эвакуаторы' : 'Машины'}</h1><div className="sub">До трёх. Клиент видит ту, на которой вы сегодня, — и сверяет госномер, когда вы приедете.</div></div>
       {carNotice&&<div role="status" className="note">{carNotice}{uncertain&&<button type="button" className="btn ghost small" disabled={checking} onClick={()=>void readCars()}>Сверить машины</button>}</div>}
       {cars.map((c) => (
-        <div key={c.plate} className={`card ${today === c.plate ? 'hi' : ''}`}>
+        <div key={c.plate} id={'performer-car-'+encodeURIComponent(c.plate)} tabIndex={-1} className={`card ${today === c.plate ? 'hi' : ''}`}>
           <div className="between"><b>{c.brand}{c.color ? `, ${c.color}` : ''}</b><span className="pill">{c.plate}</span></div>
           <div className="row">
             {today === c.plate ? <span className="pill good">Сегодня на ней</span>
@@ -256,6 +260,7 @@ function CarsSectionForUser() {
             <button className="btn bad small" disabled={busy||checking||uncertain || cars.length === 1} onClick={async () => {
               const list = cars.filter((x) => x.plate !== c.plate);
               const t = today === c.plate ? list[0]?.plate ?? '' : today;
+              if(!window.confirm(carRemovalPrompt(c,today,list.find(x=>x.plate===t))))return;
               if (await commit(list, t)) { setCars(list); setToday(t); }
             }}>Убрать</button>
           </div>
@@ -270,7 +275,7 @@ function CarsSectionForUser() {
             const t = today || cleanAdd.plate;
             if (await commit(list, t)) { setCars(list); setToday(t); setAdd({ brand: '', color: '', plate: '' }); }
           }}>Добавить</button>
-          {duplicatePlate&&cleanAdd.plate&&<span className="note" role="alert">Машина с таким госномером уже добавлена.</span>}
+          {duplicateCar&&<div className="stack"><span className="note" role="alert">Машина с таким госномером уже добавлена: {duplicateCar.plate}.</span><button type="button" className="btn ghost small" onClick={()=>document.getElementById('performer-car-'+encodeURIComponent(duplicateCar.plate))?.focus()}>Перейти к существующей машине</button></div>}
           {cars.length > 0 && <span className="note">Новую машину модератор может попросить подтвердить фото.</span>}
         </div>
       )}
@@ -282,7 +287,6 @@ function CarsSectionForUser() {
 
 const WEEK: [string, string][] = [['mon', 'Пн'], ['tue', 'Вт'], ['wed', 'Ср'], ['thu', 'Чт'], ['fri', 'Пт'], ['sat', 'Сб'], ['sun', 'Вс']];
 const dayList = (d: Record<string, boolean>) => WEEK.filter(([k]) => d?.[k]).map(([, n]) => n).join(', ') || 'нет рабочих дней';
-const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
 export function ScheduleSection() {
   const { me } = useMe();
@@ -298,21 +302,25 @@ function ScheduleSectionForUser() {
   const [daysExpanded, setDaysExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const [hoursExpanded, setHoursExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const { reload } = useMe();
-  const [s, setS] = useState(() => p.schedule ?? { on: true, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
+  const [s, setS] = useState(() => p.schedule ? {...p.schedule,phoneTo:p.schedule.phoneTo??p.schedule.to} : { on: false, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
+  const [adjustment,setAdjustment]=useState('');
+  const emptyDays=s.on&&!hasWorkingDay(s.days);
   const scheduleKey=(value:typeof s)=>JSON.stringify([value.on,value.from,value.to,value.phoneTo,...WEEK.map(([day])=>!!value.days?.[day])]);
   const [savedKey,setSavedKey]=useState(()=>scheduleKey(s));
   const dirty=scheduleKey(s)!==savedKey;
   useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
   const sel = (v: string, on: (x: string) => void, min?: string, strictlyLater = false, stopBeforeLast = false) => (
     <select className="field" disabled={busy} value={v} onChange={(e) => on(e.target.value)}>
-      {TIMES.filter((t, i) => (!stopBeforeLast || i < TIMES.length - 1) && (!min || (strictlyLater ? t > min : t >= min)))
+      {scheduleTimeOptions(v,min,strictlyLater,stopBeforeLast)
         .map((t) => <option key={t} value={t}>{t}</option>)}
     </select>
   );
   // Keep all three times valid after changing the beginning of the day.
   const changeStart = (from: string) => {
-    const to = s.to > from ? s.to : TIMES.find(t => t > from)!;
-    setS({ ...s, from, to, phoneTo: s.phoneTo >= to ? s.phoneTo : to });
+    const next=adjustScheduleStart(s,from);
+    const changes=[next.to!==s.to?'Конец выездов: '+next.to:'',next.phoneTo!==s.phoneTo?'Телефон до: '+next.phoneTo:''].filter(Boolean).join(' · ');
+    if(changes)setAdjustment(changes);
+    setS({...s,...next});
   };
   return (
     <main className="performer-schedule stack">
@@ -320,8 +328,9 @@ function ScheduleSectionForUser() {
         if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         if (busy || (dirty && !window.confirm('Выйти в профиль без сохранения графика?'))) event.preventDefault();
       }}>← Профиль</a>
-      <div><h1>Распорядок</h1><div className="sub">По нему решаем, звонить ли вам. Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
+      <div><h1>Распорядок</h1><div className="sub">Все часы — московское время (МСК). Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
       <VacationToggle />
+      {emptyDays&&<p role="alert" className="err">Нет рабочих дней: автоматически заявки не будут предлагаться. Выберите рабочий день или включите паузу в отдельной настройке выше. «Без графика» не является паузой.</p>}
       <button className="opt performer-schedule-enabled" disabled={busy} aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
         <b>{s.on ? '✓ Работаю по графику' : 'Без графика'}</b><small>{s.on ? 'Заявки — только в рабочие дни и часы' : 'Заявки идут всегда, пока вы на линии'}</small>
       </button>
@@ -339,13 +348,14 @@ function ScheduleSectionForUser() {
           </details>
           <details className="performer-schedule-accordion" open={hoursExpanded}
             onToggle={event => setHoursExpanded(event.currentTarget.open)}>
-            <summary><span>Выезды и телефон<small>Выезды {s.from}–{s.to} · связь до {s.phoneTo}</small></span><span aria-hidden="true">⌄</span></summary>
+            <summary><span>Выезды и телефон<small>Выезды {s.from}–{s.to} · связь до {s.phoneTo} МСК</small></span><span aria-hidden="true">⌄</span></summary>
             <div className="performer-schedule-panel">
               <div className="grid2">
                 <label>Начало выездов{sel(s.from, changeStart, undefined, false, true)}</label>
-                <label>Конец выездов{sel(s.to, v => setS({ ...s, to: v, phoneTo: s.phoneTo < v ? v : s.phoneTo }), s.from, true)}</label>
+                <label>Конец выездов{sel(s.to, v => {const next=adjustScheduleEnd(s,v);if(next.phoneTo!==s.phoneTo)setAdjustment('Телефон до: '+next.phoneTo);setS({...s,...next});}, s.from, true)}</label>
               </div>
-              <span className="note">В эти часы приходят все заявки.</span>
+              <span className="note">В эти часы приходят все заявки. Интервал заканчивается в те же сутки МСК; ночная смена через полночь пока не поддерживается. Для работы вне графика используйте ручной выход на линию.</span>
+              {adjustment&&<p role="status" className="note">Последняя автоматическая подстройка: {adjustment}. Проверьте текущие значения.</p>}
               <label>На телефоне до{sel(s.phoneTo, v => setS({ ...s, phoneTo: v }), s.to)}</label>
               <span className="note">После выездов — только консультации по телефону. Не нужно — установите время окончания выездов.</span>
             </div>
@@ -356,7 +366,8 @@ function ScheduleSectionForUser() {
         </>
       )}
       {dirty&&<span className="note">График изменён, но ещё не сохранён. Изменение графика завершит действующее временное исключение для ручного выхода на линию.</span>}
-      <button className="btn" disabled={busy||!dirty} onClick={async () => { const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);await reload();} }}>Сохранить</button>
+      {s.on&&adjustment&&dirty&&<p className="note">Проверьте перед сохранением: выезды {s.from}–{s.to}, телефон до {s.phoneTo} (МСК).</p>}
+      <button className="btn" disabled={busy||!dirty||emptyDays} onClick={async () => { if(emptyDays)return;const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);setAdjustment('');await reload();} }}>Сохранить</button>
     </main>
   );
 }
@@ -579,16 +590,19 @@ function FilterSectionForUser({scope}:{scope:string}) {
   const towLock=useRef(false);
   const [tab, setTab] = useState<string>(p?.kind === 'tow' ? 'take' : 'services');
   const [brandPickerOpen,setBrandPickerOpen] = useState(false);
+  const [brandQuery,setBrandQuery]=useState('');
+  const rememberedLevels=useRef(new Map<string,string>());
+  const [savedSettings,setSavedSettings]=useState(()=>({form:f,extras:x}));
   useEffect(()=>{
     if(p?.kind!=='tow'){if(towDraftCache?.scope!==scope)towDraftCache=null;return;}
     const raw:Record<string,unknown>={...x,kmRate:f.kmRate,prepMinutes:f.prepMinutes};
-    const dirty=towKeys.some(k=>!towEqual(k,k==='maxMass'&&typeof raw[k]==='string'&&raw[k]!==''&&Number.isFinite(Number((raw[k] as string).replace(',','.')))?Number((raw[k] as string).replace(',','.')):raw[k],towBase[k]));
+    const dirty=towKeys.some(k=>!towEqual(k,(k==='waitRate'||k==='maxMass')&&raw[k]===''?null:k==='maxMass'&&typeof raw[k]==='string'&&raw[k]!==''&&Number.isFinite(Number((raw[k] as string).replace(',','.')))?Number((raw[k] as string).replace(',','.')):raw[k],towBase[k]));
     towDraftCache=dirty||towUncertain?{scope,form:f,extras:x,baseline:towBase,uncertain:towUncertain}:null;
   },[p?.kind,scope,f,x,towBase,towUncertain]);
   if (!p) return <PerformerOnboarding />;
   const set = (patch: Partial<typeof f>) => setF({ ...f, ...patch });
   const isTow = p.kind === 'tow';
-  const corridor = pricing.data?.tiers;
+  const corridor = tariffHint(pricing.data,f.tier);
   const extraNumbers: [string, number, number, string][] = [
     ['weekendPct', 0, 100, 'Выходные'],
     ['nightPct', 0, 100, 'Ночь'],
@@ -599,18 +613,24 @@ function FilterSectionForUser({scope}:{scope:string}) {
   const massValue=typeof x.maxMass==='string'&&/^\d+(?:[.,]\d+)?$/.test(x.maxMass.trim())?Number(x.maxMass.trim().replace(',','.')):typeof x.maxMass==='number'?x.maxMass:NaN;
   const invalidExtra = extraNumbers.find(([key, min, max]) => {
     if(x[key]==null||x[key]==='')return false;
-    const value=key==='maxMass'?massValue:Number(x[key]);
-    return !Number.isFinite(value)||value<min||value>max;
+    if(key!=='maxMass')return !validWholeExtra(x[key],min,max);
+    return !Number.isFinite(massValue)||massValue<min||massValue>max;
   });
-  const selectedBrands = BRANDS.filter(b => b !== 'Прочие' && Object.prototype.hasOwnProperty.call(f.brands,b));
-  const tuned = selectedBrands.length;
+  const invalidTab=invalidExtra?extraErrorTab(invalidExtra[0]):null;
+  const availableBrands=BRANDS.filter(b=>b!=='Прочие');
+  const {selected:selectedBrands,legacy:legacyBrands}=partitionBrands(availableBrands,f.brands);
+  const filteredBrands=filterBrandNames(availableBrands,brandQuery);
+  const tuned=selectedBrands.length+legacyBrands.length;
+  const toggleBrand=(brand:string,selected:boolean)=>{
+    set({brands:changeBrandSelection(f.brands,rememberedLevels.current,brand,selected)});
+  };
   const body = () => isTow
     ? { kmRate: f.kmRate, prepMinutes: f.prepMinutes }
     : { specialties: f.specialties, brands: f.brands, tier: f.tier, callOutPrice: f.callOutPrice, hourPrice: f.hourPrice, kmRate: f.kmRate, acceptsGroup: f.acceptsGroup };
   const extrasBody = () => {
     const pick = (k: string) => (x[k] === '' || x[k] == null ? undefined : x[k]);
-    const b: any = { weekendPct: pick('weekendPct'), nightPct: pick('nightPct'), holidayPct: pick('holidayPct'), waitRate: pick('waitRate') };
-    if (isTow) Object.assign(b, { takes: x.takes, towType: pick('towType'), maxMass: pick('maxMass')===undefined?undefined:massValue, prepAck: !!x.prepAck });
+    const b: any = { weekendPct: pick('weekendPct'), nightPct: pick('nightPct'), holidayPct: pick('holidayPct'), waitRate: optionalNumericReset(x.waitRate) };
+    if (isTow) Object.assign(b, { takes: x.takes, towType: pick('towType'), maxMass: x.maxMass===''?null:pick('maxMass')===undefined?undefined:massValue, prepAck: !!x.prepAck });
     else Object.assign(b, { stock: x.stock, prepay: x.prepay });
     return b;
   };
@@ -657,11 +677,12 @@ function FilterSectionForUser({scope}:{scope:string}) {
     }catch{setTowNotice('Результат сохранения не подтверждён или настройки изменились. Сначала проверьте сервер, не повторяйте запись.');}
     finally{towLock.current=false;setTowChecking(false);}
   }
+  const hasChanges=isTow?Object.keys(towChanges().expected).length>0:!sameSettingsDraft(savedSettings,{form:f,extras:x});
   const tabs: [string, string][] = isTow ? [['take', 'Что везу'], ['prices', 'Цены'], ['prep', 'Сборы']]
     : [['services', 'Услуги'], ['brands', `Марки${tuned ? ` · ${tuned}` : ''}`], ['stock', 'С собой'], ['prices', 'Цены']];
   const cur = tab;
   const num = (k: string, ph: string, label: string) => (
-    <Field label={label}><input className="field" inputMode="numeric" placeholder={ph} value={x[k] ?? ''} onChange={(e) => setX({ ...x, [k]: e.target.value === '' ? '' : Number(e.target.value.replace(/\D/g, '')) })} /></Field>
+    <Field label={label}><input className="field" inputMode="numeric" placeholder={ph} value={x[k] ?? ''} aria-invalid={x[k]!=null&&x[k]!==''&&!validWholeExtra(x[k],0,k==='waitRate'?1_000_000:100)} onChange={(e) => setX({ ...x, [k]: wholeExtraDraft(e.target.value) })} /></Field>
   );
   const STOCK_GROUPS = [
     { title: 'Электрика и диагностика', items: ['Предохранители', 'Лампы 24V', 'Клеммы АКБ', 'Пусковое устройство', 'Сканер под марку'] },
@@ -677,7 +698,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
       {isTow&&towNotice&&<p role="status">{towNotice}</p>}
       {isTow&&<button type="button" className="btn ghost small" disabled={towChecking||busy} onClick={()=>void checkTow()}>Проверить настройки на сервере</button>}
       <fieldset disabled={busy||(isTow&&(towChecking||towUncertain))} style={{display:'contents'}}>
-      <div className="scroll-x">{tabs.map(([id, n]) => <button key={id} className="chip" aria-pressed={cur === id} onClick={() => setTab(id)}>{n}</button>)}</div>
+      <div className="scroll-x">{tabs.map(([id, n]) => <button key={id} className="chip" aria-pressed={cur === id} onClick={() => setTab(id)}>{n}{id===invalidTab?' · исправить':''}</button>)}</div>
 
       {cur === 'stock' && (
         <div className="card">
@@ -705,6 +726,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
           ))}</div>
           <Field label="Максимальная масса, т"><input className="field" inputMode="decimal" placeholder="Например, 7,5"
             value={x.maxMass??''} onChange={e=>setX({...x,maxMass:e.target.value})}/></Field>
+          <span className="note">Чтобы удалить ранее указанную максимальную массу, очистите поле и сохраните настройки.</span>
           <span className="note">Тип эвакуатора и ограничение массы пока служат описанием возможностей; автоматический отбор использует отмеченные виды груза, но не проверяет массу.</span>
         </div>
       )}
@@ -762,20 +784,25 @@ function FilterSectionForUser({scope}:{scope:string}) {
               Выбрать марки · отмечено: {selectedBrands.length} <span aria-hidden="true">⌄</span>
             </summary>
             <div className="profile-accordion-options">
-              {BRANDS.filter(b=>b!=='Прочие').map(b=><label key={b} className="profile-brand-check">
+              <Field label="Поиск марки"><input className="field" type="search" value={brandQuery} onChange={e=>setBrandQuery(e.target.value)} placeholder="Название марки"/></Field>
+              {!filteredBrands.length&&<p className="note" role="status">Марки не найдены. Выбранные ранее сохранены.</p>}
+              {filteredBrands.map(b=><label key={b} className="profile-brand-check">
                 <input type="checkbox" checked={selectedBrands.includes(b)}
-                  onChange={e=>{
-                    const brands={...f.brands};
-                    if(e.target.checked)brands[b]='good';
-                    else delete brands[b];
-                    set({brands});
-                  }}/>
+                  onChange={e=>toggleBrand(b,e.target.checked)}/>
                 <span>{b}</span>
               </label>)}
             </div>
           </details>
           <div className="profile-brand-selected">
-            {!selectedBrands.length && <span className="note">Марки пока не выбраны — раскройте список сверху.</span>}
+            {!tuned && <span className="note">Марки пока не выбраны — раскройте список сверху.</span>}
+            {legacyBrands.length>0&&<div className="stack">
+              <b>Ранее сохранённые марки · {legacyBrands.length}</b>
+              <span className="note">Эти названия отсутствуют в текущем списке. Они не удаляются автоматически. Уберите запись явно, если она больше не нужна.</span>
+              {legacyBrands.map(b=><div className="stack" key={b}>
+                <span style={{overflowWrap:'anywhere'}}>{b} · {BRAND_LEVELS.find(level=>level.id===f.brands[b])?.name??'Уровень не распознан'}</span>
+                <button type="button" className="btn ghost small" onClick={()=>toggleBrand(b,false)}>Убрать: {b}</button>
+              </div>)}
+            </div>}
             {selectedBrands.map(b=><details key={b} className="profile-brand-entry">
               <summary><b>{b}</b>
                 <span>{BRAND_LEVELS.find(x=>x.id===f.brands[b])?.name ?? 'Хорошо'}</span><span aria-hidden="true">⌄</span>
@@ -787,7 +814,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
                 </select>
               </label>
               <button type="button" className="btn ghost small"
-                onClick={()=>{const brands={...f.brands};delete brands[b];set({brands});}}>Убрать марку</button>
+                onClick={()=>toggleBrand(b,false)}>Убрать марку</button>
             </details>)}
           </div>
           <span className="note">Марки без индивидуальной оценки сохраняют прежние правила подбора. Оценка «Не берусь» исключает такие заявки; «Отлично» повышает приоритет.</span>
@@ -798,12 +825,12 @@ function FilterSectionForUser({scope}:{scope:string}) {
         <div className="card">
           {!isTow && (
             <div className="grid2">
-              <Field label="Выезд по городу"><RubInput value={f.callOutPrice} onChange={(v) => set({ callOutPrice: v })} placeholder={corridor ? rub(corridor[f.tier].callOut) : ''} /></Field>
-              <Field label="Час работы"><RubInput value={f.hourPrice} onChange={(v) => set({ hourPrice: v })} placeholder={corridor ? rub(corridor[f.tier].hour) : ''} /></Field>
+              <Field label="Выезд по городу"><RubInput value={f.callOutPrice} onChange={(v) => set({ callOutPrice: v })} placeholder={corridor ? rub(corridor.callOut) : ''} /></Field>
+              <Field label="Час работы"><RubInput value={f.hourPrice} onChange={(v) => set({ hourPrice: v })} placeholder={corridor ? rub(corridor.hour) : ''} /></Field>
             </div>
           )}
           {!isTow && <span className="note">Пусто — тариф выбранного уровня по умолчанию. Актуальные суммы загружаются из настроек площадки.</span>}
-          {pricing.error && <div className="stack"><span className="note" role="status">Тарифные подсказки временно недоступны. Введённые вами суммы можно сохранить после проверки ограничений на сервере.</span>
+          {(pricing.error||(!isTow&&pricing.data!=null&&!corridor)) && <div className="stack"><span className="note" role="status">Тарифные подсказки временно недоступны. Введённые вами суммы можно сохранить после проверки ограничений на сервере.</span>
             <button type="button" className="btn ghost small" onClick={()=>void pricing.reload()}>Повторить загрузку цен</button></div>}
           <Field label="За КАД, ₽ за км" hint="Считается расстояние × 1,5 — дорога туда и половина обратно.">
             <RubInput value={f.kmRate} onChange={(v) => set({ kmRate: v })} placeholder={isTow ? '110 ₽' : '50 ₽'} />
@@ -816,7 +843,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
             {num('holidayPct', '0', 'Праздники, %')}
             {num('waitRate', 'например 900', 'Ожидание, ₽/ч')}
           </div>
-          <span className="note">Время ожидания и возможные надбавки — ориентиры для последующего согласования. Система не списывает их автоматически. Чтобы убрать ранее установленную процентную надбавку, укажите 0; пустое поле не удаляет прежнее значение.</span>
+          <span className="note">Время ожидания и возможные надбавки — ориентиры для последующего согласования. Система не списывает их автоматически. Чтобы убрать ранее установленную процентную надбавку, укажите 0. Чтобы удалить стоимость ожидания, очистите поле «Ожидание» и сохраните настройки.</span>
           {!isTow && (
             <>
               <b>Предоплата за работу</b>
@@ -829,10 +856,12 @@ function FilterSectionForUser({scope}:{scope:string}) {
         </div>
       )}
 
-      {invalidExtra && <p className="err" role="alert">{invalidExtra[3]}: допустимый диапазон от {invalidExtra[1]} до {invalidExtra[2]}. Исправьте значение перед сохранением.</p>}
+      {invalidExtra && <div className="stack"><p className="err" role="alert">{invalidExtra[3]}: {invalidExtra[0]==='maxMass'?'число':'целое число без знака и разделителя'} от {invalidExtra[1]} до {invalidExtra[2]}. Исправьте значение перед сохранением.</p>{invalidTab&&cur!==invalidTab&&<button type="button" className="btn ghost small" onClick={()=>setTab(invalidTab)}>{invalidTab==='prices'?'Исправить в ценах':'Исправить массу'}</button>}</div>}
       {isTow&&!x.prepAck&&<div className="card stack"><span className="note">Для сохранения подтвердите время на сборы.</span><button type="button" className="btn ghost small" onClick={()=>setTab('prep')}>Перейти к сборам</button></div>}
       {!isTow&&!f.specialties.length&&<div className="card stack"><span className="note">Выберите хотя бы одну специализацию.</span><button type="button" className="btn ghost small" onClick={()=>setTab('services')}>Перейти к услугам</button></div>}
-      <button className="btn" disabled={busy || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
+      {!hasChanges&&<span className="note" role="status">Нет изменённых настроек для сохранения.</span>}
+      <button className="btn" disabled={busy || !hasChanges || !!invalidExtra || (!isTow && !f.specialties.length) || (isTow && !x.prepAck)} onClick={async () => {
+        if(!hasChanges||invalidExtra)return;
         if(isTow){await saveTow();return;}
         const extras = extrasBody();
         Object.keys(extras).forEach((k) => extras[k] === undefined && delete extras[k]);
@@ -840,7 +869,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
           () => put('/api/performer/request-settings', { profile: { kind: p.kind, ...body() }, extras }),
           'Настройки заявок сохранены',
         );
-        if (result) await reload();
+        if (result) {setSavedSettings({form:f,extras:x});rememberedLevels.current.clear();await reload();}
       }}>Сохранить всё</button>
       </fieldset>
     </main>
@@ -861,8 +890,8 @@ function LevelSectionForUser() {
   return (
     <main>
       <Back to="work/me" label="Профиль" />
-      <div><h1>Мой уровень</h1><div className="sub">Считается сам — по заказам, рейтингу, неприездам и спорам за 90 дней. Видно только вам.</div></div>
-      {!d ? <Loading error={s.error} /> : <>
+      <div><h1>Мой уровень</h1><div className="sub">Считается по выполненным заказам за всю историю, текущему рейтингу, неприездам и проигранным спорам за 90 дней. Видно только вам.</div></div>
+      {s.error ? <div className="stack"><Loading error={s.error}/><button type="button" className="btn ghost small" onClick={()=>void s.reload()}>Повторить загрузку уровня</button></div> : !d ? <Loading/> : <>
         <div className="card">
           {LEVELS.map(([k, n, h]) => (
             <div key={k} className="between">
@@ -871,10 +900,10 @@ function LevelSectionForUser() {
             </div>
           ))}
           <dl className="kv">
-            <dt>Выполнено заказов</dt><dd>{d.jobs}</dd>
-            <dt>Рейтинг</dt><dd>{d.rating ? `★ ${d.rating.toFixed(2)}` : 'пока нет'}</dd>
+            <dt>Выполнено заказов за всю историю</dt><dd>{d.jobs}</dd>
+            <dt>Текущий рейтинг</dt><dd>{d.rating ? `★ ${d.rating.toFixed(2)}` : 'пока нет'}</dd>
             <dt>Неприезды за 90 дней</dt><dd>{d.drops}</dd>
-            <dt>Проигранные споры</dt><dd>{d.lostDisputes}</dd>
+            <dt>Проигранные споры за 90 дней</dt><dd>{d.lostDisputes}</dd>
           </dl>
           {d.toBest && <span className="note">До «Лучшего»: {d.toBest.jobs ? `ещё ${d.toBest.jobs} заказов` : 'по заказам — уже'}{!d.toBest.ratingOk ? `, рейтинг от ${d.toBest.rating}` : ''}{!d.toBest.clean ? ', 90 дней без неприездов и проигранных споров' : ''}.</span>}
           <span className="note">Что даёт уровень — заявки раньше, комиссия ниже, выплаты быстрее — включим, когда наберётся статистика; сейчас уровень виден только вам.</span>
