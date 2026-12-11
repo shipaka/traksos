@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="620" viewBox="0 0 360 620" lang="ru" role="img" aria-labelledby="title description">
+ <title id="title">TEBS E с PREV и PEM — подача воздуха</title>
+ <desc id="description">Функциональный путь от питающей магистрали до двух ресиверов. Боковая ветвь через клапан наполнения относится к пневмоподвеске; тормозной ресивер питает модулятор. Не монтажная схема.</desc>
+ <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#87cfe9"/></marker><marker id="branch" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#efb671"/></marker></defs>
+ <rect x="1" y="1" width="358" height="618" rx="25" fill="#101c29" stroke="#334f69"/>
+ <g font-family="DejaVu Sans, sans-serif">
+  <text x="24" y="42" fill="#9cdaf5" font-size="12" font-weight="700" letter-spacing="2">ТЕХБАЗА / ПНЕВМАТИКА</text>
+  <text x="24" y="77" fill="#fff" font-size="22" font-weight="700">Как поступает воздух</text>
+  <text x="24" y="105" fill="#bdd5e6" font-size="14">TEBS E · PREV + PEM · обычная подвеска</text>
+  <g fill="#172d40" stroke="#416881">
+   <rect x="34" y="132" width="292" height="54" rx="11"/><rect x="34" y="204" width="292" height="57" rx="11"/>
+   <rect x="34" y="279" width="292" height="58" rx="11"/>
+   <rect x="20" y="389" width="151" height="69" rx="12"/><rect x="190" y="389" width="150" height="69" rx="12" stroke="#ad8054"/>
+   <rect x="20" y="483" width="151" height="55" rx="12"/>
+  </g>
+  <g fill="none" stroke="#87cfe9" stroke-width="2.5" marker-end="url(#arrow)">
+   <path d="M180 186v16"/><path d="M180 261v16"/><path d="M180 337v22H95v28"/>
+   <path d="M95 458v23"/>
+  </g>
+  <path d="M180 359h84v28" fill="none" stroke="#efb671" stroke-width="2.5" marker-end="url(#branch)"/>
+  <g fill="#edf6fa" font-size="17" font-weight="700">
+   <text x="49" y="157">Питание от тягача</text><text x="49" y="230">Клапан PREV</text><text x="49" y="305">Пневмомодуль PEM</text>
+   <text x="33" y="415" font-size="13">Ресивер тормозов</text><text x="198" y="415" font-size="13">Ресивер подвески</text>
+   <text x="33" y="507" font-size="13">Модулятор</text>
+  </g>
+  <g fill="#bfd0df" font-size="12">
+   <text x="49" y="175">Подающая магистраль, не управляющая</text>
+   <text x="49" y="249">Вход воздуха в схему прицепа</text>
+   <text x="49" y="324">Разделяет тормоза и воздух для подвески</text>
+   <text x="33" y="437">Запас для рабочего</text><text x="33" y="451">тормоза</text>
+   <text x="198" y="437" fill="#ffd29d">Через клапан</text><text x="198" y="451" fill="#ffd29d">наполнения PEM</text>
+   <text x="33" y="525">Питание от ресивера</text>
+  </g>
+  <path d="M24 560h312" stroke="#35526b"/>
+  <text x="24" y="584" fill="#ffd787" font-size="14" font-weight="700">Не монтажная схема</text>
+  <text x="24" y="604" fill="#bfd0df" font-size="12">WABCO 8150100933 · §5.1.2 · стр. 18–20</text>
+ </g>
+</svg>
