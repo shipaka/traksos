@@ -19,19 +19,31 @@ type PartnerResource<T>={scope:string;data:T|null;error:string;loading:boolean};
 /** Partner documents and finance must never survive an account/role switch.
  * A late HTTP response from the previous session is explicitly discarded.
  * Failed reads replace, rather than reuse, an older privileged result. */
-function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false) {
+function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
+  queueHost?:{readonly current:HTMLElement|null}) {
+  const queuePath=path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?');
+  const retainOnBackground=path.startsWith('/api/insurer/requests/page?')||(queuePath&&!!queueHost);
   const [version,setVersion]=useState({n:0,background:false});
   const [state,setState]=useState<PartnerResource<T>>({
     scope:'',data:null,error:'',loading:true,
   });
   const serial=useRef(0);
-  const pendingFocus=useRef<{scope:string;element:HTMLElement}|null>(null);
+  const pendingFocus=useRef<{scope:string;element:HTMLElement;failed:boolean}|null>(null);
   useLayoutEffect(()=>{
     const previous=pendingFocus.current;
     pendingFocus.current=null;
-    if(previous&&enabled&&previous.scope===scope&&previous.element.isConnected&&document.activeElement===document.body)
+    if(!previous||!enabled||previous.scope!==scope||document.activeElement!==document.body)return;
+    if(previous.element.isConnected){
       previous.element.focus({preventScroll:true});
-  },[state,scope,enabled]);
+      return;
+    }
+    const host=queueHost?.current;
+    const target=host?.querySelector<HTMLElement>(previous.failed?'[data-partner-refresh-retry]':'[data-partner-refresh-summary]');
+    if(target){
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',behavior:'instant'});
+    }
+  },[state,scope,enabled,queueHost]);
   const scopeRef=useRef(scope);
   scopeRef.current=scope;
   const reload=()=>setVersion(v=>({n:v.n+1,background:false}));
@@ -39,9 +51,18 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
     const request=++serial.current;
     const currentScope=scope;
     setState(previous=>({scope:currentScope,
-      data:enabled&&version.background&&path.startsWith('/api/insurer/requests/page?')&&previous.scope===currentScope?previous.data:null,
+      data:enabled&&version.background&&retainOnBackground&&previous.scope===currentScope?previous.data:null,
       error:'',loading:enabled}));
     if(!enabled)return ()=>{serial.current++;};
+    const rememberBackgroundFocus=(failed:boolean)=>{
+      if(!version.background||!queuePath)return;
+      const active=document.activeElement;
+      if(!(active instanceof HTMLElement)||active===document.body)return;
+      if(queueHost){
+        if(!queueHost.current?.contains(active)||!active.closest('[data-partner-refresh-row]'))return;
+      }else if(failed||!retainOnBackground)return;
+      pendingFocus.current={scope:currentScope,element:active,failed};
+    };
     get<T>(path).then(data=>{
       if(serial.current!==request||scopeRef.current!==currentScope)return;
       if(data==null || (path==='/api/insurer/finance'
@@ -49,16 +70,16 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false)
           : path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?') ? !readQueueForPath(data,path)
           : path.startsWith('/api/insurer/inspections/') ? !(typeof data==='object' && (data as any).kind==='inspection' && (data as any).id===decodeURIComponent(path.split('/').at(-1)??'')) : !Array.isArray(data)))
         throw new Error('Некорректный ответ от сервера');
-      if(version.background&&path.startsWith('/api/insurer/requests/page?')&&document.activeElement instanceof HTMLElement&&document.activeElement!==document.body)
-        pendingFocus.current={scope:currentScope,element:document.activeElement};
+      rememberBackgroundFocus(false);
       setState({scope:currentScope,data,error:'',loading:false});
     }).catch(e=>{
       if(serial.current!==request||scopeRef.current!==currentScope)return;
+      rememberBackgroundFocus(true);
       setState({scope:currentScope,data:null,
         error:e instanceof Error?e.message:'Не удалось получить сведения',loading:false});
     });
     return ()=>{serial.current++;};
-  },[path,scope,enabled,version]);
+  },[path,scope,enabled,version,queueHost,queuePath,retainOnBackground]);
   useEffect(()=>{
     if(!live||!enabled)return;
     return onEvent(e=>{
@@ -96,14 +117,15 @@ export function InsurerChats() {
   const ready=selection.identity===identity;
   const selected=ready?selection:{identity,page:1,search:'',view:'all' as const};
   const url=queuePath('/api/insurer/requests',selected.view,selected.page,selected.search);
-  const q=usePartnerResource<ServiceQueuePage<any>>(url,identity+':'+url,allowed&&ready,true);
+  const queueHost=useRef<HTMLElement>(null);
+  const q=usePartnerResource<ServiceQueuePage<any>>(url,identity+':'+url,allowed&&ready,true,queueHost);
   const data=readQueueForPath<any>(q.data,url);
   const chats=data?.items??null;
   const count=data?(selected.view==='all'?data.active+data.history:selected.view==='active'?data.active:data.history):0;
   const pages=data?pageCount(count,data.pageSize):null;
   const pageFocus=useQueuePageFocus(identity+':'+selected.view+':'+selected.search,selected.page,!!data&&!q.loading);
-  return <main className="and19-chats and19-workspace and20-insurer-chats">
-    <h1>Чаты по страховым делам</h1>
+  return <main ref={queueHost} className="and19-chats and19-workspace and20-insurer-chats">
+    <h1 tabIndex={-1} data-partner-refresh-summary>Чаты по страховым делам</h1>
     <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
     {allowed&&ready&&<><ServiceQueueSearch key={identity} partnerFocus label="Найти страховое дело" placeholder="Номер дела или ТС" hint="Можно искать по номеру дела или его началу, марке, модели или госномеру." value={selected.search}
       onSearch={search=>setSelection({...selected,search,page:1})}/>
@@ -116,11 +138,11 @@ export function InsurerChats() {
       status={pageFocus.status} move={(page,origin)=>{pageFocus.remember(page,origin);setSelection({...selected,page});}}/>}
     {!chats&&<div className="and19-panel" role={q.error?'alert':'status'}>{q.error
       ? <>Не удалось открыть переписку: {q.error}
-        <button type="button" className="btn ghost small" onClick={e=>{pageFocus.remember(selected.page,e.currentTarget);q.reload();}}>Повторить загрузку чатов</button></>
+        <button type="button" className="btn ghost small" data-partner-refresh-retry onClick={e=>{pageFocus.remember(selected.page,e.currentTarget);q.reload();}}>Повторить загрузку чатов</button></>
       : allowed?'Загружаем назначенные дела…':'Страховые дела доступны назначенному страховому партнёру.'}</div>}
     {chats?.length===0&&<div className="and19-panel">{!selected.search&&selected.view==='all'&&count===0?'Назначенных страховых дел пока нет.':'По выбранным условиям дел нет.'}</div>}
     {q.loading&&chats&&<p className="note" role="status">Обновляем список чатов…</p>}
-    {chats?.map(r=>{const created=Date.parse(r.created_at);return <a className="and19-row-link" key={r.id}
+    {chats?.map(r=>{const created=Date.parse(r.created_at);return <a className="and19-row-link" key={r.id} data-partner-refresh-row
       href={'#/insurance/request/'+encodeURIComponent(r.id)}
       onClick={event=>rememberInsuranceReturn(event,{scope:returnScope,route:'#/insurance/chats',caseId:r.id,filter:selected.view,search:selected.search,page:selected.page})}>
       <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
@@ -172,7 +194,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const inspectionListRoute:InspectionListRoute=route[1]==='processing'?'#/inspections/processing':'#/inspections';
   const backToInspections=inspectionReturn.route(accessScope,inspectionId??'');
   const inspectionUrl=queuePath('/api/insurer/inspections',inspectionView,inspectionPage,inspectionSearch);
-  const inspections=usePartnerResource<ServiceQueuePage<any>>(inspectionUrl,accessScope+':inspections:'+inspectionUrl,canInspect&&currentDraft&&!inspectionId,true);
+  const inspectionQueueHost=useRef<HTMLElement>(null);
+  const inspections=usePartnerResource<ServiceQueuePage<any>>(inspectionUrl,accessScope+':inspections:'+inspectionUrl,canInspect&&currentDraft&&!inspectionId,true,inspectionQueueHost);
   const detailUrl='/api/insurer/inspections/'+encodeURIComponent(inspectionId??'');
   const detail=usePartnerResource<any>(detailUrl,accessScope+':detail:'+detailUrl,canInspect&&currentDraft&&!!inspectionId,true);
   const detailScope=accessScope+':'+(inspectionId??'');
@@ -428,8 +451,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           <b>Открыть страховое дело ›</b>
         </a>}
       </section>}
-      {workspace==='inspection'&&<section className="stack">
-        <p className="sub">Здесь отображаются исключительно назначенные вам заявки на техосмотр. Страховые полисы и предложения в этом разделе не показываются.</p>
+      {workspace==='inspection'&&<section className="stack" ref={inspectionQueueHost}>
+        <p className="sub" tabIndex={-1} data-partner-refresh-summary>Здесь отображаются исключительно назначенные вам заявки на техосмотр. Страховые полисы и предложения в этом разделе не показываются.</p>
         <div className="cabinet-metrics">
           <div className="card tile"><span className="label">Заявок на техосмотр</span><b className="tile-value">{inspectionQueue?inspectionQueue.active+inspectionQueue.history:'—'}</b></div>
           <div className="card tile"><span className="label">В работе</span><b className="tile-value">{inspectionQueue?.active??'—'}</b></div>
@@ -446,14 +469,15 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <PartnerQueueNavigation label="Страницы техосмотров" page={inspectionPage} pages={inspectionQueue?inspectionPages:null}
           total={inspectionQueue?inspectionCount:null} status={inspectionPageFocus.status}
           move={(page,origin)=>{inspectionPageFocus.remember(page,origin);setInspectionPage(page);}}/>
+        {inspectionRows&&inspections.loading&&<p className="note" role="status">Обновляем список техосмотров… Показаны последние проверенные сведения.</p>}
         {!inspectionRows?<div className="empty" role={inspections.error?'alert':'status'}>{inspections.error?
             <>Не удалось загрузить техосмотры: {inspections.error}
-              <button type="button" className="btn ghost small" onClick={e=>{inspectionPageFocus.remember(inspectionPage,e.currentTarget);inspections.reload();}}>Повторить загрузку техосмотров</button></>
+              <button type="button" className="btn ghost small" data-partner-refresh-retry onClick={e=>{inspectionPageFocus.remember(inspectionPage,e.currentTarget);inspections.reload();}}>Повторить загрузку техосмотров</button></>
             :'Загружаем техосмотры…'}</div>:
           inspectionRows.length===0&&inspectionQueue!.active+inspectionQueue!.history===0&&!inspectionSearch.trim()?<div className="card stack"><h2>Техосмотров пока нет</h2><p>Здесь появятся назначенные заявки и история. Оформление диагностической карты будет добавлено отдельно.</p><button type="button" className="btn ghost" onClick={inspections.reload}>Обновить</button></div>:
           inspectionRows.length===0 ?
           <div className="empty">{inspectionSearch.trim()?'По выбранным условиям техосмотров нет':inspectionView==='history'?'История техосмотров пока пуста':'Активных техосмотров сейчас нет'}</div> :
-          inspectionRows.map(r=><article className="card stack" key={r.id}>
+          inspectionRows.map(r=><article className="card stack" key={r.id} data-partner-refresh-row>
             <b>{r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
             {inspectionOnly&&<a className="btn" href={'#/inspections/'+encodeURIComponent(r.id)} onClick={event=>inspectionReturn.remember(event,{scope:accessScope,route:inspectionListRoute,caseId:r.id,view:inspectionView,search:inspectionSearch,page:inspectionPage})}>Открыть техосмотр и этапы →</a>}
             <span className="pill">{inspectionStatusLabel(r.status)}</span>
@@ -465,8 +489,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
               {inspectionError?.id===r.id&&<div id={'inspection-error-'+r.id} className="banner warn" role="alert">{inspectionError.message}</div>}
               <div className="row">
                 {!inspectionOnly&&<a className="btn small" href={'#/inspections/'+encodeURIComponent(r.id)}>Открыть этапы осмотра</a>}
-                <button type="button" className="btn ghost small" disabled={busy||!currentInspectionDraft}
-                  onClick={()=>decideInspection(r.id,'rejected')}>Отказать</button>
+                <button type="button" className="btn ghost small" disabled={busy||!currentInspectionDraft} aria-disabled={inspections.loading||undefined}
+                  onClick={()=>{if(!inspections.loading)void decideInspection(r.id,'rejected');}}>Отказать</button>
               </div>
               <p className="note">Отметка выполнения не является выдачей диагностической карты.</p>
             </>}
