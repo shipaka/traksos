@@ -8,6 +8,7 @@ on:
       - 'e2e/client-history-navigation-20261208.mjs'
       - 'e2e/owner-garage-mini-edo-20261211.mjs'
       - 'e2e/partner-background-queue-20261211.mjs'
+      - 'e2e/techbase-retry-focus-20261211.mjs'
       - 'web/src/screens/*StaffPilot.tsx'
       - 'web/src/screens/staffCabinetRefresh.tsx'
       - 'web/src/screens/workdeskPriorities.css'
@@ -89,3 +90,4 @@ jobs:
           node --import tsx e2e/sto-catalog-booking-profile-20261208.mjs
           node --import tsx e2e/owner-garage-mini-edo-20261211.mjs
           node --import tsx e2e/partner-background-queue-20261211.mjs
+          node --import tsx e2e/techbase-retry-focus-20261211.mjs
