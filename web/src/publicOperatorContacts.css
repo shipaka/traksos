@@ -1,0 +1,6 @@
+.site-footer-contacts,.guest-auth-support a { overflow-wrap:anywhere; }
+html.traksos-browser .guest-app .site-footer .site-footer-contacts a,
+.site-footer .site-footer-contacts a {
+  text-decoration:underline!important;
+  text-underline-offset:.18em;
+}
