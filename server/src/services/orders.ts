@@ -1533,6 +1533,7 @@ export class OrdersService {
     const items = await this.db.query<any>(
       `select o.id, o.number, o.status, o.service, o.is_sos, o.problem, o.description, o.address, o.lat, o.lng, o.brand, o.estimate, o.work_amount, o.call_out_amount,
               o.client_fee_pct, o.discount_amount, o.payment_method,
+              ${scope === 'client' ? `exists(select 1 from payments p where p.order_id=o.id and p.kind='work' and p.status='pending') as work_payment_pending,` : ''}
               o.created_at, o.accepted_at, o.en_route_at, o.arrived_at, o.completed_at, o.consult_of,
               o.performer_id, o.commission_pct_override, o.points_commission,
               o.case_root_id, o.continuation_of, o.result, o.result_note, o.vehicle_id,

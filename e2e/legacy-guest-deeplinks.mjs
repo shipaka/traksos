@@ -38,7 +38,7 @@ try {
       // A saved "tow" choice can come from the same browser tab. Opening an
       // obsolete bookmark must not send a subsequent login to a tow booking.
       for (const path of ['help','explore','explore/guide','explore/pricing',
-        'explore/unknown-feature','explore/old-marketing-page','unknown-legacy-screen']) {
+        'explore/unknown-feature','explore/old-marketing-page','orders','techbase/driver']) {
         await preloadAbandonedChoice();
         await open(path);
         await page.waitForFunction(() =>
@@ -50,6 +50,22 @@ try {
           width+'px: legacy URL advertises a service at #/'+path);
         assert(await page.locator('input[type="tel"], input[autocomplete="tel"]').count()>0,
           width+'px: guest #/'+path+' has no real sign-in input');
+      }
+
+      // QA24H-06-02: unknown root paths are not protected destinations.
+      for (const path of ['unknown-legacy-screen','company-not-a-page']) {
+        await preloadAbandonedChoice();
+        await page.goto(BASE+'/#/'+path,{waitUntil:'domcontentloaded'});
+        await page.getByRole('heading',{name:'Страница не найдена',exact:true}).waitFor();
+        await page.waitForFunction(() =>
+          sessionStorage.getItem('traksos.pendingLandingAction')===null &&
+          sessionStorage.getItem('traksos.pendingCatalogChoice')===null);
+        assert(await page.locator('input[type="tel"], input[autocomplete="tel"]').count()===0,
+          width+'px: unknown path misleadingly opens sign-in');
+        assert(await page.locator('main a[href="#/"]').count()>=1,
+          width+'px: unknown path has no return to public home');
+        await page.locator('main a[href="#/"]').first().click();
+        await page.locator(landing).waitFor({state:'visible'});
       }
 
       // Public about and legal-index routes must remain readable while

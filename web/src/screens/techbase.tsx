@@ -96,8 +96,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     setVehicles([]);
     setVehicleId(initialVehicleId);
     setVehicleError('');
-    setMake(''); setModel(''); setYear(''); setSystem(''); setDocumentType('');
-    setKind(initialVehicleId?'truck':'all'); setQuery(''); setView('materials');
+    const scope = new URLSearchParams(location.hash.split('?')[1] ?? '');
+    const scopeKind = scope.get('kind');
+    setMake(initialVehicleId?'':(scope.get('make')??'').slice(0,100));
+    setModel(initialVehicleId?'':(scope.get('model')??'').slice(0,100));
+    setYear(initialVehicleId?'':String(yearValue(scope.get('year')??'')??'')); setSystem(''); setDocumentType('');
+    setKind(initialVehicleId?'truck':scopeKind==='truck'||scopeKind==='trailer'||scopeKind==='component'?scopeKind:'all'); setQuery(''); setView('materials');
   }, [me?.id, initialVehicleId]);
   useEffect(() => {
     if (isMaster) return;
@@ -163,13 +167,18 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     return {makes:[...new Set(matching.map(d=>d.vehicleMake||d.componentMake||'').filter(Boolean))].sort(),models:[...new Set(matching.filter(d=>!nextMake||makeKey(d.vehicleMake||d.componentMake||'')===makeKey(nextMake)).flatMap(d=>d.models))].sort()};
   };
 
+  const audienceLink = (target:Audience) => {
+    // Transfer only public vehicle filter values; each audience reloads its own authorized documents.
+    const params = new URLSearchParams({kind,make:selectedMake,model:selectedModel,year:selectedYear==null?'':String(selectedYear)});
+    return '#/techbase/'+target+'?'+params.toString();
+  };
   return <main className="techbase-page">
     <section className="techbase-hero">
       <div className="techbase-eyebrow">TrakSOS / ТехБаза / {isMaster?'Профессиональная':'Для водителя'}</div>
       <h1>{isMaster?'ТехБаза мастера':'ТехБаза водителя'}</h1>
       <p>{isMaster?'Схемы, диагностика, ремонт и документация производителя — с проверкой применимости.':'Эксплуатация, безопасные проверки, инструкции и обслуживание вашего транспорта.'}</p>
       <div className="techbase-hero-actions">
-        {canSeeMaster && <><a href="#/techbase/driver" className={!isMaster?'selected':''}>Для водителя</a><a href="#/techbase/master" className={isMaster?'selected':''}>Для мастера</a></>}
+        {canSeeMaster && <><a href={audienceLink('driver')} className={!isMaster?'selected':''}>Для водителя</a><a href={audienceLink('master')} className={isMaster?'selected':''}>Для мастера</a></>}
       </div>
     </section>
     <nav className="techbase-section-nav" aria-label="Разделы ТехБазы">

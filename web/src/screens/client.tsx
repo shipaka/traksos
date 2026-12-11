@@ -2094,7 +2094,7 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
         if (steps === 1) return (
           <a key={first.id} href={`#/order/${first.id}`} className="list-item">
             <div className="stack" style={{ gap: 2 }}><b>{title || `№${first.number}`}</b><span className="note">№{first.number} · {SERVICES[first.service]?.name} · {fmtTime(first.created_at)}{total ? ` · ${rub(total)}` : ''}</span></div>
-            <span className={`pill ${STATUS[first.status]?.tone}`}>{STATUS[first.status]?.name}</span>
+            <span className={`pill ${STATUS[first.status]?.tone}`}>{first.status==='completed'&&first.work_payment_pending===true?'Работа подтверждена · ожидает оплаты':first.status==='completed'&&first.payment_method!=='cash'?'Работа подтверждена · оплата в карточке':STATUS[first.status]?.name}</span>
           </a>
         );
         return (
@@ -2104,7 +2104,7 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
             <ol className="tl">
               {closedCaseTimeline(g).map(step=>step.kind==='order'?(
                 <li key={'order:'+step.row.id}><i className={step.row.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${step.row.id}`}><b>{SERVICES[step.row.service]?.name ?? step.row.service}</b></a>
-                  <small>{step.day||'Дата не указана'} · №{step.row.number} · {STATUS[step.row.status]?.name}{sum(step.row) ? ` · ${rub(sum(step.row))}` : ''}</small></li>
+                  <small>{step.day||'Дата не указана'} · №{step.row.number} · {step.row.status==='completed'&&step.row.work_payment_pending===true?'Работа подтверждена · ожидает оплаты':step.row.status==='completed'&&step.row.payment_method!=='cash'?'Работа подтверждена · оплата в карточке':STATUS[step.row.status]?.name}{sum(step.row) ? ` · ${rub(sum(step.row))}` : ''}</small></li>
               ):(
                 <li key={'booking:'+step.row.id}><i className={step.row.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${step.row.id}`}><b>Ремонт на рембазе «{step.row.center.name}»</b></a>
                   <small>{step.day||'Дата не указана'} · {step.row.number!=null?`№${step.row.number} · `:''}{step.row.statusName}{step.row.toPay ? ` · ${rub(step.row.toPay)}` : ''}</small></li>

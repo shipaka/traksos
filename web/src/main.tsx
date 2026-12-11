@@ -452,6 +452,9 @@ function App() {
 
   // Ссылка-приглашение: запоминаем код, вход — как обычно
   if (route[0] === 'r' && route[1]) { try { localStorage.setItem('traksos.ref', route[1].toUpperCase()); } catch { /* */ } }
+  if (!me && route[0] && !["login","sos","new","order","ecu-handoff","warranty","orders","garage","profile","mini-diagnostic","menu","invite","r","work","base","services","booking","platform-staff","fleet-staff","fleet","inspections","courier","insurance","help","economics","learn","trakbot","air","techbase","tech","training","practice","pricing-lab","rules","shop-notice","shop","privacy","qr","appeal","reviews","admin","moderation","offer","support","notifications","register","join","reset","activate","preview","android-review","explore","company","offers","sandbox-enter","as"].includes(route[0])) {
+    return <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}><Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}><main className="stack"><h1>Страница не найдена</h1><p>Проверьте адрес ссылки или вернитесь на главную.</p><a className="btn" href="#/">На главную</a></main></Shell></MeCtx.Provider>;
+  }
   if (!me) {
     const guestShell=(
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
