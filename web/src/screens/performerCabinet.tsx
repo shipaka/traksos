@@ -4,6 +4,7 @@ import {InnInput,validInnLength} from '../innInput.tsx';
 
 import { useEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
+import {performerKindLabel,scheduleTimeOptions,adjustScheduleStart,adjustScheduleEnd,hasWorkingDay,carRemovalPrompt} from './performerSchedulePresentation20261211.ts';
 import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
@@ -36,10 +37,10 @@ export function PerformerHub() {
   if (!p) return <PerformerOnboarding />;
   const cars = (p.cars?.length ? p.cars : p.car ? [p.car] : []) as any[];
   const rows: [string, string, string][] = [
-    ['work/me/about', 'Кто вы', `${me?.name ?? 'Имя не указано'} · ${p.kind === 'tow' ? 'эвакуатор' : 'мастер'}`],
+    ['work/me/about', 'Кто вы', `${me?.name ?? 'Имя не указано'} · ${performerKindLabel(p.kind)}`],
     ['work/me/phone', 'Телефон и вход', fmtPhone(me!.phone)],
     ...(p.kind === 'ecu' ? [['work', 'Моя стационарная мастерская ЭБУ', 'Адрес, диагностика и входящие заключения']] as [string,string,string][] : [['work/me/cars', p.kind === 'tow' ? 'Эвакуаторы' : 'Машины', cars.length ? `${cars.length} из 3 · сегодня: ${p.car?.brand ?? '—'} ${p.car?.plate ?? ''}` : 'не добавлены']] as [string,string,string][]),
-    ['work/me/schedule', 'Распорядок', p.schedule?.on ? `${dayList(p.schedule.days)} · выезды ${p.schedule.from}–${p.schedule.to} · телефон до ${p.schedule.phoneTo}` : 'не задан — заявки идут, пока вы на линии'],
+    ['work/me/schedule', 'Распорядок', p.schedule?.on ? `${dayList(p.schedule.days)} · выезды ${p.schedule.from}–${p.schedule.to} · телефон до ${p.schedule.phoneTo} МСК` : 'не задан — заявки идут, пока вы на линии'],
     ['work/me/tax', 'Налоговый статус', p.tax_status ? `${p.tax_status === 'ip' ? 'ИП' : 'Самозанятый'} · ИНН ${p.inn ?? '—'}` : 'не указан'],
     ['work/me/money', 'Финансы', 'баланс, начисления, списания, выплаты'],
     ...(me && me.roles.includes('master') && p.kind==='master' && 'masterWorkTemplatesEnabled' in me && me.masterWorkTemplatesEnabled===true
@@ -200,10 +201,10 @@ export function PhoneSection() {
 function CarInputs({ car, onChange, tow }: { car: { brand: string; color?: string; plate: string }; onChange: (c: any) => void; tow?: boolean }) {
   return (
     <>
-      <input className="field" maxLength={50} placeholder={tow ? 'Марка эвакуатора: MAN TGS' : 'Марка: Lada Largus'} value={car.brand} onChange={(e) => onChange({ ...car, brand: e.target.value })} />
+      <Field label={tow?'Марка эвакуатора':'Марка'}><input className="field" maxLength={50} placeholder={tow ? 'Марка эвакуатора: MAN TGS' : 'Марка: Lada Largus'} value={car.brand} onChange={(e) => onChange({ ...car, brand: e.target.value })} /></Field>
       <div className="grid2">
-        <input className="field" maxLength={30} placeholder="Цвет" value={car.color ?? ''} onChange={(e) => onChange({ ...car, color: e.target.value })} />
-        <input className="field" maxLength={15} placeholder="Госномер" value={car.plate} onChange={(e) => onChange({ ...car, plate: e.target.value.toUpperCase() })} />
+        <Field label="Цвет"><input className="field" maxLength={30} placeholder="Цвет" value={car.color ?? ''} onChange={(e) => onChange({ ...car, color: e.target.value })} /></Field>
+        <Field label="Госномер"><input className="field" maxLength={15} placeholder="Госномер" value={car.plate} onChange={(e) => onChange({ ...car, plate: e.target.value.toUpperCase() })} /></Field>
       </div>
     </>
   );
@@ -223,7 +224,8 @@ function CarsSectionForUser() {
   const [add, setAdd] = useState({ brand: '', color: '', plate: '' });
   const cleanAdd = { brand: add.brand.trim(), color: add.color.trim(), plate: add.plate.trim().toUpperCase() };
   const plateKey=(value:string)=>value.toUpperCase().replace(/[\s-]/g,'').replace(/[ABEKMHOPCTYX]/g,c=>({'A':'А','B':'В','E':'Е','K':'К','M':'М','H':'Н','O':'О','P':'Р','C':'С','T':'Т','Y':'У','X':'Х'} as Record<string,string>)[c]);
-  const duplicatePlate = cars.some(c => plateKey(String(c.plate)) === plateKey(cleanAdd.plate));
+  const duplicateCar = cleanAdd.plate ? cars.find(c => plateKey(String(c.plate)) === plateKey(cleanAdd.plate)) : undefined;
+  const duplicatePlate = !!duplicateCar;
   const dirty=!!(add.brand.trim()||add.color.trim()||add.plate.trim());
   useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
   const [checking,setChecking]=useState(false);
@@ -248,7 +250,7 @@ function CarsSectionForUser() {
       <div><h1>{tow ? 'Эвакуаторы' : 'Машины'}</h1><div className="sub">До трёх. Клиент видит ту, на которой вы сегодня, — и сверяет госномер, когда вы приедете.</div></div>
       {carNotice&&<div role="status" className="note">{carNotice}{uncertain&&<button type="button" className="btn ghost small" disabled={checking} onClick={()=>void readCars()}>Сверить машины</button>}</div>}
       {cars.map((c) => (
-        <div key={c.plate} className={`card ${today === c.plate ? 'hi' : ''}`}>
+        <div key={c.plate} id={'performer-car-'+encodeURIComponent(c.plate)} tabIndex={-1} className={`card ${today === c.plate ? 'hi' : ''}`}>
           <div className="between"><b>{c.brand}{c.color ? `, ${c.color}` : ''}</b><span className="pill">{c.plate}</span></div>
           <div className="row">
             {today === c.plate ? <span className="pill good">Сегодня на ней</span>
@@ -256,6 +258,7 @@ function CarsSectionForUser() {
             <button className="btn bad small" disabled={busy||checking||uncertain || cars.length === 1} onClick={async () => {
               const list = cars.filter((x) => x.plate !== c.plate);
               const t = today === c.plate ? list[0]?.plate ?? '' : today;
+              if(!window.confirm(carRemovalPrompt(c,today,list.find(x=>x.plate===t))))return;
               if (await commit(list, t)) { setCars(list); setToday(t); }
             }}>Убрать</button>
           </div>
@@ -270,7 +273,7 @@ function CarsSectionForUser() {
             const t = today || cleanAdd.plate;
             if (await commit(list, t)) { setCars(list); setToday(t); setAdd({ brand: '', color: '', plate: '' }); }
           }}>Добавить</button>
-          {duplicatePlate&&cleanAdd.plate&&<span className="note" role="alert">Машина с таким госномером уже добавлена.</span>}
+          {duplicateCar&&<div className="stack"><span className="note" role="alert">Машина с таким госномером уже добавлена: {duplicateCar.plate}.</span><button type="button" className="btn ghost small" onClick={()=>document.getElementById('performer-car-'+encodeURIComponent(duplicateCar.plate))?.focus()}>Перейти к существующей машине</button></div>}
           {cars.length > 0 && <span className="note">Новую машину модератор может попросить подтвердить фото.</span>}
         </div>
       )}
@@ -282,7 +285,6 @@ function CarsSectionForUser() {
 
 const WEEK: [string, string][] = [['mon', 'Пн'], ['tue', 'Вт'], ['wed', 'Ср'], ['thu', 'Чт'], ['fri', 'Пт'], ['sat', 'Сб'], ['sun', 'Вс']];
 const dayList = (d: Record<string, boolean>) => WEEK.filter(([k]) => d?.[k]).map(([, n]) => n).join(', ') || 'нет рабочих дней';
-const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
 export function ScheduleSection() {
   const { me } = useMe();
@@ -298,21 +300,25 @@ function ScheduleSectionForUser() {
   const [daysExpanded, setDaysExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const [hoursExpanded, setHoursExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const { reload } = useMe();
-  const [s, setS] = useState(() => p.schedule ?? { on: true, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
+  const [s, setS] = useState(() => p.schedule ? {...p.schedule,phoneTo:p.schedule.phoneTo??p.schedule.to} : { on: false, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
+  const [adjustment,setAdjustment]=useState('');
+  const emptyDays=s.on&&!hasWorkingDay(s.days);
   const scheduleKey=(value:typeof s)=>JSON.stringify([value.on,value.from,value.to,value.phoneTo,...WEEK.map(([day])=>!!value.days?.[day])]);
   const [savedKey,setSavedKey]=useState(()=>scheduleKey(s));
   const dirty=scheduleKey(s)!==savedKey;
   useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
   const sel = (v: string, on: (x: string) => void, min?: string, strictlyLater = false, stopBeforeLast = false) => (
     <select className="field" disabled={busy} value={v} onChange={(e) => on(e.target.value)}>
-      {TIMES.filter((t, i) => (!stopBeforeLast || i < TIMES.length - 1) && (!min || (strictlyLater ? t > min : t >= min)))
+      {scheduleTimeOptions(v,min,strictlyLater,stopBeforeLast)
         .map((t) => <option key={t} value={t}>{t}</option>)}
     </select>
   );
   // Keep all three times valid after changing the beginning of the day.
   const changeStart = (from: string) => {
-    const to = s.to > from ? s.to : TIMES.find(t => t > from)!;
-    setS({ ...s, from, to, phoneTo: s.phoneTo >= to ? s.phoneTo : to });
+    const next=adjustScheduleStart(s,from);
+    const changes=[next.to!==s.to?'Конец выездов: '+next.to:'',next.phoneTo!==s.phoneTo?'Телефон до: '+next.phoneTo:''].filter(Boolean).join(' · ');
+    if(changes)setAdjustment(changes);
+    setS({...s,...next});
   };
   return (
     <main className="performer-schedule stack">
@@ -320,8 +326,9 @@ function ScheduleSectionForUser() {
         if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         if (busy || (dirty && !window.confirm('Выйти в профиль без сохранения графика?'))) event.preventDefault();
       }}>← Профиль</a>
-      <div><h1>Распорядок</h1><div className="sub">По нему решаем, звонить ли вам. Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
+      <div><h1>Распорядок</h1><div className="sub">Все часы — московское время (МСК). Вне рабочих часов заявки не предлагаются; ручной выход на линию может временно продлить работу.</div></div>
       <VacationToggle />
+      {emptyDays&&<p role="alert" className="err">Нет рабочих дней: автоматически заявки не будут предлагаться. Выберите рабочий день или включите паузу в отдельной настройке выше. «Без графика» не является паузой.</p>}
       <button className="opt performer-schedule-enabled" disabled={busy} aria-pressed={s.on} onClick={() => setS({ ...s, on: !s.on })}>
         <b>{s.on ? '✓ Работаю по графику' : 'Без графика'}</b><small>{s.on ? 'Заявки — только в рабочие дни и часы' : 'Заявки идут всегда, пока вы на линии'}</small>
       </button>
@@ -339,13 +346,14 @@ function ScheduleSectionForUser() {
           </details>
           <details className="performer-schedule-accordion" open={hoursExpanded}
             onToggle={event => setHoursExpanded(event.currentTarget.open)}>
-            <summary><span>Выезды и телефон<small>Выезды {s.from}–{s.to} · связь до {s.phoneTo}</small></span><span aria-hidden="true">⌄</span></summary>
+            <summary><span>Выезды и телефон<small>Выезды {s.from}–{s.to} · связь до {s.phoneTo} МСК</small></span><span aria-hidden="true">⌄</span></summary>
             <div className="performer-schedule-panel">
               <div className="grid2">
                 <label>Начало выездов{sel(s.from, changeStart, undefined, false, true)}</label>
-                <label>Конец выездов{sel(s.to, v => setS({ ...s, to: v, phoneTo: s.phoneTo < v ? v : s.phoneTo }), s.from, true)}</label>
+                <label>Конец выездов{sel(s.to, v => {const next=adjustScheduleEnd(s,v);if(next.phoneTo!==s.phoneTo)setAdjustment('Телефон до: '+next.phoneTo);setS({...s,...next});}, s.from, true)}</label>
               </div>
-              <span className="note">В эти часы приходят все заявки.</span>
+              <span className="note">В эти часы приходят все заявки. Интервал заканчивается в те же сутки МСК; ночная смена через полночь пока не поддерживается. Для работы вне графика используйте ручной выход на линию.</span>
+              {adjustment&&<p role="status" className="note">Последняя автоматическая подстройка: {adjustment}. Проверьте текущие значения.</p>}
               <label>На телефоне до{sel(s.phoneTo, v => setS({ ...s, phoneTo: v }), s.to)}</label>
               <span className="note">После выездов — только консультации по телефону. Не нужно — установите время окончания выездов.</span>
             </div>
@@ -356,7 +364,8 @@ function ScheduleSectionForUser() {
         </>
       )}
       {dirty&&<span className="note">График изменён, но ещё не сохранён. Изменение графика завершит действующее временное исключение для ручного выхода на линию.</span>}
-      <button className="btn" disabled={busy||!dirty} onClick={async () => { const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);await reload();} }}>Сохранить</button>
+      {s.on&&adjustment&&dirty&&<p className="note">Проверьте перед сохранением: выезды {s.from}–{s.to}, телефон до {s.phoneTo} (МСК).</p>}
+      <button className="btn" disabled={busy||!dirty||emptyDays} onClick={async () => { if(emptyDays)return;const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);setAdjustment('');await reload();} }}>Сохранить</button>
     </main>
   );
 }
@@ -861,8 +870,8 @@ function LevelSectionForUser() {
   return (
     <main>
       <Back to="work/me" label="Профиль" />
-      <div><h1>Мой уровень</h1><div className="sub">Считается сам — по заказам, рейтингу, неприездам и спорам за 90 дней. Видно только вам.</div></div>
-      {!d ? <Loading error={s.error} /> : <>
+      <div><h1>Мой уровень</h1><div className="sub">Считается по выполненным заказам за всю историю, текущему рейтингу, неприездам и проигранным спорам за 90 дней. Видно только вам.</div></div>
+      {s.error ? <div className="stack"><Loading error={s.error}/><button type="button" className="btn ghost small" onClick={()=>void s.reload()}>Повторить загрузку уровня</button></div> : !d ? <Loading/> : <>
         <div className="card">
           {LEVELS.map(([k, n, h]) => (
             <div key={k} className="between">
@@ -871,10 +880,10 @@ function LevelSectionForUser() {
             </div>
           ))}
           <dl className="kv">
-            <dt>Выполнено заказов</dt><dd>{d.jobs}</dd>
-            <dt>Рейтинг</dt><dd>{d.rating ? `★ ${d.rating.toFixed(2)}` : 'пока нет'}</dd>
+            <dt>Выполнено заказов за всю историю</dt><dd>{d.jobs}</dd>
+            <dt>Текущий рейтинг</dt><dd>{d.rating ? `★ ${d.rating.toFixed(2)}` : 'пока нет'}</dd>
             <dt>Неприезды за 90 дней</dt><dd>{d.drops}</dd>
-            <dt>Проигранные споры</dt><dd>{d.lostDisputes}</dd>
+            <dt>Проигранные споры за 90 дней</dt><dd>{d.lostDisputes}</dd>
           </dl>
           {d.toBest && <span className="note">До «Лучшего»: {d.toBest.jobs ? `ещё ${d.toBest.jobs} заказов` : 'по заказам — уже'}{!d.toBest.ratingOk ? `, рейтинг от ${d.toBest.rating}` : ''}{!d.toBest.clean ? ', 90 дней без неприездов и проигранных споров' : ''}.</span>}
           <span className="note">Что даёт уровень — заявки раньше, комиссия ниже, выплаты быстрее — включим, когда наберётся статистика; сейчас уровень виден только вам.</span>
