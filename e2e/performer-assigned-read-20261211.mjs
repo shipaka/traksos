@@ -41,7 +41,7 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
   if(u.pathname==='/api/orders'&&u.searchParams.get('as')==='performer'){
     read++;
     if(phase==='failed')return r.fulfill({status:503,json:{error:'Учебная ошибка списка работ'}});
-    return r.fulfill({json:phase==='empty'?[]:[active]});
+    return r.fulfill({json:phase==='empty'?[]:phase==='review'?[{...active,status:'awaiting_confirmation',unilateral_status:'disputed'}]:[active]});
   }
   if(u.pathname==='/api/performer/auctions'){offerRead++;return r.fulfill({json:[]});}
   if(u.pathname==='/api/orders/'+id)return r.fulfill({json:{...active,you:'performer',events:[]}});
@@ -85,6 +85,17 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
   let emptyLink=mobile?desk.getByRole('link',{name:'График',exact:true}):desk.getByRole('link',{name:/Мой график и доступность/});
   assert.equal(await emptyLink.getAttribute('href'),'#/work/me/schedule');
   await shot('empty');
+  const beforeReview=read,reviewSocket=sockets.length;
+  phase='review';await sockets.at(-1).close({code:1001,reason:'synthetic dispute review'});
+  await until(()=>sockets.length>reviewSocket&&read>beforeReview);
+  await desk.getByRole('heading',{name:/Сданные работы на проверке · 1/}).waitFor();
+  const reviewLink=desk.getByRole('link',{name:/Спор рассматривается/});
+  await reviewLink.waitFor();
+  assert.equal(await reviewLink.getAttribute('href'),'#/order/'+id);
+  assert.equal(await activeLink.count(),0,'disputed work must not appear as physical dispatch');
+  assert.equal(await desk.getByRole('button',{name:'Выехал',exact:true}).count(),0);
+  assert.equal(await desk.getByRole('heading',{name:/Ждём ответа клиента/}).count(),0);
+  await shot('review');
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   console.log('PASS assigned work read, action safety and desktop layout',role,w,h);
  }finally{await c.close()}

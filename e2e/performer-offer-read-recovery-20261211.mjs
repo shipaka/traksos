@@ -28,19 +28,22 @@ try{
   await c.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},auth[role]);
   let phase='error',reads=0,jobs=0,ws=[],unexpected=[];
   const id='71dc7024-0c5c-4376-b639-09c2a5f70473',limits={floor:400000,usual:450000,ceil:600000};
-  const offer=(number,orderId)=>({order_id:orderId,number,service,brand:'Учебный грузовик',address:'Учебная улица',destination:role==='tow'?'Учебный финиш':null,description:'Синтетическое предложение',limits});
+  const offer=(number,orderId)=>({order_id:orderId,number,service,brand:'Учебный грузовик',address:null,estimate:{zoneName:'Учебный регион'},destination:role==='tow'?'Учебный финиш':null,description:'Синтетическое предложение',limits});
   const initial=offer(6401,id),updated=offer(6402,'71dc7024-0c5c-4376-b639-09c2a5f70474');
+  const ringId='71dc7024-0c5c-4376-b639-09c2a5f70475',ringOffer={...offer(6403,ringId),my_price:null};
+  let ringWrites=0;
   await c.routeWebSocket('**/ws?*',socket=>{ws.push(socket);});
   await c.route('**/*',r=>{
    const q=r.request(),u=new URL(q.url());
    if(u.origin!==base)return r.abort();
    if(u.pathname==='/api/auth/realtime-ticket'&&q.method()==='POST')return r.fulfill({json:{ticket:'fixture-ticket'}});
+   if(phase==='ring'&&q.method()==='POST'&&u.pathname==='/api/orders/'+ringId+'/offers'){ringWrites++;return r.fulfill({status:409,json:{error:'already_assigned',message:'Учебный конфликт'}});}
    if(q.method()!=='GET'){unexpected.push([q.method(),u.pathname]);return r.abort();}
    if(u.pathname==='/api/orders'&&u.searchParams.get('as')==='performer'){jobs++;return r.fulfill({json:[]});}
    if(u.pathname==='/api/performer/auctions'){
      reads++;
      if(phase==='error'||phase==='stale')return r.fulfill({status:503,json:{error:'fixture'}});
-     return r.fulfill({json:phase==='empty'?[]:phase==='updated'?[updated]:[initial]});
+     return r.fulfill({json:phase==='empty'?[]:phase==='updated'?[updated]:phase==='ring'?[ringOffer]:[initial]});
    }
    return r.continue();
   });
@@ -78,6 +81,10 @@ try{
      await p.waitForFunction(el=>el.value==='',await search.elementHandle());
      assert.equal(await search.inputValue(),'');
      assert.equal(await scope.getByRole('button',{name:'Входящие'}).getAttribute('aria-pressed'),'true');
+     await p.waitForFunction(()=>document.activeElement?.id==='work-mobile-incoming-results');
+     await search.fill('Учебный регион');
+     await results.getByRole('button',{name:/К отклику: №6401/}).waitFor();
+     assert.equal(await results.getByText(/Учебный регион/).count(),1);
      await search.fill(role==='tow'?'эвакуатор':'электрик');
      const jump=results.getByRole('button',{name:/К отклику: №6401/});
      await jump.waitFor();assert.equal(await form.count(),1);assert.equal(await results.getByRole('button',{name:/Беру за/}).count(),0);
@@ -103,6 +110,21 @@ try{
    if(mobile)await results.getByText(/Ничего не найдено/).waitFor({timeout:11000});
    else await panel.getByText('Новых подходящих предложений пока нет.',{exact:true}).waitFor({timeout:11000});
    assert.equal(await form.count(),0);assert.equal(await retry.count(),0);
+   // A real incoming auction overlay receives a synthetic 409, not a successful bid.
+   // Only the intercepted loopback write below is allowed; nothing reaches the backend.
+   phase='ring';
+   ws.at(-1).send(JSON.stringify({type:'auction',orderId:ringId,service,brand:'Учебный звонок',usual:limits.usual,floor:limits.floor,ceil:limits.ceil,ringUntil:new Date(Date.now()+120000).toISOString()}));
+   const ring=p.getByRole('alertdialog',{name:'Новая заявка',exact:true});
+   await ring.waitFor();
+   await ring.getByRole('button',{name:/Беру за/}).click();
+   await ring.getByText(/Повторный отклик заблокирован/).waitFor();
+   assert.equal(ringWrites,1);
+   assert.equal(await ring.getByRole('button',{name:/Беру за/}).count(),0);
+   await ring.getByRole('button',{name:'Сверить список предложений'}).click();
+   await ring.getByRole('button',{name:/Беру за/}).waitFor();
+   assert.equal(ringWrites,1,'GET verification must not replay POST');
+   await ring.getByRole('button',{name:/Позже/}).click();
+   await ring.waitFor({state:'hidden'});
    assert.deepEqual(unexpected,[]);
    console.log('PASS',role,width,height,JSON.stringify({reads,jobs,sockets:ws.length}));
   }finally{await c.close();}
