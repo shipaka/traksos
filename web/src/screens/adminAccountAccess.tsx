@@ -216,7 +216,7 @@ export function AdminAccountAccess() {
         <span className="note">Часть номера фильтрует текущую страницу. Полный номер позволяет найти обращение во всей очереди.</span>
       </form>
       {reports.data&&!reports.error&&!reports.loading&&<p className="note" role="status">{exactReport?'Найдено по точному номеру: '+reports.data.length:'Страница '+(Math.floor(reportOffset/100)+1)+' · загружено '+reports.data.length+' (до 100 записей) · найдено на странице '+reports.data.filter(r=>reportMatches(r.id,reportQuery)).length}</p>}
-      {!exactReport&&<div className="row"><button type="button" className="btn ghost small" disabled={!reportOffset||reports.loading} onClick={()=>setReportOffset(v=>Math.max(0,v-100))}>Предыдущая</button><button type="button" className="btn ghost small" disabled={reports.loading||!!reports.error||reports.data?.length!==100||reportOffset>=100000} onClick={()=>setReportOffset(v=>v+100)}>Следующая</button></div>
+      {!exactReport&&<div className="row"><button type="button" className="btn ghost small" disabled={!reportOffset||reports.loading} onClick={()=>setReportOffset(v=>Math.max(0,v-100))}>Предыдущая</button><button type="button" className="btn ghost small" disabled={reports.loading||!!reports.error||reports.data?.length!==100||reportOffset>=100000} onClick={()=>setReportOffset(v=>v+100)}>Следующая</button></div>}
       {!Array.isArray(reports.data)?<div className="card stack" role={reports.error?'alert':'status'}>
         <span>{reports.error?'Не удалось загрузить обращения: '+reports.error:
           reports.data?'Сервер вернул некорректный список обращений.':'Загрузка обращений…'}</span>
