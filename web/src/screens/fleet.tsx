@@ -35,7 +35,7 @@ function parseFleetLimit(raw:string,max:number):number|null {
 }
 // Unsaved permissions stay in memory only, scoped to the current authenticated session.
 let cachedFleetDraft:{scope:string;draft:FleetSettingsDraft;conflict:string}|null=null;
-type FleetReturn={scope:string;carId:string;entryId:string};
+type FleetReturn={scope:string;carId:string;entryId:string;page?:number};
 function fleetReturn(scope:string):FleetReturn|null {
   const value=history.state?.fleetReturn;
   return value?.scope===scope&&typeof value.carId==='string'&&typeof value.entryId==='string'?value:null;
@@ -147,19 +147,23 @@ function ScopedFleet({scope}:{scope:string}) {
   // One approved fleet-management component for PC, Android and mobile web.
   // Old Fleet markup is retired. Same protected real APIs and action handlers.
   return <main className="fleet-mobile-approved and19-workspace and19-client">
-    <nav className="fleet-mobile-back"><a href="#/">‹ Рабочий стол</a><span>TRAKSOS · АВТОПАРК</span></nav>
+    <nav className="fleet-mobile-back" aria-label="Навигация по автопарку"><a href="#/">‹ Рабочий стол</a><span>TRAKSOS · АВТОПАРК</span></nav>
     <header className="fleet-mobile-heading">
       <span className="label">УПРАВЛЕНИЕ АВТОПАРКОМ</span>
       <h1>Мои машины</h1>
-      <p>Автомобили, водители и заявки — все данные вашего автопарка.</p>
+      <p>Автомобили, водители и заявки вашего автопарка.</p>
+      {d.pending.length>0&&<button type="button" className="btn small fleet-owner-queue-jump"
+        onClick={()=>{const heading=document.getElementById('fleet-owner-pending');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start',behavior:'auto'});}}>
+        К заявкам на подтверждение · {d.pending.length}
+      </button>}
     </header>
     <div className="fleet-mobile-stats" aria-label="Состояние автопарка">
       <div><strong>{d.cars.length}</strong><small>Машин</small></div>
       <div><strong>{d.cars.filter((c:any)=>!!c.driver).length}</strong><small>С водителем</small></div>
       <div><strong>{d.pending.length}</strong><small>Ждут решения</small></div>
     </div>
-    {d.pending.length>0&&<section className="fleet-mobile-block">
-      <h2>Ожидают подтверждения</h2>
+    {d.pending.length>0&&<section className="fleet-mobile-block" aria-labelledby="fleet-owner-pending">
+      <h2 id="fleet-owner-pending" tabIndex={-1}>Ожидают подтверждения</h2>
       {d.pending.map((o:any)=><article key={o.id} className="fleet-mobile-pending">
         <strong>{o.driver_name??'Водитель'} · {o.brand??''} {o.plate??''}</strong>
         <p>{o.number!=null?'Заявка №'+o.number:'Заявка'}{o.created_at?' · '+fmtTime(o.created_at):''}</p>
@@ -199,7 +203,7 @@ function ScopedFleet({scope}:{scope:string}) {
           {expandedCar===c.id?'Свернуть данные':'Характеристики, ремонты, запчасти'}
           <span aria-hidden="true">{expandedCar===c.id?'⌃':'›'}</span>
         </button>
-        {expandedCar===c.id&&<FleetVehicleDetails key={`${me?.id}:${c.id}`} car={c} scope={scope} returnEntry={returnTo?.carId===c.id?returnTo.entryId:null}/>}
+        {expandedCar===c.id&&<FleetVehicleDetails key={`${me?.id}:${c.id}`} car={c} scope={scope} returnTo={returnTo?.carId===c.id?returnTo:null}/>}
         <div className="fleet-mobile-actions">
           <button className="btn ghost small" type="button" aria-expanded={qrFor===c.id} aria-controls={'fleet-qr-'+c.id}
             onClick={()=>setQrFor(qrFor===c.id?null:c.id)}>{qrFor===c.id?'Скрыть QR':'QR-наклейка'}</button>
@@ -287,21 +291,37 @@ function ScopedFleet({scope}:{scope:string}) {
 
 // Detailed vehicle workspace reuses the same real history endpoint as the
 // client's garage. No invented repairs, prices or fictional model photos.
-function FleetVehicleDetails({ car,scope,returnEntry }: { car:any;scope:string;returnEntry:string|null }) {
+function FleetVehicleDetails({ car,scope,returnTo }: { car:any;scope:string;returnTo:FleetReturn|null }) {
+  const returnEntry=returnTo?.entryId;
   const [tab,setTab]=useState<'spec'|'history'|'parts'>(returnEntry?'history':'spec');
   const restoredEntry=useRef(false);
-  const [page,setPage]=useState(1);
+  const [page,setPage]=useState(()=>Number.isSafeInteger(returnTo?.page)&&returnTo!.page!>0?returnTo!.page!:1);
+  const [returnNotice,setReturnNotice]=useState(false);
+  const historyNotice=useRef<HTMLParagraphElement>(null);
+  const pageLabel=useRef<HTMLSpanElement>(null);
+  const focusPage=useRef(false);
   const {me}=useMe();
   const history=usePrivateRead<{items:any[];nextPage:number|null}>(()=>get(`/api/vehicles/${car.id}/history?page=${page}`),
     'fleet-repair-history:'+me?.id+':'+car.id+':'+page,e=>e.type==='order'||e.type==='fleet'||e.type==='connection_restored');
   useEffect(()=>{
-    if(!returnEntry||restoredEntry.current||tab!=='history'||!history.data)return;
+    if(tab!=='history'||!history.data)return;
     const frame=requestAnimationFrame(()=>{
-      const el=document.getElementById('fleet-history-'+car.id+'-'+returnEntry);
-      if(el){restoredEntry.current=true;el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'auto'});}
+      if(returnEntry&&!restoredEntry.current){
+        restoredEntry.current=true;
+        const el=document.getElementById('fleet-history-'+car.id+'-'+returnEntry);
+        if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'auto'});}
+        else setReturnNotice(true);
+      }else if(focusPage.current){
+        focusPage.current=false;
+        pageLabel.current?.focus();
+      }
     });
     return ()=>cancelAnimationFrame(frame);
   },[returnEntry,tab,history.data,car.id]);
+  useEffect(()=>{if(returnNotice&&tab==='history')historyNotice.current?.focus();},[returnNotice,tab]);
+  function changePage(next:number){
+    restoredEntry.current=true;focusPage.current=true;setReturnNotice(false);setPage(next);
+  }
   const bookingStatuses:Record<string,string>={new:'Новая заявка',clarify:'Нужно уточнение',expected:'Ожидается машина',arrived:'Машина приехала',diagnostics:'Диагностика',in_work:'В работе',waiting_part:'Ждём запчасть',agreeing:'Согласуем с клиентом',closed:'Закрыта',requested:'Запрошена',submitted:'Передана',pending:'Ожидает подтверждения',confirmed:'Подтверждена',accepted:'Принята',in_progress:'Машина в СТО',ready:'Работы завершены',invoiced:'Счёт выставлен',disputed:'Спор по счёту',declined:'Отклонена',cancelled:'Отменена',completed:'Завершена'};
   const tabs: Array<['spec'|'history'|'parts',string]>=[
     ['spec','Характеристики'],['history','История ремонтов'],['parts','Запчасти'],
@@ -323,17 +343,23 @@ function FleetVehicleDetails({ car,scope,returnEntry }: { car:any;scope:string;r
       <FleetMaintenanceDatesPanel vehicleId={car.id}/>
     </div>
     {tab==='history'&&<div className="fleet-repair-history stack">
+      {returnNotice&&<p className="note" role="status" tabIndex={-1} ref={historyNotice}>Этой записи больше нет на прежней странице. Проверьте соседние страницы или откройте историю с начала.</p>}
       {!history.data?<div className="stack"><Loading error={history.error}/>{history.error&&<button type="button" className="btn ghost small" onClick={()=>void history.reload()}>Повторить загрузку истории ремонтов</button>}</div>:history.data.items.length===0
-        ?<div className="empty">По этой машине пока нет обращений.</div>
+        ?<div className="empty">{page>1?'На этой странице больше нет записей.':'По этой машине пока нет обращений.'}</div>
         :history.data.items.map((o:any)=><a key={o.id} id={'fleet-history-'+car.id+'-'+o.id} className="fleet-history-entry" href={o.kind==='service'?`#/booking/${o.id}`:`#/order/${o.id}`}
-          onClick={()=>window.history.replaceState({...window.history.state,fleetReturn:{scope,carId:car.id,entryId:o.id}},'')}>
+          onClick={e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)window.history.replaceState({...window.history.state,fleetReturn:{scope,carId:car.id,entryId:o.id,page}},'');}}>
           <span className="fleet-history-date">{fmtTime(o.created_at)}</span>
-          <b>{o.kind==='service'?'Ремонт на СТО':SERVICES[o.service]?.name||'Помощь на дороге'} · {(o.kind==='service'?bookingStatuses[o.status]:STATUS[o.status]?.name)??'Статус уточняется'}</b>
+          <div className="fleet-history-title"><b>{o.kind==='service'?'Ремонт на СТО':SERVICES[o.service]?.name||'Помощь на дороге'}</b>
+            <span className="fleet-history-status">{(o.kind==='service'?bookingStatuses[o.status]:STATUS[o.status]?.name)??'Статус уточняется'}</span></div>
           {o.description&&<span>{o.description}</span>}
           {o.result_note&&<small>Комментарий мастера: {o.result_note}</small>}
-          <small>Открыть запись →</small>
+          <small className="fleet-history-open">Открыть запись <span aria-hidden="true">→</span></small>
         </a>)}
-      {(page>1||history.data?.nextPage)&&<div className="row"><button type="button" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Назад</button><span>Страница {page}</span><button type="button" disabled={!history.data?.nextPage} onClick={()=>setPage(p=>p+1)}>Далее</button></div>}
+      {(page>1||history.data?.nextPage)&&<nav className="fleet-history-pagination" aria-label="Страницы истории ремонтов">
+        <button type="button" className="btn ghost small" disabled={page===1||history.loading} onClick={()=>changePage(page-1)}>Назад</button>
+        <span ref={pageLabel} tabIndex={-1}>Страница {page}</span>
+        <button type="button" className="btn ghost small" disabled={!history.data?.nextPage} onClick={()=>changePage(history.data!.nextPage!)}>Далее</button>
+      </nav>}
     </div>}
     {tab==='parts'&&<div className="fleet-vehicle-spec">
       <b>История покупок и запчастей</b>

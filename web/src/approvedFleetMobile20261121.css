@@ -218,3 +218,27 @@
     .fleet-mobile-approved > .fleet-mobile-settings { grid-column: span 6; }
   }
 }
+
+/* One compact title, with the urgent action in sight before the fleet statistics. */
+.fleet-mobile-approved .fleet-mobile-heading { padding-block: 12px; }
+.fleet-mobile-approved .fleet-mobile-heading h1 { margin-block: 4px; }
+.fleet-mobile-approved .fleet-owner-queue-jump {
+  margin-top: 10px; min-height: 44px; width: fit-content; max-width: 100%; white-space: normal;
+}
+.fleet-mobile-approved #fleet-owner-pending { scroll-margin-top: 84px; }
+.fleet-mobile-approved .fleet-history-entry {
+  display: grid; gap: 6px; padding: 11px 12px; min-width: 0;
+  border: 1px solid #48748b; border-radius: 12px; background: #102b3d;
+  color: #eff8ff; text-decoration: none; overflow-wrap: anywhere;
+}
+.fleet-mobile-approved .fleet-history-entry:is(:hover,:focus-visible) { border-color: #ffb477; }
+.fleet-mobile-approved .fleet-history-date { font-size: 12px; color: #bcd4e0; }
+.fleet-mobile-approved .fleet-history-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 9px; }
+.fleet-mobile-approved .fleet-history-status {
+  padding: 2px 7px; border-radius: 8px; background: #254559; color: #dbf0f8; font-size: 12px;
+}
+.fleet-mobile-approved .fleet-history-open { color: #ffb477; font-weight: 700; }
+.fleet-mobile-approved .fleet-history-pagination {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 9px;
+}
+.fleet-mobile-approved .fleet-history-pagination .btn { min-height: 44px; }
