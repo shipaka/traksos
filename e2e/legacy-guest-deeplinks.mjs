@@ -1,19 +1,23 @@
 // PR #274: legacy guest URLs never resurrect old public tours or a previous
 // service selection. Actual Chromium and local test server; no mock accounts.
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 
 const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:8080';
 if (!['127.0.0.1', 'localhost'].includes(new URL(BASE).hostname))
   throw new Error('Legacy guest deep-link test must use a local CI server');
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+  ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {});
 const assert = (value, reason) => { if (!value) throw new Error(reason); };
 await mkdir('e2e/shots/legacy-guest', {recursive:true});
 
 try {
-  for (const [width, height] of [[390, 844], [1440, 900]]) {
-    const context = await browser.newContext({viewport:{width,height},locale:'ru-RU'});
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [1440, 900]]) {
+    const context = await browser.newContext({viewport:{width,height},locale:'ru-RU',
+      serviceWorkers:'block',reducedMotion:height===320?'reduce':'no-preference',
+      ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+    await context.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
     try {
       const page = await context.newPage();
       const errors = [];
@@ -38,7 +42,7 @@ try {
       // A saved "tow" choice can come from the same browser tab. Opening an
       // obsolete bookmark must not send a subsequent login to a tow booking.
       for (const path of ['help','explore','explore/guide','explore/pricing',
-        'explore/unknown-feature','explore/old-marketing-page','unknown-legacy-screen']) {
+        'explore/unknown-feature','explore/old-marketing-page','orders/history','techbase/driver','work/jobs','base/inbox']) {
         await preloadAbandonedChoice();
         await open(path);
         await page.waitForFunction(() =>
@@ -50,6 +54,32 @@ try {
           width+'px: legacy URL advertises a service at #/'+path);
         assert(await page.locator('input[type="tel"], input[autocomplete="tel"]').count()>0,
           width+'px: guest #/'+path+' has no real sign-in input');
+      }
+
+      // An unknown root must not create sign-in or resume a stale service.
+      for (const path of ['unknown-legacy-screen','company-not-a-page?from=bookmark']) {
+        await preloadAbandonedChoice();
+        await page.goto(BASE+'/#/'+path,{waitUntil:'domcontentloaded'});
+        const heading=page.getByRole('heading',{name:'Страница не найдена',exact:true});
+        await heading.waitFor();
+        await page.waitForFunction(()=>document.activeElement?.id==='guest-not-found-title');
+        await page.waitForFunction(()=>
+          sessionStorage.getItem('traksos.pendingLandingAction')===null &&
+          sessionStorage.getItem('traksos.pendingCatalogChoice')===null);
+        assert(await page.locator('input[type="tel"],input[autocomplete="tel"]').count()===0,
+          width+'px: unknown root opened sign-in');
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),
+          width+'px: unknown root overflowed viewport');
+        await page.screenshot({path:'e2e/shots/legacy-guest/not-found-'+width+'.png'});
+        const home=page.getByRole('main').getByRole('link',{name:'На главную',exact:true});
+        if(height===320){
+          const box=await home.boundingBox();
+          assert(box&&box.y>=0&&box.y+box.height<=height,'Landscape not-found action is below the first screen');
+        }
+        await home.press('Enter');
+        await page.locator(landing).waitFor({state:'visible'});
+        await page.goBack();
+        await heading.waitFor();
       }
 
       // Public about and legal-index routes must remain readable while
