@@ -41,7 +41,7 @@ try{for(const role of ['admin','moderator']){
     const rows=change==='removed'?[]:dispatch
       ?[{id,number:6301,is_sos:true,status:'searching',address:'Учебная улица',service:'electric',
          client_name:'Учебный клиент',created_at:'2026-12-10T12:00:00Z',events:[],active_total:1}]
-      :[{id,number:6401,title:'Учебное дело',createdAt:'2026-12-10T12:00:00Z',openedBy:'Учебный клиент',kindName:'Спор',decidedAt:'2026-12-10T12:00:00Z',decisionName:'Учебное решение'}];
+      :[{id,number:6401,title:'Учебное дело',createdAt:'2026-12-10T12:00:00Z',openedBy:'Александров'.repeat(4),kindName:'Спор',decidedAt:'2026-12-10T12:00:00Z',decisionName:'Учебное решение'}];
     return r.fulfill({json:dispatch?rows:{counts:{},items:rows}});
   });
   const p=await c.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>errors.push(e.message));
@@ -66,7 +66,18 @@ try{for(const role of ['admin','moderator']){
    const selected=p.getByRole('button',{name:dispatch?'Обновить данные':'Журнал решений',exact:true}).first();
    if(!dispatch)await selected.press('Enter');
    await links.waitFor();await until(()=>sockets.length>0);
-   await links.focus();
+   if(!dispatch){
+     await selected.focus();
+     for(let i=0;i<18&&!(await focused(links));i++)await p.keyboard.press('Tab');
+     assert.ok(await focused(links),'Tab reaches the case');
+     assert.ok(await links.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       const r=e.getBoundingClientRect(),badge=e.querySelector('.pill').getBoundingClientRect();
+       const targetVisible=[.15,.5,.85].every(f=>e.contains(document.elementFromPoint(r.left+r.width*.5,r.top+r.height*f)));
+       resolve(badge.right<=r.right&&badge.left>=r.left&&e.scrollWidth<=e.clientWidth+1&&targetVisible);
+     })))),'long name does not clip case type or conceal keyboard focus under the menu');
+     assert.equal(await links.locator('.pill').innerText(),'Спор');
+     await frame('long-name');
+   }else await links.focus();
    let done=await refresh();
    assert.ok(await focused(status),'while rows are absent, maintain a local focus target');
    await frame('pending');done();await links.waitFor();
