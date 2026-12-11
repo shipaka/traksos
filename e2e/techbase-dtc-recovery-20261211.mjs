@@ -22,7 +22,7 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   let held,release,variant='normal';const calls=[];
   await p.route('**/api/techbase/dtc?*',async r=>{
     const params=new URL(r.request().url()).searchParams;
-    const page=Number(params.get('page')),group=params.get('group')||'';calls.push({page,group,code:params.get('code')});
+    const page=Number(params.get('page')),group=params.get('group')||'';calls.push({page,group,code:params.get('code'),make:params.get('make'),model:params.get('model'),year:params.get('year')});
     if(page===2||group){await new Promise(resolve=>{release=resolve;held=true;});held=false;}
     if(group&&['temporary','denied'].includes(variant))return r.fulfill({status:variant==='denied'?403:503,json:{error:'fixture'}});
     if(page===2&&variant==='shrink')return r.fulfill({json:{records:[],page:2,total:1,unfilteredTotal:1,groups:[{id:'demo',make:'Scania',ecu:'Demo',system:'Двигатель',protocol:'J1939',count:1}],hasMore:false}});
@@ -34,6 +34,38 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    await p.getByRole('button',{name:'Коды',exact:true}).click();
    const region=p.getByRole('region',{name:'Коды неисправностей'});
    await region.getByLabel('Формат поиска кода').selectOption('spn');
+   const scope=region.getByRole('checkbox',{name:'Поиск по модели техники'});
+   await scope.check();
+   await region.getByLabel('Марка',{exact:true}).fill('Scania');
+   await region.getByLabel('Модель',{exact:true}).fill('R450');
+   await region.getByLabel('Год выпуска',{exact:true}).fill('2020');
+   const modelOnly=region.getByRole('button',{name:'Показать коды модели'});
+   await modelOnly.click();
+   await region.getByText('Страница 1',{exact:true}).waitFor();
+   assert.deepEqual(calls.map(x=>[x.code,x.make,x.model,x.year]),[[null,'Scania','R450','2020']]);
+   const codeButton=region.getByRole('button',{name:'Найти расшифровку'});
+   const spnInput=region.getByLabel('SPN',{exact:true}),fmiInput=region.getByLabel('FMI',{exact:true});
+   await spnInput.pressSequentially('110');
+   assert.ok(await codeButton.isDisabled());
+   await fmiInput.pressSequentially('100');
+   assert.equal(await fmiInput.inputValue(),'100');
+   assert.equal(await fmiInput.getAttribute('aria-invalid'),'true');
+   await fmiInput.press('Enter');
+   assert.equal(calls.length,1);
+   assert.equal(await region.getByText('Страница 1',{exact:true}).count(),0);
+   await region.getByText(/Запрос не отправлен/).waitFor();
+   await p.screenshot({path:out+'/invalid-pair-'+width+'.png'});
+   await spnInput.fill('5242879');
+   assert.equal(await spnInput.inputValue(),'5242879');
+   assert.equal(await spnInput.getAttribute('aria-invalid'),'true');
+   await spnInput.press('Enter');
+   assert.equal(calls.length,1);
+   await fmiInput.fill('0');
+   assert.ok(await codeButton.isDisabled());
+   await scope.uncheck();
+   calls.length=0;
+   console.log('PASS model-only scope, raw SPN/FMI and no incorrect request',width,height);
+
    await region.getByLabel('SPN',{exact:true}).fill('110');
    await region.getByLabel('FMI',{exact:true}).fill('0');
    await region.getByRole('button',{name:'Найти расшифровку'}).click();
