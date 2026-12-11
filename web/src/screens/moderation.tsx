@@ -1,5 +1,5 @@
 // Модератор: очередь споров, обжалований и отзывов, решения, журнал. Пользователь: оспорить нарушение, отзывы обо мне.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, rub, fmtTime, getSessionEpoch, getToken, ApiError } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { useAction, useMe, go, Loading, Back } from '../ui.tsx';
@@ -84,8 +84,19 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const [note,setNote]=useState(''),[selected,setSelected]=useState<string|null>(null);
   const [pending,setPending]=useState<CaseMutation|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
   const [verified,setVerified]=useState(false);
+  const retryFocus=useRef(false),retryButton=useRef<HTMLButtonElement>(null),caseTitle=useRef<HTMLHeadingElement>(null);
   const d=c.data?.id===id?c.data:null;
   const busy=sending||chatBusy||!!pending||c.loading;
+  useLayoutEffect(()=>{
+    if(!retryFocus.current||c.loading)return;
+    retryFocus.current=false;
+    // The failed-read button unmounts while reading. Restore only its own
+    // lost focus, never take it back from a control the person moved to.
+    if(document.activeElement!==document.body&&document.activeElement!==retryButton.current)return;
+    const target=d?caseTitle.current:retryButton.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[c.loading,c.error,d]);
   useEffect(()=>{
     if(!pending||sending||c.loading||!d)return;
     if(matchesCaseState(id,d,pending)){
@@ -117,13 +128,13 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
     <b>Требуется сверка действия</b><button type="button" className="btn ghost small" disabled={c.loading} onClick={()=>void c.reload()}>Проверить дело без повтора</button>
     {verified&&d&&!c.loading&&<button type="button" className="btn ghost small" onClick={()=>{if(window.confirm('Вы проверили актуальное дело и журнал? Это не подтверждает результат исходного запроса.')){setPending(null);setVerified(false);setSelected(null);setMessage('Исходное действие не подтверждено. Новое решение потребует отдельного подтверждения.');}}}>Снять блокировку после проверки</button>}
   </div>}</>;
-  if(!d)return <main><Back to={backTo} label="Очередь"/>{recovery}<Loading error={c.error}/>{c.error&&!pending&&<button type="button" className="btn ghost small" onClick={()=>void c.reload()}>Повторить загрузку случая</button>}</main>;
+  if(!d)return <main><Back to={backTo} label="Очередь"/>{recovery}<Loading error={c.error}/>{c.error&&!pending&&<button ref={retryButton} type="button" className="btn ghost small" onClick={event=>{retryFocus.current=document.activeElement===event.currentTarget;void c.reload();}}>Повторить загрузку случая</button>}</main>;
   return (
     <main>
       <Back to={backTo} label="Очередь" />
       {recovery}
       <div>
-        <h1>{d.kindName} №{d.number}</h1>
+        <h1 ref={caseTitle} tabIndex={-1}>{d.kindName} №{d.number}</h1>
         <div className="sub">{d.title} · {fmtTime(d.createdAt)}</div>
       </div>
       {d.text && <div className="card"><span className="label">Что пишут</span><span style={{ whiteSpace: 'pre-wrap' }}>{d.text}</span></div>}

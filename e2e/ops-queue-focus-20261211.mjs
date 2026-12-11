@@ -139,5 +139,60 @@ try{for(const role of ['admin','moderator']){
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS ops queue focus',role,width,height);
   }finally{await c.close();}
+  await checkCaseRetry({role,width,height,token});
  }
 }}finally{await browser.close();}
+
+async function checkCaseRetry({role,width,height,token}){
+ const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ const caseId='a613e000-5d26-4b46-b5aa-000000000033';
+ const errors=[],writes=[];
+ let calls=0,mode='failed',release=null;
+ try{
+  await c.addInitScript(({token,role})=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode',role);},{token,role});
+  await c.route('**/*',async r=>{
+   const req=r.request(),u=new URL(req.url());
+   if(u.origin!==base)return r.abort();
+   if(req.method()==='POST'&&u.pathname==='/api/auth/realtime-ticket')return r.fulfill({status:503,json:{message:'Only explicit reload in this fixture'}});
+   if(req.method()!=='GET'){writes.push(req.method()+' '+u.pathname);return r.abort();}
+   if(u.pathname!=='/api/mod/cases/'+caseId)return r.continue();
+   calls++;
+   if(mode==='held')await new Promise(resolve=>release=resolve);
+   if(mode==='failed')return r.fulfill({status:503,json:{message:'Учебный временный отказ'}});
+   return r.fulfill({json:{id:caseId,number:6410,kindName:'Спор',kind:'dispute',title:'Учебное дело',
+    createdAt:'2026-12-11T12:00:00Z',status:'open',priority:2,log:[],decisions:{reject:'Отклонить'}}});
+  });
+  const p=await c.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>errors.push(e.message));
+  const retry=p.getByRole('button',{name:'Повторить загрузку случая',exact:true});
+  const heading=p.getByRole('heading',{name:'Спор №6410',exact:true});
+  const back=p.getByRole('link',{name:/^← Очередь$/});
+  const focus=locator=>locator.evaluate(e=>document.activeElement===e);
+  const fullyVisible=locator=>locator.evaluate(e=>{
+   const r=e.getBoundingClientRect();
+   return r.top>=0&&r.bottom<=innerHeight&&[.25,.5,.75].every(f=>{
+    const target=document.elementFromPoint(r.left+r.width*.5,r.top+r.height*f);
+    return target===e||e.contains(target);
+   });
+  });
+  const frame=async label=>{if(output)await p.screenshot({path:output+'/'+role+'-'+width+'-case-'+label+'.png'});};
+  const page=base+'/#/admin/case/'+caseId;
+  await p.goto(page);await retry.waitFor();await retry.focus();await retry.press('Enter');await retry.waitFor();
+  assert.equal(calls,2);assert.ok(await focus(retry),'retry button retains focus on repeated failure');
+  assert.ok(await fullyVisible(retry));await frame('error');
+  mode='ok';await p.keyboard.press('Enter');await heading.waitFor();
+  assert.equal(calls,3);assert.ok(await focus(heading),'successful retry focuses the reopened case heading');
+  assert.ok(await fullyVisible(heading));await frame('success');
+  await p.keyboard.press('Tab');assert.ok(await focus(p.getByRole('button',{name:'Срочно',exact:true})));
+
+  mode='failed';await p.reload();await retry.waitFor();await retry.focus();
+  mode='held';await p.keyboard.press('Enter');
+  for(let i=0;i<100&&!release;i++)await new Promise(r=>setTimeout(r,30));
+  assert.equal(typeof release,'function');
+  await retry.waitFor({state:'hidden'});await back.focus();assert.ok(await focus(back));
+  mode='ok';release();await heading.waitFor();
+  assert.equal(calls,5);assert.ok(await focus(back),'never steal deliberate focus while the case is loading');
+  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+  console.log('PASS case retry: repeated failure, heading, next Tab, no focus steal',role,width,height);
+ }finally{release?.();await c.close();}
+}
