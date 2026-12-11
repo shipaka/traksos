@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import {chromium,devices} from 'playwright';
+import {issueSandboxTicket} from '../server/src/services/sandboxTickets.ts';
+const base=process.env.PUBLIC_URL; assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/); assert.equal(process.env.SANDBOX_INSTANCE,'true');
+const db=new URL(process.env.DATABASE_URL);assert.equal(db.hostname,'127.0.0.1');assert.equal(db.pathname,'/traksos_workdesk_sandbox');
+const health=await fetch(base+'/api/health').then(r=>r.json()); assert.equal(health.sandbox,true);
+async function get(path,token){const r=await fetch(base+path,{headers:{authorization:'Bearer '+token}});assert.ok(r.ok,path+' '+r.status);return r.json()}
+async function auth(role){const r=await fetch(base+'/api/sandbox/exchange',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ticket:issueSandboxTicket(role,process.env.SANDBOX_SHARED_SECRET)})});assert.ok(r.ok);const {token}=await r.json();for(const a of ['client','privacy']){const doc=await get('/api/offers/current/'+a,token);if(doc?.id)assert.ok((await fetch(base+'/api/offers/'+doc.id+'/accept',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:'{}'})).ok)}return token}
+const owner=await auth('owner'), driver=await auth('driver');
+const bf=await get('/api/fleet',owner), car=bf.cars[0];assert.ok(car?.id);
+const browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM});
+const sizes=[[320,568],[390,844],[568,320],[1440,900]];
+async function pageFor(token,width,height){const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block',locale:'ru-RU',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});p.setDefaultTimeout(7500); await p.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);return p}
+const focus=p=>p.evaluate(()=>[document.activeElement?.tagName,document.activeElement?.textContent?.trim().slice(0,100),document.activeElement?.getAttribute('href')]);
+const shot=(p,n,w)=>process.env.QA_LOG ? p.screenshot({path:process.env.QA_LOG+'/'+n+'-'+w+'.png',animations:'disabled'}) : Promise.resolve();
+try{
+for(const [w,h] of sizes){
+ const p=await pageFor(owner,w,h);
+ let fails=1, requests=[];
+ await p.route('**/api/**',async r=>{
+  const u=new URL(r.request().url());if(r.request().method()!=='GET')return r.abort();
+  if(u.pathname==='/api/fleet')return r.fulfill({json:{...bf,cars:[car],pending:[]}});
+  if(u.pathname==='/api/vehicles/'+car.id+'/history'){
+    const n=Number(u.searchParams.get('page'));requests.push(n);
+    if(n===2&&fails-- >0)return r.fulfill({status:503,json:{error:'Временная ошибка чтения'}});
+    return r.fulfill({json:{page:n,nextPage:n===1?2:null,items:[{id:'a8210000-0000-4000-8000-00000000000'+n,kind:'order',service:'consult',status:'completed',created_at:'2026-12-06T09:00:00Z',description:'Учебный ремонт, страница '+n}]}});
+  }
+  return r.continue();
+ });
+ await p.goto(base+'/#/fleet');
+ await p.getByRole('button',{name:'Характеристики, ремонты, запчасти'}).click();
+ const history=p.getByRole('button',{name:'История ремонтов',exact:true});await history.press('Enter');
+ await p.getByText('Учебный ремонт, страница 1',{exact:true}).waitFor();
+ await p.getByRole('button',{name:'Далее',exact:true}).press('Enter');
+ const retry=p.getByRole('button',{name:'Повторить загрузку истории ремонтов'});
+ await retry.waitFor();
+ await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Повторить загрузку истории ремонтов');
+ const reason=p.getByText('Не удалось загрузить историю ремонтов.',{exact:true});
+ const layout=await reason.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return {top:r.top,bottom:r.bottom};
+ });
+ assert.ok(layout.top>=(w<900?70:0)&&layout.bottom<h,JSON.stringify(layout));
+ await shot(p,'fleet-failed',w);
+ await retry.press('Enter');await p.getByText('Учебный ремонт, страница 2',{exact:true}).waitFor();
+ await p.waitForTimeout(150); const after=await focus(p);await shot(p,'fleet-restored',w);
+ assert.deepEqual(requests,[1,2,2]);assert.equal(after[1],'Страница 2');
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ console.log('PASS fleet history failure and recovery',w,h);
+ await p.close();
+ const q=await pageFor(driver,w,h);
+ let run=0, finishRead;
+ await q.route('**/api/**',async r=>{
+   const u=new URL(r.request().url()); if(r.request().method()!=='GET')return r.abort();
+   if(u.pathname==='/api/my-performers'){
+     const n=++run;
+     if(n===4)await new Promise(resolve=>{finishRead=resolve});
+     return n===1||n===3?r.fulfill({status:503,json:{error:'Временная ошибка чтения'}}):r.fulfill({json:[]});
+   }
+   return r.continue();
+ });
+ await q.goto(base+'/#/orders/masters');
+ const b=q.getByRole('button',{name:'Повторить загрузку мастеров'});
+ await b.waitFor();await shot(q,'masters-failed',w);await b.press('Enter');
+ await q.getByText(/Здесь появятся мастера и эвакуаторщики/).waitFor();
+ await q.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Знакомые исполнители');
+ await shot(q,'masters-restored',w);
+ assert.equal(await q.getByRole('tab',{name:'Мои мастера'}).getAttribute('aria-selected'),'true');
+ assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // During a different manual retry, the user tabs elsewhere; success must not steal it.
+ await q.reload();
+ await b.waitFor();
+ await b.press('Enter');
+ await q.waitForFunction(()=>document.activeElement?.tagName==='BODY');
+ const tab=q.getByRole('tab',{name:'Мои мастера'});
+ await tab.focus();
+ for(let i=0;i<30&&!finishRead;i++)await new Promise(resolve=>setTimeout(resolve,30));
+ assert.equal(typeof finishRead,'function');
+ finishRead();
+ await q.getByText(/Здесь появятся мастера и эвакуаторщики/).waitFor();
+ assert.equal((await focus(q))[1],'Мои мастера');
+ console.log('PASS known performer retry and no focus theft',w,h);
+ await q.close()
+}
+}finally{await browser.close()}
