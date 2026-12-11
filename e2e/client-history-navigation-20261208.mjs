@@ -115,7 +115,14 @@ try{
           const a=document.querySelector('a[href="#/order/'+id+'"]');
           return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
         },{id:targetId,top});
-        await target.click();
+        // Hit-test the point that is on screen now. A locator click can
+        // auto-scroll before input on an otherwise visible archive card.
+        const hit=await target.evaluate(a=>{
+          const rect=a.getBoundingClientRect(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+          return {x,y,inside:a.contains(document.elementFromPoint(x,y))};
+        });
+        assert.ok(hit.inside,'archive card must be the visible interaction target');
+        await page.mouse.click(hit.x,hit.y);
         await page.waitForURL(url=>url.hash==='#/order/'+targetId);
         await page.goBack();
         await active(routes[0]);
