@@ -1790,3 +1790,14 @@ body:has(.app:not(.guest-app)){background:#071526;color:#f2f8ff;}
   .app:not(.guest-app) .support-list-page .list-item > .stack{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
   .app:not(.guest-app) .support-list-page .list-item > .pill{flex:0 0 auto;}
 }
+
+/* Keep the selected support queue readable over both legacy role palettes. */
+.app:not(.guest-app) .support-ticket-queue button.seg.support-list-filter[aria-pressed="true"] {
+  background: #9b311b !important;
+  color: #fff !important;
+  border-color: #ff9264 !important;
+}
+.app .support-ticket-queue button.support-list-filter:focus-visible {
+  outline: 2px solid #ffd29d;
+  outline-offset: 3px;
+}
