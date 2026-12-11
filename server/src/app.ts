@@ -1912,8 +1912,11 @@ export function createApp(d: Deps) {
       phone: z.string().max(40).optional(), userId: z.string().uuid().optional(),
       category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),
     }).strict(), c.body)));
-  r.get('/api/admin/developer-reports', ['admin'], async () =>
-    (await adminAccess.listReports()).map(report => ({ ...report, delivery_configured: developerReportDelivery.enabled })));
+  r.get('/api/admin/developer-reports', ['admin'], async (c: AuthedCtx) => {
+    const offset=parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0);
+    const id=c.query.has('id')?parse(z.string().uuid(),c.query.get('id')):null;
+    return (await adminAccess.listReports(id?0:offset,id)).map(report=>({...report,delivery_configured:developerReportDelivery.enabled}));
+  });
   r.post('/api/admin/developer-reports/:id/resolve', ['admin'], (c: AuthedCtx) =>
     adminAccess.resolveReport(c.user, c.params.id));
   // Admin-only CRM. All operational facts are read from source-of-truth tables.
@@ -1955,6 +1958,7 @@ export function createApp(d: Deps) {
   r.post('/api/admin/users/:id/roles', ['admin'], (c: AuthedCtx) =>
     admin.setRoles(c.user, c.params.id, parse(z.object({ roles: z.array(z.enum(ROLES as [string, ...string[]])).min(1) }), c.body).roles));
   r.get('/api/admin/users/:id', ['admin'], (c: AuthedCtx) => admin.userCard(c.params.id));
+  r.get('/api/admin/users/:id/orders', ['admin'], (c: AuthedCtx) => admin.userOrders(c.params.id,parse(z.enum(['client','performer']),c.query.get('role')),parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0)));
   r.get('/api/admin/search', ['admin'], (c: AuthedCtx) => admin.search(c.query.get('q') ?? ''));
   // Case centre: always admin-only. Order IDs from linked stages resolve to one root.
   r.get('/api/admin/cases', ['admin'], (c: AuthedCtx) => {
@@ -2059,7 +2063,7 @@ export function createApp(d: Deps) {
     stage: z.enum(['searching', 'accepted', 'en_route_first_half', 'en_route_second_half', 'arrived', 'performer_fault']).optional(),
   }), c.body)));
   r.post('/api/admin/users/:id/block', staff, async (c: AuthedCtx) => {
-    const b = parse(z.object({ blocked: z.boolean(), reason: z.string().max(300).optional() }), c.body);
+    const b = parse(z.object({ blocked: z.boolean(), reason: z.string().trim().max(300).optional() }).refine(b => !b.blocked || (b.reason?.length ?? 0) >= 3, {path:['reason'],message:'Укажите причину блокировки'}), c.body);
     // A moderator may help with abuse cases, but cannot disable a privileged account.
     if (!c.user.roles.includes('admin')) {
       const target = await d.db.one<{ roles: string[] }>('select roles from users where id=$1', [c.params.id]);
