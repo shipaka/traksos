@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="440" viewBox="0 0 320 440" role="img" aria-labelledby="t d" xml:lang="ru">
+ <title id="t">Раздельная навигация WABCO ABS E-Version и mBSP</title>
+ <desc id="d">В срезе 100 пар: 18 совпадений обоих чисел, 10 только SPN, 72 без SPN. Не подставлять код из соседнего семейства.</desc>
+ <rect width="320" height="440" rx="18" fill="#081725"/>
+ <g font-family="DejaVu Sans,sans-serif">
+  <text x="16" y="30" fill="#fff" font-weight="700" font-size="17">WABCO · два справочника</text>
+  <text x="16" y="51" fill="#aad0e4" font-size="11.5">Сначала ЭБУ, потом SPN и FMI</text>
+  <rect x="16" y="65" width="288" height="57" rx="10" fill="#143248" stroke="#3b8f9e"/>
+  <text x="28" y="88" fill="#f3fbff" font-weight="700" font-size="13">E-Version → PDF 108–121</text>
+  <text x="28" y="107" fill="#d2e8f4" font-size="12">mBSP → PDF 32–101</text>
+  <path d="M160 124v10m-5-4 5 5 5-5" fill="none" stroke="#60d3db" stroke-width="2"/>
+  <rect x="16" y="140" width="288" height="62" rx="10" fill="#123548" stroke="#3b8f9e"/>
+  <text x="28" y="164" fill="#f3fbff" font-weight="700" font-size="13">18 · совпали SPN и FMI</text>
+  <text x="28" y="185" fill="#d2e8f4" font-size="12">Оставить семейства раздельно</text>
+  <rect x="16" y="212" width="288" height="62" rx="10" fill="#392719" stroke="#dba05c"/>
+  <text x="28" y="236" fill="#fff1d2" font-weight="700" font-size="13">10 · совпал только SPN</text>
+  <text x="28" y="257" fill="#f3dcc3" font-size="12">Не заменять FMI соседним</text>
+  <rect x="16" y="284" width="288" height="62" rx="10" fill="#17303e" stroke="#52758b"/>
+  <text x="28" y="308" fill="#f3fbff" font-weight="700" font-size="13">72 · SPN не найден в срезе</text>
+  <text x="28" y="329" fill="#d2e8f4" font-size="12">За пределами среза не проверено</text>
+  <path d="M160 350v10m-5-4 5 5 5-5" fill="none" stroke="#60d3db" stroke-width="2"/>
+  <rect x="16" y="368" width="288" height="53" rx="10" fill="#112639" stroke="#52758b"/>
+  <text x="28" y="390" fill="#f3fbff" font-weight="700" font-size="12">Нет алиасов и автоподстановок</text>
+  <text x="28" y="407" fill="#aad0e4" font-size="10.5">SID отсутствует ≠ SID 0</text>
+ </g>
+</svg>
