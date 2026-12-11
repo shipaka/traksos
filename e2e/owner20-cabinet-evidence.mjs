@@ -442,8 +442,9 @@ try{
          const secondAction={...oldAction,id:'00000000-0000-4000-8000-000000000911',number:'LOCAL-INS-ACTION-2'};
          const working={...oldAction,id:'00000000-0000-4000-8000-000000000912',number:'LOCAL-INS-WORK',insurance_stage:'offers_sent'};
          const history=Array.from({length:102},(_,i)=>({...oldAction,id:'local-ins-closed-'+i,
-           number:'LOCAL-INS-CLOSED-'+i,status:'completed',insurance_stage:'completed',created_at:'2026-01-01T10:00:00Z'}));
+           number:'LOCAL-INS-CLOSED-'+i,status:'completed',insurance_stage:'completed',policy_expires_on:'2027-12-10',created_at:'2026-01-01T10:00:00Z'}));
          const reads=[];
+         let failHistoryPageTwo=false;
          const legacyMatch=url=>url.pathname==='/api/insurer/requests';
          const pageMatch=url=>url.pathname==='/api/insurer/requests/page';
          const detailMatch=url=>url.pathname.startsWith('/api/insurance/requests/');
@@ -452,6 +453,7 @@ try{
            const params=new URL(route.request().url()).searchParams;
            const view=params.get('view'),group=params.get('group'),p=Number(params.get('page'));
            reads.push({view,group,page:p});
+           if(view==='history'&&p===2&&failHistoryPageTwo)return route.fulfill({status:503,json:{error:'fixture',message:'Учебный отказ страницы'}});
            const rows=view==='history'?history:view==='all'?[oldAction,secondAction,working,...history]:
              group==='action'?[oldAction,secondAction]:group==='working'?[working]:[oldAction,secondAction,working];
            return route.fulfill({json:{items:rows.slice((p-1)*30,p*30),active:3,history:102,action:2,working:1,
@@ -462,6 +464,11 @@ try{
          const desk=page.locator('.approved-pc-insurance');
          await desk.locator('a[href="#/insurance/request/'+oldAction.id+'"]').first().waitFor({state:'visible'});
          await desk.getByText('Страница 1 из 1 · Всего: 2',{exact:true}).waitFor();
+         const caseRows=desk.locator('button[aria-controls="partner-pc-selected-case"]');
+         await caseRows.nth(1).click();
+         if(await caseRows.nth(1).getAttribute('aria-pressed')!=='true'||await caseRows.nth(0).getAttribute('aria-pressed')!=='false')
+           throw Error('Insurance selection must expose the exact selected row');
+         await desk.locator('#partner-pc-selected-case a[href="#/insurance/request/'+secondAction.id+'"]').first().waitFor({state:'visible'});
          await desk.getByRole('tab',{name:/В работе/}).click();
          await desk.locator('a[href="#/insurance/request/'+working.id+'"]').first().waitFor({state:'visible'});
          await desk.getByText('Страница 1 из 1 · Всего: 1',{exact:true}).waitFor();
@@ -469,14 +476,31 @@ try{
          await desk.getByText('Страница 1 из 4 · Всего: 105',{exact:true}).waitFor();
          await desk.getByRole('tab',{name:/История/}).click();
          await desk.getByText('Страница 1 из 4 · Всего: 102',{exact:true}).waitFor();
-         await desk.getByRole('button',{name:'Далее',exact:true}).click();
+         await desk.locator('#partner-pc-selected-case').getByText(/Срок полиса: 10\.12\.2027/).waitFor();
+         await desk.locator('#partner-pc-selected-case').getByText(/Госномер: ТЕСТ/).waitFor();
+         failHistoryPageTwo=true;
+         const next=desk.getByRole('button',{name:'Далее',exact:true});
+         const prev=desk.getByRole('button',{name:'Назад',exact:true});
+         await next.press('Enter');
+         await desk.getByText(/Ошибка загрузки данных: Учебный отказ страницы/).first().waitFor();
+         if(!await prev.isEnabled()||!await next.isDisabled()||await caseRows.count()!==0)
+           throw Error('Failed insurance page must preserve back but not stale cases');
+         await prev.press('Enter');
+         await desk.getByText('Страница 1 из 4 · Всего: 102',{exact:true}).waitFor();
+         await next.press('Enter');
+         await desk.getByText(/Ошибка загрузки данных: Учебный отказ страницы/).first().waitFor();
+         failHistoryPageTwo=false;
+         await desk.getByRole('button',{name:'Обновить',exact:true}).first().press('Enter');
          await desk.getByText('Страница 2 из 4 · Всего: 102',{exact:true}).waitFor();
+         await page.waitForFunction(()=>document.activeElement?.textContent==='Результаты · страница 2');
          await desk.getByRole('tab',{name:/Требуют действий/}).click();
          await desk.getByText('Страница 1 из 1 · Всего: 2',{exact:true}).waitFor();
          if(!reads.some(r=>r.group==='action'&&r.page===1)||!reads.some(r=>r.group==='working'&&r.page===1)||
             !reads.some(r=>r.view==='all'&&r.page===1)||!reads.some(r=>r.view==='history'&&r.page===2))
            throw Error('Desktop insurance queue did not use authoritative filters and pages');
-         await desk.getByText(/Календарь показывает только дела текущей страницы/).waitFor();
+         await desk.getByText('Расписание страховых дел пока не подключено. Дата подачи заявки и срок полиса не являются датой визита.',{exact:true}).waitFor();
+         if(await desk.getByText(/Календарь показывает только дела текущей страницы/).count())
+           throw Error('Insurance queue must not claim dates of requests or policies are visits');
          await page.unroute(legacyMatch);await page.unroute(pageMatch);await page.unroute(detailMatch);
        }
        // A fictitious assigned case is served ONLY to this local Chromium page.
