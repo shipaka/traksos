@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useMe } from '../ui.tsx';
 import { get, post, fmtTime, rub } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
@@ -115,6 +115,8 @@ export function AdminCaseCenter() {
   const [listFailure,setListFailure]=useState<{key:string;message:string}|null>(null);
   const [selected,setSelected]=useState<string|null>(null);
   const [detailState,setDetailState]=useState<{key:string;value:any}|null>(null);
+  const [detailRetry,setDetailRetry]=useState(0);
+  const [detailRetrying,setDetailRetrying]=useState(false);
   const [detailFailure,setDetailFailure]=useState<{key:string;message:string}|null>(null);
   const [actionError,setActionError]=useState('');
   const [tab,setTab]=useState<DetailTab>('overview');
@@ -124,13 +126,16 @@ export function AdminCaseCenter() {
   const [exporting,setExporting]=useState(false);
   const dialog=useRef<HTMLElement|null>(null);
   const opener=useRef<HTMLElement|null>(null);
+  const registryTitle=useRef<HTMLHeadingElement|null>(null);
+  const detailTitle=useRef<HTMLHeadingElement|null>(null);
+  const retryFocus=useRef<{source:HTMLButtonElement;caseId:string;owner:string}|null>(null);
   const savingRef=useRef(false);
   const exportingRef=useRef(false);
   const active=useRef<{id:string|null;owner:string|null}>({id:null,owner:null});
   active.current={id:selected,owner:me?.id??null};
   const listBefore=listCursors[listCursors.length-1];
   const listKey=JSON.stringify([me?.id??null,q,scope,refresh,listBefore]);
-  const detailKey=JSON.stringify([me?.id??null,selected,refresh]);
+  const detailKey=JSON.stringify([me?.id??null,selected,refresh,detailRetry]);
   // Only show data returned for this exact filter, owner and selected case.
   // Late calls can finish but cannot populate a new identity's workspace.
   const listPage=listState?.key===listKey&&listFailure?.key!==listKey?listState:null;
@@ -144,6 +149,7 @@ export function AdminCaseCenter() {
     setListCursors([null]);setListState(null);setListFailure(null);
     setDetailState(null);setDetailFailure(null);
     setSelected(null);setFocused(null);setComment('');setActionError('');
+    retryFocus.current=null;opener.current=null;setDetailRetrying(false);
   },[me?.id]);
   useEffect(()=>{
     if(!me?.id)return;
@@ -175,14 +181,38 @@ export function AdminCaseCenter() {
         setDetailState({key:detailKey,value});setDetailFailure(null);
       }).catch((reason:any)=>{
         if(live)setDetailFailure({key:detailKey,message:String(reason?.message||reason)});
-      });
+      }).finally(()=>{if(live)setDetailRetrying(false);});
     return ()=>{live=false;};
   },[selected,me?.id,detailKey]);
+  function retryDetails(e:MouseEvent<HTMLButtonElement>){
+    if(!selected||!me?.id||detailRetrying)return;
+    retryFocus.current=e.detail===0?{source:e.currentTarget,caseId:selected,owner:me.id}:null;
+    setDetailRetrying(true);
+    setDetailRetry(n=>n+1);
+  }
+  useEffect(()=>{
+    const cancel=(e:FocusEvent)=>{
+      const request=retryFocus.current;
+      if(request&&e.target!==request.source&&e.target!==document.body)retryFocus.current=null;
+    };
+    document.addEventListener('focusin',cancel);
+    return ()=>document.removeEventListener('focusin',cancel);
+  },[]);
+  useLayoutEffect(()=>{
+    const request=retryFocus.current;
+    if(!request||detailRetrying)return;
+    retryFocus.current=null;
+    if(!detail||request.caseId!==selected||request.owner!==me?.id)return;
+    const current=document.activeElement;
+    if(current!==request.source&&(current!==document.body||request.source.isConnected))return;
+    detailTitle.current?.focus({preventScroll:true});
+  },[detailRetrying,detail,selected,me?.id]);
   useEffect(()=>{
     if(selected)return;
     const focusBack=opener.current;
     opener.current=null;
     if(focusBack?.isConnected)focusBack.focus();
+    else if(focusBack)registryTitle.current?.focus();
   },[selected]);
   useEffect(()=>{
     if(!selected)return;
@@ -212,10 +242,12 @@ export function AdminCaseCenter() {
   },[selected,focused]);
   const close=()=>{
     active.current={id:null,owner:me?.id??null};
+    retryFocus.current=null;setDetailRetrying(false);
     setFocused(null);setSelected(null);setActionError('');
   };
-  const open=(id:string)=>{
-    opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  const open=(id:string,source:HTMLButtonElement)=>{
+    opener.current=source;
+    retryFocus.current=null;setDetailRetrying(false);
     active.current={id,owner:me?.id??null};
     setTab('overview');setFocused(null);setComment('');setActionError('');
     setSelected(id);
@@ -275,7 +307,7 @@ export function AdminCaseCenter() {
   return <div className="case-register">
     <div className="case-reg-intro">
       <div><span className="case-reg-kicker">ОПЕРАЦИОННЫЙ РЕЕСТР</span>
-        <h3>Заявки и мультизаявки</h3>
+        <h3 ref={registryTitle} tabIndex={-1}>Заявки и мультизаявки</h3>
         <p>Поиск по номеру заказа, записи СТО, номеру М-заявки или госномеру. Данные из настоящих заявок, без демонстрационных сумм.</p></div>
       <span className="case-reg-status">Доступ администратора · действия журналируются</span>
     </div>
@@ -299,7 +331,7 @@ export function AdminCaseCenter() {
     {!list?(listError?null:<p className="note" role="status">Загрузка реестра…</p>)
       :!list.length?<p className="case-reg-empty">{listBefore?'На этой странице обращений нет.':'По выбранным условиям обращений не найдено.'}</p>
       :<div className="case-reg-list">{list.map(x=>
-        <button type="button" className="case-reg-entry" key={x.id} onClick={()=>open(x.id)}
+        <button type="button" className="case-reg-entry" key={x.id} onClick={e=>open(x.id,e.currentTarget)}
           aria-label={'Открыть '+(x.case_number||'заявку №'+x.number)}>
           <div className="case-reg-entry-main">
             <b>{x.case_number||'Заявка № '+x.number}</b>
@@ -333,7 +365,7 @@ export function AdminCaseCenter() {
         <header className="case-detail-header">
           <div>
             <span className="case-reg-kicker">ЦЕНТР УПРАВЛЕНИЯ ОБРАЩЕНИЕМ</span>
-            <h3>{detail?.case_number||('Заявка № '+(stages[0]?.number??'…'))}</h3>
+            <h3 ref={detailTitle} tabIndex={-1}>{detail?.case_number||('Заявка № '+(stages[0]?.number??'…'))}</h3>
             <p>{detail?.multi?'Сборная мультизаявка · отдельные этапы и расчёты':'Одна заявка · история и контроль'}</p>
           </div>
           <button type="button" className="case-detail-close" onClick={close} aria-label="Закрыть окно">×</button>
@@ -343,11 +375,12 @@ export function AdminCaseCenter() {
             aria-current={tab===x.id?'page':undefined} onClick={()=>{setFocused(null);setTab(x.id);}}>{x.name}</button>)}
         </nav>
         <div className="case-detail-body">
-          {error&&<div className="case-reg-error" role="alert">{error}
-            {detailFailure?.key===detailKey&&<button type="button" className="btn ghost small"
-              onClick={()=>setRefresh(x=>x+1)}>Повторить загрузку обращения</button>}
+          {(error||detailRetrying)&&<div className={detailRetrying?'card stack':'case-reg-error'} role={detailRetrying?'status':'alert'}>
+            {detailRetrying?'Обновляем подробности обращения…':error}
+            {(detailFailure?.key===detailKey||detailRetrying)&&<button type="button" className="btn ghost small"
+              aria-disabled={detailRetrying} onClick={retryDetails}>{detailRetrying?'Подробности загружаются…':'Повторить загрузку обращения'}</button>}
           </div>}
-          {!detail&&!error&&<p className="note" role="status">Загружаю историю обращения…</p>}
+          {!detail&&!error&&!detailRetrying&&<p className="note" role="status">Загружаю историю обращения…</p>}
 
           {detail&&focused&&<div className="case-inspect-pane">
             <div className="case-inspect-top">
