@@ -4,3 +4,18 @@ html.traksos-browser .guest-app .site-footer .site-footer-contacts a,
   text-decoration:underline!important;
   text-underline-offset:.18em;
 }
+
+/* The translucent sign-in panel can lighten behind links on short screens. */
+.guest-app .guest-auth-support a {
+  color:#9de9f4;
+  text-decoration:underline;
+  text-underline-offset:.18em;
+}
+.guest-app .guest-auth-support a:is(:hover,:focus-visible) {
+  color:#e3fbff;
+}
+.guest-app .guest-auth-support a:focus-visible {
+  outline:2px solid #9de9f4;
+  outline-offset:2px;
+  border-radius:2px;
+}
