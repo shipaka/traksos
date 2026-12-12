@@ -71,8 +71,11 @@ function useBaseLoad<T = any>(
   const [state, setState] = useState<{
     key: string; data: T | null; error: string | null; loading: boolean; checkedAt?: string|null
   }>({ key: '', data: null, error: null, loading: true });
-  const reload = useCallback(async (cause?: unknown) => {
-    const keepPrevious=retainQueue&&cause!=='booking';
+  const reload = useCallback(async () => {
+    // Keep the last confirmed queue for this account visible during a routine
+    // booking event too. Replacing it would unmount drafts for unrelated rows.
+    // The freshness gate below still disables all queue replies until readback.
+    const keepPrevious=retainQueue;
     const request = ++nextRequest.current;
     const requestKey = activeKey.current;
     readyRef.current=false;
@@ -102,7 +105,7 @@ function useBaseLoad<T = any>(
   useEffect(() => {
     if (!eventRef.current) return;
     return onEvent(event => {
-      if (eventRef.current?.(event)) void reload(event.type);
+      if (eventRef.current?.(event)) void reload();
     });
   }, [key, reload]);
   const current = state.key === key ? state : null;
