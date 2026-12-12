@@ -5,6 +5,7 @@ import { SERVICES, STATUS } from '../dict.ts';
 import '../adminCaseCenter.css';
 
 type FocusCard = { kind:'order'|'vehicle'|'booking'|'person'; id:string }; 
+type DrillReturn = { card:FocusCard|null; key:string; caseId:string; owner:string; scrollTop:number };
 type Scope = 'all'|'active'|'closed'|'moderated';
 type DetailTab = 'overview'|'timeline'|'chat'|'finance'|'moderation'|'notes';
 const scopes: {id:Scope;name:string}[] = [
@@ -128,7 +129,8 @@ export function AdminCaseCenter() {
   const detailBody=useRef<HTMLDivElement>(null);
   const drillTitle=useRef<HTMLHeadingElement>(null);
   const opener=useRef<HTMLElement|null>(null);
-  const drillOrigin=useRef<{key:string;caseId:string;owner:string;scrollTop:number}|null>(null);
+  const drillStack=useRef<DrillReturn[]>([]);
+  const drillOrigin=useRef<DrillReturn|null>(null);
   const registryTitle=useRef<HTMLHeadingElement|null>(null);
   const detailTitle=useRef<HTMLHeadingElement|null>(null);
   const retryFocus=useRef<{source:HTMLButtonElement;caseId:string;owner:string}|null>(null);
@@ -152,7 +154,7 @@ export function AdminCaseCenter() {
     setListCursors([null]);setListState(null);setListFailure(null);
     setDetailState(null);setDetailFailure(null);
     setSelected(null);setFocused(null);setComment('');setActionError('');
-    retryFocus.current=null;opener.current=null;drillOrigin.current=null;setDetailRetrying(false);
+    retryFocus.current=null;opener.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
   },[me?.id]);
   useEffect(()=>{
     if(!me?.id)return;
@@ -222,20 +224,25 @@ export function AdminCaseCenter() {
   // inside the same authorized case when the parent view is rendered again.
   useLayoutEffect(()=>{
     if(!selected)return;
-    if(focused){
-      if(detailBody.current)detailBody.current.scrollTop=0;
-      (drillTitle.current??dialog.current)?.focus({preventScroll:true});
-      return;
-    }
     const origin=drillOrigin.current;
     drillOrigin.current=null;
-    if(!origin||origin.caseId!==selected||origin.owner!==me?.id)return;
+    if(!origin||origin.caseId!==selected||origin.owner!==me?.id){
+      if(focused){
+        if(detailBody.current)detailBody.current.scrollTop=0;
+        (drillTitle.current??dialog.current)?.focus({preventScroll:true});
+      }
+      return;
+    }
     if(detailBody.current)detailBody.current.scrollTop=origin.scrollTop;
     const target=Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('[data-case-drill]')??[])
       .find(el=>el.dataset.caseDrill===origin.key&&!el.disabled);
     if(target)target.focus();
-    else (dialog.current?.querySelector<HTMLButtonElement>('button[aria-current="page"]')??detailTitle.current)?.focus();
+    else (focused?drillTitle.current:dialog.current?.querySelector<HTMLButtonElement>('button[aria-current="page"]')??detailTitle.current)?.focus();
   },[selected,focused,me?.id]);
+  const backDrill=()=>{
+    drillOrigin.current=drillStack.current.pop()??null;
+    setFocused(drillOrigin.current?.card??null);
+  };
   useEffect(()=>{
     if(!selected)return;
     const previousOverflow=document.body.style.overflow;
@@ -243,7 +250,7 @@ export function AdminCaseCenter() {
     const keydown=(e:KeyboardEvent)=>{
       if(e.key==='Escape'){
         e.preventDefault();
-        if(focused)setFocused(null); else close();
+        if(focused)backDrill(); else close();
         return;
       }
       if(e.key!=='Tab'||!dialog.current)return;
@@ -263,22 +270,21 @@ export function AdminCaseCenter() {
   },[selected,focused]);
   const close=()=>{
     active.current={id:null,owner:me?.id??null};
-    retryFocus.current=null;drillOrigin.current=null;setDetailRetrying(false);
+    retryFocus.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
     setFocused(null);setSelected(null);setActionError('');
   };
   const open=(id:string,source:HTMLButtonElement)=>{
     opener.current=source;
-    retryFocus.current=null;drillOrigin.current=null;setDetailRetrying(false);
+    retryFocus.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
     active.current={id,owner:me?.id??null};
     setTab('overview');setFocused(null);setComment('');setActionError('');
     setSelected(id);
   };
   const drill=(kind:FocusCard['kind'],id?:string|null,source?:HTMLButtonElement)=>{
     if(!id)return;
-    if(!focused){
-      const key=source?.dataset.caseDrill;
-      drillOrigin.current=key&&selected&&me?.id?{key,caseId:selected,owner:me.id,scrollTop:detailBody.current?.scrollTop??0}:null;
-    }
+    const key=source?.dataset.caseDrill;
+    if(!key||!selected||!me?.id)return;
+    drillStack.current.push({card:focused,key,caseId:selected,owner:me.id,scrollTop:detailBody.current?.scrollTop??0});
     setFocused({kind,id});
   };
   const save=async()=>{
@@ -402,7 +408,7 @@ export function AdminCaseCenter() {
         </header>
         <nav className="case-detail-tabs" aria-label="Разделы обращения">
           {tabs.map(x=><button key={x.id} type="button" className={tab===x.id?'active':''}
-            aria-current={tab===x.id?'page':undefined} onClick={()=>{drillOrigin.current=null;setFocused(null);setTab(x.id);}}>{x.name}</button>)}
+            aria-current={tab===x.id?'page':undefined} onClick={()=>{drillOrigin.current=null;drillStack.current=[];setFocused(null);setTab(x.id);}}>{x.name}</button>)}
         </nav>
         <div className="case-detail-body" ref={detailBody}>
           {(error||detailRetrying)&&<div className={detailRetrying?'card stack':'case-reg-error'} role={detailRetrying?'status':'alert'}>
@@ -415,7 +421,7 @@ export function AdminCaseCenter() {
           {detail&&focused&&<div className="case-inspect-pane">
             <div className="case-inspect-top">
               <h4 ref={drillTitle} tabIndex={-1}>{nestedTitle}</h4>
-              <button type="button" className="case-detail-link case-inspect-back" onClick={()=>setFocused(null)}>← Вернуться к обращению</button>
+              <button type="button" className="case-detail-link case-inspect-back" onClick={backDrill}>{drillStack.current.length>1?'← На предыдущий экран':'← Вернуться к обращению'}</button>
             </div>
             {focused.kind==='vehicle'&&<>
               {!detail.vehicle||detail.vehicle.id!==focused.id
@@ -428,7 +434,7 @@ export function AdminCaseCenter() {
                 </div>}
               <h4>Владелец и водитель</h4>
               <div className="case-inspect-links">
-                {detail.vehicle?.owner_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('person',detail.vehicle.owner_id)}>Владелец · открыть профиль <span>›</span></button>}
+                {detail.vehicle?.owner_id&&<button type="button" className="case-inspect-target" data-case-drill="vehicle-owner" onClick={e=>drill('person',detail.vehicle.owner_id,e.currentTarget)}>Владелец · открыть профиль <span>›</span></button>}
                 {detail.vehicle?.driver_id&&<a className="case-inspect-target" href={'#/admin/user/'+detail.vehicle.driver_id}>Водитель · полная карточка <span>›</span></a>}
               </div>
               <h4>История обращений этого ТС</h4>
@@ -447,10 +453,10 @@ export function AdminCaseCenter() {
                 </div>
                 <p>{currentOrder.problem||currentOrder.description||'Описание отсутствует'}</p>
                 <div className="case-inspect-links">
-                  {currentOrder.vehicle_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('vehicle',currentOrder.vehicle_id)}>Автомобиль и история ТС <span>›</span></button>}
-                  {currentOrder.client_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('person',currentOrder.client_id)}>Клиент · профиль <span>›</span></button>}
-                  {currentOrder.performer_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('person',currentOrder.performer_id)}>Исполнитель · профиль <span>›</span></button>}
-                  <button type="button" className="case-inspect-target" onClick={()=>{drillOrigin.current=null;setFocused(null);setTab('chat');}}>Чат по обращению <span>›</span></button>
+                  {currentOrder.vehicle_id&&<button type="button" className="case-inspect-target" data-case-drill="order-vehicle" onClick={e=>drill('vehicle',currentOrder.vehicle_id,e.currentTarget)}>Автомобиль и история ТС <span>›</span></button>}
+                  {currentOrder.client_id&&<button type="button" className="case-inspect-target" data-case-drill="order-client" onClick={e=>drill('person',currentOrder.client_id,e.currentTarget)}>Клиент · профиль <span>›</span></button>}
+                  {currentOrder.performer_id&&<button type="button" className="case-inspect-target" data-case-drill="order-performer" onClick={e=>drill('person',currentOrder.performer_id,e.currentTarget)}>Исполнитель · профиль <span>›</span></button>}
+                  <button type="button" className="case-inspect-target" onClick={()=>{drillOrigin.current=null;drillStack.current=[];setFocused(null);setTab('chat');}}>Чат по обращению <span>›</span></button>
                   <a className="case-inspect-target" href={'#/order/'+currentOrder.id}>Полная рабочая заявка и разрешённые действия <span>›</span></a>
                 </div>
                 <p className="case-detail-warning">Для смены суммы, статуса или назначения используйте только реальные полномочные операции в рабочей заявке. Обязательные причины и аудит не обходятся этим окном.</p>
