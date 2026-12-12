@@ -18,24 +18,24 @@ const bundle=await build({
     }
     createRoot(document.getElementById('root')).render(<App/>);
   `},
-  bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
+  bundle:true,write:false,outdir:'admin-case-check',platform:'browser',format:'iife',jsx:'automatic',
   plugins:[{name:'isolated-admin-case-transport',setup(b){
     b.onResolve({filter:/./},a=>{
       if(a.path==='../ui.tsx'||a.path==='./web/src/ui.tsx')return {path:'ui',namespace:'case-stub'};
       if(a.path==='../api.ts')return {path:'api',namespace:'case-stub'};
-      if(a.path.endsWith('.css'))return {path:'css',namespace:'case-stub'};
     });
     b.onLoad({filter:/./,namespace:'case-stub'},a=>({resolveDir:process.cwd(),loader:'tsx',contents:{
       ui:`import {createContext,useContext} from 'react';export const TestContext=createContext({me:null});export const useMe=()=>useContext(TestContext);`,
       api:`export function get(path){return new Promise((resolve,reject)=>window.__caseMock.pending.push({path,resolve,reject,done:false}));}
       export function post(){throw new Error('No writes in this fixture');}
       export function fmtTime(v){return String(v);}
-      export function rub(v){return String(v/100)+' ₽';}`,
-      css:''
+      export function rub(v){return String(v/100)+' ₽';}`
     }[a.path]}));
   }}],
 });
-const browser=await chromium.launch();
+const js=bundle.outputFiles.find(file=>file.path.endsWith('.js')).text;
+const css=bundle.outputFiles.find(file=>file.path.endsWith('.css')).text;
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const listRow=(id,number)=>({id,number,client_name:'Синтетический клиент '+id,
   vehicle_brand:'DAF',vehicle_plate:'ТЕСТ',opened_at:'2026-11-25',order_count:1,
   workshop_count:0,ecu_count:0,is_multi:false,has_active:true,moderated:false});
@@ -53,11 +53,13 @@ const historyUrl=(id,kind,before=null)=>'/api/admin/cases/'+id+'/history?'+new U
 const event=(id,type,order_id='case-A')=>({id,type,order_id,created_at:'2026-11-25'});
 const message=(id,body,order_id='case-A')=>({id,body,order_id,sender_name:'Тест',created_at:'2026-11-25'});
 try{
- for(const width of [390,1440]){
-  const page=await browser.newPage({viewport:{width,height:900}});
+ for(const [width,height,timezoneId] of [[320,568,'Europe/Moscow'],[390,844,'Asia/Yekaterinburg'],[568,320,'Europe/Moscow'],[1440,900,'Asia/Yekaterinburg']]){
+  const page=await browser.newPage({viewport:{width,height},locale:'ru-RU',timezoneId,reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.setContent('<!doctype html><html lang="ru"><body><div id="root"></div></body></html>');
-  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await page.addStyleTag({content:'*,*::before,*::after{box-sizing:border-box} .note{color:#a9c6dc;font-size:12.5px}'});
+  await page.addStyleTag({content:css});
+  await page.addScriptTag({content:js});
   const wait=path=>page.waitForFunction(path=>window.__caseMock.pending.some(x=>x.path===path&&!x.done),path);
   const settle=async(path,value,failed=false)=>{
     await wait(path);
@@ -70,8 +72,19 @@ try{
   const row=(n)=>btn('Открыть заявку №'+n);
   const first=listUrl();
   const second=listUrl('','all','case-A');
-  await settle(first,listPage([listRow('case-A',701)],'case-A'));
+  await settle(first,listPage([{...listRow('case-A',701),
+    client_name:'ООО ТранспортноЛогистическоеПредприятиеСевероЗападногоРегиона',
+    opened_at:'2026-12-11T20:30:00Z'}],'case-A'));
   await row(701).waitFor();
+  const opening=row(701).locator('time');
+  assert.equal(await opening.getAttribute('datetime'),'2026-12-11T20:30:00.000Z');
+  assert.match(await opening.innerText(),/11\.12\.2026,?\s+23:30 МСК/);
+  assert.ok(await row(701).evaluate(e=>{
+    const row=e.getBoundingClientRect(), main=e.querySelector('.case-reg-entry-main').getBoundingClientRect();
+    const badges=e.querySelector('.case-reg-entry-badges').getBoundingClientRect();
+    return row.right<=innerWidth && main.right<=badges.left && badges.right<=row.right
+      && e.scrollWidth<=e.clientWidth+1;
+  }),'long name and status stay inside the card');
   await btn('Следующая страница').click();
   await wait(second);
   assert.equal(await row(701).count(),0,'Previous registry page leaked during loading');
@@ -151,7 +164,20 @@ try{
   await settle(historyUrl('case-B','chat'),history('case-B','chat',[message('new-private','Новая переписка','case-B')]));
   await dialog.getByText('Новая переписка',{exact:true}).waitFor();
   assert.equal(await page.getByText('Старое частное сообщение',{exact:true}).count(),0);
+  await btn('Закрыть окно',dialog).click();
+  await row(702).press('Enter');
+  await settle('/api/admin/cases/case-B',{...detail('case-B',702),vehicle:null});
+  const noVehicle=dialog.getByText('Карточка ТС не привязана к этому обращению',{exact:true});
+  await noVehicle.waitFor();
+  const [ink,paper]=await noVehicle.evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.case-inspect-overview')).backgroundColor]);
+  function lum(css){
+    return css.match(/\d+/g).slice(0,3).map(n=>Number(n)/255)
+      .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+      .reduce((a,v,i)=>a+[.2126,.7152,.0722][i]*v,0);
+  }
+  assert.ok((lum(paper)+.05)/(lum(ink)+.05)>=4.5,'no-vehicle hint is readable on light panel');
   assert.deepEqual(errors,[]);
+  console.log('PASS case presentation and archive flows',width,height,timezoneId);
   await page.close();
  }
  console.log('PASS admin case registry and all history page controls, errors, and account isolation');
