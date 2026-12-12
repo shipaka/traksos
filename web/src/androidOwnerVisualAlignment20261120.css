@@ -1030,3 +1030,35 @@ html.traksos-reduced-motion .app.role-performer .and19-workspace *{
    width:100%;
  }
 }
+
+/* QA24H-112-01: give the name the full first row. Keep the decorative
+ * avatar beside the two actions on the compact second row so the address
+ * remains reachable above the fixed bottom navigation at 320px. */
+@media(max-width:480px){
+ .app.role-performer .and19-performer .and19-main-order .and19-client-contact{
+   display:grid;
+   grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);
+   grid-template-rows:auto auto;
+   gap:3px 6px;
+   align-items:center;
+   align-content:start;
+   padding:4px 6px;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>.and19-assigned-icon{
+   grid-column:1;grid-row:2;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>.and19-assigned-copy{
+   grid-column:1/-1;grid-row:1;min-width:0;gap:1px;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>.and19-assigned-copy strong,
+ .app.role-performer .and19-performer .and19-client-contact>.and19-assigned-copy small{
+   white-space:normal;word-break:normal;word-wrap:break-word;
+   overflow-wrap:break-word;overflow-wrap:anywhere;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>a{
+   grid-row:2;min-width:44px;min-height:44px;
+   box-sizing:border-box;padding:4px;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>a:first-of-type{grid-column:2}
+ .app.role-performer .and19-performer .and19-client-contact>a:last-of-type{grid-column:3}
+}
