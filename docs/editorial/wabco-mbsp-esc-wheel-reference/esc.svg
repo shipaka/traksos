@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 191" role="img"><title>WABCO mBSP · ESC</title><g font-family="DejaVu Sans,sans-serif"><rect width="320" height="191" rx="16" fill="#091e2c"/>
+<text x="17" y="29" fill="#ffc578" font-size="17" font-weight="800">WABCO mBSP · ESC</text>
+<text x="17" y="49" fill="#94bfcc" font-size="11" font-weight="500">12 В · редакционный вход по узлу</text>
+<rect x="14" y="64" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="79" fill="#e1ecf5" font-size="11" font-weight="500">Угол руля</text>
+<text x="217" y="79" fill="#ffc578" font-size="11" font-weight="700">1807</text>
+<rect x="14" y="89" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="104" fill="#e1ecf5" font-size="11" font-weight="500">Скорость рыскания</text>
+<text x="217" y="104" fill="#ffc578" font-size="11" font-weight="700">1808</text>
+<rect x="14" y="114" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="129" fill="#e1ecf5" font-size="11" font-weight="500">Ускорение поперечное</text>
+<text x="217" y="129" fill="#ffc578" font-size="11" font-weight="700">1809</text>
+<rect x="14" y="139" width="292" height="22" rx="6" fill="#133547"/>
+<text x="23" y="154" fill="#e1ecf5" font-size="11" font-weight="500">Ускорение продольное</text>
+<text x="217" y="154" fill="#ffc578" font-size="11" font-weight="700">1810</text>
+<text x="16" y="178" fill="#b3c2d0" font-size="10" font-weight="500">Указатель, не схема подключения</text>
+</g></svg>

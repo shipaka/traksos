@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="482" viewBox="0 0 320 482" role="img" aria-labelledby="title description" xml:lang="ru">
+ <title id="title">Указатель WABCO ABS E-Version</title>
+ <desc id="description">Пять групп источника, раздельные SPN, FMI, SID. Пустой SID не равен нулю. Два SID у 1045 требуют уточнения.</desc>
+ <rect width="320" height="482" rx="18" fill="#0b1828"/>
+ <g font-family="DejaVu Sans,sans-serif">
+  <text x="16" y="31" font-size="17" font-weight="700" fill="#fff">WABCO · ABS E-Version</text>
+  <text x="16" y="51" font-size="12" fill="#adc9df">Редакционный указатель · MM0112</text>
+  <rect x="16" y="67" width="288" height="55" rx="10" fill="#143248" stroke="#4aa5b7"/>
+  <text x="28" y="89" font-size="13" fill="#eefaff" font-weight="700">1. Подтвердить семейство</text>
+  <text x="28" y="108" font-size="12" fill="#c1dfed">Не подменять ABS C, mBSP или EBS</text>
+  <path d="M160 124v10m-5-4 5 5 5-5" fill="none" stroke="#57c4d2" stroke-width="2"/>
+  <rect x="16" y="139" width="288" height="153" rx="10" fill="#143248" stroke="#4aa5b7"/>
+  <text x="28" y="162" font-size="13" fill="#eefaff" font-weight="700">2. Выбрать раздел источника</text>
+  <g font-size="11.5" fill="#e1f4ff">
+   <text x="28" y="185">Реле, питание, управление</text><text x="264" y="185" text-anchor="end">108–113</text>
+   <text x="28" y="207">EAP и датчики</text><text x="264" y="207" text-anchor="end">114</text>
+   <text x="28" y="229">Устойчивость и угол руля</text><text x="264" y="229" text-anchor="end">115–117</text>
+   <text x="28" y="251">J1939 и контроллер</text><text x="264" y="251" text-anchor="end">118–119</text>
+   <text x="28" y="273">Мониторы ABS / контроллера</text><text x="264" y="273" text-anchor="end">120–121</text>
+  </g>
+  <path d="M160 294v10m-5-4 5 5 5-5" fill="none" stroke="#57c4d2" stroke-width="2"/>
+  <rect x="16" y="309" width="288" height="66" rx="10" fill="#143248" stroke="#4aa5b7"/>
+  <text x="28" y="331" font-size="13" fill="#eefaff" font-weight="700">3. Сверить SPN / FMI / SID</text>
+  <text x="28" y="350" font-size="12" fill="#c1dfed">Пустой SID — не напечатан, не 0</text>
+  <text x="28" y="366" font-size="12" fill="#c1dfed">Два SID — не выбирать автоматически</text>
+  <rect x="16" y="388" width="288" height="55" rx="10" fill="#392719" stroke="#e89c53"/>
+  <text x="28" y="410" font-size="12" font-weight="700" fill="#ffd7a4">1045 / 3 и 1045 / 5 · на сверку</text>
+  <text x="28" y="428" font-size="12" fill="#f3dcc3">SID 16, PDF 110 · SID 55, PDF 113</text>
+  <text x="16" y="465" font-size="11" fill="#adc9df">Не электросхема и не инструкция по ремонту</text>
+ </g>
+</svg>

@@ -1,0 +1,23 @@
+spn	fmi	node	mm1696_pdf_pages	mmbsp_pdf	abs_e_pdf	applicability
+520310	2	air-processing	17	55		variant_unconfirmed
+520310	9	air-processing	17	55		variant_unconfirmed
+520310	14	air-processing	17	55		variant_unconfirmed
+520310	7	air-processing	17	55		ecad_only
+520310	10	air-processing	17	55		variant_unconfirmed
+1052	13	pressure-input	17			variant_unconfirmed
+1055	13	pressure-input	17			variant_unconfirmed
+1052	5	pressure-input	17,19		114	variant_unconfirmed
+1052	3	pressure-input	18,19		114	variant_unconfirmed
+1055	5	pressure-input	18,20		114	variant_unconfirmed
+1055	3	pressure-input	18,19		114	variant_unconfirmed
+812	5	ambiguous-electric	18			hold_source_wording
+1351	0	compressor-pressure	18	46		variant_unconfirmed
+1351	6	compressor-pressure	18	47		variant_unconfirmed
+1351	11	compressor-pressure	18	47		variant_unconfirmed
+520310	8	air-processing	18	55		variant_unconfirmed
+705	3	aux-5	20,20		109	variant_unconfirmed
+705	4	aux-5	20		109	variant_unconfirmed
+705	5	aux-5	20		109	variant_unconfirmed
+706	3	aux-6	21,21		109	variant_unconfirmed
+706	4	aux-6	21		109	variant_unconfirmed
+706	5	aux-6	21		109	variant_unconfirmed
