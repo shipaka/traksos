@@ -32,6 +32,21 @@ await Promise.all(widths.map(async([width,height])=>{
   const p=await c.newPage();p.setDefaultTimeout(12000);
   const requests={own:[],received:[]};
   let failOwn=true;
+  const pendingDeletes=[];
+  const deletedIds=[];
+  let deletingRead=null;
+  for(const id of ['shared-1','shared-2'])await p.route('**/api/me/mini-shared-reports/'+id,route=>{
+    assert.equal(route.request().method(),'DELETE');
+    assert.equal(deletedIds.includes(id),false);
+    let release;
+    const hold=new Promise(done=>{release=done;});
+    const gate={id,hold,release,read:false};
+    pendingDeletes.push(gate);
+    deletedIds.push(id);
+    deletingRead=gate;
+    return route.fulfill({json:{ok:true}});
+  });
+
   const vehicleId='a5250000-0000-4000-8000-000000000001';
   await p.route('**/api/me/mini-garage',r=>r.fulfill({json:{items:[{id:vehicleId,brand:'Mercedes-Benz Trucks',model:'Actros 1853 LS GigaSpace 4x2 Long Haul Edition',plate:'А111АА78'}]}}));
   let releaseShared=()=>{};
@@ -45,6 +60,14 @@ await Promise.all(widths.map(async([width,height])=>{
   await p.route('**/api/me/mini-shared-reports?*',async r=>{
     const q=new URL(r.request().url()).searchParams,append=q.has('beforeAt');
     requests.received.push(Object.fromEntries(q));
+    if(deletingRead){
+      const gate=deletingRead;
+      gate.read=true;
+      await gate.hold;
+      const rest=[sharedReport('shared-1','Сводка мастера'),sharedReport('shared-2','Продолжение от мастера')]
+        .filter(row=>!deletedIds.includes(row.id));
+      return r.fulfill({json:{items:rest,next:null}});
+    }
     if(append&&!baseline)await sharedHold;
     return r.fulfill({json:append?{items:[sharedReport('shared-2','Продолжение от мастера')],next:null}:{items:[sharedReport('shared-1','Сводка мастера')],next:cursor}});
   });
@@ -143,7 +166,28 @@ await Promise.all(widths.map(async([width,height])=>{
     await sharedMore.press('Enter');
     await sharedEnd.waitFor();assert.ok(await focused(sharedEnd));
     assert.deepEqual(requests.received,[{},cursor,{},cursor]);
-    console.log(JSON.stringify({width,height,namedActions:true,cursorRetry:true,focusAtEnd:true,clickNoSteal:true,reset:true}));
-  }finally{releaseShared();await c.close();}
+    // QA24H-103-01: real browser focus while a synthetic deletion is reread.
+    const heading=received.getByRole('heading',{name:'Диагностики от мастеров',exact:true});
+    const notice=received.getByText('Удаление полученной сводки подтверждено сервером.',{exact:true});
+    for(const [index,id,move] of [[0,'shared-1',true],[1,'shared-2',false]]){
+      const row=received.locator('details').first();
+      if(!(await row.evaluate(e=>e.open)))await row.locator('summary').press('Enter');
+      p.once('dialog',dialog=>dialog.accept());
+      await row.getByRole('button',{name:'Удалить полученную сводку',exact:true}).press('Enter');
+      for(let i=0;i<100&&!pendingDeletes[index]?.read;i++)await p.waitForTimeout(30);
+      const gate=pendingDeletes[index];
+      assert.equal(gate?.id,id);
+      assert.equal(gate.read,true);
+      if(move){await choose.focus();assert.ok(await focused(choose));}
+      const before=move?await p.evaluate(()=>window.scrollY):null;
+      gate.release();
+      await notice.waitFor();
+      await p.waitForFunction(({n})=>document.querySelectorAll('[aria-labelledby="mini-shared-history"] details').length===n,{n:1-index});
+      assert.ok(await focused(move?choose:heading),move?'a new live focus must remain':'deleted opener needs a sensible focus target');
+      if(move)assert.equal(await p.evaluate(()=>window.scrollY),before);
+    }
+    assert.deepEqual(deletedIds,['shared-1','shared-2']);
+    console.log(JSON.stringify({width,height,namedActions:true,cursorRetry:true,focusAtEnd:true,clickNoSteal:true,reset:true,deleteKeepFocus:true,deleteRestoreFocus:true}));
+  }finally{releaseShared();for(const gate of pendingDeletes)gate.release();await c.close();}
 }));
 }finally{await browser.close();}

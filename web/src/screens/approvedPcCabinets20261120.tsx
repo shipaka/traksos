@@ -431,9 +431,9 @@ function PerformDesk({tow}:{tow:boolean}){
             </div>
           </article>):<Empty>Новых подходящих предложений пока нет.</Empty>}
       </Pane>}
-      right={<><Calendar items={planned}/><Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
+      right={<>{!jobs.error&&<Calendar items={planned}/>}<Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
       :<WorkLayout left={<><Pane title={'В работе сегодня · '+(verifiedJobs?current.length:'—')}>
-        {jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:current.length?current.map((o:any)=>
+        {jobs.error?null:!jobs.data?<LoadingBlock/>:current.length?current.map((o:any)=>
         <RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description,statusName(o))} v={transport(o)}
           badge={statusName(o)} active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))}/>)
         :<Empty>На сегодня принятых работ нет.</Empty>}
@@ -443,7 +443,7 @@ function PerformDesk({tow}:{tow:boolean}){
         {verifiedJobs&&!planned.length&&<Empty>Записей на следующие дни нет.</Empty>}
       </Pane></>}
       center={selected?<SelectedPerformerCase key={selected.id} order={selected} tow={tow}/>:<Pane title={tow?'Рабочая эвакуация':'Рабочая смена'} className="approved-pc-shift-empty">
-        {jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:
+        {jobs.error?null:!jobs.data?<LoadingBlock/>:
           <div className="approved-pc-shift-empty-body" data-orders="0">
             <div className="approved-pc-shift-empty-copy">
               <strong>{tow?'Готовы к следующей эвакуации':'Готовы к следующему выезду'}</strong>
@@ -455,7 +455,7 @@ function PerformDesk({tow}:{tow:boolean}){
             <ApprovedEmptyScene kind="shift"/>
           </div>}
       </Pane>}
-      right={<><Calendar items={all}/><Pane title="Моя смена"><PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/></Pane>
+      right={<>{!jobs.error&&<Calendar items={all}/>}<Pane title="Моя смена"><PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/></Pane>
         <Bot message={tow?'Помогу с погрузкой и документами.':'Подскажу по диагностике и заявке.'}/></>}/>}
   </main>;
 }
