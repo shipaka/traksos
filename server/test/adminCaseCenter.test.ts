@@ -133,8 +133,10 @@ test('mixed order/СТО stage ordinals never change when stage types interleave
         {id:root,number:15,vehicle_id:null},
         {id:second,number:17,vehicle_id:null}
       ];
-      if(sql.includes('from service_bookings b join service_centers'))
-        return [{id:booking,number:16,center_name:'СТО'}];
+      if(sql.includes('from service_bookings b join service_centers')){
+        assert.match(sql,/b\.when_time,b\.accept_time,/);
+        return [{id:booking,number:16,center_name:'СТО',when_time:'12:00',accept_time:'17:45'}];
+      }
       if(sql.includes('from case_stage_index'))return [
         {source_kind:'order',source_id:root,ordinal:1},
         {source_kind:'booking',source_id:booking,ordinal:2},
@@ -146,6 +148,8 @@ test('mixed order/СТО stage ordinals never change when stage types interleave
   const detail=await new AdminCaseCenter(db).detail({id:'admin'} as any,root);
   assert.deepEqual(detail.stages.map(x=>x.stage_no),[1,3]);
   assert.equal(detail.bookings[0].stage_no,2);
+  assert.equal(detail.bookings[0].when_time,'12:00');
+  assert.equal(detail.bookings[0].accept_time,'17:45');
   assert.equal(detail.case_number,'М-000009');
 });
 
@@ -223,4 +227,36 @@ test('admin case details resolve the linked vehicle and its previous workshop hi
   const bookingQuery=calls.find(c=>c.sql.includes('b.vehicle_id='));
   assert.deepEqual(bookingQuery.params,[vehicleId,[]]);
   assert.ok(calls.some(c=>c.sql.includes('admin.case_view')));
+});
+
+
+test('QA24H-04-12 keyed case note replay is scoped and independent equal notes are retained',async()=>{
+  const rows:{actor:string;root:string;data:any}[]=[];
+  let locked=false,transactions=0;
+  const db:any={
+    one:async(_sql:string,p:string[])=>({id:p[0],case_root_id:p[0]==='other-root'?'other-root':'root-1'}),
+    tx:async(fn:any)=>{
+      transactions++;locked=false;
+      return fn({one:async(sql:string,p:string[])=>{
+        if(sql.includes('for update')){locked=true;return {id:p[0]};}
+        assert.ok(locked);assert.match(sql,/operationId/);
+        return rows.find(row=>row.actor===p[0]&&row.root===p[1]&&row.data.operationId===p[2])??null;
+      },query:async(sql:string,p:any[])=>{
+        assert.ok(locked);assert.match(sql,/admin\.case_note/);
+        rows.push({actor:p[0],root:p[1],data:p[2]});return [];
+      }});
+    }
+  };
+  const svc=new AdminCaseCenter(db),admin={id:'admin-1'} as any;
+  const key='11111111-1111-4111-8111-111111111111',key2='22222222-2222-4222-8222-222222222222';
+  const first=await svc.note(admin,'stage-2','Первая заметка',key);
+  assert.deepEqual(await svc.note(admin,'stage-2','Первая заметка',key),first);
+  assert.equal(rows.length,1);
+  await assert.rejects(()=>svc.note(admin,'stage-2','Другая заметка',key));
+  await assert.rejects(()=>svc.note(admin,'stage-3','Первая заметка',key));
+  assert.equal(rows.length,1);
+  await svc.note(admin,'stage-2','Первая заметка',key2);
+  await svc.note({id:'admin-2'} as any,'stage-2','Первая заметка',key);
+  await svc.note(admin,'other-root','Первая заметка',key);
+  assert.equal(rows.length,4);assert.equal(transactions,7);
 });

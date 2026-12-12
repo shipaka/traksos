@@ -55,7 +55,7 @@ try{
     const history=panel.getByRole('link',{name:'Открыть заявку №8102',exact:true});
     const retry=panel.getByRole('button',{name:'Повторить запросы к серверу',exact:true});
     await retry.waitFor();await live.waitFor();
-    assert.ok(await panel.getByText('Получено 1 из 7 активных заявок.',{exact:false}).isVisible());
+    await panel.getByText('Получено 1 из 7 активных заявок.',{exact:false}).waitFor({state:'visible'});
     assert.match(await panel.getByRole('button',{name:/Все полученные/}).innerText(),/1/);
     let search=panel.getByRole('searchbox');
     await search.fill('нет матчей');await panel.getByText('По фильтру: 0 из 1 полученных.').waitFor();

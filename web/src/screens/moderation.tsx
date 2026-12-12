@@ -84,9 +84,45 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const [note,setNote]=useState(''),[selected,setSelected]=useState<string|null>(null);
   const [pending,setPending]=useState<CaseMutation|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
   const [verified,setVerified]=useState(false);
+  const [decisionError,setDecisionError]=useState('');
+  const [reopenConfirm,setReopenConfirm]=useState(false);
+  const noteField=useRef<HTMLTextAreaElement>(null),returnToNote=useRef(false);
+  const noteValid=note.length<=1000;
+  // Drafts stay in this case/session. The hash router listens in the bubble
+  // phase; cancel a rejected route change before it can replace the screen.
+  useLayoutEffect(()=>{
+    if(!note.trim()&&selected===null)return;
+    const origin=location.hash;
+    const originalState=history.state;
+    const warning='Уйти из дела? Несохранённое решение и пояснение будут потеряны.';
+    const unload=(event:BeforeUnloadEvent)=>{
+      if(!fence.current())return;
+      event.preventDefault();event.returnValue='';
+    };
+    const routeChange=(event:HashChangeEvent)=>{
+      if(!fence.current()||location.hash===origin)return;
+      if(window.confirm(warning))return;
+      try{
+        history.pushState(originalState,'',origin);
+        event.stopImmediatePropagation();
+      }catch{/* Browser could not restore the route; do not claim a saved draft. */}
+    };
+    window.addEventListener('beforeunload',unload);
+    window.addEventListener('hashchange',routeChange,true);
+    return()=>{
+      window.removeEventListener('beforeunload',unload);
+      window.removeEventListener('hashchange',routeChange,true);
+    };
+  },[note,selected]);
   const retryFocus=useRef(false),retryButton=useRef<HTMLButtonElement>(null),caseTitle=useRef<HTMLHeadingElement>(null);
   const d=c.data?.id===id?c.data:null;
   const busy=sending||chatBusy||!!pending||c.loading;
+  useLayoutEffect(()=>{
+    if(returnToNote.current&&!busy&&d?.status==='open'){
+      returnToNote.current=false;noteField.current?.focus();
+    }
+  },[busy,d]);
+  useEffect(()=>{if(d?.status==='open')setReopenConfirm(false);},[d?.status]);
   useLayoutEffect(()=>{
     if(!retryFocus.current||c.loading)return;
     retryFocus.current=false;
@@ -107,7 +143,10 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   },[pending,sending,c.loading,d,id]);
   async function mutate(mutation:CaseMutation){
     if(fence.lock.current||!fence.current()||pending||!d||c.loading||navigator.onLine===false)return;
-    fence.lock.current=true;setSending(true);setPending(mutation);setVerified(false);setMessage('');
+    if(mutation.kind==='decide'&&(d.status!=='open'||mutation.note.length>1000||
+      !Object.prototype.hasOwnProperty.call(d.decisions,mutation.decision)))return;
+    if(mutation.kind==='reopen'&&(!reopenConfirm||d.status!=='resolved'))return;
+    fence.lock.current=true;setSending(true);setPending(mutation);setVerified(false);setMessage('');setDecisionError('');
     const body=mutation.kind==='decide'?{decision:mutation.decision,note:mutation.note||undefined}:mutation.kind==='priority'?{priority:mutation.priority}:{};
     try{
       const reply=await post('/api/mod/cases/'+encodeURIComponent(id)+'/'+mutation.kind,body);
@@ -118,7 +157,10 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
         setPending(null);
       }else setMessage('Ответ не подтверждает отправленное действие. Проверяем дело.');
     }catch(error){if(fence.current()){
-      setMessage(uncertainWrite(error)?'Результат действия неизвестен. Проверяем дело, не повторяем запись.':'Запрос не подтверждён сервером. Проверьте дело перед дальнейшими действиями.');
+      if(mutation.kind==='decide'&&error instanceof ApiError&&error.status===400){
+        setPending(null);setSelected(null);setDecisionError(error.message||'Сервер отклонил пояснение. Проверьте ввод.');
+        returnToNote.current=true;
+      }else setMessage(uncertainWrite(error)?'Результат действия неизвестен. Проверяем дело, не повторяем запись.':'Запрос не подтверждён сервером. Проверьте дело перед дальнейшими действиями.');
     }}finally{
       if(fence.current()){await c.reload();if(fence.current())setSending(false);}
       fence.lock.current=false;
@@ -193,13 +235,17 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
       {d.status === 'open' ? (
         <div className="card hi">
           <b>Решение</b>
-          <textarea className="field" placeholder="Коротко — стороны увидят" value={note} disabled={busy||selected!==null} onChange={(e)=>setNote(e.target.value)}/>
+          <textarea ref={noteField} className="field" placeholder="Коротко — стороны увидят" maxLength={1000} value={note}
+            aria-invalid={!noteValid||!!decisionError} aria-describedby="mod-note-limit"
+            disabled={busy||selected!==null} onChange={e=>{setNote(e.target.value);setDecisionError('');}}/>
+          <p id="mod-note-limit" className="note">{note.length}/1000 символов</p>
+          {(!noteValid||decisionError)&&<p role="alert" className="note">{decisionError||'Пояснение не должно превышать 1000 символов.'}</p>}
           <div className="stack">
             {Object.entries(d.decisions as Record<string, string>).map(([k, n]) => (
-              <button key={k} className="opt" disabled={busy||selected!==null} onClick={()=>setSelected(k)}><b>{n}</b></button>
+              <button key={k} className="opt" disabled={busy||selected!==null||!noteValid} onClick={()=>setSelected(k)}><b>{n}</b></button>
             ))}
           </div>
-          {selected!==null&&Object.prototype.hasOwnProperty.call(d.decisions,selected)&&<div className="card stack"><b>Проверьте решение: {d.decisions[selected]}</b><span style={{whiteSpace:'pre-wrap'}}>{note.trim()||'Без пояснения'}</span><button type="button" className="btn" disabled={busy} onClick={()=>void mutate({kind:'decide',decision:selected,note:note.trim()})}>Подтвердить и сохранить решение</button><button type="button" className="btn ghost small" disabled={busy} onClick={()=>setSelected(null)}>Вернуться к редактированию</button></div>}
+          {selected!==null&&Object.prototype.hasOwnProperty.call(d.decisions,selected)&&<div className="card stack"><b>Проверьте решение: {d.decisions[selected]}</b><span style={{whiteSpace:'pre-wrap'}}>{note.trim()||'Без пояснения'}</span><button type="button" className="btn" disabled={busy||!noteValid} onClick={()=>void mutate({kind:'decide',decision:selected,note:note.trim()})}>Подтвердить и сохранить решение</button><button type="button" className="btn ghost small" disabled={busy} onClick={()=>setSelected(null)}>Вернуться к редактированию</button></div>}
           {d.kind === 'dispute' && <span className="note">Деньги по решению — возврат или доплата — делаются в карточке оплаты заявки.</span>}
         </div>
       ) : (
@@ -207,7 +253,13 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
           <b>{d.decisionName}</b>
           {d.decisionNote && <span>{d.decisionNote}</span>}
           <span className="note">{fmtTime(d.decidedAt)}</span>
-          <button className="btn ghost small" disabled={busy} onClick={()=>void mutate({kind:'reopen'})}>Вернуть в очередь</button>
+          {!reopenConfirm?<button type="button" className="btn ghost small" disabled={busy} onClick={()=>setReopenConfirm(true)}>Вернуть в очередь</button>:
+            <div className="card stack">
+              <b>Вернуть дело №{d.number} в очередь?</b>
+              <p>Закрытое дело снова станет открытым. Действие будет внесено в журнал.</p>
+              <button type="button" className="btn" disabled={busy} onClick={()=>void mutate({kind:'reopen'})}>Подтвердить повторное открытие</button>
+              <button type="button" className="btn ghost small" disabled={busy} onClick={()=>setReopenConfirm(false)}>Отмена</button>
+            </div>}
         </div>
       )}
       {d.log.length > 0 && (

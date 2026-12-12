@@ -37,9 +37,20 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState<Action|null>(null);
   const lock=useRef(false),alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
-  const expired=Date.parse(row.startsAt)<=Date.now();
+  const startsAt=Date.parse(row.startsAt),endsAt=Date.parse(row.endsAt);
+  const [,refreshClock]=useState(0);
+  const now=Date.now();
+  const expired=!Number.isFinite(startsAt)||startsAt<=now;
+  const departureFor=(v:Buffers)=>startsAt-(v.prepMinutes+v.travelMinutes)*60_000;
+  const cutoff=(action:Action)=>action.kind==='propose'?departureFor(action.buffers):startsAt;
   async function send(action:Action){
-    if(lock.current||disabled||expired||!navigator.onLine)return;
+    if(lock.current||disabled||!navigator.onLine)return;
+    const deadline=cutoff(action);
+    // Browser timers may be throttled while hidden; check again at the write boundary.
+    if(!Number.isFinite(deadline)||deadline<=Date.now()){
+      refreshClock(n=>n+1);
+      return;
+    }
     lock.current=true;setBusy(true);setError('');setPending(action);
     try{
       if(action.kind==='propose'){
@@ -56,16 +67,38 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
   const callOut=/^\d+(?:[.,]\d{1,2})?$/.test(amount)?Math.round(Number(amount.replace(',','.'))*100):NaN;
   const mins=[prep,travel,after].map(s=>/^\d+$/.test(s)?Number(s):NaN);
   const buffers={prepMinutes:mins[0],travelMinutes:mins[1],afterMinutes:mins[2]};
+  const departureAt=departureFor(buffers);
+  const retryCutoff=pending?cutoff(pending):NaN;
+  useEffect(()=>{
+    let timer:number|undefined;
+    const schedule=()=>{
+      window.clearTimeout(timer);
+      const current=Date.now();
+      const next=Math.min(...[startsAt,departureAt,retryCutoff].filter(t=>Number.isFinite(t)&&t>current));
+      if(Number.isFinite(next))timer=window.setTimeout(update,Math.min(2_147_483_647,Math.max(1,next-current)));
+    };
+    const update=()=>{refreshClock(n=>n+1);schedule();};
+    schedule();
+    window.addEventListener('focus',update);
+    document.addEventListener('visibilitychange',update);
+    return()=>{
+      window.clearTimeout(timer);
+      window.removeEventListener('focus',update);
+      document.removeEventListener('visibilitychange',update);
+    };
+  },[startsAt,departureAt,retryCutoff]);
+  const departureExpired=!!empty&&row.side==='performer'&&Number.isFinite(departureAt)&&departureAt<=now;
+  const retryExpired=!!pending&&(!Number.isFinite(retryCutoff)||retryCutoff<=now);
   const valid=!!empty&&Number.isSafeInteger(callOut)&&callOut>=empty.limits.floor&&callOut<=empty.limits.ceil&&
     mins.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1440)&&buffers.prepMinutes>=empty.minPrep&&buffers.travelMinutes>=1&&buffers.afterMinutes>=1&&
-    Date.parse(row.startsAt)-(buffers.prepMinutes+buffers.travelMinutes)*60000>Date.now()&&
-    Date.parse(row.endsAt)-Date.parse(row.startsAt)+mins.reduce((a,b)=>a+b,0)*60000<=48*3600000;
+    departureAt>now&&endsAt-startsAt+mins.reduce((a,b)=>a+b,0)*60000<=48*3600000;
   const blocked=busy||disabled||expired||!!pending;
   return <section className="card stack" aria-label="Цена и интервал с буферами">
     <h3>Цена мастера и интервал с запасом</h3>
     <p className="note">Предложение стоимости выезда и почасовой ставки. Фактические работы, ожидание и запчасти оплачиваются отдельно по будущим согласованным условиям. Пока нет заказа, брони или финансового согласия.</p>
     {read.loading&&<p role="status">Проверяем предложение…</p>}{read.error&&<p role="alert">{read.error}</p>}{error&&<p role="alert">{error}</p>}
-    {pending&&!busy&&<div className="stack"><button type="button" className="btn ghost" disabled={disabled||expired} onClick={()=>void send(pending)}>Повторить предложение или решение</button><button type="button" className="btn ghost small" onClick={()=>{setPending(null);setError('');void read.reload();}}>Проверить цену без повтора</button></div>}
+    {expired?<p role="status">Время предложения прошло. Согласуйте новое время выезда.</p>:retryExpired?<p role="status">Окно выезда для прежнего предложения прошло. Можно проверить цену без повторной отправки.</p>:departureExpired?<p role="status">На сборы и дорогу уже не хватает времени. Проверьте буферы или согласуйте новый интервал.</p>:null}
+    {pending&&!busy&&<div className="stack"><button type="button" className="btn ghost" disabled={disabled||retryExpired} onClick={()=>void send(pending)}>Повторить предложение или решение</button><button type="button" className="btn ghost small" onClick={()=>{setPending(null);setError('');void read.reload();}}>Проверить цену без повтора</button></div>}
     <button type="button" className="btn ghost small" disabled={busy||!!pending} onClick={()=>void read.reload()}>Обновить цену</button>
     {empty&&(row.side==='performer'?<>
       <p>Допустимая цена выезда: {rub(empty.limits.floor)} — {rub(empty.limits.ceil)}. Обычная: {rub(empty.limits.usual)}.</p>
