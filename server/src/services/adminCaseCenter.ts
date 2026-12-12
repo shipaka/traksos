@@ -2,7 +2,7 @@
 // Never fabricate an invoice or reveal this endpoint to a partner role.
 import type { Db } from '../db/index.ts';
 import type { AuthUser } from '../http/router.ts';
-import { bad, notFound } from '../http/router.ts';
+import { bad, notFound, conflict } from '../http/router.ts';
 
 export function recordedStageLines(stage: any, events: any[]) {
   const lines: {kind:string;description:string;amount:number;source:string}[]=[];
@@ -120,7 +120,7 @@ export class AdminCaseCenter {
       'where o.id=$1 or o.case_root_id=$1 order by o.created_at,o.number'
     ].join(' '),[rootId]);
     const bookings=await this.db.query<any>([
-      'select b.id,b.number,b.need,b.status,b.when_day,b.when_time,b.arrival,b.works,',
+      'select b.id,b.number,b.need,b.status,b.when_day,b.when_time,b.accept_time,b.arrival,b.works,',
       'b.created_at,b.updated_at,b.arrived_at,b.ready_at,b.closed_at,',
       'b.amount,b.discount,b.commission,b.center_id,c.name as center_name',
       'from service_bookings b join service_centers c on c.id=b.center_id',
@@ -290,7 +290,7 @@ export class AdminCaseCenter {
       notice:'Операционный реестр. Не является кассовым чеком, счётом-фактурой или отчётом агента.'};
   }
 
-  async note(admin: AuthUser, anyOrderId: string, rawComment: string) {
+  async note(admin: AuthUser, anyOrderId: string, rawComment: string, operationId?:string) {
     const comment=rawComment.trim();
     if(comment.length<5||comment.length>1500)
       throw bad('comment_required','Укажите комментарий от 5 до 1500 символов');
@@ -298,9 +298,28 @@ export class AdminCaseCenter {
       'select id,case_root_id from orders where id=$1',[anyOrderId]);
     if(!row)throw notFound('Заявка не найдена');
     const rootId=row.case_root_id??row.id;
-    await this.db.query(
-      "insert into audit_log(actor_id,action,target,data) values ($1,'admin.case_note',$2,$3)",
-      [admin.id,rootId,{comment,orderId:anyOrderId}]);
-    return {ok:true,root_id:rootId};
+    // Older clients have no operation identity; do not deduplicate by text.
+    if(!operationId){
+      await this.db.query(
+        "insert into audit_log(actor_id,action,target,data) values ($1,'admin.case_note',$2,$3)",
+        [admin.id,rootId,{comment,orderId:anyOrderId}]);
+      return {ok:true,root_id:rootId};
+    }
+    return this.db.tx(async q=>{
+      // Serialize keyed retries for the same case before reading the receipt.
+      await q.one('select id from orders where id=$1 for update',[rootId]);
+      const previous=await q.one<{data:any}>(
+        "select data from audit_log where actor_id=$1 and action='admin.case_note' and target=$2 and data->>'operationId'=$3 limit 1",
+        [admin.id,rootId,operationId]);
+      if(previous){
+        if(previous.data?.comment!==comment||previous.data?.orderId!==anyOrderId)
+          throw conflict('note_operation_conflict','Ключ операции уже использован для другой заметки');
+        return {ok:true,root_id:rootId,operationId};
+      }
+      await q.query(
+        "insert into audit_log(actor_id,action,target,data) values ($1,'admin.case_note',$2,$3)",
+        [admin.id,rootId,{comment,orderId:anyOrderId,operationId}]);
+      return {ok:true,root_id:rootId,operationId};
+    });
   }
 }
