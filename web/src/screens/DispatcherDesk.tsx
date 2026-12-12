@@ -108,7 +108,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
     </div>}
     <div className="dispatcher-metrics" aria-label="Состояние заявок">
       {([
-        ['all','Показано открытых',rows.length],
+        ['all','Все полученные',rows.length],
         ['alerts','Проверить',alerts.length],
         ['sos','SOS',sos.length],
         ['searching','Ищут исполнителя',searching.length],
