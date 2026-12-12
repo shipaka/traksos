@@ -1030,3 +1030,29 @@ html.traksos-reduced-motion .app.role-performer .and19-workspace *{
    width:100%;
  }
 }
+
+/* QA24H-112-01: leave the contact name its own readable line on narrow
+ * performer workspaces. The two existing links keep DOM/tab order. */
+@media(max-width:480px){
+ .app.role-performer .and19-performer .and19-client-contact{
+   display:grid;
+   grid-template-columns:36px minmax(0,1fr) 36px minmax(0,1fr);
+   gap:8px;
+   align-items:center;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>.and19-assigned-icon{
+   grid-column:1;grid-row:1;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>.and19-assigned-copy{
+   grid-column:2/-1;grid-row:1;min-width:0;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>.and19-assigned-copy strong,
+ .app.role-performer .and19-performer .and19-client-contact>.and19-assigned-copy small{
+   white-space:normal;word-break:normal;word-wrap:break-word;
+   overflow-wrap:break-word;overflow-wrap:anywhere;
+ }
+ .app.role-performer .and19-performer .and19-client-contact>a{
+   grid-column:span 2;grid-row:2;min-width:0;min-height:44px;
+   box-sizing:border-box;
+ }
+}
