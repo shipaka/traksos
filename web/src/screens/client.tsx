@@ -1272,7 +1272,10 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
   },[]);
   const [claimsSettled,setClaimsSettled]=useState(false);
   const isArchive=as==='client'&&ctab==='hist';
-  const archiveReady=isArchive&&claimsSettled&&!list.loading&&!bookings.loading&&!list.error&&!bookings.error&&!!list.data&&!!bookings.data;
+  const archiveReadable=isArchive&&!list.loading&&!bookings.loading&&!list.error&&!bookings.error&&!!list.data&&!!bookings.data;
+  // Claims are above the order rows: wait for their layout before replaying
+  // an anchor, but keep saving while the already-readable archive is visible.
+  const archiveReady=archiveReadable&&claimsSettled;
   useLayoutEffect(()=>{
     if(!isArchive){archiveRestored.current=false;archiveLeaving.current=false;archiveEntry.current=null;setClaimsSettled(false);return;}
     if(archiveRestored.current||!archiveReady)return;
@@ -1295,7 +1298,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     return()=>cancelAnimationFrame(frame);
   },[isArchive,userId,archiveReady,list.data,bookings.data,archiveHistoryWake]);
   useEffect(()=>{
-    if(!archiveReady||userId==='guest')return;
+    if(!archiveReadable||userId==='guest')return;
     let timer:number|undefined;
     const save=()=>{
       if(!archiveRestored.current||archiveLeaving.current||location.hash!=='#/orders/history'||!archiveMain.current)return;
@@ -1319,7 +1322,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       window.removeEventListener('scroll',scroll);
       window.removeEventListener('pagehide',save);
     };
-  },[archiveReady,userId]);
+  },[archiveReadable,userId]);
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
   if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
