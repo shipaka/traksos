@@ -3,7 +3,7 @@ import './noPerformerApproved20261123.css';
 import { APPROVED_VISUALS } from '../approvedVisuals.ts';
 import { RecommendService } from './base.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, rub, fmtTime, getToken } from '../api.ts';
 import {chatRecoveryKey,chatRecoveryDigest,readChatRecovery,writeChatRecovery,clearChatRecovery,type ChatRecovery} from '../chatRecovery.ts';
 import { SERVICES, STATUS, STEPS, STEP_NAMES, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
@@ -51,6 +51,40 @@ function OrderForSession({id,initialTab,userId}:{
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
     (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
+  const retryOrderButton=useRef<HTMLButtonElement>(null);
+  const retryOrderHeading=useRef<HTMLHeadingElement>(null);
+  const retryOrderIntent=useRef<{button:HTMLButtonElement;handoff:boolean}|null>(null);
+  useEffect(()=>{
+    const onFocus=(event:FocusEvent)=>{
+      const retry=retryOrderIntent.current;
+      if(retry&&event.target!==retry.button)retry.handoff=false;
+    };
+    const onPointer=(event:PointerEvent)=>{
+      const retry=retryOrderIntent.current;
+      if(retry&&event.target instanceof Node&&!retry.button.contains(event.target))retry.handoff=false;
+    };
+    document.addEventListener('focusin',onFocus);
+    document.addEventListener('pointerdown',onPointer,true);
+    return ()=>{
+      document.removeEventListener('focusin',onFocus);
+      document.removeEventListener('pointerdown',onPointer,true);
+    };
+  },[]);
+  useLayoutEffect(()=>{
+    const retry=retryOrderIntent.current;
+    if(!retry||o.loading)return;
+    retryOrderIntent.current=null;
+    const active=document.activeElement;
+    if(!o.data||!retry.handoff||(active!==document.body&&active!==retry.button))return;
+    retryOrderHeading.current?.focus({preventScroll:true});
+    retryOrderHeading.current?.scrollIntoView({block:'center',behavior:'instant'});
+  },[o.data,o.loading]);
+  const retryOrder=()=>{
+    if(o.loading||retryOrderIntent.current||!retryOrderButton.current)return;
+    const button=retryOrderButton.current,active=document.activeElement;
+    retryOrderIntent.current={button,handoff:active===button||active===document.body};
+    void o.reload();
+  };
   const [confirmation,setConfirmation]=useState(emptyConfirmation);
   const [emergency,setEmergency]=useState(emptyEmergency);
   const [decisionNotice,setDecisionNotice]=useState('');
@@ -109,7 +143,7 @@ function OrderForSession({id,initialTab,userId}:{
   }, [id,performerId]);
 
   useEffect(() => {
-    if (!o.data || new URLSearchParams(location.hash.split('?')[1] || '').get('chat') !== '1') return;
+    if (!o.data || document.activeElement===retryOrderHeading.current || new URLSearchParams(location.hash.split('?')[1] || '').get('chat') !== '1') return;
     const timer = window.setTimeout(() => document.getElementById('order-chat')?.scrollIntoView({ behavior: 'auto', block: 'start' }), 60);
     return () => window.clearTimeout(timer);
   }, [id, !!o.data]); // eslint-disable-line
@@ -129,8 +163,8 @@ function OrderForSession({id,initialTab,userId}:{
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
   if (!o.data) return <main className="stack"><Back to={backTo} />
     {departure==='uncertain'&&<p role="status">Проверяем, сохранилась ли отметка выезда. Не повторяйте её без проверки.</p>}
-    <Loading error={o.error}/>{o.error&&<button type="button" className="btn ghost small"
-      onClick={()=>{void o.reload();}}>Повторить загрузку заявки</button>}</main>;
+    <Loading error={o.error}/>{(o.error||retryOrderIntent.current)&&<button type="button" className="btn ghost small"
+      ref={retryOrderButton} aria-disabled={o.loading} onClick={retryOrder}>Повторить загрузку заявки</button>}</main>;
   const d = o.data;
   const isPerformer = d.you === 'performer';
   const done = ['completed', 'cancelled'].includes(d.status);
@@ -142,7 +176,7 @@ function OrderForSession({id,initialTab,userId}:{
       <Back to={d.you === 'performer' ? 'work/jobs' : d.you === 'candidate' ? 'work' : d.you === 'admin' ? 'admin' : 'orders'} />
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
-          <h1>№{d.number} · {SERVICES[d.service]?.name ?? d.service}</h1>
+          <h1 tabIndex={-1} ref={retryOrderHeading}>№{d.number} · {SERVICES[d.service]?.name ?? d.service}</h1>
           <div className="sub">{d.isSos ? 'SOS · ' : ''}{fmtTime(d.createdAt)} · {isConsult ? 'по телефону, без выезда' : d.estimate?.zoneName}</div>
         </div>
         <span className={`pill ${d.unilateralClosure?.status==='disputed'?'warn':STATUS[d.status]?.tone}`}>
