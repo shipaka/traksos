@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="474" viewBox="0 0 320 474" role="img" aria-labelledby="t d">
+<title id="t">Endurant XD: где искать сигнал</title>
+<desc id="d">Отдельные маршруты к положению штоков, оборотам и уклону. Для SPN 5052 нужен точный FMI, поскольку рубрики двигателя и PTO различаются.</desc>
+<rect width="320" height="474" rx="18" fill="#102130"/>
+<g font-family="system-ui,sans-serif" fill="#f3f9ff">
+<text x="22" y="37" font-size="22" font-weight="700">Endurant XD</text>
+<text x="22" y="61" font-size="14" fill="#acd4e2">КПП → TCM → SA 3</text>
+<path d="M26 84v224" stroke="#78d6c6" stroke-width="2"/>
+<circle cx="26" cy="111" r="4" fill="#78d6c6"/><circle cx="26" cy="211" r="4" fill="#78d6c6"/><circle cx="26" cy="308" r="4" fill="#78d6c6"/>
+<rect x="41" y="85" width="257" height="67" rx="11" fill="#214758"/>
+<text x="54" y="110" font-size="16" font-weight="700">Положение штоков</text><text x="54" y="134" font-size="14">A, B, C, D, E раздельно</text>
+<rect x="41" y="164" width="257" height="111" rx="11" fill="#214758"/>
+<text x="54" y="190" font-size="16" font-weight="700">Частота вращения</text>
+<text x="54" y="214" font-size="14">Двигатель — отдельный сигнал</text>
+<text x="54" y="238" font-size="14">Входной и промежуточный</text>
+<text x="54" y="258" font-size="14">валы, выходной вал</text>
+<rect x="41" y="287" width="257" height="52" rx="11" fill="#214758"/>
+<text x="54" y="319" font-size="16" font-weight="700">Датчик уклона</text>
+<rect x="22" y="356" width="276" height="88" rx="11" fill="#523b26" stroke="#c59861"/>
+<text x="35" y="381" font-size="16" font-weight="700">SPN 5052: уточни FMI</text>
+<text x="35" y="405" font-size="14">0 — сигнал двигателя.</text>
+<text x="35" y="427" font-size="14">7 / 14 — отдельная рубрика PTO.</text>
+</g></svg>
