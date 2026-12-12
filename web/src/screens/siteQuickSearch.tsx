@@ -30,8 +30,16 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
   const [focus,setFocus]=useState(false);
   const [activeIndex,setActiveIndex]=useState(0);
   const query=value.toLocaleLowerCase('ru').trim();
-  const found=useMemo(()=>query?sections.filter(s=>
-    [s.title,s.hint,s.tags].some(v=>v.toLocaleLowerCase('ru').includes(query))).slice(0,6):[],[query]);
+  const found=useMemo(()=>{
+    if(!query)return [];
+    const normalized=(text:string)=>text.toLocaleLowerCase('ru');
+    return sections.map(section=>{
+      const title=normalized(section.title);
+      const rank=title===query?0:title.startsWith(query)?1:title.includes(query)?2:
+        [section.hint,section.tags].some(v=>normalized(v).includes(query))?3:4;
+      return {section,rank};
+    }).filter(item=>item.rank<4).sort((a,b)=>a.rank-b.rank).slice(0,6).map(item=>item.section);
+  },[query]);
   const expanded = focus && !!query;
   const selectedIndex = Math.min(activeIndex, Math.max(0,found.length-1));
   const choose=(section:typeof sections[number])=>{
@@ -59,7 +67,7 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
             setFocus(true);
             setActiveIndex(current=>(current+(e.key==='ArrowDown'?1:found.length-1))%found.length);
           }
-          if(e.key==='Enter'&&found.length){
+          if(e.key==='Enter'&&expanded&&found.length){
             e.preventDefault();choose(found[selectedIndex]);
           }
         }}
