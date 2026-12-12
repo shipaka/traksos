@@ -136,6 +136,24 @@ try{await Promise.all([['owner',owner],['driver',driver]].flatMap(([role,token])
    const action=p.getByRole('button',{name:tab==='masters'?/Пригласить снова/: 'Убрать из чёрного списка'});
    await action.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
    assert.ok(await action.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=32&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
+   if(tab==='masters'){
+    const measure=()=>action.evaluate(e=>{
+      const s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');
+      const luminance=color=>{c.fillStyle=color;c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data].slice(0,3)
+       .map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+       .reduce((all,x,i)=>all+x*[.2126,.7152,.0722][i],0);};
+      const fg=luminance(s.color),stops=s.backgroundImage.match(/(?:rgba?|color)\([^)]+\)/g)??[];
+      return stops.map(bg=>{const l=luminance(bg);return (Math.max(fg,l)+.05)/(Math.min(fg,l)+.05);});
+    });
+    const good=(values,n)=>assert.ok(values.length===2&&values.every(v=>v>=4.5),JSON.stringify({role,w,n,values}));
+    const contrast=await measure();good(contrast,'rest');await action.hover();const hovered=await measure();good(hovered,'hover');
+    await p.mouse.move(0,0);await p.keyboard.press('Tab');await action.focus();const focused=await measure();good(focused,'keyboard');
+    const ring=await action.evaluate(e=>{const s=getComputedStyle(e);return [e.matches(':focus-visible'),s.outlineStyle,s.outlineWidth];});
+    assert.deepEqual(ring,[true,'solid','2px']);
+    await action.press('Enter');
+    await p.waitForFunction(id=>location.hash==='#/new/diag?preferred='+encodeURIComponent(id),people[0].id);
+    console.log('PASS repeat-invite contrast/routing',role,w,h,Math.min(...contrast,...hovered,...focused).toFixed(2));
+   }
    console.log('PASS known performer name and status',role,tab,w,h);
   }
  }finally{await c.close();}
