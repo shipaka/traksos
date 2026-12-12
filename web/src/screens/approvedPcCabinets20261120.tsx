@@ -677,7 +677,9 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
   const [chosen,setChosen]=useState('');
   const [page,setPage]=useState(1);
   const resultsHeading=useRef<HTMLHeadingElement>(null);
+  const selectedHeading=useRef<HTMLHeadingElement>(null);
   const pendingRetryFocus=useRef(false);
+  const pendingCaseFocus=useRef<{mode:'active'|'all';id:string;trigger:HTMLButtonElement}|null>(null);
   const allowed=!!me?.roles.some(role=>role==='insurer'||(inspection&&role==='inspection_operator'));
   const path=queuePath(inspection?'/api/insurer/inspections':'/api/insurer/requests',
     mode==='all'?'all':mode==='closed'?'history':'active',page,'',
@@ -692,7 +694,14 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
     id==='action'?totals.action:inspection?totals.active:totals.working;
   const count=totalFor(mode)??0;
   const pages=totals?pageCount(count,totals.pageSize):1;
-  const changePage=(next:number)=>{pendingRetryFocus.current=false;setPage(next);setChosen('');};
+  const changePage=(next:number)=>{
+    pendingRetryFocus.current=false;pendingCaseFocus.current=null;setPage(next);setChosen('');
+  };
+  const findSelected=(next:'active'|'all',trigger:HTMLButtonElement)=>{
+    pendingRetryFocus.current=false;
+    pendingCaseFocus.current={mode:next,id:chosen,trigger};
+    setMode(next);setPage(1);
+  };
   const retry=()=>{pendingRetryFocus.current=true;queue.reload();};
   useEffect(()=>{
     if(!queue.data||!pendingRetryFocus.current)return;
@@ -705,6 +714,19 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
     ? [['active','Осмотры в работе'],['closed','История']]
     : [['action','Требуют действий'],['active','В работе'],['all','Все'],['closed','История']];
   const selected=partnerPcSelected(items,chosen);
+  const selectedId=selected?String(selected.id):'';
+  useLayoutEffect(()=>{
+    const pending=pendingCaseFocus.current;
+    if(!pending)return;
+    if(!allowed||pending.id!==chosen||pending.mode!==mode){pendingCaseFocus.current=null;return;}
+    if(!queue.data&&!queue.error)return;
+    pendingCaseFocus.current=null;
+    const active=document.activeElement;
+    if(active!==document.body&&active!==pending.trigger)return;
+    const target=queue.data&&selectedId===pending.id?selectedHeading.current:resultsHeading.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[allowed,chosen,mode,queue.data,queue.error,selectedId]);
   const missingSelection=!!source.data&&!!chosen&&!selected;
   const both=me?.roles.includes('insurer')&&me?.roles.includes('inspection_operator');
   return <main className="approved-pc approved-pc-insurance">
@@ -717,7 +739,7 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
       <a className={inspection?'selected':''} href="#/as/inspection">Техосмотр</a></div>}
     <Tabs items={filters.map(([id,label])=>[id,label,totalFor(id)])} active={mode} onChange={id=>{setMode(id as typeof mode);changePage(1)}}/>
     <WorkLayout left={<Pane title={inspection?'Назначенные осмотры':'Страховые заявки'}>
-      <h3 ref={resultsHeading} tabIndex={-1}>Результаты · страница {page}</h3>
+      <h3 ref={resultsHeading} className="approved-pc-partner-focus-target" tabIndex={-1}>Результаты · страница {page}</h3>
       {checking&&<p role="status">Проверяем назначения. Действия по делу доступны после подтверждения.</p>}
       {(totals||page>1)&&<div className="row" role="group" aria-label={inspection?"Страницы техосмотров":"Страницы страховых заявок"}>
         <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>changePage(page-1)}>Назад</button>
@@ -728,11 +750,11 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
       </div>}
       {!source.data?<LoadingBlock error={source.error} retry={retry}/>:items.length?items.map((o:any)=>
         <RowItem key={o.id} label={(inspection?'ТО ':'Полис ')+vehicleLabel(o)} info={text(o.comment)}
-          active={selected?.id===o.id} controls="partner-pc-selected-case" onClick={()=>setChosen(String(o.id))} badge={inspection ? inspectionStatusLabel(o.status) : stageLabel(o)} v={o}/>)
+          active={selected?.id===o.id} controls="partner-pc-selected-case" onClick={()=>{pendingCaseFocus.current=null;setChosen(String(o.id));}} badge={inspection ? inspectionStatusLabel(o.status) : stageLabel(o)} v={o}/>)
         :<Empty>{!inspection && mode==='active' ? 'Нет заявок в работе.' : 'Назначенных заявок в выбранном разделе нет.'}</Empty>}
     </Pane>}
     center={<div id="partner-pc-selected-case">{selected?<section className="approved-pc-case">
-      <header><div><small>{inspection?'ДЕЛО ТЕХОСМОТРА':'СТРАХОВОЕ ДЕЛО'}</small><h2 title={String(selected.id)}>№{partnerCaseDisplayNumber(selected)}</h2></div>
+      <header><div><small>{inspection?'ДЕЛО ТЕХОСМОТРА':'СТРАХОВОЕ ДЕЛО'}</small><h2 ref={selectedHeading} className="approved-pc-partner-focus-target" tabIndex={-1} title={String(selected.id)}>№{partnerCaseDisplayNumber(selected)}</h2></div>
         <span className="approved-pc-stage">{inspection ? inspectionStatusLabel(selected.status) : stageLabel(selected)}</span></header>
       <div className="approved-pc-case-main"><Photo v={selected}/><div className="approved-pc-facts">
         <h3>{vehicleLabel(selected)}</h3>
@@ -745,15 +767,15 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
       </div></div>
       {checking?<p>Проверяем актуальность выбранного дела…</p>:inspection?<><Pane title="Этапы осмотра"><p>Заявка → Назначение → Проверка → Фиксация результата</p>
         <p>Отметка о выполнении не является выдачей диагностической карты и не направляет её в ЕАИСТО.</p></Pane>
-        <a className="approved-pc-primary" href={"#/inspections/"+encodeURIComponent(String(selected.id))}>Открыть рабочую обработку осмотра</a></>
+        <a className="approved-pc-primary approved-pc-inspection-open" href={"#/inspections/"+encodeURIComponent(String(selected.id))}>Открыть рабочую обработку осмотра</a></>
       :<><InsuranceProposals requestId={String(selected.id)}/>
         <a className="approved-pc-primary" href={'#/insurance/request/'+selected.id}>Открыть дело, варианты и переписку</a></>}
     </section>:<Pane title={inspection?'Техосмотры':'Страхование'}
       className={source.data ? 'approved-pc-insurance-empty-visual' : ''}>
       {!source.data?<LoadingBlock error={source.error} retry={retry}/>:missingSelection?<div className="stack" role="status">
         <p>Выбранное дело больше не находится на этой странице. Оно могло перейти в другой раздел или стать недоступным. Другое дело не выбрано автоматически.</p>
-        {!inspection&&mode!=='active'&&<button type="button" className="btn ghost small" onClick={()=>{setMode('active');setPage(1);}}>Найти выбранное дело в работе</button>}
-        {!inspection&&mode!=='all'&&<button type="button" className="btn ghost small" onClick={()=>{setMode('all');setPage(1);}}>Проверить все назначенные дела</button>}
+        {!inspection&&mode!=='active'&&<button type="button" className="btn ghost small" onClick={event=>findSelected('active',event.currentTarget)}>Найти выбранное дело в работе</button>}
+        {!inspection&&mode!=='all'&&<button type="button" className="btn ghost small" onClick={event=>findSelected('all',event.currentTarget)}>Проверить все назначенные дела</button>}
         <p>Можно явно выбрать другую строку списка.</p>
       </div>:<Empty>Пока нет открытого дела. Новые назначенные заявки появятся здесь.</Empty>}
     </Pane>}</div>}
