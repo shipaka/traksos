@@ -173,6 +173,10 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
  * Current orders API returns the most recent 100 assigned jobs.
  */
 const mobileOfferId=(id:string)=>'work-mobile-offer-'+encodeURIComponent(id);
+function MobileOfferBrief({description}:{description:unknown}){
+  const brief=typeof description==='string'?description.trim():'';
+  return brief?<p className="note work-mobile-offer-brief" style={{margin:0,overflowWrap:'anywhere'}}>{brief}</p>:null;
+}
 const offerLabel=(o:any)=>[o.number!=null?'№'+o.number:'',o.is_sos?'SOS':'',SERVICES[o.service]?.name??o.service].filter(Boolean).join(' · ');
 function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoading,offersLoading}:{
   jobs:any[]; incoming:any[]; jobsError:string|null; offersError:string|null; jobsLoading:boolean; offersLoading:boolean;
@@ -251,6 +255,7 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
                 ref={index===moreFrom?newResult as React.Ref<HTMLElement>:undefined} tabIndex={index===moreFrom?-1:undefined}>
                 <b>{offerLabel(o)}</b>
                 <span className="note">{o.address||'Адрес в предложении'}{o.destination?' → '+o.destination:''}</span>
+                <MobileOfferBrief description={o.description}/>
                 <button type="button" className="btn ghost" aria-label={'К отклику: '+offerLabel(o)} onClick={()=>{
                   const card=document.getElementById(mobileOfferId(String(o.order_id)));
                   card?.focus({preventScroll:true});
@@ -358,9 +363,13 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         {active.length > 1 && <span className="note">Других активных заявок: {active.length-1}</span>}
       </section>
       : !jobsError&&<section className="work-mobile-current work-mobile-empty card" aria-label="Нет текущих работ">
-          <span className="work-mobile-kicker">{online ? 'ГОТОВ К НОВЫМ ЗАЯВКАМ' : 'СЕЙЧАС НЕ НА ЛИНИИ'}</span>
-          <h2>{jobsLoading?'Проверяем текущие работы…':online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
-          <p className="note">Входящие предложения появятся здесь, когда их отправит сервер. Статус меняется выше.</p>
+          <span className="work-mobile-kicker">{online ? 'НА ЛИНИИ' : 'СЕЙЧАС НЕ НА ЛИНИИ'}</span>
+          <h2>{jobsLoading?'Проверяем текущие работы…':offersError?'Нет текущих работ':offersLoading?'Проверяем новые предложения…':
+            incoming.length?'Есть новые предложения':online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
+          <p className="note">{offersError?'Список входящих не подтверждён. Повторите его загрузку выше.':
+            offersLoading?'Статус входящих появится после ответа сервера.':
+            incoming.length?'Откройте «Новые вызовы» и проверьте условия отклика.':
+            'Входящие предложения появятся здесь, когда их отправит сервер. Статус меняется выше.'}</p>
         </section>}
     <WorkerNotices />
     <MobileWorkSearch jobs={jobs} incoming={incoming} intent={searchIntent} jobsError={jobsError} offersError={offersError} jobsLoading={jobsLoading} offersLoading={offersLoading}/>
@@ -396,6 +405,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         <div className="between"><b>{offerLabel(a)}</b>
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
         <span className="note">{a.address || a.estimate?.zoneName || 'Адрес уточняется'}{a.destination?' → '+a.destination:''}</span>
+        <MobileOfferBrief description={a.description}/>
         <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price}
           onDone={onOfferDone}/></div>)}
     </section>}

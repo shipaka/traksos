@@ -184,7 +184,11 @@ const performerEmptyStyle=await read('web/src/approvedPcCabinets20261120.css');
 expect(performerEmptySource.includes('<ApprovedEmptyScene kind="shift"/>') &&
   performerEmptySource.includes('data-orders="0"') &&
   performerEmptySource.includes('const verifiedJobs=!jobs.error&&jobs.data;') &&
-  performerEmptySource.includes('jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:') &&
+  performerEmptySource.split('jobs.error?null:!jobs.data?<LoadingBlock/>:').length===3 &&
+  performerEmptySource.includes('aria-label="Состояние моих заявок"') &&
+  performerEmptySource.includes('Следующие действия скрыты до успешной проверки.') &&
+  performerEmptySource.includes('!jobs.error&&<Calendar items={all}/>') &&
+  performerEmptySource.includes('!jobs.error&&<Calendar items={planned}/>') &&
   performerEmptySource.includes('onClick={jobs.reload}>Повторить загрузку моих заявок</button>') &&
   performerEmptySource.includes("onClick={()=>setMode('offers')}>Проверить предложения</button>") &&
   performerEmptyStyle.includes('.approved-pc-performer .approved-pc-shift-empty-body'),

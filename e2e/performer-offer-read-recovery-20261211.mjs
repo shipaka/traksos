@@ -26,9 +26,9 @@ try{
   const mobile=width<900,service=role==='tow'?'tow':'electric';
   const c=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,userAgent:mobile?devices['Pixel 7'].userAgent:undefined,locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
   await c.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},auth[role]);
-  let phase='error',reads=0,jobs=0,ws=[],unexpected=[];
+  let phase='error',reads=0,jobs=0,ws=[],unexpected=[],jobsFailed=!baseline;
   const id='71dc7024-0c5c-4376-b639-09c2a5f70473',limits={floor:400000,usual:450000,ceil:600000};
-  const offer=(number,orderId)=>({order_id:orderId,number,service,brand:'Учебный грузовик',address:'Учебная улица',destination:role==='tow'?'Учебный финиш':null,description:'Синтетическое предложение',limits});
+  const offer=(number,orderId)=>({order_id:orderId,number,service,brand:'Учебный грузовик',address:'Учебная улица',destination:role==='tow'?'Учебный финиш':null,description:'Синтетическое предложение — '+('тестоваядеталь'.repeat(12)),limits});
   const initial=offer(6401,id),updated=offer(6402,'71dc7024-0c5c-4376-b639-09c2a5f70474');
   await c.routeWebSocket('**/ws?*',socket=>{ws.push(socket);});
   await c.route('**/*',r=>{
@@ -36,7 +36,7 @@ try{
    if(u.origin!==base)return r.abort();
    if(u.pathname==='/api/auth/realtime-ticket'&&q.method()==='POST')return r.fulfill({json:{ticket:'fixture-ticket'}});
    if(q.method()!=='GET'){unexpected.push([q.method(),u.pathname]);return r.abort();}
-   if(u.pathname==='/api/orders'&&u.searchParams.get('as')==='performer'){jobs++;return r.fulfill({json:[]});}
+   if(u.pathname==='/api/orders'&&u.searchParams.get('as')==='performer'){jobs++;return r.fulfill(jobsFailed?{status:503,json:{error:'assigned fixture'}}:{json:[]});}
    if(u.pathname==='/api/performer/auctions'){
      reads++;
      if(phase==='error'||phase==='stale')return r.fulfill({status:503,json:{error:'fixture'}});
@@ -63,11 +63,33 @@ try{
      return;
    }
    await retry.waitFor();assert.equal(await retry.count(),1);
+   const jobsRetry=desk.getByRole('button',{name:'Повторить загрузку моих заявок',exact:true});
+   const jobsFailure=desk.getByText(/Не удалось подтвердить список моих заявок/);
+   await jobsRetry.waitFor();assert.equal(await jobsRetry.count(),1);
+   assert.equal(await jobsFailure.count(),1);
+   if(!mobile){
+     await desk.getByRole('tab',{name:/Текущая работа/}).click();
+     assert.equal(await desk.getByText('Список работ не подтверждён.',{exact:true}).count(),0);
+     assert.equal(await desk.getByText('На сегодня принятых работ нет.',{exact:true}).count(),0);
+     assert.equal(await jobsRetry.count(),1);
+     await desk.getByRole('tab',{name:/Новые предложения/}).click();
+   }
+   const readsBeforeJobs=reads,jobsBefore=jobs;
+   jobsFailed=false;await jobsRetry.press('Enter');
+   await jobsRetry.waitFor({state:'hidden'});
+   assert.ok(jobs>jobsBefore);assert.equal(reads,readsBeforeJobs,'assigned retry cannot reread proposals');
+   if(mobile){
+     await desk.getByRole('heading',{name:'Нет текущих работ',exact:true}).waitFor();
+     assert.equal(await desk.getByRole('heading',{name:'Ожидаем подходящий вызов',exact:true}).count(),0);
+     assert.equal(await results.getByText(/Ничего не найдено/).count(),0);
+   }
+   const jobsAfter=jobs;
    assert.equal(await desk.getByRole('button',{name:/Беру за/}).count(),0);
    if(mobile)assert.equal(await results.getByText(/Ничего не найдено/).count(),0);
    await shot('error');
    phase='initial';await retry.press('Enter');
    const form=desk.getByRole('button',{name:/Беру за/});await form.waitFor();assert.equal(await form.count(),1);
+   assert.equal(jobs,jobsAfter,'proposals retry cannot reread assigned work');
    if(mobile){
      assert.equal(await results.evaluate(e=>e===document.activeElement),true,'Manual retry returns focus to incoming results');
      await shot('retry-focus');
@@ -85,6 +107,12 @@ try{
      const card=desk.locator('#work-mobile-offer-'+id);
      assert.equal(await card.evaluate(e=>e===document.activeElement),true);
      assert.equal(await card.getByRole('button',{name:/Беру за/}).count(),1);
+     for(const scope of [results,card]){
+       const description=scope.getByText(initial.description,{exact:true});
+       await description.waitFor();
+       assert.ok(await description.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'long description must wrap');
+       if(role==='tow')assert.ok(await scope.getByText(/Учебный финиш/).isVisible());
+     }
      await shot('offer');
    }
    // Browser reconnect, not a fabricated in-app event: onopen must issue fresh GETs.
