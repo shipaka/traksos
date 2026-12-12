@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useMe } from '../ui.tsx';
-import { get, post, fmtTime, rub } from '../api.ts';
+import { get, post, fmtTime, rub, getSessionEpoch } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import '../adminCaseCenter.css';
 
@@ -8,6 +8,14 @@ type FocusCard = { kind:'order'|'vehicle'|'booking'|'person'; id:string };
 type DrillReturn = { card:FocusCard|null; key:string; caseId:string; owner:string; scrollTop:number };
 type Scope = 'all'|'active'|'closed'|'moderated';
 type DetailTab = 'overview'|'timeline'|'chat'|'finance'|'moderation'|'notes';
+type NoteDraft = {comment:string;operationId?:string};
+function noteUUID(){
+  if(globalThis.crypto.randomUUID)return globalThis.crypto.randomUUID();
+  const bytes=globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const h=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
 const scopes: {id:Scope;name:string}[] = [
   {id:'all',name:'Все'}, {id:'active',name:'В работе'},
   {id:'closed',name:'Завершённые'}, {id:'moderated',name:'Модерировались'}
@@ -108,6 +116,7 @@ function VehicleCaseHistory({caseId,rootId}:{caseId:string;rootId:string}){
 
 export function AdminCaseCenter() {
   const { me } = useMe();
+  const sessionEpoch=getSessionEpoch();
   const [q,setQ]=useState('');
   const [scope,setScope]=useState<Scope>('all');
   const [refresh,setRefresh]=useState(0);
@@ -123,6 +132,10 @@ export function AdminCaseCenter() {
   const [tab,setTab]=useState<DetailTab>('overview');
   const [focused,setFocused]=useState<FocusCard|null>(null);
   const [comment,setComment]=useState('');
+  const [noteOperation,setNoteOperation]=useState<string|null>(null);
+  const [noteReceipt,setNoteReceipt]=useState('');
+  const noteDrafts=useRef(new Map<string,NoteDraft>());
+  const noteRequest=useRef<object|null>(null);
   const [saving,setSaving]=useState(false);
   const [exporting,setExporting]=useState(false);
   const dialog=useRef<HTMLElement|null>(null);
@@ -147,15 +160,16 @@ export function AdminCaseCenter() {
   const list=listPage?.rows??null;
   const listError=listFailure?.key===listKey?listFailure.message:'';
   const detail=detailState?.key===detailKey&&detailFailure?.key!==detailKey?detailState.value:null;
-  const error=actionError||(detailFailure?.key===detailKey?detailFailure.message:'');
+  const error=[actionError,detailFailure?.key===detailKey?detailFailure.message:''].filter(Boolean).join(' · ');
   useEffect(()=>{
     // Clear even in-memory remnants of the previous admin session. A later
     // re-login under the same ID must fetch again rather than reuse old data.
     setListCursors([null]);setListState(null);setListFailure(null);
     setDetailState(null);setDetailFailure(null);
     setSelected(null);setFocused(null);setComment('');setActionError('');
+    noteDrafts.current.clear();noteRequest.current=null;savingRef.current=false;setSaving(false);setNoteOperation(null);setNoteReceipt('');
     retryFocus.current=null;opener.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
-  },[me?.id]);
+  },[me?.id,sessionEpoch]);
   useEffect(()=>{
     if(!me?.id)return;
     let live=true;
@@ -274,6 +288,7 @@ export function AdminCaseCenter() {
     return ()=>{document.removeEventListener('keydown',keydown);document.body.style.overflow=previousOverflow;};
   },[selected,focused]);
   const close=()=>{
+    if(savingRef.current)return;
     active.current={id:null,owner:me?.id??null};
     retryFocus.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
     setFocused(null);setSelected(null);setActionError('');
@@ -282,7 +297,8 @@ export function AdminCaseCenter() {
     opener.current=source;
     retryFocus.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
     active.current={id,owner:me?.id??null};
-    setTab('overview');setFocused(null);setComment('');setActionError('');
+    const draft=noteDrafts.current.get(id);
+    setTab('overview');setFocused(null);setComment(draft?.comment??'');setNoteOperation(draft?.operationId??null);setNoteReceipt('');setActionError('');
     setSelected(id);
   };
   const drill=(kind:FocusCard['kind'],id?:string|null,source?:HTMLButtonElement)=>{
@@ -292,21 +308,53 @@ export function AdminCaseCenter() {
     drillStack.current.push({card:focused,key,caseId:selected,owner:me.id,scrollTop:detailBody.current?.scrollTop??0});
     setFocused({kind,id});
   };
-  const save=async()=>{
-    if(!selected||!me?.id||comment.trim().length<5||comment.trim().length>1500||
-       savingRef.current)return;
-    const target=selected,owner=me.id;
-    savingRef.current=true;setSaving(true);setActionError('');
-    try{
-      await post('/api/admin/cases/'+encodeURIComponent(target)+'/notes',
-        {comment:comment.trim()});
-      if(active.current.id!==target||active.current.owner!==owner)return;
-      setComment('');setRefresh(x=>x+1);
-    }catch(reason){
-      if(active.current.id===target&&active.current.owner===owner)
-        setActionError(reason instanceof Error?reason.message:'Не удалось сохранить комментарий');
-    }finally{savingRef.current=false;setSaving(false);}
+  const changeNote=(value:string)=>{
+    if(!selected||savingRef.current||noteDrafts.current.get(selected)?.operationId)return;
+    setComment(value);setNoteReceipt('');
+    if(value.trim())noteDrafts.current.set(selected,{comment:value});
+    else noteDrafts.current.delete(selected);
   };
+  const save=async()=>{
+    if(!selected||!me?.id||!detail||savingRef.current)return;
+    const target=selected,owner=me.id,epoch=getSessionEpoch(),root=detail.root_id;
+    const draft=noteDrafts.current.get(target);
+    const body=(draft?.comment??comment).trim();
+    if(body.length<5||body.length>1500)return;
+    const operationId=draft?.operationId??noteUUID();
+    noteDrafts.current.set(target,{comment:body,operationId});
+    setNoteOperation(operationId);setComment(body);
+    const request={};noteRequest.current=request;
+    const isCurrent=()=>noteRequest.current===request&&active.current.id===target&&
+      active.current.owner===owner&&getSessionEpoch()===epoch;
+    savingRef.current=true;setSaving(true);setActionError('');setNoteReceipt('');
+    try{
+      const receipt=await post('/api/admin/cases/'+encodeURIComponent(target)+'/notes',{comment:body,operationId});
+      if(!isCurrent())return;
+      if(receipt?.ok!==true||receipt.root_id!==root||receipt.operationId!==operationId)
+        throw new Error('Не получено точное подтверждение записи');
+      noteDrafts.current.delete(target);setNoteOperation(null);setComment('');
+      setNoteReceipt('Сервер подтвердил сохранение заметки. Обновляем журнал.');
+    }catch{
+      if(!isCurrent())return;
+      setActionError('Ответ записи не подтверждён. Сверяем журнал; повтор использует тот же ключ.');
+    }finally{
+      if(isCurrent()){
+        setDetailRetry(n=>n+1);
+        noteRequest.current=null;savingRef.current=false;setSaving(false);
+      }
+    }
+  };
+  useEffect(()=>{
+    if(!selected||!me?.id||!noteOperation||!detail||savingRef.current)return;
+    const draft=noteDrafts.current.get(selected);
+    if(draft?.operationId!==noteOperation)return;
+    if(Array.isArray(detail.notes)&&detail.notes.some((n:any)=>n.actor_id===me.id&&
+      n.action==='admin.case_note'&&n.data?.operationId===noteOperation&&
+      n.data?.orderId===selected&&n.data?.comment===draft.comment)){
+      noteDrafts.current.delete(selected);setNoteOperation(null);setComment('');setActionError('');
+      setNoteReceipt('Сервер подтверждает запись заметки в журнале.');
+    }
+  },[detail,selected,me?.id,noteOperation,saving,sessionEpoch]);
   const downloadCsv=async()=>{
     if(!selected||!me?.id||exportingRef.current||!detail)return;
     const target=selected,owner=me.id;
@@ -421,6 +469,7 @@ export function AdminCaseCenter() {
             {(detailFailure?.key===detailKey||detailRetrying)&&<button type="button" className="btn ghost small"
               aria-disabled={detailRetrying} onClick={retryDetails}>{detailRetrying?'Подробности загружаются…':'Повторить загрузку обращения'}</button>}
           </div>}
+          {noteReceipt&&<p role="status" className="note">{noteReceipt}</p>}
           {!detail&&!error&&!detailRetrying&&<p className="note" role="status">Загружаю историю обращения…</p>}
 
           {detail&&focused&&<div className="case-inspect-pane">
@@ -475,7 +524,8 @@ export function AdminCaseCenter() {
                 <div className="case-inspect-grid">
                   <div><span>Сервис</span><b>{currentBooking.center_name||'—'}</b></div>
                   <div><span>Статус</span><b>{currentBooking.status}</b></div>
-                  <div><span>Записан</span><b>{String(currentBooking.when_day||'—')} {currentBooking.when_time||''}</b></div>
+                  <div><span>Запрошено клиентом</span><b>{String(currentBooking.when_day||'—')} {currentBooking.when_time||''}</b></div>
+                  <div><span>Подтверждено СТО</span><b>{currentBooking.accept_time||'Не подтверждено'}</b></div>
                   <div><span>Прибыл</span><b>{date(currentBooking.arrived_at)}</b></div>
                   <div><span>Готов</span><b>{date(currentBooking.ready_at)}</b></div>
                   <div><span>Закрыт</span><b>{date(currentBooking.closed_at)}</b></div>
@@ -560,7 +610,7 @@ export function AdminCaseCenter() {
                   <span className="case-reg-chip">{item.status}</span>
                 </div>
                 <div>{item.center_name} · {item.need}</div>
-                <small>Запись: {String(item.when_day||'—')} {item.when_time||''}</small>
+                <small>Запрошено: {String(item.when_day||'—')} {item.when_time||''} · Подтверждено СТО: {item.accept_time||'Не подтверждено'}</small>
                 <div className="case-detail-stage-dates">
                   <span>Приезд: {date(item.arrived_at)}</span>
                   <span>Готова: {date(item.ready_at)}</span>
@@ -657,11 +707,12 @@ export function AdminCaseCenter() {
               </div>)}
             <label className="case-detail-note-label" htmlFor="case-admin-note">Добавить комментарий к обращению</label>
             <textarea id="case-admin-note" className="field" rows={4} maxLength={1500}
-              value={comment} disabled={saving} onChange={e=>setComment(e.target.value)}
+              value={comment} disabled={saving||!!noteOperation} onChange={e=>changeNote(e.target.value)}
               placeholder="Опишите ситуацию, основание действия или решение. Комментарий будет сохранён в журнале."/>
             <button type="button" className="btn" disabled={saving||comment.trim().length<5} onClick={()=>void save()}>
-              {saving?'Сохранение…':'Добавить в журнал'}
+              {saving?'Сохранение…':noteOperation?'Повторить с тем же ключом':'Добавить в журнал'}
             </button>
+            {noteOperation&&<p className="note">Текст этой операции зафиксирован до подтверждения. Повтор не создаёт новую заметку.</p>}
             <p className="note">История не удаляется; изменение статуса или суммы выполняется только через разрешённое действие с обязательной причиной.</p>
           </>}
         </div>
