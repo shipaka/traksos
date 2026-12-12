@@ -226,10 +226,8 @@ try {
         await modal.getByRole('heading',{name:'Рабочая заявка №301'}).waitFor();
         await modal.getByRole('button',{name:/Автомобиль и история ТС/}).click();
         await modal.getByRole('heading',{name:'Карточка автомобиля'}).waitFor();
-        await modal.getByRole('button',{name:/Владелец · открыть профиль/}).click();
-        await modal.getByRole('heading',{name:/карточка пользователя/}).waitFor();
-        const fullProfile=modal.locator('a[href="#/admin/user/'+clientId+'"]');
-        if(await fullProfile.count()!==1)throw Error('Admin person link is not navigable');
+        const ownerProfile=modal.getByRole('link',{name:/Владелец · открыть профиль/});
+        if(await ownerProfile.getAttribute('href')!=='#/admin/user/'+clientId)throw Error('Vehicle owner must link directly to the authorized profile');
         await modal.getByRole('button',{name:/Вернуться к обращению/}).click();
         await modal.getByRole('button',{name:/СТО · запись №304/}).click();
         await modal.getByRole('heading',{name:'Запись СТО №304'}).waitFor();
@@ -246,6 +244,12 @@ try {
         await modal.getByRole('heading',{name:'Рабочая заявка №301'}).waitFor();
         await modal.getByRole('button',{name:'Закрыть окно'}).click();
         await checkLayout('case links and drilldowns');
+        await page.getByRole('button',{name:'Открыть М-000011'}).click();
+        await modal.getByRole('button',{name:/Автомобиль ·/}).click();
+        await modal.getByRole('link',{name:/Владелец · открыть профиль/}).click();
+        await page.waitForURL(url=>url.hash==='#/admin/user/'+clientId);
+        await page.goto(BASE+'/#/admin/section/cases');
+        await page.getByRole('button',{name:'Открыть М-000011'}).waitFor();
       }
       if(id==='registry'){
         // QA24H-39-01..04: synthetic registry rows, metadata writes intercepted.
