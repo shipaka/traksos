@@ -20,13 +20,15 @@ const disputed=row(6008,'disputed','Спор В'),incoming={...row(6005,'new','�
 const unknownPhoto={...row(6010,'new','Модель без фото'),statusName:'Новый запрос'};
 const expected={...row(6009,'expected','Приезд'),statusName:'Ожидается',acceptTime:'17:45'};
 const unknownTime={...row(6011,'expected','Без времени'),statusName:'Ожидается',whenDay:'2026-12-13',acceptTime:'25:99'};
+const full={...row(6012,'in_work','Учебная машина'),notes:[{at:'2026-12-11T09:00:00Z',text:'Исходная заметка'}],
+ history:[],works:['Электрика'],notesPublic:false};
 const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const until=async(fn)=>{for(let i=0;i<150&&!fn();i++)await new Promise(r=>setTimeout(r,50));assert.ok(fn(),'expected fixture transition');};
 try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280,800],[1440,900]]){
  const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block',
   ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  try{
- const sockets=[],errs=[],writes=[];let availability=false,moved=false,arrivalMoved=false,arrivalMissing=false,held=null,readCount=0,detailFail=false,detailCount=0;
+ const sockets=[],errs=[],writes=[];let fullRead=0,fullStatus='in_work',failFull=false,holdFull=false,releaseFull;let availability=false,moved=false,arrivalMoved=false,arrivalMissing=false,held=null,readCount=0,detailFail=false,detailCount=0;
  await c.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},token);
  await c.routeWebSocket('**/ws?*',ws=>sockets.push(ws));
  await c.route('**/*',async r=>{
@@ -42,6 +44,11 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
   }
   const second=moved?{...selected,status:'ready'}:selected;
   if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:arrivalMoved?[unknownPhoto]:[incoming,unknownPhoto],expected:arrivalMoved&&!arrivalMissing?[expected,unknownTime,{...incoming,status:'expected',statusName:'Ожидается',acceptTime:'16:45'}]:[expected,unknownTime],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
+  if(url.pathname==='/api/bookings/'+full.id){
+   fullRead++;
+   if(holdFull)await new Promise(resolve=>{releaseFull=resolve;});
+   return failFull?r.fulfill({status:503,json:{error:'Учебный 503 карточки'}}):r.fulfill({json:{...full,status:fullStatus}});
+  }
   if(url.pathname.startsWith('/api/bookings/')){
    const record=[repair,second,disputed,incoming,unknownPhoto,expected,unknownTime].find(b=>'/api/bookings/'+b.id===url.pathname);
    if(record){detailCount++;return detailFail? r.fulfill({status:503,json:{error:'Учебная ошибка чтения'}}):r.fulfill({json:record});}
@@ -191,6 +198,38 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
    await p.screenshot({type:'jpeg',quality:38,path:process.env.STO_QA_SHOTS+'/sto-readable-'+w+'.jpg'});
   }
  }
+ // QA24H-142-01: full repair card, not the queue preview. Only GET fixtures.
+ await p.goto(base+'/#/base/car/'+full.id);
+ const fullNote=p.getByPlaceholder('Дописать…');
+ await fullNote.fill('Учебный черновик заметки');
+ await fullNote.focus();await until(()=>sockets.length>0&&fullRead>0);
+ const startFull=fullRead;
+ await sockets.at(-1).send(JSON.stringify({type:'booking',bookingId:incoming.id,status:'new'}));
+ await p.waitForTimeout(300);
+ assert.equal(fullRead,startFull,'Other booking events must not reload the open repair');
+ assert.ok(await fullNote.evaluate(e=>document.activeElement===e),'Unrelated event must preserve keyboard focus');
+ assert.equal(await fullNote.inputValue(),'Учебный черновик заметки');
+ fullStatus='diagnostics';
+ await sockets.at(-1).send(JSON.stringify({type:'booking',bookingId:full.id,status:'diagnostics'}));
+ const diag=p.getByRole('button',{name:'Диагностика',exact:true}).and(p.locator('[aria-pressed="true"]'));
+ await diag.waitFor();
+ assert.equal(await fullNote.inputValue(),'Учебный черновик заметки');
+ const reconnectCount=sockets.length,detailBefore=fullRead;
+ failFull=true;holdFull=true;
+ try{
+  await sockets.at(-1).close({code:1001,reason:'synthetic detail reconnect'});
+  await until(()=>sockets.length>reconnectCount&&fullRead>detailBefore&&typeof releaseFull==='function');
+  await p.getByRole('button',{name:'Машина готова — оформить работы',exact:true}).waitFor({state:'hidden'});
+ }finally{holdFull=false;releaseFull?.();}
+ const retryFull=p.getByRole('button',{name:'Повторить загрузку',exact:true});
+ await retryFull.waitFor();
+ assert.equal(await p.getByRole('button',{name:'Машина готова — оформить работы',exact:true}).count(),0);
+ failFull=false;fullStatus='ready';
+ await retryFull.press('Enter');
+ await p.getByText('Выставить счёт',{exact:true}).first().waitFor();
+ assert.equal(await diag.count(),0);
+ assert.equal(await fullNote.inputValue(),'Учебный черновик заметки');
+ console.log('PASS full STO repair: scope, reconnect, 503 gate and draft',w,h);
  assert.deepEqual(writes,[true,false]);assert.deepEqual(errs,[]);
  console.log('PASS exact STO selection, availability and booking number',w,h);
  }finally{await c.close();}
