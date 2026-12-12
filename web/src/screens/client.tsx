@@ -1394,7 +1394,8 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
           : <div className="empty">{showingNow ? 'Активных выездов и записей на СТО сейчас нет' : 'Выездов пока нет'}</div> : (
         <div className="rows">
           {shown!.map((o: any) => (
-            <a key={o.id} href={`#/order/${o.id}`} className="list-item">
+            <a key={o.id} href={`#/order/${o.id}`} className="list-item"
+              onFocus={showingNow ? e=>keepQueueControlVisible(e.currentTarget) : undefined}>
               <div className="stack" style={{ gap: 2 }}>
                 <b>№{o.number} · {SERVICES[o.service]?.name ?? o.service}{o.is_sos ? ' · SOS' : ''}</b>
                 <span className="note">{fmtTime(o.created_at)} · {o.address ?? o.estimate?.zoneName}</span>
