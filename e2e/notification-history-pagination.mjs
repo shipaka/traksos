@@ -134,6 +134,14 @@ try{
   const failures=[];p.on('pageerror',e=>failures.push(e.message));
   await p.setContent('<div id="root"></div>');await p.addScriptTag({content:js.text});
   const btn=n=>p.getByRole('button',{name:n});
+  const activate=async button=>{
+    // locator.press does not wait for a disabled button to become enabled.
+    // Wait for the acknowledged recovery GET before exercising keyboard input.
+    const existsAndEnabled=button.and(p.locator('button:enabled'));
+    await existsAndEnabled.waitFor();
+    await existsAndEnabled.press('Enter');
+  };
+
   const count=(type,path)=>p.evaluate(([t,k])=>window.mock[t].filter(x=>x.path===k).length,[type,path]);
   const settle=async (type,path,value,err)=>{await p.waitForFunction(([t,k])=>window.mock[t].some(x=>x.path===k&&!x.done),[type,path]);await p.evaluate(([t,k,v,e])=>{
     const row=window.mock[t].find(x=>x.path===k&&!x.done);row.done=true;
@@ -155,21 +163,21 @@ try{
   await p.getByText('Последний полученный список, сейчас только для просмотра.').waitFor();
   assert.ok(await a.isDisabled());assert.ok(await bulk.isDisabled());
   let n=await count('posts',endpoint+'/read');
-  await btn('Повторить загрузку уведомлений').press('Enter');
+  await activate(btn('Повторить загрузку уведомлений'));
   await settle('gets',endpoint,{unread:2,items:stamped,nextBefore:1});
-  await bulk.press('Enter');
+  await activate(bulk);
   await p.getByText('Отмечаем все уведомления…',{exact:true}).waitFor();
   await settle('posts',endpoint+'/read',null,[503,'service_unavailable','Ответ потерян']);
   const allRead=stamped.map(x=>({...x,read_at:'2026-11-25'}));
   await settle('gets',endpoint,{unread:0,items:allRead,nextBefore:1});
   await p.getByText('Повторная проверка: непрочитанных нет.',{exact:true}).waitFor();
   assert.equal(await count('posts',endpoint+'/read'),n+1);assert.ok(await bulk.isDisabled());
-  await btn('Более старые').press('Enter');
+  await activate(btn('Более старые'));
   await settle('gets',endpoint+'?before=1',{unread:0,items:[],nextBefore:null});
   await p.getByText('Более старых уведомлений нет. Вернитесь к более новым.',{exact:true}).waitFor();
-  await btn('Более новые').press('Enter');
+  await activate(btn('Более новые'));
   await settle('gets',endpoint,{unread:2,items:stamped,nextBefore:1});
-  await a.press('Enter');assert.equal(await a.getAttribute('aria-busy'),'true');
+  await activate(a);assert.equal(await a.getAttribute('aria-busy'),'true');
   await a.getByText('Отмечаем прочитанным…',{exact:true}).waitFor();
   await settle('posts',endpoint+'/2/read',null,[503,'service_unavailable','Нет подтверждения']);
   await p.getByText(/Не удалось отметить уведомление прочитанным/).waitFor();
