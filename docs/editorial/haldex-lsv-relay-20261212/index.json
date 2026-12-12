@@ -1,0 +1,898 @@
+{
+  "schema": "traksos-editorial-component-identification/1",
+  "status": "editorial_draft",
+  "publication": false,
+  "apkInclusion": false,
+  "vehicleFitment": false,
+  "stats": {
+    "identities": 31,
+    "fields": 83,
+    "references": 24,
+    "fieldHolds": 3
+  },
+  "navigation": {
+    "entry": [
+      "Прицепы",
+      "Пневматика",
+      "Тормозная система",
+      "Haldex",
+      "Номер узла"
+    ],
+    "groups": {
+      "mechanical": "LSV механический",
+      "mechanical_archive": "Механический LSV · архив",
+      "pneumatic": "LSV пневматический",
+      "pneumatic_archive": "Пневматический LSV · архив",
+      "combined": "Комплект LSV / REV",
+      "combined_archive": "Комплект LSV / REV · архив",
+      "plain_relay": "Отдельный обычный relay",
+      "archive_reference": "Архивная ссылка",
+      "service_part": "Ведомость деталей"
+    },
+    "separate": [
+      "REV",
+      "PPV",
+      "QRV",
+      "Ручной Light/Laden",
+      "EB+ электронное распределение"
+    ]
+  },
+  "externalReferences": {
+    "351022001": "REV: отдельная карточка в #1336; не дублировать"
+  },
+  "sources": {
+    "family": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/load-sensing-valves/",
+    "mechanical": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/load-sensing-valves/mechanical-load-sensing-valve/variants/",
+    "mechRole": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/load-sensing-valves/mechanical-load-sensing-valve/",
+    "pneu": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/load-sensing-valves/pneumatic-load-sensing-valve/technical-data/",
+    "pneuVariants": "https://www.haldex.com/de/europe/trailer-application-guide/brakecomponents/load-sensing-valves/pneumatic-load-sensing-valve/variants/",
+    "pneuExact": "https://www.haldex.com/en/eu/air-brake/load-sensing-valve/602005001/",
+    "archiveEn": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_en.pdf#page=159",
+    "archiveDe": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_de.pdf#page=159",
+    "service": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_en.pdf#page=187",
+    "kit": "https://www.haldex.com/en/eu/air-brake/load-sensing-valve/980351014/",
+    "relay": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/relaisvalve/variants/",
+    "relayFamily": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/relaisvalve/"
+  },
+  "rows": [
+    {
+      "id": "601002021",
+      "group": "mechanical",
+      "fields": [
+        {
+          "key": "control",
+          "value": "рычаг с механическим приводом",
+          "source": "mechanical"
+        },
+        {
+          "key": "catalogueLeverRangeMm",
+          "value": [
+            25,
+            50
+          ],
+          "source": "mechanical"
+        },
+        {
+          "key": "listedCable",
+          "value": "003038609",
+          "source": "mechanical"
+        },
+        {
+          "key": "port1Thread",
+          "value": "M16×1.5",
+          "source": "mechanical"
+        },
+        {
+          "key": "port2Thread",
+          "value": "M16×1.5",
+          "source": "mechanical"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "601002071",
+      "group": "mechanical",
+      "fields": [
+        {
+          "key": "control",
+          "value": "рычаг с механическим приводом",
+          "source": "mechanical"
+        },
+        {
+          "key": "catalogueLeverRangeMm",
+          "value": [
+            25,
+            50
+          ],
+          "source": "mechanical"
+        },
+        {
+          "key": "listedCable",
+          "value": "003634009",
+          "source": "mechanical"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "601013001",
+      "group": "mechanical",
+      "fields": [
+        {
+          "key": "control",
+          "value": "рычаг с механическим приводом",
+          "source": "mechanical"
+        },
+        {
+          "key": "catalogueLeverRangeMm",
+          "value": [
+            50,
+            130
+          ],
+          "source": "mechanical"
+        },
+        {
+          "key": "listedCable",
+          "value": "003038609",
+          "source": "mechanical"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "601013011",
+      "group": "mechanical",
+      "fields": [
+        {
+          "key": "control",
+          "value": "рычаг с механическим приводом",
+          "source": "mechanical"
+        },
+        {
+          "key": "catalogueLeverRangeMm",
+          "value": [
+            50,
+            130
+          ],
+          "source": "mechanical"
+        },
+        {
+          "key": "listedCable",
+          "value": "003038609",
+          "source": "mechanical"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "601013041",
+      "group": "mechanical",
+      "fields": [
+        {
+          "key": "control",
+          "value": "рычаг с механическим приводом",
+          "source": "mechanical"
+        },
+        {
+          "key": "catalogueLeverRangeMm",
+          "value": [
+            50,
+            130
+          ],
+          "source": "mechanical"
+        },
+        {
+          "key": "listedCable",
+          "value": "003634009",
+          "source": "mechanical"
+        }
+      ]
+    },
+    {
+      "id": "351012001",
+      "group": "combined_archive",
+      "fields": [
+        {
+          "key": "historicalControl",
+          "value": "mechanical",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalShockAbsorber",
+          "value": false,
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "351014001",
+      "group": "combined_archive",
+      "fields": [
+        {
+          "key": "historicalControl",
+          "value": "pneumatic",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "601002001",
+      "group": "mechanical_archive",
+      "fields": [
+        {
+          "key": "historicalControl",
+          "value": "mechanical",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalShockAbsorber",
+          "value": true,
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "601002501",
+      "group": "mechanical_archive",
+      "fields": [
+        {
+          "key": "historicalControl",
+          "value": "mechanical",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "601002521",
+      "group": "mechanical_archive",
+      "fields": [
+        {
+          "key": "historicalControl",
+          "value": "mechanical",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalShockAbsorber",
+          "value": false,
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "601013501",
+      "group": "mechanical_archive",
+      "fields": [
+        {
+          "key": "historicalControl",
+          "value": "mechanical",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalShockAbsorber",
+          "value": false,
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalNameplateListed",
+          "value": true,
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalFeature",
+          "value": "специальная табличка",
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "613005001",
+      "group": "mechanical_archive",
+      "fields": [
+        {
+          "key": "historicalControl",
+          "value": "mechanical",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalFeature",
+          "value": "рычажная связь",
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "602005001",
+      "group": "pneumatic",
+      "fields": [
+        {
+          "key": "control",
+          "value": "сигнал пневмоподвески",
+          "source": "pneu"
+        },
+        {
+          "key": "port1",
+          "value": "вход рабочего тормоза · M16×1.5",
+          "source": "pneu"
+        },
+        {
+          "key": "port2",
+          "value": "выход рабочего тормоза · M16×1.5",
+          "source": "pneu"
+        },
+        {
+          "key": "port41",
+          "value": "пневматический управляющий вход 1 · M12×1.5",
+          "source": "pneu"
+        },
+        {
+          "key": "port42",
+          "value": "пневматический управляющий вход 2 · M12×1.5",
+          "source": "pneu"
+        },
+        {
+          "key": "catalogueClass",
+          "value": "отдельный LSV",
+          "source": "pneuVariants"
+        },
+        {
+          "key": "historicalStatus",
+          "value": "каталог не задаёт настройку под машину",
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "602006001",
+      "group": "pneumatic_archive",
+      "fields": [
+        {
+          "key": "historicalControl",
+          "value": "pneumatic",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalThreadAsListed",
+          "value": "1/4–18 NPTF; без подтверждения по позициям портов",
+          "source": "archiveEn"
+        },
+        {
+          "key": "historicalStatus",
+          "value": "каталог не задаёт настройку под машину",
+          "source": "archiveEn"
+        }
+      ]
+    },
+    {
+      "id": "980351014",
+      "group": "combined",
+      "fields": [
+        {
+          "key": "catalogueClass",
+          "value": "комплект LSV/REV",
+          "source": "kit"
+        },
+        {
+          "key": "constituents",
+          "value": [
+            "351022001",
+            "602005001"
+          ],
+          "source": "kit"
+        }
+      ]
+    },
+    {
+      "id": "601016001",
+      "group": "archive_reference",
+      "fields": [
+        {
+          "key": "identityLimit",
+          "value": "упомянут только в ведомости запчастей; нет отдельной портовой карточки",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "003038009",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "тросовый узел",
+          "source": "service"
+        },
+        {
+          "key": "catalogueSpringNominalMm",
+          "value": 135,
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "003038609",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "тросовый узел",
+          "source": "service"
+        },
+        {
+          "key": "catalogueSpringNominalMm",
+          "value": 120,
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "003634009",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "тросовый узел",
+          "source": "service"
+        },
+        {
+          "key": "catalogueSpringNominalMm",
+          "value": 80,
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "003480209",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "пружина",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "003535309",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "зажим троса",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "014062309",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "корпус основания",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "014101509",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "корпус основания",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "015052609",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "рычаг",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "021016309",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "пружина сжатия",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "021064509",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "пружина",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "022014709",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "пружина рычага",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "022018909",
+      "group": "service_part",
+      "fields": [
+        {
+          "key": "archivalPartType",
+          "value": "пружина рычага",
+          "source": "service"
+        }
+      ]
+    },
+    {
+      "id": "355018001",
+      "group": "plain_relay",
+      "fields": [
+        {
+          "key": "port1Thread",
+          "value": "M22×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "port2Thread",
+          "value": "M22×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "port4Thread",
+          "value": "M16×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "mountingVariant",
+          "value": "двухболтовая версия в таблице",
+          "source": "relay"
+        },
+        {
+          "key": "typeBoundary",
+          "value": "обычный relay, не REV",
+          "source": "relay"
+        }
+      ]
+    },
+    {
+      "id": "355018011",
+      "group": "plain_relay",
+      "fields": [
+        {
+          "key": "port1Thread",
+          "value": "M22×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "port2Thread",
+          "value": "M22×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "port4Thread",
+          "value": "M22×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "mountingVariant",
+          "value": "четырёхболтовая версия в таблице",
+          "source": "relay"
+        },
+        {
+          "key": "typeBoundary",
+          "value": "обычный relay, не REV",
+          "source": "relay"
+        }
+      ]
+    },
+    {
+      "id": "355018071",
+      "group": "plain_relay",
+      "fields": [
+        {
+          "key": "port1Thread",
+          "value": "M22×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "port2Thread",
+          "value": "M16×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "port4Thread",
+          "value": "M16×1.5",
+          "source": "relay"
+        },
+        {
+          "key": "mountingVariant",
+          "value": "четырёхболтовая версия в таблице",
+          "source": "relay"
+        },
+        {
+          "key": "typeBoundary",
+          "value": "обычный relay, не REV",
+          "source": "relay"
+        }
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "from": "601002021",
+      "to": "003038609",
+      "kind": "variant_table_cable_reference",
+      "source": "mechanical",
+      "usableAsFitment": false
+    },
+    {
+      "from": "601002071",
+      "to": "003634009",
+      "kind": "variant_table_cable_reference",
+      "source": "mechanical",
+      "usableAsFitment": false
+    },
+    {
+      "from": "601013001",
+      "to": "003038609",
+      "kind": "variant_table_cable_reference",
+      "source": "mechanical",
+      "usableAsFitment": false
+    },
+    {
+      "from": "601013011",
+      "to": "003038609",
+      "kind": "variant_table_cable_reference",
+      "source": "mechanical",
+      "usableAsFitment": false
+    },
+    {
+      "from": "601013041",
+      "to": "003634009",
+      "kind": "variant_table_cable_reference",
+      "source": "mechanical",
+      "usableAsFitment": false
+    },
+    {
+      "from": "980351014",
+      "to": "351022001",
+      "kind": "kit_member_ref_rev_catalogue",
+      "source": "kit",
+      "usableAsFitment": false
+    },
+    {
+      "from": "980351014",
+      "to": "602005001",
+      "kind": "kit_member_ref_pneumatic_lsv",
+      "source": "kit",
+      "usableAsFitment": false
+    },
+    {
+      "from": "014062309",
+      "to": "351012001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "014062309",
+      "to": "family:601002",
+      "kind": "archive_family_pointer_no_expansion",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "014062309",
+      "to": "family:601013",
+      "kind": "archive_family_pointer_no_expansion",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "014101509",
+      "to": "351014001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "014101509",
+      "to": "family:602005",
+      "kind": "archive_family_pointer_no_expansion",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "015052609",
+      "to": "351012001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "015052609",
+      "to": "601002021",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "015052609",
+      "to": "601013001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "015052609",
+      "to": "601016001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "021016309",
+      "to": "601002021",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "021016309",
+      "to": "601013001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "021016309",
+      "to": "601016001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "021016309",
+      "to": "602005001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "021016309",
+      "to": "602006001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "021064509",
+      "to": "602005001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "022014709",
+      "to": "601002001",
+      "kind": "archival_service_reference",
+      "source": "service",
+      "usableAsFitment": false
+    },
+    {
+      "from": "022018909",
+      "to": "family:601013",
+      "kind": "archive_family_pointer_no_expansion",
+      "source": "service",
+      "usableAsFitment": false
+    }
+  ],
+  "holds": [
+    {
+      "id": "601002501",
+      "field": "historicalShockAbsorber",
+      "records": [
+        {
+          "source": "archiveEn",
+          "value": false
+        },
+        {
+          "source": "archiveDe",
+          "value": true
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    },
+    {
+      "id": "601002021",
+      "field": "catalogueMountingEnvelope",
+      "records": [
+        {
+          "source": "mechanical",
+          "value": "отметка 120 + dFs; верх 1025 мм"
+        },
+        {
+          "source": "archiveEn",
+          "value": "140–1045 мм в старом каталоге"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    },
+    {
+      "id": "601002071",
+      "field": "catalogueMountingEnvelope",
+      "records": [
+        {
+          "source": "mechanical",
+          "value": "отметка 100 + dFs; верх 985 мм"
+        },
+        {
+          "source": "archiveEn",
+          "value": "100–985 мм в старом каталоге"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    }
+  ]
+}
