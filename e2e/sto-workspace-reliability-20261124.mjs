@@ -177,7 +177,11 @@ try{
     if(view)window.__sto.changeView(view);
   },{view,user});
   await waitGet('/api/base');
-  await answer(await baseIndex(1),center('СТО A'));
+  const originalA=center('СТО A');
+  originalA.groups.requests=[{id:'initial-draft',number:5050,status:'new',statusName:'Новый запрос',
+    whenDay:'2026-11-24',whenTime:'11:00',needName:'Электрика',createdAt:'2026-11-24T12:00:00Z',
+    vehicle:{brand:'DAF',model:'XF105',year:2015},client:{name:'Учебный клиент'}}];
+  await answer(await baseIndex(1),originalA);
   await page.getByRole('heading',{name:'Рембаза «СТО A»'}).waitFor();
   const queuePrecedesOnboarding=await page.getByRole('group',{name:'Разделы заявок рембазы'}).evaluate(el=>{
     const activation=el.closest('main')?.querySelector('a[href="#/work/profile"]');
@@ -195,20 +199,31 @@ try{
   await page.getByRole('button',{name:/Статус · Приём приостановлен/}).click();
   await page.getByRole('button',{name:'Разрешить новые записи'}).click();
   await page.getByText('Приём разрешён. Статус подтверждён сервером.',{exact:true}).waitFor();
-  // A WebSocket refresh invalidates the old private snapshot immediately.
-  await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking'})));
+  // Same-account booking events keep the last confirmed row and draft visible,
+  // but replies are unavailable until a successful read. Account changes
+  // must still remove the private snapshot completely (checked below).
+  await page.getByRole('button',{name:'Уточнить',exact:true}).click();
+  const draft=page.getByPlaceholder('Свой вопрос');
+  const ask=page.getByRole('button',{name:'Спросить',exact:true});
+  await draft.fill('Черновик во время сверки');
+  await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking',bookingId:'other-row'})));
   await waitGet('/api/base',2);
-  await page.getByRole('status').filter({hasText:'Загрузка…'}).waitFor({timeout:2000});
-  assert(await page.getByText('Рембаза «СТО A»').count()===0,
-    'Old station still visible while refreshed data is unverified');
+  await page.getByRole('status').filter({hasText:'Проверяем актуальность заявок СТО'}).waitFor();
+  assert(await page.getByRole('heading',{name:'Рембаза «СТО A»'}).count()===1&&
+    (await draft.inputValue())==='Черновик во время сверки'&&await ask.isDisabled(),
+    'Same-account pending read lost the draft or allowed a reply');
   await reject(await baseIndex(2),'Эфирная сеть отключена');
-  await page.getByRole('alert').getByRole('button',{name:'Повторить загрузку'}).waitFor();
-  assert(await page.getByText('Рембаза «СТО A»').count()===0,
-    'Prior station data visible after a failed GET');
-  await page.getByRole('button',{name:'Повторить загрузку'}).click();
+  await page.getByRole('status').filter({hasText:'Очередь СТО не обновилась'}).waitFor();
+  assert(await page.getByText(/Последняя успешная проверка:/).count()===1&&
+    (await draft.inputValue())==='Черновик во время сверки'&&await ask.isDisabled(),
+    'Failed read did not preserve marked history or guard pending replies');
+  assert(await page.evaluate(()=>window.__sto.pending.filter(x=>x.method==='POST').length)===0,
+    'A refresh cannot write a booking');
+  await page.getByRole('button',{name:'Обновить очередь СТО'}).click();
   await waitGet('/api/base',3);
   await answer(await baseIndex(3),center('СТО A актуальная'));
   await page.getByRole('heading',{name:'Рембаза «СТО A актуальная»'}).waitFor();
+  assert(await draft.count()===0,'A fresh response removing the booking must not retain its draft');
 
   // Old A request returns after A->B login; it cannot render an A company,
   // use stale action permission, or corrupt B's values.

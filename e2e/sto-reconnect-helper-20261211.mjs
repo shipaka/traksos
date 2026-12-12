@@ -42,7 +42,7 @@ try{
   if(width===320)await c.addInitScript(()=>{delete Object.hasOwn;});
   await c.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},token);
   const sockets=[],reads=[],writes=[],errors=[];
-  let available=true, failed=false, repair=false;
+  let available=true, failed=false, repair=false, heldRead=null;
   await c.routeWebSocket('**/ws?*',w=>{sockets.push(w);});
   await c.route('**/*',async route=>{
    const q=route.request(),u=new URL(q.url());
@@ -51,6 +51,7 @@ try{
    if(q.method()!=='GET'){writes.push(q.method()+' '+u.pathname);return route.abort();}
    if(u.pathname==='/api/base'){
     reads.push([u.pathname,available,failed]);
+    if(heldRead){const h=heldRead;heldRead=null;await new Promise(resolve=>h.release=resolve);}
     if(failed)return route.fulfill({status:503,json:{message:'Синтетическая ошибка очереди'}});
     const groups=empty();
     if(available)groups.requests.push(d);
@@ -81,6 +82,33 @@ try{
   }
   await p.getByRole('button',{name:'Уточнить',exact:true}).click();
   await question.fill('Несохранённый учебный вопрос');
+  // QA24H-02-16/18: a normal event for another booking is not a reconnect.
+  const other='e6130000-0000-4000-8000-000000000099';
+  const event=()=>sockets.at(-1).send(JSON.stringify({type:'booking',bookingId:other}));
+  const qSubmit=p.getByRole('button',{name:'Спросить',exact:true});
+  const pendingNotice=p.getByRole('status').filter({hasText:'Проверяем актуальность заявок СТО'});
+  const hold={release:null};heldRead=hold;
+  const beforeOrdinary=reads.length;
+  await event();await until(()=>reads.length>beforeOrdinary&&typeof hold.release==='function');
+  await pendingNotice.waitFor();
+  assert.equal(await question.inputValue(),'Несохранённый учебный вопрос');
+  assert.ok(await qSubmit.isDisabled());
+  hold.release();await pendingNotice.waitFor({state:'hidden'});
+  assert.equal(await question.inputValue(),'Несохранённый учебный вопрос');
+  assert.ok(await qSubmit.isEnabled());
+  const current=reads.length;failed=true;await event();
+  await until(()=>reads.length>current);
+  await retry.waitFor();
+  await p.getByRole('status').filter({hasText:'Очередь СТО не обновилась'}).waitFor();
+  assert.equal(await p.getByText(/Последняя успешная проверка:/).count(),1);
+  assert.equal(await question.inputValue(),'Несохранённый учебный вопрос');
+  assert.ok(await qSubmit.isDisabled());
+  if(out&&[390,1440].includes(width))await p.screenshot({type:'jpeg',quality:36,path:out+'/sto-booking-stale-'+width+'.jpg'});
+  failed=false;await retry.press('Enter');
+  await p.getByText('Очередь СТО обновлена.',{exact:true}).waitFor();
+  assert.equal(await question.inputValue(),'Несохранённый учебный вопрос');
+  assert.ok(await qSubmit.isEnabled());
+  console.log('PASS ordinary booking event keeps draft and marks stale read',width,height);
   const before=reads.length;
   failed=true;
   await sockets.at(-1).close({code:1011,reason:'synthetic network interruption'});
