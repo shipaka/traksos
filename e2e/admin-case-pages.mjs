@@ -27,7 +27,7 @@ const bundle=await build({
     b.onLoad({filter:/./,namespace:'case-stub'},a=>({resolveDir:process.cwd(),loader:'tsx',contents:{
       ui:`import {createContext,useContext} from 'react';export const TestContext=createContext({me:null});export const useMe=()=>useContext(TestContext);`,
       api:`export function get(path){return new Promise((resolve,reject)=>window.__caseMock.pending.push({path,resolve,reject,done:false}));}
-      export function post(){throw new Error('No writes in this fixture');}
+      export function post(path,body){return new Promise((resolve,reject)=>window.__caseMock.pending.push({path,body,resolve,reject,done:false}));}
       export function fmtTime(v){return String(v);}
       export function rub(v){return String(v/100)+' ₽';}`
     }[a.path]}));
@@ -44,7 +44,7 @@ const history=(rootId,kind,items,nextBefore=null)=>({rootId,kind,items,nextBefor
 const detail=(id,number)=>({root_id:id,multi:true,case_number:null,
   stages:[{id,number,service:'electric',status:'working',client_id:'client-'+id,client_name:'Синтетический клиент',
     created_at:'2026-11-25',vehicle_id:'vehicle-'+id}],
-  bookings:[{id:'linked-'+id,number:42,stage_no:null,center_name:'Тестовая СТО',status:'closed',need:'electric'}],
+  bookings:[{id:'linked-'+id,number:42,stage_no:null,center_name:'Тестовая СТО',status:'waiting_part',need:'electric',when_day:'2026-11-25',when_time:'12:00',accept_time:'17:45'}],
   vehicle:{id:'vehicle-'+id,brand:'DAF',model:'XF',plate:'ТЕСТ',owner_id:'client-'+id},
   ecu_referrals:[],moderation:[],events:[],chat:[],notes:[],payments:[],payouts:[],
   vehicle_history:[],vehicle_history_bookings:[]});
@@ -98,6 +98,10 @@ try{
   await settle(second,listPage([listRow('case-B',702)]));
   await row(702).waitFor();
   assert.equal(await btn('Следующая страница').isDisabled(),true);
+  await btn('Обновить').click();
+  await settle(second,listPage([listRow('case-B',702)]));
+  await row(702).waitFor();
+  assert.ok(await page.getByText('Страница 2',{exact:true}).isVisible());
   const retryDialog=page.getByRole('dialog',{name:'Подробности заявки'});
   const retryDetail=retryDialog.getByRole('button',{name:'Повторить загрузку обращения',exact:true});
   const busyDetail=retryDialog.getByRole('button',{name:'Подробности загружаются…',exact:true});
@@ -171,6 +175,10 @@ try{
   const back=dialog.getByRole('button',{name:/Вернуться к обращению/});
   await bookingOrigin.press('Enter');
   await back.waitFor();
+  await dialog.getByText('Ждём запчасть',{exact:true}).waitFor();
+  await dialog.getByText('Электрика',{exact:true}).waitFor();
+  await dialog.getByText('2026-11-25 · 12:00',{exact:true}).waitFor();
+  await dialog.getByText('17:45',{exact:true}).waitFor();
   await back.press('Enter');
   await bookingOrigin.waitFor();
   assert.ok(await active(bookingOrigin),'booking return restores the original stage button');
@@ -237,6 +245,46 @@ try{
       .reduce((a,v,i)=>a+[.2126,.7152,.0722][i]*v,0);
   }
   assert.ok((lum(paper)+.05)/(lum(ink)+.05)>=4.5,'no-vehicle hint is readable on light panel');
+  // QA24H-04-10/12/13: frozen retry, separate ACK/GET, and exact readback.
+  await btn('Журнал',dialog).click();
+  const field=dialog.getByLabel('Добавить комментарий к обращению');
+  await field.fill('Учебная заметка для проверки');
+  page.once('dialog',d=>d.dismiss());
+  await page.keyboard.press('Escape');
+  assert.equal(await field.inputValue(),'Учебная заметка для проверки');
+  const notePath=detailB+'/notes';
+  const posts=()=>page.evaluate(path=>window.__caseMock.pending.filter(x=>x.path===path).map(x=>x.body),notePath);
+  const detailReads=await reads();
+  await btn('Добавить в журнал',dialog).click();
+  await wait(notePath);
+  assert.ok(await field.isDisabled());
+  const [attempt]=await posts();assert.match(attempt.operationId,/^[0-9a-f-]{36}$/);
+  await settle(notePath,'Потерянный учебный ответ',true);
+  await settle(detailB,{...detail('case-B',702),vehicle:null});
+  await btn('Повторить ту же отправку',dialog).waitFor();
+  assert.ok(await field.isDisabled());
+  await btn('Повторить ту же отправку',dialog).click();
+  await wait(notePath);
+  assert.deepEqual(await posts(),[attempt,attempt]);
+  await settle(notePath,{ok:true,root_id:'case-B',operationId:attempt.operationId});
+  await settle(detailB,'Отказ перечитывания',true);
+  await dialog.getByText('Заметка сохранена. Журнал перечитывается.',{exact:true}).waitFor();
+  await dialog.getByText('Отказ перечитывания',{exact:true}).waitFor();
+  await btn('Повторить загрузку обращения',dialog).click();
+  const saved={id:'note-1',actor_id:'admin-B',actor_name:'Тест',action:'admin.case_note',data:{orderId:'case-B',comment:attempt.comment,operationId:attempt.operationId}};
+  await settle(detailB,{...detail('case-B',702),vehicle:null,notes:[saved]});
+  await dialog.getByText(attempt.comment,{exact:true}).waitFor();
+  assert.equal((await posts()).length,2);
+  assert.equal(await reads(),detailReads,'note recovery must not reload the registry');
+  await field.fill('Вторая учебная заметка');
+  await btn('Добавить в журнал',dialog).click();await wait(notePath);
+  const secondAttempt=(await posts())[2];
+  assert.notEqual(secondAttempt.operationId,attempt.operationId);
+  await settle(notePath,'Потерянный ответ второй операции',true);
+  await settle(detailB,{...detail('case-B',702),vehicle:null,notes:[saved,{...saved,id:'note-2',data:{orderId:'case-B',comment:secondAttempt.comment,operationId:secondAttempt.operationId}}]});
+  await dialog.getByText('Сервер подтвердил запись заметки в журнале.',{exact:true}).waitFor();
+  assert.equal(await field.inputValue(),'');
+  assert.equal((await posts()).length,3);
   assert.deepEqual(errors,[]);
   console.log('PASS case presentation and archive flows',width,height,timezoneId);
   await page.close();
