@@ -61,7 +61,7 @@ for(const role of ['inspection','insurer']){
     if(inspection&&activeFixture){
       const rows=[{id,kind:'inspection',number:8201,status:'sent_to_partner',brand:'Scania',model:'R450',plate:'А111АА78',
         comment:shortComment?'Учебный комментарий':inspectionComment.repeat(3),created_at:'2026-12-10T12:00:00Z'}];
-      return r.fulfill({json:{page:Number(u.searchParams.get('page')),pageSize:30,active:1,history:0,action:1,working:1,completed:0,stages:{sent_to_partner:1},items:u.searchParams.get('view')==='active'?rows:[]}});
+      return r.fulfill({json:{page:Number(u.searchParams.get('page')),pageSize:30,active:1,history:0,action:1,working:0,completed:0,stages:{sent_to_partner:1},items:u.searchParams.get('view')==='active'?rows:[]}});
     }
     const rows=change==='removed'?[]:[{id,kind:inspection?'inspection':'insurance',number:8201,status:'completed',
       insurance_stage:'issued',brand:'Scania',model:inspection?'R450':'R450'+('ДлиннаяМодель'.repeat(10)),plate:'А111АА78',created_at:'2026-12-10T12:00:00Z'}];
