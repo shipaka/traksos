@@ -10,10 +10,10 @@ const bundle=await build({
     import {createRoot} from 'react-dom/client';
     import {TestContext} from './web/src/ui.tsx';
     import {AdminCaseCenter} from './web/src/screens/adminCaseCenter.tsx';
-    window.__caseMock={pending:[]};
+    window.__caseMock={pending:[],epoch:0};
     function App(){
       const [id,setId]=useState('admin-A');
-      window.__switchAdmin=setId;
+      window.__switchAdmin=next=>{window.__caseMock.epoch++;setId(next);};
       return <TestContext.Provider value={{me:{id,roles:['admin']}}}><AdminCaseCenter/></TestContext.Provider>;
     }
     createRoot(document.getElementById('root')).render(<App/>);
@@ -27,7 +27,8 @@ const bundle=await build({
     b.onLoad({filter:/./,namespace:'case-stub'},a=>({resolveDir:process.cwd(),loader:'tsx',contents:{
       ui:`import {createContext,useContext} from 'react';export const TestContext=createContext({me:null});export const useMe=()=>useContext(TestContext);`,
       api:`export function get(path){return new Promise((resolve,reject)=>window.__caseMock.pending.push({path,resolve,reject,done:false}));}
-      export function post(){throw new Error('No writes in this fixture');}
+      export function getSessionEpoch(){return window.__caseMock.epoch;}
+      export function post(path,body){if(!path.endsWith('/notes'))throw new Error('Unexpected write');return new Promise((resolve,reject)=>window.__caseMock.pending.push({path,body,resolve,reject,done:false}));}
       export function fmtTime(v){return String(v);}
       export function rub(v){return String(v/100)+' ₽';}`
     }[a.path]}));
@@ -44,7 +45,7 @@ const history=(rootId,kind,items,nextBefore=null)=>({rootId,kind,items,nextBefor
 const detail=(id,number)=>({root_id:id,multi:true,case_number:null,
   stages:[{id,number,service:'electric',status:'working',client_id:'client-'+id,client_name:'Синтетический клиент',
     created_at:'2026-11-25',vehicle_id:'vehicle-'+id}],
-  bookings:[{id:'linked-'+id,number:42,stage_no:null,center_name:'Тестовая СТО',status:'closed',need:'electric'}],
+  bookings:[{id:'linked-'+id,number:42,stage_no:null,center_name:'Тестовая СТО',status:'closed',need:'electric',when_day:'2026-12-12',when_time:'12:00',accept_time:'17:45'}],
   vehicle:{id:'vehicle-'+id,brand:'DAF',model:'XF',plate:'ТЕСТ',owner_id:'client-'+id},
   ecu_referrals:[],moderation:[],events:[],chat:[],notes:[],payments:[],payouts:[],
   vehicle_history:[],vehicle_history_bookings:[]});
@@ -169,8 +170,12 @@ try{
   const bookingOrigin=dialog.getByRole('button',{name:/СТО · запись №42/});
   const orderOrigin=dialog.getByRole('button',{name:/заказ №701/i});
   const back=dialog.getByRole('button',{name:/Вернуться к обращению/});
+  await dialog.getByText(/Запрошено:.*12:00.*Подтверждено СТО: 17:45/).waitFor();
   await bookingOrigin.press('Enter');
   await back.waitFor();
+  await dialog.getByText('Запрошено клиентом',{exact:true}).waitFor();
+  await dialog.getByText('Подтверждено СТО',{exact:true}).waitFor();
+  assert.ok(await dialog.getByText('17:45',{exact:true}).isVisible());
   await back.press('Enter');
   await bookingOrigin.waitFor();
   assert.ok(await active(bookingOrigin),'booking return restores the original stage button');
@@ -210,6 +215,44 @@ try{
   await settle(historyUrl('case-A','events'),history('case-A','events',[event('event-1','created')],'event-1'));
   await dialog.getByText('Заявка создана',{exact:true}).waitFor();
 
+  // QA24H-04-10/12/13: frozen retry, distinct confirmation and readback.
+  await btn('Журнал',dialog).click();
+  const note=dialog.getByLabel('Добавить комментарий к обращению');
+  const noteUrl='/api/admin/cases/case-A/notes', detailA='/api/admin/cases/case-A';
+  const posts=()=>page.evaluate(path=>window.__caseMock.pending.filter(x=>x.path===path).map(x=>x.body),noteUrl);
+  const text='Учебная заметка с повтором';
+  await note.fill(text);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await row(701).click();await settle(detailA,detail('case-A',701));
+  await btn('Журнал',dialog).click();
+  assert.equal(await note.inputValue(),text,'case-scoped unsaved draft restored');
+  await btn('Добавить в журнал',dialog).click();await wait(noteUrl);
+  const firstWrite=(await posts())[0];
+  assert.match(firstWrite.operationId,/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i);
+  assert.equal(firstWrite.comment,text);assert.equal(await note.isDisabled(),true);
+  await settle(noteUrl,'Потерянный ответ записи',true);
+  await settle(detailA,detail('case-A',701));
+  await btn('Повторить с тем же ключом',dialog).click();await wait(noteUrl);
+  assert.deepEqual((await posts())[1],firstWrite,'retry keeps exact payload and key');
+  await settle(noteUrl,{ok:true,root_id:'case-A',operationId:firstWrite.operationId});
+  await settle(detailA,'Учебный 503 после подтверждения',true);
+  await dialog.getByText('Сервер подтвердил сохранение заметки. Обновляем журнал.',{exact:true}).waitFor();
+  await btn('Повторить загрузку обращения',dialog).click();
+  const recorded={id:'note-1',actor_id:'admin-A',actor_name:'Тест',action:'admin.case_note',data:{comment:text,orderId:'case-A',operationId:firstWrite.operationId}};
+  await settle(detailA,{...detail('case-A',701),notes:[recorded]});
+  await dialog.getByText(text,{exact:true}).waitFor();
+  assert.equal((await posts()).length,2,'read retry sends no POST');
+  await note.fill(text);await btn('Добавить в журнал',dialog).click();await wait(noteUrl);
+  const secondWrite=(await posts())[2];
+  assert.notEqual(secondWrite.operationId,firstWrite.operationId,'separate equal note has a new operation');
+  await settle(noteUrl,'Потерянный ответ второй записи',true);
+  await settle(detailA,{...detail('case-A',701),notes:[recorded,{...recorded,id:'note-2',data:{...recorded.data,operationId:secondWrite.operationId}}]});
+  await dialog.getByText('Сервер подтверждает запись заметки в журнале.',{exact:true}).waitFor();
+  assert.equal(await note.inputValue(),'');assert.equal(await note.isDisabled(),false);
+  assert.equal((await posts()).length,3);
+  await note.fill('Черновик первого администратора');
+
   // Closing/swapping account while an old private history GET is pending
   // must never expose its result to the next administrator.
   await btn('Чат',dialog).click();
@@ -221,6 +264,8 @@ try{
   assert.equal(await page.getByText('Старое частное сообщение',{exact:true}).count(),0);
   await row(702).click();
   await settle('/api/admin/cases/case-B',detail('case-B',702));
+  await btn('Журнал',dialog).click();
+  assert.equal(await note.inputValue(),'','draft never crosses account');
   await btn('Чат',dialog).click();
   await settle(historyUrl('case-B','chat'),history('case-B','chat',[message('new-private','Новая переписка','case-B')]));
   await dialog.getByText('Новая переписка',{exact:true}).waitFor();
