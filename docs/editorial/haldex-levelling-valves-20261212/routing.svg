@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="641" viewBox="0 0 360 641" role="img" aria-labelledby="t d">
+<title id="t">Как найти клапан уровня Haldex</title>
+<desc id="d">Выберите семейство и полный номер. Клапан второй высоты имеет маркировку управления 4. У ограничителя 23 остаётся на проверке. Это навигация, не схема подключения.</desc>
+<rect width="360" height="641" rx="20" fill="#101e2d"/>
+<g font-family="system-ui, sans-serif">
+<text x="20" y="33" font-size="12" font-weight="700" fill="#83d8e6">ТЕХБАЗА / ПНЕВМОПОДВЕСКА</text>
+<text x="20" y="68" font-size="22" font-weight="700" fill="#f3f8fd">Клапан уровня Haldex</text>
+<rect x="20" y="87" width="320" height="65" rx="12" fill="#204457"/>
+<text x="35" y="113" font-size="16" font-weight="700" fill="#ffffff">Считайте полный артикул</text>
+<text x="35" y="135" font-size="14" fill="#d1e8f4">Например: 612 046 212</text>
+<path d="M180 154v23m-6-6 6 6 6-6" fill="none" stroke="#83d8e6" stroke-width="2"/>
+<rect x="20" y="185" width="320" height="100" rx="12" fill="#1e3347"/>
+<text x="35" y="212" font-size="15" font-weight="700" fill="#ffffff">01  Обычный EGP</text>
+<text x="35" y="238" font-size="13" fill="#e1eff9">1 — подача; 3 — выхлоп</text>
+<text x="35" y="260" font-size="13" fill="#e1eff9">21 / 22 — выходы, если предусмотрены</text>
+<rect x="20" y="298" width="320" height="100" rx="12" fill="#1e3347"/>
+<text x="35" y="325" font-size="15" font-weight="700" fill="#ffffff">02  EGP со второй высотой</text>
+<text x="35" y="351" font-size="13" fill="#e1eff9">4 — управление второй высотой</text>
+<text x="35" y="373" font-size="13" fill="#e1eff9">a / b — вариант расположения порта 4</text>
+<rect x="20" y="411" width="320" height="100" rx="12" fill="#1e3347"/>
+<text x="35" y="438" font-size="15" font-weight="700" fill="#ffffff">03  С ограничением высоты</text>
+<text x="35" y="464" font-size="13" fill="#e1eff9">612 032 001 — отдельная карточка</text>
+<text x="35" y="486" font-size="13" fill="#ffd690">23 — назначение на сверке</text>
+<rect x="20" y="524" width="320" height="91" rx="12" fill="#283447"/>
+<text x="35" y="551" font-size="14" font-weight="700" fill="#ffffff">Карта идентификации</text>
+<text x="35" y="576" font-size="13" fill="#e1eff9">Не схема подключения и не подбор по VIN.</text>
+<text x="35" y="596" font-size="13" fill="#e1eff9">Отсутствующий выход не подставляем.</text>
+</g></svg>
