@@ -18,6 +18,7 @@ type View = 'all' | 'alerts' | 'sos' | 'searching' | 'owner';
 
 const stage = (status: string) => STATUS[status]?.name ?? status;
 const service = (id: string) => SERVICES[id]?.name ?? id;
+const normalizedSearch=(value:unknown)=>String(value??'').toLocaleLowerCase('ru-RU').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
 export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
   const {me,mode}=useMe();
@@ -57,13 +58,13 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
   const sos = rows.filter(o => o.is_sos);
   const searching=rows.filter(o=>o.status==='searching');
   const ownerWaiting=rows.filter(o=>o.status==='awaiting_owner');
-  const needle = query.trim().toLocaleLowerCase('ru-RU');
+  const needle = normalizedSearch(query);
   const shown = rows
     .filter(o => (view === 'all' || (view === 'alerts' && !!attention(o, now))
       || (view === 'sos' && o.is_sos)
       || (view === 'searching' && o.status==='searching') || (view==='owner'&&o.status==='awaiting_owner'))
       && (!needle || [String(o.number), o.client_name, o.performer_name, o.address, o.zone, o.service]
-        .some(value => String(value ?? '').toLocaleLowerCase('ru-RU').includes(needle))))
+        .some(value => normalizedSearch(value).includes(needle))))
     .sort((a,b)=>compareQueue(a,b,now));
   const scrollRegion=useRef<HTMLDivElement>(null);
   const [compactRows,setCompactRows]=useState(false);
