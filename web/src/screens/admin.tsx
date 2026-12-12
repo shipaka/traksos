@@ -455,14 +455,57 @@ export function Flagged() {
   );
 }
 
+type DispatchSnapshot={priorityFirst:boolean;ringSeconds:number;auctionMinutes:number;sosAuctionSeconds:number;offerFloor:number;offerCeil:number};
+async function readDispatchSnapshot():Promise<DispatchSnapshot>{
+  const response=await get('/api/admin/settings');
+  const d=response?.dispatch;
+  if(!d||Array.isArray(d)||typeof d.priorityFirst!=='boolean'||
+    ![d.ringSeconds,d.auctionMinutes,d.sosAuctionSeconds,d.offerFloor,d.offerCeil].every(Number.isFinite))
+    throw Error('Некорректный ответ настроек распределения');
+  return d;
+}
 function Dispatch() {
-  const settings = useLoad(() => get('/api/admin/settings'), []);
+  const {me}=useMe();
+  const settings = useLoad(readDispatchSnapshot,[me?.id]);
   const { busy, run } = useAction();
   const [form, setForm] = useState<{auctionMinutes:string;sosAuctionSeconds:string;floor:string;ceil:string}|null>(null);
-  if (!settings.data) return <div className="stack"><Loading error={settings.error}/>{settings.error&&<button className="btn ghost" onClick={settings.reload}>Повторить загрузку настроек</button>}</div>;
-  const d = settings.data.dispatch;
+  const [rechecking,setRechecking]=useState(false);
+  const [uncertain,setUncertain]=useState(false);
+  const operationLock=useRef(false);
+  const generation=useRef(0);
+  useEffect(()=>{
+    generation.current++;operationLock.current=false;
+    setForm(null);setRechecking(false);setUncertain(false);
+    return ()=>{generation.current++;};
+  },[me?.id]);
+  const readSettings=async()=>{
+    if(operationLock.current)return;
+    const owner=generation.current;
+    operationLock.current=true;setRechecking(true);
+    try{await settings.reload();}
+    finally{if(generation.current===owner){operationLock.current=false;setRechecking(false);}}
+  };
+  if (!settings.data||settings.error) return <div className="stack">
+    {settings.error?<div role="alert" className="banner warn">{settings.error}</div>:<Loading/>}
+    {uncertain&&<p role="status" className="note">Результат записи не подтверждён. Новые изменения заблокированы до проверки настроек.</p>}
+    {settings.error&&<button type="button" className="btn ghost" disabled={rechecking||busy} onClick={()=>void readSettings()}>Повторить загрузку настроек</button>}
+  </div>;
+  const d = settings.data;
   const f = form ?? { auctionMinutes: String(d.auctionMinutes), sosAuctionSeconds: String(d.sosAuctionSeconds), floor: String(Math.round(d.offerFloor * 100)), ceil: String(Math.round(d.offerCeil * 100)) };
-  const save = (patch: unknown, text = 'Сохранено', clearDraft = true) => run(() => put('/api/admin/settings/dispatch', patch), text).then((r) => { if (r) { if(clearDraft)setForm(null); settings.reload(); } });
+  const blocked=busy||rechecking||uncertain;
+  const save = async(patch: unknown, text = 'Сохранено', clearDraft = true)=>{
+    if(operationLock.current||blocked)return;
+    const owner=generation.current;
+    operationLock.current=true;setRechecking(true);
+    try{
+      const result=await run(async()=>{await put('/api/admin/settings/dispatch',patch);return true;},text);
+      if(generation.current!==owner)return;
+      if(result===true){if(clearDraft)setForm(null);}
+      else setUncertain(true);
+      // A fulfilled write and a lost response both require a fresh authorized read.
+      await settings.reload();
+    }finally{if(generation.current===owner){operationLock.current=false;setRechecking(false);}}
+  };
   const num = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({...f,[k]:e.currentTarget.value});
   const ranges={auctionMinutes:[1,Number.MAX_SAFE_INTEGER],sosAuctionSeconds:[30,Number.MAX_SAFE_INTEGER],floor:[50,100],ceil:[100,200]} as const;
   const parsed=(k:keyof typeof f)=>rawWholeNumber(f[k],ranges[k][0],ranges[k][1]);
@@ -472,7 +515,13 @@ function Dispatch() {
 
   return (
     <div className="stack">
-      <button className="opt" aria-pressed={d.priorityFirst} disabled={busy}
+      {uncertain&&<div className="banner warn stack" role="alert">
+        <span>Результат записи неизвестен. Проверьте перечитанное состояние перед новым изменением; повтор автоматически не отправляется.</span>
+        <button type="button" className="btn ghost small" disabled={rechecking||busy} onClick={()=>void readSettings()}>Перечитать настройки</button>
+        <button type="button" className="btn ghost small" disabled={rechecking||busy} onClick={()=>{if(!operationLock.current&&window.confirm('Проверили текущее состояние? Разрешить новое изменение?'))setUncertain(false);}}>Разрешить новое изменение</button>
+      </div>}
+      {rechecking&&<p role="status" className="note">Сверяем настройки распределения…</p>}
+      <button className="opt" aria-pressed={d.priorityFirst} disabled={blocked}
         onClick={() => save({ priorityFirst: !d.priorityFirst }, d.priorityFirst ? 'Заявки сразу идут на общие торги' : 'Заявки сначала звонят вам', false)}>
         <div className="between"><b>Сначала заявки нам</b><span className={`pill ${d.priorityFirst ? 'good' : ''}`}>{d.priorityFirst ? 'Включено' : 'Выключено'}</span></div>
         <small>{d.priorityFirst
@@ -484,19 +533,19 @@ function Dispatch() {
         <b>Торги</b>
         <div className="grid2">
           <label className="stack" style={{ gap: 6 }}><span className="label">Обычная заявка, мин</span>
-            <input className="field" inputMode="numeric" value={f.auctionMinutes} disabled={busy} aria-invalid={fieldError('auctionMinutes')} onChange={num('auctionMinutes')} />{help('auctionMinutes')}</label>
+            <input className="field" inputMode="numeric" value={f.auctionMinutes} disabled={blocked} aria-invalid={fieldError('auctionMinutes')} onChange={num('auctionMinutes')} />{help('auctionMinutes')}</label>
           <label className="stack" style={{ gap: 6 }}><span className="label">SOS, секунд</span>
-            <input className="field" inputMode="numeric" value={f.sosAuctionSeconds} disabled={busy} aria-invalid={fieldError('sosAuctionSeconds')} onChange={num('sosAuctionSeconds')} />{help('sosAuctionSeconds')}</label>
+            <input className="field" inputMode="numeric" value={f.sosAuctionSeconds} disabled={blocked} aria-invalid={fieldError('sosAuctionSeconds')} onChange={num('sosAuctionSeconds')} />{help('sosAuctionSeconds')}</label>
         </div>
         <div className="grid2">
           <label className="stack" style={{ gap: 6 }}><span className="label">Пол цены, % обычной</span>
-            <input className="field" inputMode="numeric" value={f.floor} disabled={busy} aria-invalid={fieldError('floor')} onChange={num('floor')} />{help('floor')}</label>
+            <input className="field" inputMode="numeric" value={f.floor} disabled={blocked} aria-invalid={fieldError('floor')} onChange={num('floor')} />{help('floor')}</label>
           <label className="stack" style={{ gap: 6 }}><span className="label">Потолок, %</span>
-            <input className="field" inputMode="numeric" value={f.ceil} disabled={busy} aria-invalid={fieldError('ceil')} onChange={num('ceil')} />{help('ceil')}</label>
+            <input className="field" inputMode="numeric" value={f.ceil} disabled={blocked} aria-invalid={fieldError('ceil')} onChange={num('ceil')} />{help('ceil')}</label>
         </div>
         {form&&!valid&&<span role="status" className="note">Исправьте выделенные поля, чтобы сохранить настройки.</span>}
-        <span className="note">SOS: если клиент не выбрал за это время, назначаем лучшего из «Рекомендуем». Пол не даёт цене упасть до дна.</span>
-        <button className="btn" disabled={busy || !form || !valid}
+        <span className="note">SOS: исполнитель выбирается клиентом. Окончание времени сбора предложений не означает автоназначение. Пол не даёт цене упасть до дна.</span>
+        <button className="btn" disabled={blocked || !form || !valid}
           onClick={() => {if(valid)void save({ auctionMinutes: parsed('auctionMinutes'), sosAuctionSeconds: parsed('sosAuctionSeconds'), offerFloor: parsed('floor')!/100, offerCeil: parsed('ceil')!/100 });}}>Сохранить</button>
       </div>
     </div>
