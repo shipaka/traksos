@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 435" role="img" aria-labelledby="title desc">
+<title id="title">Hydronic S3: семейство и точный код</title><desc id="desc">Карта выбора по шильдику и узлу, не схема.</desc>
+<rect width="292" height="435" rx="18" fill="#142033"/><g font-family="sans-serif">
+<text x="16" y="27" font-size="18" fill="#f7fbff" font-weight="700">Hydronic S3 / P000</text>
+<text x="16" y="48" font-size="11" fill="#bad0e7">Жидкостный отопитель · не Airtronic</text>
+<rect x="15" y="62" width="262" height="43" rx="8" fill="#223a47"/>
+<text x="25" y="79" font-size="11" fill="#a1eddd" font-weight="700">1. Номер изделия на шильдике</text>
+<text x="25" y="95" font-size="10" fill="#e0eefc">2. Вариант → редакция → полный код</text>
+<text x="16" y="126" font-size="11" fill="#a1eddd" font-weight="700">3. Узел и точная печатная страница</text>
+<g data-group="coolant"><rect x="16" y="138" width="260" height="35" rx="7" fill="#26394e"/><text x="26" y="160" font-size="10.7" fill="#f2f7fd">Контур жидкости и перегрев</text></g>
+<g data-group="start-combustion"><rect x="16" y="181" width="260" height="35" rx="7" fill="#233449"/><text x="26" y="203" font-size="10.7" fill="#f2f7fd">Охлаждение камеры, пламя и пуск</text></g>
+<g data-group="pressure-board"><rect x="16" y="224" width="260" height="35" rx="7" fill="#26394e"/><text x="26" y="246" font-size="10.7" fill="#f2f7fd">Давление и датчик платы</text></g>
+<g data-group="pumps"><rect x="16" y="267" width="260" height="35" rx="7" fill="#233449"/><text x="26" y="289" font-size="10.7" fill="#f2f7fd">Дозатор топлива и помпа жидкости</text></g>
+<g data-group="blower-output"><rect x="16" y="310" width="260" height="35" rx="7" fill="#26394e"/><text x="26" y="332" font-size="10.7" fill="#f2f7fd">Вентилятор и выходы</text></g>
+<g data-group="control-power"><rect x="16" y="353" width="260" height="35" rx="7" fill="#233449"/><text x="26" y="375" font-size="10.7" fill="#f2f7fd">Управление, питание и связь</text></g>
+<text x="16" y="412" font-size="9.5" fill="#bad0e7">Нет точного варианта? Не подставлять аналог.</text>
+<text x="16" y="426" font-size="9.5" fill="#bad0e7">Карта поиска, не сервисная процедура.</text></g></svg>
