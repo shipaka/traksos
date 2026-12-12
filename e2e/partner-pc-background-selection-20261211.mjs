@@ -6,6 +6,109 @@ assert.match(base??'',/^http:\/\/127\.0\.0\.1:\d+$/);
 assert.equal((await fetch(base+'/api/health').then(r=>r.json())).sandbox,true);
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const id=n=>'b2000000-0000-4000-8000-'+String(n).padStart(12,'0');
+// QA24H-108-01/02: explicit return to the exact case and scoped CTA paint.
+async function testCaseJumpAndInspectionCta(){
+ for(const role of ['insurer','inspection']){
+  const inspection=role==='inspection',kind=inspection?'inspection':'insurance';
+  const auth=await fetch(base+'/api/sandbox/exchange',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({ticket:issueSandboxTicket(role,process.env.SANDBOX_SHARED_SECRET)})});
+  assert.equal(auth.status,200);
+  const {token}=await auth.json(),headers={authorization:'Bearer '+token,'content-type':'application/json'};
+  const privacy=await fetch(base+'/api/offers/current/privacy',{headers}).then(r=>r.json());
+  if(privacy?.id)assert.ok((await fetch(base+'/api/offers/'+privacy.id+'/accept',{method:'POST',headers,body:'{}'})).ok);
+  for(const width of [900,1024,1280,1440]){
+   const c=await browser.newContext({viewport:{width,height:900},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
+   let moved=false,held=null,absent=false;const sockets=[],writes=[],errors=[];
+   await c.addInitScript(({token,role})=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode',role);localStorage.setItem('traksos.cookie','1');},{token,role});
+   await c.routeWebSocket('**/ws?*',socket=>sockets.push(socket));
+   await c.route('**/*',async r=>{
+    const req=r.request(),url=new URL(req.url());
+    if(url.origin!==base)return r.abort();
+    if(req.method()==='POST'&&url.pathname==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+    if(req.method()!=='GET'){writes.push(url.pathname);return r.abort();}
+    if(url.pathname.startsWith('/api/insurance/requests/'))return r.fulfill({json:{request:{id:id(2)},proposals:[]}});
+    if(url.pathname!==(inspection?'/api/insurer/inspections/page':'/api/insurer/requests/page'))return r.continue();
+    const group=url.searchParams.get('group');
+    if(held&&group!=='action'){const gate=held;held=null;await new Promise(resolve=>gate.release=resolve);}
+    const ids=absent||(moved&&group==='action')?[1]:[1,2];
+    const items=ids.map(n=>({id:id(n),kind,number:7000+n,brand:'Scania',model:'Учебная '+n,created_at:'2026-12-10T12:00:00Z',
+      status:inspection?'submitted':'sent_to_partner',insurance_stage:inspection?null:'sent_to_partner'}));
+    const active=absent?1:2,working=!absent&&moved?1:0;
+    return r.fulfill({json:{page:1,pageSize:30,active,history:0,action:active-working,working,completed:0,stages:{},items}});
+   });
+   const p=await c.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>errors.push(e.message));
+   const until=async fn=>{for(let i=0;i<150&&!fn();i++)await new Promise(resolve=>setTimeout(resolve,40));assert.ok(fn(),'fixture async state');};
+   try{
+    await p.goto(base+(inspection?'/#/inspections':'/#/insurance'));
+    const rows=p.locator('button[aria-controls="partner-pc-selected-case"]');
+    const exact=p.getByRole('heading',{name:'№7002',exact:true});
+    const pane=p.locator('#partner-pc-selected-case');
+    await rows.nth(1).press('Enter');await exact.waitFor();
+    if(inspection){
+     const action=p.getByRole('link',{name:'Открыть рабочую обработку осмотра',exact:true});
+     assert.equal(await action.getAttribute('href'),'#/inspections/'+id(2));
+     const contrast=()=>action.evaluate(e=>{
+      const s=getComputedStyle(e),f=Number(s.filter.match(/brightness\(([^)]+)\)/)?.[1]??1);
+      const l=z=>z.match(/[\d.]+/g).slice(0,3).map(n=>Math.min(255,Number(n)*f)/255)
+       .map(v=>v<.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+      const stops=s.backgroundImage.match(/rgb\([^)]*\)/g)??[],color=l(s.color);
+      if(stops.length!==2)return 0;
+      return Math.min(...stops.map(z=>{const bg=l(z);return (Math.max(bg,color)+.05)/(Math.min(bg,color)+.05);}));
+     });
+     const defaultRatio=await contrast();await action.hover();
+     const hoverRatio=await contrast();
+     await p.mouse.move(2,2);await action.focus();
+     const focusRatio=await contrast();
+     assert.ok([defaultRatio,hoverRatio,focusRatio].every(x=>x>=4.5));
+     assert.ok(await action.evaluate(e=>e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle==='solid'));
+     console.log('PASS inspection desk CTA paint',width,defaultRatio.toFixed(2),hoverRatio.toFixed(2),focusRatio.toFixed(2));
+     if(process.env.PARTNER_QA_SHOTS&&[900,1440].includes(width))await p.screenshot({type:'jpeg',quality:22,path:process.env.PARTNER_QA_SHOTS+'/inspection-'+width+'.jpg'});
+    }else{
+     const actionTab=p.getByRole('tab',{name:/^Требуют действий/}),allTab=p.getByRole('tab',{name:/^Все/});
+     const missing=p.getByText(/Другое дело не выбрано автоматически/);
+     const moveOut=async()=>{
+      moved=true;await until(()=>sockets.length>0);
+      await sockets.at(-1).send(JSON.stringify({type:'vehicle_service'}));await missing.waitFor();
+     };
+     const reset=async()=>{
+      moved=false;absent=false;
+      await actionTab.click();
+      await rows.nth(1).press('Enter');await exact.waitFor();
+     };
+     const focusVisible=async loc=>loc.evaluate(e=>{
+      const b=e.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width*.5,b.y+b.height*.5);
+      return e===document.activeElement&&e.matches(':focus-visible')&&e.contains(hit)&&b.top>=0&&b.bottom<=innerHeight;
+     });
+     await actionTab.focus();await moveOut();
+     assert.ok(await actionTab.evaluate(e=>e===document.activeElement),'unsolicited refresh never moves focus');
+     const jump=p.getByRole('button',{name:'Найти выбранное дело в работе',exact:true});
+     await jump.focus();await jump.press('Enter');
+     await exact.waitFor();
+     assert.ok(await focusVisible(exact),'explicit recovery focuses the visible selected case heading');
+     if(process.env.PARTNER_QA_SHOTS&&[900,1440].includes(width))await p.screenshot({type:'jpeg',quality:22,path:process.env.PARTNER_QA_SHOTS+'/insurer-'+width+'.jpg'});
+     await p.keyboard.press('Tab');
+     assert.ok(await pane.evaluate(e=>e.contains(document.activeElement)),'Tab continues inside recovered case');
+     await reset();await moveOut();
+     const gate={release:null};held=gate;
+     const all=p.getByRole('button',{name:'Проверить все назначенные дела',exact:true});
+     await all.focus();await all.press('Enter');await until(()=>typeof gate.release==='function');
+     await allTab.focus();gate.release();
+     await exact.waitFor();
+     assert.ok(await allTab.evaluate(e=>e===document.activeElement),'slow lookup must not steal focus back from a different control');
+     if(width===1440){
+      await reset();await moveOut();absent=true;
+      await jump.focus();await jump.press('Enter');await p.getByRole('tab',{name:/^В работе/}).and(p.locator('[aria-selected="true"]')).waitFor();
+      const results=p.getByRole('heading',{name:'Результаты · страница 1',exact:true});
+      await p.waitForFunction(()=>document.activeElement?.textContent==='Результаты · страница 1');
+      assert.ok(await focusVisible(results));assert.equal(await pane.getByRole('link',{name:/Открыть дело/}).count(),0);
+     }
+     console.log('PASS insurer exact return keyboard and delayed focus',width);
+    }
+    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   }finally{await c.close();}
+  }
+ }
+}
 try{for(const role of ['insurer','courier']){
  const courier=role==='courier';
  const response=await fetch(base+'/api/sandbox/exchange',{method:'POST',headers:{'content-type':'application/json'},
@@ -66,4 +169,4 @@ try{for(const role of ['insurer','courier']){
    console.log('PASS selection, pending safety, stale removal',role,width,state);
   }finally{await c.close();}
  }
-}}finally{await browser.close();}
+} await testCaseJumpAndInspectionCta(); }finally{await browser.close();}
