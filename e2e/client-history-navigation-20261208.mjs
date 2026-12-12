@@ -180,9 +180,23 @@ try{
         await target.evaluate(a=>a.closest('main').querySelector('[aria-label="Мои претензии"]').style.paddingBottom='196px');
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
         assert.ok(Math.abs(await target.evaluate(a=>a.getBoundingClientRect().top)-reloadTop)>30,'Late layout stole manual scroll');
-        // Return to the chosen anchor before exercising the independent claims failure.
-        await target.evaluate((a,top)=>window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-top,behavior:'instant'}),reloadTop);
         console.log('PASS CAL-01 late layout and deliberate scroll',role,width);
+        // End the synthetic layout/scroll experiment before starting the independent
+        // claims fixture. Its actual reload while the retry is pending remains immediate.
+        await target.evaluate(a=>{
+          a.closest('main').querySelector('[aria-label="Мои претензии"]').style.removeProperty('padding-bottom');
+          document.documentElement.style.removeProperty('overflow-anchor');
+        });
+        await target.evaluate(async(a,top)=>{
+          // Cancel any remaining wheel motion, then wait for a real scroll delivery
+          // and confirm the unchanged anchor for consecutive animation frames.
+          const y=window.scrollY+a.getBoundingClientRect().top-top;
+          window.scrollTo({top:y,behavior:'instant'});
+          for(let i=0;i<3;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
+        },reloadTop);
+        const preparedTop=await target.evaluate(a=>a.getBoundingClientRect().top);
+        assert.ok(Math.abs(preparedTop-reloadTop)<6,
+          'claims fixture must start at the settled archive anchor: '+JSON.stringify({role,width,preparedTop,reloadTop}));
         // When only the independent claims panel is retrying, the existing
         // orders are still readable and an immediate reload must save their anchor.
         claimsUnavailable=true;
