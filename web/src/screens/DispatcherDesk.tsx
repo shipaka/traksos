@@ -90,12 +90,13 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
   const preview=unresolvedWindow(demandCurrent?demand.data:null);
   const total=activeWindow(rows);
   const focusHost=useQueueRefreshFocus(JSON.stringify([scope,view,needle]),'dispatch-live',live.loading,!!live.error);
+  const demandFocusHost=useQueueRefreshFocus(scope,'dispatch-demand',demand.loading,!!demand.error);
   const retryUnavailable=()=>{
     setNow(Date.now());setLastAttempt(Date.now());
     if(live.error)void live.reload();
     if(demand.error)void demand.reload();
   };
-  return <div className="dispatcher-desk" ref={focusHost}>
+  return <div className="dispatcher-desk" ref={node=>{focusHost.current=node;demandFocusHost.current=node;}}>
     <div className="dispatcher-title">
       <div><span className="label">Оперативное управление · все доступные регионы</span>
         <h2>Диспетчерская</h2>
@@ -104,7 +105,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
     </div>
     {(live.error || demand.error) && <div className="banner warn stack" role="alert">
       <span>Не удалось подтвердить свежие данные: {live.error ?? demand.error}. Затронутые показатели скрыты до успешной загрузки.</span>
-      <button type="button" className="btn ghost small" data-refresh-retry={live.error?'dispatch-live':undefined} onClick={retryUnavailable}>Повторить запросы к серверу</button>
+      <button type="button" className="btn ghost small" data-refresh-retry={live.error?'dispatch-live':'dispatch-demand'} onClick={retryUnavailable}>Повторить запросы к серверу</button>
     </div>}
     <div className="dispatcher-metrics" aria-label="Состояние заявок">
       {([
@@ -168,7 +169,7 @@ export function DispatcherDesk({onOpenSettings}:{onOpenSettings:()=>void}) {
         <div className="between"><b>Ненайденные исполнители · за 7 дней</b>
           <a className="btn ghost small" href="#/admin/section/demand">Разобрать все</a></div>
         <p className="note">Сюда попадают заявки «Никто не взял», которые ещё не отмечены решёнными. Это история за период, а не число активных вызовов.</p>
-        <p className="note" role="status">{demand.loading?'Обновляем историю…':demandRead.data?'История: '+snapshotTime(demandRead.data.at):'История недоступна'}</p>
+        <p className="note" role="status" tabIndex={-1} data-refresh-status="dispatch-demand">{demand.loading?'Обновляем историю…':demandRead.data?'История: '+snapshotTime(demandRead.data.at):'История недоступна'}</p>
         {!demandCurrent?<Loading error={demand.error}/>:<>
           <p className="note">{preview.complete?`Показано ${preview.items.length} из ${preview.total}`:'Показана часть общей выборки; полный остаток неизвестен.'}</p>
           {preview.items.length===0&&<span className="note">{preview.complete?'Необработанных обращений нет.':'В показанной части обращений нет; очередь может быть неполной.'}</span>}

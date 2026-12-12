@@ -243,3 +243,6 @@ try{
  }
  console.log('PASS admin case registry and all history page controls, errors, and account isolation');
 }finally{await browser.close();}
+
+// Full built web UI: history-only dispatch retry and nested card viewport geometry.
+if(process.env.GITHUB_ACTIONS==='true'||process.env.QA_WEB_DIST)await import('./admin-nested-dispatch-retry-20261212.mjs');
