@@ -1,0 +1,4143 @@
+{
+  "schema": "editorial_component_identity_v1",
+  "state": "review_only_no_import",
+  "source": {
+    "title": "Hyva PDCL‑0390 Hydraulic Tipping Solutions",
+    "url": "https://www.hyva.com/contentassets/efd96373165a450499fda9e60ea93739/0390-hydraulic-tipping-solutions-catalogue-v2-e_lr.pdf",
+    "table_locator": "physical PDF page, repeated headers intentionally omitted"
+  },
+  "groups": {
+    "front-cover": {
+      "page": 14,
+      "title_ru": "Фронтальный · кожух"
+    },
+    "front-eye": {
+      "page": 15,
+      "title_ru": "Фронтальный · проушина"
+    },
+    "front-seal-kit": {
+      "page": 15,
+      "title_ru": "Комплекты уплотнений FC/FE"
+    },
+    "front-bracket": {
+      "page": 15,
+      "title_ru": "Фронтальные крепления"
+    },
+    "body-clamp": {
+      "page": 15,
+      "title_ru": "Фиксатор кузова Hyfix"
+    },
+    "under-heavy": {
+      "page": 16,
+      "title_ru": "Подкузовной · UHB"
+    },
+    "under-medium": {
+      "page": 17,
+      "title_ru": "Подкузовной · UMB"
+    },
+    "under-light": {
+      "page": 17,
+      "title_ru": "Подкузовной · ULB"
+    },
+    "under-bracket-bolt": {
+      "page": 17,
+      "title_ru": "Подкузовное болтовое крепление"
+    },
+    "under-bracket-weld": {
+      "page": 17,
+      "title_ru": "Подкузовное сварное крепление"
+    },
+    "under-cradle": {
+      "page": 18,
+      "title_ru": "Подкузовные люльки"
+    }
+  },
+  "rows": [
+    {
+      "part": "70124230",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A118-3-03880-000-K0343",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 190,
+        "oil_volume_catalogue_l": 34,
+        "dimension_k_catalogue_mm": 343
+      },
+      "hints": {}
+    },
+    {
+      "part": "70524210",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A129-3-03880-000-K0343",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 206,
+        "oil_volume_catalogue_l": 41,
+        "dimension_k_catalogue_mm": 343
+      },
+      "hints": {}
+    },
+    {
+      "part": "70125364",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A137-4-04980-004-K1050",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 202,
+        "oil_volume_catalogue_l": 52,
+        "dimension_k_catalogue_mm": 1050
+      },
+      "hints": {}
+    },
+    {
+      "part": "70525390",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A149-4-04660-000-K0343",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 230,
+        "oil_volume_catalogue_l": 59,
+        "dimension_k_catalogue_mm": 343
+      },
+      "hints": {}
+    },
+    {
+      "part": "70525408",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A149-4-05180-000-K0343",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 250,
+        "oil_volume_catalogue_l": 65,
+        "dimension_k_catalogue_mm": 343
+      },
+      "hints": {}
+    },
+    {
+      "part": "70526450",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A169-5-05830-000-K0343",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 282,
+        "oil_volume_catalogue_l": 87,
+        "dimension_k_catalogue_mm": 343
+      },
+      "hints": {}
+    },
+    {
+      "part": "70526490",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A169-5-06230-000-K0343",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 295,
+        "oil_volume_catalogue_l": 93,
+        "dimension_k_catalogue_mm": 343
+      },
+      "hints": {}
+    },
+    {
+      "part": "70526528",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A169-5-06480-014-K1050",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 292,
+        "oil_volume_catalogue_l": 97,
+        "dimension_k_catalogue_mm": 1050
+      },
+      "hints": {}
+    },
+    {
+      "part": "70526580",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A169-5-07130-000-K0343",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 329,
+        "oil_volume_catalogue_l": 106,
+        "dimension_k_catalogue_mm": 343
+      },
+      "hints": {}
+    },
+    {
+      "part": "70526718",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": "FC A169-5-08130-000-K0486",
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 369,
+        "oil_volume_catalogue_l": 121,
+        "dimension_k_catalogue_mm": 486
+      },
+      "hints": {}
+    },
+    {
+      "part": "70527550",
+      "maker": "Hyva",
+      "family": "front-cover",
+      "heading": "Фронтальный · кожух",
+      "marking": null,
+      "source_pdf_page": 14,
+      "fields": {
+        "mass_kg": 405,
+        "oil_volume_catalogue_l": 134,
+        "dimension_k_catalogue_mm": 343
+      },
+      "hints": {
+        "marking_on_review": "FC AJ91-5-06830-000-K0343"
+      }
+    },
+    {
+      "part": "70544230",
+      "maker": "Hyva",
+      "family": "front-eye",
+      "heading": "Фронтальный · проушина",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {
+        "mass_kg": 142,
+        "oil_volume_catalogue_l": 41,
+        "dimension_k_catalogue_mm": 1600
+      },
+      "hints": {
+        "marking_on_review": "FE AI29-3-03880-001-K1600"
+      }
+    },
+    {
+      "part": "70545296",
+      "maker": "Hyva",
+      "family": "front-eye",
+      "heading": "Фронтальный · проушина",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {
+        "mass_kg": 172,
+        "oil_volume_catalogue_l": 59,
+        "dimension_k_catalogue_mm": 1485
+      },
+      "hints": {
+        "marking_on_review": "FE AI49-4-04660-009-K1485"
+      }
+    },
+    {
+      "part": "70545360",
+      "maker": "Hyva",
+      "family": "front-eye",
+      "heading": "Фронтальный · проушина",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {
+        "mass_kg": 180,
+        "oil_volume_catalogue_l": 63,
+        "dimension_k_catalogue_mm": 1530
+      },
+      "hints": {
+        "marking_on_review": "FE AI49-4-04980-001-K1530"
+      }
+    },
+    {
+      "part": "70546526",
+      "maker": "Hyva",
+      "family": "front-eye",
+      "heading": "Фронтальный · проушина",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {
+        "mass_kg": 236,
+        "oil_volume_catalogue_l": 93,
+        "dimension_k_catalogue_mm": 1559
+      },
+      "hints": {
+        "marking_on_review": "FE AI69-5-06230-019-K1559"
+      }
+    },
+    {
+      "part": "70546556",
+      "maker": "Hyva",
+      "family": "front-eye",
+      "heading": "Фронтальный · проушина",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {
+        "mass_kg": 257,
+        "oil_volume_catalogue_l": 102,
+        "dimension_k_catalogue_mm": 1669
+      },
+      "hints": {
+        "marking_on_review": "FE AI69-5-06830-011-K1669"
+      }
+    },
+    {
+      "part": "70546584",
+      "maker": "Hyva",
+      "family": "front-eye",
+      "heading": "Фронтальный · проушина",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {
+        "mass_kg": 265,
+        "oil_volume_catalogue_l": 106,
+        "dimension_k_catalogue_mm": 1729
+      },
+      "hints": {
+        "marking_on_review": "FE AI69-5-07030-019-K1729"
+      }
+    },
+    {
+      "part": "70547602",
+      "maker": "Hyva",
+      "family": "front-eye",
+      "heading": "Фронтальный · проушина",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {
+        "mass_kg": 316,
+        "oil_volume_catalogue_l": 139,
+        "dimension_k_catalogue_mm": 1732
+      },
+      "hints": {
+        "marking_on_review": "FE AI91-5-07130-011-K1732"
+      }
+    },
+    {
+      "part": "71907430K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI18-3"
+      }
+    },
+    {
+      "part": "71907540K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI37-4"
+      }
+    },
+    {
+      "part": "71907541K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI37-4-HD"
+      }
+    },
+    {
+      "part": "71908540K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI49-4"
+      }
+    },
+    {
+      "part": "71907650K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI57-5"
+      }
+    },
+    {
+      "part": "71907651K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI57-5-HD"
+      }
+    },
+    {
+      "part": "71908640K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI69-4"
+      }
+    },
+    {
+      "part": "71908650K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI69-5"
+      }
+    },
+    {
+      "part": "71908651K",
+      "maker": "Hyva",
+      "family": "front-seal-kit",
+      "heading": "Комплекты уплотнений FC/FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {
+        "catalogue_family_text_on_review": "AI69-5-HD"
+      }
+    },
+    {
+      "part": "01509130",
+      "maker": "Hyva",
+      "family": "front-bracket",
+      "heading": "Подъёмный правый кронштейн FC",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {}
+    },
+    {
+      "part": "01509131",
+      "maker": "Hyva",
+      "family": "front-bracket",
+      "heading": "Подъёмный левый кронштейн FC",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {}
+    },
+    {
+      "part": "01506777",
+      "maker": "Hyva",
+      "family": "front-bracket",
+      "heading": "Верхнее крепление FE",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {}
+    },
+    {
+      "part": "01506181",
+      "maker": "Hyva",
+      "family": "front-bracket",
+      "heading": "Рамное крепление FC",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {}
+    },
+    {
+      "part": "08102864T",
+      "maker": "Hyva",
+      "family": "body-clamp",
+      "heading": "Фиксатор кузова Hyfix",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {}
+    },
+    {
+      "part": "14897167T",
+      "maker": "Hyva",
+      "family": "body-clamp",
+      "heading": "Стальное крепление Hyfix",
+      "marking": null,
+      "source_pdf_page": 15,
+      "fields": {},
+      "hints": {}
+    },
+    {
+      "part": "71423281",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 110-3-1203-K320-45-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 44,
+        "pin_diameter_catalogue_mm": 45,
+        "closed_length_catalogue_mm": 320
+      },
+      "hints": {}
+    },
+    {
+      "part": "71424471",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 129-3-1661-K370-45-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 66,
+        "pin_diameter_catalogue_mm": 45,
+        "closed_length_catalogue_mm": 370
+      },
+      "hints": {}
+    },
+    {
+      "part": "71425181",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 149-4-0980-K324-50-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 56,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 324
+      },
+      "hints": {}
+    },
+    {
+      "part": "71425301",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 149-6-1423-K321-50-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 58,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 321
+      },
+      "hints": {}
+    },
+    {
+      "part": "71426431",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 169-7-1584-K300-50-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 70,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 300
+      },
+      "hints": {}
+    },
+    {
+      "part": "71426451",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 169-6-1618-K339-50-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 75,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 339
+      },
+      "hints": {}
+    },
+    {
+      "part": "71427531",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 191-7-2131-K349-60-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 106,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 349
+      },
+      "hints": {}
+    },
+    {
+      "part": "71427981",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 191-4-3417-K520-60-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 187,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 520
+      },
+      "hints": {}
+    },
+    {
+      "part": "71428541",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 214-10-2197-K250-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 114,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 250
+      },
+      "hints": {}
+    },
+    {
+      "part": "71428545",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 214-9-2252-K250-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 119,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 250
+      },
+      "hints": {}
+    },
+    {
+      "part": "71428551",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 214-8-2281-K320-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 128,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 320
+      },
+      "hints": {}
+    },
+    {
+      "part": "71428571",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 214-7-2329-K365-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 136,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 365
+      },
+      "hints": {}
+    },
+    {
+      "part": "71428611",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 214-8-2489-K350-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 134,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 350
+      },
+      "hints": {}
+    },
+    {
+      "part": "71428621",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 214-9-2558-K260-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 127,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 260
+      },
+      "hints": {}
+    },
+    {
+      "part": "71429201",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 238-9-2008-K250-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 131,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 250
+      },
+      "hints": {}
+    },
+    {
+      "part": "71429301",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 238-10-2221-K250-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 133,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 250
+      },
+      "hints": {}
+    },
+    {
+      "part": "71429401",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 238-9-2458-K250-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 147,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 250
+      },
+      "hints": {}
+    },
+    {
+      "part": "71429441",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 238-8-2518-K250-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 156,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 250
+      },
+      "hints": {}
+    },
+    {
+      "part": "71429781",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 238-10-2721-K250-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 148,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 250
+      },
+      "hints": {}
+    },
+    {
+      "part": "71429801",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 238-9-2818-K250-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 159,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 250
+      },
+      "hints": {}
+    },
+    {
+      "part": "71429851",
+      "maker": "Hyva",
+      "family": "under-heavy",
+      "heading": "Подкузовной · UHB",
+      "marking": "UHB 238-11-2986-K251-60-SD-HC",
+      "source_pdf_page": 16,
+      "fields": {
+        "mass_kg": 151,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 251
+      },
+      "hints": {}
+    },
+    {
+      "part": "71404203",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 129-3-0700-K318-45-1/2 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 46,
+        "pin_diameter_catalogue_mm": 45,
+        "closed_length_catalogue_mm": 318,
+        "nominal_hose_connection_inch": 0.5
+      },
+      "hints": {}
+    },
+    {
+      "part": "71404421",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 129-5-1480-K192-45-1/2 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 59,
+        "pin_diameter_catalogue_mm": 45,
+        "closed_length_catalogue_mm": 192,
+        "nominal_hose_connection_inch": 0.5
+      },
+      "hints": {}
+    },
+    {
+      "part": "71404537",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 129-5-1880-K192-45-1/2 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 67,
+        "pin_diameter_catalogue_mm": 45,
+        "closed_length_catalogue_mm": 192,
+        "nominal_hose_connection_inch": 0.5
+      },
+      "hints": {}
+    },
+    {
+      "part": "71404365",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 129-5-1280-K192-45-1/2 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 53,
+        "pin_diameter_catalogue_mm": 45,
+        "closed_length_catalogue_mm": 192,
+        "nominal_hose_connection_inch": 0.5
+      },
+      "hints": {}
+    },
+    {
+      "part": "71405291",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 149-4-1020-K265-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 62,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 265,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71405623",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 149-4-2180-K265-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 96,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 265,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71405421",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 149-5-1480-K258-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 69,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 258,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71405537",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 149-5-1880-K258-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 79,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 258,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71405709",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 149-5-2480-K258-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 95,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 258,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71405439",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 149-6-1540-K245-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 68,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 245,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71405681",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 149-6-2380-K245-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 89,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 245,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71406537",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 169-5-1880-K265-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 96,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 265,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71406439",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 169-6-1540-K258-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 79,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 265,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71406509",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 169-6-1780-K258-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 86,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 258,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71406852",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 169-6-2980-K258-50-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 119,
+        "pin_diameter_catalogue_mm": 50,
+        "closed_length_catalogue_mm": 258,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71407909",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 191-5-3180-K270-60-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 165,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 270,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71407511",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 191-6-1780-K270-60-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 107,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 270,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71407681",
+      "maker": "Hyva",
+      "family": "under-medium",
+      "heading": "Подкузовной · UMB",
+      "marking": "UMB 191-8-2380-K278-60-3/4 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 116,
+        "pin_diameter_catalogue_mm": 60,
+        "closed_length_catalogue_mm": 278,
+        "nominal_hose_connection_inch": 0.75
+      },
+      "hints": {}
+    },
+    {
+      "part": "71418297",
+      "maker": "Hyva",
+      "family": "under-light",
+      "heading": "Подкузовной · ULB",
+      "marking": "ULB 110-5-1040-K169-40-1/2 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 28,
+        "pin_diameter_catalogue_mm": 40,
+        "closed_length_catalogue_mm": 169,
+        "nominal_hose_connection_inch": 0.5
+      },
+      "hints": {}
+    },
+    {
+      "part": "71418349",
+      "maker": "Hyva",
+      "family": "under-light",
+      "heading": "Подкузовной · ULB",
+      "marking": "ULB 110-5-1240-K169-40-1/2 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 32,
+        "pin_diameter_catalogue_mm": 40,
+        "closed_length_catalogue_mm": 169,
+        "nominal_hose_connection_inch": 0.5
+      },
+      "hints": {}
+    },
+    {
+      "part": "71418441",
+      "maker": "Hyva",
+      "family": "under-light",
+      "heading": "Подкузовной · ULB",
+      "marking": "ULB 110-5-1540-K169-40-1/2 in-HC",
+      "source_pdf_page": 17,
+      "fields": {
+        "mass_kg": 36,
+        "pin_diameter_catalogue_mm": 40,
+        "closed_length_catalogue_mm": 169,
+        "nominal_hose_connection_inch": 0.5
+      },
+      "hints": {}
+    },
+    {
+      "part": "73105071",
+      "maker": "Hyva",
+      "family": "under-bracket-bolt",
+      "heading": "Подкузовное болтовое крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 40,
+        "mass_kg": 1.1
+      },
+      "hints": {}
+    },
+    {
+      "part": "73105073",
+      "maker": "Hyva",
+      "family": "under-bracket-bolt",
+      "heading": "Подкузовное болтовое крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 45,
+        "mass_kg": 1
+      },
+      "hints": {}
+    },
+    {
+      "part": "73105076",
+      "maker": "Hyva",
+      "family": "under-bracket-bolt",
+      "heading": "Подкузовное болтовое крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 1.4
+      },
+      "hints": {}
+    },
+    {
+      "part": "73105079",
+      "maker": "Hyva",
+      "family": "under-bracket-bolt",
+      "heading": "Подкузовное болтовое крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 60,
+        "mass_kg": 1.6
+      },
+      "hints": {}
+    },
+    {
+      "part": "73105035",
+      "maker": "Hyva",
+      "family": "under-bracket-weld",
+      "heading": "Подкузовное сварное крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 1.5
+      },
+      "hints": {
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73105036",
+      "maker": "Hyva",
+      "family": "under-bracket-weld",
+      "heading": "Подкузовное сварное крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 60,
+        "mass_kg": 2.1
+      },
+      "hints": {
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73105037",
+      "maker": "Hyva",
+      "family": "under-bracket-weld",
+      "heading": "Подкузовное сварное крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 2.4
+      },
+      "hints": {
+        "variant": "K.O. TYPE 1"
+      }
+    },
+    {
+      "part": "73105038",
+      "maker": "Hyva",
+      "family": "under-bracket-weld",
+      "heading": "Подкузовное сварное крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 2.5
+      },
+      "hints": {
+        "variant": "K.O. TYPE 2"
+      }
+    },
+    {
+      "part": "73105039",
+      "maker": "Hyva",
+      "family": "under-bracket-weld",
+      "heading": "Подкузовное сварное крепление",
+      "marking": null,
+      "source_pdf_page": 17,
+      "fields": {
+        "pin_size_field_catalogue_mm": 60,
+        "mass_kg": 2.8
+      },
+      "hints": {
+        "variant": "K.O. TYPE 3"
+      }
+    },
+    {
+      "part": "73104011",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 40,
+        "mass_kg": 8.3
+      },
+      "hints": {
+        "family_label": "UL 110",
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73104021",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 13.6
+      },
+      "hints": {
+        "family_label": "UM 129",
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73104023",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 19.4
+      },
+      "hints": {
+        "family_label": "UM 129",
+        "variant": "пневматический KO"
+      }
+    },
+    {
+      "part": "73104031",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 20.3
+      },
+      "hints": {
+        "family_label": "UM 149",
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73104033",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 25.7
+      },
+      "hints": {
+        "family_label": "UM 149",
+        "variant": "пневматический KO"
+      }
+    },
+    {
+      "part": "73104041",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 26.5
+      },
+      "hints": {
+        "family_label": "UM 169",
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73104043",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 31.8
+      },
+      "hints": {
+        "family_label": "UM 169",
+        "variant": "пневматический KO"
+      }
+    },
+    {
+      "part": "73104051",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 60,
+        "mass_kg": 39.3
+      },
+      "hints": {
+        "family_label": "UM 191",
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73104053",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 60,
+        "mass_kg": 45.4
+      },
+      "hints": {
+        "family_label": "UM 191",
+        "variant": "пневматический KO"
+      }
+    },
+    {
+      "part": "73209014",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 18.3
+      },
+      "hints": {
+        "family_label": "UH 110-129",
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73209015",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 20.3
+      },
+      "hints": {
+        "family_label": "UH 110-129",
+        "variant": "пневматический KO"
+      }
+    },
+    {
+      "part": "73209016",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 22.9
+      },
+      "hints": {
+        "family_label": "UH 110-129",
+        "variant": "гидравлический KO"
+      }
+    },
+    {
+      "part": "73209024",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 30.9
+      },
+      "hints": {
+        "family_label": "UH 149-169",
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73209025",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 33.5
+      },
+      "hints": {
+        "family_label": "UH 149-169",
+        "variant": "пневматический KO"
+      }
+    },
+    {
+      "part": "73209026",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 50,
+        "mass_kg": 36.1
+      },
+      "hints": {
+        "family_label": "UH 149-169",
+        "variant": "гидравлический KO"
+      }
+    },
+    {
+      "part": "73209034",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 60,
+        "mass_kg": 50.7
+      },
+      "hints": {
+        "family_label": "UH 191-238",
+        "variant": "без уточняющего суффикса в строке"
+      }
+    },
+    {
+      "part": "73209035",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 60,
+        "mass_kg": 53.5
+      },
+      "hints": {
+        "family_label": "UH 191-238",
+        "variant": "пневматический KO"
+      }
+    },
+    {
+      "part": "73209036",
+      "maker": "Hyva",
+      "family": "under-cradle",
+      "heading": "Подкузовные люльки",
+      "marking": null,
+      "source_pdf_page": 18,
+      "fields": {
+        "pin_size_field_catalogue_mm": 60,
+        "mass_kg": 56
+      },
+      "hints": {
+        "family_label": "UH 191-238",
+        "variant": "гидравлический KO"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "key": "hyva:70124230",
+      "part": "70124230",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70124230"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70124230"
+      ],
+      "lookup": [
+        "70124230",
+        "FC A118-3-03880-000-K0343"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70524210",
+      "part": "70524210",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70524210"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70524210"
+      ],
+      "lookup": [
+        "70524210",
+        "FC A129-3-03880-000-K0343"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70125364",
+      "part": "70125364",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70125364"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70125364"
+      ],
+      "lookup": [
+        "70125364",
+        "FC A137-4-04980-004-K1050"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70525390",
+      "part": "70525390",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70525390"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70525390"
+      ],
+      "lookup": [
+        "70525390",
+        "FC A149-4-04660-000-K0343"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70525408",
+      "part": "70525408",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70525408"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70525408"
+      ],
+      "lookup": [
+        "70525408",
+        "FC A149-4-05180-000-K0343"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70526450",
+      "part": "70526450",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526450"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526450"
+      ],
+      "lookup": [
+        "70526450",
+        "FC A169-5-05830-000-K0343"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70526490",
+      "part": "70526490",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526490"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526490"
+      ],
+      "lookup": [
+        "70526490",
+        "FC A169-5-06230-000-K0343"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70526528",
+      "part": "70526528",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526528"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526528"
+      ],
+      "lookup": [
+        "70526528",
+        "FC A169-5-06480-014-K1050"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70526580",
+      "part": "70526580",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526580"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526580"
+      ],
+      "lookup": [
+        "70526580",
+        "FC A169-5-07130-000-K0343"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70526718",
+      "part": "70526718",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526718"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70526718"
+      ],
+      "lookup": [
+        "70526718",
+        "FC A169-5-08130-000-K0486"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70527550",
+      "part": "70527550",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70527550"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-cover",
+        "70527550"
+      ],
+      "lookup": [
+        "70527550"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70544230",
+      "part": "70544230",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70544230"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70544230"
+      ],
+      "lookup": [
+        "70544230"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70545296",
+      "part": "70545296",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70545296"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70545296"
+      ],
+      "lookup": [
+        "70545296"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70545360",
+      "part": "70545360",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70545360"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70545360"
+      ],
+      "lookup": [
+        "70545360"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70546526",
+      "part": "70546526",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70546526"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70546526"
+      ],
+      "lookup": [
+        "70546526"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70546556",
+      "part": "70546556",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70546556"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70546556"
+      ],
+      "lookup": [
+        "70546556"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70546584",
+      "part": "70546584",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70546584"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70546584"
+      ],
+      "lookup": [
+        "70546584"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:70547602",
+      "part": "70547602",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70547602"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-eye",
+        "70547602"
+      ],
+      "lookup": [
+        "70547602"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71907430K",
+      "part": "71907430K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907430K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907430K"
+      ],
+      "lookup": [
+        "71907430K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71907540K",
+      "part": "71907540K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907540K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907540K"
+      ],
+      "lookup": [
+        "71907540K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71907541K",
+      "part": "71907541K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907541K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907541K"
+      ],
+      "lookup": [
+        "71907541K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71908540K",
+      "part": "71908540K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71908540K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71908540K"
+      ],
+      "lookup": [
+        "71908540K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71907650K",
+      "part": "71907650K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907650K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907650K"
+      ],
+      "lookup": [
+        "71907650K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71907651K",
+      "part": "71907651K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907651K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71907651K"
+      ],
+      "lookup": [
+        "71907651K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71908640K",
+      "part": "71908640K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71908640K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71908640K"
+      ],
+      "lookup": [
+        "71908640K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71908650K",
+      "part": "71908650K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71908650K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71908650K"
+      ],
+      "lookup": [
+        "71908650K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71908651K",
+      "part": "71908651K",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71908651K"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-seal-kit",
+        "71908651K"
+      ],
+      "lookup": [
+        "71908651K"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:01509130",
+      "part": "01509130",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-bracket",
+        "01509130"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-bracket",
+        "01509130"
+      ],
+      "lookup": [
+        "01509130"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:01509131",
+      "part": "01509131",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-bracket",
+        "01509131"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-bracket",
+        "01509131"
+      ],
+      "lookup": [
+        "01509131"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:01506777",
+      "part": "01506777",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-bracket",
+        "01506777"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-bracket",
+        "01506777"
+      ],
+      "lookup": [
+        "01506777"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:01506181",
+      "part": "01506181",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-bracket",
+        "01506181"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "front-bracket",
+        "01506181"
+      ],
+      "lookup": [
+        "01506181"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:08102864T",
+      "part": "08102864T",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "body-clamp",
+        "08102864T"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "body-clamp",
+        "08102864T"
+      ],
+      "lookup": [
+        "08102864T"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:14897167T",
+      "part": "14897167T",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "body-clamp",
+        "14897167T"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "body-clamp",
+        "14897167T"
+      ],
+      "lookup": [
+        "14897167T"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71423281",
+      "part": "71423281",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71423281"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71423281"
+      ],
+      "lookup": [
+        "71423281",
+        "UHB 110-3-1203-K320-45-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71424471",
+      "part": "71424471",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71424471"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71424471"
+      ],
+      "lookup": [
+        "71424471",
+        "UHB 129-3-1661-K370-45-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71425181",
+      "part": "71425181",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71425181"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71425181"
+      ],
+      "lookup": [
+        "71425181",
+        "UHB 149-4-0980-K324-50-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71425301",
+      "part": "71425301",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71425301"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71425301"
+      ],
+      "lookup": [
+        "71425301",
+        "UHB 149-6-1423-K321-50-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71426431",
+      "part": "71426431",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71426431"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71426431"
+      ],
+      "lookup": [
+        "71426431",
+        "UHB 169-7-1584-K300-50-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71426451",
+      "part": "71426451",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71426451"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71426451"
+      ],
+      "lookup": [
+        "71426451",
+        "UHB 169-6-1618-K339-50-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71427531",
+      "part": "71427531",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71427531"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71427531"
+      ],
+      "lookup": [
+        "71427531",
+        "UHB 191-7-2131-K349-60-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71427981",
+      "part": "71427981",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71427981"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71427981"
+      ],
+      "lookup": [
+        "71427981",
+        "UHB 191-4-3417-K520-60-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71428541",
+      "part": "71428541",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428541"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428541"
+      ],
+      "lookup": [
+        "71428541",
+        "UHB 214-10-2197-K250-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71428545",
+      "part": "71428545",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428545"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428545"
+      ],
+      "lookup": [
+        "71428545",
+        "UHB 214-9-2252-K250-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71428551",
+      "part": "71428551",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428551"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428551"
+      ],
+      "lookup": [
+        "71428551",
+        "UHB 214-8-2281-K320-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71428571",
+      "part": "71428571",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428571"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428571"
+      ],
+      "lookup": [
+        "71428571",
+        "UHB 214-7-2329-K365-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71428611",
+      "part": "71428611",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428611"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428611"
+      ],
+      "lookup": [
+        "71428611",
+        "UHB 214-8-2489-K350-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71428621",
+      "part": "71428621",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428621"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71428621"
+      ],
+      "lookup": [
+        "71428621",
+        "UHB 214-9-2558-K260-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71429201",
+      "part": "71429201",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429201"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429201"
+      ],
+      "lookup": [
+        "71429201",
+        "UHB 238-9-2008-K250-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71429301",
+      "part": "71429301",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429301"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429301"
+      ],
+      "lookup": [
+        "71429301",
+        "UHB 238-10-2221-K250-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71429401",
+      "part": "71429401",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429401"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429401"
+      ],
+      "lookup": [
+        "71429401",
+        "UHB 238-9-2458-K250-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71429441",
+      "part": "71429441",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429441"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429441"
+      ],
+      "lookup": [
+        "71429441",
+        "UHB 238-8-2518-K250-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71429781",
+      "part": "71429781",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429781"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429781"
+      ],
+      "lookup": [
+        "71429781",
+        "UHB 238-10-2721-K250-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71429801",
+      "part": "71429801",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429801"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429801"
+      ],
+      "lookup": [
+        "71429801",
+        "UHB 238-9-2818-K250-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71429851",
+      "part": "71429851",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429851"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-heavy",
+        "71429851"
+      ],
+      "lookup": [
+        "71429851",
+        "UHB 238-11-2986-K251-60-SD-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71404203",
+      "part": "71404203",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71404203"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71404203"
+      ],
+      "lookup": [
+        "71404203",
+        "UMB 129-3-0700-K318-45-1/2 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71404421",
+      "part": "71404421",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71404421"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71404421"
+      ],
+      "lookup": [
+        "71404421",
+        "UMB 129-5-1480-K192-45-1/2 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71404537",
+      "part": "71404537",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71404537"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71404537"
+      ],
+      "lookup": [
+        "71404537",
+        "UMB 129-5-1880-K192-45-1/2 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71404365",
+      "part": "71404365",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71404365"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71404365"
+      ],
+      "lookup": [
+        "71404365",
+        "UMB 129-5-1280-K192-45-1/2 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71405291",
+      "part": "71405291",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405291"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405291"
+      ],
+      "lookup": [
+        "71405291",
+        "UMB 149-4-1020-K265-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71405623",
+      "part": "71405623",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405623"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405623"
+      ],
+      "lookup": [
+        "71405623",
+        "UMB 149-4-2180-K265-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71405421",
+      "part": "71405421",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405421"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405421"
+      ],
+      "lookup": [
+        "71405421",
+        "UMB 149-5-1480-K258-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71405537",
+      "part": "71405537",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405537"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405537"
+      ],
+      "lookup": [
+        "71405537",
+        "UMB 149-5-1880-K258-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71405709",
+      "part": "71405709",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405709"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405709"
+      ],
+      "lookup": [
+        "71405709",
+        "UMB 149-5-2480-K258-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71405439",
+      "part": "71405439",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405439"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405439"
+      ],
+      "lookup": [
+        "71405439",
+        "UMB 149-6-1540-K245-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71405681",
+      "part": "71405681",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405681"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71405681"
+      ],
+      "lookup": [
+        "71405681",
+        "UMB 149-6-2380-K245-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71406537",
+      "part": "71406537",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71406537"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71406537"
+      ],
+      "lookup": [
+        "71406537",
+        "UMB 169-5-1880-K265-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71406439",
+      "part": "71406439",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71406439"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71406439"
+      ],
+      "lookup": [
+        "71406439",
+        "UMB 169-6-1540-K258-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71406509",
+      "part": "71406509",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71406509"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71406509"
+      ],
+      "lookup": [
+        "71406509",
+        "UMB 169-6-1780-K258-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71406852",
+      "part": "71406852",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71406852"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71406852"
+      ],
+      "lookup": [
+        "71406852",
+        "UMB 169-6-2980-K258-50-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71407909",
+      "part": "71407909",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71407909"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71407909"
+      ],
+      "lookup": [
+        "71407909",
+        "UMB 191-5-3180-K270-60-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71407511",
+      "part": "71407511",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71407511"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71407511"
+      ],
+      "lookup": [
+        "71407511",
+        "UMB 191-6-1780-K270-60-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71407681",
+      "part": "71407681",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71407681"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-medium",
+        "71407681"
+      ],
+      "lookup": [
+        "71407681",
+        "UMB 191-8-2380-K278-60-3/4 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71418297",
+      "part": "71418297",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-light",
+        "71418297"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-light",
+        "71418297"
+      ],
+      "lookup": [
+        "71418297",
+        "ULB 110-5-1040-K169-40-1/2 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71418349",
+      "part": "71418349",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-light",
+        "71418349"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-light",
+        "71418349"
+      ],
+      "lookup": [
+        "71418349",
+        "ULB 110-5-1240-K169-40-1/2 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:71418441",
+      "part": "71418441",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-light",
+        "71418441"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-light",
+        "71418441"
+      ],
+      "lookup": [
+        "71418441",
+        "ULB 110-5-1540-K169-40-1/2 in-HC"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105071",
+      "part": "73105071",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-bolt",
+        "73105071"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-bolt",
+        "73105071"
+      ],
+      "lookup": [
+        "73105071"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105073",
+      "part": "73105073",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-bolt",
+        "73105073"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-bolt",
+        "73105073"
+      ],
+      "lookup": [
+        "73105073"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105076",
+      "part": "73105076",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-bolt",
+        "73105076"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-bolt",
+        "73105076"
+      ],
+      "lookup": [
+        "73105076"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105079",
+      "part": "73105079",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-bolt",
+        "73105079"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-bolt",
+        "73105079"
+      ],
+      "lookup": [
+        "73105079"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105035",
+      "part": "73105035",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105035"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105035"
+      ],
+      "lookup": [
+        "73105035"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105036",
+      "part": "73105036",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105036"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105036"
+      ],
+      "lookup": [
+        "73105036"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105037",
+      "part": "73105037",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105037"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105037"
+      ],
+      "lookup": [
+        "73105037"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105038",
+      "part": "73105038",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105038"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105038"
+      ],
+      "lookup": [
+        "73105038"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73105039",
+      "part": "73105039",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105039"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-bracket-weld",
+        "73105039"
+      ],
+      "lookup": [
+        "73105039"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104011",
+      "part": "73104011",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104011"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104011"
+      ],
+      "lookup": [
+        "73104011"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104021",
+      "part": "73104021",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104021"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104021"
+      ],
+      "lookup": [
+        "73104021"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104023",
+      "part": "73104023",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104023"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104023"
+      ],
+      "lookup": [
+        "73104023"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104031",
+      "part": "73104031",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104031"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104031"
+      ],
+      "lookup": [
+        "73104031"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104033",
+      "part": "73104033",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104033"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104033"
+      ],
+      "lookup": [
+        "73104033"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104041",
+      "part": "73104041",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104041"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104041"
+      ],
+      "lookup": [
+        "73104041"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104043",
+      "part": "73104043",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104043"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104043"
+      ],
+      "lookup": [
+        "73104043"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104051",
+      "part": "73104051",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104051"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104051"
+      ],
+      "lookup": [
+        "73104051"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73104053",
+      "part": "73104053",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104053"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73104053"
+      ],
+      "lookup": [
+        "73104053"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209014",
+      "part": "73209014",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209014"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209014"
+      ],
+      "lookup": [
+        "73209014"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209015",
+      "part": "73209015",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209015"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209015"
+      ],
+      "lookup": [
+        "73209015"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209016",
+      "part": "73209016",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209016"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209016"
+      ],
+      "lookup": [
+        "73209016"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209024",
+      "part": "73209024",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209024"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209024"
+      ],
+      "lookup": [
+        "73209024"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209025",
+      "part": "73209025",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209025"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209025"
+      ],
+      "lookup": [
+        "73209025"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209026",
+      "part": "73209026",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209026"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209026"
+      ],
+      "lookup": [
+        "73209026"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209034",
+      "part": "73209034",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209034"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209034"
+      ],
+      "lookup": [
+        "73209034"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209035",
+      "part": "73209035",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209035"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209035"
+      ],
+      "lookup": [
+        "73209035"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    },
+    {
+      "key": "hyva:73209036",
+      "part": "73209036",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209036"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "under-cradle",
+        "73209036"
+      ],
+      "lookup": [
+        "73209036"
+      ],
+      "dtc": null,
+      "year": null,
+      "vehicle": null
+    }
+  ],
+  "holds": [
+    [
+      "Маркировка с неразличимыми символами 1/I/J",
+      "7 FE и FC 70527550: не индексировать строку из текстового слоя; сначала фото таблички либо карточка артикула."
+    ],
+    [
+      "Применимость комплектов уплотнений",
+      "9 наборов искать по их собственному номеру. Строку семейства из сводной таблицы не принимать за взаимозаменяемость."
+    ],
+    [
+      "Контакт шланга",
+      "Номинальный размер из таблицы UMB/ULB не определяет шаг, тип резьбы, уплотнение и назначение порта."
+    ],
+    [
+      "Цилиндр и люлька",
+      "71404203 UMB 129: поле ØW 45 мм; 73104021 UM 129: поле ØW 50 мм. 71424471 UHB 129: 45 мм; 73209014 UH 110–129: 50 мм. Не выводить совместимость по заголовку семейства."
+    ],
+    [
+      "Полная гидросхема",
+      "Сверить исполнение кузовной установки, спецификацию изготовителя и фотографии фактических узлов. Без магистралей и без попыток угадать P/T/A."
+    ]
+  ]
+}
