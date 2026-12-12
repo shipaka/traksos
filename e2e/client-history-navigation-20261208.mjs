@@ -215,18 +215,39 @@ try{
           await retryClaims.click();
           await retryClaims.waitFor({state:'hidden',timeout:5000});
           await retryRequested;
-          const whileRetryTop=await target.evaluate(a=>{
+          const beforeF5=await target.evaluate(a=>{
             window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-320,behavior:'instant'});
-            return a.getBoundingClientRect().top;
+            const token=history.state?.traksosArchiveEntry20261211;
+            let cached;
+            try{cached=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
+            return {top:a.getBoundingClientRect().top,y:window.scrollY,
+              viewport:innerHeight,viewportOffset:visualViewport?.offsetTop,
+              saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href===a.getAttribute('href')}:null};
           });
+          const whileRetryTop=beforeF5.top;
           assert.ok(Math.abs(whileRetryTop-320)<6,'fixture must move before F5');
+          const archiveGeometry=()=>page.evaluate(id=>{
+            const row=document.querySelector('a[href="#/order/'+id+'"]');
+            const token=history.state?.traksosArchiveEntry20261211;
+            let cached;
+            try{cached=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
+            return {y:window.scrollY,top:row?.getBoundingClientRect().top,
+              viewport:innerHeight,viewportOffset:visualViewport?.offsetTop,
+              scrollHeight:document.documentElement.scrollHeight,
+              saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href==='#/order/'+id}:null};
+          },targetId);
           await page.reload({waitUntil:'domcontentloaded'});
           await active(routes[0]);
           await retryClaims.waitFor();
-          await page.waitForFunction(({id,top})=>{
-            const a=document.querySelector('a[href="#/order/'+id+'"]');
-            return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
-          },{id:targetId,top:whileRetryTop});
+          try{
+            await page.waitForFunction(({id,top})=>{
+              const a=document.querySelector('a[href="#/order/'+id+'"]');
+              return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
+            },{id:targetId,top:whileRetryTop});
+          }catch(error){
+            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,afterF5:await archiveGeometry()}));
+            throw error;
+          }
           console.log('PASS CAL-01 reload during claims retry',role,width);
         }finally{finishRetry();}
         await context.unroute(scrollOrders,mockOrders);

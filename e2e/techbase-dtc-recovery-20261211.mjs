@@ -53,7 +53,18 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    await p.goto(base+'/#/techbase/driver');
    await p.getByRole('button',{name:'Коды',exact:true}).click();
    const region=p.getByRole('region',{name:'Коды неисправностей'});
-   await region.getByLabel('Формат поиска кода').selectOption('spn');
+   const format=region.getByLabel('Формат поиска кода');
+   await format.selectOption('spn');
+   const fitted=await format.evaluate(el=>{
+     const style=getComputedStyle(el),ctx=document.createElement('canvas').getContext('2d');
+     ctx.font=[style.fontWeight,style.fontSize,style.fontFamily].join(' ');
+     const label=el.options[el.selectedIndex].text;
+     return {label,width:ctx.measureText(label).width,
+       space:el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-14};
+   });
+   assert.equal(fitted.label,'SPN:FMI — два поля');
+   assert.ok(fitted.width<=fitted.space,'selected format must remain fully readable: '+JSON.stringify(fitted));
+   console.log('PASS TechBase format label fits',width,height);
    const scope=region.getByRole('checkbox',{name:'Поиск по модели техники'});
    await scope.check();
    await region.getByLabel('Марка',{exact:true}).fill('Scania');
