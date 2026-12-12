@@ -1,4 +1,6 @@
 import {normalizeHandoffCode} from './warrantyCourierQa20261210.ts';
+import {useDetailRetryFocus} from './detailRetryFocus20261212.ts';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {keepPartnerSearchVisible} from './partnerQueueSearchFocus20261211.ts';
 import {AddressNavigation} from './AddressNavigation.tsx';
 import {addressMapLinks} from './destinationPoint.ts';
@@ -252,6 +254,7 @@ function CourierDeliveryForJob({id}:{id:string}){
   },[d.reload]);
   useEffect(()=>{if(d.data&&!d.error&&navigator.onLine){staleRef.current=false;setStale(false);}},[d.data,d.error]);
   const job=d.error?null:d.data;
+  const caseRetry=useDetailRetryFocus(id,refreshing,!!job,!!d.error);
   const next=job&&NEXT[job.status];
   const nav=job&&!stale&&!refreshing&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
   const advance=async(status:CourierStatus)=>{
@@ -267,10 +270,12 @@ function CourierDeliveryForJob({id}:{id:string}){
     <a className="courier-back" href="#/courier/jobs">← К моим доставкам</a>
     {!job?<section className="courier-trip" role={d.error?'alert':'status'}>
       <b>{d.error?'Не удалось обновить назначенную доставку':'Загружаем назначенную доставку…'}</b>
-      {d.error&&<button className="courier-primary" type="button"
-        disabled={refreshing} onClick={()=>{void refresh();}}>Повторить загрузку</button>}
+      {d.error&&<><button className="courier-primary" type="button" aria-disabled={refreshing} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
+        if(refreshLock.current)return;
+        caseRetry.remember(e.currentTarget);void refresh();
+      }}>Повторить загрузку</button>{refreshing&&<span role="status"> Повторно загружаем доставку…</span>}</>}
     </section>:<>
-      <h1>Доставка №{job.orderNumber}</h1>
+      <h1 ref={caseRetry.title} tabIndex={-1}>Доставка №{job.orderNumber}</h1>
       <span className="courier-trip-state">{STATUS[job.status]}</span>
       {(stale||refreshing)&&<div className="banner warn" role="status">Связь или актуальность доставки не подтверждена. Адрес и статус на момент последней загрузки.
         <button type="button" className="btn ghost small" disabled={refreshing} onClick={()=>void refresh()}>Проверить актуальность</button></div>}
@@ -279,7 +284,7 @@ function CourierDeliveryForJob({id}:{id:string}){
         <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>
         <input type="text" className="courier-code-input" inputMode="numeric" pattern="[0-9]*"
           autoComplete="one-time-code" aria-label="Шестизначный код вручения"
-          placeholder="• • • • • •" value={code}
+          placeholder="• • • • • •" value={code} onFocus={e=>keepQueueControlVisible(e.currentTarget)}
           onChange={e=>setCode(normalizeHandoffCode(e.target.value))}/>
         <button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing||code.length!==6||job.codeAttemptsRemaining===0}
           onClick={async()=>{
