@@ -34,3 +34,11 @@ html.traksos-browser .app:not(.guest-app).role-inspection .desktop-content .cabi
   outline:2px solid #ffe1b7!important;
   outline-offset:3px!important;
 }
+
+/* QA24H-114-01: an in-flow assistant launcher never covers a queue control. */
+.inspection-inline-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.inspection-inline-heading h1{min-width:0;overflow-wrap:anywhere}
+.inspection-inline-helper{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid #e9a167;border-radius:50%;background:#202c38;color:#fff;cursor:pointer}
+.inspection-inline-helper .trakbot-mascot{--bot-size:34px;pointer-events:none}
+.inspection-inline-helper:hover{background:#304258}
+.inspection-inline-helper:focus-visible{outline:3px solid #ffbb80;outline-offset:2px}
