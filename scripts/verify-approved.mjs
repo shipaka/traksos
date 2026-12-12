@@ -913,7 +913,8 @@ expect(pcSource.includes('function SelectedPerformerCase(') &&
   'real selected master/tow next-step sequence, picture report and internal case tabs');
 expect(pcSource.includes('function SelectedServiceCase(') &&
   pcSource.includes('RequestCard key={selected.id}') &&
-  pcSource.includes("get<any>('/api/bookings/'+booking.id)") &&
+  pcSource.includes("get<any>('/api/bookings/'+encodeURIComponent(id))") &&
+  pcSource.includes("if(String(row?.id)!==id)throw Error('Ответ не относится к выбранному ремонту')") &&
   pcSource.includes("const expected=g?.expected||[]") &&
   pcSource.includes("expected.length") &&
   (await read('web/src/screens/base.tsx')).includes('export function RequestCard('),
