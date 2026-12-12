@@ -835,7 +835,7 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
         <p>Отметка о выполнении не является выдачей диагностической карты и не направляет её в ЕАИСТО.</p></Pane>
         <a className="approved-pc-primary approved-pc-inspection-open" href={"#/inspections/"+encodeURIComponent(String(selected.id))}>Открыть рабочую обработку осмотра</a></>
       :<><InsuranceProposals requestId={String(selected.id)}/>
-        <a className="approved-pc-primary" href={'#/insurance/request/'+selected.id}>Открыть дело, варианты и переписку</a></>}
+        <a className="approved-pc-primary approved-pc-insurance-open" href={'#/insurance/request/'+selected.id}>Открыть дело, варианты и переписку</a></>}
     </section>:<Pane title={inspection?'Техосмотры':'Страхование'}
       className={source.data ? 'approved-pc-insurance-empty-visual' : ''}>
       {!source.data?<LoadingBlock error={source.error} retry={retry}/>:missingSelection?<div className="stack" role="status">

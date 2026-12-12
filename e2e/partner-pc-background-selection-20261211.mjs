@@ -44,26 +44,31 @@ async function testCaseJumpAndInspectionCta(){
     const exact=p.getByRole('heading',{name:'№7002',exact:true});
     const pane=p.locator('#partner-pc-selected-case');
     await rows.nth(1).press('Enter');await exact.waitFor();
-    if(inspection){
-     const action=p.getByRole('link',{name:'Открыть рабочую обработку осмотра',exact:true});
-     assert.equal(await action.getAttribute('href'),'#/inspections/'+id(2));
-     const contrast=()=>action.evaluate(e=>{
-      const s=getComputedStyle(e),f=Number(s.filter.match(/brightness\(([^)]+)\)/)?.[1]??1);
-      const l=z=>z.match(/[\d.]+/g).slice(0,3).map(n=>Math.min(255,Number(n)*f)/255)
-       .map(v=>v<.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-      const stops=s.backgroundImage.match(/rgb\([^)]*\)/g)??[],color=l(s.color);
-      if(stops.length!==2)return 0;
-      return Math.min(...stops.map(z=>{const bg=l(z);return (Math.max(bg,color)+.05)/(Math.min(bg,color)+.05);}));
-     });
-     const defaultRatio=await contrast();await action.hover();
-     const hoverRatio=await contrast();
-     await p.mouse.move(2,2);await action.focus();
-     const focusRatio=await contrast();
-     assert.ok([defaultRatio,hoverRatio,focusRatio].every(x=>x>=4.5));
-     assert.ok(await action.evaluate(e=>e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle==='solid'));
-     console.log('PASS inspection desk CTA paint',width,defaultRatio.toFixed(2),hoverRatio.toFixed(2),focusRatio.toFixed(2));
-     if(process.env.PARTNER_QA_SHOTS&&[900,1440].includes(width))await p.screenshot({type:'jpeg',quality:22,path:process.env.PARTNER_QA_SHOTS+'/inspection-'+width+'.jpg'});
-    }else{
+    const action=p.getByRole('link',{name:inspection?'Открыть рабочую обработку осмотра':'Открыть дело, варианты и переписку',exact:true});
+    assert.equal(await action.getAttribute('href'),(inspection?'#/inspections/':'#/insurance/request/')+id(2));
+    const contrast=()=>action.evaluate(e=>{
+     const s=getComputedStyle(e),f=Number(s.filter.match(/brightness\(([^)]+)\)/)?.[1]??1);
+     const rgb=z=>z.match(/[\d.]+/g).slice(0,3).map(Number);
+     const l=channels=>channels.map(n=>Math.min(255,n*f)/255)
+      .map(v=>v<.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+     const stops=s.backgroundImage.match(/rgb\([^)]*\)/g)??[],color=l(rgb(s.color));
+     if(stops.length!==2)return 0;
+     const [a,b]=stops.map(rgb);
+     return Math.min(...Array.from({length:17},(_,i)=>{
+      const bg=l(a.map((x,j)=>x+(b[j]-x)*i/16));
+      return (Math.max(bg,color)+.05)/(Math.min(bg,color)+.05);
+     }));
+    });
+    const defaultRatio=await contrast();await action.hover();
+    const hoverRatio=await contrast();
+    await p.mouse.move(2,2);await action.focus();
+    const focusRatio=await contrast();
+    const ratios=[defaultRatio,hoverRatio,focusRatio].map(x=>x.toFixed(2));
+    assert.ok([defaultRatio,hoverRatio,focusRatio].every(x=>x>=4.5),role+' '+width+' CTA contrast: '+ratios.join('/'));
+    assert.ok(await action.evaluate(e=>e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle==='solid'));
+    console.log('PASS partner desk CTA paint',role,width,...ratios);
+    if(process.env.PARTNER_QA_SHOTS&&[900,1440].includes(width))await p.screenshot({type:'jpeg',quality:22,path:process.env.PARTNER_QA_SHOTS+'/'+role+'-cta-'+width+'.jpg'});
+    if(!inspection){
      const actionTab=p.getByRole('tab',{name:/^Требуют действий/}),allTab=p.getByRole('tab',{name:/^Все/});
      const missing=p.getByText(/Другое дело не выбрано автоматически/);
      const moveOut=async()=>{
