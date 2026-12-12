@@ -24,7 +24,7 @@ try{
   const c=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
    ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const p=await c.newPage();p.setDefaultTimeout(7500);
-  const writes=[],errors=[],fail={subscription:true,reports:true,vehicles:true,trailers:true},read={},hold={};
+  const writes=[],errors=[],reportFilters=[],fail={subscription:true,reports:true,vehicles:true,trailers:true},read={},hold={};
   try{
    p.on('pageerror',e=>errors.push(e.message));
    await c.addInitScript(()=>{localStorage.setItem('traksos.token','qa-mini');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1');});
@@ -43,6 +43,7 @@ try{
     const key=endpoints[a];
     if(key){
      read[key]=(read[key]??0)+1;
+     if(key==='reports')reportFilters.push(u.searchParams.get('vehicleId'));
      if(hold[key])await hold[key].promise;
      if(fail[key])return r.fulfill({status:503,json:{error:'Временная учебная ошибка'}});
      return ok(payload[key]);
@@ -105,6 +106,29 @@ try{
     console.log('PASS Mini independent read retry',kind,w,h);
    }
    assert.equal(await filter.inputValue(),'');
+   const reportRequest=q=>new URL(q.url()).pathname==='/api/me/mini-reports';
+   const selectedRead=p.waitForRequest(reportRequest);
+   await filter.selectOption(id);await selectedRead;
+   const refresh=main.getByRole('button',{name:'Обновить подписку и мои диагностики',exact:true});
+   await refresh.locator('xpath=self::*[not(@disabled)]').waitFor();
+   const reportCount=read.reports;
+   const gate=kind=>{let release;hold[kind]={promise:new Promise(done=>{release=done;}),release:()=>release()};};
+   gate('vehicles');gate('trailers');
+   const garageReads=Promise.all(['mini-garage','mini-trailers'].map(endpoint=>p.waitForRequest(q=>new URL(q.url()).pathname==='/api/me/'+endpoint)));
+   await refresh.click();await garageReads;
+   await history.getByText('Проверяем технику из гаража…').waitFor();
+   assert.equal(read.reports,reportCount,'no report read before garage confirmation');
+   const vehicleResponse=p.waitForResponse(q=>new URL(q.url()).pathname==='/api/me/mini-garage');
+   hold.vehicles.release();delete hold.vehicles;await vehicleResponse;
+   await history.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   assert.equal(read.reports,reportCount,'no report read while trailer request is still pending');
+   const finalRead=p.waitForResponse(q=>new URL(q.url()).pathname==='/api/me/mini-reports');
+   hold.trailers.release();delete hold.trailers;await finalRead;
+   await refresh.locator('xpath=self::*[not(@disabled)]').waitFor();
+   assert.equal(read.reports,reportCount+1,'exactly one explicit refresh of selected report history');
+   assert.equal(reportFilters.at(-1),id,'preserve selected truck');
+   assert.equal(await filter.inputValue(),id);
+   console.log('PASS QA24H-01-15 single scoped history read',w,h);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   }finally{for(const pending of Object.values(hold))pending.release();await c.close();}
  }
