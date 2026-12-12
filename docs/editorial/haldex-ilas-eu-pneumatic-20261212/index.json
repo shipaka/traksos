@@ -1,0 +1,348 @@
+{
+  "scope": "Haldex EU ILAS I/III editorial part index",
+  "status": "editorial-draft",
+  "sources": {
+    "A": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/lift-axle/ilas-pneumatic/ilas-i/variants/",
+    "B": "https://www.haldex.com/es/europe/trailer-application-guide/air-suspension/lift-axle/ilas-pneumatic/ilas-iii/variants/",
+    "C": "https://www.haldex.com/globalassets/europe/61.-documents/air-suspension--lift-axle/000700028_en.pdf"
+  },
+  "ids": [
+    {
+      "part": "352028001",
+      "family": "EU I",
+      "series": "028",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352028011",
+      "family": "EU I",
+      "series": "028",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352028012",
+      "family": "EU I",
+      "series": "028",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352028013",
+      "family": "EU I",
+      "series": "028",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352028014",
+      "family": "EU I",
+      "series": "028",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352028015",
+      "family": "EU I",
+      "series": "028",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352032030",
+      "family": "EU I",
+      "series": "032",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "controlNote": "Зафиксирован пневматический управляющий интерфейс 41/42",
+      "basicSuffix": false
+    },
+    {
+      "part": "352032035",
+      "family": "EU I",
+      "series": "032",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "controlNote": "Зафиксирован пневматический управляющий интерфейс 41/42",
+      "basicSuffix": false
+    },
+    {
+      "part": "352032045",
+      "family": "EU I",
+      "series": "032",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "controlNote": "Зафиксирован пневматический управляющий интерфейс 41/42",
+      "basicSuffix": false
+    },
+    {
+      "part": "352035A35",
+      "family": "EU I",
+      "series": "035",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352035C42",
+      "family": "EU I",
+      "series": "035",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352035H30",
+      "family": "EU I",
+      "series": "035",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352035P36",
+      "family": "EU I",
+      "series": "035",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352037I32",
+      "family": "EU I",
+      "series": "037",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "controlNote": "В каталоге указано прямое электрическое управление, схема не подтверждена",
+      "basicSuffix": false
+    },
+    {
+      "part": "352037V51",
+      "family": "EU I",
+      "series": "037",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "controlNote": "В каталоге указано прямое электрическое управление, схема не подтверждена",
+      "basicSuffix": false
+    },
+    {
+      "part": "352037Z51",
+      "family": "EU I",
+      "series": "037",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "controlNote": "В каталоге указано прямое электрическое управление, схема не подтверждена",
+      "basicSuffix": false
+    },
+    {
+      "part": "352054E35",
+      "family": "EU I",
+      "series": "054",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352054I33",
+      "family": "EU I",
+      "series": "054",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352054X53",
+      "family": "EU I",
+      "series": "054",
+      "locator": "A",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352047025",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "not-marked-NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352047030",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "not-marked-NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352047032",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "not-marked-NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352047035",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "not-marked-NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352047040",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "not-marked-NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352047045",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "not-marked-NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352047048",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352047100",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "not-marked-NLA",
+      "basicSuffix": true,
+      "catalogueNote": "not-adjusted-marked"
+    },
+    {
+      "part": "352047200",
+      "family": "EU III",
+      "series": "047",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": true
+    },
+    {
+      "part": "352049000",
+      "family": "EU III",
+      "series": "049",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": true,
+      "catalogueNote": "not-adjusted-marked"
+    },
+    {
+      "part": "352049100",
+      "family": "EU III",
+      "series": "049",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": true
+    },
+    {
+      "part": "352049200",
+      "family": "EU III",
+      "series": "049",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": true
+    },
+    {
+      "part": "352051I40",
+      "family": "EU III",
+      "series": "051",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": false
+    },
+    {
+      "part": "352051000",
+      "family": "EU III",
+      "series": "051",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": true,
+      "catalogueNote": "not-adjusted-marked"
+    },
+    {
+      "part": "352051100",
+      "family": "EU III",
+      "series": "051",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": true
+    },
+    {
+      "part": "352051200",
+      "family": "EU III",
+      "series": "051",
+      "locator": "B",
+      "catalogueStatus": "NLA",
+      "basicSuffix": true
+    }
+  ],
+  "families": [
+    {
+      "family": "EU III",
+      "series": "047",
+      "control": "Подъём кнопкой, опускание зависит от нагрузки",
+      "connection": "фитинги 8×1",
+      "portMap": "C#page=9"
+    },
+    {
+      "family": "EU III",
+      "series": "049",
+      "control": "Подъём кнопкой, опускание зависит от нагрузки",
+      "connection": "резьба М12×1,5",
+      "portMap": "C#page=9"
+    },
+    {
+      "family": "EU III",
+      "series": "051",
+      "control": "Пневматическое автоматическое управление",
+      "connection": "фитинги 8×1",
+      "portMap": "C#page=9"
+    }
+  ],
+  "portKeys": {
+    "1": "Подвод воздуха",
+    "3": "Выпуск в атмосферу",
+    "11": "Несущая подвеска",
+    "21": "Несущие пневмобаллоны подъёмной оси",
+    "22": "Несущие пневмобаллоны подъёмной оси",
+    "23": "Пневмобаллон подъёма"
+  },
+  "hold": [
+    {
+      "scope": "EU I",
+      "field": "портовая схема и пины",
+      "why": "Каталог вариантов не подтверждает полную подпись портов каждого исполнения. 41/42 на 032 — управляющие пневмопорты, не электрические контакты."
+    },
+    {
+      "scope": "EU I 035/054",
+      "field": "замена артикула",
+      "why": "Производитель даёт замечание по сериям; точная пара версии и применимость не подтверждены."
+    },
+    {
+      "scope": "EU I/III",
+      "field": "фактическая настройка, VIN, совместимость и регламент",
+      "why": "Не выводятся из номера, редакционные карточки не являются инструкцией по настройке."
+    }
+  ]
+}
