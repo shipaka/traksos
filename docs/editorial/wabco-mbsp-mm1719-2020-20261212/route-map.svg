@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="522" viewBox="0 0 320 522" role="img" aria-label="Поиск в справочнике WABCO mBSP">
+<rect width="320" height="522" rx="20" fill="#101b2b"/><g font-family="DejaVu Sans,sans-serif"><text x="20" y="38" font-size="22" font-weight="700" fill="#ffb65b">WABCO mBSP</text><text x="20" y="63" font-size="13" fill="#d8e7f6">Как открыть нужную карточку</text>
+<g fill="#203652" stroke="#486484"><rect x="20" y="90" width="280" height="64" rx="10"/><rect x="20" y="178" width="280" height="64" rx="10"/><rect x="20" y="266" width="280" height="70" rx="10"/><rect x="20" y="360" width="280" height="77" rx="10"/></g>
+<g fill="#ffb65b" font-size="15" font-weight="700"><text x="34" y="115">1. Опознать ЭБУ</text><text x="34" y="203">2. Открыть систему ABS/ESC</text><text x="34" y="291">3. SPN и FMI в двух полях</text><text x="34" y="385">4. Открыть карточку узла</text></g>
+<g fill="#fff" font-size="12"><text x="34" y="137">Нужен mBSP, не sBSP и не XBS</text><text x="34" y="225">Раздел кодов J1939</text><text x="34" y="313">Пример: SPN 790, FMI 4</text><text x="34" y="408">Датчик: передняя ось, справа</text><text x="34" y="425">MM1719, печатная с. 20</text></g>
+<path d="M160 155v15m-5-5 5 5 5-5M160 243v15m-5-5 5 5 5-5M160 337v15m-5-5 5 5 5-5" fill="none" stroke="#ffb65b" stroke-width="2"/>
+<text x="20" y="474" fill="#c4d5e9" font-size="13">Нет совпадения? Вернуться в ABS/ESC.</text><text x="20" y="499" fill="#c4d5e9" font-size="12">Карта поиска, не схема подключения.</text></g></svg>
