@@ -1,0 +1,2459 @@
+{
+  "status": "editorial_draft_only",
+  "publishable": false,
+  "fitmentConfirmed": false,
+  "manualGaps": {
+    "isuzuArchiveWithoutLink": 75,
+    "isuzuManyNodes": 6,
+    "fusoUnlinkedMarketRows": 30,
+    "fusoRestrictedRows": 7,
+    "hinoBlockedVariants": 6
+  },
+  "routes": [
+    {
+      "family": "Isuzu ELF",
+      "edition": "4JJ1 E4",
+      "format": "dtc-printed",
+      "market": null,
+      "source": "#1054",
+      "items": {
+        "P0016": [
+          {
+            "node": "ckp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e4:P0016",
+            "archiveLine": 63
+          },
+          {
+            "node": "cmp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e4:P0016",
+            "archiveLine": 63
+          }
+        ],
+        "P0087": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0087",
+            "archiveLine": 119
+          },
+          {
+            "node": "pump",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0087",
+            "archiveLine": 119
+          }
+        ],
+        "P0088": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0088",
+            "archiveLine": 133
+          },
+          {
+            "node": "pump",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0088",
+            "archiveLine": 133
+          }
+        ],
+        "P0089": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0089",
+            "archiveLine": 147
+          }
+        ],
+        "P0091": [
+          {
+            "node": "pump",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0091",
+            "archiveLine": 161
+          }
+        ],
+        "P0092": [
+          {
+            "node": "pump",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0092",
+            "archiveLine": 175
+          }
+        ],
+        "P0093": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0093",
+            "archiveLine": 189
+          }
+        ],
+        "P0107": [
+          {
+            "node": "map",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e4:P0107",
+            "archiveLine": 245
+          }
+        ],
+        "P0108": [
+          {
+            "node": "map",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e4:P0108",
+            "archiveLine": 259
+          }
+        ],
+        "P0122": [
+          {
+            "node": "throttle",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P0122",
+            "archiveLine": 343
+          }
+        ],
+        "P0123": [
+          {
+            "node": "throttle",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P0123",
+            "archiveLine": 357
+          }
+        ],
+        "P0201": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0201",
+            "archiveLine": 427
+          }
+        ],
+        "P0202": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0202",
+            "archiveLine": 441
+          }
+        ],
+        "P0203": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0203",
+            "archiveLine": 455
+          }
+        ],
+        "P0204": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P0204",
+            "archiveLine": 469
+          }
+        ],
+        "P0234": [
+          {
+            "node": "map",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e4:P0234",
+            "archiveLine": 511
+          }
+        ],
+        "P0299": [
+          {
+            "node": "map",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e4:P0299",
+            "archiveLine": 525
+          }
+        ],
+        "P0335": [
+          {
+            "node": "ckp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e4:P0335",
+            "archiveLine": 539
+          }
+        ],
+        "P0336": [
+          {
+            "node": "ckp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e4:P0336",
+            "archiveLine": 553
+          }
+        ],
+        "P0340": [
+          {
+            "node": "cmp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e4:P0340",
+            "archiveLine": 567
+          }
+        ],
+        "P0341": [
+          {
+            "node": "cmp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e4:P0341",
+            "archiveLine": 581
+          }
+        ],
+        "P0401": [
+          {
+            "node": "egr",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P0401",
+            "archiveLine": 623
+          }
+        ],
+        "P0404": [
+          {
+            "node": "egr",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P0404",
+            "archiveLine": 637
+          }
+        ],
+        "P0409": [
+          {
+            "node": "egr",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P0409",
+            "archiveLine": 651
+          }
+        ],
+        "P0426": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P0426",
+            "archiveLine": 665
+          }
+        ],
+        "P0427": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P0427",
+            "archiveLine": 679
+          }
+        ],
+        "P0428": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P0428",
+            "archiveLine": 693
+          }
+        ],
+        "P042B": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P042B",
+            "archiveLine": 707
+          }
+        ],
+        "P042C": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P042C",
+            "archiveLine": 721
+          }
+        ],
+        "P042D": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P042D",
+            "archiveLine": 735
+          }
+        ],
+        "P0500": [
+          {
+            "node": "speed",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e4:P0500",
+            "archiveLine": 777
+          }
+        ],
+        "P0502": [
+          {
+            "node": "speed",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e4:P0502",
+            "archiveLine": 791
+          }
+        ],
+        "P0503": [
+          {
+            "node": "speed",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e4:P0503",
+            "archiveLine": 805
+          }
+        ],
+        "P0560": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0560",
+            "archiveLine": 819
+          }
+        ],
+        "P0563": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0563",
+            "archiveLine": 833
+          }
+        ],
+        "P0601": [
+          {
+            "node": "ecu",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0601",
+            "archiveLine": 847
+          }
+        ],
+        "P0602": [
+          {
+            "node": "ecu",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0602",
+            "archiveLine": 861
+          }
+        ],
+        "P0606": [
+          {
+            "node": "ecu",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0606",
+            "archiveLine": 889
+          }
+        ],
+        "P0638": [
+          {
+            "node": "throttle",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P0638",
+            "archiveLine": 931
+          }
+        ],
+        "P0641": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0641",
+            "archiveLine": 945
+          }
+        ],
+        "P0651": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0651",
+            "archiveLine": 973
+          }
+        ],
+        "P0685": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0685",
+            "archiveLine": 987
+          }
+        ],
+        "P0687": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0687",
+            "archiveLine": 1001
+          }
+        ],
+        "P0697": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e4:P0697",
+            "archiveLine": 1015
+          }
+        ],
+        "P1093": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P1093",
+            "archiveLine": 1029
+          }
+        ],
+        "P1261": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P1261",
+            "archiveLine": 1043
+          }
+        ],
+        "P1262": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P1262",
+            "archiveLine": 1057
+          }
+        ],
+        "P1404": [
+          {
+            "node": "egr",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P1404",
+            "archiveLine": 1071
+          }
+        ],
+        "P2122": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P2122",
+            "archiveLine": 1170
+          }
+        ],
+        "P2123": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P2123",
+            "archiveLine": 1184
+          }
+        ],
+        "P2127": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P2127",
+            "archiveLine": 1198
+          }
+        ],
+        "P2128": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P2128",
+            "archiveLine": 1212
+          }
+        ],
+        "P2138": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e4:P2138",
+            "archiveLine": 1226
+          }
+        ],
+        "P2146": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P2146",
+            "archiveLine": 1240
+          }
+        ],
+        "P2149": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e4:P2149",
+            "archiveLine": 1254
+          }
+        ],
+        "P2227": [
+          {
+            "node": "baro",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e4:P2227",
+            "archiveLine": 1268
+          }
+        ],
+        "P2228": [
+          {
+            "node": "baro",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e4:P2228",
+            "archiveLine": 1282
+          }
+        ],
+        "P2229": [
+          {
+            "node": "baro",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e4:P2229",
+            "archiveLine": 1296
+          }
+        ],
+        "P242F": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P242F",
+            "archiveLine": 1310
+          }
+        ],
+        "P2452": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P2452",
+            "archiveLine": 1324
+          }
+        ],
+        "P2453": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P2453",
+            "archiveLine": 1338
+          }
+        ],
+        "P2454": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P2454",
+            "archiveLine": 1352
+          }
+        ],
+        "P2455": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P2455",
+            "archiveLine": 1366
+          }
+        ],
+        "P2456": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e4:P2456",
+            "archiveLine": 1380
+          }
+        ],
+        "P253A": [
+          {
+            "node": "pto",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e4:P253A",
+            "archiveLine": 1436
+          }
+        ],
+        "P256A": [
+          {
+            "node": "pto",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e4:P256A",
+            "archiveLine": 1450
+          }
+        ]
+      }
+    },
+    {
+      "family": "Isuzu ELF",
+      "edition": "4JJ1 E5",
+      "format": "dtc-printed",
+      "market": null,
+      "source": "#1054",
+      "items": {
+        "P0016": [
+          {
+            "node": "ckp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e5:P0016",
+            "archiveLine": 1506
+          },
+          {
+            "node": "cmp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e5:P0016",
+            "archiveLine": 1506
+          }
+        ],
+        "P0087": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0087",
+            "archiveLine": 1562
+          },
+          {
+            "node": "pump",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0087",
+            "archiveLine": 1562
+          }
+        ],
+        "P0088": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0088",
+            "archiveLine": 1576
+          },
+          {
+            "node": "pump",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0088",
+            "archiveLine": 1576
+          }
+        ],
+        "P0089": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0089",
+            "archiveLine": 1590
+          }
+        ],
+        "P0091": [
+          {
+            "node": "pump",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0091",
+            "archiveLine": 1604
+          }
+        ],
+        "P0092": [
+          {
+            "node": "pump",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0092",
+            "archiveLine": 1618
+          }
+        ],
+        "P0093": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0093",
+            "archiveLine": 1632
+          }
+        ],
+        "P0122": [
+          {
+            "node": "throttle",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P0122",
+            "archiveLine": 1758
+          }
+        ],
+        "P0123": [
+          {
+            "node": "throttle",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P0123",
+            "archiveLine": 1772
+          }
+        ],
+        "P0201": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0201",
+            "archiveLine": 1842
+          }
+        ],
+        "P0202": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0202",
+            "archiveLine": 1856
+          }
+        ],
+        "P0203": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0203",
+            "archiveLine": 1870
+          }
+        ],
+        "P0204": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P0204",
+            "archiveLine": 1884
+          }
+        ],
+        "P0234": [
+          {
+            "node": "map",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e5:P0234",
+            "archiveLine": 1926
+          }
+        ],
+        "P0237": [
+          {
+            "node": "map",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e5:P0237",
+            "archiveLine": 1940
+          }
+        ],
+        "P0238": [
+          {
+            "node": "map",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e5:P0238",
+            "archiveLine": 1954
+          }
+        ],
+        "P0299": [
+          {
+            "node": "map",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e5:P0299",
+            "archiveLine": 1968
+          }
+        ],
+        "P0335": [
+          {
+            "node": "ckp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e5:P0335",
+            "archiveLine": 1982
+          }
+        ],
+        "P0336": [
+          {
+            "node": "ckp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e5:P0336",
+            "archiveLine": 1996
+          }
+        ],
+        "P0340": [
+          {
+            "node": "cmp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e5:P0340",
+            "archiveLine": 2010
+          }
+        ],
+        "P0341": [
+          {
+            "node": "cmp",
+            "group": "engine/synchronization",
+            "archiveId": "isuzu:4jj1:e5:P0341",
+            "archiveLine": 2024
+          }
+        ],
+        "P0401": [
+          {
+            "node": "egr",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P0401",
+            "archiveLine": 2066
+          }
+        ],
+        "P0404": [
+          {
+            "node": "egr",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P0404",
+            "archiveLine": 2080
+          }
+        ],
+        "P0409": [
+          {
+            "node": "egr",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P0409",
+            "archiveLine": 2094
+          }
+        ],
+        "P0426": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P0426",
+            "archiveLine": 2108
+          }
+        ],
+        "P0427": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P0427",
+            "archiveLine": 2122
+          }
+        ],
+        "P0428": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P0428",
+            "archiveLine": 2136
+          }
+        ],
+        "P042B": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P042B",
+            "archiveLine": 2150
+          }
+        ],
+        "P042C": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P042C",
+            "archiveLine": 2164
+          }
+        ],
+        "P042D": [
+          {
+            "node": "egt",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P042D",
+            "archiveLine": 2178
+          }
+        ],
+        "P0500": [
+          {
+            "node": "speed",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e5:P0500",
+            "archiveLine": 2220
+          }
+        ],
+        "P0502": [
+          {
+            "node": "speed",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e5:P0502",
+            "archiveLine": 2234
+          }
+        ],
+        "P0503": [
+          {
+            "node": "speed",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e5:P0503",
+            "archiveLine": 2248
+          }
+        ],
+        "P0560": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0560",
+            "archiveLine": 2262
+          }
+        ],
+        "P0563": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0563",
+            "archiveLine": 2276
+          }
+        ],
+        "P0601": [
+          {
+            "node": "ecu",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0601",
+            "archiveLine": 2290
+          }
+        ],
+        "P0602": [
+          {
+            "node": "ecu",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0602",
+            "archiveLine": 2304
+          }
+        ],
+        "P0606": [
+          {
+            "node": "ecu",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0606",
+            "archiveLine": 2332
+          }
+        ],
+        "P0638": [
+          {
+            "node": "throttle",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P0638",
+            "archiveLine": 2374
+          }
+        ],
+        "P0641": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0641",
+            "archiveLine": 2388
+          }
+        ],
+        "P0651": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0651",
+            "archiveLine": 2416
+          }
+        ],
+        "P0685": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0685",
+            "archiveLine": 2430
+          }
+        ],
+        "P0687": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0687",
+            "archiveLine": 2444
+          }
+        ],
+        "P0697": [
+          {
+            "node": "supply",
+            "group": "electrical/controller-and-supply",
+            "archiveId": "isuzu:4jj1:e5:P0697",
+            "archiveLine": 2458
+          }
+        ],
+        "P1093": [
+          {
+            "node": "rail",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P1093",
+            "archiveLine": 2486
+          }
+        ],
+        "P1261": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P1261",
+            "archiveLine": 2500
+          }
+        ],
+        "P1262": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P1262",
+            "archiveLine": 2514
+          }
+        ],
+        "P1404": [
+          {
+            "node": "egr",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P1404",
+            "archiveLine": 2528
+          }
+        ],
+        "P2002": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P2002",
+            "archiveLine": 2626
+          }
+        ],
+        "P2122": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P2122",
+            "archiveLine": 2640
+          }
+        ],
+        "P2123": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P2123",
+            "archiveLine": 2654
+          }
+        ],
+        "P2127": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P2127",
+            "archiveLine": 2668
+          }
+        ],
+        "P2128": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P2128",
+            "archiveLine": 2682
+          }
+        ],
+        "P2138": [
+          {
+            "node": "app",
+            "group": "controls/pedal-and-air",
+            "archiveId": "isuzu:4jj1:e5:P2138",
+            "archiveLine": 2696
+          }
+        ],
+        "P2146": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P2146",
+            "archiveLine": 2710
+          }
+        ],
+        "P2149": [
+          {
+            "node": "injector",
+            "group": "fuel/rail",
+            "archiveId": "isuzu:4jj1:e5:P2149",
+            "archiveLine": 2724
+          }
+        ],
+        "P215A": [
+          {
+            "node": "speed",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e5:P215A",
+            "archiveLine": 2738
+          }
+        ],
+        "P2227": [
+          {
+            "node": "baro",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e5:P2227",
+            "archiveLine": 2752
+          }
+        ],
+        "P2228": [
+          {
+            "node": "baro",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e5:P2228",
+            "archiveLine": 2766
+          }
+        ],
+        "P2229": [
+          {
+            "node": "baro",
+            "group": "air/boost",
+            "archiveId": "isuzu:4jj1:e5:P2229",
+            "archiveLine": 2780
+          }
+        ],
+        "P242F": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P242F",
+            "archiveLine": 2794
+          }
+        ],
+        "P2453": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P2453",
+            "archiveLine": 2808
+          }
+        ],
+        "P2454": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P2454",
+            "archiveLine": 2822
+          }
+        ],
+        "P2455": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P2455",
+            "archiveLine": 2836
+          }
+        ],
+        "P2456": [
+          {
+            "node": "dpd_pressure",
+            "group": "exhaust/monitoring",
+            "archiveId": "isuzu:4jj1:e5:P2456",
+            "archiveLine": 2850
+          }
+        ],
+        "P253A": [
+          {
+            "node": "pto",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e5:P253A",
+            "archiveLine": 2906
+          }
+        ],
+        "P256A": [
+          {
+            "node": "pto",
+            "group": "vehicle/platform-inputs",
+            "archiveId": "isuzu:4jj1:e5:P256A",
+            "archiveLine": 2920
+          }
+        ]
+      }
+    },
+    {
+      "family": "Fuso Canter",
+      "edition": "4M50 TWDE0926",
+      "format": "dtc-printed",
+      "market": null,
+      "source": "#1062",
+      "items": {
+        "P0107": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4m50-blink-disambiguation.svg",
+            "restricted": false
+          }
+        ],
+        "P0108": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4m50-blink-disambiguation.svg",
+            "restricted": false
+          }
+        ],
+        "P0112": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": true
+          }
+        ],
+        "P0113": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": true
+          }
+        ],
+        "P0117": [
+          {
+            "node": "coolant",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0118": [
+          {
+            "node": "coolant",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0121": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0122": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0123": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0192": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0193": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0200": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4m50-blink-disambiguation.svg",
+            "restricted": false
+          }
+        ],
+        "P0201": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0202": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": true
+          }
+        ],
+        "P0203": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": true
+          }
+        ],
+        "P0204": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": true
+          }
+        ],
+        "P0219": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0222": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0223": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0234": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0237": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0238": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0251": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0253": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0254": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0335": [
+          {
+            "node": "synchronization",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0340": [
+          {
+            "node": "synchronization",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0380": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0381": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0403": [
+          {
+            "node": "emissions_aux",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0500": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0506": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0507": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0510": [
+          {
+            "node": "driver_speed",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0560": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0605": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0615": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0616": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P0617": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1171": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1172": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1200": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4m50-blink-disambiguation.svg",
+            "restricted": false
+          }
+        ],
+        "P1251": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1255": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1256": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1335": [
+          {
+            "node": "synchronization",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1460": [
+          {
+            "node": "emissions_aux",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1462": [
+          {
+            "node": "emissions_aux",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1463": [
+          {
+            "node": "emissions_aux",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1562": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4m50-blink-disambiguation.svg",
+            "restricted": false
+          }
+        ],
+        "P1563": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4m50-blink-disambiguation.svg",
+            "restricted": false
+          }
+        ],
+        "P1567": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1568": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1572": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1573": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1577": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1578": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1605": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1606": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1625": [
+          {
+            "node": "supply_control",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "P1630": [
+          {
+            "node": "emissions_aux",
+            "scope": "FUSO_4M50_TWDE0926",
+            "locator": "TWDE0926, 11.2009, 13-26–13-27, section 3.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ]
+      }
+    },
+    {
+      "family": "Fuso Canter",
+      "edition": "4P10 13E",
+      "format": "dtc-printed",
+      "market": null,
+      "source": "#1062",
+      "items": {
+        "100-2": [
+          {
+            "node": "lubrication",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": true
+          }
+        ],
+        "100-31": [
+          {
+            "node": "lubrication",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "102-0": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "102-1": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "102-15": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "102-17": [
+          {
+            "node": "intake",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "110-0": [
+          {
+            "node": "coolant",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "110-1": [
+          {
+            "node": "coolant",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "110-12": [
+          {
+            "node": "coolant",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "110-31": [
+          {
+            "node": "coolant",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "111-1": [
+          {
+            "node": "coolant",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "129-16": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "129-18": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "1442-12": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "1442-3": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "1442-4": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "1442-5": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "156-0": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "156-1": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "156-16": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "156-18": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "158-0": [
+          {
+            "node": "supply",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "158-1": [
+          {
+            "node": "supply",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "174-0": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "174-1": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "190-12": [
+          {
+            "node": "synchronization",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "190-3": [
+          {
+            "node": "synchronization",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "190-4": [
+          {
+            "node": "synchronization",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "190-5": [
+          {
+            "node": "synchronization",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "27-15": [
+          {
+            "node": "emissions",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "27-17": [
+          {
+            "node": "emissions",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "2791-12": [
+          {
+            "node": "emissions",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "2791-3": [
+          {
+            "node": "emissions",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "2791-31": [
+          {
+            "node": "emissions",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "2791-4": [
+          {
+            "node": "emissions",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "2791-5": [
+          {
+            "node": "emissions",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "2791-7": [
+          {
+            "node": "emissions",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "2900-2": [
+          {
+            "node": "communication",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "2900-9": [
+          {
+            "node": "communication",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": true
+          }
+        ],
+        "355-31": [
+          {
+            "node": "lubrication",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "636-9": [
+          {
+            "node": "synchronization",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "651-3": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "651-5": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "651-6": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "652-3": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "652-5": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "652-6": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "653-3": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "653-5": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "653-6": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "654-3": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "654-5": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "654-6": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+            "restricted": false
+          }
+        ],
+        "676-12": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "676-3": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "676-4": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "676-5": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "677-3": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "677-4": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "677-5": [
+          {
+            "node": "start_preheat",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "91-2": [
+          {
+            "node": "driver",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "91-3": [
+          {
+            "node": "driver",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "91-4": [
+          {
+            "node": "driver",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "931-12": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "931-3": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "931-4": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ],
+        "931-5": [
+          {
+            "node": "injection_fuel",
+            "scope": "FUSO_4P10_2011_DISPLAY",
+            "locator": "07.2011, group 13E, 13E-22–13E-26, section 1.1",
+            "illustration": null,
+            "restricted": false
+          }
+        ]
+      }
+    },
+    {
+      "family": "Hino 300",
+      "edition": "au-2026-hybrid",
+      "format": "variant-code",
+      "market": "AU",
+      "source": "#1269",
+      "items": {
+        "XKU655R-WKVMVQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-hybrid-2026-lv",
+            "locator": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+            "column": 1
+          }
+        ],
+        "XKU710R-WKTVQVQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-hybrid-2026-lv",
+            "locator": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+            "column": 5
+          }
+        ],
+        "XKU710R-WKVMVQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-hybrid-2026-lv",
+            "locator": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+            "column": 2
+          }
+        ],
+        "XKU710R-WKVQVQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-hybrid-2026-lv",
+            "locator": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+            "column": 3
+          }
+        ],
+        "XKU720R-WKTVQVQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-hybrid-2026-lv",
+            "locator": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+            "column": 6
+          }
+        ],
+        "XKU720R-WKVQVQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-hybrid-2026-lv",
+            "locator": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+            "column": 4
+          }
+        ]
+      }
+    },
+    {
+      "family": "Hino 300",
+      "edition": "au-crew-book-0319",
+      "format": "variant-code",
+      "market": "AU",
+      "source": "#1269",
+      "items": {
+        "XZU720R-QKFMTQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-crew-0319-lv",
+            "locator": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+            "column": 2
+          }
+        ],
+        "XZU720R-QKTMSQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-crew-0319-lv",
+            "locator": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+            "column": 1
+          }
+        ],
+        "XZU720R-QKTQSQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-crew-0319-lv",
+            "locator": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+            "column": 3
+          }
+        ],
+        "XZU730R-QKFTTQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-crew-0319-lv",
+            "locator": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+            "column": 6
+          }
+        ],
+        "XZU730R-QKTRSQ3": [
+          {
+            "kind": "electrical-reference",
+            "card": "au-crew-0319-lv",
+            "locator": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+            "column": 5
+          }
+        ]
+      }
+    },
+    {
+      "family": "Hino 300",
+      "edition": "au-my20-crew-chassis",
+      "format": "variant-code",
+      "market": "AU",
+      "source": "#1269",
+      "items": {
+        "XZU720R-ZKFMTQ3": [
+          {
+            "kind": "chassis-only",
+            "drawing": "CH-6",
+            "locator": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1"
+          }
+        ],
+        "XZU720R-ZKTMSQ3": [
+          {
+            "kind": "chassis-only",
+            "drawing": "CH-6",
+            "locator": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1"
+          }
+        ],
+        "XZU730R-ZKFQTQ3": [
+          {
+            "kind": "chassis-only",
+            "drawing": "CH-7",
+            "locator": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1"
+          }
+        ],
+        "XZU730R-ZKFTTQ3": [
+          {
+            "kind": "chassis-only",
+            "drawing": "CH-7",
+            "locator": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1"
+          }
+        ],
+        "XZU730R-ZKTQSQ3": [
+          {
+            "kind": "chassis-only",
+            "drawing": "CH-7",
+            "locator": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1"
+          }
+        ],
+        "XZU730R-ZKTSSQ3": [
+          {
+            "kind": "chassis-only",
+            "drawing": "CH-7",
+            "locator": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="620" viewBox="0 0 360 620" role="img" aria-labelledby="title description">
+ <title id="title">Точный выбор справочника для Isuzu, Fuso и Hino</title>
+ <desc id="description">Издание, рынок и формат проверяются до поиска; неизвестную редакцию не заменяют аналогом.</desc>
+ <rect width="360" height="620" rx="18" fill="#071729"/>
+ <rect x="14" y="12" width="332" height="103" rx="12" fill="#132c43"/>
+ <g font-family="system-ui,sans-serif" fill="#edf6ff">
+  <text x="28" y="42" font-size="21" font-weight="700">Семейство → документ</text>
+  <text x="28" y="68" font-size="14">Проверить рынок и тип материала.</text>
+  <text x="28" y="93" font-size="14" fill="#fcb874">Редакторский маршрут · не схема</text>
+  <g fill="#10253b" stroke="#507087">
+   <rect x="14" y="132" width="332" height="105" rx="10"/><rect x="14" y="248" width="332" height="109" rx="10"/>
+   <rect x="14" y="368" width="332" height="113" rx="10"/>
+  </g>
+  <g font-size="17" font-weight="700">
+   <text x="28" y="159">Isuzu ELF · 4JJ1</text><text x="28" y="275">Fuso Canter</text>
+   <text x="28" y="395">Hino 300 · только AU</text>
+  </g>
+  <g font-size="14" fill="#c6def0">
+   <text x="28" y="188">E4 или E5 → точный код → узел.</text><text x="28" y="212">Два узла? Не выбирать автоматически.</text>
+   <text x="28" y="304">4M50 TWDE0926 или 4P10 13E.</text><text x="28" y="329">Буквы, нули и суффикс — как в коде.</text>
+   <text x="28" y="424">Полный код исполнения → документ.</text><text x="28" y="449">Шасси CH‑6/CH‑7 ≠ электрокарточка.</text>
+  </g>
+  <rect x="14" y="496" width="332" height="105" rx="10" fill="#342b29" stroke="#a67755"/>
+  <text x="28" y="525" font-size="16" font-weight="700" fill="#ffd7a5">Не подставлять аналог</text>
+  <text x="28" y="552" font-size="14">Неизвестная редакция → уточнить.</text>
+  <text x="28" y="575" font-size="14">Применимость по VIN не подтверждена.</text>
+ </g>
+</svg>
