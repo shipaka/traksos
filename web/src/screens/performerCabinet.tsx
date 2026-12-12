@@ -2,7 +2,7 @@ import {InnInput,validInnLength} from '../innInput.tsx';
 // Кабинет исполнителя по разделам: профиль — отдельно, фильтр заявок — отдельно, деньги — отдельно.
 // Каждый раздел — своя короткая страница со своей кнопкой «Сохранить», ничего не листается до конца.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
 import {performerKindLabel,scheduleTimeOptions,adjustScheduleStart,adjustScheduleEnd,hasWorkingDay,carRemovalPrompt} from './performerSchedulePresentation20261211.ts';
 import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch } from '../api.ts';
@@ -591,6 +591,11 @@ function FilterSectionForUser({scope}:{scope:string}) {
   const [tab, setTab] = useState<string>(p?.kind === 'tow' ? 'take' : 'services');
   const [brandPickerOpen,setBrandPickerOpen] = useState(false);
   const [brandQuery,setBrandQuery]=useState('');
+  const [brandNotice,setBrandNotice]=useState('');
+  const brandPickerSummary=useRef<HTMLElement|null>(null);
+  const brandSearch=useRef<HTMLInputElement|null>(null);
+  const brandRows=useRef(new Map<string,HTMLElement>());
+  const brandFocus=useRef<{preferred?:string;trigger:HTMLButtonElement}|null>(null);
   const rememberedLevels=useRef(new Map<string,string>());
   const [savedSettings,setSavedSettings]=useState(()=>({form:f,extras:x}));
   useEffect(()=>{
@@ -599,6 +604,20 @@ function FilterSectionForUser({scope}:{scope:string}) {
     const dirty=towKeys.some(k=>!towEqual(k,(k==='waitRate'||k==='maxMass')&&raw[k]===''?null:k==='maxMass'&&typeof raw[k]==='string'&&raw[k]!==''&&Number.isFinite(Number((raw[k] as string).replace(',','.')))?Number((raw[k] as string).replace(',','.')):raw[k],towBase[k]));
     towDraftCache=dirty||towUncertain?{scope,form:f,extras:x,baseline:towBase,uncertain:towUncertain}:null;
   },[p?.kind,scope,f,x,towBase,towUncertain]);
+  useLayoutEffect(()=>{
+    const request=brandFocus.current;
+    if(!request)return;
+    brandFocus.current=null;
+    const active=document.activeElement;
+    if(active&&active!==document.body&&active!==request.trigger)return;
+    const target=(request.preferred?brandRows.current.get(request.preferred):undefined)
+      ??(brandPickerOpen?brandSearch.current:null)??brandPickerSummary.current;
+    if(!target?.isConnected)return;
+    target.focus({preventScroll:true});
+    const box=target.getBoundingClientRect();
+    const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+    if(!hit||!target.contains(hit))target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  },[f.brands,brandPickerOpen]);
   if (!p) return <PerformerOnboarding />;
   const set = (patch: Partial<typeof f>) => setF({ ...f, ...patch });
   const isTow = p.kind === 'tow';
@@ -622,7 +641,20 @@ function FilterSectionForUser({scope}:{scope:string}) {
   const filteredBrands=filterBrandNames(availableBrands,brandQuery);
   const tuned=selectedBrands.length+legacyBrands.length;
   const toggleBrand=(brand:string,selected:boolean)=>{
+    if(brandNotice)setBrandNotice('');
     set({brands:changeBrandSelection(f.brands,rememberedLevels.current,brand,selected)});
+  };
+  const removeBrand=(brand:string,trigger:HTMLButtonElement)=>{
+    const rows=[...legacyBrands,...selectedBrands];
+    const index=rows.indexOf(brand);
+    if(index<0)return;
+    brandFocus.current={preferred:rows[index+1]??rows[index-1],trigger};
+    setBrandNotice(`Марка «${brand}» убрана из черновика.`);
+    set({brands:changeBrandSelection(f.brands,rememberedLevels.current,brand,false)});
+  };
+  const brandRowRef=(brand:string,node:HTMLElement|null)=>{
+    if(node)brandRows.current.set(brand,node);
+    else brandRows.current.delete(brand);
   };
   const body = () => isTow
     ? { kmRate: f.kmRate, prepMinutes: f.prepMinutes }
@@ -780,11 +812,11 @@ function FilterSectionForUser({scope}:{scope:string}) {
           <b>Знакомые марки грузовиков</b>
           <span className="note">Отметьте марки галочками. Потом раскройте выбранную марку, чтобы указать свой уровень знаний. Сохраняется в существующем профиле исполнителя.</span>
           <details className="profile-accordion" open={brandPickerOpen}>
-            <summary onClick={event=>{event.preventDefault();setBrandPickerOpen(v=>!v);}}>
+            <summary ref={brandPickerSummary} onClick={event=>{event.preventDefault();setBrandPickerOpen(v=>!v);}}>
               Выбрать марки · отмечено: {selectedBrands.length} <span aria-hidden="true">⌄</span>
             </summary>
             <div className="profile-accordion-options">
-              <Field label="Поиск марки"><input className="field" type="search" value={brandQuery} onChange={e=>setBrandQuery(e.target.value)} placeholder="Название марки"/></Field>
+              <Field label="Поиск марки"><input ref={brandSearch} className="field" type="search" value={brandQuery} onChange={e=>setBrandQuery(e.target.value)} placeholder="Название марки"/></Field>
               {!filteredBrands.length&&<p className="note" role="status">Марки не найдены. Выбранные ранее сохранены.</p>}
               {filteredBrands.map(b=><label key={b} className="profile-brand-check">
                 <input type="checkbox" checked={selectedBrands.includes(b)}
@@ -793,6 +825,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
               </label>)}
             </div>
           </details>
+          <div role="status" aria-atomic="true" className="note" style={brandNotice?undefined:{position:'absolute'}}>{brandNotice}</div>
           <div className="profile-brand-selected">
             {!tuned && <span className="note">Марки пока не выбраны — раскройте список сверху.</span>}
             {legacyBrands.length>0&&<div className="stack">
@@ -800,11 +833,11 @@ function FilterSectionForUser({scope}:{scope:string}) {
               <span className="note">Эти названия отсутствуют в текущем списке. Они не удаляются автоматически. Уберите запись явно, если она больше не нужна.</span>
               {legacyBrands.map(b=><div className="stack" key={b}>
                 <span style={{overflowWrap:'anywhere'}}>{b} · {BRAND_LEVELS.find(level=>level.id===f.brands[b])?.name??'Уровень не распознан'}</span>
-                <button type="button" className="btn ghost small" onClick={()=>toggleBrand(b,false)}>Убрать: {b}</button>
+                <button type="button" className="btn ghost small" ref={node=>brandRowRef(b,node)} onClick={e=>removeBrand(b,e.currentTarget)}>Убрать: {b}</button>
               </div>)}
             </div>}
             {selectedBrands.map(b=><details key={b} className="profile-brand-entry">
-              <summary><b>{b}</b>
+              <summary ref={node=>brandRowRef(b,node)}><b>{b}</b>
                 <span>{BRAND_LEVELS.find(x=>x.id===f.brands[b])?.name ?? 'Хорошо'}</span><span aria-hidden="true">⌄</span>
               </summary>
               <label className="profile-brand-level">Уровень знаний
@@ -814,7 +847,7 @@ function FilterSectionForUser({scope}:{scope:string}) {
                 </select>
               </label>
               <button type="button" className="btn ghost small"
-                onClick={()=>toggleBrand(b,false)}>Убрать марку</button>
+                onClick={e=>removeBrand(b,e.currentTarget)}>Убрать марку</button>
             </details>)}
           </div>
           <span className="note">Марки без индивидуальной оценки сохраняют прежние правила подбора. Оценка «Не берусь» исключает такие заявки; «Отлично» повышает приоритет.</span>
