@@ -1,0 +1,36 @@
+/* QA24H-101-01: keep the inspection action distinct without inheriting
+   the bright generic gradient. Scope to web; APK styles stay unchanged. */
+html.traksos-browser .app:not(.guest-app).role-inspection .desktop-content .cabinet-page [data-partner-refresh-row] .btn.inspection-queue-open {
+  display:inline-grid;
+  grid-template-columns:minmax(0,auto) auto;
+  align-items:center;
+  justify-content:center;
+  column-gap:8px;
+  min-height:48px;
+  padding-inline:12px;
+  line-height:1.25;
+  text-align:center;
+  white-space:normal;
+  color:#fff!important;
+  background:linear-gradient(125deg,#9c174e,#86113e)!important;
+  border:1px solid #df74a3!important;
+  box-shadow:0 4px 14px #73163a55;
+  filter:none!important;
+}
+html.traksos-browser .app:not(.guest-app).role-inspection .desktop-content .cabinet-page [data-partner-refresh-row] .btn.inspection-queue-open:hover {
+  background:linear-gradient(125deg,#ae1e58,#941544)!important;
+}
+@media(min-width:900px){
+  html.traksos-browser .app:not(.guest-app).role-inspection .desktop-content .cabinet-page [data-partner-refresh-row] .btn.inspection-queue-open {
+    background:linear-gradient(115deg,#a23b12,#823010)!important;
+    border-color:#e89650!important;
+    box-shadow:0 4px 14px #91361650;
+  }
+  html.traksos-browser .app:not(.guest-app).role-inspection .desktop-content .cabinet-page [data-partner-refresh-row] .btn.inspection-queue-open:hover {
+    background:linear-gradient(115deg,#b34515,#923614)!important;
+  }
+}
+html.traksos-browser .app:not(.guest-app).role-inspection .desktop-content .cabinet-page [data-partner-refresh-row] .btn.inspection-queue-open:focus-visible {
+  outline:2px solid #ffe1b7!important;
+  outline-offset:3px!important;
+}

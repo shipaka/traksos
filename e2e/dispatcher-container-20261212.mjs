@@ -54,15 +54,29 @@ try{
      return [.12,.5,.88].every(f=>e.contains(document.elementFromPoint(b.left+b.width*f,b.top+b.height/2)));
    });
    const checkRow=async()=>{
-     // Do not give the app credit for side-scrolling when testing the action.
-     await table.evaluate(e=>{e.scrollLeft=0});
-     const fit=await row.evaluate(e=>{
-       const box=e.closest('.dispatcher-table-scroll').getBoundingClientRect();
-       return [e.querySelector('a'),e.children[3].querySelector('.pill')].every(x=>{
-         const r=x.getBoundingClientRect();return r.left>=box.left-1&&r.right<=box.right+1;
-       });
+     // ResizeObserver can deliver the first queue measurement after the link
+     // has entered the DOM on a slower runner. Wait for the measured layout
+     // mode, not for the action to happen to fit on a lucky animation frame.
+     await page.waitForFunction(()=>{
+       const t=document.querySelector('.dispatcher-table-scroll');
+       const wrap=t?.closest('.dispatcher-table-wrap');
+       const width=t?.getBoundingClientRect().width??0;
+       return width>0&&wrap?.hasAttribute('data-compact')===(width<872);
      });
-     assert.ok(fit,'queue must show status and the entire action without horizontal scroll at '+width);
+     await table.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       // Do not give the app credit for side-scrolling when testing the action.
+       e.scrollLeft=0;resolve();
+     }))));
+     const geometry=await row.evaluate(e=>{
+       const box=e.closest('.dispatcher-table-scroll').getBoundingClientRect();
+       const items=[e.querySelector('a'),e.children[3].querySelector('.pill')].map(x=>{
+         const r=x.getBoundingClientRect();return [r.left,r.right];
+       });
+       return {table:[box.left,box.right],items,compact:e.closest('.dispatcher-table-wrap').hasAttribute('data-compact')};
+     });
+     const [left,right]=geometry.table;
+     assert.ok(geometry.items.every(([a,b])=>a>=left-1&&b<=right+1),
+       'queue must show status and the entire action without horizontal scroll at '+width+': '+JSON.stringify(geometry));
      assert.ok(await visible(link),'action must receive pointer across its width at '+width);
    };
    await checkRow();
