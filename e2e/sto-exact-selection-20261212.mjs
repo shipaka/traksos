@@ -26,7 +26,7 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
  const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block',
   ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  try{
- const sockets=[],errs=[],writes=[];let availability=false,moved=false,held=null,readCount=0;
+ const sockets=[],errs=[],writes=[];let availability=false,moved=false,arrivalMoved=false,arrivalMissing=false,held=null,readCount=0;
  await c.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},token);
  await c.routeWebSocket('**/ws?*',ws=>sockets.push(ws));
  await c.route('**/*',async r=>{
@@ -41,7 +41,7 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
    return r.fulfill({json:{paused:availability,verification:'approved',hours:'08:00–20:00'}});
   }
   const second=moved?{...selected,status:'ready'}:selected;
-  if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:[incoming,unknownPhoto],expected:[expected,unknownTime],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
+  if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:arrivalMoved?[unknownPhoto]:[incoming,unknownPhoto],expected:arrivalMoved&&!arrivalMissing?[expected,unknownTime,{...incoming,status:'expected',statusName:'Ожидается',acceptTime:'16:45'}]:[expected,unknownTime],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
   if(url.pathname.startsWith('/api/bookings/')){
    const record=[repair,second,disputed,incoming,unknownPhoto,expected,unknownTime].find(b=>'/api/bookings/'+b.id===url.pathname);
    if(record)return r.fulfill({json:record});
@@ -79,13 +79,25 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
   const actions=preview.locator('.approved-pc-case-actions');
   assert.equal(await actions.getByRole('link').count(),1);
   assert.equal(await actions.getByRole('link',{name:'Открыть карточку ремонта',exact:true}).getAttribute('href'),'#/base/car/'+selected.id);
+  const repairTab=p.getByRole('tab',{name:/^В ремонте/}).first();
+  await repairTab.focus();
   const prior=readCount;moved=true;await until(()=>sockets.length>0);
   await sockets.at(-1).send(JSON.stringify({type:'booking'}));await until(()=>readCount>prior);
   await p.getByText('Выбранная запись №6007 теперь в разделе «Выдача и расчёт».',{exact:true}).waitFor();
   assert.equal(await p.getByRole('heading',{name:/Ремонт №6006/}).count(),0);
   assert.equal(await p.getByRole('link',{name:/Открыть выбранную запись/}).getAttribute('href'),'#/base/car/'+selected.id);
-  await p.getByRole('button',{name:'Перейти в раздел «Выдача и расчёт»',exact:true}).click();
-  await p.getByRole('heading',{name:/Ремонт №6007/}).waitFor();
+  // QA24H-107-02: a background move never steals focus; an explicit move does.
+  assert.ok(await repairTab.evaluate(e=>e===document.activeElement));
+  const jump=p.getByRole('button',{name:'Перейти в раздел «Выдача и расчёт»',exact:true});
+  await jump.focus();await jump.press('Enter');
+  const newHeading=p.getByRole('heading',{name:/Ремонт №6007/});
+  await newHeading.waitFor();
+  assert.ok(await newHeading.evaluate(e=>{
+   const b=e.getBoundingClientRect(),s=getComputedStyle(e);
+   return e===document.activeElement&&e.matches(':focus-visible')&&s.outlineStyle!=='none'&&b.top>=0&&b.bottom<=innerHeight;
+  }),'keyboard jump focuses the visible exact case heading');
+  await p.keyboard.press('Tab');
+  assert.ok(await preview.getByRole('tab',{name:'Работа',exact:true}).evaluate(e=>e===document.activeElement),'Tab continues in the case');
   const filter=p.getByRole('group',{name:'Состояние выдачи и расчёта'});
   assert.equal(await filter.getByRole('button',{name:'Все · 2',exact:true}).getAttribute('aria-pressed'),'true');
   await filter.getByRole('button',{name:'Ждёт расчёта · 0',exact:true}).click();
@@ -118,6 +130,44 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
   await p.getByText(/^Новый запрос · №6010 · поступил/).waitFor();
   await normal.press('Enter');
   await p.getByText(/^Новый запрос · №6005 · поступил/).waitFor();
+  // QA24H-107-01: expected is a visible bucket, not a missing selection.
+  const beforeArrival=readCount;
+  arrivalMoved=true;
+  await sockets.at(-1).send(JSON.stringify({type:'booking'}));await until(()=>readCount>beforeArrival);
+  await p.getByText('Выбранная запись №6005 теперь в разделе «Ожидаем приезд».',{exact:true}).waitFor();
+  const expectedCard=p.getByRole('link',{name:/DAF XF105 2015/}).filter({hasText:'16:45'});
+  const exactLink=p.getByRole('link',{name:/Открыть выбранную запись/});
+  assert.equal(await exactLink.getAttribute('href'),'#/base/car/'+incoming.id);
+  assert.equal(await expectedCard.getAttribute('href'),await exactLink.getAttribute('href'));
+  const minContrast=()=>exactLink.evaluate(el=>{
+   const s=getComputedStyle(el);
+   const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number);
+   const brightness=Number(s.filter.match(/brightness\(([^)]+)\)/)?.[1]??1);
+   const luminance=triplet=>triplet.map(value=>Math.min(255,value*brightness)/255)
+    .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+    .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+   const stops=(s.backgroundImage.match(/rgb\([^)]*\)/g)??[]).map(x=>luminance(rgb(x)));
+   if(stops.length!==2)return 0;
+   const text=luminance(rgb(s.color));
+   // The two orange stops are channel-wise ordered; neither nor their
+   // intermediates may drop below the contrast of the darker stop.
+   return (Math.min(...stops)+.05)/(text+.05);
+  });
+  assert.ok(await minContrast()>=4.5,'moved booking action has readable contrast');
+  await exactLink.hover();
+  assert.ok(await minContrast()>=4.5,'moved booking action keeps contrast on hover');
+  await p.mouse.move(2,2);
+  assert.equal(await p.getByRole('button',{name:/Перейти в раздел «Ожидаем приезд»/}).count(),0,'there is no invented tab');
+  if(process.env.STO_QA_SHOTS&&[900,1440].includes(w)){
+   await exactLink.scrollIntoViewIfNeeded();
+   await p.screenshot({type:'jpeg',quality:22,path:process.env.STO_QA_SHOTS+'/sto-arrival-fixed-'+w+'.jpg'});
+  }
+  const beforeMissing=readCount;
+  arrivalMissing=true;
+  await sockets.at(-1).send(JSON.stringify({type:'booking'}));await until(()=>readCount>beforeMissing);
+  await p.getByText('Выбранная запись больше не доступна в этой выдаче. Выберите другую явно.',{exact:true}).waitFor();
+  assert.equal(await exactLink.count(),0,'the exact route is removed when the row is truly gone');
+  assert.equal(await p.getByText(/^Новый запрос · №6010 · поступил/).count(),0,'do not select the neighboring record');
   if(process.env.STO_QA_SHOTS&&[900,1440].includes(w)){
    await p.screenshot({type:'jpeg',quality:38,path:process.env.STO_QA_SHOTS+'/sto-readable-'+w+'.jpg'});
   }
