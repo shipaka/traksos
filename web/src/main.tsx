@@ -216,6 +216,26 @@ function App() {
   // to lag the server and have a separate compatibility contract.
   const [browserRevision, setBrowserRevision] = useState<'checking'|'ok'|'stale'|'unverified'>(() =>
     native.isApp || !/^[a-f0-9]{40}$/.test(BROWSER_BUILD_REV) ? 'ok' : 'checking');
+  const guestPath = route.join('/');
+  const previousGuestPath = useRef<string|null>(null);
+  useLayoutEffect(()=>{
+    const previous=previousGuestPath.current;
+    previousGuestPath.current=guestPath;
+    if(!ready||browserRevision!=='ok'||me||native.isApp||guestPath!==''||document.activeElement!==document.body)return;
+    const target=previous==='login'
+      ? document.querySelector<HTMLElement>('.owner20-signin, .guest-header-actions a[href="#/login"]')
+      : previous==='offer/privacy'&&history.state?.traksosHomePrivacyReturn===true
+        ? document.querySelector<HTMLElement>('.site-footer a[data-home-privacy]')
+        : null;
+    if(!target)return;
+    const frame=requestAnimationFrame(()=>{
+      if(!target.isConnected||document.activeElement!==document.body)return;
+      target.focus({preventScroll:true});
+      const box=target.getBoundingClientRect();
+      if(box.top<0||box.bottom>innerHeight)target.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[guestPath,me,ready,browserRevision]);
   useEffect(() => {
     if (browserRevision !== 'checking') return;
     const abort = new AbortController();
@@ -1153,7 +1173,12 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
       {contacts.length>0 && <span className="note site-footer-contacts">Поддержка: {contacts.map((contact,index)=>
         <span key={contact.href}>{index>0?' · ':''}<a href={contact.href}>{contact.label}</a></span>)}</span>}
       <span className="row note" style={{ gap: 12 }}>
-        <a href="#/company">Компания</a><a href="#/offers">Оферты</a><a href="#/offer/privacy">Персональные данные</a><a href="#/rules">Правила площадки</a>
+        <a href="#/company">Компания</a><a href="#/offers">Оферты</a><a href="#/offer/privacy" data-home-privacy onClick={event=>{
+          if(native.isApp||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+             (location.hash!==''&&location.hash!=='#/'))return;
+          // Store only on the originating home history entry, never globally.
+          try{history.replaceState({...history.state,traksosHomePrivacyReturn:true},'');}catch{/* navigation is still available */}
+        }}>Персональные данные</a><a href="#/rules">Правила площадки</a>
       </span>
       <span className="note">© {new Date().getFullYear()} {l?.brand ?? 'TrakSOS'}</span>
     </footer>

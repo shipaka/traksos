@@ -98,3 +98,6 @@
   .case-detail-window.is-drilled .case-detail-header p{display:none}
   .case-detail-window.is-drilled .case-detail-body{padding-block:12px}
 }
+
+.case-inspect-returns{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.case-inspect-returns .case-inspect-back{min-height:44px}

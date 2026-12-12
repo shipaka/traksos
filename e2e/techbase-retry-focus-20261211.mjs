@@ -155,3 +155,6 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   console.log('PASS TechBase retry focus',width,height);
  }finally{await c.close();}
 }}finally{await browser.close();}
+
+// Verify explicit garage context in both Materials and Codes on the built client.
+if(process.env.GITHUB_ACTIONS==='true'||process.env.QA_WEB_DIST)await import('./techbase-garage-context-20261211.mjs');
