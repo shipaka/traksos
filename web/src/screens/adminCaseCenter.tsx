@@ -126,6 +126,7 @@ export function AdminCaseCenter() {
   const [exporting,setExporting]=useState(false);
   const dialog=useRef<HTMLElement|null>(null);
   const opener=useRef<HTMLElement|null>(null);
+  const drillOrigin=useRef<{key:string;caseId:string;owner:string}|null>(null);
   const registryTitle=useRef<HTMLHeadingElement|null>(null);
   const detailTitle=useRef<HTMLHeadingElement|null>(null);
   const retryFocus=useRef<{source:HTMLButtonElement;caseId:string;owner:string}|null>(null);
@@ -149,7 +150,7 @@ export function AdminCaseCenter() {
     setListCursors([null]);setListState(null);setListFailure(null);
     setDetailState(null);setDetailFailure(null);
     setSelected(null);setFocused(null);setComment('');setActionError('');
-    retryFocus.current=null;opener.current=null;setDetailRetrying(false);
+    retryFocus.current=null;opener.current=null;drillOrigin.current=null;setDetailRetrying(false);
   },[me?.id]);
   useEffect(()=>{
     if(!me?.id)return;
@@ -214,9 +215,22 @@ export function AdminCaseCenter() {
     if(focusBack?.isConnected)focusBack.focus();
     else if(focusBack)registryTitle.current?.focus();
   },[selected]);
+  useEffect(()=>{if(selected)dialog.current?.focus();},[selected]);
+  // The source is unmounted during a drill-down. Resolve its stable key only
+  // inside the same authorized case when the parent view is rendered again.
+  useLayoutEffect(()=>{
+    if(!selected)return;
+    if(focused){dialog.current?.focus();return;}
+    const origin=drillOrigin.current;
+    drillOrigin.current=null;
+    if(!origin||origin.caseId!==selected||origin.owner!==me?.id)return;
+    const target=Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('[data-case-drill]')??[])
+      .find(el=>el.dataset.caseDrill===origin.key&&!el.disabled);
+    if(target)target.focus();
+    else (dialog.current?.querySelector<HTMLButtonElement>('button[aria-current="page"]')??detailTitle.current)?.focus();
+  },[selected,focused,me?.id]);
   useEffect(()=>{
     if(!selected)return;
-    dialog.current?.focus();
     const previousOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
     const keydown=(e:KeyboardEvent)=>{
@@ -242,18 +256,23 @@ export function AdminCaseCenter() {
   },[selected,focused]);
   const close=()=>{
     active.current={id:null,owner:me?.id??null};
-    retryFocus.current=null;setDetailRetrying(false);
+    retryFocus.current=null;drillOrigin.current=null;setDetailRetrying(false);
     setFocused(null);setSelected(null);setActionError('');
   };
   const open=(id:string,source:HTMLButtonElement)=>{
     opener.current=source;
-    retryFocus.current=null;setDetailRetrying(false);
+    retryFocus.current=null;drillOrigin.current=null;setDetailRetrying(false);
     active.current={id,owner:me?.id??null};
     setTab('overview');setFocused(null);setComment('');setActionError('');
     setSelected(id);
   };
-  const drill=(kind:FocusCard['kind'],id?:string|null)=>{
-    if(id){setFocused({kind,id});dialog.current?.focus();}
+  const drill=(kind:FocusCard['kind'],id?:string|null,source?:HTMLButtonElement)=>{
+    if(!id)return;
+    if(!focused){
+      const key=source?.dataset.caseDrill;
+      drillOrigin.current=key&&selected&&me?.id?{key,caseId:selected,owner:me.id}:null;
+    }
+    setFocused({kind,id});
   };
   const save=async()=>{
     if(!selected||!me?.id||comment.trim().length<5||comment.trim().length>1500||
@@ -372,7 +391,7 @@ export function AdminCaseCenter() {
         </header>
         <nav className="case-detail-tabs" aria-label="Разделы обращения">
           {tabs.map(x=><button key={x.id} type="button" className={tab===x.id?'active':''}
-            aria-current={tab===x.id?'page':undefined} onClick={()=>{setFocused(null);setTab(x.id);}}>{x.name}</button>)}
+            aria-current={tab===x.id?'page':undefined} onClick={()=>{drillOrigin.current=null;setFocused(null);setTab(x.id);}}>{x.name}</button>)}
         </nav>
         <div className="case-detail-body">
           {(error||detailRetrying)&&<div className={detailRetrying?'card stack':'case-reg-error'} role={detailRetrying?'status':'alert'}>
@@ -422,7 +441,7 @@ export function AdminCaseCenter() {
                   {currentOrder.vehicle_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('vehicle',currentOrder.vehicle_id)}>Автомобиль и история ТС <span>›</span></button>}
                   {currentOrder.client_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('person',currentOrder.client_id)}>Клиент · профиль <span>›</span></button>}
                   {currentOrder.performer_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('person',currentOrder.performer_id)}>Исполнитель · профиль <span>›</span></button>}
-                  <button type="button" className="case-inspect-target" onClick={()=>{setFocused(null);setTab('chat');}}>Чат по обращению <span>›</span></button>
+                  <button type="button" className="case-inspect-target" onClick={()=>{drillOrigin.current=null;setFocused(null);setTab('chat');}}>Чат по обращению <span>›</span></button>
                   <a className="case-inspect-target" href={'#/order/'+currentOrder.id}>Полная рабочая заявка и разрешённые действия <span>›</span></a>
                 </div>
                 <p className="case-detail-warning">Для смены суммы, статуса или назначения используйте только реальные полномочные операции в рабочей заявке. Обязательные причины и аудит не обходятся этим окном.</p>
@@ -464,11 +483,11 @@ export function AdminCaseCenter() {
               <span className="case-reg-kicker">СВЯЗАННЫЕ КАРТОЧКИ</span>
               <div className="case-inspect-links">
                 {detail.vehicle?.id
-                  ?<button type="button" className="case-inspect-target" onClick={()=>drill('vehicle',detail.vehicle.id)}>
+                  ?<button type="button" className="case-inspect-target" data-case-drill={JSON.stringify(['overview-vehicle',detail.vehicle.id])} onClick={e=>drill('vehicle',detail.vehicle.id,e.currentTarget)}>
                     <span>Автомобиль · {detail.vehicle.brand||'ТС'} {detail.vehicle.model||''} · {detail.vehicle.plate||'без госномера'}</span><b>Открыть ›</b>
                   </button>
                   :<span className="case-related-note">Карточка ТС не привязана к этому обращению</span>}
-                {stages[0]?.client_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('person',stages[0].client_id)}>
+                {stages[0]?.client_id&&<button type="button" className="case-inspect-target" data-case-drill={JSON.stringify(['overview-client',stages[0].client_id])} onClick={e=>drill('person',stages[0].client_id,e.currentTarget)}>
                   <span>Клиент · {stages[0].client_name||'без имени'}</span><b>Открыть ›</b>
                 </button>}
               </div>
@@ -477,12 +496,12 @@ export function AdminCaseCenter() {
             {segments.map((item:any)=>item.source_kind==='order'?
               <article key={'order-'+item.id} className="case-detail-stage">
                 <div className="case-detail-between">
-                  <button type="button" className="case-inspect-text-link" onClick={()=>drill('order',item.id)}>
+                  <button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['overview-order',item.id])} onClick={e=>drill('order',item.id,e.currentTarget)}>
                     Этап {item.stage_no} · заказ №{item.number} ↗</button>
                   <span className="case-reg-chip">{status(item.status)}</span>
                 </div>
                 <div>{SERVICES[item.service]?.name||item.service} · {item.performer_id
-                  ?<button type="button" className="case-inspect-text-link" onClick={()=>drill('person',item.performer_id)}>{item.performer_name||'Исполнитель'} ↗</button>
+                  ?<button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['overview-performer',item.id])} onClick={e=>drill('person',item.performer_id,e.currentTarget)}>{item.performer_name||'Исполнитель'} ↗</button>
                   :'Исполнитель ещё не выбран'}</div>
                 <small>{item.problem||item.description||'Описание не заполнено'}</small>
                 <div className="case-detail-stage-dates">
@@ -503,7 +522,7 @@ export function AdminCaseCenter() {
                 </div>
                 <p>{item.summary}</p>
                 <div>{item.selected_performer_id
-                  ? <button className="case-inspect-text-link" onClick={()=>drill('person',item.selected_performer_id)}>
+                  ? <button className="case-inspect-text-link" data-case-drill={JSON.stringify(['overview-ecu-performer',item.id])} onClick={e=>drill('person',item.selected_performer_id,e.currentTarget)}>
                     {item.selected_performer_name||'Специалист ЭБУ'} ↗</button>
                   : 'Исполнитель ЭБУ ещё не выбран'}</div>
                 {item.diagnosis_price!=null && <small>Диагностика: {rub(Number(item.diagnosis_price))} · предложение версии {item.quote_version} (оплата отдельно)</small>}
@@ -515,7 +534,7 @@ export function AdminCaseCenter() {
               </article>:
               <article key={'booking-'+item.id} className="case-detail-stage">
                 <div className="case-detail-between">
-                  <button type="button" className="case-inspect-text-link" onClick={()=>drill('booking',item.id)}>
+                  <button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['overview-booking',item.id])} onClick={e=>drill('booking',item.id,e.currentTarget)}>
                     {item.stage_no==null?'Номер этапа не зафиксирован':'Этап '+item.stage_no} · СТО · запись №{item.number} ↗</button>
                   <span className="case-reg-chip">{item.status}</span>
                 </div>
@@ -537,7 +556,7 @@ export function AdminCaseCenter() {
                 <time>{date(e.created_at)}</time>
                 <div><b>{action(e.type)}</b>
                   {stages.some((s:any)=>s.id===e.order_id)
-                    ?<button type="button" className="case-inspect-text-link" onClick={()=>drill('order',e.order_id)}>
+                    ?<button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['timeline-order',e.id])} onClick={event=>drill('order',e.order_id,event.currentTarget)}>
                       Заказ №{stages.find((s:any)=>s.id===e.order_id)?.number} ↗</button>
                     :<small>Заказ не определён</small>}</div>
               </div>}/>
@@ -549,7 +568,7 @@ export function AdminCaseCenter() {
               renderItem={(m:any)=><div className="case-detail-message" key={m.id}>
                 <div className="case-detail-between"><b>{m.sender_name}</b><small>{date(m.created_at)}</small></div>
                 <p>{m.body}</p>
-                <button type="button" className="case-inspect-text-link" onClick={()=>drill('order',m.order_id)}>
+                <button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['chat-order',m.id])} onClick={e=>drill('order',m.order_id,e.currentTarget)}>
                   Заказ №{stages.find((s:any)=>s.id===m.order_id)?.number||'—'} ↗</button>
               </div>}/>
             <p className="note">Ответ клиенту направляется через соответствующий защищённый чат заявки с сохранением прав доступа.</p>
@@ -558,14 +577,14 @@ export function AdminCaseCenter() {
             <h4>Фактические записи по расчётам</h4>
             <p className="case-detail-warning">{detail.document_status}</p>
             {stages.map((s:any)=><article className="case-detail-stage" key={s.id}>
-              <button type="button" className="case-inspect-text-link" onClick={()=>drill('order',s.id)}>
+              <button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['finance-stage',s.id])} onClick={e=>drill('order',s.id,e.currentTarget)}>
                 Заказ №{s.number} · {SERVICES[s.service]?.name||s.service} ↗</button>
               <div className="case-detail-between"><span>Подтверждённый выезд (если указан)</span><b>{cash(s.call_out_amount)}</b></div>
               <div className="case-detail-between"><span>Работы (если указаны)</span><b>{cash(s.work_amount)}</b></div>
               <div className="case-detail-between"><span>Скидка (если указана)</span><b>{cash(s.discount_amount)}</b></div>
             </article>)}
             {stages.map((s:any)=>s.recorded_items?.lines?.length>0&&<div key={'lines-'+s.id} className="case-detail-stage">
-              <button type="button" className="case-inspect-text-link" onClick={()=>drill('order',s.id)}>
+              <button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['finance-lines',s.id])} onClick={e=>drill('order',s.id,e.currentTarget)}>
                 Позиции мастера · заказ №{s.number} ↗</button>
               {s.recorded_items.lines.map((line:any,i:number)=><div className="case-detail-between" key={i}>
                 <span>{line.description}</span><b>{cash(line.amount)}</b>
@@ -579,7 +598,7 @@ export function AdminCaseCenter() {
             {!detail.payouts?.length?<p className="note">Записей о выплатах пока нет.</p>
             :detail.payouts.map((p:any)=><article key={p.id} className="case-detail-stage">
               <div className="case-detail-between">
-                <button type="button" className="case-inspect-text-link" onClick={()=>drill('order',p.order_id)}>
+                <button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['finance-payout',p.id])} onClick={e=>drill('order',p.order_id,e.currentTarget)}>
                   Заказ №{stages.find((s:any)=>s.id===p.order_id)?.number||'—'} ↗</button>
                 <span className="case-reg-chip">{p.status}</span>
               </div>
@@ -590,7 +609,7 @@ export function AdminCaseCenter() {
             <h4>Записи платёжной системы</h4>
             {!detail.payments?.length?<p className="note">Сопоставленных платежей нет.</p>
             :detail.payments.map((p:any)=><div className="case-detail-payment" key={p.id}>
-              <button type="button" className="case-inspect-text-link" onClick={()=>drill('order',p.order_id)}>
+              <button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['finance-payment',p.id])} onClick={e=>drill('order',p.order_id,e.currentTarget)}>
                 Заказ №{stages.find((s:any)=>s.id===p.order_id)?.number||'—'} · {p.kind} · {p.status} ↗</button>
               <b>{cash(p.total)}</b>
             </div>)}
@@ -613,7 +632,7 @@ export function AdminCaseCenter() {
                 <time>{date(n.created_at)}</time><div><b>{n.actor_name} · {n.action}</b>
                 {n.actor_id&&<a className="case-inspect-text-link" href={'#/admin/user/'+n.actor_id}>Профиль автора ↗</a>}
                 <small>{n.data?.comment||n.data?.reason||'Действие внесено в журнал'}</small>
-                {n.data?.orderId&&<button type="button" className="case-inspect-text-link" onClick={()=>drill('order',n.data.orderId)}>К заказу ↗</button>}</div>
+                {n.data?.orderId&&<button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['notes-order',n.id])} onClick={e=>drill('order',n.data.orderId,e.currentTarget)}>К заказу ↗</button>}</div>
               </div>)}
             <label className="case-detail-note-label" htmlFor="case-admin-note">Добавить комментарий к обращению</label>
             <textarea id="case-admin-note" className="field" rows={4} maxLength={1500}
