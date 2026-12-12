@@ -1308,11 +1308,25 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     let timer:number|undefined;
     const save=()=>{
       if(!archiveRestored.current||archiveLeaving.current||location.hash!=='#/orders/history'||!archiveMain.current)return;
-      const link=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>{
-        if(!/^#\/(?:order|booking)\/[^/?#]+$/.test(a.getAttribute('href')??''))return false;
-        const r=a.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;
-      });
-      const entry={account:userId,href:link?.getAttribute('href')??null,top:link?.getBoundingClientRect().top??0,y:window.scrollY};
+      // A sliver of the first row can be hidden under the header or pushed
+      // out of view by the claims panel. Anchor to a readable row nearer
+      // the upper reading area; fall back to a partial row or absolute Y.
+      const header=document.querySelector('header.top');
+      const bar=document.querySelector('nav.tabbar');
+      const fixed=(el:Element|null)=>el&&['fixed','sticky'].includes(getComputedStyle(el).position)&&el.getBoundingClientRect().height>0;
+      const upper=fixed(header)?Math.max(0,header!.getBoundingClientRect().bottom):0;
+      const lower=fixed(bar)?Math.min(window.innerHeight,bar!.getBoundingClientRect().top):window.innerHeight;
+      const target=upper+(lower-upper)/3;
+      let link:HTMLAnchorElement|null=null,top=0,best=Infinity;
+      for(const row of archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')){
+        if(!/^#\/(?:order|booking)\/[^/?#]+$/.test(row.getAttribute('href')??''))continue;
+        const r=row.getBoundingClientRect();
+        if(r.bottom<=upper||r.top>=lower||r.height<=0)continue;
+        const fullyVisible=r.top>=upper&&r.bottom<=lower;
+        const score=Math.abs(r.top-target)+(fullyVisible?0:window.innerHeight);
+        if(score<best){link=row;top=r.top;best=score;}
+      }
+      const entry={account:userId,href:link?.getAttribute('href')??null,top,y:window.scrollY};
       const token=archiveEntry.current;
       if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* fallback on explicit Back */}}
       else {try{history.replaceState({...history.state,[archiveReturnKey]:entry},'');}catch{/* optional history fallback */}}
@@ -1321,11 +1335,14 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       if(timer!==undefined)return;
       timer=window.setTimeout(()=>{timer=undefined;save();},120);
     };
+    const saveWhenHidden=()=>{if(document.visibilityState==='hidden')save();};
     window.addEventListener('scroll',scroll,{passive:true});
+    document.addEventListener('visibilitychange',saveWhenHidden);
     window.addEventListener('pagehide',save);
     return()=>{
       if(timer!==undefined)window.clearTimeout(timer);
       window.removeEventListener('scroll',scroll);
+      document.removeEventListener('visibilitychange',saveWhenHidden);
       window.removeEventListener('pagehide',save);
     };
   },[archiveReadable,userId]);
@@ -1394,7 +1411,8 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
           : <div className="empty">{showingNow ? 'Активных выездов и записей на СТО сейчас нет' : 'Выездов пока нет'}</div> : (
         <div className="rows">
           {shown!.map((o: any) => (
-            <a key={o.id} href={`#/order/${o.id}`} className="list-item">
+            <a key={o.id} href={`#/order/${o.id}`} className="list-item"
+              onFocus={showingNow ? e=>keepQueueControlVisible(e.currentTarget) : undefined}>
               <div className="stack" style={{ gap: 2 }}>
                 <b>№{o.number} · {SERVICES[o.service]?.name ?? o.service}{o.is_sos ? ' · SOS' : ''}</b>
                 <span className="note">{fmtTime(o.created_at)} · {o.address ?? o.estimate?.zoneName}</span>
