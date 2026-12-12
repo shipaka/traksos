@@ -18,3 +18,12 @@ export const staffAccountingExtra=['platformCredits','platformDebits','platformE
 export function partialStaffAccounting(data:Record<string,string|null>):boolean {
   return staffAccountingExtra.some(k=>data[k]==null);
 }
+
+/** Privacy-suppressed values are deliberately not reconstructed from the total. */
+export function staffAnalystBreakdownConsistent(data:Record<string,string|null>):boolean {
+  const counts=[data.orders,data.completedOrders,data.unfulfilledOrders,data.otherOrders];
+  if(counts.some(value=>value!==null&&!staffCount(value)))return false;
+  if(counts.some(value=>value===null))return true;
+  const [total,completed,unfulfilled,other]=counts.map(value=>BigInt(value!));
+  return total===completed+unfulfilled+other;
+}
