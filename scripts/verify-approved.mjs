@@ -507,7 +507,9 @@ expect(shell.includes('guest-mobile-catalog') && shell.includes('guest-nav-group
 // A guest now enters the approved auth sheet, not a stale guided tour.
 // Keep the primary registration action and verify the new secondary destination.
 expect(landing.includes("heroSlide === 0 ? go('register')") &&
-  landing.includes("heroSlide === 0 ? 'Зарегистрироваться'") &&
+  landing.includes("const HERO_ACTIONS = ['Зарегистрироваться','Узнать об эвакуации','Узнать о СТО']") &&
+  landing.includes('HERO_ACTIONS.map((label,index)') &&
+  landing.includes('aria-hidden={heroSlide!==index||undefined}>{label}</span>') &&
   landing.includes('href="#/login">Войти в TrakSOS</a>') &&
   !landing.includes('href="#/explore/guide">Как это работает</a>'),
   'approved mobile hero retains registration and opens sign-in, not old guide');
