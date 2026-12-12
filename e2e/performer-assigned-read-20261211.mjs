@@ -33,11 +33,18 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
  const active={id,number:role==='master'?6902:6903,status:'accepted',service,created_at:new Date().toISOString(),
   accepted_at:new Date().toISOString(),description:'Учебная назначенная работа',address:'Учебная улица',destination:'Учебная стоянка',v_brand:'DAF',v_model:'XF105',v_year:2015,v_plate:'А123ВС47'};
  let read=0, offerRead=0, phase='active', photoFails=false;const sockets=[],writes=[];
+ let detailRead=0, detailMode='normal', confirmedStatus='accepted';const steps=[];
  const currentRow=()=>phase==='photo'?{...active,vehicle:{brand:'DAF',model:'XF105',year:2015}}:active;
  await c.routeWebSocket('**/ws?*',s=>sockets.push(s));
  await c.route('**/*',r=>{
   const q=r.request(),u=new URL(q.url());if(u.origin!==base)return r.abort();
   if(u.pathname==='/api/auth/realtime-ticket'&&q.method()==='POST')return r.fulfill({json:{ticket:'fixture-ticket'}});
+  if(q.method()==='POST'&&u.pathname==='/api/orders/'+id+'/step'){
+   assert.ok(!mobile);steps.push(q.postDataJSON().action);
+   // Local fixture models a committed departure with a lost response.
+   detailMode='adjacent';confirmedStatus='en_route';
+   return r.fulfill({status:503,json:{error:'Учебный ответ после записи потерян'}});
+  }
   if(q.method()!=='GET'){writes.push([q.method(),u.pathname]);return r.abort();}
   if(photoFails&&u.pathname.endsWith('/daf-xf105.webp'))return r.abort();
   if(u.pathname==='/api/orders'&&u.searchParams.get('as')==='performer'){
@@ -46,7 +53,12 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
     return r.fulfill({json:phase==='empty'?[]:[currentRow()]});
   }
   if(u.pathname==='/api/performer/auctions'){offerRead++;return r.fulfill({json:[]});}
-  if(u.pathname==='/api/orders/'+id)return r.fulfill({json:{...currentRow(),you:'performer',events:[]}});
+  if(u.pathname==='/api/orders/'+id){
+   detailRead++;
+   if(detailMode==='fail')return r.fulfill({status:503,json:{error:'Учебная ошибка чтения'}});
+   const useId=detailMode==='adjacent'?'unrelated-order':id;
+   return r.fulfill({json:{...currentRow(),id:useId,status:detailMode==='stale'?'accepted':confirmedStatus,you:'performer',events:[]}});
+  }
   return r.continue();
  });
  const p=await c.newPage();p.setDefaultTimeout(9500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -105,6 +117,42 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
     await until(()=>sockets.length>previousSockets&&offerRead>previousOffers);
    }
    console.log('PASS desktop thumbnail size, long accessible name and detail scope',role,w,h);
+   const preview=desk.locator('.approved-pc-performer-case');
+   const tabs=preview.getByRole('tablist',{name:'Разделы выбранной заявки'});
+   const work=tabs.getByRole('tab',{name:'Работа',exact:true});
+   const finance=tabs.getByRole('tab',{name:'Расчёт',exact:true});
+   assert.equal(await tabs.locator('[tabindex="0"]').count(),1);
+   await work.press('End');
+   assert.ok(await tabs.getByRole('tab',{name:'История',exact:true}).evaluate(e=>e===document.activeElement));
+   await tabs.getByRole('tab',{name:'История',exact:true}).press('Home');
+   await work.press('ArrowRight');
+   const client=tabs.getByRole('tab',{name:'Клиент и ТС',exact:true});
+   assert.ok(await client.evaluate(e=>e===document.activeElement));
+   await client.press('ArrowRight');
+   assert.ok(await finance.evaluate(e=>e===document.activeElement));
+   assert.equal(await tabs.locator('[tabindex="0"]').count(),1);
+   let readsBefore=detailRead;
+   detailMode='fail';await sockets.at(-1).send(JSON.stringify({type:'order',orderId:id}));await until(()=>detailRead>readsBefore);
+   const retryDetail=preview.getByRole('button',{name:'Повторить чтение',exact:true});
+   await retryDetail.waitFor();
+   assert.equal(await finance.getAttribute('aria-selected'),'true');
+   assert.match(await preview.innerText(),/краткий снимок заявки/);
+   detailMode='normal';readsBefore=detailRead;await retryDetail.press('Enter');await until(()=>detailRead>readsBefore);
+   await retryDetail.waitFor({state:'hidden'});await work.click();
+   readsBefore=detailRead;await preview.getByRole('button',{name:'Выехал',exact:true}).click();
+   await until(()=>detailRead>readsBefore);await retryDetail.waitFor();
+   assert.deepEqual(steps,['depart']);
+   assert.equal(await preview.getByRole('button',{name:'Подтвердить прибытие',exact:true}).count(),0,'adjacent result never advances selected order');
+   detailMode='stale';await retryDetail.press('Enter');
+   const check=preview.getByRole('button',{name:'Сверить этап',exact:true});
+   await check.waitFor();assert.equal(await preview.getByRole('button',{name:'Выехал',exact:true}).isDisabled(),true);
+   detailMode='normal';await check.press('Enter');
+   await p.waitForFunction(()=>[...document.querySelectorAll('.approved-pc-performer-case button')].some(e=>e.textContent==='Подтвердить прибытие'&&!e.disabled));
+   assert.deepEqual(steps,['depart']);
+   assert.match(await preview.innerText(),/Этап подтверждён сервером/);
+   confirmedStatus='accepted';
+   console.log('PASS desktop stage readback, per-case 503 retry, roving tabs',role,w,h);
+
 
   }
   const before=read, sock=sockets.length;

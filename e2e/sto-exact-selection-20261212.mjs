@@ -26,7 +26,7 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
  const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block',
   ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  try{
- const sockets=[],errs=[],writes=[];let availability=false,moved=false,arrivalMoved=false,arrivalMissing=false,held=null,readCount=0;
+ const sockets=[],errs=[],writes=[];let availability=false,moved=false,arrivalMoved=false,arrivalMissing=false,held=null,readCount=0,detailFail=false,detailCount=0;
  await c.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},token);
  await c.routeWebSocket('**/ws?*',ws=>sockets.push(ws));
  await c.route('**/*',async r=>{
@@ -44,7 +44,7 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
   if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:arrivalMoved?[unknownPhoto]:[incoming,unknownPhoto],expected:arrivalMoved&&!arrivalMissing?[expected,unknownTime,{...incoming,status:'expected',statusName:'Ожидается',acceptTime:'16:45'}]:[expected,unknownTime],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
   if(url.pathname.startsWith('/api/bookings/')){
    const record=[repair,second,disputed,incoming,unknownPhoto,expected,unknownTime].find(b=>'/api/bookings/'+b.id===url.pathname);
-   if(record)return r.fulfill({json:record});
+   if(record){detailCount++;return detailFail? r.fulfill({status:503,json:{error:'Учебная ошибка чтения'}}):r.fulfill({json:record});}
   }
   return r.continue();
  });
@@ -79,6 +79,25 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280
   const actions=preview.locator('.approved-pc-case-actions');
   assert.equal(await actions.getByRole('link').count(),1);
   assert.equal(await actions.getByRole('link',{name:'Открыть карточку ремонта',exact:true}).getAttribute('href'),'#/base/car/'+selected.id);
+
+  const queueTabs=p.getByRole('tablist',{name:'Очереди СТО'});
+  assert.equal(await queueTabs.locator('[tabindex="0"]').count(),1);
+  const caseTabs=preview.getByRole('tablist',{name:'Разделы выбранного ремонта'});
+  assert.equal(await caseTabs.locator('[tabindex="0"]').count(),1);
+  const workTab=caseTabs.getByRole('tab',{name:'Работа',exact:true});
+  await workTab.press('ArrowRight');await caseTabs.getByRole('tab',{name:'Клиент и ТС',exact:true}).press('ArrowRight');
+  const bill=caseTabs.getByRole('tab',{name:'Смета',exact:true});
+  assert.equal(await bill.getAttribute('aria-selected'),'true');
+  assert.ok(await bill.evaluate(e=>e===document.activeElement));
+  detailFail=true;const lastDetail=detailCount;await sockets.at(-1).send(JSON.stringify({type:'booking',bookingId:selected.id}));
+  await until(()=>detailCount>lastDetail);
+  const retryDetail=preview.getByRole('button',{name:'Повторить чтение',exact:true});
+  await retryDetail.waitFor();assert.match(await preview.innerText(),/краткий снимок ремонта/);
+  assert.equal(await bill.getAttribute('aria-selected'),'true');
+  detailFail=false;await retryDetail.press('Enter');await retryDetail.waitFor({state:'hidden'});
+  assert.equal(await bill.getAttribute('aria-selected'),'true');
+  await bill.press('Home');assert.ok(await workTab.evaluate(e=>e===document.activeElement));
+  console.log('PASS exact STO detail 503 and keyboard tabs',w,h);
   const repairTab=p.getByRole('tab',{name:/^В ремонте/}).first();
   await repairTab.focus();
   const prior=readCount;moved=true;await until(()=>sockets.length>0);
