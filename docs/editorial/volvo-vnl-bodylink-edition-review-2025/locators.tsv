@@ -1,0 +1,8 @@
+topic	manual_2024	manual_2025	boundary
+bodylink-variant	21	23	29-contact body interface only
+bodylink-table	22	24	compare printed edition before selection
+aux-three	21	23,25	independent BBCHAS7 variant
+trailer-j560	23	26	separate 7-contact trailer connector
+flexible-switches	24	28	read trim and switch options
+fleet-accessory-rp1226	27	32	not a BodyLink substitute
+body-builder-module	62	67	module locator only
