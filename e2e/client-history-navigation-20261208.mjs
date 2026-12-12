@@ -92,7 +92,26 @@ try{
         const scrollOrders='**/api/orders?as=client',scrollBookings='**/api/bookings',scrollClaims='**/api/warranty-claims';
         const mockOrders=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({json:scrollRows});};
         const mockBookings=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({json:[]});};
-        const mockClaims=async r=>{assert.equal(r.request().method(),'GET');await new Promise(resolve=>setTimeout(resolve,200));return r.fulfill({json:[{id:'fixture-claim',number:1,orderNumber:9500,status:'reviewing'}]});};
+        let claimsUnavailable=false;
+        let requestRetry,finishRetry;
+        const retryRequested=new Promise(resolve=>{requestRetry=resolve;});
+        const retryPending=new Promise(resolve=>{finishRetry=resolve;});
+        let holdNextClaimsRead=false;
+        const mockClaims=async r=>{
+          assert.equal(r.request().method(),'GET');
+          if(holdNextClaimsRead){
+            holdNextClaimsRead=false;requestRetry();
+            await retryPending;
+            // The earlier page is gone by the time the retry is released.
+            await r.fulfill({status:503,json:{error:'Учебная временная ошибка'}}).catch(error=>{
+              if(!/Target.*closed|Invalid InterceptionId/i.test(String(error)))throw error;
+            });
+            return;
+          }
+          if(claimsUnavailable)return r.fulfill({status:503,json:{error:'Учебная временная ошибка'}});
+          await new Promise(resolve=>setTimeout(resolve,200));
+          return r.fulfill({json:[{id:'fixture-claim',number:1,orderNumber:9500,status:'reviewing'}]});
+        };
         const targetId=scrollRows[13].id;
         const detailPattern='**/api/orders/'+targetId;
         const mockDetail=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({status:404,json:{error:'Учебная карточка'}});};
@@ -140,6 +159,38 @@ try{
           const a=document.querySelector('a[href="#/order/'+id+'"]');
           return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
         },{id:targetId,top:reloadTop});
+        // When only the independent claims panel is retrying, the existing
+        // orders are still readable and an immediate reload must save their anchor.
+        claimsUnavailable=true;
+        await page.reload({waitUntil:'domcontentloaded'});
+        await active(routes[0]);
+        const retryClaims=page.getByRole('button',{name:'Повторить загрузку претензий'});
+        await retryClaims.waitFor();
+        // The error button can appear one frame before the existing archive
+        // anchor has replayed. Start the new retry from a restored archive.
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
+        holdNextClaimsRead=true;
+        try{
+          await retryClaims.click();
+          await retryClaims.waitFor({state:'hidden',timeout:5000});
+          await retryRequested;
+          const whileRetryTop=await target.evaluate(a=>{
+            window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-320,behavior:'instant'});
+            return a.getBoundingClientRect().top;
+          });
+          assert.ok(Math.abs(whileRetryTop-320)<6,'fixture must move before F5');
+          await page.reload({waitUntil:'domcontentloaded'});
+          await active(routes[0]);
+          await retryClaims.waitFor();
+          await page.waitForFunction(({id,top})=>{
+            const a=document.querySelector('a[href="#/order/'+id+'"]');
+            return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
+          },{id:targetId,top:whileRetryTop});
+          console.log('PASS CAL-01 reload during claims retry',role,width);
+        }finally{finishRetry();}
         await context.unroute(scrollOrders,mockOrders);
         await context.unroute(scrollBookings,mockBookings);
         await context.unroute(scrollClaims,mockClaims);
