@@ -12,6 +12,23 @@ if(output)await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const id='b2000000-0000-4000-8000-000000000001';
 const inspectionComment='СевероЗападТракГидравликаСпецТрансСервисПлюсЗаявкаВременнаяОбразец';
+const luminance=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+ .reduce((sum,v,i)=>sum+[.2126,.7152,.0722][i]*v,0);
+const inspectionLinkPaint=link=>link.evaluate(e=>{
+ const s=getComputedStyle(e), canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const color=c=>{
+  ctx.clearRect(0,0,1,1);ctx.fillStyle=c;ctx.fillRect(0,0,1,1);
+  return [...ctx.getImageData(0,0,1,1).data].slice(0,3);
+ };
+ const stops=s.backgroundImage.match(/(?:rgba?|color|lab|lch|oklab|oklch)\([^()]*\)/g)??[];
+ const box=e.getBoundingClientRect(),label=e.firstElementChild,arrow=e.lastElementChild;
+ const range=document.createRange();range.selectNodeContents(label);
+ const rects=[...range.getClientRects(),arrow.getBoundingClientRect()];
+ return {fg:color(s.color),stops:stops.map(color),filter:s.filter,outline:s.outlineStyle,
+  focus:e.matches(':focus-visible'),hover:e.matches(':hover'),height:box.height,
+  inside:rects.every(r=>r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1)};
+});
 try{
 for(const role of ['inspection','insurer']){
  const inspection=role==='inspection';
@@ -107,6 +124,30 @@ for(const role of ['inspection','insurer']){
          &&ranges.slice(1).every((group,index)=>group[0].top>ranges[index].at(-1).bottom);
      });
      assert.ok(layout,'vehicle, case timestamp and stage are separated even with a long model');
+   }
+   if(inspection){
+     assert.equal(await links.getAttribute('href'),href);
+     // QA24H-101-01: check the actual gradient endpoints, focus outline,
+     // and arrow/label layout without changing the existing readback scenario.
+     for(const state of ['focus','hover','default']){
+       if(state==='hover')await links.hover();
+       if(state==='default'){await p.mouse.move(0,0);await history.focus();}
+       await p.waitForTimeout(160);
+       const paint=await inspectionLinkPaint(links);
+       assert.ok(paint.inside&&paint.height>=44,'the title and arrow stay in the target');
+       assert.equal(paint.filter,'none','hover must not brighten the verified gradient');
+       assert.equal(paint.stops.length,2);
+       if(state==='hover')assert.ok(paint.hover);
+       if(state==='focus')assert.ok(paint.focus&&paint.outline==='solid');
+       const floor=Math.min(...paint.stops.map(color=>{
+         const [d,l]=[luminance(paint.fg),luminance(color)].sort((a,b)=>a-b);
+         return (l+.05)/(d+.05);
+       }));
+       assert.ok(floor>=4.5,'inspection action has low contrast: '+floor+' '+state);
+       console.log('PASS inspection open action',width,height,state,floor.toFixed(2));
+     }
+     await links.focus();
+     assert.ok(await visibleTarget());
    }
    await frame('keyboard');
    let resume=await reconnect();

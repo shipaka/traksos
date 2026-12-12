@@ -13,6 +13,7 @@ import {inspectionReturn,inspectionStageLabels,inspectionNoteValid,type Inspecti
 import {insuranceReturnScope,rememberInsuranceReturn,takeInsuranceReturn,type InsuranceListRoute} from '../insuranceListReturn.ts';
 
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
+import './inspectionQueueOpen20261212.css';
 
 function onPartnerRowFocus(e:React.FocusEvent<HTMLElement>){
   if(e.target instanceof HTMLElement&&e.target.closest('[data-partner-refresh-row]'))keepQueueControlVisible(e.target);
@@ -535,7 +536,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           <div className="empty">{inspectionSearch.trim()?'По выбранным условиям техосмотров нет':inspectionView==='history'?'История техосмотров пока пуста':'Активных техосмотров сейчас нет'}</div> :
           inspectionRows.map(r=><article className="card stack" key={r.id} data-partner-refresh-row>
             <b>{r.brand} {r.model}</b><span>{r.plate||'Номер не указан'} · {fmtTime(r.created_at)}</span>
-            {inspectionOnly&&<a className="btn" href={'#/inspections/'+encodeURIComponent(r.id)} onClick={event=>inspectionReturn.remember(event,{scope:accessScope,route:inspectionListRoute,caseId:r.id,view:inspectionView,search:inspectionSearch,page:inspectionPage})}>Открыть техосмотр и этапы →</a>}
+            {inspectionOnly&&<a className="btn inspection-queue-open" href={'#/inspections/'+encodeURIComponent(r.id)} onClick={event=>inspectionReturn.remember(event,{scope:accessScope,route:inspectionListRoute,caseId:r.id,view:inspectionView,search:inspectionSearch,page:inspectionPage})}>
+              <span>Открыть техосмотр и этапы</span><span aria-hidden="true">→</span>
+            </a>}
             <span className="pill">{inspectionStatusLabel(r.status)}</span>
             {r.comment&&<p>{r.comment}</p>}{r.staff_note&&<p className="note">{r.staff_note}</p>}
             {r.status==='sent_to_partner'&&<>
