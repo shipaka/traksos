@@ -1,11 +1,31 @@
 import {useEffect,useRef,useState} from 'react';
-import {get,post,fmtTime,onEvent,ApiError} from '../api.ts';
-import {Back,go,Loading,useMe} from '../ui.tsx';
+import {get,post,fmtTime,onEvent,ApiError,getSessionEpoch} from '../api.ts';
+import {Back,go,Loading,useMe,useToast} from '../ui.tsx';
 import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string;shopOrderId?:string;courierDeliveryId?:string}};
+type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
+const exactId=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(x);
+function noticeDestination(n:Notice,roles:readonly string[]):{path?:string;courier?:true;unavailable?:string}{
+  const d=n.data;
+  if(d?.caseId){
+    if(exactId(d.caseId)&&(roles.includes('admin')||roles.includes('moderator')))return {path:'admin/case/'+d.caseId};
+    return {unavailable:'Дело модерации недоступно в вашем кабинете.'};
+  }
+  if(d?.handoffId)return exactId(d.handoffId)?{path:'ecu-handoff/'+d.handoffId}:
+    {unavailable:'Не удалось определить передачу ЭБУ. Откройте её из списка в кабинете.'};
+  if(exactId(d?.claimId))return {path:'warranty/'+d.claimId};
+  if(n.kind==='shop'&&roles.includes('courier')&&d?.shopOrderId)return {courier:true};
+  const shop=shopNoticeRoute(n.kind,d?.shopOrderId);
+  if(shop)return {path:shop};
+  if(exactId(d?.orderId))return {path:'order/'+d.orderId};
+  if(exactId(d?.ticketId))return {path:'support/'+d.ticketId};
+  if(n.kind==='verification')return {path:'work/docs'};
+  if(n.kind==='balance')return {path:'work'};
+  if(n.kind==='pricing')return {path:'profile'};
+  return {};
+}
 const transient=(error:unknown)=>error instanceof ApiError&&(
   (error.status===0&&error.code==='network')||error.status===429||
   (error.status>=500&&error.status<=599)
@@ -26,6 +46,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   before:number|null;pageNumber:number;older:(cursor:number)=>void;newer:()=>void;newest:()=>void
 }){
   const {me}=useMe();
+  const toast=useToast();
   const alive=useRef(false);
   const revision=useRef(0);
   const readLock=useRef(false);
@@ -96,7 +117,24 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   };
   const open=async(n:Notice)=>{
     if(readLock.current||navigationLock.current||loadingRef.current||busy||error)return;
-    readLock.current=true;setOpeningId(n.id);setReadError('');setBulkResult('');
+    const target=noticeDestination(n,me?.roles??[]);
+    setReadError('');setBulkResult('');
+    if(target.unavailable){setReadError(target.unavailable);return;}
+    readLock.current=true;
+    if(target.path){
+      navigationLock.current=true;
+      const session=getSessionEpoch();
+      // This write is independent of opening the exact, access-checked page.
+      if(!n.read_at)void post(endpoint+'/'+n.id+'/read').then(()=>{
+        if(getSessionEpoch()===session)window.dispatchEvent(new Event('traksos:notifications-read'));
+      }).catch(e=>{
+        if(getSessionEpoch()===session&&(!(e instanceof ApiError)||e.code!=='session_changed'))
+          toast('Не удалось отметить уведомление прочитанным. Его можно открыть снова из истории.');
+      });
+      go(target.path);
+      return;
+    }
+    setOpeningId(n.id);
     try{
       if(!n.read_at){
         try{
@@ -109,12 +147,11 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
         }
       }
       if(!alive.current)return;
-      if(n.data?.claimId)go('warranty/'+encodeURIComponent(n.data.claimId));
-      else if(n.kind==='shop'&&me?.roles.includes('courier')&&n.data?.shopOrderId){
+      if(target.courier){
         // Old inbox entries contain only a shop order ID. Never treat it as a
         // delivery ID; resolve against the existing courier-scoped read.
         try{
-          const explicit=n.data.courierDeliveryId;
+          const explicit=n.data?.courierDeliveryId;
           const jobs=explicit?[await get('/api/courier/jobs/'+encodeURIComponent(explicit))]:await get<{id:string;shopOrderId:string}[]>('/api/courier/jobs');
           if(!alive.current)return;
           const job=jobs.find(j=>j.shopOrderId===n.data?.shopOrderId&&typeof j.id==='string'&&j.id);
@@ -122,12 +159,6 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
           else setReadError('Доставка не найдена в доступном списке. Откройте «Мои доставки» и проверьте историю.');
         }catch{if(alive.current)setReadError('Не удалось открыть доставку. Возможно, назначение изменилось или нет связи. Проверьте «Мои доставки».');}
       }
-      else if(shopNoticeRoute(n.kind,n.data?.shopOrderId))go(shopNoticeRoute(n.kind,n.data?.shopOrderId)!);
-      else if(n.data?.orderId)go('order/'+n.data.orderId);
-      else if(n.data?.ticketId)go('support/'+n.data.ticketId);
-      else if(n.kind==='verification')go('work/docs');
-      else if(n.kind==='balance')go('work');
-      else if(n.kind==='pricing')go('profile');
     }finally{
       readLock.current=false;
       if(alive.current)setOpeningId(null);
