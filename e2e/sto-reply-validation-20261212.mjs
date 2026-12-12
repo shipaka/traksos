@@ -27,6 +27,7 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  try{
  const sockets=[],errs=[],writes=[];let availability=false,moved=false,held=null,readCount=0,lookupError=false,verified=false;
+ let accepted=false,exactReads=0; const responsePath='/api/base/bookings/'+incoming.id+'/respond';
  await c.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},token);
  await c.routeWebSocket('**/ws?*',ws=>sockets.push(ws));
  await c.route('**/*',async r=>{
@@ -35,13 +36,23 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   if(url.pathname==='/api/base/availability'&&req.method()==='PUT'){
    availability=req.postDataJSON().paused;writes.push(availability);return r.fulfill({json:{paused:availability}});
   }
+  if(url.pathname===responsePath&&req.method()==='POST'){
+   writes.push(url.pathname);assert.equal(req.postDataJSON().action,'accept');
+   return r.fulfill({status:503,json:{error:'Синтетический потерянный ответ'}});
+  }
   if(req.method()!=='GET'){writes.push(url.pathname);return r.abort();}
+  if(url.pathname==='/api/bookings/'+incoming.id&&writes.includes(responsePath)){
+   exactReads++;
+   if(exactReads===1)return r.fulfill({json:{...expected,mine:true}});
+   accepted=true;
+   return r.fulfill({json:{...incoming,status:'expected',statusName:'Ожидается',acceptTime:'23:59',mine:true}});
+  }
   if(url.pathname==='/api/base/availability'){
    if(held){const gate=held;held=null;await new Promise(resolve=>gate.release=resolve);}
    return r.fulfill(lookupError?{status:503,json:{error:'Fixture only'}}:{json:{paused:availability,verification:verified?'approved':'pending',hours:'08:00–20:00'}});
   }
   const second=moved?{...selected,status:'ready'}:selected;
-  if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:[incoming,unknownPhoto],expected:[expected,unknownTime],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
+  if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:accepted?[unknownPhoto]:[incoming,unknownPhoto],expected:accepted?[expected,unknownTime,{...incoming,status:'expected',statusName:'Ожидается',acceptTime:'23:59'}]:[expected,unknownTime],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
   if(url.pathname.startsWith('/api/bookings/')){
    const record=[repair,second,disputed,incoming,unknownPhoto,expected,unknownTime].find(b=>'/api/bookings/'+b.id===url.pathname);
    if(record)return r.fulfill({json:record});
@@ -92,9 +103,23 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
  await p.getByText('300/300 символов',{exact:true}).waitFor();
  assert.ok(await p.getByRole('button',{name:'Спросить',exact:true}).isEnabled());
  assert.deepEqual(writes,[true,false],'no booking write sent');
+ // QA24H-02-19: the first exact GET returns an adjacent record and cannot
+ // resolve our draft; the manual retry rereads the ID and never repeats POST.
+ await p.getByRole('button',{name:'Назад',exact:true}).click();
+ await form.getByRole('button',{name:'Готовы принять',exact:true}).click();
+ await response.press('Enter');
+ const reread=p.getByRole('button',{name:'Сверить состояние записи',exact:true});
+ await p.getByText('Изменение не подтверждено. Повторная отправка заблокирована; можно перечитать запись.',{exact:true}).waitFor();
+ assert.equal(exactReads,1);assert.ok(await response.isDisabled());
+ const readsBefore=readCount;
+ await reread.press('Enter');
+ await p.getByText('Состояние записи сверено. Проверьте текущий этап.',{exact:true}).waitFor();
+ await p.waitForFunction(({n})=>!document.querySelector('.card.hi')?.textContent?.includes(n),{n:'№6005'});
+ assert.equal(exactReads,2);assert.ok(readCount>readsBefore);
+ assert.deepEqual(writes,[true,false,responsePath]);
  assert.deepEqual(errs,[]);
  if(process.env.QA_CAPTURE_DIR && [390,1440].includes(w))await p.screenshot({path:process.env.QA_CAPTURE_DIR+'/reply-'+w+'.jpg',type:'jpeg',quality:32});
- console.log('PASS STO availability, booking time, question limit',w,h);
+ console.log('PASS STO availability, time, question limit, exact readback after 503',w,h);
  }finally{await c.close()}
 }
 }finally{await b.close()}
