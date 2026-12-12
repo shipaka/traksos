@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="508" viewBox="0 0 320 508" role="img" aria-labelledby="title desc">
+<title id="title">Навигатор кодов Endurant XD</title>
+<desc id="desc">Проверить семейство Endurant XD и источник SA 3. Выбрать поиск по FC либо по паре SPN и FMI. Результат ведёт в одну из шести рубрик руководства TRTS0960.</desc>
+<rect width="320" height="508" rx="16" fill="#111f2d"/>
+<g fill="#eef7ff" font-family="system-ui,sans-serif">
+<text x="20" y="37" font-size="22" font-weight="700">Endurant XD</text>
+<text x="20" y="62" font-size="14" fill="#afcde2">TRTS0960 · FC100–161 · TCM</text>
+<rect x="20" y="82" width="280" height="78" rx="12" fill="#213c4e" stroke="#71bdc6"/>
+<text x="34" y="108" font-size="16" font-weight="700">1. Сверить шильдик</text>
+<text x="34" y="132" font-size="14">XD — не HD и не UltraShift.</text>
+<text x="34" y="151" font-size="14">Для J1939 нужен источник SA 3.</text>
+<rect x="20" y="174" width="280" height="81" rx="12" fill="#213c4e" stroke="#71bdc6"/>
+<text x="34" y="200" font-size="16" font-weight="700">2. Выбрать один вход</text>
+<text x="34" y="224" font-size="14">FC в ServiceRanger</text>
+<text x="34" y="244" font-size="14">или SPN + точный FMI</text>
+<path d="M160 258v22m-5-5 5 5 5-5" fill="none" stroke="#8bdbe2" stroke-width="2"/>
+<rect x="20" y="287" width="280" height="118" rx="12" fill="#213c4e"/>
+<text x="34" y="313" font-size="16" font-weight="700">3. Открыть нужную рубрику</text>
+<text x="34" y="337" font-size="14">Питание · сеть · ADS/круиз</text>
+<text x="34" y="359" font-size="14">Селектор · ASR/ABS и уклон</text>
+<text x="34" y="381" font-size="14">Тормозные сигналы</text>
+<rect x="20" y="420" width="280" height="69" rx="12" fill="#433223" stroke="#d9a365"/>
+<text x="34" y="447" font-size="16" font-weight="700" fill="#ffddad">Пара не совпадает?</text>
+<text x="34" y="471" font-size="14">Сверить, а не подставлять аналог.</text>
+</g>
+</svg>
