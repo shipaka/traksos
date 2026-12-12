@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="498" viewBox="0 0 360 498" role="img" aria-labelledby="t d">
+<title id="t">Две ветки поиска Bendix TABS-6 Advanced</title>
+<desc id="d">После проверки маркировки блока выберите Single-Channel или MC Gen2. Форматы и карточки двух изданий не смешиваются.</desc>
+<rect width="360" height="498" rx="24" fill="#111c2d"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="32" font-size="13" fill="#a6bfdb">ТЕХБАЗА / ПРИЦЕП / ABS</text>
+<text x="20" y="67" font-size="25" fill="#f6f9ff" font-weight="750">Bendix TABS-6 Advanced</text>
+<text x="20" y="91" font-size="14" fill="#c7d9ed">Сначала выберите блок по маркировке.</text>
+<path d="M30 108v270M30 148h15M30 280h15M30 378h15" stroke="#6585ae" stroke-width="2" fill="none"/>
+<circle cx="30" cy="148" r="5" fill="#8ad8ff"/><circle cx="30" cy="280" r="5" fill="#a2e7cf"/>
+<rect x="45" y="117" width="295" height="108" rx="15" fill="#243a54"/>
+<text x="59" y="144" font-size="17" fill="#f6f9ff" font-weight="700">Single-Channel · 2S/1M</text>
+<text x="59" y="170" font-size="13" fill="#8ad8ff">SD-13-47671 · 39 архивных строк</text>
+<text x="59" y="196" font-size="14" fill="#d5e6f8">Лампа · SID/FMI · SPN/FMI</text>
+<rect x="45" y="249" width="295" height="105" rx="15" fill="#20433f"/>
+<text x="59" y="277" font-size="17" fill="#f0fffa" font-weight="700">MC Gen2 · 4S/2M</text>
+<text x="59" y="302" font-size="13" fill="#a2e7cf">SD-13-47672A · 52 архивные строки</text>
+<text x="59" y="328" font-size="14" fill="#d5f6ed">Лампа · SID/FMI · внутренний HEX</text>
+<rect x="45" y="368" width="295" height="40" rx="10" fill="#2d3d50"/>
+<text x="59" y="393" font-size="13" fill="#dbe9fc">Совпали цифры? Ветки не объединяем.</text>
+<rect x="20" y="428" width="320" height="50" rx="13" fill="#484035"/>
+<text x="33" y="451" font-size="13" fill="#ffe0b8" font-weight="700">Не знаете редакцию? Уточните блок.</text>
+<text x="33" y="469" font-size="12" fill="#fff1de">Подсказка не заменяет идентификацию ЭБУ.</text>
+</g></svg>
