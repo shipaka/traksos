@@ -1,11 +1,15 @@
 import {useEffect,useRef,useState} from 'react';
-import {get,post,fmtTime,onEvent} from '../api.ts';
+import {get,post,fmtTime,onEvent,ApiError} from '../api.ts';
 import {Back,go,Loading,useMe} from '../ui.tsx';
 import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
 
 type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string;shopOrderId?:string;courierDeliveryId?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
+const transient=(error:unknown)=>error instanceof ApiError&&(
+  (error.status===0&&error.code==='network')||error.status===429||
+  (error.status>=500&&error.status<=599)
+);
 
 // The enclosing session is keyed by account; each cursor page is separately
 // keyed so old requests cannot update or navigate a different page.
@@ -33,23 +37,25 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState<string|null>(null);
   const [readError,setReadError]=useState('');
+  const [bulkResult,setBulkResult]=useState('');
   const [markingAll,setMarkingAll]=useState(false);
   const [openingId,setOpeningId]=useState<number|null>(null);
-  const reload=async(eventRefresh=false):Promise<void>=>{
-    if(!alive.current)return;
+  const reload=async(eventRefresh=false):Promise<NoticePage|null>=>{
+    if(!alive.current)return null;
     // Business-event bursts need one trailing read, not a series of
     // superseded requests. Explicit retry/write refresh remains a fence.
-    if(eventRefresh&&pendingRead.current){refreshQueued.current=true;return;}
+    if(eventRefresh&&pendingRead.current){refreshQueued.current=true;return null;}
     refreshQueued.current=false;pendingRead.current=true;
     const request=++revision.current;
     loadingRef.current=true;setLoading(true);setError(null);
     try{
       const result=await get<NoticePage>(endpoint+(before===null?'':'?before='+before));
-      if(!alive.current||request!==revision.current)return;
-      setData(result);
+      if(!alive.current||request!==revision.current)return null;
+      setData(result);return result;
     }catch(e){
-      if(!alive.current||request!==revision.current)return;
-      setData(null);setError(e instanceof Error?e.message:String(e));
+      if(!alive.current||request!==revision.current)return null;
+      if(!transient(e))setData(null);
+      setError(e instanceof Error?e.message:String(e));return null;
     }finally{
       if(alive.current&&request===revision.current){
         pendingRead.current=false;loadingRef.current=false;setLoading(false);
@@ -90,7 +96,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   };
   const open=async(n:Notice)=>{
     if(readLock.current||navigationLock.current||loadingRef.current||busy||error)return;
-    readLock.current=true;setOpeningId(n.id);setReadError('');
+    readLock.current=true;setOpeningId(n.id);setReadError('');setBulkResult('');
     try{
       if(!n.read_at){
         try{
@@ -129,14 +135,27 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   };
   const markAll=async()=>{
     if(readLock.current||navigationLock.current||loadingRef.current||busy||error||!data?.unread)return;
-    readLock.current=true;setMarkingAll(true);setReadError('');
+    readLock.current=true;setMarkingAll(true);setReadError('');setBulkResult('');
     try{
       await post(endpoint+'/read');
       if(!alive.current)return;
       window.dispatchEvent(new Event('traksos:notifications-read'));
       await reload();
-    }catch{
-      if(alive.current)setReadError('Не удалось отметить уведомления: соединение недоступно');
+    }catch(reason){
+      if(!alive.current)return;
+      if(reason instanceof ApiError&&(reason.status===401||reason.status===403||reason.code==='session_changed')){
+        setData(null);setError('Список больше недоступен. Повторите проверку.');
+        return;
+      }
+      // A lost response cannot tell us whether the intent was applied.
+      // Read once, never replay the write automatically.
+      const current=await reload();
+      if(!alive.current)return;
+      if(current){
+        window.dispatchEvent(new Event('traksos:notifications-read'));
+        setBulkResult(current.unread===0?'Повторная проверка: непрочитанных нет.':
+          'Повторная проверка: непрочитанных во всей истории — '+current.unread+'.');
+      }else setReadError('Не удалось подтвердить отметку. Обновите список перед повтором.');
     }finally{
       readLock.current=false;
       if(alive.current)setMarkingAll(false);
@@ -146,22 +165,33 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
     <Back to=""/>
     <div className="between notifications-header"><h1>Уведомления</h1>
       <button type="button" className="btn ghost small" disabled={busy||!!error||!data?.unread}
-        onClick={()=>void markAll()}>Прочитать все</button>
+        aria-describedby="notification-bulk-scope"
+        onClick={()=>void markAll()}>Прочитать все{data?.unread?' · '+data.unread:''}</button>
     </div>
+    <p className="note" id="notification-bulk-scope">Отметка действует на всю историю. Время местное, по настройкам устройства.</p>
     {readError&&<p className="err" role="alert">{readError}</p>}
-    {loading&&data&&!error&&<p className="note" role="status">Обновляем уведомления…</p>}
-    {error||!data?<div className="stack">
-      <Loading error={error}/>
-      {error&&<button type="button" className="btn ghost small" onClick={()=>void reload()}>Повторить загрузку уведомлений</button>}
-    </div>:!data.items.length?<div className="empty">Пока ничего</div>:<div className="rows">
+    {bulkResult&&<p className="note" role="status">{bulkResult}</p>}
+    {markingAll&&<p className="note" role="status">Отмечаем все уведомления…</p>}
+    {loading&&data&&!error&&<p className="note" role="status">Обновляем уведомления… Действия станут доступны после проверки.</p>}
+    {error&&<div className="stack" role="alert">
+      <b>Не удалось обновить уведомления</b>
+      <p>{error}</p>
+      {data&&<p className="note">Последний полученный список, сейчас только для просмотра.</p>}
+      <button type="button" className="btn ghost small" onClick={()=>void reload()}>Повторить загрузку уведомлений</button>
+    </div>}
+    {!data?(!error&&<Loading/>):!data.items.length?<div className="empty">{pageNumber>1?
+      'Более старых уведомлений нет. Вернитесь к более новым.':'Пока ничего'}</div>:<div className="rows">
       {data.items.map(n=><button type="button" key={n.id} className="list-item"
-        aria-label={'Уведомление: '+(n.title??'TrakSOS')+'. '+(n.read_at?'Прочитано':'Не прочитано')}
-        disabled={busy} style={{width:'100%',background:n.read_at?'transparent':'var(--accent-soft)',border:0,textAlign:'left',color:'inherit'}}
+        aria-label={'Уведомление: '+(n.title??'TrakSOS')+'. '+(n.read_at?'Прочитано':'Не прочитано')+
+          (typeof n.body==='string'&&n.body.trim()?'. '+n.body.trim():'')}
+        aria-busy={openingId===n.id}
+        disabled={busy||!!error} style={{width:'100%',background:n.read_at?'transparent':'var(--accent-soft)',border:0,textAlign:'left',color:'inherit',opacity:error?1:undefined}}
         onClick={()=>void open(n)}>
         <div className="stack" style={{gap:2}}>
           <b style={{fontSize:14}}>{n.title??'TrakSOS'}</b>
           <span style={{fontSize:14}}>{n.body}</span>
-          <span className="note">{fmtTime(n.created_at)}</span>
+          <span className="note"><time dateTime={n.created_at}>{fmtTime(n.created_at)}</time> · {n.read_at?'Прочитано':'Не прочитано'}</span>
+          {openingId===n.id&&!n.read_at&&<span className="note" role="status">Отмечаем прочитанным…</span>}
         </div>
       </button>)}
     </div>}
