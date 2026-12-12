@@ -1,0 +1,507 @@
+{
+  "scope": "ecatt-endurant-xd-trts0960-en-us-2026-11-a",
+  "format": "EATON_FC_J1939_SPN_FMI",
+  "publication": "editorial-draft",
+  "source": {
+    "family": "Eaton Cummins Endurant XD",
+    "manual": "TRTS0960",
+    "indexRevision": "November 2026 - A",
+    "sourceAddress": 3,
+    "url": "https://productinfo.serviceranger4.com/books/TRTS0960/lang/en-us/section/TS0960FCIndex",
+    "fcScope": [
+      100,
+      161
+    ]
+  },
+  "chapters": [
+    {
+      "fc": 100,
+      "spn": 168,
+      "fmi": [
+        0,
+        1,
+        4,
+        17,
+        18
+      ],
+      "group": "power",
+      "title": "Питание 1",
+      "locator": "TS0960FC100",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 105,
+      "spn": 444,
+      "fmi": [
+        0,
+        1,
+        4,
+        17,
+        18
+      ],
+      "group": "power",
+      "title": "Питание 2",
+      "locator": "TS0960FC105",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 110,
+      "spn": 158,
+      "fmi": [
+        2
+      ],
+      "group": "power",
+      "title": "Зажигание",
+      "locator": "TS0960FC110",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 115,
+      "spn": 639,
+      "fmi": [
+        2,
+        8,
+        9,
+        14,
+        19,
+        31
+      ],
+      "group": "bus",
+      "title": "Основная сеть J1939A",
+      "locator": "TS0960FC115",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 116,
+      "spn": 1231,
+      "fmi": [
+        9,
+        14
+      ],
+      "group": "bus",
+      "title": "Вторичная сеть J1939B",
+      "locator": "TS0960FC116",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 117,
+      "spn": 2000,
+      "fmi": [
+        9
+      ],
+      "group": "bus",
+      "title": "Адрес двигателя",
+      "locator": "TS0960FC117",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 120,
+      "spn": 1321,
+      "fmi": [
+        3,
+        4,
+        5,
+        7,
+        12
+      ],
+      "group": "power",
+      "title": "Разрешение пуска",
+      "locator": "TS0960FC120",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 122,
+      "spn": 3651,
+      "fmi": [
+        2,
+        9,
+        10,
+        11,
+        13,
+        19,
+        31
+      ],
+      "group": "automation",
+      "title": "Основная ADS",
+      "locator": "TS0960FC122",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 123,
+      "spn": 3654,
+      "fmi": [
+        2,
+        9,
+        10,
+        11,
+        13,
+        19,
+        31
+      ],
+      "group": "automation",
+      "title": "Дополнительная ADS",
+      "locator": "TS0960FC123",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 125,
+      "spn": 20870,
+      "fmi": [
+        9,
+        13,
+        14,
+        19
+      ],
+      "group": "automation",
+      "title": "Состояние основной ADS",
+      "locator": "TS0960FC125",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 126,
+      "spn": 20874,
+      "fmi": [
+        9,
+        13,
+        14,
+        19
+      ],
+      "group": "automation",
+      "title": "Состояние дополнительной ADS",
+      "locator": "TS0960FC126",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 127,
+      "spn": 595,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "automation",
+      "title": "Состояние круиз-контроля",
+      "locator": "TS0960FC127",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 128,
+      "spn": 5604,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "automation",
+      "title": "Команда восстановления круиз-контроля",
+      "locator": "TS0960FC128",
+      "chapterRev": "June 2025 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 135,
+      "spn": 751,
+      "fmi": [
+        2,
+        9,
+        11,
+        12,
+        13,
+        14,
+        19
+      ],
+      "group": "selection",
+      "title": "Основной селектор J1939",
+      "locator": "TS0960FC135",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 136,
+      "spn": 3652,
+      "fmi": [
+        14
+      ],
+      "group": "selection",
+      "title": "Основная команда повышения передачи",
+      "locator": "TS0960FC136",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 137,
+      "spn": 11756,
+      "fmi": [
+        9,
+        10,
+        11,
+        13,
+        31
+      ],
+      "group": "bus",
+      "title": "Адрес источника TSC1 P7",
+      "locator": "TS0960FC137",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 143,
+      "spn": 3653,
+      "fmi": [
+        2,
+        9,
+        10,
+        11,
+        13,
+        19,
+        31
+      ],
+      "group": "selection",
+      "title": "Основная команда понижения передачи",
+      "locator": "TS0960FC143",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 144,
+      "spn": 3656,
+      "fmi": [
+        2,
+        9,
+        10,
+        11,
+        13,
+        19,
+        31
+      ],
+      "group": "selection",
+      "title": "Дополнительная команда понижения передачи",
+      "locator": "TS0960FC144",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 145,
+      "spn": 752,
+      "fmi": [
+        2,
+        4,
+        5,
+        8,
+        12,
+        13,
+        14
+      ],
+      "group": "selection",
+      "title": "Вторичный селектор PWM",
+      "locator": "TS0960FC145",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 147,
+      "spn": 4050,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "selection",
+      "title": "Вторичный переключатель режима",
+      "locator": "TS0960FC147",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 148,
+      "spn": 630,
+      "fmi": [
+        13,
+        14,
+        31
+      ],
+      "group": "selection",
+      "title": "Параметры целевого режима",
+      "locator": "TS0960FC148",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 150,
+      "spn": 561,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "traction",
+      "title": "Управление двигателем от ASR",
+      "locator": "TS0960FC150",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 151,
+      "spn": 562,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "traction",
+      "title": "Управление торможением от ASR",
+      "locator": "TS0960FC151",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 152,
+      "spn": 563,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "traction",
+      "title": "Состояние ABS",
+      "locator": "TS0960FC152",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 153,
+      "spn": 577,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "traction",
+      "title": "Переключатель удержания на уклоне",
+      "locator": "TS0960FC153",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 154,
+      "spn": 2912,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "traction",
+      "title": "Режим удержания на уклоне",
+      "locator": "TS0960FC154",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 155,
+      "spn": 70,
+      "fmi": [
+        9,
+        13,
+        14,
+        19
+      ],
+      "group": "braking",
+      "title": "Сигнал стояночного тормоза",
+      "locator": "TS0960FC155",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 156,
+      "spn": 521,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "braking",
+      "title": "Положение педали тормоза",
+      "locator": "TS0960FC156",
+      "chapterRev": "September 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 157,
+      "spn": 2917,
+      "fmi": [
+        13
+      ],
+      "group": "braking",
+      "title": "Состояние XBR",
+      "locator": "TS0960FC157",
+      "chapterRev": "November 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 158,
+      "spn": 2918,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "braking",
+      "title": "Режим управления XBR",
+      "locator": "TS0960FC158",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 159,
+      "spn": 1088,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "braking",
+      "title": "Рабочий тормоз, контур 2",
+      "locator": "TS0960FC159",
+      "chapterRev": "September 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 160,
+      "spn": 597,
+      "fmi": [
+        9,
+        13,
+        14,
+        19
+      ],
+      "group": "braking",
+      "title": "Выключатель рабочего тормоза",
+      "locator": "TS0960FC160",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 161,
+      "spn": 116,
+      "fmi": [
+        9,
+        13,
+        14,
+        19
+      ],
+      "group": "braking",
+      "title": "Давление при применении тормоза",
+      "locator": "TS0960FC161",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    }
+  ]
+}
