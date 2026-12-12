@@ -22,13 +22,14 @@ import {OfferForm} from './search.tsx';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
+import {stoSelectedRow,stoMovedSelection,stoDeskDeliveryRows,type StoDeskDeliveryFilter} from './stoDeskSelection20261211.ts';
 import {native} from '../native.ts';
 import {OwnerPendingOrders} from './androidWorkspaces.tsx';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
 import {ownRatingLabel} from '../ownRating.ts';
 import {ApprovedPcCourier} from './approvedPcCourier20261120.tsx';
 import {pendingQueueSnapshot} from './partnerQueueRefresh20261211.ts';
-import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryRows,stoDeliveryState,type StoDeliveryState} from '../stoDeliveryStatus.ts';
+import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryState} from '../stoDeliveryStatus.ts';
 
 export type ApprovedPCRole = 'driver'|'owner'|'master'|'tow'|'service'|'insurer'|'inspection'|'courier'|'moderator'|'admin';
 const activeStates = new Set(['searching','accepted','en_route','arrived','working','awaiting_confirmation','pending_client','disputed']);
@@ -538,12 +539,14 @@ function ServiceDeskAccount(){
   const queueBlocked=data.loading||!!data.error;
   const [mode,setMode]=useState<'req'|'repair'|'ready'|'done'>('repair');
   const [chosen,setChosen]=useState('');
-  const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
+  const [delivery,setDelivery]=useState<StoDeskDeliveryFilter>('all');
   const g=data.data?.groups;
   const buckets={req:g?.requests||[],repair:g?.repair||[],ready:g?.ready||[],done:g?.done||[]};
   const history=useStoRecentHistory<any>(buckets.done,()=>setChosen(''));
-  const list=mode==='ready'?stoDeliveryRows<any>(buckets.ready,delivery):mode==='done'?history.rows:buckets[mode];
-  const selected=list.find((v:any)=>String(v.id)===chosen)||list[0];
+  const list=mode==='ready'?stoDeskDeliveryRows<any>(buckets.ready,delivery):mode==='done'?history.rows:buckets[mode];
+  const selected=stoSelectedRow<any>(list,chosen);
+  const moved=chosen&&!selected&&!queueBlocked?stoMovedSelection<any>(buckets,chosen):null;
+  const modeLabels={req:'Входящие',repair:'В ремонте',ready:'Выдача и расчёт',done:'История'};
   const expected=g?.expected||[];
   // A brand-new repair station must complete the real onboarding before its workdesk appears.
   if(data.data && !data.data.center) return <BaseHome />;
@@ -560,22 +563,28 @@ function ServiceDeskAccount(){
     {!g?<LoadingBlock error={data.error} retry={data.reload}/>:<WorkLayout
       left={<><Pane title={mode==='repair'?'В ремонте':mode==='req'?'Новые обращения':mode==='ready'?'Выдача и расчёт':'История'}>
         {mode==='ready'&&<div className="row" role="group" aria-label="Состояние выдачи и расчёта">
-          {STO_DELIVERY_STATES.map(state=><button key={state} type="button" className="chip" aria-pressed={delivery===state}
-            onClick={()=>{setDelivery(state);setChosen('')}}>{STO_DELIVERY_LABELS[state]} · {stoDeliveryRows<any>(buckets.ready,state).length}</button>)}
+          {(['all',...STO_DELIVERY_STATES] as const).map(state=><button key={state} type="button" className="chip" aria-pressed={delivery===state}
+            onClick={()=>{setDelivery(state);setChosen('')}}>{state==='all'?'Все':STO_DELIVERY_LABELS[state]} · {stoDeskDeliveryRows<any>(buckets.ready,state).length}</button>)}
         </div>}
         {mode==='done'&&history.controls}
-        {list.length?list.map(card):<Empty>{mode==='done'&&history.query?'По этому запросу в недавней истории ничего не найдено.':'Заявок в этом разделе нет.'}</Empty>}</Pane>
+        {list.length?list.map(card):<Empty>{mode==='done'&&history.query?'По этому запросу в недавней истории ничего не найдено.':mode==='ready'&&delivery!=='all'?'В выбранном состоянии выдачи заявок нет.':'Заявок в этом разделе нет.'}</Empty>}
+        {mode==='ready'&&delivery!=='all'&&!list.length&&buckets.ready.length>0&&<button className="btn ghost small" type="button" onClick={()=>{setDelivery('all');setChosen('')}}>Показать все заявки выдачи и расчёта</button>}</Pane>
         <Pane title={'Ожидаем приезд · '+expected.length}>{expected.map((b:any)=>
           <RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName)} v={b.vehicle}
             href={'#/base/car/'+b.id} badge={text(b.statusName,'Ожидаем')}/>)}
           {!expected.length&&<Empty>Подтверждённых приездов сейчас нет.</Empty>}
         </Pane></>}
-      center={selected?(mode==='req'
+      center={chosen&&!selected?<Pane title="Выбранная запись">
+        {queueBlocked?<p role="status">Проверяем актуальное состояние выбранной записи.</p>:moved?<><p role="status">Выбранная запись{moved.row.number!=null?' №'+moved.row.number:''} теперь в разделе «{modeLabels[moved.mode]}».</p>
+          {moved.mode!=='req'&&<a className="approved-pc-primary" href={'#/base/car/'+moved.row.id}>Открыть выбранную запись →</a>}
+          {moved.mode!=='done'&&<button type="button" className="btn ghost small" onClick={()=>{setMode(moved.mode);if(moved.mode==='ready')setDelivery('all');}}>Перейти в раздел «{modeLabels[moved.mode]}»</button>}</>:<p role="status">Выбранная запись больше не доступна в этой выдаче. Выберите другую явно.</p>}
+        <button type="button" className="btn ghost small" onClick={()=>setChosen('')}>Снять выбор</button>
+      </Pane>:selected?(mode==='req'
        ?<section className="approved-pc-case approved-pc-service-case"><header><div><small>ВХОДЯЩЕЕ ОБРАЩЕНИЕ</small><h2>Новая заявка · {vehicleLabel(selected.vehicle)}</h2></div>
           <span className="approved-pc-stage">{text(selected.statusName,'Ожидает ответа')}</span></header>
           <RequestCard key={selected.id} b={selected} onDone={data.reload} blocked={queueBlocked} canRespond={data.canUseQueue}/></section>
        :<SelectedServiceCase key={selected.id} booking={selected}/>):<Pane title="Рабочий стол рембазы"><Empty>Выберите машину слева или откройте новые обращения.</Empty>
-        <a href="#/base/inbox" className="approved-pc-primary">Входящие заявки</a></Pane>}
+        {mode==='ready'&&buckets.ready.length>0?<button type="button" className="btn ghost small" onClick={()=>{setDelivery('all');setChosen('')}}>Показать все заявки выдачи и расчёта</button>:<a href="#/base/inbox" className="approved-pc-primary">Входящие заявки</a>}</Pane>}
       right={<><Calendar kind="service" items={[...expected,...buckets.repair]}/><Pane title="Управление"><StationAvailability/>
         <a className="approved-pc-small-link" href="#/base/money">Финансы СТО →</a></Pane><Bot message="Помогу с ремонтом, запчастями и заявками."/></>}/>}
   </main>;

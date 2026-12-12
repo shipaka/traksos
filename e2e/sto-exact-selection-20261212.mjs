@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import {chromium,devices} from 'playwright';
+import {issueSandboxTicket} from '../server/src/services/sandboxTickets.ts';
+const base=process.env.SANDBOX_BROWSER_BASE_URL;
+assert.match(base??'',/^http:\/\/127\.0\.0\.1:\d+$/);
+assert.equal((await fetch(base+'/api/health').then(r=>r.json())).sandbox,true);
+const auth=await fetch(base+'/api/sandbox/exchange',{method:'POST',headers:{'content-type':'application/json'},
+ body:JSON.stringify({ticket:issueSandboxTicket('service',process.env.SANDBOX_SHARED_SECRET)})});
+assert.ok(auth.ok);const {token}=await auth.json();
+const headers={authorization:'Bearer '+token,'content-type':'application/json'};
+for(const audience of ['performer','privacy']){
+ const legal=await fetch(base+'/api/offers/current/'+audience,{headers}).then(r=>r.json());
+ if(legal?.id)assert.ok((await fetch(base+'/api/offers/'+legal.id+'/accept',{method:'POST',headers,body:'{}'})).ok);
+}
+const stored=await fetch(base+'/api/base',{headers}).then(r=>r.json());assert.ok(stored.center?.id);
+const id=n=>'e6130000-0000-4000-8000-'+String(n).padStart(12,'0');
+const row=(number,status,model)=>({id:id(number),number,status,statusName:'Учебный этап',createdAt:'2026-12-11T09:00:00Z',whenDay:'2026-12-12',whenTime:'12:00',vehicle:{brand:'Scania',model,year:2022},client:{name:'Учебный клиент'},needName:'Электрика',arrival:'self'});
+const repair=row(6006,'in_work','Ремонт А'),selected=row(6007,'in_work','Ремонт Б'),disputed=row(6008,'disputed','Спор В'),incoming=row(6005,'new','Входящая');
+const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
+const until=async(fn)=>{for(let i=0;i<150&&!fn();i++)await new Promise(r=>setTimeout(r,50));assert.ok(fn(),'expected fixture transition');};
+try{for(const [w,h] of [[320,568],[390,844],[900,700],[1440,900]]){
+ const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block',
+  ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ try{
+ const sockets=[],errs=[],writes=[];let availability=false,moved=false,held=null,readCount=0;
+ await c.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');},token);
+ await c.routeWebSocket('**/ws?*',ws=>sockets.push(ws));
+ await c.route('**/*',async r=>{
+  const req=r.request(),url=new URL(req.url());if(url.origin!==base)return r.abort();
+  if(req.method()==='POST'&&url.pathname==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+  if(url.pathname==='/api/base/availability'&&req.method()==='PUT'){
+   availability=req.postDataJSON().paused;writes.push(availability);return r.fulfill({json:{paused:availability}});
+  }
+  if(req.method()!=='GET'){writes.push(url.pathname);return r.abort();}
+  if(url.pathname==='/api/base/availability'){
+   if(held){const gate=held;held=null;await new Promise(resolve=>gate.release=resolve);}
+   return r.fulfill({json:{paused:availability,verification:'approved',hours:'08:00–20:00'}});
+  }
+  const second=moved?{...selected,status:'ready'}:selected;
+  if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:[incoming],expected:[],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
+  if(url.pathname.startsWith('/api/bookings/')){
+   const record=[repair,second,disputed,incoming].find(b=>'/api/bookings/'+b.id===url.pathname);
+   if(record)return r.fulfill({json:record});
+  }
+  return r.continue();
+ });
+ const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errs.push(e.message));await p.goto(base+'/#/base');
+ const status=(st)=>p.getByRole('button',{name:new RegExp('Статус · '+st)});
+ const homeLink=p.locator('a[href="#/base/me"]').filter({hasText:'Настройки графика и приёма'}).first();
+ await status('Приём разрешён').click();
+ await p.getByRole('button',{name:'Приостановить приём',exact:true}).press('Enter');
+ await p.getByText('Приём приостановлен. Статус подтверждён сервером.',{exact:true}).waitFor();
+ assert.ok(await status('Приём приостановлен').evaluate(e=>e===document.activeElement));
+ await status('Приём приостановлен').click();const gate={release:null};held=gate;
+ await p.getByRole('button',{name:'Разрешить новые записи',exact:true}).press('Enter');
+ await until(()=>typeof gate.release==='function');await homeLink.focus();gate.release();
+ await p.getByText('Приём разрешён. Статус подтверждён сервером.',{exact:true}).waitFor();
+ assert.ok(await homeLink.evaluate(e=>e===document.activeElement),'background confirmation must not steal focus');
+ if(w>=900){
+  await p.getByRole('button',{name:/Scania Ремонт Б/}).first().click();
+  await p.getByRole('heading',{name:/Ремонт №6007/}).waitFor();
+  const prior=readCount;moved=true;await until(()=>sockets.length>0);
+  await sockets.at(-1).send(JSON.stringify({type:'booking'}));await until(()=>readCount>prior);
+  await p.getByText('Выбранная запись №6007 теперь в разделе «Выдача и расчёт».',{exact:true}).waitFor();
+  assert.equal(await p.getByRole('heading',{name:/Ремонт №6006/}).count(),0);
+  assert.equal(await p.getByRole('link',{name:/Открыть выбранную запись/}).getAttribute('href'),'#/base/car/'+selected.id);
+  await p.getByRole('button',{name:'Перейти в раздел «Выдача и расчёт»',exact:true}).click();
+  await p.getByRole('heading',{name:/Ремонт №6007/}).waitFor();
+  const filter=p.getByRole('group',{name:'Состояние выдачи и расчёта'});
+  assert.equal(await filter.getByRole('button',{name:'Все · 2',exact:true}).getAttribute('aria-pressed'),'true');
+  await filter.getByRole('button',{name:'Ждёт расчёта · 0',exact:true}).click();
+  await p.getByText('В выбранном состоянии выдачи заявок нет.',{exact:true}).waitFor();
+  await p.getByRole('button',{name:'Показать все заявки выдачи и расчёта',exact:true}).first().click();
+  assert.equal(await filter.getByRole('button',{name:'Все · 2',exact:true}).getAttribute('aria-pressed'),'true');
+ }
+ await p.getByRole(w>=900?'tab':'button',{name:/^Входящие/}).first().click();
+ await p.getByText(/^Новый запрос · №6005 · поступил/).waitFor();
+ assert.deepEqual(writes,[true,false]);assert.deepEqual(errs,[]);
+ console.log('PASS exact STO selection, availability and booking number',w,h);
+ }finally{await c.close();}
+}}finally{await b.close();}
