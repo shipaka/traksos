@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 486" role="img" aria-labelledby="title desc">
+<title id="title">Haldex: LSV, комплект LSV/REV и обычный relay</title>
+<desc id="desc">Справочная карта: механический LSV 601, пневматический LSV 602, отдельный комплект 980351014 и обычный relay 355018. Не схема монтажа.</desc>
+<rect width="360" height="486" rx="18" fill="#121d28"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="33" fill="#8de5d9" font-size="12" font-weight="700">ТЕХБАЗА / MINI · ПРИЦЕПЫ</text>
+<text x="20" y="62" fill="#f3f9ff" font-size="20" font-weight="700">Как отличить LSV</text>
+<text x="20" y="83" fill="#c6d3e2" font-size="12">Haldex · тормозные клапаны · ЕС</text>
+<g fill="#20354a" stroke="#3b637e"><rect x="20" y="102" width="320" height="77" rx="12"/><rect x="20" y="189" width="320" height="77" rx="12"/><rect x="20" y="276" width="320" height="77" rx="12"/><rect x="20" y="363" width="320" height="76" rx="12"/></g>
+<g fill="#9cf0e4" font-size="16" font-weight="700">
+<text x="35" y="128">601 · механическая ветка</text><text x="35" y="215">602 · пневматическая ветка</text>
+<text x="35" y="302">980351014 · комплект</text><text x="35" y="389">355018 · обычный relay</text>
+</g>
+<g fill="#f1f7ff" font-size="13">
+<text x="35" y="152">Рычаг и трос сверяются по номеру.</text>
+<text x="35" y="239">41 и 42 — у подтверждённого 602005001.</text>
+<text x="35" y="325">351022001 и 602005001 — подузлы.</text>
+<text x="35" y="413">Разные резьбы 2/4. Это не REV.</text>
+</g>
+<text x="20" y="466" fill="#ffce91" font-size="12">Карта идентификации, не схема монтажа.</text></g></svg>

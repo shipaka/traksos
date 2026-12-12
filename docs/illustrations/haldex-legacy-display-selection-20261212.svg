@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="454" viewBox="0 0 360 454" role="img" aria-labelledby="title desc">
+<title id="title">Выбор экранного справочника Haldex</title>
+<desc id="desc">Три независимых маршрута от маркировки ЭБУ к экранному сообщению. Без маркировки расшифровка не подставляется.</desc>
+<rect width="360" height="454" rx="22" fill="#0c1728"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="32" fill="#9ec2de" font-size="13">ТЕХБАЗА / ПРИЦЕП / HALDEX</text>
+<text x="20" y="62" fill="#f2f6fb" font-size="25" font-weight="700">Что написано на ЭБУ?</text>
+<text x="20" y="86" fill="#c6d6e4" font-size="14">Выберите семейство до поиска кода.</text>
+<g transform="translate(20 107)"><rect width="320" height="67" rx="13" fill="#1b3048"/><rect x="0" y="9" width="4" height="49" rx="2" fill="#84d5ff"/><text x="15" y="27" fill="#f2f6fb" font-size="18" font-weight="640">MODAL / MODULAR</text><text x="15" y="50" fill="#84d5ff" font-size="13">DDU или TODD · 700095 · 52 ключа</text></g>
+<g transform="translate(20 188)"><rect width="320" height="67" rx="13" fill="#1b3048"/><rect x="0" y="9" width="4" height="49" rx="2" fill="#9ce6ca"/><text x="15" y="27" fill="#f2f6fb" font-size="18" font-weight="640">U-ABS</text><text x="15" y="50" fill="#9ce6ca" font-size="13">Info Centre 2 · 006300022 · 30 ключей</text></g>
+<g transform="translate(20 269)"><rect width="320" height="67" rx="13" fill="#1b3048"/><rect x="0" y="9" width="4" height="49" rx="2" fill="#ffc990"/><text x="15" y="27" fill="#f2f6fb" font-size="18" font-weight="640">EB+ Gen2</text><text x="15" y="50" fill="#ffc990" font-size="13">Info Centre 1 · 000700341 · 71 ключ</text></g>
+<rect x="20" y="357" width="320" height="76" rx="13" fill="#303144"/>
+<text x="35" y="385" fill="#ffe5be" font-size="16" font-weight="650">Не знаете семейство?</text>
+<text x="35" y="409" fill="#f2f6fb" font-size="13">Не подставляем ответ из соседней ветки.</text>
+</g></svg>

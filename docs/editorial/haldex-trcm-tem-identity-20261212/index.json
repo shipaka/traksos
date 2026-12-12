@@ -1,0 +1,934 @@
+{
+  "status": "editorial_review_only",
+  "scope": "Haldex EU trailer brake module identity; no retrofit, live instructions, VIN or universal interchange",
+  "src": {
+    "trcm": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/trcm-safe-parking/variants/",
+    "trcmMark": "https://www.haldex.com/globalassets/europe/tag/brake-components/trcm/006100002_gb.pdf#page=2",
+    "tem": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_en.pdf#page=154",
+    "temPlus001": "https://www.haldex.com/globalassets/europe/61.-documents/air-brake/006100062_en.pdf#page=2",
+    "temPlus002": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf#page=13",
+    "familyBoundary": "https://www.haldex.com/safeparking"
+  },
+  "cards": [
+    {
+      "code": "352067601",
+      "family": "trcm_plus",
+      "source": "trcm",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "2",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "12",
+          "meaning": "double_check_supply"
+        },
+        {
+          "port": "21",
+          "meaning": "ebs_abs_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "24",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "25",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ],
+      "catalogueXref": null
+    },
+    {
+      "code": "352067611",
+      "family": "trcm_plus",
+      "source": "trcm",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "2",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "12",
+          "meaning": "double_check_supply"
+        },
+        {
+          "port": "21",
+          "meaning": "ebs_abs_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "24",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "25",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ],
+      "catalogueXref": "352067601"
+    },
+    {
+      "code": "352067621",
+      "family": "trcm_plus",
+      "source": "trcm",
+      "ppv": false,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "2",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "12",
+          "meaning": "double_check_supply"
+        },
+        {
+          "port": "21",
+          "meaning": "ebs_abs_delivery"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ],
+      "catalogueXref": "352067601"
+    },
+    {
+      "code": "352067631",
+      "family": "trcm_plus",
+      "source": "trcm",
+      "ppv": false,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "2",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "12",
+          "meaning": "double_check_supply"
+        },
+        {
+          "port": "21",
+          "meaning": "ebs_abs_delivery"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ],
+      "catalogueXref": "352067601"
+    },
+    {
+      "code": "352067641",
+      "family": "trcm_plus",
+      "source": "trcm",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "2",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "12",
+          "meaning": "double_check_supply"
+        },
+        {
+          "port": "21",
+          "meaning": "ebs_abs_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "24",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "25",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ],
+      "catalogueXref": "352067601"
+    },
+    {
+      "code": "352067651",
+      "family": "trcm_plus",
+      "source": "trcm",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "2",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "12",
+          "meaning": "double_check_supply"
+        },
+        {
+          "port": "21",
+          "meaning": "ebs_abs_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "24",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "25",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ],
+      "catalogueXref": "352067601"
+    },
+    {
+      "code": "352067661",
+      "family": "trcm_plus",
+      "source": "trcm",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "2",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "12",
+          "meaning": "double_check_supply"
+        },
+        {
+          "port": "21",
+          "meaning": "ebs_abs_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "24",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "25",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ],
+      "catalogueXref": "352067601"
+    },
+    {
+      "code": "352067671",
+      "family": "trcm_plus",
+      "source": "trcm",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "2",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "12",
+          "meaning": "double_check_supply"
+        },
+        {
+          "port": "21",
+          "meaning": "ebs_abs_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "24",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "25",
+          "meaning": "auxiliary_ppv"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ],
+      "catalogueXref": "352067601"
+    },
+    {
+      "code": "352075001",
+      "family": "tem",
+      "source": "tem",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "2",
+          "meaning": "plugged_as_catalogued"
+        },
+        {
+          "port": "12",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "21",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "1-2",
+          "meaning": "marked_in_catalogue"
+        }
+      ],
+      "catalogueXref": null
+    },
+    {
+      "code": "352075101",
+      "family": "tem",
+      "source": "tem",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "2",
+          "meaning": "plugged_as_catalogued"
+        },
+        {
+          "port": "12",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "21",
+          "meaning": "one_outlet_and_one_plug_as_catalogued"
+        },
+        {
+          "port": "1-2",
+          "meaning": "marked_in_catalogue"
+        }
+      ],
+      "catalogueXref": null
+    },
+    {
+      "code": "352075201",
+      "family": "tem",
+      "source": "tem",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "2",
+          "meaning": "plugged_as_catalogued"
+        },
+        {
+          "port": "12",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "21",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "1-2",
+          "meaning": "marked_in_catalogue"
+        }
+      ],
+      "catalogueXref": null
+    },
+    {
+      "code": "352075011",
+      "family": "tem",
+      "source": "tem",
+      "ppv": false,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "2",
+          "meaning": "plugged_as_catalogued"
+        },
+        {
+          "port": "12",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "1-2",
+          "meaning": "marked_in_catalogue"
+        }
+      ],
+      "catalogueXref": null
+    },
+    {
+      "code": "352075031",
+      "family": "tem",
+      "source": "tem",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": 1,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "2",
+          "meaning": "plugged_as_catalogued"
+        },
+        {
+          "port": "12",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "21",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "1-2",
+          "meaning": "marked_in_catalogue"
+        }
+      ],
+      "catalogueXref": null
+    },
+    {
+      "code": "352075051",
+      "family": "tem",
+      "source": "tem",
+      "ppv": false,
+      "safeParking": true,
+      "ftv": null,
+      "knobCount": 1,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "2",
+          "meaning": "plugged_as_catalogued"
+        },
+        {
+          "port": "12",
+          "meaning": "marked_in_catalogue"
+        },
+        {
+          "port": "1-2",
+          "meaning": "marked_in_catalogue"
+        }
+      ],
+      "catalogueXref": null
+    },
+    {
+      "code": "352076001",
+      "family": "tem_plus",
+      "source": "temPlus001",
+      "ppv": false,
+      "safeParking": false,
+      "ftv": false,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352076002",
+      "family": "tem_plus",
+      "source": "temPlus002",
+      "ppv": false,
+      "safeParking": false,
+      "ftv": false,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352077001",
+      "family": "tem_plus",
+      "source": "temPlus001",
+      "ppv": false,
+      "safeParking": true,
+      "ftv": false,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352077002",
+      "family": "tem_plus",
+      "source": "temPlus002",
+      "ppv": false,
+      "safeParking": true,
+      "ftv": false,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352078001",
+      "family": "tem_plus",
+      "source": "temPlus001",
+      "ppv": true,
+      "safeParking": false,
+      "ftv": false,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "two_auxiliary_ppv_outlets"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352078002",
+      "family": "tem_plus",
+      "source": "temPlus002",
+      "ppv": true,
+      "safeParking": false,
+      "ftv": false,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "two_auxiliary_ppv_outlets"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352079001",
+      "family": "tem_plus",
+      "source": "temPlus001",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": false,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "two_auxiliary_ppv_outlets"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352079002",
+      "family": "tem_plus",
+      "source": "temPlus002",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": false,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "23",
+          "meaning": "two_auxiliary_ppv_outlets"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352082002",
+      "family": "tem_plus",
+      "source": "temPlus002",
+      "ppv": true,
+      "safeParking": false,
+      "ftv": true,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "22",
+          "meaning": "front_axle_brake_signal"
+        },
+        {
+          "port": "23",
+          "meaning": "two_auxiliary_ppv_outlets"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352083001",
+      "family": "tem_plus",
+      "source": "temPlus001",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": true,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "22",
+          "meaning": "front_axle_brake_signal"
+        },
+        {
+          "port": "23",
+          "meaning": "two_auxiliary_ppv_outlets"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    },
+    {
+      "code": "352083002",
+      "family": "tem_plus",
+      "source": "temPlus002",
+      "ppv": true,
+      "safeParking": true,
+      "ftv": true,
+      "knobCount": null,
+      "catalogueXref": null,
+      "ports": [
+        {
+          "port": "1",
+          "meaning": "coupling_supply"
+        },
+        {
+          "port": "3",
+          "meaning": "spring_brake_exhaust"
+        },
+        {
+          "port": "4",
+          "meaning": "service_coupling_control"
+        },
+        {
+          "port": "21",
+          "meaning": "spring_brake_delivery"
+        },
+        {
+          "port": "22",
+          "meaning": "front_axle_brake_signal"
+        },
+        {
+          "port": "23",
+          "meaning": "two_auxiliary_ppv_outlets"
+        },
+        {
+          "port": "1-2",
+          "meaning": "reservoir"
+        }
+      ]
+    }
+  ],
+  "hold": [
+    {
+      "code": "352082001",
+      "reason": "Указанный лист 001 не перечисляет точный номер; таблица EB+ 4.0 подтверждает только 352082002 из этой пары. Не создавать по суффиксу."
+    },
+    {
+      "code": "352067621",
+      "reference": "352067601",
+      "reason": "Ссылка каталога не означает одинаковые порты: первый указан без PPV, второй с PPV. Не использовать как разрешение на замену."
+    },
+    {
+      "code": "352075101",
+      "port": "21",
+      "reason": "Архивная строка показывает выход и заглушку, но не присваиваем роль из другого семейства."
+    }
+  ]
+}
