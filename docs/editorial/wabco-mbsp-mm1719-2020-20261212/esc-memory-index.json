@@ -1,0 +1,981 @@
+{
+  "scope": "zf-wabco-mbsp-abs-esc-na-mm1719-2020-05",
+  "format": "J1939_SPN_FMI",
+  "publication": "editorial-draft",
+  "source": {
+    "url": "https://www.zf.com/products/media/automotive/cv/literature_downloads_wna/truck_solutions/abs_maintenance_manuals_/MM1719_web.pdf",
+    "revision": "05-20",
+    "printedPages": [
+      55,
+      68
+    ],
+    "pdfPageOffset": 4
+  },
+  "families": [
+    {
+      "spn": 520530,
+      "title": "Модулятор ABS: передний левый",
+      "keys": [
+        [
+          0,
+          40,
+          55,
+          "editorial"
+        ],
+        [
+          15,
+          40,
+          55,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 520531,
+      "title": "Модулятор ABS: передний правый",
+      "keys": [
+        [
+          0,
+          40,
+          55,
+          "editorial"
+        ],
+        [
+          15,
+          40,
+          55,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 520532,
+      "title": "Модулятор ABS: ведущая ось слева",
+      "keys": [
+        [
+          0,
+          40,
+          55,
+          "editorial"
+        ],
+        [
+          15,
+          40,
+          55,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 520533,
+      "title": "Модулятор ABS: ведущая ось справа",
+      "keys": [
+        [
+          0,
+          40,
+          55,
+          "editorial"
+        ],
+        [
+          15,
+          41,
+          56,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 520534,
+      "title": "Модулятор ABS: промежуточная ось слева",
+      "keys": [
+        [
+          0,
+          41,
+          56,
+          "editorial"
+        ],
+        [
+          15,
+          41,
+          56,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 520535,
+      "title": "Модулятор ABS: промежуточная ось справа",
+      "keys": [
+        [
+          0,
+          41,
+          56,
+          "editorial"
+        ],
+        [
+          15,
+          41,
+          56,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 520536,
+      "title": "Модулятор управления прицепом",
+      "keys": [
+        [
+          0,
+          41,
+          56,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 520800,
+      "title": "Температура гиродатчика",
+      "keys": [
+        [
+          2,
+          41,
+          56,
+          "editorial"
+        ],
+        [
+          10,
+          42,
+          57,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 523000,
+      "title": "Параметры блока, часть 1",
+      "keys": [
+        [
+          2,
+          42,
+          57,
+          "editorial"
+        ],
+        [
+          22,
+          42,
+          57,
+          "reserved"
+        ],
+        [
+          23,
+          42,
+          57,
+          "reserved"
+        ],
+        [
+          28,
+          42,
+          57,
+          "reserved"
+        ],
+        [
+          29,
+          42,
+          57,
+          "reserved"
+        ],
+        [
+          30,
+          42,
+          57,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523100,
+      "title": "Контроль колёсных сигналов",
+      "keys": [
+        [
+          22,
+          42,
+          57,
+          "reserved"
+        ],
+        [
+          23,
+          42,
+          57,
+          "reserved"
+        ],
+        [
+          24,
+          43,
+          58,
+          "reserved"
+        ],
+        [
+          25,
+          43,
+          58,
+          "reserved"
+        ],
+        [
+          26,
+          43,
+          58,
+          "reserved"
+        ],
+        [
+          27,
+          43,
+          58,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523101,
+      "title": "Контроль ABS",
+      "keys": [
+        [
+          22,
+          43,
+          58,
+          "reserved"
+        ],
+        [
+          23,
+          43,
+          58,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523102,
+      "title": "Контроль ATC",
+      "keys": [
+        [
+          22,
+          43,
+          58,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523103,
+      "title": "Контроль RSC",
+      "keys": [
+        [
+          22,
+          44,
+          59,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523104,
+      "title": "Контроль YC",
+      "keys": [
+        [
+          22,
+          44,
+          59,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523105,
+      "title": "Контроль ARB",
+      "keys": [
+        [
+          22,
+          44,
+          59,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523106,
+      "title": "Контроль XBR",
+      "keys": [
+        [
+          22,
+          44,
+          59,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523107,
+      "title": "Контроль BM",
+      "keys": [
+        [
+          22,
+          44,
+          59,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523108,
+      "title": "Контроль CSC",
+      "keys": [
+        [
+          22,
+          44,
+          59,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523109,
+      "title": "Контроль выбора тормозного воздействия",
+      "keys": [
+        [
+          22,
+          44,
+          59,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523110,
+      "title": "Контроль согласования клапанов",
+      "keys": [
+        [
+          22,
+          44,
+          59,
+          "reserved"
+        ],
+        [
+          23,
+          44,
+          59,
+          "reserved"
+        ],
+        [
+          24,
+          44,
+          59,
+          "reserved"
+        ],
+        [
+          25,
+          44,
+          59,
+          "reserved"
+        ],
+        [
+          26,
+          44,
+          59,
+          "reserved"
+        ],
+        [
+          27,
+          45,
+          60,
+          "reserved"
+        ],
+        [
+          28,
+          45,
+          60,
+          "reserved"
+        ],
+        [
+          29,
+          45,
+          60,
+          "reserved"
+        ],
+        [
+          30,
+          45,
+          60,
+          "reserved"
+        ],
+        [
+          31,
+          45,
+          60,
+          "editorial"
+        ]
+      ]
+    },
+    {
+      "spn": 523111,
+      "title": "Контроль согласования клапанов, продолжение",
+      "keys": [
+        [
+          22,
+          45,
+          60,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523112,
+      "title": "Контроль опорной скорости",
+      "keys": [
+        [
+          22,
+          45,
+          60,
+          "reserved"
+        ],
+        [
+          23,
+          45,
+          60,
+          "reserved"
+        ],
+        [
+          24,
+          45,
+          60,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523114,
+      "title": "Контроль датчика угла руля",
+      "keys": [
+        [
+          22,
+          46,
+          61,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523115,
+      "title": "Контроль угловой скорости",
+      "keys": [
+        [
+          22,
+          46,
+          61,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523116,
+      "title": "Контроль бокового ускорения",
+      "keys": [
+        [
+          22,
+          46,
+          61,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523117,
+      "title": "Контроль расчётной угловой скорости",
+      "keys": [
+        [
+          22,
+          46,
+          61,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523118,
+      "title": "Контроль внешнего ESC-датчика",
+      "keys": [
+        [
+          22,
+          46,
+          61,
+          "reserved"
+        ],
+        [
+          23,
+          46,
+          61,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 523119,
+      "title": "Контроль объединения запросов",
+      "keys": [
+        [
+          22,
+          46,
+          61,
+          "reserved"
+        ]
+      ]
+    },
+    {
+      "spn": 524270,
+      "title": "Контрольная сумма NVM, часть 1",
+      "keys": [
+        [
+          0,
+          46,
+          61,
+          "nvm-reference"
+        ],
+        [
+          1,
+          46,
+          61,
+          "nvm-reference"
+        ],
+        [
+          2,
+          46,
+          61,
+          "nvm-reference"
+        ],
+        [
+          4,
+          46,
+          61,
+          "nvm-reference"
+        ],
+        [
+          5,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          6,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          7,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          8,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          9,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          10,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          11,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          12,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          13,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          14,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          15,
+          47,
+          62,
+          "nvm-reference"
+        ],
+        [
+          16,
+          48,
+          63,
+          "nvm-reference"
+        ],
+        [
+          17,
+          48,
+          63,
+          "nvm-reference"
+        ],
+        [
+          18,
+          48,
+          63,
+          "nvm-reference"
+        ],
+        [
+          19,
+          48,
+          63,
+          "nvm-reference"
+        ],
+        [
+          20,
+          48,
+          63,
+          "nvm-reference"
+        ],
+        [
+          21,
+          48,
+          63,
+          "nvm-reference"
+        ],
+        [
+          22,
+          48,
+          63,
+          "reserved"
+        ],
+        [
+          23,
+          48,
+          63,
+          "reserved"
+        ],
+        [
+          24,
+          48,
+          63,
+          "reserved"
+        ],
+        [
+          25,
+          48,
+          63,
+          "reserved"
+        ],
+        [
+          26,
+          48,
+          63,
+          "reserved"
+        ],
+        [
+          27,
+          49,
+          64,
+          "reserved"
+        ],
+        [
+          28,
+          49,
+          64,
+          "reserved"
+        ],
+        [
+          29,
+          49,
+          64,
+          "reserved"
+        ],
+        [
+          30,
+          49,
+          64,
+          "reserved"
+        ],
+        [
+          31,
+          49,
+          64,
+          "nvm-reference"
+        ]
+      ]
+    },
+    {
+      "spn": 524271,
+      "title": "Контрольная сумма NVM, часть 2",
+      "keys": [
+        [
+          0,
+          49,
+          64,
+          "nvm-reference"
+        ],
+        [
+          1,
+          49,
+          64,
+          "nvm-reference"
+        ],
+        [
+          2,
+          49,
+          64,
+          "nvm-reference"
+        ],
+        [
+          3,
+          49,
+          64,
+          "nvm-reference"
+        ],
+        [
+          4,
+          49,
+          64,
+          "nvm-reference"
+        ],
+        [
+          5,
+          49,
+          64,
+          "nvm-reference"
+        ],
+        [
+          6,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          7,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          8,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          9,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          10,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          11,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          12,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          13,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          14,
+          50,
+          65,
+          "visual-hold"
+        ],
+        [
+          15,
+          50,
+          65,
+          "nvm-reference"
+        ],
+        [
+          16,
+          51,
+          66,
+          "nvm-reference"
+        ],
+        [
+          17,
+          51,
+          66,
+          "nvm-reference"
+        ],
+        [
+          18,
+          51,
+          66,
+          "nvm-reference"
+        ],
+        [
+          19,
+          51,
+          66,
+          "nvm-reference"
+        ],
+        [
+          20,
+          51,
+          66,
+          "nvm-reference"
+        ],
+        [
+          21,
+          51,
+          66,
+          "nvm-reference"
+        ],
+        [
+          22,
+          51,
+          66,
+          "reserved"
+        ],
+        [
+          23,
+          51,
+          66,
+          "reserved"
+        ],
+        [
+          24,
+          51,
+          66,
+          "reserved"
+        ],
+        [
+          25,
+          51,
+          66,
+          "reserved"
+        ],
+        [
+          26,
+          51,
+          66,
+          "reserved"
+        ],
+        [
+          27,
+          52,
+          67,
+          "reserved"
+        ],
+        [
+          28,
+          52,
+          67,
+          "reserved"
+        ],
+        [
+          29,
+          52,
+          67,
+          "reserved"
+        ],
+        [
+          30,
+          52,
+          67,
+          "reserved"
+        ],
+        [
+          31,
+          52,
+          67,
+          "nvm-reference"
+        ]
+      ]
+    },
+    {
+      "spn": 524272,
+      "title": "Контрольная сумма NVM, часть 3",
+      "keys": [
+        [
+          0,
+          52,
+          67,
+          "nvm-reference"
+        ],
+        [
+          1,
+          52,
+          67,
+          "nvm-reference"
+        ],
+        [
+          2,
+          52,
+          67,
+          "nvm-reference"
+        ],
+        [
+          3,
+          52,
+          67,
+          "nvm-reference"
+        ],
+        [
+          4,
+          52,
+          67,
+          "nvm-reference"
+        ],
+        [
+          5,
+          52,
+          67,
+          "nvm-reference"
+        ],
+        [
+          6,
+          53,
+          68,
+          "nvm-reference"
+        ],
+        [
+          7,
+          53,
+          68,
+          "nvm-reference"
+        ]
+      ]
+    }
+  ],
+  "unconfirmedKeys": [
+    "524270:3",
+    "523113:22",
+    "520536:15"
+  ]
+}
