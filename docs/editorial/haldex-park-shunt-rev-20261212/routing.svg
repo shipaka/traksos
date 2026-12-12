@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 514" role="img" aria-labelledby="title desc">
+<title id="title">Три ветки идентификации тормозных клапанов Haldex</title>
+<desc id="desc">352044 и 352045: базовый Park and Shunt с отдельным REV. 352046: другая ветка, маркировки порта 21 нет. 351 и 350: отдельный REV и заводские сборки. Карта справочника, не монтажная схема.</desc>
+<rect width="360" height="514" rx="18" fill="#121d28"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="33" fill="#75ddd2" font-size="12" font-weight="700">ТЕХБАЗА / MINI · ПРИЦЕПЫ</text>
+<text x="20" y="61" fill="#f3f9ff" font-size="21" font-weight="700">Сначала номер узла</text>
+<text x="20" y="82" fill="#becdd9" font-size="12">Haldex · пневматические тормоза · Европа</text>
+<path d="M25 105v327m0-299h15m-15 119h15m-15 118h15" stroke="#688298" stroke-width="2" fill="none"/>
+<g fill="#1d3043" stroke="#385770"><rect x="40" y="106" width="300" height="104" rx="13"/><rect x="40" y="223" width="300" height="104" rx="13"/><rect x="40" y="340" width="300" height="104" rx="13"/></g>
+<g x="56" fill="#a5f2e7" font-size="17" font-weight="700">
+<text x="56" y="133">352 044 / 352 045</text><text x="56" y="250">352 046 001</text><text x="56" y="367">351 … / 350 …</text>
+</g>
+<g fill="#f2f7fb" font-size="13">
+<text x="56" y="158">Базовый Park &amp; Shunt</text>
+<text x="56" y="177">Порт 21 связан с отдельным REV.</text>
+<text x="56" y="195">Проверить суффикс и наличие таблички.</text>
+<text x="56" y="275">Аварийно: энергоаккумуляторы.</text>
+<text x="56" y="294">Порта 21 в таблице нет.</text>
+<text x="56" y="312">Не переносить карточку 352 044/045.</text>
+<text x="56" y="392">Отдельный REV или заводская сборка.</text>
+<text x="56" y="411">У сборки сверять состав по источнику.</text>
+<text x="56" y="429">При спорном составе: на проверку.</text>
+</g>
+<text x="20" y="474" fill="#ffce91" font-size="12">Карта справочника, не схема подключения.</text>
+<text x="20" y="493" fill="#becdd9" font-size="12">TrCM / TrCM+ / TEM / TEM+ — другие ветки.</text>
+</g></svg>
