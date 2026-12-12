@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="420" viewBox="0 0 520 420" role="img" aria-labelledby="title info">
+  <title id="title">Thermo King NA: три маршрута поиска</title>
+  <desc id="info">Сначала определить семейство. Общий индекс, Precedent 500 и DSR раздельно. Precedent 600 Yanmar не входит в архив.</desc>
+  <rect x="2" y="2" width="516" height="416" rx="26" fill="#121d28"/>
+  <g font-family="DejaVu Sans,sans-serif">
+    <text x="32" y="48" font-size="29" font-weight="700" fill="#f3f8ff">Thermo King NA</text>
+    <text x="32" y="76" font-size="18" fill="#b9c9dc">Семейство установки → экранный код</text>
+    <rect x="32" y="102" width="456" height="49" rx="13" fill="#23374a"/>
+    <text x="260" y="133" text-anchor="middle" font-size="20" fill="#f2f7ff">Сверить название на дисплее</text>
+    <path d="M56 154v146m0-107h18m-18 54h18m-18 53h18" fill="none" stroke="#90b1cc" stroke-width="2.5"/>
+    <rect x="76" y="174" width="412" height="41" rx="11" fill="#194146"/>
+    <rect x="76" y="228" width="412" height="41" rx="11" fill="#293d56"/>
+    <rect x="76" y="282" width="412" height="41" rx="11" fill="#1e4250"/>
+    <g font-size="19" fill="#f0f8ff">
+      <text x="94" y="201">Общий индекс</text><text x="455" y="201" text-anchor="end">02 · стр. 1</text>
+      <text x="94" y="255">Precedent 500</text><text x="455" y="255" text-anchor="end">528 · стр. 3</text>
+      <text x="94" y="309">DSR</text><text x="455" y="309" text-anchor="end">P2E · стр. 4</text>
+    </g>
+    <text x="32" y="369" font-size="18" fill="#ffc98d">Precedent 600 / Yanmar — другой раздел</text>
+    <text x="32" y="395" font-size="17" fill="#b9c9dc">TK 40933‑8‑CH Rev 15 • только поиск</text>
+  </g>
+</svg>
