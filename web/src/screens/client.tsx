@@ -7,7 +7,7 @@ import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTim
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
-import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
+import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingList, isOpenBooking } from './base.tsx';
 import { groupClosedCases, closedCaseTimeline } from './fleetArchiveQa20261210.ts';
@@ -937,7 +937,6 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
             setVehicleId(id);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');
           }} />
         ) : null}
-        {(() => { const v = vehicles.data?.find((x: any) => x.id === vehicleId); const h = v ? seriesHint(v.brand, v.year) : seriesHint(car.brand, car.year); return h ? <span className="note" style={{ color: 'var(--accent)' }}>{h}</span> : null; })()}
         {!vehicleId && <VehicleFields value={car} onChange={setCar} />}
         <label>Обслуживаемый прицеп (необязательно)
           <select className="field" value={garageTrailerId} disabled={!!(fromConsult||parallelWith||continueFrom)||trailers.loading} onChange={e=>setGarageTrailerId(e.target.value)}>
@@ -1616,7 +1615,8 @@ function GarageForAccount({focusVehicleId,userId}:{
   focusVehicleId?:string;userId:string;
 }) {
   const {me}=useMe();
-  const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId);
+  const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId,
+    e=>e.type==='connection_restored');
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
   const addLock=useRef(false);
@@ -1814,7 +1814,6 @@ function GarageForAccount({focusVehicleId,userId}:{
           <div className="between"><b id={'garage-vehicle-heading-'+v.id} tabIndex={-1}>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><span className="pill">{v.plate ?? 'без номера'}</span></div>
           {v.trailer_plate && <span className="note">Прицеп {v.trailer_plate}</span>}
           {v.fixed_at && <span className="pill good" style={{ alignSelf: 'flex-start' }}>уточнено мастером · {fmtTime(v.fixed_at)}</span>}
-          {seriesHint(v.brand, v.year) && <span className="note" style={{ color: 'var(--accent)' }}>{seriesHint(v.brand, v.year)}</span>}
           <div className="row" style={{gap:8, flexWrap:'wrap'}}>
             <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины · доступность каталога</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
