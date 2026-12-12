@@ -113,6 +113,24 @@ try{
        'queue must show status and the entire action without horizontal scroll at '+width+': '+JSON.stringify(geometry));
      assert.ok(await visible(link),'action must receive pointer across its width at '+width);
    };
+   const search=panel.getByRole('searchbox',{name:'Поиск заявки'});
+   const allReceived=panel.getByRole('button',{name:'Все полученные 3',exact:true});
+   const summary=panel.getByText('Получено 3 из 3 активных заявок.',{exact:false});
+   const count=async count=>{
+     await panel.getByText(`По фильтру: ${count} из 3 полученных.`,{exact:true}).waitFor();
+     assert.equal(await panel.locator('tbody tr').count(),count);
+     assert.ok(await allReceived.isVisible(),'snapshot total remains labeled as received');
+     assert.ok(await summary.isVisible(),'filtered count must not hide the source total');
+   };
+   await search.fill('несуществующая улица');
+   await count(0);
+   await search.fill('6302');
+   await count(1);
+   await search.fill('');
+   await panel.locator('tbody tr').nth(2).waitFor();
+   assert.equal(await panel.getByText(/По фильтру:/).count(),0);
+   assert.ok(await summary.isVisible());
+   console.log('PASS dispatcher received and filtered counts',width,height);
    await checkRow();
    assert.equal(await link.getAttribute('href'),'#/order/'+ids[0]);
    if([320,390,568,900,1440].includes(width))await checkReadable(page,link,'dispatch '+width);
