@@ -68,6 +68,70 @@
   }
 }
 
+/* Browser guest home: retain the approved road hero as the cover. The
+   other two slides use individual panels of the already approved service
+   photography used in guest partner cards, not the retired hero artwork. */
+@media(max-width:899px){
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing
+    .public-hero-visual:is(.public-hero-slide-rescue,.public-hero-slide-service){
+    background-image:url('/traksos-service-scenes-desktop-hq.webp')!important;
+    background-size:400% auto!important;
+    background-repeat:no-repeat!important;
+    border-radius:9px;
+    overflow:hidden!important;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing
+    .public-hero-visual.public-hero-slide-rescue{background-position:calc(100% / 3) center!important}
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing
+    .public-hero-visual.public-hero-slide-service{background-position:calc(200% / 3) center!important}
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing
+    .public-hero-visual:is(.public-hero-slide-rescue,.public-hero-slide-service) .public-hero-mobile-photo{
+    /* Keep the original aspect-ratio fallback and reserve the same height. */
+    visibility:hidden!important;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing
+    .public-hero-visual:is(.public-hero-slide-rescue,.public-hero-slide-service)::after{
+    display:none!important;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing .public-hero-carousel .public-hero-dot,
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing .public-hero-carousel .public-hero-dot.active{
+    width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+    background:transparent!important;border:0!important;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing .public-hero-carousel .public-hero-dot::before{
+    content:"";box-sizing:border-box;width:10px;height:10px;border:1px solid #53b5db;
+    border-radius:50%;background:#1b607f;pointer-events:none;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing .public-hero-carousel .public-hero-dot.active::before{
+    background:#08caf0;border-color:#08caf0;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing .public-hero-carousel
+    :is(.public-hero-prev,.public-hero-next){
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  }
+}
+
+@media(max-width:380px){
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing .public-actions .public-button{
+    min-height:48px!important;
+  }
+}
+
+/* Reserve the natural height of the longest label with the active font.
+   Only one label is visible/announced; no guessed fixed line count. */
+@media(max-width:899px){
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing
+    .public-hero-action-label{
+    display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing
+    .public-hero-action-label>span{
+    display:block;grid-area:1/1;min-width:0;overflow-wrap:anywhere;
+  }
+  html.traksos-browser.traksos-compact-guest .guest-app .public-landing
+    .public-hero-action-label>.public-hero-inactive{visibility:hidden;pointer-events:none;}
+}
+
 /* Owner reference 19 Nov: the phone teaser shows the same cyan/white truck
    logo, not the retired magenta Android promo or a cover-cropped word fragment. */
 .guest-app .public-landing .public-app-card .public-app-phone{

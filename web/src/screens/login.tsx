@@ -22,6 +22,7 @@ const HERO_SLIDES = [
     description: 'Ищите грузовые СТО, планируйте ремонт и обслуживание, следите за обращениями и историей работ.',
     caption: 'Запись доступна после входа при наличии подключённых станций.' },
 ] as const;
+const HERO_ACTIONS = ['Зарегистрироваться','Узнать об эвакуации','Узнать о СТО'] as const;
 
 
 /** Approved 19 November visual system: recognisable service icons, not font glyph boxes. */
@@ -587,7 +588,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
 
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
         <div className="public-hero-copy">
-          <span className="public-eyebrow">{HERO_SLIDES[heroSlide].eyebrow}</span>
+          <span className="public-eyebrow public-hero-measured">{HERO_SLIDES.map((slide,index)=>
+            <span key={slide.id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{slide.eyebrow}</span>)}</span>
           <h1 className="public-hero-measured" id="public-main-title">
             {[<><em>Trak<b>SOS</b></em> —<br/>помощь в пути</>,
               <>Эвакуация грузовиков<br/>и помощь в пути<br/>с <em>Trak<b>SOS</b></em></>,
@@ -605,7 +607,10 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           <div className="public-actions">
             <button type="button" className="public-button public-button-sos"
               onClick={() => heroSlide === 0 ? go('register') : go(heroSlide === 1 ? 'explore/tow' : 'explore/sto')}>
-              {heroSlide === 0 ? 'Зарегистрироваться' : heroSlide === 1 ? 'Узнать об эвакуации' : 'Узнать о СТО'}
+              {native.isApp ? HERO_ACTIONS[heroSlide] : <span className="public-hero-action-label">
+                {HERO_ACTIONS.map((label,index)=><span key={label} className={heroSlide===index?'':'public-hero-inactive'}
+                  aria-hidden={heroSlide!==index||undefined}>{label}</span>)}
+              </span>}
             </button>
             <a className="public-button public-button-outline" href="#/login">Войти в TrakSOS</a>
           </div>
