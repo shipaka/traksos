@@ -3,6 +3,12 @@
 .work-mobile-header{padding:17px;border-radius:16px;background:linear-gradient(140deg,#10243c,#081623);color:#fff;border:1px solid #426078}
 .work-mobile-kicker{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#ffae74;font-weight:800}
 .work-mobile-header h1{font-size:clamp(24px,7vw,32px);margin:6px 0 12px;line-height:1.2}
+.work-mobile-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.work-mobile-title h1{min-width:0}
+.work-mobile-helper{flex:0 0 44px;width:44px;height:44px;align-self:center;display:grid;place-items:center;padding:0;border:1px solid #e9a167;border-radius:50%;background:#202c38;color:#fff;cursor:pointer}
+.work-mobile-helper img{width:34px;height:34px;border-radius:50%;object-fit:contain;pointer-events:none}
+.work-mobile-helper:hover{background:#304258}
+.work-mobile-helper:focus-visible{outline:3px solid #ffbb80;outline-offset:2px}
 .work-mobile-person{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px}
 .work-mobile-state{border:1px solid #527188;border-radius:999px;padding:8px 12px;font-weight:700;display:inline-flex;gap:7px;align-items:center}
 .work-mobile-current{padding:17px 15px 16px;background:linear-gradient(155deg,#153556,#10263e);border:1px solid #ff9a5769;color:#fff;border-radius:18px;box-shadow:0 10px 28px #08152624}
@@ -116,3 +122,17 @@
 .and19-line .performer-mobile-availability{flex:1 1 100%;min-width:0}
 .performer-mobile-availability button.opt,.performer-mobile-availability button.seg{min-height:44px;white-space:normal;max-width:100%;text-align:left}
 .performer-mobile-availability .note{white-space:normal}
+
+
+/* On narrow, portrait browser workdays the current action has to fit
+   between the header and the fixed navigation, including with fallback fonts. */
+@media (max-width:360px) and (min-height:500px){
+  html.traksos-browser .work-mobile-header{padding:12px}
+  html.traksos-browser .work-mobile-title h1{margin:4px 0;font-size:22px}
+  html.traksos-browser .work-mobile-person{gap:4px 8px}
+  html.traksos-browser .work-mobile-person>span{min-width:0;overflow-wrap:anywhere}
+  html.traksos-browser .work-mobile-state{padding:4px 8px}
+  html.traksos-browser .work-mobile-current{padding:12px 12px 14px}
+  html.traksos-browser .work-mobile-current h2{margin:5px 0 7px}
+  html.traksos-browser .work-mobile-primary{font-size:14px!important;padding:8px 8px!important;min-height:48px!important}
+}
