@@ -1209,6 +1209,7 @@ export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'cli
       plannedVisitNegotiationEnabled={(me as (typeof me & {plannedVisitNegotiationEnabled?:boolean}))?.plannedVisitNegotiationEnabled===true&&(as==='client'?!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver'):!!me&&me.roles.some(role=>role==='master'||role==='tow'))}/>;
   return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'} ctab={clientTab}/>;
 }
+const archiveOpenedKey='traksosArchiveOpened20261212';
 function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:string;ctab:ClientOrdersTab}) {
   const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
   const [tabStop,setTabStop]=useState<ClientOrdersSection>(ctab);
@@ -1303,30 +1304,61 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     });
     return()=>cancelAnimationFrame(frame);
   },[isArchive,userId,archiveReady,list.data,bookings.data,archiveHistoryWake]);
+  // Browser history restoration competes with the archive's own row
+  // anchor on hard reload. Own only this route, not unrelated history.
+  useLayoutEffect(()=>{
+    if(!isArchive||userId==='guest'||!('scrollRestoration' in history))return;
+    history.scrollRestoration='manual';
+    return()=>{history.scrollRestoration='auto';};
+  },[isArchive,userId]);
   useEffect(()=>{
     if(!archiveReadable||userId==='guest')return;
     let timer:number|undefined;
     const save=()=>{
       if(!archiveRestored.current||archiveLeaving.current||location.hash!=='#/orders/history'||!archiveMain.current)return;
-      const link=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>{
+      const visible=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).filter(a=>{
         if(!/^#\/(?:order|booking)\/[^/?#]+$/.test(a.getAttribute('href')??''))return false;
-        const r=a.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;
+        const r=a.getBoundingClientRect();
+        return r.height>0&&r.bottom>0&&r.top<window.innerHeight;
       });
+      // Keep the detail the person returned from if it is still visibly in
+      // the archive. A partially visible earlier row is a worse anchor: its
+      // height/spacing can change independently while claims are reloading.
+      const lastOpened=readArchiveReturn({[archiveReturnKey]:history.state?.[archiveOpenedKey]},userId)?.href;
+      const link=visible.find(a=>{
+        if(a.getAttribute('href')!==lastOpened)return false;
+        const r=a.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return hit!==null&&a.contains(hit);
+      })??visible[0];
       const entry={account:userId,href:link?.getAttribute('href')??null,top:link?.getBoundingClientRect().top??0,y:window.scrollY};
       const token=archiveEntry.current;
       if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* fallback on explicit Back */}}
       else {try{history.replaceState({...history.state,[archiveReturnKey]:entry},'');}catch{/* optional history fallback */}}
     };
     const scroll=()=>{
-      if(timer!==undefined)return;
+      if(unloading||timer!==undefined)return;
       timer=window.setTimeout(()=>{timer=undefined;save();},120);
     };
+    let unloading=false;
+    const beforeUnload=()=>{
+      if(timer!==undefined){window.clearTimeout(timer);timer=undefined;}
+      // Read the current row before the browser prepares the outgoing
+      // document for F5; do not overwrite that snapshot on pagehide.
+      save();unloading=true;
+    };
+    const pageHide=()=>{if(!unloading)save();};
+    const pageShow=()=>{unloading=false;};
     window.addEventListener('scroll',scroll,{passive:true});
-    window.addEventListener('pagehide',save);
+    window.addEventListener('beforeunload',beforeUnload);
+    window.addEventListener('pagehide',pageHide);
+    window.addEventListener('pageshow',pageShow);
     return()=>{
       if(timer!==undefined)window.clearTimeout(timer);
       window.removeEventListener('scroll',scroll);
-      window.removeEventListener('pagehide',save);
+      window.removeEventListener('beforeunload',beforeUnload);
+      window.removeEventListener('pagehide',pageHide);
+      window.removeEventListener('pageshow',pageShow);
     };
   },[archiveReadable,userId]);
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
@@ -1351,7 +1383,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       const entry={account:userId,href,top:link.getBoundingClientRect().top,y:window.scrollY};
       const token=archiveEntry.current;
       if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* optional tab cache */}}
-      try{history.replaceState({...history.state,[archiveReturnKey]:entry},'');}catch{/* Navigation must still work when history state is unavailable. */}
+      try{history.replaceState({...history.state,[archiveReturnKey]:entry,[archiveOpenedKey]:entry},'');}catch{/* Navigation must still work when history state is unavailable. */}
     }}>
       <h1>{as === 'performer' ? 'История' : 'Заявки'}</h1>
       {as === 'performer' && <><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a></>}

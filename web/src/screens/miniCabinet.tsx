@@ -1,8 +1,9 @@
-import {useState,useEffect,useRef} from 'react';
+import {useState,useEffect,useLayoutEffect,useRef} from 'react';
 import {api,ApiError} from '../api.ts';
 import {ShareMiniReport,ReceivedMiniReports} from './miniReportSharing.tsx';
 import {miniFilterState,mergeMiniPage,miniHistoryStatus} from './miniJournalRecovery20261209.ts';
 import {MiniReportPagination} from './miniReportPagination.tsx';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {miniKeyIsVisible} from './miniShareRecovery20261211.ts';
 import {miniAdapterLabel,miniFormatLabel,miniOutcomeLabel,miniRouteLabel,miniVehicleLabel} from './miniReportLabels20261212.ts';
 type Sub={accountId:string,expiresAt:number,active:boolean,hasKey:boolean}|null;
@@ -12,6 +13,49 @@ type Trailer=GarageVehicle&{archived_at:string|null};
 type Report={id:string,observed_at:string,received_at:string,garage_vehicle_id:string|null,garage_trailer_id:string|null,diagnostic_order_id:string|null,shared:boolean,payload:{observedAt:number,kind:string,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,route:string,origin:string,outcome:string,details:string[],diagnosticEvidence?:unknown,apkVersion:number,location:Point|null}};
 type GarageStatus='loading'|'ready'|'error';
 type Cursor={beforeAt:string,beforeId:string};
+type RetryKind='subscription'|'vehicles'|'trailers'|'history';
+type RetryIntent={source:HTMLButtonElement;handoff:boolean};
+function useMiniReadRetry(){
+  const attempts=useRef(new Map<RetryKind,RetryIntent>());
+  useEffect(()=>{
+    const onFocus=(e:FocusEvent)=>{
+      for(const attempt of attempts.current.values())if(e.target!==attempt.source)attempt.handoff=false;
+    };
+    const onPointer=(e:PointerEvent)=>{
+      for(const attempt of attempts.current.values())
+        if(e.target instanceof Node&&!attempt.source.contains(e.target))attempt.handoff=false;
+    };
+    document.addEventListener('focusin',onFocus);
+    document.addEventListener('pointerdown',onPointer,true);
+    return ()=>{
+      document.removeEventListener('focusin',onFocus);
+      document.removeEventListener('pointerdown',onPointer,true);
+    };
+  },[]);
+  return {
+    active:(kind:RetryKind)=>attempts.current.has(kind),
+    cancel:(kind:RetryKind)=>attempts.current.delete(kind),
+    run(kind:RetryKind,source:HTMLButtonElement,reload:()=>void){
+      if(attempts.current.has(kind))return;
+      attempts.current.set(kind,{source,handoff:document.activeElement===source});
+      reload();
+    },
+    settle(kind:RetryKind,pending:boolean,failed:boolean,target:HTMLElement|null){
+      const attempt=attempts.current.get(kind);
+      if(!attempt||pending)return;
+      attempts.current.delete(kind);
+      if(!attempt.handoff)return;
+      const focus=document.activeElement;
+      if(failed){
+        if(focus===attempt.source)attempt.source.scrollIntoView({block:'center',behavior:'instant'});
+        return;
+      }
+      if(focus!==document.body&&focus!==attempt.source)return;
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:'center',behavior:'instant'});
+    },
+  };
+}
 const time=(x:string|number)=>new Date(x).toLocaleString('ru-RU');
 export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [sub,setSub]=useState<Sub>(null),[subLoaded,setSubLoaded]=useState(false),[subBusy,setSubBusy]=useState(true),[subError,setSubError]=useState('');
@@ -24,6 +68,9 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [lastPage,setLastPage]=useState(false);
   const [uncertainDelete,setUncertainDelete]=useState<string|null>(null);
   const historyHeading=useRef<HTMLHeadingElement>(null);
+  const subscriptionHeading=useRef<HTMLHeadingElement>(null);
+  const garageFilter=useRef<HTMLSelectElement>(null);
+  const retryFocus=useMiniReadRetry();
   const filterRef=useRef(vehicleId),historySeq=useRef(0),vehicleSeq=useRef(0),trailerSeq=useRef(0),subSeq=useRef(0),alive=useRef(true),mutation=useRef(false);
   filterRef.current=vehicleId;
   const scope=miniFilterState(vehicleId,vehicles,trailers,(vehicleId.startsWith('trailer-')?trailerStatus:vehicleStatus)==='ready');
@@ -68,10 +115,21 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     finally{if(alive.current&&n===historySeq.current)setHistoryBusy(false);}
   }
   const retryHistory=()=>{void load(failedCursor??undefined).catch(()=>{});};
-  function changeFilter(v:string){if(v===vehicleId)return;historySeq.current++;filterRef.current=v;setVehicleId(v);setRows([]);setNext(null);setLastPage(false);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');setFailedCursor(null);}
+  function changeFilter(v:string){if(v===vehicleId)return;retryFocus.cancel('history');historySeq.current++;filterRef.current=v;setVehicleId(v);setRows([]);setNext(null);setLastPage(false);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');setFailedCursor(null);}
   useEffect(()=>{alive.current=true;void refreshSub();refreshAllGarage();return()=>{alive.current=false;subSeq.current++;vehicleSeq.current++;trailerSeq.current++;historySeq.current++;};},[]);
   useEffect(()=>{if(allowed)void load(undefined,vehicleId).catch(()=>{});else{historySeq.current++;setRows([]);setNext(null);setLastPage(false);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');}},[vehicleId,allowed]);
   const historyStatus=miniHistoryStatus(historyBusy,historyError,historyLoaded,rows.length);
+  const subscriptionRetry=subBusy&&retryFocus.active('subscription');
+  const vehicleRetry=vehicleStatus==='loading'&&retryFocus.active('vehicles');
+  const trailerRetry=trailerStatus==='loading'&&retryFocus.active('trailers');
+  const historyRetry=historyBusy&&retryFocus.active('history');
+  useLayoutEffect(()=>{
+    const filter=garageFilter.current?.disabled?historyHeading.current:garageFilter.current;
+    retryFocus.settle('subscription',subBusy,!!subError,subscriptionHeading.current);
+    retryFocus.settle('vehicles',vehicleStatus==='loading',vehicleStatus==='error',filter);
+    retryFocus.settle('trailers',trailerStatus==='loading',trailerStatus==='error',filter);
+    retryFocus.settle('history',historyBusy,!!historyError||!allowed,historyHeading.current);
+  });
   async function removeReport(id:string){
     if(uncertainDelete||!confirm('Удалить этот отчёт из личного кабинета? Переданная сводка также будет отозвана.'))return;
     await run(async()=>{let deleted=false;try{await api('DELETE','/api/me/mini-reports/'+id);deleted=true;}
@@ -81,19 +139,32 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   }
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
     <button className="btn ghost" disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();refreshAllGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и мои диагностики</button><p className="note">Полученные сводки мастеров обновляются отдельно в своём разделе.</p>
-    {vehicleStatus==='error'&&<div role="alert" className="banner warn stack">Не удалось загрузить машины. <button className="btn ghost small" onClick={()=>void refreshGarage('vehicle')}>Повторить загрузку машин</button></div>}
-    {trailerStatus==='error'&&<div role="alert" className="banner warn stack">Не удалось загрузить прицепы. <button className="btn ghost small" onClick={()=>void refreshGarage('trailer')}>Повторить загрузку прицепов</button></div>}
-    <div className="card"><h2>Подписка</h2>{subBusy?<p role="status">Загружаем подписку…</p>:subError?<div role="alert">{subError} <button onClick={()=>void refreshSub()}>Повторить загрузку подписки</button></div>:subLoaded&& (sub?<><p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>
-      {!sub.active&&<p>Для нового ключа сначала восстановите подписку.</p>}{sub.active&&<button disabled={busy} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
+    {(vehicleStatus==='error'||vehicleRetry)&&<div role={vehicleRetry?'status':'alert'} className="banner warn stack">
+      {vehicleRetry?'Перечитываем список машин…':'Не удалось загрузить машины.'}
+      <button type="button" className="btn ghost small" aria-disabled={vehicleRetry}
+        onClick={e=>retryFocus.run('vehicles',e.currentTarget,()=>void refreshGarage('vehicle'))}>Повторить загрузку машин</button></div>}
+    {(trailerStatus==='error'||trailerRetry)&&<div role={trailerRetry?'status':'alert'} className="banner warn stack">
+      {trailerRetry?'Перечитываем список прицепов…':'Не удалось загрузить прицепы.'}
+      <button type="button" className="btn ghost small" aria-disabled={trailerRetry}
+        onClick={e=>retryFocus.run('trailers',e.currentTarget,()=>void refreshGarage('trailer'))}>Повторить загрузку прицепов</button></div>}
+    <div className="card"><h2 ref={subscriptionHeading} tabIndex={-1}>Подписка</h2>{subscriptionRetry||subError?
+      <div role={subscriptionRetry?'status':'alert'} className="stack">{subscriptionRetry?'Перечитываем подписку…':subError}
+        <button type="button" className="btn ghost small" aria-disabled={subscriptionRetry}
+          onClick={e=>retryFocus.run('subscription',e.currentTarget,()=>void refreshSub())}>Повторить загрузку подписки</button>
+      </div>:subBusy?<p role="status">Загружаем подписку…</p>:subLoaded&& (sub?<><p>{sub.active?'Действует':'Неактивна'} · до {time(sub.expiresAt)}</p>
+      {!sub.active&&<p>Для нового ключа сначала восстановите подписку.</p>}{sub.active&&<button type="button" className="btn ghost mini-key-action" disabled={busy} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={()=>{if(!sub.hasKey||confirm('Новый ключ отключит предыдущий. Продолжить?'))void run(async()=>{
         try{const result=await api<{token:string}>('POST','/api/me/mini-subscription/key',{});setToken(result.token);setSub({...sub,hasKey:true});}catch(error){if(error instanceof ApiError&&error.status===403){await refreshSub();setMsg('Сервер отклонил выдачу ключа. Проверьте состояние подписки и права доступа.');return;}throw error;}
       });}}> {sub.hasKey?'Перевыпустить ключ':'Получить ключ'}</button>}</>:<p>Подписка ещё не оформлена. Обратитесь в TrakSOS.</p>)}
       {miniKeyIsVisible(sub,subLoaded,subBusy,!!subError)&&token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>
     <section aria-labelledby="mini-private-history"><h2 id="mini-private-history" ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}
-    <label className="stack" style={{minWidth:0}}>Техника из гаража <select className="field" style={{minWidth:0,maxWidth:"100%",width:"100%",boxSizing:"border-box",minHeight:44}} value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
-    {allowed&&historyStatus==='loading'&&<p role="status">Загружаем историю диагностик…</p>}
-    {allowed&&historyError&&<div role="alert">{historyError}{!failedCursor&&<> <button disabled={historyBusy} onClick={retryHistory}>Повторить загрузку истории</button></>}</div>}
+    <label className="stack" style={{minWidth:0}}>Техника из гаража <select ref={garageFilter} className="field" style={{minWidth:0,maxWidth:"100%",width:"100%",boxSizing:"border-box",minHeight:44}} value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
+    {allowed&&historyStatus==='loading'&&!historyRetry&&<p role="status">Загружаем историю диагностик…</p>}
+    {allowed&&(historyError||historyRetry)&&<div role={historyRetry?'status':'alert'} className="stack">
+      {historyRetry?'Перечитываем историю диагностик…':historyError}
+      {!failedCursor&&<button type="button" className="btn ghost small" aria-disabled={historyRetry}
+        onClick={e=>retryFocus.run('history',e.currentTarget,retryHistory)}>Повторить загрузку истории</button>}</div>}
     {uncertainDelete&&<div role="alert"><p>Удаление не подтверждено. Проверьте перечитанный список; отсутствие записи на первой странице не доказывает удаление.</p><button disabled={historyBusy||!historyLoaded||!!historyError} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
     {allowed&&historyError&&!failedCursor&&rows.length>0&&<p className="note">Последний полученный список. Актуальность не подтверждена.</p>}
     {allowed&&rows.map(r=><details key={r.id} className="card" style={{overflowWrap:"anywhere"}}><summary>{time(r.observed_at)} · {r.payload.blockLabel||'Неизвестный блок'} · {[r.payload.maker,r.payload.model].filter(Boolean).join(' ')||'Техника не выбрана'}</summary>

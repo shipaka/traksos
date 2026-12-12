@@ -112,8 +112,15 @@ try{
     await enter(booking,'Запись СТО №8112','pointer');
     assert.equal(await d.getByRole('link',{name:/Открыть полную запись/}).getAttribute('href'),'#/booking/'+id(12));
     await p.keyboard.press('Escape');await booking.waitFor();assert.ok(await booking.evaluate(e=>document.activeElement===e));
-    await order.press('Enter');await d.getByRole('button',{name:/Автомобиль и история ТС/}).press('Enter');
+    await order.press('Enter');
+    const vehicle=d.getByRole('button',{name:/Автомобиль и история ТС/});
+    await vehicle.press('Enter');
     await d.getByRole('heading',{name:'Карточка автомобиля'}).waitFor();
+    // Escape leaves exactly one drill level, then returns to the registry.
+    await p.keyboard.press('Escape');
+    await d.getByRole('heading',{name:'Рабочая заявка №8111'}).waitFor();
+    assert.ok(await vehicle.evaluate(e=>document.activeElement===e),'Escape restores the vehicle opener at the previous level');
+    assert.equal(await order.count(),0,'the overview must not be visible after only one Escape');
     await p.keyboard.press('Escape');
     await order.waitFor();assert.ok(await order.evaluate(e=>document.activeElement===e));
     await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});

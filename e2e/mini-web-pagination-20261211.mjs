@@ -214,3 +214,6 @@ await Promise.all(widths.map(async([width,height])=>{
   }finally{releaseShared();for(const gate of pendingDeletes)gate.release();await c.close();}
 }));
 }finally{await browser.close();}
+
+// Four independent read retries in the built web cabinet, without real writes.
+if(process.env.GITHUB_ACTIONS==='true'||process.env.QA_WEB_DIST)await import('./mini-section-retry-focus-20261212.mjs');
