@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="420" viewBox="0 0 320 420" role="img" aria-labelledby="t d">
+<title id="t">Endurant XD: передачи и штоки</title>
+<desc id="d">FC 787 и SPN 787 относятся к разным главам. Введите тип кода. Штоки, сцепление, выбранная и запрошенная передача разнесены.</desc>
+<rect width="320" height="420" rx="18" fill="#102130"/>
+<g font-family="system-ui,sans-serif" fill="#f3f9ff">
+<text x="22" y="38" font-size="22" font-weight="700">Endurant XD</text>
+<text x="22" y="63" font-size="14" fill="#acd4e2">КПП · FC636–815 · SA 3</text>
+<rect x="22" y="84" width="276" height="118" rx="12" fill="#214758" stroke="#78d6c6"/>
+<text x="35" y="112" font-size="16" font-weight="700">Нужный раздел</text>
+<text x="35" y="138" font-size="14">Штоки: работа или код калибровки</text>
+<text x="35" y="160" font-size="14">Сцепление: состояние и привод</text>
+<text x="35" y="182" font-size="14">Передача: выбрана или запрошена</text>
+<path d="M160 206v20m-5-5 5 5 5-5" stroke="#78d6c6" fill="none" stroke-width="2"/>
+<rect x="22" y="236" width="276" height="147" rx="12" fill="#523b26" stroke="#c59861"/>
+<text x="35" y="266" font-size="16" font-weight="700">787: сначала формат</text>
+<text x="35" y="292" font-size="14">FC 787 — шток C.</text>
+<text x="35" y="317" font-size="14">SPN 787 — глава инерц. тормоза.</text>
+<text x="35" y="343" font-size="14">FMI 7 не различает эти форматы.</text>
+<text x="35" y="367" font-size="14">Не подставлять один вместо другого.</text>
+</g></svg>
