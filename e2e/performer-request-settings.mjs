@@ -169,3 +169,6 @@ try{
   }
   console.log('PASS: performer request settings save together and remain visible after navigation, phone and desktop.');
 } finally {await browser.close();}
+
+// The dedicated browser probe uses only route-fulfilled data and the built app.
+await import('./performer-brand-removal-focus-20261212.mjs');
