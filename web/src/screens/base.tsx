@@ -1,4 +1,5 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
+import {STO_QUESTION_LIMIT,validStoClock,validStoQuestion,stoBookingClock,stoReplyClock} from './stoBookingReply20261212.ts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
@@ -214,7 +215,7 @@ function StationAvailabilitySession({token}:{token:string|null}){
   const focusAfterChoice=useRef(false);
   const focusOrigin=useRef<Element|null>(null);
   const requestedStatus=useRef<boolean|null>(null);
-  const [notice,setNotice]=useState('');
+  const [notice,setNotice]=useState<{text:string;paused:boolean;verification:string}|null>(null);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const current=()=>mounted.current&&getToken()===token;
   useEffect(()=>{
@@ -225,6 +226,7 @@ function StationAvailabilitySession({token}:{token:string|null}){
     return()=>{window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',visible);};
   },[state.reload,token]);
   const confirmed=!state.loading&&!state.error&&typeof state.data?.paused==='boolean';
+  const approved=confirmed&&state.data!.verification==='approved';
   useLayoutEffect(()=>{
     if(!focusAfterChoice.current||state.loading||saving)return;
     if(!confirmed)return;
@@ -233,8 +235,10 @@ function StationAvailabilitySession({token}:{token:string|null}){
     requestedStatus.current=null;
     if(expected!==null){
       const actual=state.data!.paused;
-      setNotice(actual===expected?(actual?'Приём приостановлен. Статус подтверждён сервером.':'Приём разрешён. Статус подтверждён сервером.')
-        :'Запрошенный статус не подтверждён. Показано текущее состояние.');
+      const verification=state.data!.verification;
+      const text=actual===expected?(actual?'Приём приостановлен. Статус подтверждён сервером.':verification==='approved'?'Приём разрешён. Статус подтверждён сервером.':'Настройка сохранена. Приём недоступен до проверки СТО.')
+        :'Запрошенный статус не подтверждён. Показано текущее состояние.';
+      setNotice({text,paused:actual,verification});
     }
     const active=document.activeElement, from=focusOrigin.current;
     focusOrigin.current=null;
@@ -245,7 +249,7 @@ function StationAvailabilitySession({token}:{token:string|null}){
     focusAfterChoice.current=true;
     focusOrigin.current=document.activeElement;
     requestedStatus.current=paused;
-    setNotice('');
+    setNotice(null);
     if(state.data!.paused===paused){setOpen(false);statusButton.current?.focus({preventScroll:true});focusAfterChoice.current=false;focusOrigin.current=null;requestedStatus.current=null;return;}
     pending.current=true;setSaving(true);setError(false);
     let failed=false;
@@ -261,18 +265,18 @@ function StationAvailabilitySession({token}:{token:string|null}){
   }
   return <div className="stack" aria-label="Доступность СТО для новых записей">
     <button ref={statusButton} className="opt" type="button" disabled={!confirmed||saving} aria-expanded={open&&confirmed}
-      onClick={()=>{setOpen(v=>!v);setError(false);setNotice('');}}>
-      <span className={'dot '+(confirmed&&!state.data!.paused&&state.data!.verification==='approved'?'on':'')} aria-hidden="true"/>
-      Статус · {confirmed?(state.data!.paused?'Приём приостановлен':'Приём разрешён'):'Уточняется'} ⌄
+      onClick={()=>{setOpen(v=>!v);setError(false);setNotice(null);}}>
+      <span className={'dot '+(approved&&!state.data!.paused?'on':'')} aria-hidden="true"/>
+      Статус · {confirmed?(state.data!.paused?'Приём приостановлен':approved?'Приём разрешён':'Недоступен до проверки'):'Уточняется'} ⌄
     </button>
     {confirmed&&state.data!.verification!=='approved'&&<small>Приём клиентов доступен только после проверки СТО.</small>}
     {confirmed&&<small>Часы работы: {state.data!.hours}. Запись зависит также от графика.</small>}
     {state.error&&<div role="alert">Не удалось проверить статус. <button type="button" onClick={()=>void state.reload()}>Повторить</button></div>}
     {saving&&<small role="status">Проверяем сохранённый статус…</small>}
-    {confirmed&&!saving&&notice&&<small role="status">{notice}</small>}
+    {confirmed&&!saving&&notice?.paused===state.data!.paused&&notice.verification===state.data!.verification&&<small role="status">{notice.text}</small>}
     {error&&<small role="alert">Не удалось подтвердить изменение. Проверьте статус и повторите при необходимости.</small>}
     {open&&confirmed&&<div className="stack">
-      <button className="opt" type="button" disabled={saving} aria-pressed={!state.data!.paused} onClick={()=>void choose(false)}>Разрешить новые записи</button>
+      <button className="opt" type="button" disabled={saving} aria-pressed={!state.data!.paused} onClick={()=>void choose(false)}>{approved?'Разрешить новые записи':'Разрешить записи после проверки'}</button>
       <button className="opt" type="button" disabled={saving} aria-pressed={state.data!.paused} onClick={()=>void choose(true)}>Приостановить приём</button>
       <small>Текущие записи и ремонты сохраняются.</small>
     </div>}
@@ -409,7 +413,7 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
           <VehicleModelPhoto brand={focus.vehicle?.brand} model={focus.vehicle?.model}
             year={focus.vehicle?.year} className="and20-sto-photo"/>
           <div><strong>{carName(focus.vehicle)}</strong>
-            <p>{focus.needName||'Работы по заявке'}</p>{focus.status==='expected'&&<small>{focus.whenDay?fmtDay(focus.whenDay):'Дата уточняется'}{(focus.acceptTime||focus.whenTime)?' к '+(focus.acceptTime||focus.whenTime):''}</small>}
+            <p>{focus.needName||'Работы по заявке'}</p>{focus.status==='expected'&&<small>{focus.whenDay?fmtDay(focus.whenDay):'Дата уточняется'}{stoReplyClock(focus,true)}</small>}
             <small>{focus.client?.name||'Клиент из заявки'}</small>
           </div>
         </div>
@@ -429,7 +433,7 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
             <b>{carName(b.vehicle)}</b>
             <span className="note">{b.client?.name||'Клиент'} · {b.needName||'Осмотр'}
               {' · '}{b.whenDay ? fmtDay(b.whenDay) : 'Дата уточняется'}
-              {b.acceptTime ? ' к '+b.acceptTime : ''}</span>
+              {stoReplyClock(b,true)}</span>
           </div>
           <span className="pill">Открыть ›</span>
         </a>)}
@@ -440,7 +444,7 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
             <a key={b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item">
               <div className="stack" style={{ gap: 2 }}>
                 <b>{carName(b.vehicle)} · {b.vehicle?.plate ?? 'без номера'}</b>
-                <span className="note">{b.client?.name} · {b.needName} · {b.status === 'expected' ? `ожидаем ${fmtDay(b.whenDay)}${b.acceptTime ? ` к ${b.acceptTime}` : ''}` : b.daysInRepair ? `в ремонте ${b.daysInRepair} дн.` : ''}</span>
+                <span className="note">{b.client?.name} · {b.needName} · {b.status === 'expected' ? `ожидаем ${fmtDay(b.whenDay)}${stoReplyClock(b,true)}` : b.daysInRepair ? `в ремонте ${b.daysInRepair} дн.` : ''}</span>
                 {b.stillHereDue && <span className="note" style={{ color: 'var(--warn)' }}>Отметьте: машина ещё у вас?</span>}
               </div>
               <span className={`pill ${TONE[b.status]}`}>{b.statusName}</span>
@@ -502,12 +506,14 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
   const [mode, setMode] = useState<'' | 'accept' | 'clarify' | 'decline'>('');
   const [time, setTime] = useState(b.whenTime ?? '');
   const [q, setQ] = useState('');
+  const timeInvalid=time.trim()? !validStoClock(time.trim()):Boolean(b.whenTimeInvalid||b.whenTime&&!validStoClock(b.whenTime));
   const responding = useRef(false);
   const clarifyButton=useRef<HTMLButtonElement>(null),clarifyHeading=useRef<HTMLSpanElement>(null),returnClarify=useRef(false);
   useEffect(()=>{if(mode==='clarify')clarifyHeading.current?.focus();else if(mode===''&&returnClarify.current){returnClarify.current=false;clarifyButton.current?.focus();}},[mode]);
   const repeatedQuestion=(value:string)=>b.status==='clarify'&&String(b.clarifyQ??'').trim()===value.trim();
   const respond = async (body: any, okText: string) => {
     if (responding.current||blocked||(canRespond&&!canRespond())) return;
+    if((body.action==='accept'&&timeInvalid)||(body.action==='clarify'&&!validStoQuestion(body.q)))return;
     responding.current = true;
     try {
       if (await run(() => basePost(`/api/base/bookings/${b.id}/respond`, body), okText)) {
@@ -522,7 +528,7 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
         {b.trailer&&<><dt>Прицеп</dt><dd>{carName(b.trailer)} · {b.trailer.plate||'без номера'}</dd></>}
         <dt>Машина</dt><dd>{carName(b.vehicle)}{b.vehicle?.plate ? ` · ${b.vehicle.plate}` : ''}{b.vehicle?.trailerPlate ? ` · прицеп ${b.vehicle.trailerPlate}` : ''}</dd>
         <dt>Нужно</dt><dd>{b.needName}</dd>
-        <dt>Когда</dt><dd>{fmtDay(b.whenDay)}{b.whenTime ? `, к ${b.whenTime}` : ''}</dd>
+        <dt>Когда</dt><dd>{fmtDay(b.whenDay)}{stoBookingClock(b.whenTime,b.whenTimeInvalid)}</dd>
         <dt>Как приедет</dt><dd>{b.arrival === 'tow' ? 'На эвакуаторе' : 'Своим ходом'}</dd>
         <dt>Клиент</dt><dd>{b.client?.name}{b.client?.rating ? ` · ★ ${b.client.rating.toFixed(1)}` : ''}</dd>
         {b.fromOrder && <><dt>Откуда</dt><dd>По совету мастера TrakSOS</dd></>}
@@ -540,9 +546,10 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
       )}
       {mode === 'accept' && (
         <div className="stack">
-          <Field label="Во сколько ждёте" hint="Клиенту придут адрес и маршрут."><input className="field" placeholder="например, 15:00" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+          <Field label="Во сколько ждёте" hint="ЧЧ:ММ, 00:00–23:59. Клиенту придут адрес и маршрут."><input className="field" inputMode="text" placeholder="например, 15:00" value={time} aria-invalid={timeInvalid} onChange={(e) => setTime(e.target.value)} /></Field>
+          {timeInvalid&&<p className="err" role="alert">Укажите действительное время в формате ЧЧ:ММ.</p>}
           <div className="grid2">
-            <button className="btn" disabled={blocked||busy} onClick={() => respond({ action: 'accept', time: time || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
+            <button className="btn" disabled={blocked||busy||timeInvalid} onClick={() => respond({ action: 'accept', time: time.trim() || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
             <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
           </div>
         </div>
@@ -551,9 +558,12 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
         <div className="stack">
           <span className="label" ref={clarifyHeading} tabIndex={-1}>Что уточнить у клиента?</span>
           {CLARIFY.map((x) => <button key={x} className="opt" disabled={blocked||busy||repeatedQuestion(x)} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}{repeatedQuestion(x)?' — уже задан':''}</button>)}
-          <input className="field" placeholder="Свой вопрос" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="field" placeholder="Свой вопрос" aria-label="Свой вопрос (до 300 символов)"
+            aria-invalid={q.length>STO_QUESTION_LIMIT} value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className="note">{q.length}/{STO_QUESTION_LIMIT} символов</span>
+          {q.length>STO_QUESTION_LIMIT&&<p className="err" role="alert">Сократите вопрос до 300 символов.</p>}
           <div className="grid2">
-            <button className="btn" disabled={blocked||busy || q.trim().length < 3||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
+            <button className="btn" disabled={blocked||busy || !validStoQuestion(q)||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
             <button className="btn ghost" onClick={() => {returnClarify.current=true;setMode('');}}>Назад</button>
           </div>
         </div>
@@ -610,7 +620,7 @@ function BaseCarPanel({ id }: { id: string }) {
         <dl className="kv">
           <dt>Что нужно сделать</dt><dd>{d.needName}{d.comment ? ` — «${d.comment}»` : ''}</dd>
           <dt>Как</dt><dd>{d.arrival === 'tow' ? 'На эвакуаторе' : 'Своим ходом'}</dd>
-          <dt>{d.status === 'expected' ? 'Ожидаем' : 'Записан'}</dt><dd>{fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime}` : ''}</dd>
+          <dt>{d.status === 'expected' ? 'Ожидаем' : 'Записан'}</dt><dd>{fmtDay(d.whenDay)}{stoReplyClock(d,d.status==='expected')}</dd>
           {d.arrivedAt && <><dt>В ремонте с</dt><dd>{fmtTime(d.arrivedAt)} · {d.daysInRepair} дн.</dd></>}
           <dt>Клиент</dt><dd>{d.client?.name}</dd>
         </dl>
@@ -1408,7 +1418,7 @@ function BookingPagePanel({ id }: { id: string }) {
       <div className="card hi">
         <div className="between"><b>№{d.number} · {d.needName}</b><span className={`pill ${TONE[d.status]}`}>{d.statusName}</span></div>
         {d.trailer&&<p className="note">Прицеп: {carName(d.trailer)} · {d.trailer.plate||'без номера'}</p>}
-        <span className="note">{carName(d.vehicle)} · {d.vehicle?.plate ?? ''} · {fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime}` : ''} · {d.arrival === 'tow' ? 'на эвакуаторе' : 'своим ходом'}</span>
+        <span className="note">{carName(d.vehicle)} · {d.vehicle?.plate ?? ''} · {fmtDay(d.whenDay)}{stoReplyClock(d,d.status==='expected')} · {d.arrival === 'tow' ? 'на эвакуаторе' : 'своим ходом'}</span>
         {at >= 0 && !['declined', 'cancelled'].includes(d.status) && (
           <ol className="tl">
             {['Запрос отправлен', 'Сервис ждёт вас', 'Машина в сервисе', 'Ремонт', 'Готова', 'Работы подтверждены'].map((n, i) => (
@@ -1429,7 +1439,7 @@ function BookingPagePanel({ id }: { id: string }) {
         <b>Ответ передан, ждём подтверждения СТО</b><p>Вопрос: {d.clarifyQ}</p><p>Ваш ответ: {d.clientAnswer}</p>
       </section>}
       {d.status === 'expected' && d.center && <section className="card stack">
-        <b>Сервис ждёт вас · {fmtDay(d.whenDay)}{d.acceptTime||d.whenTime?` к ${d.acceptTime||d.whenTime}`:''}</b>
+        <b>Сервис ждёт вас · {fmtDay(d.whenDay)}{stoReplyClock(d,true)}</b>
         <span className="note">Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>
         {destinationActions({lat:d.center.lat,lng:d.center.lng})
           ? <DestinationCard point={{lat:d.center.lat,lng:d.center.lng,name:d.center.name,address:d.center.address}} title="Маршрут к СТО"/>
@@ -1491,7 +1501,7 @@ function BookingPagePanel({ id }: { id: string }) {
       {['new', 'clarify', 'expected'].includes(d.status) && (
         cancelOpen ? <section className="card stack" role="group" aria-label="Подтверждение отмены записи">
           <b>Отменить запись в «{d.center.name}»?</b>
-          <p>{fmtDay(d.whenDay)}{d.acceptTime||d.whenTime?` к ${d.acceptTime||d.whenTime}`:''}</p>
+          <p>{fmtDay(d.whenDay)}{stoReplyClock(d,true)}</p>
           <button type="button" className="btn ghost" disabled={busy} onClick={()=>setCancelOpen(false)}>Оставить запись</button>
           <button type="button" className="btn bad" disabled={busy} onClick={async()=>{if(await act('cancel',{},'Запись отменена'))setCancelOpen(false);}}>Да, отменить</button>
         </section> : <button className="btn ghost" disabled={busy} onClick={()=>setCancelOpen(true)}>Отменить запись</button>

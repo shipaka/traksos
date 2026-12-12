@@ -135,12 +135,23 @@ async function assertStationAdmission(page,token,assertClean){
   const control=page.getByLabel('Доступность СТО для новых записей',{exact:true});
   await control.waitFor({state:'visible',timeout:15000});
   if(await control.count()!==1)throw Error('Duplicate station admission controls');
-  const button=paused=>control.getByRole('button',{name:paused?/Статус · Приём приостановлен/:/Статус · Приём разрешён/});
+  const approved=initial.verification==='approved';
+  const unpaused=approved?'Приём разрешён':'Недоступен до проверки';
+  const button=paused=>control.getByRole('button',{name:'Статус · '+(paused?'Приём приостановлен':unpaused)+' ⌄',exact:true});
+  const assertVerification=async()=>{
+    if(!approved){
+      await control.getByText('Приём клиентов доступен только после проверки СТО.',{exact:true}).waitFor({state:'visible'});
+      if(await control.getByRole('button',{name:/Статус · Приём разрешён/}).count())
+        throw Error('Unverified station is shown as accepting customers');
+    }
+  };
   const toggle=async(from,to)=>{
     await button(from).click();
-    await control.getByRole('button',{name:to?'Приостановить приём':'Разрешить новые записи',exact:true}).click();
+    await assertVerification();
+    await control.getByRole('button',{name:to?'Приостановить приём':approved?'Разрешить новые записи':'Разрешить записи после проверки',exact:true}).click();
     await button(to).waitFor({state:'visible',timeout:15000});
     await page.waitForFunction(()=>!document.querySelector('[aria-label="Доступность СТО для новых записей"] button')?.disabled,undefined,{timeout:15000});
+    await assertVerification();
     const actual=await api(endpoint,'GET',undefined,token);
     if(actual.paused!==to||actual.hours!==initial.hours||actual.verification!==initial.verification)
       throw Error('Station admission UI does not match server, or unrelated settings changed');
