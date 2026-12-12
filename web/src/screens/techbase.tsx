@@ -64,19 +64,19 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
 
   const [catalogRetrying,setCatalogRetrying]=useState(false);
   const [garageRetrying,setGarageRetrying]=useState(false);
-  const restartFocus=useRef<{kind:'catalog'|'garage';source:HTMLButtonElement;scope:string}|null>(null);
+  const restartFocus=useRef<{kind:'catalog'|'garage';source:HTMLButtonElement;scope:string;view:'materials'|'codes'}|null>(null);
   const materialsTitle=useRef<HTMLHeadingElement>(null);
   const garageSelect=useRef<HTMLSelectElement>(null);
   const modelInput=useRef<HTMLInputElement>(null);
   const makeInput=useRef<HTMLInputElement>(null);
   const viewScope=JSON.stringify([me?.id,audience,initialVehicleId]);
-  const focusInView=(target:HTMLElement|null)=>{
+  const focusInView=(target:HTMLElement|null,block:ScrollLogicalPosition='center')=>{
     target?.focus({preventScroll:true});
-    target?.scrollIntoView({block:'center',behavior:'instant'});
+    target?.scrollIntoView({block,behavior:'instant'});
   };
   const retrySection=(kind:'catalog'|'garage',e:MouseEvent<HTMLButtonElement>)=>{
     if(kind==='catalog'?catalogRetrying:garageRetrying)return;
-    restartFocus.current=e.detail===0?{kind,source:e.currentTarget,scope:viewScope}:null;
+    restartFocus.current=e.detail===0?{kind,source:e.currentTarget,scope:viewScope,view}:null;
     if(kind==='catalog'){setCatalogRetrying(true);setCatalogRetry(n=>n+1);}
     else {setGarageRetrying(true);setVehiclesRetry(n=>n+1);}
   };
@@ -90,7 +90,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   useLayoutEffect(()=>{
     const request=restartFocus.current;
     if(!request)return;
-    if(request.scope!==viewScope||view!=='materials'){restartFocus.current=null;return;}
+    if(request.scope!==viewScope||request.view!==view){restartFocus.current=null;return;}
     const pending=request.kind==='catalog'?catalogRetrying:garageRetrying;
     if(pending)return;
     restartFocus.current=null;
@@ -98,8 +98,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     const active=document.activeElement;
     if(active!==request.source&&active!==document.body)return;
     if(active===document.body&&request.source.isConnected)return;
-    const target=request.kind==='catalog'?materialsTitle.current:garageSelect.current??makeInput.current;
-    focusInView(target);
+    const target=request.kind==='catalog'?(view==='codes'?codesEntry.current:materialsTitle.current):garageSelect.current??makeInput.current;
+    focusInView(target,view==='codes'?'start':'center');
   });
   useEffect(() => {
     let active = true;
@@ -319,7 +319,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       {payload?.audiences.includes(audience) ? <TechBaseDtc key={JSON.stringify([me?.id,audience])}
         audience={audience} scopeRequest={codeScopeRequest} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
         scope={{kind:dtcKind,make:selectedMake,model:selectedModel,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :
-        error?<div role="alert" className="banner warn">{error}<button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>Повторить загрузку каталога</button></div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
+        (error||catalogRetrying)?<div className={'banner '+(catalogRetrying?'info':'warn')} role={catalogRetrying?'status':'alert'}>
+          {catalogRetrying?'Загружаем каталог производителя…':error}
+          <button type="button" className="btn ghost small" aria-disabled={catalogRetrying} onClick={e=>retrySection('catalog',e)}>
+            {catalogRetrying?'Каталог загружается…':'Повторить загрузку каталога'}
+          </button>
+        </div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
     </div>
     <div className="techbase-footer-note">В этом разделе пока представлены справочные материалы и ссылки на источники, в том числе сторонние. TrakSOS не хранит копии без разрешения и не подтверждает применимость автоматически. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>
   </main>;
