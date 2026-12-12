@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="382" viewBox="0 0 320 382" role="img" aria-label="Два разных кода левого и правого канала">
+<rect width="320" height="382" rx="20" fill="#101b2b"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="20" y="40" font-size="21" font-weight="700" fill="#ffb65b">Не путать стороны</text>
+<text x="20" y="64" font-size="12" fill="#c4d5e9">WABCO mBSP · колесные сигналы</text>
+<g fill="#213752" stroke="#54728f"><rect x="20" y="86" width="280" height="50" rx="10"/><rect x="20" y="165" width="134" height="112" rx="10"/><rect x="166" y="165" width="134" height="112" rx="10"/></g>
+<path d="M160 136v14H87v14m73-14h73v14" stroke="#ffb65b" stroke-width="2" fill="none"/>
+<g fill="#fff"><text x="34" y="116" font-size="15" font-weight="700">В таблице OEM: ось 3</text>
+<text x="32" y="193" font-size="15" font-weight="700">Слева</text><text x="178" y="193" font-size="15" font-weight="700">Справа</text>
+<text x="32" y="220" font-size="12">SPN 520505</text><text x="178" y="220" font-size="12">SPN 520506</text>
+<text x="32" y="243" font-size="12">FMI 14 · с. 41</text><text x="178" y="243" font-size="12">FMI 14 · с. 42</text></g>
+<text x="20" y="312" font-size="12" fill="#ffb65b">Одинаковый FMI, разные SPN.</text>
+<text x="20" y="338" font-size="12" fill="#c4d5e9">Это карта указателя, не схема осей.</text>
+</g></svg>
