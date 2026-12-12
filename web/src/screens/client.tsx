@@ -1304,6 +1304,13 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     });
     return()=>cancelAnimationFrame(frame);
   },[isArchive,userId,archiveReady,list.data,bookings.data,archiveHistoryWake]);
+  // Browser history restoration competes with the archive's own row
+  // anchor on hard reload. Own only this route, not unrelated history.
+  useLayoutEffect(()=>{
+    if(!isArchive||userId==='guest'||!('scrollRestoration' in history))return;
+    history.scrollRestoration='manual';
+    return()=>{history.scrollRestoration='auto';};
+  },[isArchive,userId]);
   useEffect(()=>{
     if(!archiveReadable||userId==='guest')return;
     let timer:number|undefined;
@@ -1330,15 +1337,28 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       else {try{history.replaceState({...history.state,[archiveReturnKey]:entry},'');}catch{/* optional history fallback */}}
     };
     const scroll=()=>{
-      if(timer!==undefined)return;
+      if(unloading||timer!==undefined)return;
       timer=window.setTimeout(()=>{timer=undefined;save();},120);
     };
+    let unloading=false;
+    const beforeUnload=()=>{
+      if(timer!==undefined){window.clearTimeout(timer);timer=undefined;}
+      // Read the current row before the browser prepares the outgoing
+      // document for F5; do not overwrite that snapshot on pagehide.
+      save();unloading=true;
+    };
+    const pageHide=()=>{if(!unloading)save();};
+    const pageShow=()=>{unloading=false;};
     window.addEventListener('scroll',scroll,{passive:true});
-    window.addEventListener('pagehide',save);
+    window.addEventListener('beforeunload',beforeUnload);
+    window.addEventListener('pagehide',pageHide);
+    window.addEventListener('pageshow',pageShow);
     return()=>{
       if(timer!==undefined)window.clearTimeout(timer);
       window.removeEventListener('scroll',scroll);
-      window.removeEventListener('pagehide',save);
+      window.removeEventListener('beforeunload',beforeUnload);
+      window.removeEventListener('pagehide',pageHide);
+      window.removeEventListener('pageshow',pageShow);
     };
   },[archiveReadable,userId]);
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;

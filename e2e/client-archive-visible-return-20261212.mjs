@@ -47,15 +47,20 @@ try{for(const who of ['driver','owner'])for(const [width,height] of [[390,900],[
  },[targetHref,expected]);
  await p.goto(base+'/#/orders/history');await target.waitFor();
  await p.getByText('Претензия №1 · заявка №9500',{exact:true}).waitFor();await move(190);await at(190);
+ assert.equal(await p.evaluate(()=>history.scrollRestoration),'manual');
  const hit=await target.evaluate(a=>{const r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return {x,y,ok:a.contains(document.elementFromPoint(x,y))};});
  assert.ok(hit.ok);await p.mouse.click(hit.x,hit.y);await p.waitForURL(u=>u.hash===targetHref);
+ await p.waitForFunction(()=>history.scrollRestoration==='auto');
  await p.goBack();await target.waitFor();await at(190);
  claimsDown=true;await p.reload();await retry.waitFor();await at(190);
- hold=true;await retry.click();await pending;await move(320);await at(320);
- // While claims are retried, a visible prior detail has priority over the
- // partly visible first row. No storage is used to inject a test position.
- await saved(true);
- await p.reload({waitUntil:'domcontentloaded'});await retry.waitFor();await at(320);
+ hold=true;await retry.click();await pending;
+ // Hard reload before a debounced scroll-save can fire.
+ const wanted=await target.evaluate(a=>{
+   window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-320,behavior:'instant'});
+   return a.getBoundingClientRect().top;
+ });
+ assert.ok(Math.abs(wanted-320)<6);
+ await p.reload({waitUntil:'domcontentloaded'});await retry.waitFor();await at(wanted);await saved(true);
  // If the person intentionally leaves that row, persist a different anchor.
  await move(-500);await saved(false);
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
