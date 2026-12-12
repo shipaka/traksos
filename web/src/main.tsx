@@ -2,6 +2,7 @@ import { publicOperatorContacts } from './publicOperatorContacts.ts';
 import './publicOperatorContacts.css';
 import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
 import './styles.css';
+import './screens/miniHistoryActions20261212.css';
 import './partnerQueue20261211.css';
 import './reducedMotion.css';
 try { if (localStorage.getItem('traksos.reduceMotion') === '1') document.documentElement.classList.add('traksos-reduced-motion'); }

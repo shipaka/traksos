@@ -60,16 +60,16 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
      else setUncertainDelete(id);
    }finally{await load();deleteLock.current=false;}
  }
- return <section aria-labelledby="mini-shared-history"><h2 id="mini-shared-history" ref={heading} tabIndex={-1}>Диагностики от мастеров</h2><button disabled={busy||deleteLock.current} onClick={()=>{setDeleteNotice('');void load();}}>Обновить с первой страницы</button><p className="note">Обновление возвращает к первой странице полученных сводок.</p>{deleteNotice&&<p role="status">{deleteNotice}</p>}
+ return <section aria-labelledby="mini-shared-history"><h2 id="mini-shared-history" ref={heading} tabIndex={-1}>Диагностики от мастеров</h2><button type="button" className="mini-history-action" disabled={busy||deleteLock.current} onClick={()=>{setDeleteNotice('');void load();}}>Обновить с первой страницы</button><p className="note">Обновление возвращает к первой странице полученных сводок.</p>{deleteNotice&&<p role="status">{deleteNotice}</p>}
   {!busy&&!rows.length&&!msg&&<p>Переданных отчётов пока нет.</p>}
   {msg&&rows.length>0&&<p role="status">Последняя полученная копия. Актуальность и состояние передачи не подтверждены.</p>}
   {rows.map(r=><details key={r.id} className="card" style={{overflowWrap:"anywhere"}}><summary>{new Date(r.summary.observedAt).toLocaleString('ru-RU')} · {r.summary.blockLabel||'Неизвестный блок'}</summary>
     <p>{r.summary.maker} {r.summary.model} · {r.summary.part||'Артикул неизвестен'} · Формат: <span title={r.summary.format}>{miniFormatLabel(r.summary.format)}</span></p>
     <p>Результат офлайн-разбора: {miniOutcomeLabel(r.summary.outcome)} · передан {new Date(r.shared_at).toLocaleString('ru-RU')}</p>
-    <a href={'#/order/'+encodeURIComponent(r.order_id)}>Заявка</a>
+    <a className="mini-history-action" href={'#/order/'+encodeURIComponent(r.order_id)}>Заявка</a>
     {r.summary.faults&&<div className="stack"><b>Неисправности по сохранённому наблюдению</b><small>Ручной импорт, не текущее состояние ЭБУ.</small>{r.summary.faults.length===0&&<p>В переданном наблюдении нет кодов. Это не проверка всей машины.</p>}{r.summary.faults.map((f,i)=><div key={i} className="card"><b>{f.code}</b><p>{f.status==='ACTIVE'?'Активная':f.status==='STORED'?'Сохранённая':'Статус неизвестен'} · Счётчик ЭБУ: {f.ecuOccurrence??'не передан'}</p></div>)}</div>}
     {r.summary.details.map((d,i)=><p key={i} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{d}</p>)}
-    <button disabled={busy||!!msg||!!uncertainDelete} onClick={e=>void removeReport(r.id,e.currentTarget)}>Удалить полученную сводку</button>
+    <button type="button" className="mini-history-action mini-history-danger" disabled={busy||!!msg||!!uncertainDelete} onClick={e=>void removeReport(r.id,e.currentTarget)}>Удалить полученную сводку</button>
   </details>)}
   {msg&&<div role="alert">{msg}{!failedCursor&&<> <button disabled={busy} onClick={()=>void load()}>Повторить загрузку</button></>}</div>}
   {(next||failedCursor||lastPage)&&<MiniReportPagination busy={busy} done={lastPage}
